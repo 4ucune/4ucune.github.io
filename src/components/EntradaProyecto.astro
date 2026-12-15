@@ -1,0 +1,17 @@
+---
+// Un proyecto en formato "entrada": título y periodo, institución, resumen y tecnologías.
+import { periodo, type Proyecto } from '../lib/proyectos';
+
+interface Props { p: Proyecto }
+const { p } = Astro.props;
+---
+
+<div class="entrada">
+  <div class="cab">
+    <h3><a href={`/proyectos/${p.id}/`}>{p.data.titulo}</a></h3>
+    <span class="fecha">{periodo(p)}</span>
+  </div>
+  {p.data.lugar && <div class="sub">{p.data.lugar}</div>}
+  <div class="desc">{p.data.resumen}</div>
+  {p.data.tecnologias.length > 0 && <div class="tags">{p.data.tecnologias.join(' · ')}</div>}
+</div>

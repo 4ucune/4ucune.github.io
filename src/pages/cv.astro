@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { SITIO } from '../config';
+import { perfil, ruta, educacion, experiencia, distinciones, certificaciones, habilidades } from '../data/cv';
+import { proyectosPublicados } from '../lib/proyectos';
+
+// Para enlazar cada experiencia con sus proyectos documentados
+const titulos = Object.fromEntries((await proyectosPublicados()).map((p) => [p.id, p.data.titulo]));
+const publicaciones = (await getCollection('publicaciones')).sort((a, b) => b.data.anio - a.data.anio);
+
+const secciones = [
+  ['experiencia', 'Experiencia'], ['educacion', 'Educación'], ['habilidades', 'Habilidades'],
+  ['publicaciones', 'Publicaciones'], ['certificaciones', 'Certificaciones'], ['distinciones', 'Distinciones'],
+];
+---
+
+<Base titulo="Hoja de vida" descripcion={perfil}>
+  <h1>Hoja de vida</h1>
+  <p class="lead">{perfil}</p>
+  <p class="ruta">
+    {ruta.map((r, i) => (<>{i > 0 && ' → '}{r.actual ? <b>{r.etapa} (en curso)</b> : r.etapa}</>))}
+  </p>
+  <p class="indice">
+    {secciones.map(([id, t], i) => (<>{i > 0 && ' · '}<a href={`#${id}`}>{t}</a></>))}
+    {SITIO.cvPdf && <> · <a href={SITIO.cvPdf}>Descargar PDF</a></>}
+  </p>
+
+  <h2 id="experiencia">Experiencia</h2>
+  {experiencia.map((e) => (
+    <div class="entrada">
+      <div class="cab"><h3>{e.cargo}</h3><span class="fecha">{e.fecha}</span></div>
+      <div class="sub">{e.lugar}</div>
+      <ul>{e.logros.map((l) => <li>{l}</li>)}</ul>
+      {e.proyectos.some((id) => titulos[id]) && (
+        <div class="rel">
+          <span>Proyectos: </span>
+          {e.proyectos.filter((id) => titulos[id]).map((id, i) => (<>{i > 0 && ' · '}<a href={`/proyectos/${id}/`}>{titulos[id]}</a></>))}
+        </div>
+      )}
+    </div>
+  ))}
+
+  <h2 id="educacion">Educación</h2>
+  {educacion.map((e) => (
+    <div class="entrada">
+      <div class="cab"><h3>{e.titulo}</h3><span class="fecha">{e.fecha}</span></div>
+      <div class="sub">{e.lugar}</div>
+      {e.notas.length > 0 && <ul>{e.notas.map((n) => <li>{n}</li>)}</ul>}
+    </div>
+  ))}
+
+  <h2 id="habilidades">Habilidades</h2>
+  <dl class="def habilidades">
+    {habilidades.map((h) => (
+      <>
+        <dt>{h.area}</dt>
+        <dd><ul class="chips">{h.items.map((i) => <li>{i}</li>)}</ul></dd>
+      </>
+    ))}
+  </dl>
+
+  <h2 id="publicaciones">Publicaciones</h2>
+  <ul class="lista-simple">
+    {publicaciones.map(({ data: p }) => (
+      <li>{p.autores.join(', ')} ({p.anio}). {p.titulo}. <i>{p.publicado_en}</i>.</li>
+    ))}
+  </ul>
+
+  <h2 id="certificaciones">Certificaciones</h2>
+  <table>
+    <thead><tr><th>Curso</th><th>Institución</th><th>Horas</th><th>Año</th></tr></thead>
+    <tbody>
+      {certificaciones.map((c) => (
+        <tr>
+          <td>{c.url ? <a href={c.url}>{c.titulo}</a> : c.titulo}</td>
+          <td>{c.lugar}</td>
+          <td>{c.horas}</td>
+          <td>{c.anio ?? ''}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2 id="distinciones">Distinciones</h2>
+  <ul class="lista-simple">
+    {distinciones.map((d) => <li>{d}</li>)}
+  </ul>
+</Base>

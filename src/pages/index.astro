@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITIO } from '../config';
+import { areas } from '../data/cv';
+---
+
+<Base>
+  <h1>Hola, soy Keiner</h1>
+  <p>
+    Soy ingeniero oceanográfico de la <a class="inst" href="https://www.udea.edu.co/">Universidad de Antioquia</a> e investigador en el <strong class="inst">Centro de Investigaciones Oceanográficas e Hidrográficas del Pacífico</strong>, en San Andrés de Tumaco (Colombia).
+    Me especializo en <strong class="inst">modelación numérica de procesos costeros y oceánicos</strong>: hidrodinámica, transporte de sedimentos y morfodinámica en ambientes costeros y estuarinos.
+    Implemento, calibro y valido modelos como Delft3D, XBeach, CROCO y FVCOM, y administro los entornos de computación de alto rendimiento (HPC) donde se ejecutan estas simulaciones.
+    También desarrollo herramientas para automatizar el procesamiento y el control de calidad de la información oceanográfica.
+    En este sitio comparto mis proyectos, publicaciones y material de trabajo.
+  </p>
+
+  <h2>Áreas de trabajo</h2>
+  <dl class="def">
+    {areas.map((a) => (
+      <>
+        <dt>{a.area}</dt>
+        <dd>{a.texto} {a.ancla && <a class="mas" href={`/proyectos/#${a.ancla}`}>Ver proyectos →</a>}</dd>
+      </>
+    ))}
+  </dl>
+
+  <h2>Contacto</h2>
+  <p>
+    Estoy abierto a colaboraciones en modelación costera, software científico y visualización de datos
+    oceanográficos. Escríbeme a <a href={`mailto:${SITIO.correo}`}>{SITIO.correo}</a>.
+  </p>
+</Base>

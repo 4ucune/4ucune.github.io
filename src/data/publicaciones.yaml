@@ -1,0 +1,19 @@
+# Publicaciones. Cada una necesita un "id" único (sin espacios).
+# En "autores" escribe tu nombre exactamente como en AUTOR_PROPIO (src/pages/publicaciones.astro)
+# para que aparezca en negrita. En "enlaces" puedes poner DOI, PDF, Código, Datos…
+
+- id: toro-2021-erosion-antioquia
+  anio: 2021
+  tipo: Capítulo
+  autores: ["Toro, V. G.", "Londoño, G. S.", "Ruiz-Murillo, K. J.", "Calderón-Burgos, J."]
+  titulo: "Subcomponente: Modelación del transporte de sedimentos"
+  publicado_en: "En: Gobernación de Antioquia, Universidad de Antioquia, Universidad Nacional y Universidad del Norte (Eds.), Erosión costera en el litoral antioqueño. Compilación de resultados. Medellín, Colombia, pp. 173–181"
+  enlaces: {}
+
+- id: calderon-2019-modos-cartagena
+  anio: 2019
+  tipo: Artículo
+  autores: ["Calderón-Burgos, J.", "Ruiz-Murillo, K. J.", "Toro, V. G."]
+  titulo: "Análisis de los modos propios de oscilación de la bahía de Cartagena (Colombia)"
+  publicado_en: "Boletín Científico CIOH, 38(1), pp. 20–26"
+  enlaces: {}

@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+// Tu nombre tal como aparece en las listas de autores (se resalta en negrita)
+const AUTOR_PROPIO = 'Ruiz-Murillo, K. J.';
+
+const publicaciones = (await getCollection('publicaciones')).sort((a, b) => b.data.anio - a.data.anio);
+---
+
+<Base titulo="Publicaciones" descripcion="Artículos, capítulos e informes.">
+  <h1>Publicaciones</h1>
+  <p>Artículos, capítulos de libro e informes. Solo incluyo documentos públicos o cuya difusión está autorizada.</p>
+
+  {publicaciones.map(({ data: p }) => (
+    <div class="entrada">
+      <div class="cab"><h3>{p.titulo}</h3><span class="fecha">{p.anio}</span></div>
+      <div class="sub">
+        {p.autores.map((a, i) => (<>{i > 0 && ', '}{a === AUTOR_PROPIO ? <b>{a}</b> : a}</>))}
+      </div>
+      <div class="desc"><i>{p.publicado_en}</i>.</div>
+      <div class="tags">
+        {p.tipo}
+        {Object.entries(p.enlaces).map(([k, url]) => <> · <a href={url}>{k}</a></>)}
+      </div>
+    </div>
+  ))}
+</Base>

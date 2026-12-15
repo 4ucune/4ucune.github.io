@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntradaProyecto from '../../components/EntradaProyecto.astro';
+import { proyectosPublicados, GRUPOS } from '../../lib/proyectos';
+
+const proyectos = await proyectosPublicados();
+// Solo los grupos que tienen al menos un proyecto, en el orden de GRUPOS
+const grupos = GRUPOS.map((g) => ({ ...g, items: proyectos.filter((p) => p.data.tipo === g.tipo) }))
+  .filter((g) => g.items.length > 0);
+---
+
+<Base titulo="Proyectos" descripcion="Proyectos de modelación numérica, HPC y software científico.">
+  <h1>Proyectos</h1>
+  <p>Cada proyecto tiene una página con el problema, el método, los resultados y lo que aprendí.</p>
+  <p class="indice">
+    {grupos.map((g, i) => (<>{i > 0 && ' · '}<a href={`#${g.ancla}`}>{g.titulo}</a> ({g.items.length})</>))}
+  </p>
+
+  {grupos.map((g) => (
+    <section>
+      <h2 id={g.ancla}>{g.titulo}</h2>
+      {g.items.map((p) => <EntradaProyecto p={p} />)}
+    </section>
+  ))}
+</Base>

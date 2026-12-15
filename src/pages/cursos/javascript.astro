@@ -1,0 +1,30 @@
+---
+// El curso es un HTML independiente (public/cursos/javascript/curso.html) que se muestra
+// dentro del sitio. Al estar incrustado, el curso adopta el estilo y el tema del sitio,
+// y esta página mantiene la dirección al día (/cursos/javascript/#m5 = módulo 5).
+import Base from '../../layouts/Base.astro';
+---
+
+<Base titulo="Curso de JavaScript" descripcion="JavaScript desde la memoria: 20 módulos con código ejecutable." completo>
+  <iframe id="curso" class="marco-curso" title="Curso: JavaScript desde la memoria"></iframe>
+</Base>
+
+<script>
+  const CURSO = '/cursos/javascript/curso.html';
+  const marco = document.getElementById('curso') as HTMLIFrameElement;
+
+  // Abre el módulo que indique la dirección (p. ej. #m5)
+  marco.src = CURSO + location.hash;
+
+  // El curso avisa qué módulo se está viendo: actualiza la dirección y el título de la pestaña
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.data?.tipo !== 'ruta') return;
+    if (location.hash !== '#' + e.data.hash) history.replaceState(null, '', '#' + e.data.hash);
+    document.title = `${e.data.titulo} · Curso de JavaScript · Keiner Ruiz`;
+  });
+
+  // Si cambias la dirección a mano, el curso va a ese módulo
+  window.addEventListener('hashchange', () => {
+    if (marco.contentWindow) marco.contentWindow.location.hash = location.hash;
+  });
+</script>

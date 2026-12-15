@@ -1,0 +1,105 @@
+---
+// Plantilla común: barra superior, barra lateral de perfil y pie de página.
+import '../styles/global.css';
+import { SITIO, MENU } from '../config';
+import Icono from '../components/Icono.astro';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  completo?: boolean; // true = sin barra lateral ni pie (p. ej. para mostrar un curso a pantalla completa)
+}
+const { titulo, descripcion = SITIO.descripcion, completo = false } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} · ${SITIO.nombreCorto}` : SITIO.nombre;
+
+// Marca el enlace del menú de la sección actual
+const ruta = Astro.url.pathname;
+const activo = (href: string) => (href === '/' ? ruta === '/' : ruta.startsWith(href));
+const anio = new Date().getFullYear();
+const actualizado = new Date().toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={new URL(ruta, Astro.site)} />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    <meta name="generator" content={Astro.generator} />
+    <!-- Aplica el tema guardado antes de pintar, para que no parpadee -->
+    <script is:inline>
+      const t = localStorage.getItem('tema') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = t;
+    </script>
+  </head>
+  <body class:list={{ completo }}>
+    <header class="sitio">
+      <div class="top">
+        <a class="nombre" href="/">{SITIO.nombreCorto}</a>
+        <nav aria-label="Principal">
+          {MENU.map((m) => (
+            <a href={m.href} aria-current={activo(m.href) ? 'page' : undefined}>{m.texto}</a>
+          ))}
+        </nav>
+        <button id="tema" type="button" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">◐</button>
+      </div>
+    </header>
+
+    {completo ? (
+      <slot />
+    ) : (
+    <>
+    <div class="wrap">
+      <aside class="perfil">
+        {SITIO.foto ? (
+          <img class="foto" src={SITIO.foto} alt={`Foto de ${SITIO.nombre}`} width="180" height="200" />
+        ) : (
+          <svg class="foto" viewBox="0 0 180 200" role="img" aria-label="Foto de perfil">
+            <circle cx="90" cy="78" r="34" fill="#b9c3c9" />
+            <path d="M28 200c4-44 30-66 62-66s58 22 62 66" fill="#b9c3c9" />
+          </svg>
+        )}
+        <p class="n">{SITIO.nombre}</p>
+        <p class="rol">{SITIO.rol}</p>
+        <ul>
+          <li><Icono nombre="ubicacion" /><span>{SITIO.ubicacion}</span></li>
+          <li><Icono nombre="institucion" /><span>{SITIO.institucion}</span></li>
+          <li><Icono nombre="correo" /><a href={`mailto:${SITIO.correo}`}>Correo electrónico</a></li>
+          <li><Icono nombre="github" /><a href={SITIO.github}>GitHub</a></li>
+          <li><Icono nombre="linkedin" /><a href={SITIO.linkedin}>LinkedIn</a></li>
+          {SITIO.orcid && <li><Icono nombre="orcid" /><a href={SITIO.orcid}>ORCID</a></li>}
+          {SITIO.cvPdf && <li><Icono nombre="documento" /><a href={SITIO.cvPdf}>CV (PDF)</a></li>}
+        </ul>
+      </aside>
+
+      <main>
+        <slot />
+      </main>
+    </div>
+
+    <footer class="sitio">
+      © {anio} {SITIO.nombre} · Actualizado el {actualizado} · Hecho con <a href="https://astro.build">Astro</a>
+    </footer>
+    </>
+    )}
+
+    <script>
+      const boton = document.getElementById('tema')!;
+      boton.addEventListener('click', () => {
+        const raiz = document.documentElement;
+        const nuevo = raiz.dataset.theme === 'dark' ? 'light' : 'dark';
+        raiz.dataset.theme = nuevo;
+        localStorage.setItem('tema', nuevo);
+        // Avisa a los contenidos incrustados (p. ej. el curso) para que cambien también
+        document.querySelectorAll('iframe').forEach((f) =>
+          f.contentWindow?.postMessage({ tipo: 'tema', valor: nuevo }, location.origin),
+        );
+      });
+    </script>
+  </body>
+</html>
