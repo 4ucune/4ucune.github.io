@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · Inferencia estadística · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">02 · Inferencia</div>
+  <ol>
+    <li><a href="#intro">De la muestra a la población</a></li>
+    <li><a href="#tlc">El teorema del límite central</a></li>
+    <li><a href="#distribuciones">Las distribuciones t, χ² y F</a></li>
+    <li><a href="#intervalos">Intervalos de confianza</a></li>
+    <li><a href="#hipotesis">Pruebas de hipótesis</a></li>
+    <li><a href="#correlacion">¿Es significativa una correlación?</a></li>
+    <li><a href="#propagacion">Propagación de errores</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 02</span><h1 id="intro">Inferencia estadística</h1></div>
+
+<p class="lead">Medimos una muestra; queremos hablar de la población. La inferencia estadística convierte un número calculado con datos, como una media o una correlación, en una afirmación sobre el océano <strong class="c">acompañada de su incertidumbre</strong>: un intervalo de confianza o la probabilidad de equivocarnos al rechazar una hipótesis.</p>
+
+<p>En el módulo 01 vimos que la media muestral \(\bar x\) estima la media de la población \(\mu\). Pero si repitiéramos la campaña, \(\bar x\) saldría distinta: es una variable aleatoria con su propia distribución, la <strong>distribución muestral</strong>. Todo este módulo descansa en conocer esa distribución. Con ella podemos decir, por ejemplo, entre qué valores esperamos que esté \(\mu\) con 95 % de confianza.</p>
+
+<div class="caja aviso"><span class="t">La suposición que casi nunca se cumple</span>
+<p>Todo lo de este módulo supone que los \(N\) datos son <strong>independientes</strong>. Las series oceanográficas casi nunca lo son: una medición horaria de temperatura se parece mucho a la de la hora anterior. Con datos correlacionados, el número de datos independientes \(N^*\) es menor que \(N\) (Pallàs, 2013, p. 68), y las fórmulas de este módulo deben usarse con \(N^*\). El módulo 03 enseña a estimarlo.</p></div>
+
+<h2 id="tlc">El teorema del límite central</h2>
+
+<p>Sean \(x_1, \dots, x_N\) variables aleatorias independientes e idénticamente distribuidas, con media \(\mu\) y varianza \(\sigma^2\) finita y distinta de cero. El <strong>teorema del límite central</strong> afirma que, cuando \(N\) crece, la media muestral tiende a una distribución normal (Pallàs, 2013, p. 29; Thomson y Emery, 2014, secc. 3.6):</p>
+$$\bar x = \frac{1}{N}\sum_{i=1}^{N} x_i \;\longrightarrow\; \mathcal{N}\!\left(\mu,\; \frac{\sigma^2}{N}\right), \qquad z = \frac{\bar x - \mu}{\sigma/\sqrt{N}} \;\longrightarrow\; \mathcal{N}(0, 1).$$
+<p>Dos cosas notables. La primera: <strong>el teorema no dice nada de la distribución de cada \(x_i\)</strong>, que puede ser asimétrica, uniforme o de Rayleigh; solo habla de la distribución de su media. La segunda: la desviación de la media, \(\sigma/\sqrt N\), llamada <strong>error estándar</strong>, es la misma que obtuvimos en el módulo 00 al promediar ruido. Ahora sabemos además su forma.</p>
+
+<div class="demo" id="demo-tlc">
+  <div class="t">La media de datos muy asimétricos se vuelve normal</div>
+  <canvas width="700" height="290"></canvas>
+  <div class="ctl">
+    <label>Datos por media N <input type="range" id="t-n" min="1" max="50" step="1" value="1"> <span id="t-n-v"></span></label>
+  </div>
+  <div class="lect" id="t-lect"></div>
+</div>
+
+<p>La demostración usa datos de una distribución exponencial,, muy asimétrica. Con \(N = 1\) el histograma es la propia exponencial; con \(N = 5\) ya se parece a una campana algo inclinada; con \(N = 30\) la curva normal \(\mathcal N(\mu, \sigma^2/N)\) lo describe casi perfectamente.</p>
+
+<div class="py" data-titulo="el teorema del límite central, con números"><textarea>
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(1)
+mu = sigma = 1.0                      # una exponencial de media 1 tiene sigma = 1
+for N in [1, 5, 30]:
+    medias = rng.exponential(mu, size=(20000, N)).mean(axis=1)
+    asim = stats.skew(medias)
+    print(f"N = {N:2d}: desviación de las medias = {medias.std():.3f} "
+          f"(σ/√N = {sigma/np.sqrt(N):.3f})   asimetría = {asim:+.2f}")
+print("La asimetría de la media de una exponencial vale 2/√N: 2.00, 0.89, 0.37")
+</textarea></div>
+
+<p>La desviación de las medias sigue \(\sigma/\sqrt N\) para cualquier \(N\), y la asimetría decae como \(2/\sqrt N\) (la de una exponencial es 2, y la asimetría de una suma de \(N\) variables independientes iguales se divide por \(\sqrt N\)). El "\(N\) suficientemente grande" depende de qué tan asimétricos sean los datos: para datos casi simétricos bastan unos pocos; para datos muy sesgados hacen falta decenas.</p>
+
+<h2 id="distribuciones">Las distribuciones t, χ² y F</h2>
+
+<p>El estadístico \(z\) necesita la desviación verdadera \(\sigma\), que casi nunca conocemos. Al reemplazarla por la estimada \(s\) aparece una fuente extra de incertidumbre, y el resultado deja de ser normal. Tres distribuciones, todas definidas para datos normales e independientes, cubren los casos habituales (Pallàs, 2013, pp. 32–35):</p>
+
+<table>
+<thead><tr><th>Distribución</th><th>Estadístico</th><th>Grados de libertad</th><th>Sirve para</th></tr></thead>
+<tbody>
+<tr><td>t de Student</td><td>\(t = \dfrac{\bar x - \mu}{s/\sqrt{N}}\)</td><td class="n">\(\nu = N-1\)</td><td>La media, con \(\sigma\) desconocida</td></tr>
+<tr><td>\(\chi^2\) (ji cuadrada)</td><td>\(\chi^2 = \dfrac{(N-1)\,s^2}{\sigma^2}\)</td><td class="n">\(\nu = N-1\)</td><td>La varianza; también los espectros (módulo 10)</td></tr>
+<tr><td>F de Fisher</td><td>\(F = s_1^2 / s_2^2\)</td><td class="n">\(\nu_1 = N_1 - 1,\ \nu_2 = N_2 - 1\)</td><td>Comparar dos varianzas o dos picos espectrales</td></tr>
+</tbody>
+</table>
+
+<p>En los tres casos, \(\nu\) es el número de datos independientes menos el número de parámetros que estimamos con ellos (Pallàs, 2013, p. 35): al calcular \(s\) ya usamos los datos para estimar la media, y perdemos un grado de libertad, como vimos con el \(N-1\) de la varianza en el módulo 01. Aquí, \(s\) es la desviación estándar muestral con \(N-1\) en el denominador.</p>
+
+<div class="py" data-titulo="la t de Student frente a la normal"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy import stats
+
+x = np.linspace(-5, 5, 400)
+plt.plot(x, stats.norm.pdf(x), "k", lw=2, label="normal")
+for nu in [2, 5, 30]:
+    plt.plot(x, stats.t.pdf(x, nu), lw=1.4, label=f"t, ν = {nu}")
+plt.xlabel("valor del estadístico"); plt.ylabel("densidad"); plt.legend()
+plt.show()
+
+for nu in [2, 5, 10, 30, 100]:
+    print(f"ν = {nu:3d}: valor crítico al 95 % (dos colas) = {stats.t.ppf(0.975, nu):.3f}")
+print(f"normal : {stats.norm.ppf(0.975):.3f}")
+</textarea></div>
+
+<p>Con pocos grados de libertad la t tiene colas mucho más pesadas que la normal, y el valor crítico al 95 % pasa de 1.96 a 2.57 con \(\nu = 5\) o a 4.30 con \(\nu = 2\). Con \(\nu = 30\) la diferencia con la normal ya es pequeña. De ahí la regla práctica de usar \(z\) con muestras grandes y \(t\) con muestras pequeñas (Pallàs, 2013, p. 31).</p>
+
+<h2 id="intervalos">Intervalos de confianza</h2>
+
+<p>Un intervalo de confianza al \(100(1-\alpha)\,\%\) es un intervalo calculado con los datos que, si repitiéramos el muestreo muchas veces, contendría el valor verdadero en esa fracción de los casos. Para la media, con \(\sigma\) desconocida (Pallàs, 2013, p. 33):</p>
+$$\bar x - t_{\alpha/2,\,\nu}\,\frac{s}{\sqrt N} \;<\; \mu \;<\; \bar x + t_{\alpha/2,\,\nu}\,\frac{s}{\sqrt N}, \qquad \nu = N - 1,$$
+<p>donde \(t_{\alpha/2,\nu}\) es el valor que deja una probabilidad \(\alpha/2\) en la cola superior de la t. Para la varianza, como la \(\chi^2\) no es simétrica, los dos extremos usan cuantiles distintos (Pallàs, 2013, p. 34):</p>
+$$\frac{(N-1)\,s^2}{\chi^2_{\nu,\,1-\alpha/2}} \;<\; \sigma^2 \;<\; \frac{(N-1)\,s^2}{\chi^2_{\nu,\,\alpha/2}},$$
+<p>con \(\chi^2_{\nu,q}\) el cuantil \(q\) de la distribución. Es la misma estructura del intervalo de confianza de un espectro que usamos en el módulo 10.</p>
+
+<div class="caja"><span class="t">Qué significa "95 % de confianza"</span>
+<p>No significa que \(\mu\) tenga 95 % de probabilidad de estar en <em>este</em> intervalo: \(\mu\) es un número fijo, y está o no está. Significa que el <em>procedimiento</em> acierta 95 de cada 100 veces. El siguiente bloque lo comprueba repitiendo el muestreo muchas veces.</p></div>
+
+<div class="py" data-titulo="¿cuántas veces acierta el intervalo?"><textarea>
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(3)
+mu, sigma, N, repeticiones = 12.0, 0.8, 8, 10000
+x = rng.normal(mu, sigma, size=(repeticiones, N))
+media, s = x.mean(axis=1), x.std(axis=1, ddof=1)
+
+for nombre, critico in [("t de Student", stats.t.ppf(0.975, N - 1)), ("normal (z)  ", stats.norm.ppf(0.975))]:
+    semi = critico * s / np.sqrt(N)
+    acierta = np.abs(media - mu) < semi
+    print(f"{nombre}: el intervalo contiene a μ en el {100*acierta.mean():.1f} % de los casos")
+</textarea></div>
+
+<p>Con \(N = 8\), el intervalo construido con la t acierta en el 95 % de los casos, como promete; el construido con la normal, usando \(s\) como si fuera \(\sigma\), acierta en menos, alrededor del 91 %. Es un intervalo demasiado optimista: promete más confianza de la que tiene.</p>
+
+<h2 id="hipotesis">Pruebas de hipótesis</h2>
+
+<p>Una prueba de hipótesis decide entre dos afirmaciones excluyentes sobre la población: la <strong>hipótesis nula</strong> \(H_0\) y la <strong>alternativa</strong> \(H_1\). Pallàs (2013, pp. 35–36) la organiza en cinco pasos:</p>
+<ol>
+  <li>Fijar el nivel de confianza \(1-\alpha\), por ejemplo 95 %.</li>
+  <li>Plantear \(H_0\) y \(H_1\), de modo que rechazar \(H_0\) implique únicamente \(H_1\).</li>
+  <li>Elegir el estadístico (\(z\), \(t\), \(\chi^2\), \(F\)…).</li>
+  <li>Definir la región crítica: los valores del estadístico que llevan a rechazar \(H_0\).</li>
+  <li>Calcular el estadístico con los datos y concluir.</li>
+</ol>
+
+<p>Al decidir podemos equivocarnos de dos maneras (Thomson y Emery, 2014, secc. 3.14 y tabla 3.9):</p>
+<table>
+<thead><tr><th></th><th>\(H_0\) es verdadera</th><th>\(H_0\) es falsa</th></tr></thead>
+<tbody>
+<tr><td><strong>No rechazamos \(H_0\)</strong></td><td>Correcto (probabilidad \(1-\alpha\))</td><td>Error de tipo II (probabilidad \(\beta\))</td></tr>
+<tr><td><strong>Rechazamos \(H_0\)</strong></td><td>Error de tipo I (probabilidad \(\alpha\))</td><td>Correcto: la <strong>potencia</strong> de la prueba, \(1-\beta\)</td></tr>
+</tbody>
+</table>
+<p>La prueba es de <strong>dos colas</strong> si nos interesa cualquier diferencia (\(H_1: \theta \ne \theta_0\)), y de <strong>una cola</strong> si solo nos interesa un sentido (\(H_1: \theta > \theta_0\)); la elección depende de la forma de la hipótesis alternativa (Thomson y Emery, 2014, secc. 3.14).</p>
+
+<p><strong>Ejemplo: ¿cambió la media?</strong> Para comparar las medias de dos muestras independientes de poblaciones normales con la misma varianza se usa (Pallàs, 2013, p. 34)</p>
+$$t = \frac{\bar x_1 - \bar x_2}{s_p\sqrt{\dfrac{1}{N_1} + \dfrac{1}{N_2}}}, \qquad s_p^2 = \frac{(N_1-1)\,s_1^2 + (N_2-1)\,s_2^2}{N_1 + N_2 - 2}, \qquad \nu = N_1 + N_2 - 2,$$
+<p>con \(s_1, s_2\) calculadas con \(N-1\). El bloque siguiente compara dos campañas sintéticas de salinidad superficial en una estación, una por año, con diez lances cada una.</p>
+
+<div class="py" data-titulo="diferencia de dos medias"><textarea>
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(7)
+campana1 = rng.normal(33.10, 0.25, 10)     # salinidad, año 1
+campana2 = rng.normal(33.35, 0.25, 10)     # salinidad, año 2 (la media verdadera sí cambió)
+
+n1, n2 = len(campana1), len(campana2)
+sp2 = ((n1-1)*campana1.var(ddof=1) + (n2-1)*campana2.var(ddof=1)) / (n1 + n2 - 2)
+t = (campana1.mean() - campana2.mean()) / np.sqrt(sp2 * (1/n1 + 1/n2))
+nu = n1 + n2 - 2
+critico = stats.t.ppf(0.975, nu)
+p = 2 * stats.t.sf(abs(t), nu)
+
+print(f"medias: {campana1.mean():.3f} y {campana2.mean():.3f}")
+print(f"t = {t:.2f}, ν = {nu}, valor crítico al 95 % = ±{critico:.2f}, valor p = {p:.3f}")
+print("Se rechaza H0 (medias iguales)" if abs(t) > critico else "No se puede rechazar H0")
+print("comprobación con scipy:", stats.ttest_ind(campana1, campana2))
+</textarea></div>
+
+<p>El <strong>valor p</strong> es la probabilidad de obtener un estadístico al menos tan extremo como el observado si \(H_0\) fuera cierta. Rechazamos \(H_0\) cuando \(p < \alpha\). No rechazar \(H_0\) no prueba que sea cierta: puede que la diferencia exista y la muestra sea demasiado pequeña para detectarla, que es un error de tipo II.</p>
+
+<h2 id="correlacion">¿Es significativa una correlación?</h2>
+
+<p>Con pocos datos, una correlación alta puede aparecer por azar entre variables independientes. Para muestras independientes de una población normal bivariada en la que la correlación verdadera es cero, el estadístico</p>
+$$t = \frac{r\,\sqrt{N-2}}{\sqrt{1 - r^2}}$$
+<p>sigue una distribución t con \(\nu = N - 2\) grados de libertad (se pierden dos porque la correlación usa las dos medias). Despejando \(r\), el valor crítico por encima del cual rechazamos \(H_0: \rho = 0\) es</p>
+$$r_c = \frac{t_{\alpha/2,\,\nu}}{\sqrt{\nu + t_{\alpha/2,\,\nu}^2}}.$$
+<p>Thomson y Emery (2014, apéndice E) tabulan estos valores críticos. El bloque siguiente los reproduce con la fórmula.</p>
+
+<div class="py" data-titulo="valores críticos de la correlación"><textarea>
+import numpy as np
+from scipy import stats
+
+def r_critico(nu, alfa=0.05):
+    t = stats.t.ppf(1 - alfa/2, nu)
+    return t / np.sqrt(nu + t**2)
+
+tabla_TE = {5: (0.754, 0.874), 10: (0.576, 0.708), 20: (0.423, 0.537), 30: (0.349, 0.449), 60: (0.250, 0.325)}
+print("  ν    5 % fórmula  (tabla)   1 % fórmula  (tabla)")
+for nu, (t5, t1) in tabla_TE.items():
+    print(f"{nu:4d}    {r_critico(nu):.3f}      ({t5:.3f})    {r_critico(nu, 0.01):.3f}      ({t1:.3f})")
+</textarea></div>
+
+<p>La fórmula reproduce la tabla del libro. Con 12 datos (\(\nu = 10\)), una correlación de 0.5 <em>no</em> es significativa al 5 %: hace falta superar 0.576. Con 62 datos (\(\nu = 60\)), basta con 0.25.</p>
+
+<p>Dos advertencias de Thomson y Emery (2014, secc. 3.13):</p>
+<ul>
+  <li><strong>Correlación no es causa.</strong> Una correlación alta no implica que \(x\) cause \(y\), ni que \(x\) vaya a predecir \(y\) en el futuro: ambas pueden responder a un tercer factor.</li>
+  <li><strong>El ruido de medición reduce la correlación.</strong> Los errores aleatorios suman varianza a \(x\) y a \(y\) pero no covarianza, de modo que la correlación calculada con datos ruidosos es menor, o a lo sumo igual, que la verdadera. El bloque siguiente lo muestra.</li>
+</ul>
+
+<div class="py" data-titulo="el ruido atenúa la correlación"><textarea>
+import numpy as np
+
+rng = np.random.default_rng(4)
+N = 5000
+viento = rng.normal(0, 1, N)
+corriente = 0.9 * viento + np.sqrt(1 - 0.9**2) * rng.normal(0, 1, N)   # correlación verdadera 0.9
+
+for ruido in [0.0, 0.5, 1.0]:
+    xv = viento + ruido * rng.normal(0, 1, N)
+    yc = corriente + ruido * rng.normal(0, 1, N)
+    r = np.corrcoef(xv, yc)[0, 1]
+    teoria = 0.9 / (1 + ruido**2)       # cada variable tiene varianza 1 + ruido²
+    print(f"ruido σ = {ruido:.1f}: r = {r:.3f}   (esperado {teoria:.3f})")
+</textarea></div>
+
+<p>Si \(x\) y \(y\) tienen varianza 1 y se les suma ruido independiente de varianza \(\sigma_e^2\), la covarianza no cambia y cada varianza pasa a \(1 + \sigma_e^2\), de modo que la correlación esperada es \(\rho/(1+\sigma_e^2)\): con ruido de la misma magnitud que la señal, una correlación verdadera de 0.9 se mide como 0.45.</p>
+
+<h2 id="propagacion">Propagación de errores</h2>
+
+<p>Muchas cantidades no se miden: se calculan a partir de otras que tienen error. Si \(q = f(x_1, \dots, x_n)\) y las \(x_i\) tienen errores aleatorios independientes \(\delta x_i\) pequeños, una expansión de Taylor a primer orden da (Pallàs, 2013, pp. 68–69)</p>
+$$\delta q = \sqrt{\left(\frac{\partial q}{\partial x_1}\,\delta x_1\right)^2 + \dots + \left(\frac{\partial q}{\partial x_n}\,\delta x_n\right)^2}.$$
+<p>De ella salen tres reglas útiles:</p>
+<table>
+<thead><tr><th>Operación</th><th>Error</th></tr></thead>
+<tbody>
+<tr><td>Suma o resta, \(q = x \pm y\)</td><td>\(\delta q = \sqrt{\delta x^2 + \delta y^2}\)</td></tr>
+<tr><td>Producto o cociente, \(q = xy\) o \(x/y\)</td><td>\(\dfrac{\delta q}{|q|} = \sqrt{\left(\dfrac{\delta x}{x}\right)^2 + \left(\dfrac{\delta y}{y}\right)^2}\)</td></tr>
+<tr><td>Función de una variable, \(q = f(x)\)</td><td>\(\delta q = |f'(x)|\,\delta x\)</td></tr>
+</tbody>
+</table>
+<p>En la suma se suman las varianzas; en el producto, las varianzas <em>relativas</em>.</p>
+
+<p><strong>Ejemplo: altura significante a partir del espectro.</strong> Con \(H_s = 4\sqrt{m_0}\) (módulo 01), la regla de una variable da \(\delta H_s = 4 \cdot \tfrac{1}{2} m_0^{-1/2}\,\delta m_0\), es decir,</p>
+$$\frac{\delta H_s}{H_s} = \frac{1}{2}\,\frac{\delta m_0}{m_0}:$$
+<p>un error relativo del 10 % en la varianza se traduce en un 5 % en la altura significante.</p>
+
+<p><strong>Ejemplo: transporte por una sección.</strong> El transporte de volumen por un canal rectangular es \(Q = u\,W\,H\), con \(u\) la velocidad media, \(W\) el ancho y \(H\) la profundidad. El bloque compara la fórmula con una simulación de Monte Carlo, que no linealiza nada.</p>
+
+<div class="py" data-titulo="propagación lineal frente a Monte Carlo"><textarea>
+import numpy as np
+
+rng = np.random.default_rng(5)
+u, du = 0.30, 0.05        # m/s
+W, dW = 2000.0, 50.0      # m
+H, dH = 12.0, 1.0         # m
+
+Q = u * W * H
+dQ_lineal = Q * np.sqrt((du/u)**2 + (dW/W)**2 + (dH/H)**2)
+
+M = 200000
+Q_mc = rng.normal(u, du, M) * rng.normal(W, dW, M) * rng.normal(H, dH, M)
+print(f"Q = {Q:.0f} m³/s")
+print(f"error por propagación lineal : {dQ_lineal:.0f} m³/s")
+print(f"error por Monte Carlo        : {Q_mc.std():.0f} m³/s")
+</textarea></div>
+
+<p>Con errores relativos moderados (17 %, 2.5 % y 8 %), la fórmula lineal y la simulación coinciden muy bien. La aproximación empeora cuando algún error relativo es grande, porque la expansión de Taylor a primer orden deja de ser válida; el ejercicio 3 lo explora.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Con 10 inviernos de datos calculas una temperatura media de enero de 5.6 °C. ¿Qué estadístico usas para su intervalo de confianza al 95 %?</div>
+  <button data-fb="Con solo 10 datos y σ desconocida, usar z produce un intervalo demasiado estrecho.">z, con 1.96</button>
+  <button data-ok data-fb="Con σ desconocida y N = 10 se usa la t con ν = 9: el valor crítico es 2.26, no 1.96.">t de Student, con ν = 9</button>
+  <button data-fb="La χ² sirve para el intervalo de la varianza, no de la media.">χ², con ν = 9</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Entre dos series de 22 datos independientes obtienes r = 0.40. ¿Es significativa al 5 %?</div>
+  <button data-fb="Con ν = N − 2 = 20, el valor crítico al 5 % es 0.423 (Thomson y Emery, apéndice E).">Sí, cualquier r mayor que 0.3 lo es</button>
+  <button data-ok data-fb="Con ν = 20, r_c = 0.423. Una correlación de 0.40 no alcanza a rechazar ρ = 0 al 5 %.">No: con ν = 20 hace falta r > 0.423</button>
+  <button data-fb="El valor crítico depende de los grados de libertad: con muchos datos, correlaciones pequeñas sí pueden ser significativas.">Ninguna correlación menor que 0.5 es significativa</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Un intervalo de confianza con pocos datos</span>
+<p>Un CTD da estas 8 temperaturas (°C) a 50 m en lances repetidos: 18.42, 18.37, 18.51, 18.45, 18.39, 18.48, 18.44, 18.40. Calcula el intervalo de confianza al 95 % de la media con la t y con la normal, y el de la desviación estándar con la \(\chi^2\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+import numpy as np
+from scipy import stats
+
+T = np.array([18.42, 18.37, 18.51, 18.45, 18.39, 18.48, 18.44, 18.40])
+N, m, s = len(T), T.mean(), T.std(ddof=1)
+nu = N - 1
+for nombre, c in [("t", stats.t.ppf(0.975, nu)), ("z", stats.norm.ppf(0.975))]:
+    print(f"media con {nombre}: {m:.3f} ± {c*s/np.sqrt(N):.3f} °C")
+lo = np.sqrt(nu * s**2 / stats.chi2.ppf(0.975, nu))
+hi = np.sqrt(nu * s**2 / stats.chi2.ppf(0.025, nu))
+print(f"desviación: s = {s:.4f} °C, intervalo al 95 %: [{lo:.4f}, {hi:.4f}] °C")
+</textarea></div>
+<p>El intervalo de la media con la t es más ancho que con la normal, porque con 8 datos el valor crítico es 2.36 en lugar de 1.96. El intervalo de la desviación es muy asimétrico y ancho: con 8 datos, la desviación verdadera puede ser bastante mayor que la estimada. Estimar una varianza con precisión exige muchos más datos que estimar una media.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Correlaciones por azar</span>
+<p>Genera 10 000 pares de series <em>independientes</em> de 12 datos cada una y calcula su correlación. ¿Qué fracción supera en valor absoluto el valor crítico al 5 % para \(\nu = 10\)? ¿Y si pruebas 20 pares de variables a la vez y te quedas con la mejor correlación?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(8)
+N, M = 12, 10000
+x, y = rng.normal(size=(M, N)), rng.normal(size=(M, N))
+xc, yc = x - x.mean(1, keepdims=True), y - y.mean(1, keepdims=True)
+r = (xc*yc).sum(1) / np.sqrt((xc**2).sum(1) * (yc**2).sum(1))
+nu = N - 2
+t = stats.t.ppf(0.975, nu); rc = t / np.sqrt(nu + t**2)
+print(f"r crítico = {rc:.3f}; fracción de correlaciones 'significativas' por azar: {np.mean(np.abs(r) > rc):.3f}")
+mejor = np.abs(r[:M//20*20]).reshape(-1, 20).max(axis=1)
+print(f"si eliges la mejor de 20: supera el crítico en el {100*np.mean(mejor > rc):.0f} % de los casos")
+</textarea></div>
+<p>Alrededor del 5 % de las correlaciones entre series independientes resultan "significativas": es exactamente la probabilidad \(\alpha\) de error de tipo I. Si se prueban 20 variables y se reporta la mejor, la probabilidad de encontrar al menos una correlación "significativa" por azar sube a \(1 - 0.95^{20} \approx 64\,\%\). Al buscar entre muchas variables o muchos retrasos hay que exigir un nivel más estricto.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Cuándo falla la propagación lineal</span>
+<p>En el bloque del transporte, aumenta el error de la velocidad a \(\delta u = 0.15\) m/s (50 %) y después a 0.25 m/s. Compara de nuevo la fórmula lineal con Monte Carlo. Calcula también la propagación del error para \(q = 1/u\) con \(u = 0.30 \pm 0.10\) m/s.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+import numpy as np
+
+rng = np.random.default_rng(6)
+u, W, dW, H, dH = 0.30, 2000.0, 50.0, 12.0, 1.0
+for du in [0.05, 0.15, 0.25]:
+    Q = u * W * H
+    lineal = Q * np.sqrt((du/u)**2 + (dW/W)**2 + (dH/H)**2)
+    mc = (rng.normal(u, du, 200000) * rng.normal(W, dW, 200000) * rng.normal(H, dH, 200000)).std()
+    print(f"δu = {du:.2f}: lineal {lineal:6.0f}   Monte Carlo {mc:6.0f} m³/s")
+
+uu = rng.normal(0.30, 0.10, 200000)
+q = 1 / uu
+print(f"\nq = 1/u: lineal δq = {0.10/0.30**2:.2f}")
+print(f"Monte Carlo: percentiles 2.5, 50 y 97.5 de q = {np.percentile(q, [2.5, 50, 97.5]).round(2)}")
+</textarea></div>
+<p>Como \(Q\) es lineal en \(u\), la fórmula sigue coincidiendo con Monte Carlo aunque el error relativo de \(u\) sea grande. Con \(q = 1/u\) es distinto: la función es muy curva cerca de cero, y con un 33 % de error en \(u\) la distribución de \(q\) se vuelve asimétrica, con una cola larga hacia valores grandes. Una sola cifra \(\pm\delta q\) ya no la describe; los percentiles de Monte Carlo sí.</p>
+</details></div>
+
+<div class="pie-mod"><a href="m01-probabilidad.html">← 01 · Probabilidad</a><a href="m03-dependencia.html">03 · Dependencia temporal →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-tlc canvas');
+  const tn = document.getElementById('t-n');
+  const r = Curso.azar(21), M = 4000;
+  const base = Array.from({ length: M * 50 }, () => -Math.log(1 - r.u()));   // exponencial de media 1
+  function dibujar() {
+    const N = +tn.value;
+    document.getElementById('t-n-v').textContent = N;
+    const medias = [];
+    for (let i = 0; i < M; i++) { let s = 0; for (let j = 0; j < N; j++) s += base[i * 50 + j]; medias.push(s / N); }
+    const a = 0, b = 4, B = 60, w = (b - a) / B, n = new Array(B).fill(0);
+    medias.forEach((v) => { const k = Math.floor((v - a) / w); if (k >= 0 && k < B) n[k]++; });
+    const xc = n.map((_, k) => a + (k + 0.5) * w), dens = n.map((c) => c / (M * w));
+    const sd = 1 / Math.sqrt(N), xx = [], pp = [];
+    for (let x = a; x <= b; x += 0.01) { xx.push(x); pp.push(Math.exp(-((x - 1) ** 2) / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI))); }
+    Curso.graf(cv, [{ x: xc, y: dens, barras: true, anchoBarra: w, color: 0, alfa: 0.4, nombre: 'medias simuladas' },
+      { x: xx, y: pp, color: 1, ancho: 2.2, nombre: 'normal N(μ, σ²/N)' }],
+      { xlim: [a, b], ylim: [0, Math.max(1.05, ...dens, ...pp) * 1.05], xlab: 'media de N datos', ylab: 'densidad' });
+    document.getElementById('t-lect').textContent = `Cada barra resume ${M} medias de N = ${N} datos de una exponencial de media 1. Error estándar teórico σ/√N = ${sd.toFixed(3)}.`;
+  }
+  tn.addEventListener('input', dibujar);
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

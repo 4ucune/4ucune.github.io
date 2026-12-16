@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 · Circulación meridional y abisal · Introducción a la oceanografía física</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+<script src="assets/datos/argo_perfiles.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Introducción a la oceanografía física</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">10 · Circulación meridional y abisal</div>
+  <ol>
+    <li><a href="#intro">El océano debajo del primer kilómetro</a></li>
+    <li><a href="#formacion">Dónde se forma el agua profunda</a></li>
+    <li><a href="#mezcla">Lo que devuelve el agua a la superficie</a></li>
+    <li><a href="#stommel-arons">El modelo de Stommel y Arons</a></li>
+    <li><a href="#observaciones">Lo que muestran las observaciones</a></li>
+    <li><a href="#vuelco">La circulación de vuelco y el clima</a></li>
+    <li><a href="#acc">La Corriente Circumpolar Antártica</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 10</span><h1 id="intro">Circulación meridional y abisal</h1></div>
+
+<p class="lead">El viento mueve con fuerza el primer kilómetro del océano. Debajo está la mayor parte de su volumen: agua fría, con temperatura potencial menor de 4 °C, que llega hasta 4 o 5 km de profundidad. Stewart (cap. 13, p. 211) resume su origen: se forma cuando agua fría y densa se hunde en unos pocos lugares de latitudes altas, se extiende por las cuencas y <strong class="c">la mezcla la sube de nuevo, lentamente, a través de la termoclina</strong>. Este módulo trata de esa circulación: dónde empieza, qué la mueve, cómo la explica la teoría y qué papel tiene en el clima.</p>
+
+<p>Las fuentes son el capítulo 13 de Stewart, la sección 7.10 de DPO (con su capítulo suplementario S7) y el capítulo 17 de las notas de OCN 620.</p>
+
+<p>Primero, los nombres. Stewart (p. 211–212) enumera cuatro: circulación abisal, circulación termohalina, circulación de vuelco meridional y "cinta transportadora" global. El término <em>termohalina</em> casi ha desaparecido de la literatura, explica, porque el flujo no lo mueven las diferencias de densidad y porque nunca se definió con claridad (Wunsch, 2002, citado por Stewart). La <strong>circulación de vuelco meridional</strong> (MOC, por sus siglas en inglés) sí está bien definida: es el promedio zonal del flujo, dibujado en función de la profundidad y la latitud. Muestra dónde importa el flujo vertical, pero esconde todo lo que hacen los giros. Stewart, siguiendo a Wunsch, define la circulación profunda como la circulación de masa, y advierte que el calor, la sal o el oxígeno no circulan igual: el Atlántico norte importa calor y exporta oxígeno.</p>
+
+<h2 id="formacion">Dónde se forma el agua profunda</h2>
+
+<p>El agua se vuelve más densa por enfriamiento neto, por evaporación neta y por el rechazo de sal cuando se forma hielo marino (DPO, secc. 7.10.1). El rechazo de sal produce las aguas más densas del océano, el Agua de Fondo Antártica y parte del Agua Circumpolar Profunda (DPO, secc. 3.9). En mar abierto, el agente es la <strong>convección</strong>: cuando el agua de superficie se vuelve más densa que la de abajo, se hunde y se mezcla.</p>
+
+<p>La convección estacional empieza con el enfriamiento de otoño y avanza casi hasta la primavera, comiéndose la capa superficial hasta alcanzar su profundidad y densidad máximas al final del invierno. Una capa mezclada por el viento no pasa de unos 150 m, pero una capa mezclada por convección puede tener cientos de metros. Se llama convección "profunda" a la que crea una capa de mezcla de más de unos 1000 m. DPO (p. 219) la divide en tres fases: <strong>preacondicionamiento</strong> (la estratificación se debilita), <strong>convección</strong> (mezcla violenta) y <strong>hundimiento y dispersión</strong>. Ocurre en una "chimenea" de 10 a más de 100 km de ancho, dentro de la cual el hundimiento se da en plumas de 1 km o menos, tan anchas como profundas.</p>
+
+<p>Hay muy pocos lugares así: los mares de Groenlandia, Labrador, Mediterráneo, Weddell, Ross y Japón (DPO, p. 219). Stewart (p. 211) añade que agua suficientemente densa para llegar al fondo solo se forma en dos regiones, el Atlántico entre Noruega y Groenlandia y alrededor de la Antártida. En el Pacífico norte también se forma agua fría, pero no es lo bastante salada para hundirse hasta el fondo.</p>
+
+<p>Un perfil de Argo del mar de Labrador a finales de marzo de 2024 muestra la convección casi en el acto. El criterio más usado para la profundidad de la capa de mezcla es la profundidad donde la densidad potencial supera en 0.03 kg/m³ la de la superficie (de Boyer Montégut et al., 2004, citado por DPO, secc. 4.2.2):</p>
+
+<div class="py" data-titulo="convección en el mar de Labrador con un perfil Argo"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import gsw
+from js import ARGO_PERFILES
+
+A = ARGO_PERFILES.to_py()
+def perfil(clave):
+    d = A[clave]
+    p, t, sp_ = np.array(d["p"]), np.array(d["t"]), np.array(d["sp"])
+    SA = gsw.SA_from_SP(sp_, p, d["lon"], d["lat"]); CT = gsw.CT_from_t(SA, t, p)
+    return d, p, SA, CT
+
+fig, ax = plt.subplots(1, 2, figsize=(8, 4.2), sharey=True)
+for clave, nombre in [("pacifico_tropical", "Pacífico tropical, 1.4°N"), ("labrador", "mar de Labrador, 58°N")]:
+    d, p, SA, CT = perfil(clave)
+    s0 = gsw.sigma0(SA, CT)
+    N2, pm = gsw.Nsquared(SA, CT, p, d["lat"])
+    ax[0].plot(CT, p, label=nombre); ax[1].plot(s0, p, label=nombre)
+    print(f"{nombre} ({d['fecha'][:10]}): CT de {CT[0]:.2f} a {CT[-1]:.2f} °C · σθ de {s0.min():.3f} a {s0.max():.3f} kg/m³")
+    if clave == "labrador":
+        i10 = np.argmin(abs(p - 10))
+        prof = p[np.where((p > p[i10]) & (s0 > s0[i10] + 0.03))[0][0]]
+        print(f"   capa de mezcla (σθ > σθ(10 dbar) + 0.03): {prof:.0f} dbar")
+        print(f"   N² medio entre 1000 y 1900 dbar: {np.mean(N2[(pm > 1000) & (pm < 1900)]):.1e} s⁻²")
+        ax[1].axhline(prof, color="gray", lw=0.8, ls="--")
+    else:
+        print(f"   N² medio en la termoclina, 50 a 200 dbar: {np.mean(N2[(pm > 50) & (pm < 200)]):.1e} s⁻²")
+ax[0].invert_yaxis(); ax[0].set(xlabel="Θ (°C)", ylabel="presión (dbar)"); ax[1].set(xlabel="σθ (kg/m³)")
+ax[0].legend(fontsize=8); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>En el mar de Labrador, la temperatura apenas cambia en casi 2 km: la densidad potencial varía menos de 0.1 kg/m³ en toda la columna, y el criterio pone la capa de mezcla a unos 865 dbar. Es el rango que da DPO (p. 290) para la formación del Agua del Mar de Labrador: capas de mezcla invernales de más de 800 m, que pueden llegar a 1500 m. Debajo de la capa de mezcla, la estratificación sigue siendo diminuta: el \(N^2\) entre 1000 y 1900 dbar es unas 90 veces menor que en la termoclina del perfil tropical. Esta columna casi homogénea es la señal del preacondicionamiento de inviernos anteriores. Un perfil aislado no muestra el hundimiento, pero sí el agua que acaba de estar en contacto con la atmósfera.</p>
+
+<div class="quiz">
+  <div class="q">Según Stewart, ¿por qué el Pacífico norte no forma agua de fondo, si en invierno también se enfría hasta casi congelarse?</div>
+  <button data-fb="El Pacífico norte sí se enfría mucho; Stewart aclara que en latitudes altas todos los océanos producen agua de superficie de unos −2 °C.">Porque no se enfría lo suficiente</button>
+  <button data-ok data-fb="Correcto: a esas temperaturas lo que decide es la sal, y el Pacífico norte es demasiado dulce. Solo el agua más salada, la del Atlántico norte y la de las plataformas antárticas bajo el hielo, se hunde hasta el fondo (Stewart, p. 211 y 215).">Porque su agua es demasiado dulce: a temperaturas cercanas a la congelación, lo que decide la densidad es la salinidad</button>
+  <button data-fb="El viento influye en la mezcla, pero Stewart pone la diferencia en la salinidad.">Porque allí no sopla viento en invierno</button>
+</div>
+
+<h2 id="mezcla">Lo que devuelve el agua a la superficie</h2>
+
+<p>El agua que se hunde llena el fondo, pero el fondo no se llena indefinidamente: algo la devuelve a la superficie. DPO (secc. 7.10.2) explica que la forma de la circulación de vuelco depende de dos cosas: cuánta densidad gana el agua en las regiones de formación, y si existe a latitudes bajas una fuente de flotabilidad (calor) al menos tan profunda como el enfriamiento (Sandström, 1908). Como en el océano no hay fuentes de calor profundas, el agua del fondo solo puede volver a la superficie si el calor y el agua dulce se difunden hacia abajo desde la superficie, por mezcla turbulenta a través de las isopicnas.</p>
+
+<p>Stewart (p. 219) lo dice con más fuerza: la circulación profunda la mueve la mezcla, no el hundimiento. Munk y Wunsch (1998, citados por Stewart) muestran que la convección por sí sola llenaría el fondo con un depósito de agua fría y estancada, y calculan que mantener la circulación profunda requiere unos 2.1 TW de energía mecánica, que vienen sobre todo del viento y de las mareas (Stewart, p. 215).</p>
+
+<p>Munk (1966) estimó cuánta mezcla hace falta suponiendo que, en la mayor parte del océano, el agua que sube lentamente equilibra el calor que se difunde hacia abajo (DPO, ec. 7.46):</p>
+
+$$ w\,\frac{\partial T}{\partial z} = \frac{\partial}{\partial z}\left(\kappa_v\,\frac{\partial T}{\partial z}\right) .$$
+
+<p>Con \(w\) y \(\kappa_v\) constantes, la solución es una exponencial. Con \(z\) positiva hacia abajo y \(w\) hacia arriba,</p>
+
+$$ T(z) = T_\infty + \Delta T\, e^{-z/H}, \qquad H = \frac{\kappa_v}{w} ,$$
+
+<p>de modo que la escala vertical de la termoclina profunda mide la razón entre difusión y surgencia. Munk usó un perfil de temperatura promedio y unos 1 cm/día de surgencia, el valor que resulta de repartir la formación de agua profunda sobre todo el océano, y obtuvo \(\kappa_v \approx 10^{-4}\) m²/s (DPO, p. 219). El mismo cálculo con el perfil Argo del Pacífico tropical:</p>
+
+<div class="py" data-titulo="la receta de Munk con el perfil del Pacífico tropical"><textarea>
+from scipy.optimize import curve_fit
+
+d, p, SA, CT = perfil("pacifico_tropical")
+z = -gsw.z_from_p(p, d["lat"])                     # profundidad en m, positiva hacia abajo
+m = p >= 1000
+expo = lambda zz, Tinf, dT, H: Tinf + dT * np.exp(-zz / H)
+par, cov = curve_fit(expo, z[m], CT[m], p0=[1, 5, 1000])
+H, eH = par[2], np.sqrt(cov[2, 2])
+w = 0.01 / 86400                                    # 1 cm/día en m/s
+print(f"ajuste entre 1000 y 2000 dbar: Θ∞ = {par[0]:.2f} °C · ΔΘ = {par[1]:.1f} °C · H = {H:.0f} ± {eH:.0f} m")
+print(f"con w = 1 cm/día: κv = w·H = {w * H:.1e} m²/s")
+print(f"residuo rms del ajuste: {np.sqrt(np.mean((CT[m] - expo(z[m], *par))**2)):.3f} °C")
+
+fig, ax = plt.subplots(figsize=(5, 4.2))
+ax.plot(CT, z, label="Argo, Pacífico tropical")
+zz = np.linspace(600, 2100, 100)
+ax.plot(expo(zz, *par), zz, "--", label=f"exponencial, H = {H:.0f} m")
+ax.invert_yaxis(); ax.set(xlabel="Θ (°C)", ylabel="profundidad (m)", xlim=(0, 12)); ax.legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Entre 1000 y 2000 dbar, la temperatura del perfil se ajusta muy bien a una exponencial con \(H \approx 1.1\) km, y con 1 cm/día de surgencia sale \(\kappa_v \approx 1.2\times10^{-4}\) m²/s, el valor de Munk. Es un ejercicio de consistencia, no una medición: un solo perfil, que además llega solo a 2000 m, y un \(w\) supuesto. Y el resultado esconde un problema que DPO (p. 219) señala: la difusividad medida en mar abierto, lejos de los bordes, es un orden de magnitud menor que la de Munk. Como la estimación de Munk debe valer para el promedio global, la mezcla tiene que ser mucho más intensa en algunos lugares: los bordes, las cadenas de montes submarinos y quizás el ecuador. Stewart (p. 222) añade las dorsales oceánicas, donde la mezcla fuerte hace que el flujo profundo sea zonal en las cuencas y hacia el polo a lo largo de las dorsales.</p>
+
+<h2 id="stommel-arons">El modelo de Stommel y Arons</h2>
+
+<p>Entre 1958 y 1960, Stommel, Arons y Faller construyeron una teoría simple de la circulación abisal, tan distinta de lo que se esperaba que la comprobaron con experimentos de laboratorio en tanques giratorios (Stewart, p. 219; DPO, secc. 7.10.3). Se apoya en tres ideas:</p>
+
+<ol>
+<li>El agua fría y profunda la aportan unas pocas fuentes de convección en latitudes altas.</li>
+<li>Una mezcla uniforme la devuelve a la superficie: el agua sube con la misma velocidad \(W_0\) en todas partes.</li>
+<li>En el interior, la circulación profunda es geostrófica, y por tanto conserva la vorticidad potencial.</li>
+</ol>
+
+<p>La tercera idea lleva a la misma ecuación del módulo 08. Para una capa de fondo sobre un océano de profundidad constante, la vorticidad potencial da (Stewart, ec. 13.1)</p>
+
+$$ \beta\, v = f\,\frac{\partial w}{\partial z} .$$
+
+<p>Integrando desde el fondo, donde \(w = 0\), hasta el tope de la capa abisal, donde el agua sube con \(W_0\), el transporte meridional por unidad de ancho es (Stewart, ec. 13.2)</p>
+
+$$ V = \frac{f}{\beta}\,W_0 = R\,\tan\varphi\; W_0 .$$
+
+<p>Como \(W_0 > 0\), \(V\) es positivo en el hemisferio norte y negativo en el sur: <strong>el flujo interior va hacia el polo, es decir, hacia la fuente</strong>. La razón es la vorticidad potencial: la surgencia estira las columnas de agua, y una columna estirada tiene que buscar un \(f\) mayor para conservar \(f/h\) (DPO, secc. 7.10.3). Lo que cierra el circuito son las <strong>corrientes profundas de frontera oeste</strong>, que llevan el agua desde las fuentes hasta el interior.</p>
+
+<p>Stommel y Arons resolvieron una cuenca con forma de gajo: limitada por el ecuador y por dos meridianos separados por \(\Delta\lambda\). Su área, del ecuador al polo, es \(R^2\Delta\lambda\). Supón una fuente \(S_0\) en el polo y una surgencia total \(U\), repartida de manera uniforme, de modo que \(W_0 = U/(R^2\Delta\lambda)\). A una latitud \(\varphi\), el interior lleva hacia el norte</p>
+
+$$ T_{int} = V \cdot R\cos\varphi\,\Delta\lambda = U\,\sin\varphi .$$
+
+<p>Al norte de \(\varphi\) sube \(U(1-\sin\varphi)\) y entra \(S_0\), así que el flujo neto hacia el sur a través de esa latitud es \(S_0 - U(1-\sin\varphi)\). La corriente de frontera tiene que llevar eso más lo que el interior manda al norte:</p>
+
+$$ T_{w} = S_0 - U + 2U\sin\varphi \quad\text{(hacia el sur)} .$$
+
+<p>Los dos casos de Stewart salen de aquí:</p>
+<ul>
+<li><strong>Cuenca con fuente</strong>, que sube toda dentro de la cuenca (\(U = S_0\)): \(T_w = 2S_0\sin\varphi\) hacia el sur. En el polo, la corriente de frontera lleva el doble de lo que aporta la fuente, y se anula en el ecuador (Stewart, ec. 13.3). La mitad es una recirculación: agua que el interior devuelve hacia el polo.</li>
+<li><strong>Cuenca sin fuente</strong>, que recibe \(S\) a través del ecuador y lo sube todo (\(S_0 = 0\), \(U = S\)): \(T_w = S\,(1 - 2\sin\varphi)\) hacia el norte (Stewart, ec. 13.4). La corriente va al norte hasta 30°, donde se anula, y más al norte va hacia el sur.</li>
+</ul>
+
+<p>Si la fuente aporta más de lo que sube en la cuenca (\(S_0 > U\)), la corriente de frontera cruza el ecuador con \(S_0 - U\). Así, en el Atlántico norte del esquema de Stommel, el agua profunda cruza al hemisferio sur.</p>
+
+<div class="demo" id="demo-sa">
+  <div class="t">Transporte de la corriente profunda de frontera oeste (positivo hacia el sur)</div>
+  <canvas width="700" height="360"></canvas>
+  <div class="ctl">
+    <label>fuente en el polo S₀ (Sv) <input type="range" id="sa-s" min="0" max="30" step="1" value="15"> <span id="sa-s-v"></span></label>
+    <label>surgencia en la cuenca U (Sv) <input type="range" id="sa-u" min="0" max="30" step="1" value="15"> <span id="sa-u-v"></span></label>
+  </div>
+  <div class="lect" id="sa-lect"></div>
+</div>
+
+<p>Con \(S_0 = U\) aparece la curva de la ec. 13.3; con \(S_0 = 0\), la de la ec. 13.4 con el signo cambiado. Cuando la surgencia supera a la fuente, la corriente de frontera trae agua del otro hemisferio y cambia de sentido a la latitud donde \(\sin\varphi = (U - S_0)/2U\).</p>
+
+<div class="py" data-titulo="Stommel–Arons en una cuenca de 60° de ancho"><textarea>
+R, Om = 6.371e6, 7.292e-5
+dlam = np.deg2rad(60)                               # ancho de la cuenca, del orden del Atlántico
+S0 = U = 15e6                                       # fuente y surgencia, m³/s
+W0 = U / (R**2 * dlam)
+print(f"surgencia uniforme: W0 = {W0:.2e} m/s = {W0 * 86400 * 100:.1f} cm/día")
+lat = np.array([10, 30, 50])
+for L in lat:
+    phi = np.deg2rad(L)
+    V = R * np.tan(phi) * W0
+    print(f"{L:2d}°N: V = {V:.2f} m²/s · v en una capa de 4 km = {V / 4000 * 1000:.2f} mm/s · "
+          f"interior {U * np.sin(phi) / 1e6:4.1f} Sv al norte · frontera {(S0 - U + 2 * U * np.sin(phi)) / 1e6:4.1f} Sv al sur")
+Vw = R * np.tan(np.deg2rad(30)) * 0.01 / 86400
+print(f"con W0 = 1 cm/día (Munk), a 30°: V = {Vw:.2f} m²/s · v en 4 km = {Vw / 4000 * 1000:.2f} mm/s")
+
+phis = np.linspace(0, 90, 181); s = np.sin(np.deg2rad(phis))
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.plot(phis, 2 * s, label="con fuente, U = S₀: frontera (hacia el sur) / S₀")
+ax.plot(phis, s, "--", label="con fuente: interior (hacia el norte) / S₀")
+ax.plot(phis, 1 - 2 * s, label="sin fuente: frontera (hacia el norte) / S")
+ax.axhline(0, color="gray", lw=0.6)
+ax.set(xlabel="latitud (°)", ylabel="transporte / fuente", xlim=(0, 90)); ax.legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Con 15 Sv en una cuenca de 60° de ancho, la surgencia es de unos 3 cm/día, del orden del valor de Munk. Las velocidades del interior son minúsculas: unas décimas de milímetro por segundo. Con los 1 cm/día de Munk y una capa de 4 km, salen 0.1 mm/s a 30°, el valor que dan las notas de OCN 620 (secc. 17.2.1) para el interior. A esa velocidad, el agua tarda siglos en cruzar una cuenca: Stewart (p. 221) cuenta que la teoría da tiempos de unos cientos de años para las cuencas cercanas a las fuentes y casi mil años para el Pacífico norte. Mientras, la corriente de frontera lleva decenas de sverdrups.</p>
+
+<div class="quiz">
+  <div class="q">En el modelo de Stommel y Arons, ¿hacia dónde va el flujo profundo en el interior de una cuenca del hemisferio norte con una fuente en el polo?</div>
+  <button data-fb="Es lo que sugiere la intuición, y por eso la teoría sorprendió: el interior no se aleja de la fuente.">Hacia el sur, alejándose de la fuente</button>
+  <button data-ok data-fb="Correcto: la surgencia estira las columnas, y para conservar la vorticidad potencial tienen que moverse hacia un f mayor, es decir, hacia el polo y hacia la fuente. El agua de la fuente llega al interior por la corriente de frontera oeste (DPO, secc. 7.10.3).">Hacia el polo, es decir, hacia la fuente</button>
+  <button data-fb="El interior sí tiene un flujo meridional: V = R tan φ W₀, distinto de cero fuera del ecuador.">No hay flujo meridional en el interior, solo zonal</button>
+</div>
+
+<h2 id="observaciones">Lo que muestran las observaciones</h2>
+
+<p>Medir la circulación abisal es difícil. Las notas de OCN 620 (secc. 17.2) explican por qué cada método se queda corto:</p>
+<ul>
+<li><strong>Geostrofía.</strong> El problema de la velocidad de referencia (módulo 06) es peor en el fondo, porque las corrientes son más débiles y el mismo error pesa más. En las regiones subpolares, además, las corrientes ocupan toda la columna y no existe un nivel sin movimiento.</li>
+<li><strong>Medición directa.</strong> Los anclajes con correntómetros sirven para las corrientes de frontera, pero hacen falta muchos para cubrir una sola. Los flotadores suelen ir demasiado altos, cerca de 1000 m, y con derivas interiores de unos 5 km por año habría que seguir muchas trayectorias durante años. Stewart (p. 222) añade que la media, de alrededor de 1 mm/s, está enterrada en variaciones de 10 cm/s o más.</li>
+<li><strong>Trazadores.</strong> Seguir el núcleo de una masa de agua (el método del núcleo), mapear propiedades sobre superficies isopicnas o resolver problemas inversos. Las notas advierten que los trazadores pueden engañar: en un modelo muy simplificado del oxígeno abisal (Kuo y Veronis, 1973), los núcleos no coinciden con el flujo. Este tema sigue en el módulo 11.</li>
+</ul>
+
+<p>Aun así, las observaciones coinciden en general con Stommel y Arons, sobre todo en las corrientes de frontera (OCN 620, secc. 17.3; DPO, secc. 7.10.3):</p>
+<ul>
+<li>Hay <strong>corrientes profundas de frontera oeste donde la teoría las predice</strong>. Swallow y Worthington (1961) encontraron la que corre hacia el sur debajo de la Corriente del Golfo, después de que Stommel los convenciera de ir a buscarla (DPO, p. 220). Esa corriente y la que corre hacia el norte en el Pacífico, a lo largo de la fosa de Tonga-Kermadec, llevan unos 20 Sv.</li>
+<li>Son <strong>mucho más anchas</strong> de lo que predice la teoría más simple: varios cientos de kilómetros. Una explicación es que el borde real es un talud y no una pared.</li>
+<li>En el Pacífico sur, 22 meses de mediciones con correntómetros a 32.5°S dieron 16 ± 11 Sv hacia el norte. Repartido en el área al norte de 30°S, implica una surgencia media de \(10^{-5}\) cm/s a 2000 m, alrededor de 1 cm por día (Whitworth et al., 1999, citados en OCN 620).</li>
+<li>En el Índico, corren hacia el norte unos 4 Sv contra Madagascar y otros tantos contra la dorsal Noventa Este.</li>
+<li>El flujo interior hacia el polo, en cambio, no se observa con claridad, probablemente por la topografía: un fondo inclinado cambia el efecto \(\beta\) y permite que las columnas estiradas busquen fondos más someros en lugar de latitudes más altas (DPO, secc. 7.10.3). Las dorsales dividen el fondo en cuencas unidas por pasos estrechos, y el flujo sigue esos bordes (Stewart, p. 221).</li>
+</ul>
+
+<p>¿Cuánto tiempo pasa el agua en el fondo? Las edades por radiocarbono por debajo de 1500 m dan en promedio unos 510 años en el Pacífico, 250 en el Índico y 275 en el Atlántico (OCN 620, secc. 17.2.4). DPO (p. 501) estima tiempos de residencia de unos 500 años para el Agua Profunda del Atlántico Norte y unos 870 para el Agua de Fondo Antártica, si cada una se renueva a unos 17 Sv.</p>
+
+<h2 id="vuelco">La circulación de vuelco y el clima</h2>
+
+<p>La circulación profunda importa por tres razones, según Stewart (p. 212): el contraste entre el agua profunda fría y la superficial cálida define la estratificación del océano; el volumen de agua profunda es enorme, así que sus corrientes débiles transportan tanto como las superficiales; y lo que transporta, calor y CO₂ sobre todo, influye en el clima.</p>
+
+<p>Broecker (1987) llamó a la parte oceánica de este sistema la <strong>cinta transportadora global</strong>: las corrientes de superficie llevan calor al Atlántico norte, donde el agua lo cede a la atmósfera, se vuelve fría, salada y densa, y se hunde; luego vuelve al sur por el fondo (Stewart, p. 213). El hundimiento arrastra tanto calor hacia el norte que en el Atlántico el transporte de calor va hacia el norte en todas las latitudes, incluso en el hemisferio sur (Stewart, p. 214; módulo 09).</p>
+
+<p>¿Cuánto transporta? DPO (p. 498) da entre 15 y 20 Sv para el vuelco asociado al Agua Profunda del Atlántico Norte, y entre 12 y más de 25 Sv para el del Agua de Fondo Antártica. Alrededor de la Antártida se forman unos 8 a 10 Sv de agua de fondo (Orsi et al., 1999, citados por Stewart, p. 232). Desde 2004, el arreglo RAPID mide el vuelco a 26°N con anclajes cerca de los bordes y a ambos lados de la dorsal, más el transporte del estrecho de Florida y el de Ekman calculado con vientos de satélite: el primer año dio 18.7 ± 5.6 Sv en promedio, con valores que fueron de 4.4 a 35.3 Sv (Stewart, p. 229).</p>
+
+<p>El vuelco es sensible a la salinidad del Atlántico norte. Rahmstorf (1995), con un modelo numérico, mostró que una variación de solo 0.1 Sv en el aporte de agua dulce puede encender o apagar un vuelco de 14 Sv (Stewart, p. 215). Stommel (1961) ya había encontrado algo parecido con un modelo de dos cajas, una de latitudes altas, fría y dulce, y otra de latitudes bajas, cálida y salada, unidas por un flujo que depende de su diferencia de densidad (DPO, secc. 7.10.4). El sistema tiene <strong>varios equilibrios</strong>: si se endulza poco a poco la caja polar, el flujo disminuye despacio y de pronto salta a otro estado; para volver, hay que salar mucho más de lo que se endulzó. Ese comportamiento, la <strong>histéresis</strong>, es lo que hace pensar en cambios bruscos del clima.</p>
+
+<p>Los registros de hielo y sedimentos sugieren que ya ocurrieron (Stewart, p. 215–218). Durante la última glaciación, descargas de icebergs al Atlántico norte, los eventos de Heinrich, endulzaron la superficie, frenaron la formación de agua profunda y enfriaron el hemisferio norte. Los eventos de Dansgaard-Oeschger fueron calentamientos de varios grados en pocas décadas. Stewart advierte, sin embargo, que el océano es un sistema complejo: no se sabe si otros procesos compensarían el transporte de calor si el vuelco se debilitara. Weaver y Hillaire-Marcel (2004, citados por Stewart) consideran poco probable un apagado, y señalan que, de ocurrir, enfriaría Europa, pero no traería una nueva glaciación, por el CO₂ que hay hoy en la atmósfera.</p>
+
+<div class="quiz">
+  <div class="q">¿Qué propiedad del modelo de dos cajas de Stommel (1961) hace pensar en cambios bruscos del clima?</div>
+  <button data-fb="El modelo no tiene oscilaciones forzadas; lo importante es que para unas mismas condiciones hay más de un estado posible.">Que el flujo oscila con un periodo fijo</button>
+  <button data-ok data-fb="Correcto: para los mismos parámetros hay varios equilibrios. Un cambio lento de la salinidad puede hacer saltar el flujo de un estado a otro, y para volver hay que pasar mucho más allá del punto de partida (DPO, secc. 7.10.4).">Que tiene varios equilibrios e histéresis: un cambio lento puede provocar un salto, y el regreso no sigue el mismo camino</button>
+  <button data-fb="En el modelo, el flujo depende de la diferencia de densidad entre las cajas, que puede cambiar de signo y de magnitud.">Que el flujo siempre es proporcional a la diferencia de temperatura</button>
+</div>
+
+<h2 id="acc">La Corriente Circumpolar Antártica</h2>
+
+<p>La Corriente Circumpolar Antártica une los océanos Atlántico, Índico y Pacífico, y es una pieza central de la circulación profunda (Stewart, secc. 13.5). Una sección de densidad a través del paso de Drake muestra tres frentes, del norte al sur: el Subantártico, el Polar y el frente sur de la corriente. Cada uno rodea toda la Antártida, y las isopicnas están inclinadas hasta el fondo, así que la corriente llega al fondo. Sus velocidades típicas son de unos 10 cm/s, con hasta 50 cm/s en los frentes, pero como es tan ancha y profunda transporta más que cualquier corriente de frontera oeste: Whitworth y Peterson (1985), con 91 correntómetros en 24 anclajes, midieron 125 ± 11 Sv en el paso de Drake, con valores entre 95 y 158 Sv.</p>
+
+<p>La corriente la mueve el viento. Los vientos del oeste tienen su máximo cerca de 50°S, y la variación del viento con la latitud hace que el transporte de Ekman diverja al sur del máximo y converja al norte (módulo 07). Al sur, la divergencia sube a la superficie el Agua Circumpolar Profunda; al norte, la convergencia hunde el Agua Intermedia Antártica (Stewart, p. 232). Así, el viento del océano Austral también impulsa la circulación profunda: cuanto mejor alineado está el máximo del viento con la corriente, más agua profunda sube (Toggweiler y Russell, 2008, citados por Stewart). La corriente es además una gran mezcladora: toma agua profunda de cada océano, la mezcla con la de los otros y la devuelve a cada uno (Stewart, p. 230).</p>
+
+<p>Queda una pregunta: si el viento le transmite cantidad de movimiento sin parar, ¿qué impide que se acelere? Munk y Palmén (1951, citados por Stewart) propusieron el <strong>arrastre de forma</strong>: al cruzar dorsales como la del paso de Drake, la corriente se desvía y deja una zona de baja presión aguas abajo, y esa diferencia de presión transmite la cantidad de movimiento a la Tierra sólida.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · El calor que arrastra el vuelco (Stewart, p. 214)</span>
+<p>Schmitz (1996) resume que la Corriente del Golfo lleva 40 Sv de agua de 18 °C hacia el norte, y que de ellos 14 Sv vuelven al sur en la corriente profunda de frontera oeste, a 2 °C. ¿Cuánto calor tiene que perder esa agua en el Atlántico norte? Usa \(\rho = 1025\) kg/m³ y \(c_p = 4000\) J/(kg K). Compáralo con los 1.2 ± 0.2 PW que Rintoul y Wunsch (1991) estimaron con mucho más cuidado. ¿Qué pasaría con el transporte de calor si esos 14 Sv volvieran por la superficie?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+rho, cp = 1025.0, 4000.0
+Q = 14e6 * rho * cp * (18 - 2)
+print(f"calor que pierden 14 Sv al pasar de 18 °C a 2 °C: {Q / 1e15:.2f} PW")
+</textarea></div>
+<p>Unos 0.9 PW, el valor de Stewart, y cerca de 1.2 ± 0.2 PW pese a lo crudo del cálculo. Stewart no da los valores de \(\rho\) y \(c_p\); con otros parecidos el resultado cambia poco. Si el agua volviera por la superficie, como una corriente de frontera este, llegaría al sur mucho más caliente que a 2 °C, y el transporte de calor sería mucho menor, probablemente insuficiente para mantener libre de hielo el Atlántico norte lejano (Stewart, p. 214–215).</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La surgencia del Pacífico (OCN 620, secc. 17.3)</span>
+<p>Whitworth et al. (1999) midieron 16 Sv de agua profunda entrando al Pacífico por 32.5°S y estimaron una surgencia media de \(10^{-5}\) cm/s a 2000 m al norte de 30°S. (a) ¿Qué área implican esos dos números? (b) Compárala con el área de un gajo de esfera que represente el Pacífico entre 30°S y 60°N, de 130°E a 80°W. (c) ¿A cuántos centímetros por día equivale esa surgencia?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+w = 1e-5 / 100                                      # m/s
+area = 16e6 / w
+dl = np.deg2rad(360 - 130 - 80)                     # de 130°E a 80°W
+gajo = R**2 * dl * (np.sin(np.deg2rad(60)) + np.sin(np.deg2rad(30)))
+print(f"(a) área implícita: {area:.2e} m²")
+print(f"(b) gajo de 150° entre 30°S y 60°N: {gajo:.2e} m² · razón {area / gajo:.2f}")
+print(f"(c) w = {w * 86400 * 100:.2f} cm/día")
+</textarea></div>
+<p>El área implícita, \(1.6\times10^{14}\) m², es casi la del gajo, \(1.5\times10^{14}\) m²: los números de OCN 620 son coherentes con un Pacífico que, a 2000 m, ocupa ese rectángulo esférico. El gajo es una aproximación tosca: a 2000 m el Pacífico es más angosto que en superficie y su borde no sigue meridianos. La surgencia equivale a unos 0.9 cm/día, el "centímetro por día" de las notas, y del orden del valor de Munk.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Una cuenca sin fuente (Stewart, ec. 13.4)</span>
+<p>Una cuenca del hemisferio norte no tiene fuente propia y recibe 10 Sv de agua profunda a través del ecuador, que suben de manera uniforme dentro de ella. (a) ¿Cuánto lleva la corriente de frontera oeste a 15°N y a 45°N, y en qué sentido? (b) ¿Cuánto lleva el interior hacia el norte a esas latitudes? (c) Comprueba que, al norte de 45°N, la surgencia equilibra lo que llega.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+S = 10.0
+for L in [15, 45]:
+    s = np.sin(np.deg2rad(L))
+    Tw = S * (1 - 2 * s)                             # hacia el norte
+    print(f"{L}°N: frontera {abs(Tw):.1f} Sv hacia el {'norte' if Tw > 0 else 'sur'} · interior {S * s:.1f} Sv al norte · "
+          f"neto al norte {Tw + S * s:.1f} Sv · surgencia al norte de {L}° {S * (1 - s):.1f} Sv")
+</textarea></div>
+<p>A 15°N la corriente de frontera lleva 4.8 Sv hacia el norte y a 45°N, 4.1 Sv hacia el sur. El interior lleva 2.6 y 7.1 Sv hacia el norte. En cada latitud, lo que cruza hacia el norte (frontera más interior) es igual a lo que sube al norte de ella: 7.4 Sv a 15°N y 2.9 Sv a 45°N. Al norte de 30°, el interior lleva hacia el polo más agua de la que sube allí, y la corriente de frontera devuelve el exceso hacia el sur: es la recirculación que describe la cita de Stommel en Stewart (p. 221).</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 4 · El mapa de Stommel (SIO 210, tarea 4)</span>
+<p>El mapa de Stommel (1958) de la circulación abisal (DPO, fig. 7.16; Stewart, fig. 13.4) ignora la topografía y supone que todas las fuentes alimentan la misma capa. (a) ¿Cuáles son sus dos fuentes y qué masas de agua forman? (b) Explica por qué el flujo interior del Atlántico norte va hacia el norte. (c) ¿Cómo se llama la corriente marcada con la curva gruesa en el Atlántico norte? (d) Si esta fuera la circulación real, ¿serían geostróficas las velocidades del interior y las de los bordes?</p>
+<details><summary>Ver solución</summary>
+<p>(a) Una fuente en el Atlántico norte, cerca de Groenlandia, que forma el Agua Profunda del Atlántico Norte, y otra en el mar de Weddell, junto a la Antártida, que forma el Agua de Fondo Antártica (Stewart, p. 219; DPO, secc. 7.10.3). (b) La surgencia uniforme estira las columnas de la capa profunda; para conservar la vorticidad potencial \(f/h\), una columna estirada tiene que ir hacia un \(f\) mayor, es decir, hacia el norte: \(V = R\tan\varphi\,W_0 > 0\). (c) La Corriente Profunda de Frontera Oeste, que corre hacia el sur por debajo de la Corriente del Golfo. (d) En el interior, sí: es la hipótesis 3 del modelo, y de ella sale \(\beta v = f\,\partial w/\partial z\). En los bordes, la velocidad a lo largo de la corriente puede seguir en balance geostrófico con la pendiente de presión a través de ella, pero la corriente cruza latitudes y cambia de vorticidad potencial, algo que el balance geostrófico solo no permite: como en las corrientes de frontera del módulo 08, hace falta fricción u otros términos para cerrar el balance de vorticidad.</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m09-calor.html">← 09 · El balance de calor</a><a href="m11-masas.html">11 · Masas de agua →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-sa canvas');
+  const sS = document.getElementById('sa-s'), sU = document.getElementById('sa-u');
+  function dibujar() {
+    const S0 = +sS.value, U = +sU.value;
+    document.getElementById('sa-s-v').textContent = S0;
+    document.getElementById('sa-u-v').textContent = U;
+    const lat = [], tw = [], ti = [];
+    for (let k = 0; k <= 90; k++) { const s = Math.sin(k * Math.PI / 180); lat.push(k); tw.push(S0 - U + 2 * U * s); ti.push(-U * s); }
+    const ymax = Math.max(5, ...tw.map(Math.abs), ...ti.map(Math.abs)) * 1.35;
+    Curso.graf(cv, [
+      { x: lat, y: tw, color: 0, ancho: 2, nombre: 'frontera oeste' },
+      { x: lat, y: ti, color: 1, ancho: 2, guiones: [6, 4], nombre: 'interior (negativo = al norte)' },
+      { x: [0, 90], y: [0, 0], color: 4, ancho: 1 },
+    ], { xlim: [0, 90], ylim: [-ymax, ymax], aspecto: 0.5, xlab: 'latitud (°)', ylab: 'transporte hacia el sur (Sv)' });
+    let txt = `en el polo: frontera ${(S0 + U).toFixed(0)} Sv al sur · cruza el ecuador: ${(S0 - U).toFixed(0)} Sv ${S0 - U >= 0 ? 'hacia el sur' : 'hacia el norte'}`;
+    if (U > 0 && S0 < U) txt += ` · la frontera cambia de sentido a ${(Math.asin((U - S0) / (2 * U)) * 180 / Math.PI).toFixed(1)}°`;
+    document.getElementById('sa-lect').textContent = txt;
+  }
+  [sS, sU].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

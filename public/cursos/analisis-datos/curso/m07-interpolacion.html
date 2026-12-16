@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · Interpolación · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">07 · Interpolación</div>
+  <ol>
+    <li><a href="#intro">Por qué interpolar</a></li>
+    <li><a href="#lineal">Interpolación lineal</a></li>
+    <li><a href="#lagrange">Polinomio de Lagrange</a></li>
+    <li><a href="#runge">Fenómeno de Runge</a></li>
+    <li><a href="#spline">Splines cúbicos</a></li>
+    <li><a href="#suave">Splines de suavizado</a></li>
+    <li><a href="#huecos">Series con huecos</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 07</span><h1 id="intro">Interpolación</h1></div>
+
+<p class="lead">Casi todas las técnicas de análisis de series de tiempo suponen datos <strong class="c">igualmente espaciados y sin huecos</strong>, y casi ningún conjunto de datos oceanográficos lo es. Interpolar es fabricar valores donde no medimos: este módulo trata cómo hacerlo y, sobre todo, cuándo no hacerlo.</p>
+
+<p>Thomson y Emery (2014, secc. 3.17) explican por qué el problema es tan común. Las técnicas espectrales y estadísticas necesitan series largas y regulares, pero las fallas de los equipos dejan huecos o terminan los registros antes de tiempo; los barcos no pueden muestrear con la regularidad necesaria; los datos históricos y los de "plataformas de oportunidad", como los buques mercantes, siguen rutas y horarios irregulares; las estaciones costeras y las boyas están repartidas de forma muy desigual; y las imágenes satelitales infrarrojas tienen huecos por las nubes. Algunos análisis, como el análisis armónico de mareas por mínimos cuadrados, trabajan directamente con datos irregulares; para la mayoría hay que interpolar primero.</p>
+
+<p>Antes de elegir un método, Thomson y Emery (2014, secc. 3.17.2) proponen cuatro preguntas: qué datos usar (la serie original, sus derivadas…); qué clase de función interpoladora (lineal, polinomio de alto grado, spline cúbico…) respeta mejor la dinámica del problema; qué criterio matemático aplicar (pasar exactamente por los datos, ajuste por mínimos cuadrados, continuidad de las pendientes…); y dónde aplicarlo.</p>
+
+<h2 id="lineal">Interpolación lineal</h2>
+
+<p>Es el método más directo y el más usado: unir dos datos con una recta y leer en ella el valor buscado (Thomson y Emery, 2014, ec. 3.157):</p>
+$$y(x) = y(a) + \frac{x - a}{b - a}\,[y(b) - y(a)] = \frac{(b - x)\,y(a) + (x - a)\,y(b)}{b - a}, \qquad a \le x \le b .$$
+<p>La misma fórmula sirve para <em>extrapolar</em>, con \(x\) fuera de \([a, b]\), aunque ahí ya no hay datos que la respalden. La interpolación lineal no inventa máximos ni mínimos: el valor interpolado siempre está entre los dos datos vecinos. Su defecto es que la pendiente salta en cada dato.</p>
+
+<h2 id="lagrange">El polinomio de Lagrange</h2>
+
+<p>Por \(N + 1\) puntos pasa un único polinomio de grado \(N\). Thomson y Emery (2014, ecs. 3.158–3.161) y Pallàs (2013, pp. 71–72) lo construyen con los polinomios de Lagrange:</p>
+$$y(x) = \sum_{i=1}^{N+1} y_i\,L_i(x), \qquad L_i(x) = \prod_{\substack{k=1\\ k\ne i}}^{N+1}\frac{x - x_k}{x_i - x_k} .$$
+<p>Cada \(L_i\) vale 1 en \(x_i\) y 0 en los demás puntos (\(L_i(x_j) = \delta_{ij}\)), así que la suma pasa por todos los datos. Para los puntos \((0, 2), (1, 2), (2, 0), (3, 0)\), ambos autores obtienen la cúbica \(y = \tfrac23x^3 - 3x^2 + \tfrac73x + 2\). Thomson y Emery mencionan dos inconvenientes prácticos: al añadir un dato hay que repetir todo el cálculo, y hay algoritmos más eficientes, como el de Neville, que además estiman el error (citan a Press et al., 1992).</p>
+
+<div class="py" data-titulo="el ejemplo de Lagrange"><textarea>
+import numpy as np
+from scipy.interpolate import lagrange
+
+x = np.array([0., 1., 2., 3.]); y = np.array([2., 2., 0., 0.])
+p = lagrange(x, y)
+print("coeficientes (de x³ a x⁰):", np.round(p.coefficients, 6))
+print("esperados                :", np.round([2/3, -3, 7/3, 2], 6))
+print("pasa por los datos:", np.allclose(p(x), y))
+</textarea></div>
+
+<p>El problema serio es otro. Thomson y Emery (2014, secc. 3.17.2.3 y figs. 3.18–3.19) interpolan los once puntos de su tabla 3.13 con un polinomio general y con un spline cúbico. En sus datos, los primeros puntos están casi alineados excepto uno, y ese único punto basta para que el polinomio oscile con una amplitud que no disminuye a lo largo de \(x\). El spline, con los mismos datos, reduce cada oscilación a una tercera parte. Puedes explorarlo moviendo ese punto:</p>
+
+<div class="demo" id="demo-interp">
+  <div class="t">Un solo punto: polinomio de grado 10 frente a spline cúbico natural</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>valor del punto x = 41 <input type="range" id="i-y5" min="20" max="90" step="1" value="53"> <span id="i-y5-v"></span></label>
+  </div>
+  <div class="lect" id="i-lect"></div>
+</div>
+<p>Los puntos son los de la tabla 3.13 de Thomson y Emery (2014). La curva azul es el polinomio de Lagrange de grado 10 que pasa por los once puntos; la naranja, el spline cúbico natural. Con el valor original (53) el polinomio ya se dispara en los intervalos de los extremos (llega a 579 entre \(x = 0\) y 14, y a 940 entre 99 y 114, fuera de la gráfica); si alejas el punto de \(x = 41\) de sus vecinos, el polinomio oscila en todo el dominio, mientras que el spline cambia sobre todo cerca de ese punto.</p>
+
+<h3 id="runge">El fenómeno de Runge</h3>
+
+<p>Lo que muestra la tabla 3.13 tiene nombre: el <strong>fenómeno de Runge</strong>, el ejemplo clásico de que interpolar con polinomios de grado cada vez más alto no siempre converge (Epperson, 1987). Runge (1901) lo presentó al final de un artículo sobre la convergencia de la interpolación en puntos equiespaciados; Epperson señala que Méray también contribuyó a entenderlo. El ejemplo es una función perfectamente suave:</p>
+$$f(x) = \frac{1}{1 + x^2}, \qquad x \in [-5, 5] .$$
+<p>Si \(p_n\) es el polinomio que interpola \(f\) en \(n + 1\) puntos <em>equiespaciados</em>, al aumentar \(n\) el polinomio converge a \(f\) solo en \(|x| &lt; x_c \approx 3.63\); entre \(3.63\) y \(5\) el error crece sin límite (Epperson, 1987, secc. 1). La razón no está sobre el eje real, donde \(f\) no tiene nada raro, sino en el plano complejo: \(f\) tiene singularidades en \(\pm i\), y la teoría de la interpolación en puntos equiespaciados dice que la convergencia en un punto depende de que esas singularidades queden fuera de cierta curva que pasa por él. La curva que pasa por \(\pm i\) corta el eje real justo en \(x_c\) (Epperson, 1987, secc. 2, teorema 1). Epperson generaliza el resultado a \(f(x) = 1/(x^2 + s^2)\) en \([-a, a]\): la interpolación converge en todo el intervalo si y solo si \(s &gt; 0.5255\,a\) (teorema 4). Es decir, importa la distancia de las singularidades al intervalo comparada con su longitud.</p>
+
+<p>Dos consecuencias prácticas, ambas del mismo artículo:</p>
+<ul>
+  <li><strong>No es un problema de redondeo.</strong> La divergencia ocurre aunque los cálculos fueran exactos (Epperson, 1987, secc. 3a). Pero además la interpolación de grado alto en puntos equiespaciados está <em>mal condicionada</em>: un error pequeño en los datos, como el ruido de una medición, se amplifica por un factor que crece exponencialmente con \(n\), sobre todo cerca de los extremos. La cota del error amplificado es la <strong>constante de Lebesgue</strong> \(\Lambda_n = \max_x \sum_j |L_j(x)|\), que para nodos equiespaciados crece aproximadamente como \(2^n\) (secc. 3b, ec. 9). Para datos oceanográficos, que siempre traen ruido, esto pesa más que la divergencia teórica.</li>
+  <li><strong>El remedio es elegir otros nodos.</strong> Si en lugar de puntos equiespaciados se usan los <strong>nodos de Chebyshev</strong>, las raíces del polinomio de Chebyshev \(T_{n+1}\), que en \([-1, 1]\) son \(t_j = \cos\!\big[(2j + 1)\pi / (2n + 2)\big]\) y se concentran hacia los extremos, la interpolación converge uniformemente para cualquier función analítica en un dominio que contenga el intervalo, y la constante de Lebesgue crece solo como \(\tfrac{2}{\pi}\ln n + 4\) (Epperson, 1987, teorema 2 y secc. 4).</li>
+</ul>
+<p>El segundo punto rara vez sirve en oceanografía, porque no elegimos dónde están los datos: el barco ya pasó y el anclaje ya midió. Por eso la lección práctica es la de Thomson y Emery: con datos dados, no usar un único polinomio de grado alto, sino polinomios de grado bajo por tramos, que es lo que hacen los splines.</p>
+
+<div class="py" data-titulo="el ejemplo de Runge: nodos equiespaciados frente a Chebyshev"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.interpolate import BarycentricInterpolator
+
+f = lambda x: 1 / (1 + x**2)
+a = 5.0
+xx = np.linspace(-a, a, 4001)
+
+def nodos(n, tipo):
+    if tipo == "equi":
+        return np.linspace(-a, a, n + 1)
+    j = np.arange(n + 1)
+    return a * np.cos((2 * j + 1) * np.pi / (2 * n + 2))   # raíces de T_{n+1}, llevadas a [-a, a]
+
+def lebesgue(xn):
+    # Λ_n = max_x Σ_j |L_j(x)|: interpola cada "delta" y suma los valores absolutos
+    L = sum(np.abs(BarycentricInterpolator(xn, np.eye(len(xn))[j])(xx)) for j in range(len(xn)))
+    return L.max()
+
+print(" n | error máx. equi (|x|<3) | equi (|x|>3.8) | Chebyshev (todo) | Λ equi    | Λ Cheb")
+for n in [4, 8, 12, 16, 20, 30]:
+    e = {}
+    for tipo in ["equi", "cheb"]:
+        xn = nodos(n, tipo)
+        e[tipo] = np.abs(BarycentricInterpolator(xn, f(xn))(xx) - f(xx))
+    cen, ext = np.abs(xx) < 3, np.abs(xx) > 3.8
+    print(f"{n:2d} | {e['equi'][cen].max():23.2e} | {e['equi'][ext].max():14.2e} | {e['cheb'].max():16.2e} |"
+          f" {lebesgue(nodos(n, 'equi')):9.1f} | {lebesgue(nodos(n, 'cheb')):5.2f}")
+
+n = 14
+for tipo, est, nom in [("equi", "-", "15 nodos equiespaciados"), ("cheb", "--", "15 nodos de Chebyshev")]:
+    xn = nodos(n, tipo)
+    plt.plot(xx, BarycentricInterpolator(xn, f(xn))(xx), est, label=nom)
+plt.plot(xx, f(xx), "k", lw=1, label="f(x) = 1/(1+x²)")
+plt.axvline(3.63, color="0.6", lw=0.8); plt.axvline(-3.63, color="0.6", lw=0.8)
+plt.ylim(-1, 2); plt.xlabel("x"); plt.legend(); plt.show()
+</textarea></div>
+
+<p>La tabla muestra las tres afirmaciones de Epperson con números. Con nodos equiespaciados, el error en el centro (\(|x| &lt; 3\)) baja al aumentar \(n\), pero cerca de los extremos (\(|x| &gt; 3.8\)) crece sin límite. Con nodos de Chebyshev el error baja en todo el intervalo. Y la constante de Lebesgue, el factor que amplifica el ruido de los datos, crece explosivamente con nodos equiespaciados mientras con Chebyshev se mantiene entre 2 y 3. Las líneas grises de la figura marcan \(x_c = \pm 3.63\).</p>
+
+<h2 id="spline">Splines cúbicos</h2>
+
+<p>En lugar de un solo polinomio de grado alto para todo el dominio, un spline usa polinomios de grado bajo en cada intervalo entre datos, unidos con suavidad. El nombre viene de la regla flexible que usaban los arquitectos navales para trazar curvas suaves (Thomson y Emery, 2014, secc. 3.17.2.3). Para un <strong>spline cúbico</strong>, en cada intervalo \([x_i, x_{i+1}]\) hay un polinomio de grado 3 \(f_i(x)\), y en las uniones se exige continuidad de la función, de la pendiente y de la segunda derivada (Thomson y Emery, 2014, ecs. 3.164):</p>
+$$f_{i-1}(x_i) = f_i(x_i) = y_i, \qquad f'_{i-1}(x_i) = f'_i(x_i), \qquad f''_{i-1}(x_i) = f''_i(x_i) .$$
+<p>Como la tercera derivada de una cúbica es constante, la segunda derivada es lineal en cada intervalo. Integrándola dos veces e imponiendo las condiciones se llega a un sistema para las segundas derivadas \(y''_i\) en los datos (Thomson y Emery, 2014, ec. 3.168):</p>
+$$(x_i - x_{i-1})\,y''_{i-1} + 2(x_{i+1} - x_{i-1})\,y''_i + (x_{i+1} - x_i)\,y''_{i+1} = 6\left[\frac{y_{i+1} - y_i}{x_{i+1} - x_i} - \frac{y_i - y_{i-1}}{x_i - x_{i-1}}\right],$$
+<p>para \(i = 2, \dots, N - 1\): \(N - 2\) ecuaciones para \(N\) incógnitas. Faltan dos condiciones en los extremos. La más simple, \(y''_1 = y''_N = 0\), da el <strong>spline natural</strong>, sin curvatura en los bordes; la otra opción es fijar las pendientes en los extremos (Thomson y Emery, 2014, secc. 3.17.2.3). La matriz del sistema es tridiagonal, con la diagonal dominante, y por eso cambiar un dato afecta sobre todo a su entorno.</p>
+
+<p>Pallàs (2013, pp. 73–74) resuelve un ejemplo pequeño planteando directamente los coeficientes de cada cúbica: para \((2, -1), (3, 2), (5, -7)\) hay dos intervalos y ocho incógnitas, que salen de pasar por los datos (4 ecuaciones), la continuidad de la primera y segunda derivada en \(x = 3\) (2) y las condiciones naturales en los extremos (2). Lo reproducimos en el ejercicio 1.</p>
+
+<div class="caja"><span class="t">¿Siempre spline?</span>
+<p>No. Thomson y Emery (2014, secc. 3.17.2.3) advierten que los splines no tienen ventaja sobre la interpolación polinómica cuando se aproximan funciones bien comportadas o cuando los datos son densos, es decir, cuando hay muchos más datos que puntos de inflexión y no hay cambios bruscos de la segunda derivada. Su ventaja es la suavidad cuando los datos son escasos.</p></div>
+
+<div class="py" data-titulo="interpolar un perfil a profundidades estándar"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.interpolate import CubicSpline
+
+# Perfil sintético de temperatura con una termoclina marcada, muestreado en profundidades irregulares
+def T_real(z):
+    return 12 + 14 / (1 + np.exp((z - 45) / 6))
+z_obs = np.array([0, 5, 12, 20, 32, 41, 52, 70, 100, 150, 200.])
+T_obs = T_real(z_obs)
+z_std = np.arange(0, 201, 1.0)                 # profundidades estándar
+
+T_lin = np.interp(z_std, z_obs, T_obs)
+T_spl = CubicSpline(z_obs, T_obs, bc_type="natural")(z_std)
+k = np.clip(np.searchsorted(z_obs, z_std, side="right") - 1, 0, len(z_obs) - 2)   # intervalo de cada z
+lo = np.minimum(T_obs[k], T_obs[k + 1]); hi = np.maximum(T_obs[k], T_obs[k + 1])
+for nombre, T in [("lineal", T_lin), ("spline", T_spl)]:
+    err = T - T_real(z_std)
+    sobre = np.maximum(T - hi, lo - T).clip(min=0)               # cuánto se sale del rango de sus dos vecinos
+    print(f"{nombre:7}: error máximo {np.abs(err).max():.3f} °C · mayor salida del rango de los vecinos: "
+          f"{sobre.max():.3f} °C (a {z_std[np.argmax(sobre)]:.0f} m)")
+
+plt.plot(T_real(z_std), z_std, "k", lw=1, label="perfil real")
+plt.plot(T_lin, z_std, label="lineal"); plt.plot(T_spl, z_std, "--", label="spline natural")
+plt.plot(T_obs, z_obs, "o", color="0.4", label="datos")
+plt.gca().invert_yaxis(); plt.xlabel("T (°C)"); plt.ylabel("profundidad (m)"); plt.legend(); plt.show()
+</textarea></div>
+
+<p>Con este muestreo, el spline sigue mucho mejor la curvatura de la termoclina: su error máximo es de unos 0.07 °C, frente a casi 0.9 °C de la interpolación lineal. Pero el spline se sale ligeramente del rango de sus dos datos vecinos debajo de la termoclina, hacia 89 m, donde tiene que curvarse para unir intervalos muy distintos; la interpolación lineal nunca lo hace. Aquí la salida es de solo 0.02 °C, pero en un perfil de densidad un sobrepaso así aparecería como una inversión espuria. Ningún método es mejor en todos los casos: hay que mirar el resultado.</p>
+
+<h2 id="suave">Splines de suavizado</h2>
+
+<p>Si los datos tienen ruido, no conviene obligar a la curva a pasar exactamente por ellos. Thomson y Emery (2014, ecs. 3.171–3.172) describen el <strong>spline de suavizado</strong>: cúbicas \(g(x) = a_i + b_i(x - x_i) + c_i(x - x_i)^2 + d_i(x - x_i)^3\) en cada intervalo, elegidas de forma que</p>
+$$\sum_{i=1}^{N}\left[\frac{g(x_i) - y_i}{\delta y_i}\right]^2 = S .$$
+<p>Los \(\delta y_i\) controlan cuánto se acerca la curva a cada dato; una buena elección es la desviación estándar de los datos. \(S\) controla el suavizado: con \(S = 0\) la curva interpola exactamente, y al aumentar \(S\) la curva se suaviza.</p>
+
+<div class="py" data-titulo="spline de suavizado"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.interpolate import UnivariateSpline
+
+rng = np.random.default_rng(5)
+x = np.linspace(0, 10, 60)
+sigma = 0.25
+y = np.sin(x) + 0.3*np.cos(3*x) + sigma*rng.normal(size=x.size)
+xf = np.linspace(0, 10, 400)
+for S in [0, len(x), 4*len(x)]:
+    g = UnivariateSpline(x, y, w=np.full(x.size, 1/sigma), s=S)    # w = 1/δy, s = S
+    chi2 = np.sum(((g(x) - y) / sigma)**2)
+    print(f"S = {S:3d}: suma de cuadrados normalizada = {chi2:6.1f}")
+    plt.plot(xf, g(xf), label=f"S = {S}")
+plt.plot(x, y, ".", color="0.5"); plt.plot(xf, np.sin(xf) + 0.3*np.cos(3*xf), "k", lw=1, label="señal")
+plt.legend(fontsize=8); plt.show()
+</textarea></div>
+
+<p>En SciPy, el parámetro <code>s</code> de <code>UnivariateSpline</code> es el \(S\) de la ecuación y los pesos <code>w</code> son \(1/\delta y_i\). Con \(S = 0\) la curva sigue todo el ruido; con \(S\) igual al número de datos, cada dato queda en promedio a una desviación estándar de la curva, que es lo esperable si el ruido tiene desviación \(\sigma\); con \(S\) mucho mayor, la curva empieza a perder la señal.</p>
+
+<h2 id="huecos">Series con huecos</h2>
+
+<p>Para los huecos en series de tiempo, Thomson y Emery (2014, secc. 3.17.3) dan una regla práctica: los huecos pequeños importan poco y se recomienda rellenarlos por interpolación lineal; si son grandes, del orden de la escala integral de tiempo o espacio (módulo 03), en general es mejor trabajar con los segmentos cortos que existen que "fabricar" datos más allá de lo que la interpolación puede sostener.</p>
+
+<p>Entre ambos extremos, el estudio de Sturges (1983), resumido por Thomson y Emery (2014, secc. 3.17.3.1), cuantifica el daño. Sturges abrió huecos al azar en 120 meses de nivel del mar medio mensual, los rellenó con splines cúbicos y comparó los espectros cruzados con los de la serie original en 1000 repeticiones. Sus conclusiones:</p>
+<ul>
+<li>Los huecos dañan más a los picos espectrales débiles que a los fuertes.</li>
+<li>Para una señal fuerte, la fase se puede estimar con unos 10° de incertidumbre (al 99 %) con pérdidas de hasta el 30 % de los datos, si los huecos no superan un tercio del periodo de la señal. Si los huecos llegan a medio periodo, mantener esa incertidumbre exige perder menos del 5 % de los datos.</li>
+<li>Aunque se pueden calcular funciones de correlación con datos con huecos, es mucho más difícil calcular la correlación cruzada.</li>
+</ul>
+<p>El efecto depende, entonces, de la longitud de los huecos comparada con la del registro y con los periodos de las señales que interesan.</p>
+
+<div class="py" data-titulo="rellenar huecos en el nivel del mar (NOAA)"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from pyodide.http import pyfetch
+from scipy.interpolate import CubicSpline
+
+url = ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=hourly_height"
+       "&station=9410170&begin_date=20230101&end_date=20230131&datum=MSL&units=metric&time_zone=gmt"
+       "&format=csv&application=curso_analisis_datos")
+filas = (await (await pyfetch(url)).string()).strip().splitlines()[1:]
+eta = np.array([float(f.split(",")[1]) for f in filas])
+t = np.arange(eta.size, dtype=float)                 # horas
+print(f"{eta.size} datos horarios de enero de 2023")
+
+rng = np.random.default_rng(6)
+print(f"{'hueco (h)':>9} {'lineal (cm)':>12} {'spline (cm)':>12}")
+for L in [2, 4, 6, 10]:                              # la M2 tiene un periodo de 12.42 h
+    e_lin, e_spl = [], []
+    for _ in range(40):
+        i0 = rng.integers(24, eta.size - 24 - L)
+        hueco = np.zeros(eta.size, bool); hueco[i0:i0 + L] = True
+        ok = ~hueco
+        e_lin.append(np.interp(t[hueco], t[ok], eta[ok]) - eta[hueco])
+        e_spl.append(CubicSpline(t[ok], eta[ok])(t[hueco]) - eta[hueco])
+    rms = lambda e: 100*np.sqrt(np.mean(np.concatenate(e)**2))
+    print(f"{L:9d} {rms(e_lin):12.1f} {rms(e_spl):12.1f}")
+
+hueco = np.zeros(eta.size, bool); hueco[300:306] = True; ok = ~hueco
+plt.plot(t[280:330], eta[280:330], "k.-", lw=0.8, label="observado")
+plt.plot(t[280:330], np.interp(t, t[ok], eta[ok])[280:330], label="lineal")
+plt.plot(t[280:330], CubicSpline(t[ok], eta[ok])(t)[280:330], "--", label="spline")
+plt.axvspan(300, 305, color="0.85"); plt.xlabel("hora de enero"); plt.ylabel("nivel (m)"); plt.legend(); plt.show()
+</textarea></div>
+
+<p>En una señal dominada por la marea semidiurna, el spline aprovecha la curvatura de los datos vecinos y rellena huecos de dos a cuatro horas con errores cinco veces menores que la recta, que corta la cresta de la onda. Con huecos de unas 6 horas, medio periodo de la M2, el error del spline ya supera los 10 cm, y con 10 horas ambos métodos fallan mucho, porque falta información de una parte esencial de la oscilación. Es la misma conclusión de Sturges, vista con datos reales. Para huecos largos en señales de marea existe una alternativa mejor que interpolar: ajustar las constituyentes por mínimos cuadrados con los datos disponibles (módulos 05 y 13).</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Tienes un registro horario de corrientes con un hueco de 3 días y una escala integral de unas 20 horas. ¿Qué recomiendan Thomson y Emery?</div>
+  <button data-fb="Un hueco más largo que la escala integral no se puede reconstruir con información de los datos vecinos.">Rellenarlo con un spline cúbico</button>
+  <button data-ok data-fb="Un hueco mucho mayor que la escala integral es grande: es mejor analizar los segmentos que existen.">Trabajar con los segmentos a cada lado del hueco en lugar de rellenarlo</button>
+  <button data-fb="Un polinomio de alto grado oscilaría aún más; no hay información para reconstruir el hueco.">Ajustar un polinomio de grado alto a todo el registro</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Cuál de estas afirmaciones sobre la interpolación lineal es correcta?</div>
+  <button data-ok data-fb="El valor interpolado es un promedio ponderado de los dos vecinos, siempre entre ellos.">Nunca da valores fuera del rango de los dos datos vecinos</button>
+  <button data-fb="La pendiente cambia de golpe en cada dato: la curva tiene esquinas.">Tiene la primera derivada continua</button>
+  <button data-fb="Pasa por los datos; si estos tienen ruido, la interpolación lo conserva.">Suaviza el ruido de los datos</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · El spline de Pallàs</span>
+<p>Plantea el sistema de 8 ecuaciones del ejemplo de Pallàs (2013, pp. 73–74) para los puntos \((2, -1), (3, 2), (5, -7)\), resuélvelo y compara con el spline natural de SciPy. Pallàs da para el primer intervalo \(a_1 = -1.25\), \(b_1 = 7.5\), \(c_1 = -10.75\), \(d_1 = 0.5\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+import numpy as np
+from scipy.interpolate import CubicSpline
+
+# incógnitas: a1 b1 c1 d1 a2 b2 c2 d2
+A = np.array([
+    [8, 4, 2, 1, 0, 0, 0, 0],          # s(2) = -1
+    [27, 9, 3, 1, 0, 0, 0, 0],         # s(3) = 2, primer tramo
+    [0, 0, 0, 0, 27, 9, 3, 1],         # s(3) = 2, segundo tramo
+    [0, 0, 0, 0, 125, 25, 5, 1],       # s(5) = -7
+    [27, 6, 1, 0, -27, -6, -1, 0],     # primera derivada continua en x = 3
+    [18, 2, 0, 0, -18, -2, 0, 0],      # segunda derivada continua en x = 3
+    [12, 2, 0, 0, 0, 0, 0, 0],         # s''(2) = 0
+    [0, 0, 0, 0, 30, 2, 0, 0]], float) # s''(5) = 0
+b = np.array([-1, 2, 2, -7, 0, 0, 0, 0], float)
+c = np.linalg.solve(A, b)
+print("tramo 1:", c[:4]); print("tramo 2:", c[4:])
+cs = CubicSpline([2, 3, 5], [-1, 2, -7], bc_type="natural")
+xx = np.linspace(2, 5, 7)
+mio = np.where(xx <= 3, np.polyval(c[:4], xx), np.polyval(c[4:], xx))
+print("coincide con SciPy:", np.allclose(mio, cs(xx)))
+</textarea></div>
+<p>El primer tramo coincide con Pallàs. Para el segundo, el sistema da \(a_2 = 0.625\), \(b_2 = -9.375\), \(c_2 = 39.875\), \(d_2 = -50.125\), que son los valores de la lista de coeficientes de las notas; la expresión del polinomio que aparece después en las notas tiene cambiados los signos de los dos últimos términos. El cálculo con SciPy confirma la solución del sistema.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Polinomio frente a spline con la tabla de Thomson y Emery</span>
+<p>Con los datos de la tabla 3.13 de Thomson y Emery (2014), \(x = (0, 14, 27, 33, 41, 48, 62, 74, 89, 99, 114)\), \(y = (16, 19, 36, 48, 53, 90, 119, 120, 96, 71, 36)\), calcula el polinomio interpolador de grado 10 y el spline cúbico natural en una malla fina. Compara los valores máximo y mínimo de cada curva con los de los datos.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.interpolate import CubicSpline, BarycentricInterpolator
+
+x = np.array([0, 14, 27, 33, 41, 48, 62, 74, 89, 99, 114.])
+y = np.array([16, 19, 36, 48, 53, 90, 119, 120, 96, 71, 36.])
+xf = np.linspace(0, 114, 1000)
+pol = BarycentricInterpolator(x, y)(xf)       # el mismo polinomio de Lagrange, evaluado de forma estable
+spl = CubicSpline(x, y, bc_type="natural")(xf)
+print(f"datos   : mín {y.min():6.1f}, máx {y.max():6.1f}")
+print(f"polinomio: mín {pol.min():6.1f}, máx {pol.max():6.1f}")
+print(f"spline   : mín {spl.min():6.1f}, máx {spl.max():6.1f}")
+plt.plot(xf, pol, label="polinomio de grado 10"); plt.plot(xf, spl, label="spline natural")
+plt.plot(x, y, "ko"); plt.ylim(-60, 220); plt.legend(); plt.show()
+</textarea></div>
+<p>El polinomio pasa por los once datos, pero entre algunos de ellos se sale muy por fuera de su rango; el spline se mantiene cerca de los datos. <code>BarycentricInterpolator</code> evalúa el mismo polinomio de Lagrange con una fórmula numéricamente más estable que expandir los coeficientes. No esperes reproducir exactamente la figura 3.18 del libro: allí se describe un "ajuste polinómico general" sin precisar el grado, y el polinomio de grado 10 oscila aún más.</p>
+</details></div>
+
+<div class="pie-mod"><a href="m06-inversos.html">← 06 · Problemas inversos</a><a href="m08-mapeo-objetivo.html">08 · Mapeo objetivo →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-interp canvas'), sl = document.getElementById('i-y5');
+  const X = [0, 14, 27, 33, 41, 48, 62, 74, 89, 99, 114], Y0 = [16, 19, 36, 48, 53, 90, 119, 120, 96, 71, 36];
+  function lagr(x, y, t) {
+    let s = 0;
+    for (let i = 0; i < x.length; i++) { let L = 1; for (let k = 0; k < x.length; k++) if (k !== i) L *= (t - x[k]) / (x[i] - x[k]); s += y[i] * L; }
+    return s;
+  }
+  function splineNatural(x, y) {             // segundas derivadas por el sistema tridiagonal (Thomson y Emery, ec. 3.168)
+    const n = x.length, M = new Array(n).fill(0), a = [], b = [], c = [], d = [];
+    for (let i = 1; i < n - 1; i++) {
+      a.push(x[i] - x[i - 1]); b.push(2 * (x[i + 1] - x[i - 1])); c.push(x[i + 1] - x[i]);
+      d.push(6 * ((y[i + 1] - y[i]) / (x[i + 1] - x[i]) - (y[i] - y[i - 1]) / (x[i] - x[i - 1])));
+    }
+    const m = b.length;                       // algoritmo de Thomas
+    for (let i = 1; i < m; i++) { const w = a[i] / b[i - 1]; b[i] -= w * c[i - 1]; d[i] -= w * d[i - 1]; }
+    const sol = new Array(m); sol[m - 1] = d[m - 1] / b[m - 1];
+    for (let i = m - 2; i >= 0; i--) sol[i] = (d[i] - c[i] * sol[i + 1]) / b[i];
+    for (let i = 0; i < m; i++) M[i + 1] = sol[i];
+    return (t) => {
+      let i = 0; while (i < n - 2 && t > x[i + 1]) i++;
+      const h = x[i + 1] - x[i], A = (x[i + 1] - t) / h, B = (t - x[i]) / h;
+      return A * y[i] + B * y[i + 1] + ((A ** 3 - A) * M[i] + (B ** 3 - B) * M[i + 1]) * h * h / 6;
+    };
+  }
+  function dibujar() {
+    const Y = Y0.slice(); Y[4] = +sl.value;
+    document.getElementById('i-y5-v').textContent = sl.value;
+    const xf = Array.from({ length: 571 }, (_, k) => k * 0.2), sp = splineNatural(X, Y);
+    const yp = xf.map((t) => lagr(X, Y, t)), ys = xf.map(sp);
+    Curso.graf(cv, [
+      { x: xf, y: yp, color: 0, ancho: 2, nombre: 'polinomio de grado 10' },
+      { x: xf, y: ys, color: 1, ancho: 2, guiones: [6, 4], nombre: 'spline natural' },
+      { x: X, y: Y, color: 4, soloPuntos: true, puntos: 4, nombre: 'datos' },
+    ], { ylim: [-60, 220], xlab: 'x', ylab: 'y' });
+    const r = (a) => `${Math.min(...a).toFixed(0)} a ${Math.max(...a).toFixed(0)}`;
+    document.getElementById('i-lect').textContent = `rango del polinomio: ${r(yp)} · rango del spline: ${r(ys)} · rango de los datos: ${r(Y)}`;
+  }
+  sl.addEventListener('input', dibujar);
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

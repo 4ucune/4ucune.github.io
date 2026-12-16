@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Describir y medir el movimiento · Introducción a la oceanografía física</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Introducción a la oceanografía física</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">03 · Describir y medir el movimiento</div>
+  <ol>
+    <li><a href="#intro">Escalares, vectores y coordenadas</a></li>
+    <li><a href="#descripciones">Lagrange y Euler</a></li>
+    <li><a href="#operadores">Gradiente, divergencia y rotacional</a></li>
+    <li><a href="#flujo">Flujo, teoremas y función de corriente</a></li>
+    <li><a href="#material">La derivada material</a></li>
+    <li><a href="#medir">Cómo se mide la velocidad</a></li>
+    <li><a href="#muestreo">Problemas de muestreo</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 03</span><h1 id="intro">Describir y medir el movimiento</h1></div>
+
+<p class="lead">La literatura de oceanografía física está llena de notación matemática, y entenderla es requisito para leerla. Las notas de OCN 620 (cap. 2) lo justifican así: la notación hace más fácil expresar la física y, por su compacidad y precisión, revela la sencillez de los balances básicos. Este módulo presenta <strong class="c">el lenguaje para describir un fluido en movimiento</strong> y los instrumentos y estrategias para medirlo.</p>
+
+<p>Un <strong>escalar</strong> se describe con un solo número, sin importar cómo se orienten los ejes: la temperatura o la salinidad, que en el océano son <em>campos</em>, funciones continuas del espacio y el tiempo. Un <strong>vector</strong> tiene magnitud y dirección, y sus componentes dependen de la orientación de los ejes: la velocidad del agua, por ejemplo (OCN 620, secc. 2.2). En el curso se usa un sistema cartesiano derecho con \(x\) hacia el este, \(y\) hacia el norte y \(z\) hacia arriba, y velocidad \(\vec u = (u, v, w)\). Para procesos de gran escala son más naturales las coordenadas esféricas: longitud, latitud y altura (secc. 2.3).</p>
+
+<p>Un caso práctico muestra por qué importa la orientación (secc. 2.4). Un perfilador acústico Doppler (ADCP) montado en un barco mide la velocidad del agua respecto al barco, en componentes "hacia proa" y "hacia estribor". Para tenerla en componentes este y norte hay que rotar el vector un ángulo \(\theta\) igual al rumbo del barco medido con el compás, y sumar la velocidad del barco medida con GPS. Si \(\theta\) es el ángulo, medido en sentido antihorario, del eje \(X\) al eje \(X'\), la rotación es</p>
+
+$$\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix} \begin{bmatrix} x' \\ y' \end{bmatrix}.$$
+
+<h2 id="descripciones">Lagrange y Euler</h2>
+
+<p>Hay dos formas de describir el movimiento de un fluido (OCN 620, secc. 2.5):</p>
+<ul>
+  <li><strong>Lagrangeana</strong>: se marcan partículas en un instante y se sigue su trayectoria. Es lo que hace un derivador ideal o una mancha de colorante. La posición y la velocidad son funciones de la posición inicial y del tiempo.</li>
+  <li><strong>Euleriana</strong>: en cada punto fijo se expresa la velocidad como función del tiempo. Es lo que mide un correntómetro anclado. La velocidad es función de la posición y del tiempo.</li>
+</ul>
+<p>Casi todos los problemas de dinámica de fluidos se formulan en la descripción euleriana. La lagrangeana pura se usa poco, salvo para analizar trayectorias de derivadores y la dispersión de colorantes. Una <strong>línea de corriente</strong> es una curva paralela en todo punto a la velocidad; una <strong>trayectoria</strong> es el camino que recorre una partícula. Si el flujo es estacionario coinciden; si cambia en el tiempo, pueden ser muy distintas (OCN 620, secc. 2.13).</p>
+
+<h2 id="operadores">Gradiente, divergencia y rotacional</h2>
+
+<p>El operador gradiente, \(\nabla = \hat\imath\,\partial_x + \hat\jmath\,\partial_y + \hat k\,\partial_z\), es la pieza básica (OCN 620, secc. 2.8):</p>
+<ul>
+  <li>El <strong>gradiente</strong> de un escalar, \(\nabla\rho\), apunta hacia donde \(\rho\) crece más rápido, y su magnitud es esa tasa de aumento.</li>
+  <li>La <strong>divergencia</strong> de un campo vectorial, \(\nabla\cdot\vec u = \partial_x u + \partial_y v + \partial_z w\), mide cuánto se separan los vectores en un vecindario. En un fluido incompresible es cero: si el flujo se estira en una dirección, \(\partial_x u > 0\), debe encogerse en otra.</li>
+  <li>El <strong>rotacional</strong> mide la rotación local. El rotacional de la velocidad es la <strong>vorticidad</strong>; su componente vertical es \(\zeta = \partial_x v - \partial_y u\). La vorticidad es el doble de la tasa a la que giraría una pequeña rueda de paletas puesta en el flujo.</li>
+</ul>
+
+<p>El bloque siguiente construye un remolino con una función analítica y calcula su divergencia y su vorticidad con diferencias finitas.</p>
+
+<div class="py" data-titulo="un remolino: divergencia y vorticidad"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+# remolino gaussiano definido por su función de corriente ψ (u = −∂ψ/∂y, v = ∂ψ/∂x)
+L, U = 50e3, 0.5                                   # radio de 50 km y velocidad máxima del orden de 0.5 m/s
+x = np.linspace(-300e3, 300e3, 301); y = x.copy()
+X, Y = np.meshgrid(x, y)
+psi = U * L * np.exp(0.5) * np.exp(-(X**2 + Y**2) / (2 * L**2))
+dx = x[1] - x[0]
+u = -np.gradient(psi, dx, axis=0); v = np.gradient(psi, dx, axis=1)
+div = np.gradient(u, dx, axis=1) + np.gradient(v, dx, axis=0)
+zeta = np.gradient(v, dx, axis=1) - np.gradient(u, dx, axis=0)
+f = 2 * 7.292e-5 * np.sin(np.radians(25))             # parámetro de Coriolis a 25° (módulo 05)
+print(f"rapidez máxima: {np.hypot(u, v).max():.2f} m/s")
+print(f"divergencia máxima: {abs(div).max():.1e} 1/s   (frente a una vorticidad máxima de {abs(zeta).max():.1e} 1/s)")
+c0 = len(x) // 2
+print(f"vorticidad en el centro: {zeta[c0, c0]:.2e} 1/s  →  ζ/f = {zeta[c0, c0] / f:.2f}")
+print("sentido de giro:", "antihorario (ζ > 0)" if zeta[c0, c0] > 0 else "horario (ζ < 0)")
+
+fig, ax = plt.subplots(1, 2, figsize=(9, 4))
+ax[0].contour(X / 1e3, Y / 1e3, psi, 12, colors="0.5", linewidths=0.7)
+s = slice(None, None, 15); ax[0].quiver(X[s, s] / 1e3, Y[s, s] / 1e3, u[s, s], v[s, s], scale=6, width=0.004)
+ax[0].set(title="líneas de corriente y velocidad", xlabel="x (km)", ylabel="y (km)", xlim=(-200, 200), ylim=(-200, 200)); ax[0].set_aspect("equal")
+c = ax[1].pcolormesh(X / 1e3, Y / 1e3, zeta / f, cmap="RdBu_r", vmin=-0.6, vmax=0.6, shading="auto")
+plt.colorbar(c, ax=ax[1], label="ζ / f"); ax[1].set(title="vorticidad relativa", xlabel="x (km)", xlim=(-200, 200), ylim=(-200, 200)); ax[1].set_aspect("equal")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El campo construido a partir de una función de corriente tiene divergencia nula, salvo el error de redondeo. Con \(\psi\) máxima en el centro, el agua gira en sentido horario y la vorticidad del núcleo es negativa: en el hemisferio norte es un remolino <strong>anticiclónico</strong> (módulo 00). En un anillo alrededor del núcleo, donde la velocidad decrece con el radio, la vorticidad cambia de signo. La vorticidad del núcleo es la mitad del parámetro de Coriolis \(f\): un número de Rossby menor que 1, como corresponde a un remolino de mesoescala.</p>
+
+<h2 id="flujo">Flujo, teoremas y función de corriente</h2>
+
+<p>En sentido matemático, el <strong>flujo</strong> de un campo vectorial a través de una superficie es la integral de su componente normal a ella. En oceanografía la palabra se usa también para el campo mismo, que en rigor es una "densidad de flujo": la velocidad es un flujo de volumen por unidad de área, \(\rho\vec u\) uno de masa y \(\rho S \vec u\) uno de sal (OCN 620, secc. 2.10). Dos teoremas conectan los operadores con estas integrales (secc. 2.11–2.12):</p>
+
+$$\int_V \nabla\cdot\vec u\;dV = \oint_A \vec u\cdot d\vec a \qquad \text{(divergencia)}, \qquad \int_A (\nabla\times\vec u)\cdot d\vec a = \oint_C \vec u\cdot d\vec\ell \qquad \text{(Stokes)}.$$
+
+<p>El primero dice que la divergencia integrada en un volumen es el flujo neto a través de su frontera; el segundo, que el rotacional integrado en un área es la <strong>circulación</strong> alrededor de su borde. Para un flujo bidimensional sin divergencia, toda la velocidad se describe con una sola función, la <strong>función de corriente</strong> \(\psi\):</p>
+
+$$u = -\frac{\partial\psi}{\partial y}, \qquad v = \frac{\partial\psi}{\partial x},$$
+
+<p>y las líneas de corriente son las curvas de \(\psi\) constante. La ventaja es reemplazar dos incógnitas por una (OCN 620, secc. 2.13). El remolino de arriba se construyó así.</p>
+
+<div class="py" data-titulo="el teorema de Stokes en el remolino"><textarea>
+A = U * L * np.exp(0.5)                              # amplitud de ψ
+for r in [25e3, 50e3, 100e3, 200e3]:
+    u_theta = -A * r / L**2 * np.exp(-r**2 / (2 * L**2))   # velocidad tangencial antihoraria = ∂ψ/∂r
+    circ = 2 * np.pi * r * u_theta                          # ∮ u·dl en un círculo de radio r
+    dentro = X**2 + Y**2 <= r**2
+    print(f"r = {r/1e3:5.0f} km: circulación = {circ:9.0f} m²/s · ∫ζ dA (malla) = {zeta[dentro].sum() * dx**2:9.0f} m²/s")
+</textarea></div>
+
+<p>La circulación alrededor de cada círculo coincide con la vorticidad integrada en su interior, con la pequeña diferencia que deja la malla de 2 km. Es negativa porque el remolino gira en sentido horario. Alcanza su mayor magnitud cerca del radio de máxima velocidad y luego disminuye: a 200 km ya es casi cero, porque la vorticidad negativa del núcleo y la positiva del anillo se compensan y, lejos del remolino, el agua está quieta.</p>
+
+<h2 id="material">La derivada material</h2>
+
+<p>Las notas de OCN 620 (secc. 2.9) presentan esta idea con un submarino que mide la intensidad de la luz \(I(t, x, y, z)\), que cambia con la hora del día y con la posición. Si el submarino se mueve con velocidad \(\vec U_s\), la tasa de cambio que registra es, por la regla de la cadena,</p>
+
+$$\frac{dI_s}{dt} = \frac{\partial I}{\partial t} + \vec U_s\cdot\nabla I.$$
+
+<p>Si se apagan los motores y el submarino se reduce a un punto que deriva con el agua, \(\vec U_s = \vec u\), y la tasa de cambio que ve una parcela de agua es la <strong>derivada material</strong>, también llamada total, sustancial o, más descriptivamente, <em>la derivada siguiendo el movimiento</em>:</p>
+
+$$\frac{DI}{Dt} = \frac{\partial I}{\partial t} + \vec u\cdot\nabla I.$$
+
+<p>El primer término es el cambio local, el que vería un instrumento fijo; el segundo es la <strong>advección</strong>, el cambio debido a que la parcela se traslada a un lugar con otro valor. La derivada material solo sigue a la parcela durante un intervalo infinitesimal: no implica una descripción lagrangeana completa. Aplicada a la velocidad da la aceleración de una parcela, \(D\vec u/Dt = \partial_t\vec u + (\vec u\cdot\nabla)\vec u\), que es la base de las ecuaciones de movimiento (módulo 05).</p>
+
+<p>El bloque siguiente lo muestra con un frente de temperatura que se desplaza con una corriente uniforme. El agua conserva su temperatura (\(DT/Dt = 0\)), pero un anclaje fijo ve cambiar la temperatura cuando el frente pasa por él.</p>
+
+<div class="py" data-titulo="cambio local, advección y derivada material"><textarea>
+U0 = 0.2                                           # corriente hacia el este (m/s)
+Tf = lambda xx, t: 20 + 2 * np.tanh((xx - U0 * t) / 10e3)   # frente que se desplaza con el agua
+t = np.linspace(0, 5 * 86400, 2001)
+x_anclaje = 50e3
+x_parcela = 20e3 + U0 * t                           # derivador que viaja con el agua
+T_anc = Tf(x_anclaje, t); T_par = Tf(x_parcela, t)
+dTdt_local = np.gradient(T_anc, t)
+dTdx = (Tf(x_anclaje + 1, t) - Tf(x_anclaje - 1, t)) / 2
+print(f"cambio máximo visto por el anclaje: {abs(dTdt_local).max() * 86400:.2f} °C/día")
+print(f"∂T/∂t + u ∂T/∂x en el anclaje: máximo {abs(dTdt_local + U0 * dTdx).max() * 86400:.1e} °C/día")
+print(f"temperatura del derivador: de {T_par.min():.4f} a {T_par.max():.4f} °C")
+plt.figure(figsize=(7, 3.2))
+plt.plot(t / 86400, T_anc, label="anclaje fijo en x = 50 km (euleriano)")
+plt.plot(t / 86400, T_par, "--", label="derivador (lagrangeano)")
+plt.xlabel("días"); plt.ylabel("T (°C)"); plt.legend(fontsize=8); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El anclaje ve un calentamiento de hasta 3.5 °C por día cuando pasa el frente, aunque ninguna parcela se calentó: todo el cambio local es advección, y la derivada material es cero salvo el error numérico. El derivador, que viaja con el agua, mide siempre la misma temperatura. Confundir un cambio local con un calentamiento del agua es un error frecuente al interpretar series de tiempo de un punto fijo.</p>
+
+<h2 id="medir">Cómo se mide la velocidad</h2>
+
+<p>¿Por qué medir la velocidad directamente, si existe el método geostrófico (módulo 06)? Las notas de OCN 620 (cap. 26) dan varias razones: el balance geostrófico solo vale para escalas grandes y para períodos mayores que un período inercial; no da una visión lagrangeana; y la altura dinámica puede estar muy contaminada por ondas internas. Los métodos se clasifican en eulerianos y lagrangeanos, por el principio físico (rotores, acústica, electromagnetismo) y por su cobertura (puntual, a lo largo de una trayectoria, perfiles verticales o integrales a lo largo de un camino).</p>
+
+<p><strong>Métodos lagrangeanos</strong> (OCN 620, secc. 26.3). Los derivadores flotan y los flotadores se hunden, al menos al principio; ninguno sigue perfectamente las trayectorias tridimensionales del agua.</p>
+<ul>
+  <li><strong>Derivadores de superficie</strong>: boyas con poca resistencia al viento y un ancla de arrastre a 5–20 m de profundidad. Con un buen ancla, el deslizamiento respecto al agua es de un par de centímetros por segundo. El sistema satelital Argos da posiciones cada unas 8 horas con un error de 1 km; con GPS el error baja a unos 10 m. Su problema es que el ancla se suele soltar después de un año.</li>
+  <li><strong>Flotadores subsuperficiales</strong>, descendientes de los de Swallow de los años cincuenta. Los SOFAR emiten sonido y se rastrean con estaciones de escucha a miles de kilómetros; los RAFOS hacen lo contrario, escuchan fuentes ancladas; los ALACE suben periódicamente a la superficie para que el satélite los ubique. Hoy casi todos son flotadores perfiladores del programa <strong>Argo</strong>, que miden un perfil CTD en cada ascenso y, de paso, dan la velocidad en su profundidad de estacionamiento, típicamente 1000 m. Como son menos compresibles que el agua, siguen superficies de presión constante y no las isopicnas, que es lo que tiende a seguir el agua.</li>
+</ul>
+
+<p><strong>Métodos eulerianos</strong> (OCN 620, secc. 26.4–26.6).</p>
+<ul>
+  <li><strong>Correntómetros puntuales</strong> en anclajes: de rotor (Aanderaa, VACM), de dos hélices perpendiculares (VMCM), electromagnéticos o acústicos. Los anclajes pueden ser de superficie, necesarios para medir cerca de la superficie y la meteorología, o subsuperficiales.</li>
+  <li><strong>Perfiladores acústicos Doppler (ADCP)</strong>: miden el corrimiento Doppler del sonido reflejado por partículas, sobre todo zooplancton, en cuatro haces inclinados unos 30° de la vertical. Usan frecuencias de 38 a 2000 kHz: a 150 kHz el alcance es de 200 a 400 m con celdas de 8 o 16 m, y a 75 kHz, de 600 a 800 m. Montados en barco necesitan el compás y la navegación GPS; montados en una roseta con el CTD (LADCP) dan perfiles de velocidad de toda la columna.</li>
+</ul>
+
+<p>Un tercer gran grupo, la <strong>altimetría satelital</strong>, no mide la velocidad sino la altura de la superficie del mar, de la que se deduce la corriente geostrófica. Se verá en el módulo 06.</p>
+
+<div class="quiz">
+  <div class="q">Un flotador Argo estacionado a 1000 dbar deriva durante 10 días. ¿Qué superficie sigue aproximadamente?</div>
+  <button data-fb="El agua tiende a seguir isopicnas; los flotadores comunes, no.">Una isopicna, igual que el agua</button>
+  <button data-ok data-fb="Correcto: como el flotador es menos compresible que el agua de mar, se mantiene a presión casi constante (OCN 620, secc. 26.3.2). Seguir isopicnas requiere flotadores especiales.">Una superficie de presión constante</button>
+  <button data-fb="Un flotador estacionado no sigue la superficie del mar.">La superficie del mar</button>
+</div>
+
+<h2 id="muestreo">Problemas de muestreo</h2>
+
+<p>En el océano siempre pasa más de lo que se puede muestrear: las escalas van de milímetros a miles de kilómetros y de décimas de segundo a décadas (OCN 620, cap. 27). Los conceptos clave son:</p>
+<ul>
+  <li><strong>Grados de libertad equivalentes</strong>: el número de muestras estadísticamente independientes, casi siempre mucho menor que el número total de muestras en los datos geofísicos.</li>
+  <li><strong>Escala de decorrelación</strong>: el intervalo a partir del cual dos muestras son independientes.</li>
+  <li><strong>Frecuencia de Nyquist</strong>: con un intervalo de muestreo \(\Delta t\), la frecuencia más alta que se puede detectar sin ambigüedad es \(1/(2\Delta t)\); hacen falta al menos dos muestras por ciclo.</li>
+  <li><strong>Aliasing</strong>: como en un estroboscopio, la energía a una frecuencia \(\omega\) mayor que la de Nyquist \(\omega_N\) aparece en la frecuencia \(\omega_a = \omega - 2n\omega_N\), con \(n\) entero tal que \(-\omega_N < \omega_a < \omega_N\).</li>
+</ul>
+
+<div class="demo" id="demo-alias">
+  <div class="t">Aliasing: una señal de 12.42 h muestreada con distintos intervalos</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>intervalo de muestreo <input type="range" id="a-dt" min="1" max="30" step="0.5" value="24"> <span id="a-dt-v"></span></label>
+  </div>
+  <div class="lect" id="a-lect"></div>
+</div>
+
+<p>La señal tiene el período de la marea M2, 12.42 horas. Con muestras cada hora se reproduce bien; con una muestra cada 24 horas, los puntos dibujan una oscilación lenta, de unos 15 días, que no existe en el océano. Es el mismo efecto que hace que las ruedas de un carro parezcan girar al revés en una película.</p>
+
+<p>El otro problema es el <strong>error de la media</strong>. Con \(n\) muestras independientes, el error estándar de la media es \(\sigma/\sqrt n\). Pero si las muestras están correlacionadas, medir más seguido no da más información: con viento medido cada segundo no se obtiene 60 veces más información que midiéndolo cada minuto. Si la correlación se anula hacia los 5 días, un mes de datos tiene solo unos 6 grados de libertad, no 30 (OCN 620, secc. 27.4).</p>
+
+<div class="py" data-titulo="el error de la media con datos correlacionados"><textarea>
+rng = np.random.default_rng(2)
+n_meses, n = 2000, 30
+a = 0.8                                            # autocorrelación a un día de un viento diario sintético (AR(1))
+medias = []
+for k in range(n_meses):
+    e = rng.standard_normal(n + 50); w = np.zeros(n + 50)
+    for i in range(1, n + 50):
+        w[i] = a * w[i - 1] + np.sqrt(1 - a**2) * e[i]   # AR(1) estacionario de varianza 1
+    w = 7 + 2 * w[50:]                             # media 7 m/s, desviación estándar 2 m/s
+    medias.append(w.mean())
+sem_ingenuo = 2 / np.sqrt(n)
+n_ef = n * (1 - a) / (1 + a)                       # grados de libertad equivalentes para un AR(1)
+print(f"error estándar ingenuo (30 datos independientes): {sem_ingenuo:.2f} m/s")
+print(f"grados de libertad equivalentes: {n_ef:.1f}  →  error estándar: {2 / np.sqrt(n_ef):.2f} m/s")
+print(f"dispersión real de las medias mensuales (Monte Carlo): {np.std(medias):.2f} m/s")
+</textarea></div>
+
+<p>La dispersión real de las medias mensuales (1.03 m/s) es casi el triple de la que predice la fórmula ingenua (0.37 m/s), y queda cerca de la que se obtiene con los grados de libertad equivalentes (1.10 m/s): un mes de viento diario con esa autocorrelación equivale a solo unos 3 datos independientes. La fórmula \(n(1-a)/(1+a)\) es una aproximación para un proceso autorregresivo de primer orden; las notas de OCN 620 advierten que no hay una fórmula general y remiten a Firing (1989) para un tratamiento más detallado.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Un anclaje registra que la salinidad sube 0.5 en un día, pero no hay evaporación ni mezcla. ¿Qué lo explica?</div>
+  <button data-fb="Sin evaporación ni mezcla, la salinidad de cada parcela no cambia.">El agua se volvió más salada</button>
+  <button data-ok data-fb="Correcto: DS/Dt = 0, así que ∂S/∂t = −u·∇S. El aumento local se debe a que la corriente trajo agua más salada al punto del anclaje.">La advección trajo agua más salada al anclaje</button>
+  <button data-fb="Un anclaje no se mueve con el agua: mide el cambio local.">El anclaje se desplazó con la corriente</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Notación (OCN 620, tarea 1)</span>
+<p>Escribe con símbolos matemáticos: (a) la componente meridional del gradiente de salinidad; (b) la tasa de cambio de la temperatura \(T\) siguiendo una parcela de fluido; (c) la divergencia de la velocidad del fluido; (d) la conservación de la masa para un fluido incompresible.</p>
+<details><summary>Ver solución</summary>
+<p>(a) \(\partial S/\partial y\), porque meridional significa norte–sur. (b) \(DT/Dt = \partial T/\partial t + \vec u\cdot\nabla T\). (c) \(\nabla\cdot\vec u = \partial u/\partial x + \partial v/\partial y + \partial w/\partial z\). (d) \(\nabla\cdot\vec u = 0\): en un fluido incompresible el volumen de cada parcela no cambia, así que el flujo neto que entra a cualquier volumen es cero. La conservación de la masa se deduce en el módulo 04.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · De coordenadas del barco a coordenadas geográficas</span>
+<p>Un barco navega con rumbo 060° (60° al este del norte) a 5 m/s. Su ADCP mide, a 100 m de profundidad, una velocidad del agua relativa al barco de −4.6 m/s hacia proa y +0.3 m/s hacia estribor. Calcula la velocidad del agua respecto a la Tierra, en componentes este y norte, siguiendo la secc. 2.4 de OCN 620. Atención: estribor está a la derecha de la proa, y el rumbo se mide en sentido horario desde el norte.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+rumbo = np.radians(60)
+proa = np.array([np.sin(rumbo), np.cos(rumbo)])           # vector unitario hacia proa (este, norte)
+estribor = np.array([np.cos(rumbo), -np.sin(rumbo)])      # 90° a la derecha de la proa
+v_rel = -4.6 * proa + 0.3 * estribor                      # agua respecto al barco
+v_barco = 5.0 * proa                                      # barco respecto a la Tierra (GPS)
+v_agua = v_rel + v_barco
+print(f"agua respecto a la Tierra: este = {v_agua[0]:.2f} m/s, norte = {v_agua[1]:.2f} m/s, rapidez = {np.hypot(*v_agua):.2f} m/s")
+</textarea></div>
+<p>El agua se mueve a unos 0.5 m/s, casi hacia el este. La mayor parte de lo que mide el ADCP es el movimiento del propio barco: por eso la exactitud del compás y de la navegación es crítica. Un error de 1° en el rumbo, con el barco a 5 m/s, produce un error de unos 9 cm/s en la velocidad del agua.</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m02-estratificacion.html">← 02 · Estratificación, estabilidad y sonido</a><a href="m04-conservacion.html">04 · Leyes de conservación →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-alias canvas');
+  const sDt = document.getElementById('a-dt');
+  const P = 12.42;                                       // horas
+  function dibujar() {
+    const dt = +sDt.value;
+    document.getElementById('a-dt-v').textContent = dt + ' h';
+    const T = 30 * 24, xs = [], ys = [], xm = [], ym = [];
+    for (let i = 0; i <= 2000; i++) { const t = T * i / 2000; xs.push(t / 24); ys.push(Math.cos(2 * Math.PI * t / P)); }
+    for (let t = 0; t <= T; t += dt) { xm.push(t / 24); ym.push(Math.cos(2 * Math.PI * t / P)); }
+    const fN = 1 / (2 * dt), f = 1 / P;                   // ciclos por hora
+    let fa = f - 2 * fN * Math.round(f / (2 * fN));
+    const Pa = Math.abs(fa) > 1e-9 ? 1 / Math.abs(fa) : Infinity;
+    Curso.graf(cv, [
+      { x: xs, y: ys, color: 4, ancho: 1, nombre: 'señal real (12.42 h)' },
+      { x: xm, y: ym, color: 0, ancho: 1.6, puntos: 3, nombre: 'lo que se ve con las muestras' },
+    ], { xlim: [0, 30], ylim: [-1.3, 1.3], aspecto: 0.46, xlab: 'tiempo (días)', ylab: 'señal' });
+    const alias = f > fN ? `aliasing: la señal aparece con período de ${Pa === Infinity ? '∞' : (Pa / 24).toFixed(1) + ' días'}` : 'sin aliasing';
+    document.getElementById('a-lect').textContent = `Nyquist = ${(1 / (2 * dt)).toFixed(3)} ciclos/h (período mínimo resoluble ${(2 * dt).toFixed(1)} h) · ${alias}`;
+  }
+  sDt.addEventListener('input', dibujar);
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

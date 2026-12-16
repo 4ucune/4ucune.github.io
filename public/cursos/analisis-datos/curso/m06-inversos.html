@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 · Problemas inversos · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">06 · Problemas inversos</div>
+  <ol>
+    <li><a href="#intro">Qué es un problema inverso</a></li>
+    <li><a href="#sub">Problemas subdeterminados</a></li>
+    <li><a href="#amort">Error y tamaño del modelo</a></li>
+    <li><a href="#svd">La inversa generalizada</a></li>
+    <li><a href="#resol">Matrices de resolución</a></li>
+    <li><a href="#vref">La velocidad de referencia</a></li>
+    <li><a href="#nolineal">Problemas no lineales</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 06</span><h1 id="intro">Problemas inversos</h1></div>
+
+<p class="lead">En el módulo 05 había más datos que parámetros, y los mínimos cuadrados elegían el mejor compromiso. En oceanografía es frecuente lo contrario: <strong class="c">queremos saber más cosas de las que los datos pueden decirnos</strong>. Este módulo trata cómo elegir una solución cuando hay infinitas, y cómo saber qué parte de ella viene de los datos y qué parte de nuestras suposiciones.</p>
+
+<p>Rudnick (SIOC 221B, notas VIII) define la teoría inversa como la búsqueda de los parámetros de un modelo que mejor concuerdan con los datos, escrita en el mismo lenguaje del módulo 05: \(\mathbf d = \mathbf G\mathbf m\), con \(\mathbf G\) llamada <em>núcleo de datos</em>. Insiste en que el paso más importante es plantear el modelo, que debería basarse en la física o la estadística del sistema: a partir de ahí, la determinación de los parámetros es sobre todo un ejercicio técnico, y ningún truco técnico compensa un modelo mal planteado.</p>
+
+<p>Según la relación entre el número de datos \(N\) y de parámetros \(M\), y el rango \(K\) de \(\mathbf G\) (módulo 04):</p>
+<table>
+<thead><tr><th>Caso</th><th>Qué pasa</th><th>Qué se minimiza</th></tr></thead>
+<tbody>
+<tr><td>Sobredeterminado, \(N > M = K\)</td><td>Ningún \(\mathbf m\) cumple todas las ecuaciones</td><td>El error \(\lVert\mathbf G\mathbf m - \mathbf d\rVert^2\) (módulo 05)</td></tr>
+<tr><td>Subdeterminado, \(K = N < M\)</td><td>Infinitos \(\mathbf m\) cumplen las ecuaciones exactamente</td><td>El tamaño del modelo, con las ecuaciones como restricción</td></tr>
+<tr><td>Deficiente en rango, \(K < \min(N, M)\)</td><td>Hay a la vez error y espacio nulo</td><td>Ambos: inversa generalizada</td></tr>
+</tbody>
+</table>
+<p>Rudnick (SIOC 221B, notas VIII) llega a decir que todos los problemas inversos oceanográficos son, en algún sentido, subdeterminados: nunca hay datos suficientes para determinar el estado completo del océano.</p>
+
+<h2 id="sub">Problemas subdeterminados: la solución de norma mínima</h2>
+
+<p>Si las ecuaciones \(\mathbf G\mathbf m = \mathbf d\) tienen infinitas soluciones, hay que añadir un criterio. El más simple es elegir la de menor tamaño, \(\mathbf m^T\mathbf m\). Es otro problema con restricciones, y Gille (SIOC 221B, clase 10) lo resuelve con multiplicadores de Lagrange, minimizando \(L = \mathbf m^T\mathbf m + \boldsymbol\lambda^T(\mathbf G\mathbf m - \mathbf d)\):</p>
+$$\frac{\partial L}{\partial\mathbf m} = 2\mathbf m + \mathbf G^T\boldsymbol\lambda = 0 \;\Rightarrow\; \mathbf m = -\tfrac12\mathbf G^T\boldsymbol\lambda, \qquad \mathbf G\mathbf m = \mathbf d \;\Rightarrow\; -\tfrac12\boldsymbol\lambda = (\mathbf G\mathbf G^T)^{-1}\mathbf d,$$
+$$\hat{\mathbf m} = \mathbf G^T(\mathbf G\mathbf G^T)^{-1}\mathbf d .$$
+<p>Compárala con la del problema sobredeterminado, \((\mathbf G^T\mathbf G)^{-1}\mathbf G^T\mathbf d\): ahora se invierte \(\mathbf G\mathbf G^T\), de \(N \times N\), que existe si las ecuaciones son consistentes e independientes (Gille, SIOC 221B, clase 10). La forma de la solución dice algo importante: \(\hat{\mathbf m} = \mathbf G^T\boldsymbol\alpha\) es una combinación lineal de las filas de \(\mathbf G\). La solución de norma mínima <strong>solo contiene estructuras que los datos pueden ver</strong>; todo lo demás lo pone en cero.</p>
+
+<div class="py" data-titulo="norma mínima: infinitas soluciones, se elige la más pequeña"><textarea>
+import numpy as np
+
+rng = np.random.default_rng(1)
+N, M = 3, 8                          # 3 ecuaciones, 8 incógnitas
+G = rng.normal(size=(N, M))
+m_verdad = rng.normal(size=M)
+d = G @ m_verdad                     # datos sin ruido
+
+m_min = G.T @ np.linalg.solve(G @ G.T, d)
+print("cumple las ecuaciones:", np.allclose(G @ m_min, d))
+print(f"‖m mínima‖ = {np.linalg.norm(m_min):.3f}   ‖m verdadera‖ = {np.linalg.norm(m_verdad):.3f}")
+
+# cualquier vector del espacio nulo se puede sumar sin cambiar los datos
+_, s, Vt = np.linalg.svd(G)
+q = Vt[N:].T @ rng.normal(size=M - N)          # combinación de las 5 direcciones del espacio nulo
+print("otra solución exacta:", np.allclose(G @ (m_min + q), d),
+      f"con norma {np.linalg.norm(m_min + q):.3f}")
+print("m mínima es combinación de las filas de G:",
+      np.allclose(m_min, G.T @ np.linalg.lstsq(G.T, m_min, rcond=None)[0]))
+</textarea></div>
+
+<p>La solución verdadera tiene una norma mayor que la mínima: la norma mínima no recupera la verdad, recupera la parte de ella que los datos determinan. La diferencia está en el espacio nulo, que los datos no pueden ver.</p>
+
+<h2 id="amort">Equilibrar el error y el tamaño del modelo</h2>
+
+<p>Exigir que \(\mathbf G\mathbf m = \mathbf d\) se cumpla exactamente es peligroso si los datos tienen ruido: el modelo puede volverse enorme para ajustar el ruido. Lo mismo ocurre en un problema formalmente sobredeterminado con casi tantos parámetros como datos. Gille (SIOC 221B, clase 10) propone minimizar a la vez el error y el tamaño del modelo,</p>
+$$L = (\mathbf G\mathbf m - \mathbf d)^T(\mathbf G\mathbf m - \mathbf d) + \gamma\,\mathbf m^T\mathbf m \quad\Longrightarrow\quad \hat{\mathbf m} = (\mathbf G^T\mathbf G + \gamma\mathbf I)^{-1}\mathbf G^T\mathbf d ,$$
+<p>y señala que la idea recibe distintos nombres según el campo: estabilización de Levenberg-Marquardt, mínimos cuadrados amortiguados o regresión de cresta (<em>ridge</em>). Con \(\gamma \to 0\) se recupera el ajuste por mínimos cuadrados; con \(\gamma \to \infty\), la solución tiende a cero. En la práctica se varía \(\gamma\) hasta lograr un compromiso.</p>
+
+<p>La forma general (Gille, SIOC 221B, clase 10) pondera ambos términos y parte de un modelo previo \(\mathbf m_0\):</p>
+$$L = (\mathbf G\mathbf m - \mathbf d)^T\mathbf W_e(\mathbf G\mathbf m - \mathbf d) + (\mathbf m - \mathbf m_0)^T\mathbf W_m(\mathbf m - \mathbf m_0),$$
+$$\hat{\mathbf m} = \mathbf m_0 + (\mathbf G^T\mathbf W_e\mathbf G + \mathbf W_m)^{-1}\mathbf G^T\mathbf W_e(\mathbf d - \mathbf G\mathbf m_0).$$
+<p>\(\mathbf W_e\) es la inversa de la covarianza de los errores de los datos, y \(\mathbf W_m\) expresa lo que sabemos o suponemos del modelo: su tamaño o, por ejemplo, su curvatura. Gille hace notar que esta solución, un modelo previo corregido por los datos, es una representación simplificada de lo que hace un sistema de asimilación de datos. Volveremos a esta idea en el módulo 08.</p>
+
+<div class="py" data-titulo="el compromiso entre error y tamaño del modelo"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Un perfil "verdadero" de 40 valores, observado con 25 promedios ruidosos sobre ventanas solapadas
+rng = np.random.default_rng(2)
+M, N = 40, 25
+z = np.arange(M)
+m_verdad = np.exp(-((z - 12) / 5.0)**2) - 0.6*np.exp(-((z - 28) / 4.0)**2)
+G = np.zeros((N, M))
+for i, c in enumerate(np.linspace(2, M - 3, N)):
+    w = np.exp(-((z - c) / 4.0)**2); G[i] = w / w.sum()       # cada dato promedia una ventana
+d = G @ m_verdad + 0.02*rng.normal(size=N)
+
+gammas = np.logspace(-6, 0, 40)
+error, tamanio = [], []
+for g in gammas:
+    m = np.linalg.solve(G.T @ G + g*np.eye(M), G.T @ d)
+    error.append(np.linalg.norm(G @ m - d)); tamanio.append(np.linalg.norm(m))
+
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.6))
+ax[0].loglog(error, tamanio, "o-", ms=3)
+ax[0].set_xlabel("error ‖Gm − d‖"); ax[0].set_ylabel("tamaño ‖m‖")
+for g, est in [(1e-6, ":"), (1e-3, "-"), (1e-1, "--")]:
+    m = np.linalg.solve(G.T @ G + g*np.eye(M), G.T @ d)
+    ax[1].plot(z, m, est, label=f"γ = {g:g}")
+ax[1].plot(z, m_verdad, "k", lw=1, label="verdadero")
+ax[1].set_ylim(-3, 3); ax[1].set_xlabel("profundidad (índice)"); ax[1].legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Con \(\gamma\) muy pequeño, el error es mínimo pero el perfil oscila con amplitudes varias veces mayores que la señal: está ajustando el ruido. Con \(\gamma\) grande, el perfil es suave y pequeño pero ya no ajusta los datos. Entre ambos hay un rango donde el perfil se parece al verdadero. Ninguna fórmula elige \(\gamma\) por nosotros: es una decisión sobre cuánto confiamos en los datos frente a lo que suponemos del modelo.</p>
+
+<h2 id="svd">La inversa generalizada</h2>
+
+<p>La SVD del módulo 04 trata todos los casos a la vez. Rudnick (SIOC 221B, notas XII) y Gille (SIOC 221B, clase 14) definen la <strong>inversa generalizada</strong> (o seudoinversa, o inversa de Moore-Penrose):</p>
+$$\mathbf G^+ = \mathbf V\mathbf S^+\mathbf U^T, \qquad \mathbf S^+ = \begin{pmatrix}\mathbf S_K^{-1} & \mathbf 0\\ \mathbf 0 & \mathbf 0\end{pmatrix},$$
+<p>y \(\hat{\mathbf m} = \mathbf G^+\mathbf d\) es la única solución que minimiza el error y, entre las que lo minimizan, tiene la menor norma. Es la adecuada si la mejor solución, para nosotros, es la de menor longitud.</p>
+
+<p>Con la SVD se ve por qué los valores singulares pequeños son un problema (Rudnick, SIOC 221B, notas XII; Gille, SIOC 221B, clase 14). En la base de \(\mathbf U\) y \(\mathbf V\):</p>
+$$\lVert\tilde{\mathbf m}_K\rVert^2 = \sum_{i=1}^{K}\left(\frac{\tilde d_i}{s_i}\right)^2, \qquad \lVert\tilde{\mathbf d}_0\rVert^2 = \sum_{i=K+1}^{N}\tilde d_i^2, \qquad \langle\hat{\mathbf m}'\hat{\mathbf m}'^T\rangle_u = \mathbf V_K\mathbf S_K^{-2}\mathbf V_K^T .$$
+<p>Un valor singular pequeño divide al dato transformado correspondiente: el tamaño del modelo y su varianza (la covarianza "unitaria", con covarianza de los datos igual a la identidad) están dominados por los valores singulares más pequeños. Por eso, en la práctica, algunos valores singulares pequeños pero no nulos se igualan a cero: aumenta el error, pero se reduce el tamaño del modelo y su varianza. Rudnick y Gille señalan que esto es, en esencia, lo mismo que minimizar a la vez el error y el tamaño del modelo.</p>
+
+<div class="py" data-titulo="SVD truncada"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+U, s, Vt = np.linalg.svd(G, full_matrices=False)    # G y d del bloque anterior
+print("valores singulares:", np.array2string(s, precision=4, max_line_width=100))
+dt = U.T @ d
+plt.figure(figsize=(9, 3.6))
+plt.subplot(1, 2, 1); plt.semilogy(s, "o"); plt.xlabel("índice i"); plt.ylabel("s_i")
+plt.subplot(1, 2, 2)
+for K in [6, 12, 25]:
+    m_K = Vt[:K].T @ (dt[:K] / s[:K])
+    print(f"K = {K:2d}: error = {np.linalg.norm(G @ m_K - d):.4f}, tamaño = {np.linalg.norm(m_K):8.3f}")
+    plt.plot(z, m_K, label=f"K = {K}")
+plt.plot(z, m_verdad, "k", lw=1, label="verdadero"); plt.ylim(-3, 3); plt.legend(fontsize=8)
+plt.xlabel("profundidad (índice)"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El "espectro" de valores singulares (así lo llaman Rudnick y Gille) cae unos seis órdenes de magnitud, de 0.8 a 2 × 10⁻⁷. Usar los 25 valores ajusta los datos exactamente, pero el perfil tiene un tamaño de más de 100 000: el ruido, dividido por valores singulares diminutos, lo domina todo (por eso queda fuera de la gráfica). Quedarse con los primeros 12 o 6 da perfiles razonables a cambio de un error algo mayor. Truncar en \(K\) y elegir \(\gamma\) son dos formas de tomar la misma decisión.</p>
+
+<h2 id="resol">Matrices de resolución</h2>
+
+<p>¿Qué tan bien resuelve la solución los datos y los parámetros? Rudnick (SIOC 221B, notas XIII) responde con dos matrices. Si \(\hat{\mathbf m} = \mathbf G^{-g}\mathbf d\) para alguna inversa \(\mathbf G^{-g}\):</p>
+<ul>
+<li>Los datos predichos son \(\hat{\mathbf d} = \mathbf G\hat{\mathbf m} = \mathbf G\mathbf G^{-g}\mathbf d\). La <strong>matriz de resolución de datos</strong> es \(\mathbf N_r = \mathbf G\mathbf G^{-g}\) (\(N\times N\)).</li>
+<li>Si los datos vienen de un modelo verdadero, \(\mathbf d = \mathbf G\mathbf m_v\), entonces \(\hat{\mathbf m} = \mathbf G^{-g}\mathbf G\,\mathbf m_v\). La <strong>matriz de resolución del modelo</strong> es \(\mathbf R = \mathbf G^{-g}\mathbf G\) (\(M\times M\)).</li>
+</ul>
+<p>Si son la identidad, la resolución es perfecta. Si no, cada fila es una aproximación a una función delta: los elementos fuera de la diagonal indican suavizado. Para la seudoinversa, \(\mathbf N_r = \mathbf U_K\mathbf U_K^T\) y \(\mathbf R = \mathbf V_K\mathbf V_K^T\) (Rudnick, SIOC 221B, notas XIII). (Usamos \(\mathbf N_r\) para no confundirla con el número de datos \(N\).)</p>
+
+<div class="py" data-titulo="la resolución del modelo: qué ve realmente la solución"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+for K in [6, 12]:
+    R = Vt[:K].T @ Vt[:K]                    # R = V_K V_Kᵀ
+    plt.plot(z, R[20], label=f"fila 20 de R, K = {K}")
+    print(f"K = {K}: traza de R = {np.trace(R):.1f} (número de combinaciones resueltas)")
+plt.axvline(20, color="0.6", lw=0.8)
+plt.xlabel("profundidad (índice)"); plt.ylabel("peso"); plt.legend(); plt.show()
+
+# La solución truncada es exactamente R aplicada al modelo verdadero, más el efecto del ruido
+K = 12
+m_K = Vt[:K].T @ ((U.T @ d)[:K] / s[:K])
+R = Vt[:K].T @ Vt[:K]
+print("diferencia entre m_K y R·m_verdadero (por el ruido):", np.abs(m_K - R @ m_verdad).max().round(4))
+</textarea></div>
+
+<p>Cada fila de \(\mathbf R\) dice qué promedio del perfil verdadero estima realmente la solución en ese punto. Con \(K = 12\) el valor estimado en la profundidad 20 es un promedio de unas pocas profundidades vecinas, con pequeños lóbulos negativos a los lados; con \(K = 6\), el promedio es más ancho: más suave y más estable, pero con menos detalle. La traza de \(\mathbf R\) es \(K\): el número de combinaciones independientes del perfil que los datos determinan.</p>
+
+<h2 id="vref">El problema de la velocidad de referencia</h2>
+
+<p>Es el problema inverso clásico de la oceanografía física (Gille, SIOC 221B, clase 10; Rudnick, SIOC 221B, notas VIII y XIV). Con secciones hidrográficas que encierran un volumen de agua, la ecuación del viento térmico da la velocidad geostrófica perpendicular a la sección <em>relativa</em> a un nivel de referencia:</p>
+$$v(x, z) = v_0(x) - \frac{g}{f\rho_0}\int_{z_0}^{z}\frac{\partial\rho}{\partial x}\,dz' .$$
+<p>La densidad se mide, pero la velocidad de referencia \(v_0(x)\) en cada estación no. Para determinarla se exige que la masa (y otras propiedades: calor, sal, oxígeno, nutrientes) se conserve en cada capa del volumen cerrado. Al discretizar, cada capa da una ecuación lineal en las \(v_{0m}\) (Gille, SIOC 221B, clase 10, ecs. 11–14):</p>
+$$\sum_{m=1}^{M} C_{nm}\,\Delta z_{nm}\,\Delta x_m\,v_{0m} = -\sum_{m=1}^{M} C_{nm}\,v'_{nm}\,\Delta z_{nm}\,\Delta x_m ,$$
+<p>con \(C_{nm}\) la propiedad conservada (\(C = 1\) para la masa) y \(v'_{nm}\) la velocidad relativa conocida. Suele haber más estaciones que ecuaciones de conservación razonables, así que el problema es subdeterminado. Gille añade que forzar más ecuaciones no siempre ayuda: si las propiedades o las capas están muy correlacionadas, las filas de \(\mathbf G\) son casi dependientes y la matriz está mal condicionada.</p>
+
+<p>Rudnick (SIOC 221B, notas XIV) resuelve la versión continua y obtiene un resultado elegante: la velocidad de referencia más pequeña que conserva la masa en las capas es <strong>una combinación lineal de los espesores de las capas</strong>, \(m(x) = \sum_i \alpha_i h_i(x)\). Los coeficientes salen de un sistema \(\mathbf H\boldsymbol\alpha = \mathbf d\), con \(H_{ij} = \int h_i h_j\,dx\), que en la versión discreta es \(\mathbf G\mathbf G^T\). Si dos capas tienen espesores parecidos, \(\mathbf H\) tiene valores propios pequeños y la solución es inestable. Un trazador solo añade información si es linealmente independiente de los espesores: según Rudnick, esta es la razón matemática por la que los oceanógrafos dedican tanto tiempo a los trazadores.</p>
+
+<div class="py" data-titulo="velocidad de referencia en una sección sintética"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Sección sintética de 30 estaciones (Δx = 20 km) y 3 capas de espesor variable
+M = 30; x = np.arange(M) * 20e3; dx = 20e3
+h = np.array([200 + 100*np.tanh((x - 3e5) / 1e5),                 # capa superior (m)
+              800 - 300*np.exp(-((x - 2e5) / 1.2e5)**2),          # capa intermedia
+              1500 + 200*np.sin(2*np.pi*x / 6e5)])                # capa profunda
+v0_verdad = 0.02*np.sin(2*np.pi*x / 4e5) + 0.01                  # m/s, desconocida en la práctica
+# Datos: transporte relativo de cada capa, tal que la masa total se conserve con v0_verdad
+G = h * dx                                                        # fila n: Δz_nm Δx_m (C = 1, masa)
+d = G @ v0_verdad                                                 # = −(transporte relativo)
+
+v0_min = G.T @ np.linalg.solve(G @ G.T, d)                        # norma mínima (Gille, ec. 21)
+alfa = np.linalg.solve(G @ G.T, d)
+print("conserva la masa en cada capa:", np.allclose(G @ v0_min, d))
+print("es combinación de los espesores:", np.allclose(v0_min, (h * dx).T @ alfa))
+print(f"número de condición de GGᵀ: {np.linalg.cond(G @ G.T):.2e}")
+
+plt.plot(x/1e3, v0_verdad*100, "k", lw=1, label="verdadera")
+plt.plot(x/1e3, v0_min*100, lw=2, label="norma mínima (3 capas)")
+plt.xlabel("distancia a lo largo de la sección (km)"); plt.ylabel("v₀ (cm/s)"); plt.legend(); plt.show()
+</textarea></div>
+
+<p>La solución conserva la masa en las tres capas exactamente, pero no se parece mucho a la velocidad verdadera: solo puede ser una combinación de tres espesores, y la verdadera no lo es. Las ecuaciones de conservación determinan tres números; el resto del perfil de \(v_0\) está en el espacio nulo. En el ejercicio 2 añadirás un trazador.</p>
+
+<h2 id="nolineal">Problemas no lineales</h2>
+
+<p>Si el modelo no es lineal en los parámetros, no se puede escribir como \(\mathbf G\mathbf m\). Rudnick (SIOC 221B, notas VIII) pone el ejemplo de ajustar una campana gaussiana a sondeos de un monte submarino, \(\hat h = A\exp\{-[(x - x_0)^2 + (y - y_0)^2]/L^2\}\), no lineal en \(x_0\), \(y_0\) y \(L\); Gille (SIOC 221B, clase 8), una recta más una gaussiana de centro y ancho desconocidos. Ambos describen las mismas salidas:</p>
+<ul>
+<li><strong>Linealizar transformando el modelo.</strong> El logaritmo de la gaussiana es lineal en \(\ln A\) y \(1/L^2\). Pero, advierte Gille, entonces se minimiza el error de los logaritmos y no el de los datos, que es otro problema; si eso importa depende de la física.</li>
+<li><strong>Reducir el modelo.</strong> Si el centro y el ancho se conocen, el resto es un ajuste lineal (Gille, SIOC 221B, clase 8).</li>
+<li><strong>Minimizar de forma iterativa.</strong> Partir de un valor inicial y mejorarlo paso a paso, con las funciones de ajuste no lineal de MATLAB o Python (Gille, SIOC 221B, clase 8), por linealización o por algoritmos de búsqueda (Rudnick, SIOC 221B, notas VIII).</li>
+</ul>
+<p>La linealización iterativa usa lo que ya sabemos. Cerca de una estimación \(\mathbf m_k\), el modelo se aproxima por su desarrollo de Taylor de primer orden, \(\mathbf g(\mathbf m) \approx \mathbf g(\mathbf m_k) + \mathbf J\,\Delta\mathbf m\), con \(J_{ij} = \partial g_i/\partial m_j\). La corrección \(\Delta\mathbf m\) es la solución de un problema lineal de mínimos cuadrados, \(\mathbf J\,\Delta\mathbf m \approx \mathbf d - \mathbf g(\mathbf m_k)\), y se repite hasta que deja de cambiar. Añadir el término de amortiguamiento \(\gamma\mathbf I\) a ese paso es la estabilización de Levenberg-Marquardt que Gille menciona en la clase 10.</p>
+
+<div class="py" data-titulo="ajuste no lineal: recta más gaussiana"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.optimize import least_squares
+
+rng = np.random.default_rng(4)
+x = np.linspace(0, 20, 120)
+def modelo(p, x):
+    a, b, c, mu, sig = p
+    return a + b*x + c*np.exp(-(x - mu)**2 / (2*sig**2))
+p_verdad = np.array([1.0, 0.1, 2.5, 11.0, 1.5])
+d = modelo(p_verdad, x) + 0.15*rng.normal(size=x.size)
+
+for p0 in [[0, 0, 1, 10, 2], [0, 0, 1, 3, 2]]:       # dos valores iniciales
+    sol = least_squares(lambda p: modelo(p, x) - d, p0, method="lm")
+    print(f"inicio en μ = {p0[3]:>2}: μ = {sol.x[3]:6.2f}, σ = {sol.x[4]:5.2f}, c = {sol.x[2]:5.2f}, "
+          f"error = {np.linalg.norm(sol.fun):.2f}")
+    plt.plot(x, modelo(sol.x, x), label=f"inicio en μ = {p0[3]}")
+plt.plot(x, d, ".", ms=3, color="0.5", label="datos")
+plt.legend(); plt.xlabel("x"); plt.show()
+</textarea></div>
+
+<p>Con un valor inicial razonable, el ajuste recupera el centro, el ancho y la amplitud. Empezando con el centro en 3, lejos de la campana, el método converge a otra solución, con una campana negativa centrada fuera de lugar y un error mucho mayor: un método iterativo solo garantiza encontrar un mínimo <em>local</em> del error, y el resultado depende de dónde empieza. Por eso Gille insiste en dar un buen valor inicial, y por eso conviene graficar siempre el ajuste.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En un problema subdeterminado, la solución de norma mínima…</div>
+  <button data-fb="Solo coincide con la verdadera si esta no tiene componente en el espacio nulo.">…es la solución verdadera</button>
+  <button data-ok data-fb="Es combinación de las filas de G: contiene solo lo que los datos ven y pone en cero el espacio nulo.">…es la parte de la solución verdadera que los datos pueden ver</button>
+  <button data-fb="Por definición cumple las ecuaciones exactamente; el error es cero si las ecuaciones son consistentes.">…tiene el mayor error entre todas las soluciones</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Al truncar la SVD y descartar los valores singulares más pequeños…</div>
+  <button data-ok data-fb="Sube el error, baja el tamaño del modelo y su varianza, y empeora la resolución: es un compromiso.">aumenta el error del ajuste, pero el modelo es más pequeño y menos sensible al ruido</button>
+  <button data-fb="Descartar información no puede reducir el error del ajuste.">disminuye el error del ajuste</button>
+  <button data-fb="Al quitar componentes, R = V_K V_Kᵀ se aleja de la identidad: la resolución empeora.">mejora la resolución del modelo</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Elegir γ por validación</span>
+<p>Con el problema del perfil (bloque del compromiso entre error y tamaño), estima \(\gamma\) de otra forma: para cada valor, ajusta dejando fuera un dato a la vez, predice el dato excluido y calcula el error cuadrático medio de esas predicciones. ¿Qué \(\gamma\) minimiza el error de predicción? ¿Se parece el perfil obtenido al verdadero?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+import numpy as np
+
+# Vuelve a crear el problema del perfil (igual que en el bloque del compromiso)
+rng = np.random.default_rng(2)
+M, N = 40, 25
+z = np.arange(M)
+m_verdad = np.exp(-((z - 12) / 5.0)**2) - 0.6*np.exp(-((z - 28) / 4.0)**2)
+G = np.zeros((N, M))
+for i, c in enumerate(np.linspace(2, M - 3, N)):
+    w = np.exp(-((z - c) / 4.0)**2); G[i] = w / w.sum()
+d = G @ m_verdad + 0.02*rng.normal(size=N)
+
+gammas = np.logspace(-6, 0, 25)
+ecm = []
+for g in gammas:
+    pred = []
+    for k in range(N):
+        fuera = np.arange(N) != k
+        Gk, dk = G[fuera], d[fuera]
+        m = np.linalg.solve(Gk.T @ Gk + g*np.eye(M), Gk.T @ dk)
+        pred.append(G[k] @ m - d[k])
+    ecm.append(np.mean(np.square(pred)))
+g_opt = gammas[np.argmin(ecm)]
+m_opt = np.linalg.solve(G.T @ G + g_opt*np.eye(M), G.T @ d)
+print(f"γ que minimiza el error de predicción: {g_opt:.1e}")
+print(f"error RMS del perfil respecto al verdadero: {np.sqrt(np.mean((m_opt - m_verdad)**2)):.3f}")
+</textarea></div>
+<p>El procedimiento (validación cruzada dejando uno fuera) elige \(\gamma\) por la capacidad de predecir datos que no se usaron, no por cómo se ve el perfil. Es una herramienta general de estadística, no una de las referencias del curso; aquí solo la comprobamos numéricamente. El \(\gamma\) elegido cae en el rango intermedio donde el perfil se parece al verdadero. Con solo 25 datos la curva de error de predicción es ruidosa, así que el valor exacto no es muy estable.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Un trazador independiente</span>
+<p>En la sección sintética, añade a las tres ecuaciones de masa tres de conservación de un trazador, \(C_{nm}\Delta z_{nm}\Delta x_m\), con (a) un trazador constante a lo largo de la sección y (b) un trazador que varía, por ejemplo \(C(x) = 1 + 0.5\cos(2\pi x/400\,\text{km})\). Compara el rango de \(\mathbf G\) y la solución de norma mínima en los dos casos.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+import numpy as np
+
+M = 30; x = np.arange(M) * 20e3; dx = 20e3
+h = np.array([200 + 100*np.tanh((x - 3e5) / 1e5),
+              800 - 300*np.exp(-((x - 2e5) / 1.2e5)**2),
+              1500 + 200*np.sin(2*np.pi*x / 6e5)])
+v0_verdad = 0.02*np.sin(2*np.pi*x / 4e5) + 0.01
+Gm = h * dx
+for nombre, C in [("constante", np.full(M, 3.0)), ("variable", 1 + 0.5*np.cos(2*np.pi*x / 4e5))]:
+    G = np.vstack([Gm, C * Gm])
+    d = G @ v0_verdad
+    v0 = np.linalg.pinv(G) @ d
+    err = np.sqrt(np.mean((v0 - v0_verdad)**2)) * 100
+    print(f"trazador {nombre:9}: rango de G = {np.linalg.matrix_rank(G)}, error RMS de v0 = {err:.2f} cm/s")
+v0_masa = np.linalg.pinv(Gm) @ (Gm @ v0_verdad)
+print(f"solo masa          : rango de G = 3, error RMS de v0 = {np.sqrt(np.mean((v0_masa - v0_verdad)**2))*100:.2f} cm/s")
+</textarea></div>
+<p>Con un trazador constante, sus ecuaciones son múltiplos de las de masa: el rango sigue siendo 3 y la solución no cambia. Con un trazador que varía, el rango sube a 6 y el error de \(v_0\) baja, porque la solución puede combinar seis funciones en lugar de tres. Es el argumento de Rudnick (SIOC 221B, notas XIV): el trazador aporta información solo si es linealmente independiente de los espesores. En la realidad, el trazador elegido aquí, que imita la forma de la velocidad verdadera, sería un caso muy favorable.</p>
+</details></div>
+
+<div class="pie-mod"><a href="m05-minimos-cuadrados.html">← 05 · Mínimos cuadrados</a><a href="m07-interpolacion.html">07 · Interpolación →</a></div>
+</main>
+</div>
+</body>
+</html>

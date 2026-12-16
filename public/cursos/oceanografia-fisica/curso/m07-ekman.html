@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · El viento y la capa de Ekman · Introducción a la oceanografía física</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Introducción a la oceanografía física</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">07 · El viento y la capa de Ekman</div>
+  <ol>
+    <li><a href="#intro">Un empuje que se desvía</a></li>
+    <li><a href="#triplay">Un modelo de juguete</a></li>
+    <li><a href="#transporte">El transporte de Ekman</a></li>
+    <li><a href="#espiral">La espiral de Ekman</a></li>
+    <li><a href="#observaciones">Lo que muestran las observaciones</a></li>
+    <li><a href="#fondo">La capa de Ekman de fondo</a></li>
+    <li><a href="#bombeo">Bombeo de Ekman</a></li>
+    <li><a href="#surgencia">Surgencia costera</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 07</span><h1 id="intro">El viento y la capa de Ekman</h1></div>
+
+<p class="lead">Fridtjof Nansen notó, en el Ártico, que el viento empujaba el hielo entre 20° y 40° a la derecha de su dirección. Su explicación, y la teoría que su pregunta motivó en el sueco Walfrid Ekman, contienen uno de los resultados más contraintuitivos de la oceanografía: <strong class="c">en promedio, el agua que mueve el viento va en ángulo recto con él</strong> (Stewart, secc. 9.2). De esa desviación salen la surgencia costera, los giros oceánicos y buena parte de la circulación de gran escala.</p>
+
+<p>Las ecuaciones del módulo 05 todavía no tienen forzamiento ni disipación. El viento entra a través de la fricción turbulenta vertical, representada con una viscosidad de remolinos \(A_v\) (módulo 04). El esfuerzo horizontal es \(\vec\tau = \rho A_v\,\partial\vec u_H/\partial z\), y su divergencia vertical es una fuerza por unidad de volumen. Sin los términos no lineales, las ecuaciones horizontales quedan (OCN 620, secc. 10.2)</p>
+
+$$\frac{\partial u}{\partial t} - fv = -\frac{1}{\rho}\frac{\partial p}{\partial x} + \frac{1}{\rho}\frac{\partial\tau^x}{\partial z}, \qquad \frac{\partial v}{\partial t} + fu = -\frac{1}{\rho}\frac{\partial p}{\partial y} + \frac{1}{\rho}\frac{\partial\tau^y}{\partial z}.$$
+
+<p>El viento no aparece como una fuerza en el interior: entra por la condición de frontera, que dice que el esfuerzo en el agua en la superficie es el esfuerzo del viento, \(\vec\tau(0) = \vec\tau_w\). Como el sistema es lineal, se puede estudiar por partes. Ya se vieron el balance de la aceleración local con Coriolis (oscilaciones inerciales, módulo 05) y el de Coriolis con la presión (geostrofía, módulo 06). Falta el de Coriolis con la fricción: la <strong>capa de Ekman</strong>.</p>
+
+<h2 id="triplay">Un modelo de juguete</h2>
+
+<p>Las notas de OCN 620 (secc. 10.3) proponen imaginar una lámina infinita de madera contrachapada que se desliza sin fricción sobre una lámina infinita de hielo, en un planeta que gira. Si el viento empieza a empujar la madera, esta acelera en la dirección del viento; en cuanto se mueve, la fuerza de Coriolis la desvía a la derecha. Si el viento se detuviera, la lámina quedaría oscilando en círculos: una oscilación inercial. Si el viento es constante, además de esa oscilación hay un movimiento estacionario en el que la fuerza de Coriolis equilibra exactamente al viento, y eso solo ocurre si la lámina se mueve <em>perpendicular</em> al viento.</p>
+
+<p>La rotación cambia la física por completo: sin ella no hay solución estacionaria, y la madera aceleraría para siempre. Con varias láminas apiladas y fricción entre ellas, cada una empuja a la de abajo un poco más a la derecha y más despacio: aparece una espiral. Pero el total sigue siendo el mismo que con una sola lámina: perpendicular al viento.</p>
+
+<h2 id="transporte">El transporte de Ekman</h2>
+
+<p>En el océano, el balance de la capa de Ekman es (OCN 620, secc. 10.4)</p>
+
+$$-fv = \frac{1}{\rho}\frac{\partial\tau^x}{\partial z}, \qquad fu = \frac{1}{\rho}\frac{\partial\tau^y}{\partial z},$$
+
+<p>con \(\vec\tau = \vec\tau_w\) en la superficie y \(\vec\tau = 0\) a una profundidad \(-H\) donde la fricción ya no actúa. Integrando en la vertical, el <strong>transporte de Ekman</strong> por unidad de ancho es</p>
+
+$$U_E = \int_{-H}^0 u\,dz = \frac{\tau_w^y}{\rho f}, \qquad V_E = \int_{-H}^0 v\,dz = -\frac{\tau_w^x}{\rho f}.$$
+
+<p>Las notas lo llaman un resultado sorprendente y profundo: el transporte depende solo del esfuerzo del viento y de \(f\). No depende de ninguna suposición sobre la viscosidad turbulenta ni sobre la estructura de la capa. Va a la derecha del viento en el hemisferio norte y a la izquierda en el sur. Por eso Stewart (secc. 9.3) lo considera un cálculo "robusto", mucho más confiable que el de la velocidad dentro de la capa. Las observaciones lo confirman: Chereskin y Roemmich (1991) midieron con un ADCP un transporte de Ekman de 12.0 ± 5.5 Sv hacia el norte a través de 11°N en el Atlántico, frente a 8.8 ± 1.9 Sv calculados con los vientos medidos (citados por Stewart, p. 144).</p>
+
+<h2 id="espiral">La espiral de Ekman</h2>
+
+<p>Para conocer la estructura dentro de la capa hay que suponer algo sobre la fricción. Con \(A_v\) constante, el balance se resuelve combinando las dos ecuaciones en una sola para la velocidad compleja \(u + iv\) (OCN 620, secc. 10.5 y apéndice). La solución es la <strong>espiral de Ekman</strong>:</p>
+
+$$u + iv = \frac{(1-i)\,\tau_c}{\rho\sqrt{2A_v f}}\;e^{(1+i)z/z_e}, \qquad z_e = \sqrt{\frac{2A_v}{f}},$$
+
+<p>escrita para el hemisferio norte, con \(\tau_c = \tau_w^x + i\tau_w^y\). En la superficie, la corriente va <strong>45° a la derecha</strong> del viento; hacia abajo decae exponencialmente y gira en sentido horario. A la profundidad \(z_e\) la velocidad cayó a \(e^{-1}\) y giró un radián. Como \(z_e\) crece como \(f^{-1/2}\), la capa de Ekman se vuelve infinitamente profunda en el ecuador: no existe allí. Puede parecer al revés de lo esperado, pero las notas lo explican: la rotación es la que desvía la velocidad, y cuanto más fuerte, más rápido gira el vector y más delgada es la capa. Sin rotación, la fricción actuaría en toda la columna.</p>
+
+<div class="demo" id="demo-ekman">
+  <div class="t">La espiral de Ekman: hodógrafo de la velocidad</div>
+  <canvas width="700" height="380"></canvas>
+  <div class="ctl">
+    <label>A<sub>v</sub> <input type="range" id="k-av" min="-3" max="-0.5" step="0.05" value="-1.7"> <span id="k-av-v"></span></label>
+    <label>latitud <input type="range" id="k-lat" min="5" max="80" step="1" value="35"> <span id="k-lat-v"></span></label>
+  </div>
+  <div class="lect" id="k-lect"></div>
+</div>
+
+<p>El viento sopla hacia el este (eje horizontal) con un esfuerzo de 0.1 N/m². Cada punto de la curva es la punta del vector velocidad a una profundidad, desde la superficie (el punto grande) hacia abajo, y la flecha marca la dirección del transporte total. Al cambiar \(A_v\) o la latitud cambian el tamaño de la espiral y la profundidad de la capa, pero el transporte siempre apunta hacia el sur, a 90° del viento, y su magnitud solo depende de la latitud.</p>
+
+<div class="py" data-titulo="la espiral de Ekman y su transporte"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+rho, tau = 1025.0, 0.1                                  # esfuerzo de 0.1 N/m² hacia el este
+f = 2 * 7.292e-5 * np.sin(np.radians(35))
+z = np.linspace(-400, 0, 4001)
+fig, ax = plt.subplots(1, 2, figsize=(9, 4))
+for Av in [0.01, 0.05]:
+    ze = np.sqrt(2 * Av / f)
+    w = (1 - 1j) * tau / (rho * np.sqrt(2 * Av * f)) * np.exp((1 + 1j) * z / ze)   # u + iv
+    U, V = np.trapezoid(w.real, z), np.trapezoid(w.imag, z)
+    ang0 = np.degrees(np.angle(w[-1]))
+    print(f"A_v = {Av}: z_e = {ze:5.1f} m · corriente en superficie {abs(w[-1]) * 100:.1f} cm/s a {ang0:.0f}° del viento · "
+          f"transporte U = {U:.3f}, V = {V:.3f} m²/s")
+    ax[0].plot(w.real, w.imag, label=f"A_v = {Av} m²/s"); ax[0].plot(w.real[-1], w.imag[-1], "o")
+    ax[1].plot(abs(w), z, label=f"A_v = {Av}")
+print(f"teoría: U = τ^y/(ρf) = 0, V = −τ^x/(ρf) = {-tau / (rho * f):.3f} m²/s")
+ax[0].set(xlabel="u (m/s)", ylabel="v (m/s)", title="hodógrafo (viento hacia +x)"); ax[0].set_aspect("equal"); ax[0].legend(fontsize=8)
+ax[1].set(xlabel="rapidez (m/s)", ylabel="z (m)", title="decaimiento con la profundidad"); ax[1].set_ylim(-150, 0)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Con una viscosidad cinco veces mayor, la capa es más profunda y las velocidades más bajas, pero el transporte integrado es idéntico: \(V = -\tau^x/(\rho f)\), unos 1.2 m²/s hacia el sur. La corriente en la superficie forma exactamente 45° con el viento. Esta es la lección de OCN 620: la estructura depende de \(A_v\), que no se conoce bien; el transporte no.</p>
+
+<h2 id="observaciones">Lo que muestran las observaciones</h2>
+
+<p>Stewart (secc. 9.2) revisa los supuestos de Ekman. El más débil es que \(A_v\) sea constante con la profundidad: la mezcla depende de la estabilidad y cambia bruscamente en la base de la capa de mezcla. Ekman estimó la profundidad de la capa, definida como la profundidad a la que la corriente va en sentido opuesto a la superficie (\(D_E = \pi z_e\)), y la velocidad superficial \(V_0\) con fórmulas empíricas (ecs. 9.14–9.16). Ralph y Niiler (2000), con 1503 derivadores anclados a 15 m en el Pacífico entre 1987 y 1994, obtuvieron (Stewart, ecs. 9.20–9.21)</p>
+
+$$D_E = \frac{7.12\,U_{10}}{\sqrt{\sin|\varphi|}}, \qquad V_0 = \frac{0.0068\,U_{10}}{\sqrt{\sin|\varphi|}},$$
+
+<p>en unidades del SI. La profundidad coincide casi exactamente con la de Ekman (7.6 en lugar de 7.12), pero la velocidad superficial es la mitad de la que él propuso. Los experimentos citados por Stewart coinciden en que las corrientes inerciales son la componente más grande del flujo cerca de la superficie, que la capa de mezcla se mueve como un bloque a la frecuencia inercial, y que el flujo promediado durante muchos períodos inerciales es casi exactamente el de la teoría de Ekman, con el transporte a 90° del viento.</p>
+
+<div class="py" data-titulo="profundidad de Ekman: Ekman frente a Ralph y Niiler"><textarea>
+print(" U10 (m/s) | latitud | D_E Ekman (m) | D_E Ralph y Niiler (m) | V0 Ekman (cm/s) | V0 R&N (cm/s)")
+for U10 in [5, 10, 20]:
+    for lat in [15, 45, 75]:
+        s = np.sqrt(np.sin(np.radians(lat)))
+        print(f"{U10:10d} | {lat:7d} | {7.6 * U10 / s:13.0f} | {7.12 * U10 / s:22.0f} | {100 * 0.0127 * U10 / s:15.1f} | {100 * 0.0068 * U10 / s:13.1f}")
+</textarea></div>
+
+<p>Con la fórmula de Ekman se reproduce la tabla 9.3 de Stewart: profundidades de 45 a 300 m según el viento y la latitud. Con la de Ralph y Niiler son un poco menores, y la velocidad superficial es cerca de la mitad: de 0.7 a 1.3 % del viento en lugar de 1.3 a 2.5 %.</p>
+
+<h2 id="fondo">La capa de Ekman de fondo</h2>
+
+<p>Hay una capa de Ekman junto a cualquier frontera no vertical de un fluido que gira: en el fondo del océano y en la base de la atmósfera (OCN 620, secc. 10.6). La diferencia es la condición de frontera: en el fondo no se fija el esfuerzo sino la velocidad, que debe anularse. Si encima hay un flujo geostrófico \(\vec u_g\), la capa de fondo debe cancelarlo en el fondo. El resultado es que la velocidad gira cerca del fondo, y el transporte de la capa tiene una componente <strong>bajando por el gradiente de presión</strong>, de la presión alta a la baja. Por eso, en los mapas del tiempo, el viento cerca de la superficie no sopla exactamente a lo largo de las isobaras sino con una componente hacia el centro de las bajas, y Stewart (fig. 9.5) muestra que los derivadores de superficie del Pacífico tienden a seguir las isobaras atmosféricas, porque los 45° de la capa atmosférica y los 45° de la oceánica se compensan.</p>
+
+<h2 id="bombeo">Bombeo de Ekman</h2>
+
+<p>Si el viento cambia de un lugar a otro, el transporte de Ekman también, y donde converge o diverge el agua debe moverse en la vertical. Integrando la continuidad a través de la capa, con \(w = 0\) en la superficie, la velocidad vertical en la base de la capa es la divergencia del transporte (Stewart, ec. 9.28):</p>
+
+$$w_E = \frac{\partial U_E}{\partial x} + \frac{\partial V_E}{\partial y} = \hat k\cdot\nabla\times\left(\frac{\vec\tau_w}{\rho f}\right).$$
+
+<p>La misma expresión aparece en la solución de L. Talley para el problemario 3 de SIO 210. Es el <strong>bombeo de Ekman</strong>: donde el rotacional del esfuerzo (dividido por \(f\)) es positivo, el agua sube hacia la capa de Ekman; donde es negativo, baja. Stewart subraya que este movimiento vertical es el que mueve la circulación geostrófica del interior (módulo 08).</p>
+
+<div class="py" data-titulo="bombeo de Ekman bajo los alisios y los vientos del oeste"><textarea>
+lat = np.linspace(5, 55, 501)
+tau0 = 0.1
+taux = -tau0 * np.cos(np.pi * (lat - 5) / 40)            # alisios del este al sur, vientos del oeste al norte (idealizado)
+f = 2 * 7.292e-5 * np.sin(np.radians(lat))
+y = (lat - lat[0]) * 111e3
+VE = -taux / (rho * f)                                   # transporte meridional de Ekman (m²/s)
+wE = np.gradient(VE, y)                                  # w = ∂V/∂y (sin variación zonal)
+anio = 365.25 * 86400
+for la in [15, 25, 35, 45]:
+    k = np.argmin(abs(lat - la))
+    print(f"{la}°N: τx = {taux[k]:+.3f} N/m² · V_E = {VE[k]:+.2f} m²/s · w_E = {wE[k] * anio:+6.1f} m/año")
+fig, ax = plt.subplots(1, 3, figsize=(9, 3.6), sharey=True)
+ax[0].plot(taux, lat); ax[0].axvline(0, color="0.6", lw=0.8); ax[0].set(xlabel="τx (N/m²)", ylabel="latitud (°N)")
+ax[1].plot(VE, lat); ax[1].axvline(0, color="0.6", lw=0.8); ax[1].set(xlabel="V_E (m²/s)")
+ax[2].plot(wE * anio, lat); ax[2].axvline(0, color="0.6", lw=0.8); ax[2].set(xlabel="w_E (m/año)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Bajo los alisios el transporte va hacia el norte, y bajo los vientos del oeste, hacia el sur, como en la solución del problemario de SIO 210. Entre ambos, en la latitud de las calmas subtropicales, los dos transportes convergen y el agua se hunde: el bombeo es negativo, de varias decenas de metros por año. Es el origen de los giros subtropicales anticiclónicos del módulo 08. El perfil de viento es una idealización, pero el signo y el orden de magnitud son los del océano real.</p>
+
+<h2 id="surgencia">Surgencia costera</h2>
+
+<p>Junto a una costa, el viento paralelo a ella produce un transporte de Ekman hacia el mar o hacia la costa. Si va hacia el mar, el agua solo puede reponerse desde abajo: es la <strong>surgencia costera</strong> (Stewart, secc. 9.4). En una costa oeste del hemisferio norte, como California, el viento hacia el ecuador produce transporte hacia el mar; en una costa oeste del hemisferio sur, como Perú, también, porque allí el transporte va a la izquierda del viento. El agua que sube es fría y rica en nutrientes, alimenta al fitoplancton y sostiene las grandes pesquerías del mundo: frente a Perú, California, Somalia, Marruecos y Namibia. Stewart lo usa para explicar por qué San Francisco es frío y con niebla: el viento sobre el agua fría de la surgencia forma una capa de aire frío que el viento lleva a la ciudad, mientras la costa de Virginia, en el lado oeste del Atlántico, es cálida y lluviosa. La surgencia se concentra en unos 100 km desde la costa.</p>
+
+<div class="quiz">
+  <div class="q">Frente a la costa oeste de un continente en el hemisferio sur, el viento sopla hacia el norte, paralelo a la costa. ¿Qué ocurre?</div>
+  <button data-fb="En el hemisferio sur el transporte de Ekman va a la izquierda del viento.">Transporte hacia la costa y hundimiento</button>
+  <button data-ok data-fb="Correcto: con viento hacia el norte, la izquierda es el oeste, mar adentro. El agua que se va se repone desde abajo: surgencia, como frente a Perú (Stewart, secc. 9.4).">Transporte mar adentro y surgencia</button>
+  <button data-fb="El transporte de Ekman es perpendicular al viento, no paralelo.">Transporte hacia el norte, sin movimiento vertical</button>
+</div>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Transporte de Ekman en el Pacífico norte (SIO 210, problemario 3)</span>
+<p>(a) A 40°N, en la región de los vientos del oeste, estima un esfuerzo de 0.1 N/m² hacia el este. Calcula el transporte meridional de Ekman por unidad de ancho e intégralo sobre los unos 7000 km de ancho del Pacífico norte. (b) Haz lo mismo a 15°N, con un esfuerzo de 0.1 N/m² hacia el oeste (alisios) y un ancho de unos 15 000 km. (c) ¿Qué términos de la ecuación de momento en \(x\) intervienen?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+for lat, taux, ancho in [(40, 0.1, 7e6), (15, -0.1, 15e6)]:
+    f = 2 * 7.292e-5 * np.sin(np.radians(lat))
+    V = -taux / (rho * f)
+    print(f"{lat}°N: f = {f:.2e} 1/s · V_E = {V:+.2f} m²/s · total = {V * ancho / 1e6:+.1f} Sv")
+</textarea></div>
+<p>(a) Unos −1.0 m²/s, hacia el sur; en todo el ancho, unos −7.3 Sv. (b) Unos +2.6 m²/s, hacia el norte; en todo el ancho, unos +39 Sv. La solución de L. Talley da −7.6 y +40.5 Sv porque redondea \(f\) y los valores intermedios: lo que importa es el orden de magnitud y el sentido. El transporte es mucho mayor bajo los alisios porque \(f\) es menor y la cuenca más ancha. (c) Solo Coriolis y la fricción vertical (la divergencia del esfuerzo): son los términos del balance de Ekman.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Cuánta agua sube en una surgencia</span>
+<p>Un viento sostenido produce un esfuerzo de 0.1 N/m² paralelo a una costa recta a 10°S, en el sentido que genera surgencia. (a) ¿Cuál es el transporte de Ekman hacia el mar por cada kilómetro de costa? (b) Si el agua que se va se repone desde abajo en una franja de 100 km desde la costa, ¿a qué velocidad sube el agua? (c) ¿Y a 30°S?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+for lat in [10, 30]:
+    f = abs(2 * 7.292e-5 * np.sin(np.radians(lat)))
+    M = 0.1 / (rho * f)                                     # m²/s por metro de costa
+    print(f"{lat}°S: transporte = {M:.2f} m²/s = {M * 1000:.0f} m³/s por km de costa · "
+          f"w = {M / 100e3 * 86400:.2f} m/día si sube en 100 km")
+</textarea></div>
+<p>(a) A 10°S, unos 3.9 m²/s: casi 4000 m³/s por cada kilómetro de costa, el caudal de un río grande. (b) Repartido en 100 km, el agua sube unos 3 m por día. (c) A 30°S, con \(f\) casi tres veces mayor, el transporte y la surgencia son casi tres veces menores con el mismo viento. La franja de 100 km es la escala que da Stewart; en la realidad el ancho depende de la estratificación (módulo 12).</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m06-geostrofia.html">← 06 · Geostrofía y viento térmico</a><a href="m08-vorticidad.html">08 · Vorticidad y los giros oceánicos →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-ekman canvas');
+  const sA = document.getElementById('k-av'), sL = document.getElementById('k-lat');
+  function dibujar() {
+    const Av = 10 ** +sA.value, lat = +sL.value, rho = 1025, tau = 0.1;
+    document.getElementById('k-av-v').textContent = Av.toPrecision(2) + ' m²/s';
+    document.getElementById('k-lat-v').textContent = lat + '°N';
+    const f = 2 * 7.292e-5 * Math.sin(lat * Math.PI / 180), ze = Math.sqrt(2 * Av / f);
+    const A = tau / (rho * Math.sqrt(2 * Av * f));
+    const us = [], vs = [];
+    for (let i = 0; i <= 400; i++) {
+      const z = -5 * ze * i / 400, e = Math.exp(z / ze);
+      // (1 − i) e^{(1+i) z/ze} = e^{z/ze} [(cos + sin) + i (sin − cos)]
+      us.push(A * e * (Math.cos(z / ze) + Math.sin(z / ze)));
+      vs.push(A * e * (Math.sin(z / ze) - Math.cos(z / ze)));
+    }
+    const V = -tau / (rho * f);
+    const m = Math.max(A * 1.15, 0.02);
+    Curso.graf(cv, [
+      { x: us, y: vs, color: 0, ancho: 2, nombre: 'velocidad a cada profundidad' },
+      { x: [us[0]], y: [vs[0]], color: 0, puntos: 6, soloPuntos: true },
+      { x: [0, 0], y: [0, -m * 0.9], color: 1, ancho: 3, nombre: 'dirección del transporte' },
+      { x: [0, m * 0.9], y: [0, 0], color: 4, ancho: 1.5, guiones: [5, 4], nombre: 'viento' },
+    ], { xlim: [-m * 0.4, m * 1.6], ylim: [-m, m * 0.25], aspecto: 0.54, xlab: 'u (m/s)', ylab: 'v (m/s)' });
+    document.getElementById('k-lect').textContent =
+      `z_e = ${ze.toFixed(1)} m · corriente en superficie ${(A * Math.SQRT2 * 100).toFixed(1)} cm/s a 45° del viento · transporte V = ${V.toFixed(2)} m²/s (hacia el sur), independiente de A_v`;
+  }
+  [sA, sL].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

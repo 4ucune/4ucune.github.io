@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Fuerzas y ecuaciones de movimiento · Introducción a la oceanografía física</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Introducción a la oceanografía física</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">05 · Fuerzas y ecuaciones de movimiento</div>
+  <ol>
+    <li><a href="#intro">Las fuerzas que importan</a></li>
+    <li><a href="#marcos">Marcos de referencia que aceleran</a></li>
+    <li><a href="#centrifuga">Fuerza centrífuga y gravedad efectiva</a></li>
+    <li><a href="#coriolis">La aceleración de Coriolis</a></li>
+    <li><a href="#ecuaciones">Las ecuaciones de movimiento</a></li>
+    <li><a href="#inerciales">Oscilaciones inerciales</a></li>
+    <li><a href="#escala">Análisis de escala</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 05</span><h1 id="intro">Fuerzas y ecuaciones de movimiento</h1></div>
+
+<p class="lead">El módulo 04 dejó la segunda ley de Newton pendiente. Aquí se escribe para un fluido sobre un planeta que gira. El resultado son las <strong class="c">ecuaciones de movimiento</strong> del océano, y con ellas aparece el actor principal de la dinámica de gran escala: la aceleración de Coriolis.</p>
+
+<p>Stewart (secc. 7.1) reduce las fuerzas importantes en oceanografía física a tres. La <strong>gravedad</strong> es la dominante: el peso del agua produce la presión, las diferencias de densidad producen la flotabilidad, y las variaciones de la gravedad por el movimiento del Sol y la Luna producen las mareas. La <strong>fricción</strong> actúa entre parcelas que se mueven una respecto a otra; el esfuerzo del viento es un caso. Y las <strong>pseudofuerzas</strong> aparecen al describir el movimiento en coordenadas que giran; la principal es la de Coriolis. La presión atmosférica (el barómetro invertido del módulo 02) y los sismos (los tsunamis) importan mucho menos.</p>
+
+<h2 id="marcos">Marcos de referencia que aceleran</h2>
+
+<p>La segunda ley de Newton, \(\vec a = \vec F/m\), solo vale en un <strong>marco inercial</strong>, uno que se mueve con velocidad constante o que está quieto (OCN 620, secc. 9.2). Las notas lo ilustran con un elevador "mágico" que acelera hacia arriba con \(a_e\). Para alguien dentro, un objeto tiene aceleración \(\vec a_r\) relativa al elevador, y su aceleración total es \(\vec a_r + a_e\hat k\). La segunda ley queda</p>
+
+$$\vec a_r = \frac{\vec F}{m} - a_e\hat k.$$
+
+<p>Si se define una "fuerza del elevador" \(\vec F_e = -m a_e\hat k\), la ley vuelve a funcionar dentro del elevador. La conclusión general es que el movimiento en un marco que acelera se puede calcular con la segunda ley si se agrega una <strong>fuerza ficticia</strong> igual a menos la aceleración del marco por la masa. Nosotros no vivimos en un elevador, sino en una Tierra que gira, y el marco natural para medir corrientes es el que gira con ella.</p>
+
+<h2 id="centrifuga">Fuerza centrífuga y gravedad efectiva</h2>
+
+<p>Para un cuerpo en reposo en un marco que gira con velocidad angular \(\vec\Omega\), su velocidad vista desde un marco inercial es \(\vec\Omega\times\vec R\), con \(\vec R\) su posición respecto al eje. Su aceleración en el marco inercial es la <strong>aceleración centrípeta</strong> \(\vec\Omega\times(\vec\Omega\times\vec R)\), de magnitud \(\Omega^2 r\), con \(r\) la distancia al eje (OCN 620, secc. 9.3). Quien gira con el cuerpo lo ve quieto y siente una fuerza hacia afuera: la <strong>fuerza centrífuga</strong>, otra fuerza ficticia.</p>
+
+<p>La fuerza centrífuga depende solo de la posición, igual que la atracción gravitacional, y se sienten igual. Por eso se suman y se llama gravedad a la suma: una plomada no apunta al centro de la Tierra, sino en la dirección de la gravedad efectiva, y una superficie "horizontal" es perpendicular a ella (OCN 620, secc. 9.6; Stewart, ec. 7.16). La Tierra misma se deformó por la fuerza centrífuga: es un esferoide, con un radio unos 20 km mayor en el ecuador que en los polos (DPO, secc. 7.2.3.1).</p>
+
+<h2 id="coriolis">La aceleración de Coriolis</h2>
+
+<p>Si el cuerpo además se mueve respecto al marco que gira, la derivada temporal de cualquier vector \(\vec q\) en el marco inercial es su derivada en el marco que gira más el efecto de la rotación (OCN 620, secc. 9.4):</p>
+
+$$\left.\frac{d\vec q}{dt}\right|_i = \left.\frac{d\vec q}{dt}\right|_r + \vec\Omega\times\vec q.$$
+
+<p>Aplicando esta regla primero a la posición y luego a la velocidad, con \(\vec\Omega\) constante, se obtiene</p>
+
+$$\vec a_i = \underbrace{\vec a_r}_{\text{aceleración local}} + \underbrace{2\vec\Omega\times\vec v_r}_{\text{Coriolis}} + \underbrace{\vec\Omega\times(\vec\Omega\times\vec R)}_{\text{centrípeta}}.$$
+
+<p>Aparece un término nuevo, la <strong>aceleración de Coriolis</strong>. A diferencia de la centrípeta, que depende de la posición y no de la velocidad, la de Coriolis depende de la velocidad y no de la posición. Pasada al lado de las fuerzas, \(-2\vec\Omega\times\vec v\) es la fuerza de Coriolis por unidad de masa: perpendicular a la velocidad y al eje de rotación, empuja a la derecha del movimiento en el hemisferio norte y a la izquierda en el sur.</p>
+
+<p>Las notas de OCN 620 (secc. 9.5) dan una intuición con un carrusel que gira en sentido antihorario, como la Tierra vista desde el polo norte. Si caminas en el sentido de la rotación, en el marco inercial giras más rápido y sientes más fuerza centrífuga; en el marco del carrusel, ese extra se llama fuerza de Coriolis, y apunta hacia afuera: a tu derecha. Si caminas hacia el centro, tu velocidad de giro debe disminuir, y el carrusel tiene que empujarte hacia tu izquierda para que no te desvíes; lo que sientes es un empuje a tu derecha. En todos los casos la fuerza de Coriolis queda a la derecha de la velocidad.</p>
+
+<p>Pedro Ripa (1996), en un libro de la bibliografía del curso, advierte contra un error común: presentar el efecto de Coriolis como algo solo aparente. La <em>fuerza</em> es ficticia, en el sentido de que aparece al escribir la ley de Newton en un sistema que gira, para el que no fue escrita; pero muchos <em>efectos</em> de la rotación terrestre son bien reales (Ripa, introducción). Su libro cuenta además que fue Laplace quien dedujo esa fuerza en 1778, en su teoría de las mareas, más de medio siglo antes del trabajo de Coriolis de 1835.</p>
+
+<p><strong>Lo que se usa en oceanografía</strong> no es la fuerza completa (OCN 620, secc. 9.6). Su componente vertical es despreciable frente a las otras fuerzas verticales, y la parte debida a la velocidad vertical es pequeña porque, en los movimientos donde Coriolis importa, \(w \ll u, v\). Queda solo la parte horizontal debida a la velocidad horizontal, con el <strong>parámetro de Coriolis</strong> (DPO, ec. 7.8; Stewart, ec. 9.3)</p>
+
+$$f = 2\Omega\sin\varphi, \qquad \Omega = 7.292\times10^{-5}\ \text{rad/s},$$
+
+<p>donde \(\Omega\) es la rotación de la Tierra respecto a las estrellas: una vuelta por <strong>día sidéreo</strong>, de 23 h 56 min 4.1 s (Stewart, ec. 7.11; DPO, nota de la secc. 7.2.3). \(f\) cambia de signo en el ecuador y es máximo en los polos.</p>
+
+<h2 id="ecuaciones">Las ecuaciones de movimiento</h2>
+
+<p>Con la aceleración de una parcela como derivada material (módulo 03), la segunda ley de Newton para el océano es (Stewart, ec. 7.10)</p>
+
+$$\frac{D\vec u}{Dt} = -\frac{1}{\rho}\nabla p - 2\vec\Omega\times\vec u + \vec g + \vec F_r,$$
+
+<p>donde \(\vec F_r\) agrupa la fricción. En coordenadas cartesianas, con \(x\) al este, \(y\) al norte y \(z\) hacia arriba, y despreciando los términos de Coriolis pequeños (Stewart, ec. 7.12):</p>
+
+$$\begin{aligned}
+\frac{Du}{Dt} &= -\frac{1}{\rho}\frac{\partial p}{\partial x} + f v + F_x,\\
+\frac{Dv}{Dt} &= -\frac{1}{\rho}\frac{\partial p}{\partial y} - f u + F_y,\\
+\frac{Dw}{Dt} &= -\frac{1}{\rho}\frac{\partial p}{\partial z} - g + F_z.
+\end{aligned}$$
+
+<p>Con fricción se conocen como ecuaciones de Navier–Stokes. Junto con la continuidad, \(\nabla\cdot\vec u = 0\), son cuatro ecuaciones para cuatro incógnitas, \(u, v, w, p\); pero no son lineales, porque la derivada material contiene productos como \(u\,\partial u/\partial x\), y Stewart (secc. 7.8) advierte que casi no tienen soluciones exactas. El resto del curso consiste en simplificarlas para cada problema.</p>
+
+<p>Dos aproximaciones se usan casi siempre (Stewart, secc. 7.2 y 7.7):</p>
+<ul>
+  <li><strong>Boussinesq</strong>: la densidad se toma constante salvo cuando multiplica a \(g\), es decir, en la presión y la flotabilidad. Vale si las velocidades y las ondas son lentas frente al sonido, y si la escala vertical es pequeña frente a \(c^2/g\); en la práctica equivale a tratar el agua como incompresible.</li>
+  <li><strong>Plano \(f\) y plano \(\beta\)</strong>: en regiones de decenas a cientos de kilómetros se toma \(f\) constante (plano \(f\)); para cuencas enteras se deja variar linealmente con la latitud, \(f = f_0 + \beta y\) (plano \(\beta\)).</li>
+</ul>
+
+<h2 id="inerciales">Oscilaciones inerciales</h2>
+
+<p>La solución más sencilla de las ecuaciones aparece cuando solo actúa la fuerza de Coriolis: sin gradiente de presión, sin fricción y con flujo horizontal (Stewart, secc. 9.1):</p>
+
+$$\frac{du}{dt} = f v, \qquad \frac{dv}{dt} = -f u.$$
+
+<p>Despejando, \(d^2v/dt^2 + f^2 v = 0\): un oscilador armónico, como la masa en el resorte del módulo 02, cuya solución es</p>
+
+$$u = V\sin ft, \qquad v = V\cos ft.$$
+
+<p>El agua describe círculos de diámetro \(2V/f\) con período \(T_i = 2\pi/f\), la mitad del tiempo que tarda un plano local de la Tierra en dar una vuelta. El giro es anticiclónico: horario en el hemisferio norte. Stewart describe estas <strong>corrientes inerciales</strong> como las más comunes del océano: se han observado a todas las profundidades y latitudes, las generan los cambios rápidos del viento y decaen en pocos días. El experimento mental de Ripa (cap. VI) es el mismo fenómeno en una cubeta: sobre una superficie de hielo sin fricción que gira, cualquier objeto lanzado describe un círculo en la mitad del período de rotación de la cubeta.</p>
+
+<div class="demo" id="demo-inercial">
+  <div class="t">Una oscilación inercial a distintas latitudes</div>
+  <canvas width="700" height="380"></canvas>
+  <div class="ctl">
+    <label>latitud <input type="range" id="i-lat" min="2" max="90" step="1" value="35"> <span id="i-lat-v"></span></label>
+    <label>velocidad <input type="range" id="i-v" min="0.05" max="0.6" step="0.01" value="0.2"> <span id="i-v-v"></span></label>
+  </div>
+  <div class="lect" id="i-lect"></div>
+</div>
+
+<p>El círculo se dibuja durante 3 días, en kilómetros. Cerca del polo, el agua da varias vueltas pequeñas; en latitudes bajas, una sola vuelta lenta y enorme. En el ecuador \(f = 0\) y no hay oscilación inercial: por eso el deslizador empieza en 2°.</p>
+
+<div class="py" data-titulo="período y diámetro inercial: la tabla 9.1 de Stewart"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+Om = 7.292e-5                                          # rad/s (Stewart, ec. 7.11)
+V = 0.20                                               # m/s
+print(" latitud | período (h) | diámetro (km) para 20 cm/s")
+for lat in [90, 35, 10, 4]:
+    f = 2 * Om * np.sin(np.radians(lat))
+    print(f"{lat:7d}° | {2 * np.pi / f / 3600:11.2f} | {2 * V / f / 1e3:10.1f}")
+print("Stewart, tabla 9.1: 90° → 11.97 h, 2.7 km; 35° → 20.87 h, 4.8 km; 10° → 68.93 h, 15.8 km")
+
+# integración numérica de du/dt = f v, dv/dt = −f u a 35°, con un pequeño amortiguamiento lineal
+f = 2 * Om * np.sin(np.radians(35)); r = 1 / (3 * 86400)          # decae en unos 3 días
+dt = 600.0; n = int(8 * 86400 / dt)
+u, v, x, y = 0.0, V, 0.0, 0.0
+X, Y = [], []
+for k in range(n):
+    du, dv = f * v - r * u, -f * u - r * v
+    u, v = u + dt * du, v + dt * dv                     # Euler simple (paso corto)
+    x, y = x + dt * u, y + dt * v
+    X.append(x / 1e3); Y.append(y / 1e3)
+plt.figure(figsize=(4.6, 4.6)); plt.plot(X, Y); plt.plot(X[0], Y[0], "o")
+plt.gca().set_aspect("equal"); plt.xlabel("x (km)"); plt.ylabel("y (km)")
+plt.title("trayectoria inercial a 35°N con decaimiento"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Los períodos y diámetros coinciden con la tabla 9.1 de Stewart. A 4° de latitud, cerca de Tumaco, el período inercial es de una semana y el diámetro para 20 cm/s, de unos 40 km: tan cerca del ecuador, la rotación actúa con mucha lentitud y los vientos y las mareas cambian antes de que una oscilación inercial complete su giro. La trayectoria con un amortiguamiento lineal se enrolla en sentido horario y se va cerrando, como las de la figura 9.1 de Stewart, que muestra derivadores en el Pacífico norte después de una tormenta. (El método numérico de Euler, con pasos de 10 minutos, es suficiente aquí; para integraciones largas acumula errores.)</p>
+
+<h2 id="escala">Análisis de escala</h2>
+
+<p>Las ecuaciones completas tienen muchos términos, pero en cada problema solo unos pocos importan. El <strong>análisis de escala</strong> estima el tamaño de cada término con escalas típicas: velocidad \(U\), longitud horizontal \(L\), profundidad \(H\) y tiempo \(T\) (OCN 620, cap. 18). Los cocientes entre términos son los números adimensionales del módulo 00, ahora con sus definiciones dinámicas:</p>
+<ul>
+  <li><strong>Número de Rossby</strong>: la aceleración frente a Coriolis. DPO (secc. 7.2.3.2) lo escribe \(Ro = 1/(fT)\); para un flujo que recorre \(L\) a velocidad \(U\), con \(T = L/U\), queda \(Ro = U/(fL)\), la razón entre los términos no lineales \(u\,\partial u/\partial x\) y \(fv\).</li>
+  <li><strong>Número de Ekman</strong>: la fricción turbulenta vertical frente a Coriolis, \(E_V = 2A_V/(fH^2)\) (DPO, nota 4 del cap. S7).</li>
+  <li><strong>Número de Reynolds</strong>: los términos no lineales frente a la viscosidad, \(Re = UL/\nu\) (Stewart, ec. 8.4; DPO, secc. 7.2.4). Con la viscosidad molecular es enorme en el océano, y el flujo es turbulento.</li>
+  <li><strong>Relación de aspecto</strong>: \(\delta = H/L\). DPO señala que el equilibrio hidrostático es válido cuando \(\delta\) es pequeña, y aún más si \(Ro\) también lo es: la aceleración vertical escala como \(\delta^2 Ro\) frente al gradiente de presión vertical.</li>
+</ul>
+
+<div class="py" data-titulo="números adimensionales de algunos flujos"><textarea>
+nu, Av = 1.83e-6, 1e-4                                   # DPO, tabla S7.1 (viscosidad molecular a 0 °C; turbulenta vertical)
+casos = [  # nombre, U (m/s), L (m), H (m), latitud — órdenes de magnitud ilustrativos
+    ("giro subtropical",        0.05, 3e6,  1000, 30),
+    ("Corriente del Golfo",     1.5,  1e5,  1000, 35),
+    ("remolino de mesoescala",  0.3,  5e4,  500,  25),
+    ("corriente de marea costera", 0.5, 1e4, 20,  4),
+]
+print(f"{'':28s} {'Ro=U/fL':>9s} {'E_V':>9s} {'Re':>9s} {'δ=H/L':>9s}")
+for nombre, U, L, H, lat in casos:
+    f = 2 * 7.292e-5 * np.sin(np.radians(lat))
+    print(f"{nombre:28s} {U / (f * L):9.2g} {2 * Av / (f * H**2):9.2g} {U * L / nu:9.1e} {H / L:9.1e}")
+</textarea></div>
+
+<p>El giro subtropical tiene \(Ro\) y \(E_V\) muy pequeños: casi sin aceleración ni fricción, el balance que queda es entre Coriolis y la presión, el <strong>balance geostrófico</strong> del módulo 06. La Corriente del Golfo y el remolino tienen \(Ro\) de 0.1 a 0.2: la geostrofía es una buena primera aproximación, con correcciones. La corriente de marea costera, cerca del ecuador y en agua somera, tiene \(Ro \approx 5\) y un número de Ekman miles de veces mayor que el del giro: allí la rotación pierde importancia frente a la aceleración, y la fricción pesa mucho más que en mar abierto. Los números de Reynolds van de \(10^{9}\) a \(10^{11}\): con la viscosidad molecular, ningún flujo oceánico de estas escalas es laminar. Los valores de \(U\), \(L\) y \(H\) son órdenes de magnitud elegidos como ilustración; lo que importa es si cada número es mucho mayor o mucho menor que 1.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En el hemisferio sur, el agua se mueve hacia el este. ¿Hacia dónde empuja la fuerza de Coriolis (su parte horizontal)?</div>
+  <button data-fb="Hacia el sur sería a la derecha del movimiento, lo que ocurre en el hemisferio norte.">Hacia el sur</button>
+  <button data-ok data-fb="Correcto: en el hemisferio sur, la fuerza de Coriolis empuja a la izquierda del movimiento. Para un flujo hacia el este, eso es hacia el norte (f < 0, así que −f u > 0 en la ecuación de v).">Hacia el norte</button>
+  <button data-fb="La parte horizontal de Coriolis es perpendicular a la velocidad.">Hacia el oeste, frenándola</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Fuerza centrífuga en la Tierra (OCN 620, tarea 2)</span>
+<p>Con \(\Omega \approx 7.3\times10^{-5}\) rad/s: (a) ¿cuál es la fuerza centrífuga por unidad de masa sobre una partícula fija a la Tierra en el ecuador, y en qué dirección? (b) ¿Cómo se compara con la aceleración de la gravedad? (c) ¿Cuánto vale a 45°N? (d) ¿Cuánto se desvía una plomada a 45°N de la dirección hacia el centro de masa de la Tierra?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+Om, R, g = 7.3e-5, 6.371e6, 9.81
+a_eq = Om**2 * R
+print(f"(a) en el ecuador: {a_eq:.4f} m/s², hacia afuera del eje (hacia arriba)")
+print(f"(b) es el {100 * a_eq / g:.2f} % de g")
+phi = np.radians(45)
+a45 = Om**2 * R * np.cos(phi)                         # distancia al eje: R cos φ
+print(f"(c) a 45°N: {a45:.4f} m/s², perpendicular al eje")
+tang = a45 * np.sin(phi)                              # componente tangente a la superficie (hacia el ecuador)
+print(f"(d) componente horizontal: {tang:.4f} m/s²  →  desviación de la plomada ≈ {np.degrees(tang / g):.2f}°")
+</textarea></div>
+<p>(a) Unos 0.034 m/s², hacia afuera del eje de rotación, que en el ecuador es la vertical hacia arriba. (b) Apenas el 0.35 % de la gravedad. (c) A 45°N, unos 0.024 m/s², porque la distancia al eje es \(R\cos\varphi\). (d) Su componente tangente a la superficie, unos 0.017 m/s² hacia el ecuador, desvía la plomada cerca de 0.1°. Es pequeño, pero a lo largo de la historia de la Tierra bastó para achatarla.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Un balón pateado hacia el este (OCN 620, tarea 2)</span>
+<p>Pateas un balón directamente hacia el este a 45°N. Viaja 60 m con una rapidez horizontal constante de 20 m/s. (a) Calcula la fuerza de Coriolis por unidad de masa sobre el balón y su dirección. (b) ¿Cuánto se desvía el balón en esa dirección en los 60 m?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+f = 2 * 7.3e-5 * np.sin(np.radians(45))
+u = 20.0; t = 60 / u
+a = f * u
+d = 0.5 * a * t**2
+print(f"(a) f = {f:.3e} 1/s · aceleración de Coriolis = {a:.2e} m/s², hacia el sur (a la derecha)")
+print(f"(b) en {t:.0f} s se desvía {1000 * d:.1f} mm")
+</textarea></div>
+<p>(a) Unos 2×10<sup>−3</sup> m/s², hacia el sur, a la derecha del movimiento. (b) En los 3 segundos de vuelo, el balón se desvía menos de 1 cm, imperceptible frente a cualquier imprecisión de la patada. Es la razón por la que no sentimos la rotación de la Tierra en la vida diaria (OCN 620, secc. 9.1): la escala de tiempo es de segundos y la de la rotación, de un día. En el océano, donde las corrientes duran días o años, la misma aceleración domina el movimiento.</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m04-conservacion.html">← 04 · Leyes de conservación</a><a href="m06-geostrofia.html">06 · Geostrofía y viento térmico →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-inercial canvas');
+  const sL = document.getElementById('i-lat'), sV = document.getElementById('i-v');
+  function dibujar() {
+    const lat = +sL.value, V = +sV.value;
+    document.getElementById('i-lat-v').textContent = lat + '°';
+    document.getElementById('i-v-v').textContent = V.toFixed(2) + ' m/s';
+    const f = 2 * 7.292e-5 * Math.sin(lat * Math.PI / 180);
+    const xs = [], ys = [];
+    for (let i = 0; i <= 1500; i++) {
+      const t = 3 * 86400 * i / 1500;
+      xs.push(V / f * (1 - Math.cos(f * t)) / 1e3);        // x = ∫ V sin ft dt
+      ys.push(V / f * Math.sin(f * t) / 1e3);              // y = ∫ V cos ft dt
+    }
+    const D = 2 * V / f / 1e3, yR = 0.62 * D, xR = yR / 0.54 * 0.86;   // ejes con escala parecida: el círculo se ve redondo
+    Curso.graf(cv, [{ x: xs, y: ys, color: 0, ancho: 2, nombre: 'trayectoria en 3 días' },
+                    { x: [0], y: [0], color: 1, puntos: 5, soloPuntos: true, nombre: 'inicio' }],
+      { xlim: [D / 2 - xR, D / 2 + xR], ylim: [-yR, yR], aspecto: 0.54, xlab: 'x (km)', ylab: 'y (km)' });
+    document.getElementById('i-lect').textContent =
+      `f = ${f.toExponential(2)} 1/s · período inercial ${(2 * Math.PI / f / 3600).toFixed(1)} h · diámetro ${(2 * V / f / 1e3).toFixed(1)} km`;
+  }
+  [sL, sV].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

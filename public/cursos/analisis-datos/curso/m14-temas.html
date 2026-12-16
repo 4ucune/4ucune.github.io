@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 · Temas selectos · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+<script src="assets/datos/ersst_pacifico_tropical.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">14 · Temas selectos</div>
+  <ol>
+    <li><a href="#intro">Tres herramientas</a></li>
+    <li><a href="#ondiculas">Ondículas</a></li>
+    <li><a href="#incertidumbre">Tiempo contra frecuencia</a></li>
+    <li><a href="#calculo">Calcular la transformada</a></li>
+    <li><a href="#significancia">Significancia</a></li>
+    <li><a href="#nino">El Niño en ondículas</a></li>
+    <li><a href="#aprendizaje">Aprendizaje automático</a></li>
+    <li><a href="#validacion">Validar sin engañarse</a></li>
+    <li><a href="#huecos">Rellenar un punto</a></li>
+    <li><a href="#asimilacion">Asimilación de datos</a></li>
+    <li><a href="#kalman">El filtro de Kalman</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 14</span><h1 id="intro">Temas selectos</h1></div>
+
+<p class="lead">Este módulo reúne tres herramientas que extienden lo visto en el curso: las <strong class="c">ondículas</strong>, para espectros que cambian en el tiempo; el <strong class="c">aprendizaje automático</strong>, para relaciones no lineales entre variables; y la <strong class="c">asimilación de datos</strong>, para combinar observaciones con un modelo dinámico. Las tres se apoyan en piezas que ya tienes: la transformada de Fourier (módulo 10), los mínimos cuadrados (módulo 05) y la estimación lineal (módulo 08).</p>
+
+<p>No pretende cubrir cada tema a fondo: cada uno tiene libros enteros. El objetivo es entender qué problema resuelve cada herramienta, cómo se calcula lo esencial y qué errores comunes evitar.</p>
+
+<h2 id="ondiculas">Ondículas</h2>
+
+<p>El espectro de Fourier da una amplitud y una fase promediadas sobre todo el registro. Thomson y Emery (2014, p. 522) señalan que el análisis de Fourier maneja mal las señales de la forma \(\varphi(t) = A(\tau)\cos(\omega t)\), cuya amplitud \(A\) cambia en una escala de tiempo lenta \(\tau\): el espectro "borra" cualquier detalle de cómo evoluciona la señal. La transformada de ondícula (<em>wavelet</em>) da, en cambio, una estimación localizada, "instantánea", de la amplitud y la fase de cada componente espectral. Rudnick (nota XVIII) lo plantea en términos de las funciones base: los senos y cosenos son muy selectivos en frecuencia (espectro de líneas) pero nada selectivos en tiempo, porque no se anulan nunca; una ondícula es compacta en ambos.</p>
+
+<p>La transformada continua de una serie \(x(t)\) es su convolución con versiones desplazadas y dilatadas de una <em>ondícula madre</em> \(g\) (Thomson y Emery, ecs. 5.221–5.222):</p>
+
+$$X(\tau, a) = \frac{1}{\sqrt{a}}\int_{-\infty}^{\infty} g^{*}\!\left(\frac{t-\tau}{a}\right) x(t)\,dt,$$
+
+<p>donde \(\tau\) es el desplazamiento (el centro de la ondícula), \(a\) la escala o dilatación y \(^*\) el conjugado complejo. El factor \(a^{-1/2}\) hace que todas las ondículas de la familia tengan la misma energía (Rudnick, ec. 6). Para ser ondícula madre, \(g\) debe decaer rápido para \(|t| \to \infty\) y tener media cero (la <em>condición de admisibilidad</em>), que garantiza que la transformada se pueda invertir (Thomson y Emery, p. 523; Rudnick, ecs. 3–4).</p>
+
+<p>La más usada es la <strong>ondícula de Morlet</strong>: una onda plana modulada por una gaussiana. Torrence y Compo (1998, ec. 1) la escriben como</p>
+
+$$\psi_0(\eta) = \pi^{-1/4}\, e^{i\omega_0\eta}\, e^{-\eta^2/2},$$
+
+<p>con \(\eta\) un "tiempo" adimensional y \(\omega_0 = 6\) para satisfacer la admisibilidad. Estrictamente, su media no es cero, pero con \(\omega_0 = 6\) es despreciable: Rudnick muestra que con su parametrización la transformada de Fourier en frecuencia cero vale \(6.7\times10^{-9}\), del orden de la precisión numérica, y en la práctica se fija en cero.</p>
+
+<h2 id="incertidumbre">Tiempo contra frecuencia</h2>
+
+<p>No se puede tener resolución arbitraria en tiempo y en frecuencia a la vez. Rudnick (ec. 38) demuestra, con la desigualdad de Schwarz, que las dispersiones en tiempo \(\sigma_t\) y en frecuencia \(\sigma_f\) de cualquier ondícula cumplen</p>
+
+$$\sigma_t\,\sigma_f \ge \frac{1}{4\pi},$$
+
+<p>un análogo del principio de incertidumbre de Heisenberg, y que la Morlet alcanza la igualdad: en ese sentido es óptima. Una ondícula angosta en el tiempo localiza bien los eventos pero mal la frecuencia, y al revés (Torrence y Compo, secc. 3e).</p>
+
+<p class="nota">Thomson y Emery (p. 522) escriben esta relación como \(\Delta t\,\Delta f < (1/4)\pi\). Tanto el sentido de la desigualdad como la posición de \(\pi\) parecen erratas: la cota es inferior y vale \(1/(4\pi)\), como deduce Rudnick y como comprueba la demostración de abajo.</p>
+
+<div class="demo" id="demo-morlet">
+  <div class="t">La ondícula de Morlet a distintas escalas</div>
+  <canvas width="700" height="380"></canvas>
+  <div class="ctl">
+    <label>escala s <input type="range" id="w-s" min="0.5" max="4" step="0.05" value="1"> <span id="w-s-v"></span></label>
+    <label>ω<sub>0</sub> <input type="range" id="w-w" min="3" max="12" step="0.5" value="6"> <span id="w-w-v"></span></label>
+  </div>
+  <div class="lect" id="w-lect"></div>
+</div>
+
+<p>Al aumentar \(s\), la ondícula se estira en el tiempo y su espectro se angosta en la misma proporción: el producto \(\sigma_t\sigma_f\) no cambia. Al aumentar \(\omega_0\), caben más oscilaciones dentro de la envolvente y mejora la resolución en frecuencia a costa de la temporal. Que el número de oscilaciones no dependa de la escala es lo que Rudnick llama un factor de calidad \(Q\) constante (ec. 36).</p>
+
+<h2 id="calculo">Calcular la transformada</h2>
+
+<p>Torrence y Compo (secc. 3) dan la receta discreta que usa casi toda la literatura geofísica. La convolución se hace en el espacio de Fourier, para todos los tiempos a la vez:</p>
+
+$$W_n(s) = \sum_{k=0}^{N-1} \hat{x}_k\, \hat{\psi}^{*}(s\omega_k)\, e^{i\omega_k n\,\delta t}, \qquad \hat{\psi}(s\omega_k) = \left(\frac{2\pi s}{\delta t}\right)^{1/2}\hat{\psi}_0(s\omega_k),$$
+
+<p>donde \(\hat x_k\) es la transformada discreta de la serie (ec. 3), \(\omega_k\) la frecuencia angular (ec. 5) y el factor de la derecha normaliza la ondícula a energía unitaria en cada escala (ec. 6). Para la Morlet, \(\hat\psi_0(s\omega) = \pi^{-1/4} H(\omega)\, e^{-(s\omega-\omega_0)^2/2}\), con \(H\) la función escalón (tabla 1). Las demás decisiones prácticas, todas de Torrence y Compo:</p>
+
+<ul>
+  <li><strong>Escalas.</strong> Se usan potencias fraccionarias de 2, \(s_j = s_0\,2^{j\,\delta j}\) (ec. 9), con \(s_0\) tal que el periodo equivalente sea cerca de \(2\delta t\). Para la Morlet, \(\delta j \approx 0.5\) es el máximo aceptable; ellos usan 0.125.</li>
+  <li><strong>Escala y periodo no son lo mismo.</strong> Sustituyendo un coseno en la transformada y buscando la escala de máxima potencia se obtiene, para la Morlet con \(\omega_0 = 6\), \(\lambda = 4\pi s/(\omega_0 + \sqrt{2+\omega_0^2}) = 1.03\,s\) (secc. 3h, tabla 1). Siempre hay que convertir la escala a periodo antes de graficar.</li>
+  <li><strong>Bordes.</strong> La transformada de Fourier supone que la serie es cíclica. Se rellena con ceros hasta la siguiente potencia de 2, y el <em>cono de influencia</em> marca dónde los bordes contaminan el resultado: para la Morlet, a una distancia \(\sqrt2\,s\) del extremo, el tiempo en que la potencia de una discontinuidad cae un factor \(e^{-2}\) (secc. 3g, tabla 1).</li>
+  <li><strong>Comprobaciones.</strong> La reconstrucción (ec. 11) y el equivalente del teorema de Parseval (ec. 14), con \(C_\delta = 0.776\) para la Morlet (tabla 2), sirven para verificar la rutina.</li>
+</ul>
+
+<p>El primer bloque implementa esta receta y la prueba con el ejemplo de Rudnick: una serie cuya primera mitad es un seno de un periodo y la segunda mitad un seno del doble de periodo.</p>
+
+<div class="py" data-titulo="transformada de Morlet según Torrence y Compo (1998)"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+def ondicula(x, dt, dj=0.125, s0=None, J=None, w0=6.0):
+    """Transformada continua con la Morlet (Torrence y Compo, ecs. 3-6, 9-10 y tabla 1)."""
+    n = len(x); s0 = s0 or 2 * dt
+    J = J if J is not None else int(np.floor(np.log2(n * dt / s0) / dj))
+    N = int(2 ** np.ceil(np.log2(n)))                         # relleno con ceros hasta potencia de 2
+    xk = np.fft.fft(np.r_[x - x.mean(), np.zeros(N - n)])
+    w = 2 * np.pi * np.fft.fftfreq(N, dt)                     # frecuencia angular ω_k
+    s = s0 * 2 ** (dj * np.arange(J + 1))
+    W = np.empty((s.size, n), complex)
+    for j, sj in enumerate(s):
+        psi = np.sqrt(2 * np.pi * sj / dt) * np.pi**-0.25 * np.exp(-(sj * w - w0)**2 / 2) * (w > 0)
+        W[j] = np.fft.ifft(xk * psi)[:n]
+    ff = 4 * np.pi / (w0 + np.sqrt(2 + w0**2))                # periodo = ff · escala
+    coi = ff / np.sqrt(2) * dt * np.minimum(np.arange(1, n + 1), np.arange(n, 0, -1))
+    return W, s, s * ff, coi
+
+# 1) escala contra periodo: un coseno de periodo 50
+t = np.arange(2048.0)
+W, s, per, coi = ondicula(np.cos(2 * np.pi * t / 50), 1.0, dj=1/64)
+smax = s[(abs(W)**2).mean(1).argmax()]
+print(f"periodo / escala de máxima potencia: {50 / smax:.3f}   (teórico: {4*np.pi/(6+np.sqrt(38)):.3f})")
+
+# 2) el ejemplo de Rudnick: periodo 20 en la primera mitad, 40 en la segunda
+t = np.arange(1024.0)
+x = np.where(t < 512, np.sin(2 * np.pi * t / 20), np.sin(2 * np.pi * t / 40))
+W, s, per, coi = ondicula(x, 1.0)
+pot = abs(W)**2
+dj, Cd = 0.125, 0.776
+var_ond = dj * 1.0 / (Cd * len(x)) * (pot / s[:, None]).sum()            # ec. 14
+xr = dj * 1.0**0.5 / (Cd * np.pi**-0.25) * (W.real / np.sqrt(s)[:, None]).sum(0)   # ec. 11
+print(f"varianza de la serie {x.var():.3f} · según la ec. 14 {var_ond:.3f}")
+print(f"error de la reconstrucción: {100 * np.mean((xr - (x - x.mean()))**2) / x.var():.2f} % de la varianza")
+
+f = np.fft.rfftfreq(len(x)); X = abs(np.fft.rfft(x))**2
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.4), gridspec_kw={"width_ratios": [2.4, 1]})
+ax[0].pcolormesh(t, per, pot, shading="auto", cmap="viridis")
+ax[0].fill_between(t, coi, per.max(), color="w", alpha=0.45, hatch="x")
+ax[0].set_yscale("log", base=2); ax[0].set_ylim(per.max(), per.min())
+ax[0].set(xlabel="tiempo", ylabel="periodo", title="potencia de la ondícula")
+ax[1].semilogx(1 / f[1:], X[1:]); ax[1].set(xlabel="periodo", title="espectro de Fourier"); ax[1].set_xlim(4, 300)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El periodo de máxima potencia queda a 1.035 veces la escala, frente al 1.033 teórico; la diferencia es del tamaño del paso entre escalas. El espectro de Fourier muestra los dos periodos pero no dice cuándo ocurre cada uno; la ondícula sí: periodo 20 hasta la mitad, 40 después. Cerca de los bordes y del cambio, la potencia se reparte en un rango de periodos, el costo de la incertidumbre de la sección anterior. La zona sombreada es el cono de influencia.</p>
+
+<p>Las dos comprobaciones salen bien: la varianza según la ec. 14 (0.491) queda a un 1 % de la de la serie (0.497), y la reconstrucción con la ec. 11 tiene un error despreciable. No siempre es así. La suma sobre escalas discretas aproxima una integral, y la escala más pequeña (\(s_0\)) deja fuera parte de la varianza cercana a la frecuencia de Nyquist, de modo que con series que tienen mucha energía en alta frecuencia, como el ruido blanco, las dos comprobaciones empeoran. Torrence y Compo obtienen para su índice Niño 3 un error cuadrático medio de reconstrucción del 1.4 %, y proponen ambas pruebas justamente para verificar que \(\delta j\) y \(s_0\) son lo bastante pequeños (secc. 3i).</p>
+
+<div class="quiz">
+  <div class="q">Analizas con la Morlet (ω<sub>0</sub> = 6) una serie horaria y el máximo de potencia aparece en la escala s = 12 h. ¿Qué periodo de Fourier le corresponde?</div>
+  <button data-fb="La escala no es el periodo: para la Morlet hay que multiplicar por 1.03.">12 h exactas</button>
+  <button data-ok data-fb="Correcto: λ = 1.03 s ≈ 12.4 h (Torrence y Compo, secc. 3h). Para la Morlet la diferencia es pequeña, pero para otras ondículas, como el sombrero mexicano, el periodo es unas cuatro veces la escala.">unas 12.4 h</button>
+  <button data-fb="Eso ocurriría con una ondícula cuyo factor fuera 2; para la Morlet es 1.03.">24 h</button>
+</div>
+
+<h2 id="significancia">Significancia</h2>
+
+<p>Un mapa de potencia de ondícula siempre tiene manchas, incluso con ruido. Torrence y Compo (secc. 4) proponen comparar cada punto con un espectro de fondo. Para un proceso autorregresivo de orden 1 (ruido rojo, módulo 03) con autocorrelación \(\alpha\) a un paso, el espectro de Fourier normalizado es (ec. 16, siguiendo a Gilman et al., 1963):</p>
+
+$$P_k = \frac{1-\alpha^2}{1 + \alpha^2 - 2\alpha\cos(2\pi k/N)}.$$
+
+<p>Con simulaciones de Monte Carlo muestran que el espectro local de ondícula (un corte vertical del mapa) tiene en promedio esta misma forma, y que en cada punto la potencia normalizada se distribuye como \(P_k\,\chi^2_2/2\) (ec. 18): dos grados de libertad, porque la Morlet es compleja. El nivel de confianza del 95 % es el espectro de fondo multiplicado por el percentil 95 de \(\chi^2_2/2\). Estiman \(\alpha\) como \((\alpha_1 + \sqrt{\alpha_2})/2\), con \(\alpha_1\) y \(\alpha_2\) las autocorrelaciones a uno y dos pasos (secc. 4a).</p>
+
+<p>El bloque siguiente repite su prueba: 200 series de ruido rojo con \(\alpha = 0.7\), de 512 puntos, cuentan qué fracción de los puntos fuera del cono de influencia supera el nivel del 95 %.</p>
+
+<div class="py" data-titulo="Monte Carlo: el nivel del 95 % con ruido rojo"><textarea>
+from scipy.stats import chi2
+rng = np.random.default_rng(0)
+a = 0.7; frac = []; cortes = []
+for r in range(200):
+    e = rng.standard_normal(612); y = np.zeros(612)
+    for i in range(1, 612):
+        y[i] = a * y[i - 1] + e[i]
+    y = y[100:]                                               # descartar el arranque
+    W, s, per, coi = ondicula(y, 1.0)
+    P = (1 - a**2) / (1 + a**2 - 2 * a * np.cos(2 * np.pi / per))   # ec. 16 en el periodo de cada escala
+    nivel95 = y.var() * P * chi2.ppf(0.95, 2) / 2                     # ec. 18
+    pot = abs(W)**2
+    valido = per[:, None] < coi[None, :]
+    frac.append((pot > nivel95[:, None])[valido].mean())
+    cortes.append(pot[:, 256] / y.var())
+print(f"fracción de puntos sobre el nivel del 95 %: {100 * np.mean(frac):.1f} %")
+m = np.mean(cortes, 0)
+for j in [16, 32, 48]:
+    teo = (1 - a**2) / (1 + a**2 - 2 * a * np.cos(2 * np.pi / per[j]))
+    print(f"periodo {per[j]:6.1f}: potencia media del corte {m[j]:.2f} · ec. 16: {teo:.2f}")
+</textarea></div>
+
+<p>Alrededor del 5 % de los puntos supera el nivel del 95 %, lo que debe pasar si la prueba está bien calibrada: Torrence y Compo encuentran lo mismo en su figura 4b. También advierten la otra cara: en su índice Niño 3, el 4.9 % de los puntos queda sobre el 95 %, así que contar el área significativa no distingue la señal del ruido. Lo que distingue a la señal es que las regiones significativas aparecen agrupadas en tiempo y periodo, en lugar de dispersas al azar (secc. 4c). La potencia media del corte sigue la forma de la ecuación 16 con diferencias de hasta un 15 %, porque 200 realizaciones dan un promedio todavía ruidoso (ellos usaron 100 000).</p>
+
+<p>Dos promedios aumentan los grados de libertad (secc. 5). El <strong>espectro global</strong> promedia la potencia en todo el tiempo (ec. 22); como los puntos vecinos están correlacionados, sus grados de libertad no son \(2N\) sino</p>
+
+$$\nu = 2\sqrt{1 + \left(\frac{n_a\,\delta t}{\gamma\, s}\right)^2},$$
+
+<p>con \(\gamma = 2.32\) para la Morlet, un factor obtenido con Monte Carlo (ec. 23, tabla 2). El <strong>promedio en escala</strong> suma la potencia de una banda de periodos (ec. 24) y da una serie de tiempo de la varianza en esa banda, útil para ver cómo se modula una oscilación.</p>
+
+<h2 id="nino">El Niño en ondículas</h2>
+
+<p>Torrence y Compo ilustran todo su artículo con el índice Niño 3. Aquí usamos un índice parecido con los datos ERSST v5 del curso (módulo 09): la anomalía mensual de temperatura superficial promediada en la región Niño 3.4 (5°N–5°S, 170°W–120°W), sin tendencia, de 1960 a 2025. Como en el módulo 09, es una aproximación al índice oficial de NOAA, no el índice mismo.</p>
+
+<div class="py" data-titulo="ondículas del índice Niño 3.4 (ERSST v5)"><textarea>
+import base64
+from scipy.stats import chi2
+from js import ERSST_PACIFICO as E           # datos del archivo assets/datos/ersst_pacifico_tropical.js
+
+lat = np.array(E.lat.to_py()); lon = np.array(E.lon.to_py())
+q = np.frombuffer(base64.b64decode(E.b64), dtype="<i2").reshape(E.meses, lat.size, lon.size)
+sst = np.where(q == E.faltante, np.nan, q * E.escala)
+nt = E.meses; mes = np.arange(nt) % 12; t = 1960 + (np.arange(nt) + 0.5) / 12
+caja = (abs(lat) <= 5)[:, None] & ((lon >= 190) & (lon <= 240))[None, :]
+n34 = np.nanmean(sst[:, caja], axis=1)
+n34 = n34 - np.array([n34[mes == m].mean() for m in range(12)])[mes]     # anomalía
+n34 = n34 - np.polyval(np.polyfit(t, n34, 1), t)                         # sin tendencia
+
+dt = 1 / 12                                                              # años
+W, s, per, coi = ondicula(n34, dt)
+pot = abs(W)**2; var = n34.var()
+a1 = np.corrcoef(n34[:-1], n34[1:])[0, 1]; a2 = np.corrcoef(n34[:-2], n34[2:])[0, 1]
+a = (a1 + np.sqrt(a2)) / 2                                               # Torrence y Compo, secc. 4a
+P = (1 - a**2) / (1 + a**2 - 2 * a * np.cos(2 * np.pi * dt / per))
+nivel95 = var * P * chi2.ppf(0.95, 2) / 2
+print(f"autocorrelaciones: α1 = {a1:.3f}, α2 = {a2:.3f}  →  α = {a:.3f}")
+
+glob = pot.mean(1)                                                       # espectro global (ec. 22)
+nu = 2 * np.sqrt(1 + (nt * dt / (2.32 * s))**2)                          # ec. 23
+glob95 = var * P * chi2.ppf(0.95, nu) / nu
+print("periodo (años) | global/σ² | 95 %/σ²")
+for j in range(24, len(s), 4):
+    print(f"{per[j]:13.2f}  | {glob[j]/var:9.2f} | {glob95[j]/var:7.2f} {'  significativo' if glob[j] > glob95[j] else ''}")
+
+banda = (per >= 2) & (per <= 8)                                          # promedio en escala (ec. 24)
+var_banda = 0.125 * dt / 0.776 * (pot[banda] / s[banda, None]).sum(0)
+print("\nvarianza media en la banda de 2 a 8 años, por quinquenio (°C²):")
+print("  ".join(f"{d}: {var_banda[(t >= d) & (t < d + 5)].mean():.2f}" for d in range(1960, 2025, 5)))
+
+fig, ax = plt.subplots(2, 1, figsize=(9, 6), sharex=True, gridspec_kw={"height_ratios": [1, 2.2]})
+ax[0].plot(t, n34, lw=0.8); ax[0].axhline(0, color="0.6", lw=0.6); ax[0].set_ylabel("°C"); ax[0].set_title("índice tipo Niño 3.4")
+ax[1].pcolormesh(t, per, pot / var, shading="auto", cmap="viridis", vmax=np.percentile(pot / var, 99))
+ax[1].contour(t, per, pot / nivel95[:, None], levels=[1], colors="w", linewidths=1)
+ax[1].fill_between(t, coi, per.max(), color="w", alpha=0.45, hatch="x")
+ax[1].set_yscale("log", base=2); ax[1].set_ylim(32, per.min()); ax[1].set(xlabel="año", ylabel="periodo (años)")
+ax[1].set_title("potencia normalizada; contorno blanco: 95 % frente a ruido rojo")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Con datos mensuales la autocorrelación es alta (\(\alpha \approx 0.94\)), mayor que el 0.72 de Torrence y Compo, que usaron promedios estacionales. El espectro global supera el nivel del 95 % entre 1.4 y 3.9 años, la banda en la que Torrence y Compo (secc. 3d) ubican la mayor parte de la potencia de ENSO (2 a 8 años). En periodos más largos la potencia global no es significativa: el ruido rojo con \(\alpha\) tan alto pone mucha potencia en baja frecuencia, y además pocos ciclos caben en 66 años.</p>
+
+<p>El mapa muestra lo que el espectro global esconde: la potencia en la banda ENSO no es constante. La varianza de la banda de 2 a 8 años es mayor en los quinquenios de 1970, 1985 y 1995 que en los de 2000 a 2015. Torrence y Compo documentan variaciones decenales de este tipo entre 1871 y 1996 con sus pruebas de significancia (secc. 5b). Con 66 años de datos no hay suficientes realizaciones para afirmar si estas variaciones son una modulación real o fluctuaciones del muestreo; el contorno del 95 % y su agrupamiento son la herramienta para empezar a discutirlo.</p>
+
+<h2 id="aprendizaje">Aprendizaje automático</h2>
+
+<p>Gille (clase 18) presenta el aprendizaje automático como una alternativa para mapear datos muy dispersos, cuando la interpolación objetiva (módulo 08) no alcanza. Sus ejemplos: Landschützer et al. (2013) usan redes neuronales para mapear el CO<sub>2</sub> oceánico en regiones con pocas mediciones, y Giglio et al. (2018) usan un bosque aleatorio para estimar el oxígeno disuelto, escaso en los datos, a partir de la temperatura y la salinidad, mucho mejor muestreadas. En su clase de cierre (clase 19) añade que las estrategias de aprendizaje automático se apoyan en los mismos conceptos del curso.</p>
+
+<p>Tomamos el vocabulario de James et al. (2023, <em>An Introduction to Statistical Learning</em>). En el <strong>aprendizaje supervisado</strong> se tienen predictores \(X\) y una respuesta \(Y\), y se busca \(\hat f\) tal que \(Y \approx \hat f(X)\). La regresión por mínimos cuadrados del módulo 05 es el caso más simple. La calidad se mide con el error cuadrático medio (ec. 2.5), pero lo que importa no es el error con los datos usados para ajustar (el <em>de entrenamiento</em>), sino con datos nuevos (el <em>de prueba</em>). El error de entrenamiento casi siempre es menor, porque el método lo minimiza directa o indirectamente; hay <strong>sobreajuste</strong> cuando un método menos flexible habría dado menor error de prueba (secc. 2.2.1).</p>
+
+<p>El error de prueba esperado en un punto \(x_0\) se descompone en tres términos (ec. 2.7):</p>
+
+$$E\big[y_0 - \hat f(x_0)\big]^2 = \operatorname{Var}\big(\hat f(x_0)\big) + \big[\operatorname{Sesgo}\big(\hat f(x_0)\big)\big]^2 + \operatorname{Var}(\varepsilon).$$
+
+<p>El último es el error irreducible. Los métodos más flexibles reducen el sesgo pero aumentan la varianza: cambian mucho si cambian los datos de entrenamiento. Por eso el error de prueba tiene forma de U frente a la flexibilidad.</p>
+
+<p><strong>Árboles y bosques.</strong> Un árbol de regresión divide el espacio de predictores en rectángulos y predice en cada uno la media de los datos que caen ahí. Los rectángulos se eligen de forma codiciosa: en cada paso se busca el predictor y el umbral que más reducen la suma de cuadrados de los residuos (James et al., ecs. 8.1–8.3). Los árboles tienen varianza alta. El <em>bagging</em> la reduce promediando árboles ajustados a muestras <em>bootstrap</em> (remuestreos con reemplazo) de los datos. Cada árbol usa en promedio unas dos terceras partes de los datos; el tercio restante (<em>fuera de la bolsa</em>, OOB) permite estimar el error de prueba sin separar datos. Un <strong>bosque aleatorio</strong> agrega un paso: en cada división solo se considera una muestra al azar de \(m \approx \sqrt p\) de los \(p\) predictores, lo que hace a los árboles menos parecidos entre sí y su promedio menos variable. Aumentar el número de árboles no produce sobreajuste (secc. 8.2).</p>
+
+<p>El bloque siguiente reproduce el experimento del cuaderno de Gille para la clase 18: una función con un salto y curvatura, con ruido. Variamos la profundidad máxima de un árbol (su flexibilidad) y comparamos el error de entrenamiento con el de prueba.</p>
+
+<div class="py" data-titulo="sobreajuste: un árbol cada vez más profundo"><textarea>
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(0)
+x = np.sort(rng.uniform(-10, 10, 300))
+f_real = lambda x: 10 * (x > 0) - 0.2 * x * (x <= 0) + 0.4 * x**2     # la función del cuaderno de Gille
+y = f_real(x) + 3 * rng.standard_normal(x.size)
+Xe, Xp, ye, yp = train_test_split(x[:, None], y, test_size=0.3, random_state=0)
+
+print("profundidad | ECM entrenamiento | ECM prueba")
+for prof in [1, 2, 3, 4, 6, 8, 12, 20]:
+    arbol = DecisionTreeRegressor(max_depth=prof, random_state=0).fit(Xe, ye)
+    print(f"{prof:11d} | {np.mean((arbol.predict(Xe) - ye)**2):17.2f} | {np.mean((arbol.predict(Xp) - yp)**2):10.2f}")
+print(f"varianza del ruido (error irreducible): {3**2:.2f}")
+
+bosque = RandomForestRegressor(n_estimators=200, oob_score=True, random_state=0).fit(Xe, ye)
+print(f"\nbosque de 200 árboles: ECM entrenamiento {np.mean((bosque.predict(Xe) - ye)**2):.2f}, "
+      f"prueba {np.mean((bosque.predict(Xp) - yp)**2):.2f}, OOB {np.mean((bosque.oob_prediction_ - ye)**2):.2f}")
+
+xx = np.linspace(-10, 10, 800)[:, None]
+plt.figure(figsize=(8, 3.4))
+plt.plot(x, y, ".", ms=3, color="0.6", label="datos")
+plt.plot(xx, f_real(xx[:, 0]), "k--", lw=1, label="función real")
+plt.plot(xx, DecisionTreeRegressor(max_depth=20, random_state=0).fit(Xe, ye).predict(xx), lw=1, label="árbol profundidad 20")
+plt.plot(xx, bosque.predict(xx), lw=2, label="bosque aleatorio")
+plt.legend(fontsize=8); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El error de entrenamiento baja siempre al aumentar la profundidad; el de prueba baja, toca un mínimo y vuelve a subir: la U de James et al. (fig. 2.9). Con profundidad 20 el árbol pasa por casi todos los puntos de entrenamiento y reproduce el ruido. El mínimo del error de prueba (unos 21, con profundidad 4 a 6) queda por encima de la varianza del ruido, 9, como exige la ec. 2.7. El bosque suaviza el árbol profundo y logra un error de prueba menor que cualquier árbol solo (17.6). Su error OOB (12.6) se calcula sin tocar los datos de prueba y da el mismo orden de magnitud, aunque aquí resulta más optimista; con 210 datos de entrenamiento ambas estimaciones son ruidosas, y James et al. (fig. 8.8) muestran un caso parecido en que la diferencia se debe al azar.</p>
+
+<h2 id="validacion">Validar sin engañarse</h2>
+
+<p>Para elegir la flexibilidad se necesita una estimación del error de prueba. La <strong>validación cruzada de \(k\) bloques</strong> divide los datos al azar en \(k\) grupos, ajusta con \(k-1\) y evalúa con el restante, y promedia los \(k\) errores; en la práctica se usa \(k = 5\) o \(k = 10\) (James et al., secc. 5.1.3).</p>
+
+<p>Pero la división al azar supone que los datos son independientes, el mismo supuesto que el módulo 03 cuestionó para las series de tiempo. Si los datos están autocorrelacionados, cada dato de prueba tiene vecinos casi iguales en el conjunto de entrenamiento, y el error estimado resulta optimista. El bloque siguiente lo muestra con una serie de ruido rojo, prediciendo el valor a partir del tiempo, que es justo lo que no se puede hacer hacia el futuro.</p>
+
+<div class="py" data-titulo="validación cruzada al azar frente a bloques contiguos"><textarea>
+from sklearn.model_selection import KFold, cross_val_score
+
+rng = np.random.default_rng(1)
+n = 1000; a = 0.98; y = np.zeros(n)
+for i in range(1, n):
+    y[i] = a * y[i - 1] + rng.standard_normal()
+t = np.arange(n, dtype=float)[:, None]
+
+modelo = RandomForestRegressor(n_estimators=100, random_state=0)
+al_azar = -cross_val_score(modelo, t, y, cv=KFold(5, shuffle=True, random_state=0), scoring="neg_mean_squared_error")
+contiguos = -cross_val_score(modelo, t, y, cv=KFold(5, shuffle=False), scoring="neg_mean_squared_error")
+print(f"varianza de la serie:               {y.var():7.2f}")
+print(f"ECM con 5 bloques al azar:          {al_azar.mean():7.2f}")
+print(f"ECM con 5 bloques contiguos:        {contiguos.mean():7.2f}")
+</textarea></div>
+
+<p>Con bloques al azar, el "error de prueba" es una fracción pequeña de la varianza: el bosque interpola entre vecinos en el tiempo. Con bloques contiguos, el mismo modelo falla, con un error del orden de la varianza de la serie o mayor: no aprendió nada que sirva fuera del intervalo de entrenamiento. Para datos oceanográficos, que casi siempre están correlacionados en tiempo y espacio, la validación debe separar bloques más largos que la escala de decorrelación.</p>
+
+<h2 id="huecos">Rellenar un punto</h2>
+
+<p>Un ejemplo en el espíritu de Giglio et al.: estimar la anomalía de temperatura superficial en un punto a partir de las de otros puntos de la malla, como si ese punto no tuviera datos. Entrenamos con 1960–2004 y probamos con 2005–2025, bloques contiguos como pide la sección anterior, y comparamos tres estimadores: la climatología (anomalía cero), la regresión lineal por mínimos cuadrados y un bosque aleatorio.</p>
+
+<div class="py" data-titulo="un punto del Pacífico a partir de sus vecinos (ERSST v5)"><textarea>
+from sklearn.linear_model import LinearRegression
+mar = ~np.isnan(sst).any(axis=0)
+anom = sst - np.array([sst[mes == m].mean(0) for m in range(12)])[mes]
+i0, j0 = list(lat).index(0), list(lon).index(220)                      # 0°, 140°W
+vec = [(i0 + di, j0 + dj) for di in (-2, 0, 2) for dj in (-3, 0, 3) if (di, dj) != (0, 0)]
+vec = [(i, j) for i, j in vec if mar[i, j]]
+X = np.c_[[anom[:, i, j] for i, j in vec]].T; y = anom[:, i0, j0]
+anio = 1960 + (np.arange(E.meses) + 0.5) / 12
+ent, pru = anio < 2005, anio >= 2005
+print(f"objetivo: {lat[i0]}°, {lon[j0]}°E · {len(vec)} predictores: " + ", ".join(f"({lat[i]}°, {lon[j]}°E)" for i, j in vec))
+
+rmse = lambda e: np.sqrt(np.mean(e**2))
+lin = LinearRegression().fit(X[ent], y[ent])
+rf = RandomForestRegressor(n_estimators=300, random_state=0).fit(X[ent], y[ent])
+print(f"desviación estándar en la prueba:  {y[pru].std():.3f} °C")
+print(f"RMSE climatología (anomalía 0):    {rmse(y[pru]):.3f} °C")
+print(f"RMSE regresión lineal:             {rmse(lin.predict(X[pru]) - y[pru]):.3f} °C")
+print(f"RMSE bosque aleatorio:             {rmse(rf.predict(X[pru]) - y[pru]):.3f} °C")
+print(f"RMSE bosque en entrenamiento:      {rmse(rf.predict(X[ent]) - y[ent]):.3f} °C")
+</textarea></div>
+
+<p>La climatología tiene un error igual a la desviación estándar de la anomalía (1.03 °C), la referencia mínima. La regresión lineal baja el error a 0.09 °C y el bosque aleatorio a 0.11 °C: <strong>la regresión lineal gana</strong>. En el Pacífico ecuatorial, la temperatura de un punto es casi una combinación lineal de la de sus vecinos, y un método más flexible solo agrega varianza. El bosque lo delata: su error en el entrenamiento (0.04 °C) es menos de la mitad del de prueba. Además, como cada hoja de un árbol predice la media de los datos de entrenamiento que caen en ella (James et al., secc. 8.1.1), un bosque nunca predice valores fuera del rango de esos datos; la regresión lineal sí puede extrapolar, para bien o para mal. La lección de James et al. (secc. 2.2) aplica aquí: ningún método es el mejor para todos los problemas, y conviene comparar siempre con el método lineal más simple.</p>
+
+<h2 id="asimilacion">Asimilación de datos</h2>
+
+<p>Gille (clase 19) plantea la asimilación de datos como un gran problema de mínimos cuadrados: ajustar un modelo a las observaciones minimizando</p>
+
+$$L = \sum_{i=1}^{N} \frac{(\tilde y_i - y_i)^2}{\sigma_i^2},$$
+
+<p>donde \(y_i\) son los datos, \(\sigma_i\) su incertidumbre y \(\tilde y_i\) el modelo, con la condición de que el modelo cumpla las ecuaciones de la dinámica (Navier–Stokes en el océano y la atmósfera). Siguiendo a Wunsch et al. (2009), Gille distingue dos estrategias: el <strong>filtro de Kalman</strong> y un método basado en multiplicadores de Lagrange, la base de la <strong>asimilación variacional en cuatro dimensiones</strong> (4D-Var). En 4D-Var el modelo se integra hacia adelante, se miden las discrepancias y se ajustan las condiciones de frontera y los parámetros para reducirlas; como el estado del modelo no se "corrige" a saltos, la física se conserva. La minimización necesita el gradiente de la función de costo, que se obtiene con el <em>adjunto</em> del modelo.</p>
+
+<p>Hartmann (ATMS 552, cap. 8) construye el filtro de Kalman desde lo más simple: <strong>combinar dos estimaciones</strong>. Si \(\hat x_1\) y \(\hat x_2\) son estimaciones insesgadas e independientes de \(x\), con varianzas de error \(\sigma_1^2\) y \(\sigma_2^2\), la combinación que minimiza el error cuadrático es el promedio ponderado por el inverso de las varianzas (ec. 8.8), y su varianza de error es (ec. 8.11, caso escalar)</p>
+
+$$\hat x = \hat\sigma^2\left(\frac{\hat x_1}{\sigma_1^2} + \frac{\hat x_2}{\sigma_2^2}\right), \qquad \hat\sigma^2 = \left(\frac{1}{\sigma_1^2} + \frac{1}{\sigma_2^2}\right)^{-1}.$$
+
+<p>La varianza combinada es menor que las dos originales. Si llega una tercera observación, se combina con la estimación anterior de la misma forma, y así sucesivamente: es la <em>estimación secuencial</em>. Si el estado no cambia, el resultado final coincide con el ajuste por mínimos cuadrados de todas las observaciones a la vez. Pero el estado real sí cambia, y hay que tenerlo en cuenta haciendo crecer la incertidumbre entre observaciones (Hartmann, p. 238).</p>
+
+<div class="py" data-titulo="combinar estimaciones: secuencial es igual a lote"><textarea>
+rng = np.random.default_rng(3)
+x_real = 20.0; s1, s2 = 0.5, 1.0
+e1 = x_real + s1 * rng.standard_normal(200000); e2 = x_real + s2 * rng.standard_normal(200000)
+comb = (e1 / s1**2 + e2 / s2**2) / (1 / s1**2 + 1 / s2**2)               # ec. 8.8
+print(f"error de la combinación: {comb.std():.4f}   ec. 8.11: {(1/s1**2 + 1/s2**2)**-0.5:.4f}   (σ1 = {s1}, σ2 = {s2})")
+
+so = 0.8; obs = x_real + so * rng.standard_normal(10)
+b, P = obs[0], so**2
+for o in obs[1:]:                                                        # una observación a la vez
+    b, P = (b / P + o / so**2) / (1 / P + 1 / so**2), 1 / (1 / P + 1 / so**2)
+print(f"secuencial: {b:.6f} ± {np.sqrt(P):.4f}    todas a la vez: {obs.mean():.6f} ± {so/np.sqrt(len(obs)):.4f}")
+</textarea></div>
+
+<h2 id="kalman">El filtro de Kalman</h2>
+
+<p>El filtro de Kalman agrega un modelo dinámico. Hartmann (secc. 8.4) lo escribe para un sistema lineal con ruido: el estado \(\mathbf b_k\) evoluciona con un operador conocido \(\mathbf G\) más un ruido de proceso, y las observaciones \(\mathbf w_k\) se relacionan con el estado por un operador \(\mathbf T\) más un ruido de observación (ecs. 8.50–8.51):</p>
+
+$$\mathbf b_k = \mathbf G_{k-1}\mathbf b_{k-1} + \mathbf H_{k-1}\boldsymbol\xi_k, \qquad \mathbf w_k = \mathbf T_k\mathbf b_k + \boldsymbol\eta_k,$$
+
+<p>con ruidos insesgados, no correlacionados entre sí, de covarianzas \(\mathbf E_k\) (proceso) y \(\mathbf V_k\) (observación). En cada paso, el filtro primero <strong>pronostica</strong> con el modelo el estado y su covarianza de error (ecs. 8.54–8.55),</p>
+
+$$\hat{\mathbf b}_k^- = \mathbf G_{k-1}\hat{\mathbf b}_{k-1}^+, \qquad \boldsymbol\Pi_k^- = \mathbf G_{k-1}\boldsymbol\Pi_{k-1}^+\mathbf G_{k-1}^T + \mathbf H_{k-1}\mathbf E_k\mathbf H_{k-1}^T,$$
+
+<p>y luego <strong>corrige</strong> con la observación, ponderando la discrepancia con la ganancia de Kalman (ecs. 8.56–8.58):</p>
+
+$$\mathbf K_k = \boldsymbol\Pi_k^-\mathbf T_k^T\left(\mathbf T_k\boldsymbol\Pi_k^-\mathbf T_k^T + \mathbf V_k\right)^{-1}, \quad \hat{\mathbf b}_k^+ = \hat{\mathbf b}_k^- + \mathbf K_k\left(\mathbf w_k - \mathbf T_k\hat{\mathbf b}_k^-\right), \quad \boldsymbol\Pi_k^+ = \boldsymbol\Pi_k^- - \mathbf K_k\mathbf T_k\boldsymbol\Pi_k^-.$$
+
+<p class="nota">En la ec. 8.56 de Hartmann la discrepancia aparece como \(\mathbf w_k - \mathbf T_{k-1}\hat{\mathbf b}_k^-\). El subíndice \(k-1\) parece una errata: la observación del paso \(k\) se compara con el pronóstico del paso \(k\) mediante el operador de ese paso, como en la ganancia (ec. 8.57) y en la ec. 8.42 del mismo capítulo, donde no aparece el desfase. Con un operador constante, como en el ejemplo de abajo, la diferencia no importa.</p>
+
+<p>La estructura es la de la interpolación objetiva del módulo 08: la ganancia pondera la observación según la covarianza del error del pronóstico frente a la del error de observación. Lo nuevo es que el modelo propaga la estimación y su incertidumbre entre observaciones. Hartmann (p. 233) destaca dos consecuencias: el filtro estima variables que nunca se miden, si el modelo las relaciona con las medidas, y llena regiones o periodos sin observaciones. También advierte su límite (p. 245): para un modelo numérico con millones de grados de libertad, las matrices son demasiado grandes, y en la práctica se usan aproximaciones como 4D-Var.</p>
+
+<p>El ejemplo usa una oscilación inercial (módulo 11): una corriente \((u, v)\) que gira en sentido horario con periodo de 17 h, perturbada por un ruido de proceso. Solo medimos \(u\), con ruido, cada hora, y las mediciones faltan entre las horas 200 y 260.</p>
+
+<div class="py" data-titulo="filtro de Kalman: estimar v midiendo solo u"><textarea>
+rng = np.random.default_rng(3)
+f = 2 * np.pi / 17.0; c, s_ = np.cos(f), np.sin(f)
+G = np.array([[c, s_], [-s_, c]])                         # giro horario en una hora
+q, so = 0.02, 0.05                                        # ruido de proceso y de observación (m/s)
+Ek, Vk, T = q**2 * np.eye(2), np.array([[so**2]]), np.array([[1.0, 0.0]])
+n = 400; real = np.zeros((n, 2)); real[0] = [0.2, 0.0]
+for k in range(1, n):
+    real[k] = G @ real[k - 1] + q * rng.standard_normal(2)
+w = real[:, 0] + so * rng.standard_normal(n)              # solo se mide u
+hueco = (np.arange(n) >= 200) & (np.arange(n) < 260)
+
+b, P = np.zeros(2), 0.1 * np.eye(2)
+est, sig = np.zeros((n, 2)), np.zeros((n, 2))
+for k in range(n):
+    if k > 0:
+        b = G @ b; P = G @ P @ G.T + Ek                   # pronóstico (ecs. 8.54-8.55)
+    if not hueco[k]:
+        K = P @ T.T @ np.linalg.inv(T @ P @ T.T + Vk)     # ganancia (ec. 8.57)
+        b = b + K @ (w[k:k+1] - T @ b); P = P - K @ T @ P  # corrección (ecs. 8.56, 8.58)
+    est[k], sig[k] = b, np.sqrt(np.diag(P))
+
+err = est - real; m = (np.arange(n) >= 50) & ~hueco
+print(f"ruido de la observación de u: {so:.3f} m/s")
+print(f"fuera del hueco: error RMS u = {np.sqrt(np.mean(err[m, 0]**2)):.3f}, v = {np.sqrt(np.mean(err[m, 1]**2)):.3f};"
+      f" σ que predice el filtro: u = {sig[m, 0].mean():.3f}, v = {sig[m, 1].mean():.3f}")
+print(f"en el hueco: error RMS de v = {np.sqrt(np.mean(err[hueco, 1]**2)):.3f}; σ predicha media {sig[hueco, 1].mean():.3f}, máxima {sig[hueco, 1].max():.3f}")
+print(f"fracción de tiempos con |error de v| < 2σ: {np.mean(abs(err[50:, 1]) < 2 * sig[50:, 1]):.2f}")
+
+tt = np.arange(n)
+fig, ax = plt.subplots(2, 1, figsize=(9, 5), sharex=True)
+ax[0].plot(tt, w, ".", ms=2, color="0.6", label="u observada"); ax[0].plot(tt, real[:, 0], "k", lw=1, label="u real")
+ax[0].plot(tt, est[:, 0], lw=1.4, label="u estimada"); ax[0].legend(fontsize=8, ncol=3)
+ax[1].plot(tt, real[:, 1], "k", lw=1, label="v real (nunca observada)"); ax[1].plot(tt, est[:, 1], lw=1.4, label="v estimada")
+ax[1].fill_between(tt, est[:, 1] - 2 * sig[:, 1], est[:, 1] + 2 * sig[:, 1], alpha=0.25, label="± 2σ del filtro")
+for a_ in ax: a_.axvspan(200, 260, color="0.85", zorder=0)
+ax[1].legend(fontsize=8, ncol=3); ax[1].set_xlabel("hora"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El filtro estima \(v\), que nunca se mide, con un error de 0.043 m/s, porque el modelo sabe que \(u\) y \(v\) giran juntas. La estimación de \(u\) tiene menos error que la propia observación (0.032 frente a 0.05 m/s), porque combina cada medición con el pronóstico. Lo importante es que el error predicho por el filtro coincide con el real: σ = 0.045 frente a un error de 0.043 para \(v\), y 0.112 frente a 0.113 dentro del hueco. El error queda dentro de ±2σ en el 97 % del tiempo, cerca del 95 % esperado para errores gaussianos. En el hueco, el modelo sigue girando la corriente, la incertidumbre crece con el ruido de proceso acumulado y la banda de ±2σ se ensancha; al volver los datos, se cierra en pocas horas.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En un mapa de potencia de ondícula de ruido rojo con un 95 % de confianza, ¿qué fracción de los puntos esperas sobre el contorno del 95 %?</div>
+  <button data-fb="Aun sin señal, el ruido supera el 95 % en una fracción de los puntos.">Ninguno</button>
+  <button data-ok data-fb="Correcto: alrededor del 5 %, por definición. Por eso Torrence y Compo (secc. 4c) advierten que contar el área significativa no basta: hay que mirar si las regiones significativas están agrupadas en tiempo y periodo.">Alrededor del 5 %</button>
+  <button data-fb="Eso sería un 50 %, el nivel de la mediana, no del 95 %.">La mitad</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Entrenas un bosque aleatorio con una serie horaria de temperatura y lo validas con 10 bloques elegidos al azar. El error de validación es muy bajo. ¿Qué es lo más probable?</div>
+  <button data-fb="Puede ser, pero con datos autocorrelacionados la validación al azar no permite saberlo.">Que el modelo es excelente</button>
+  <button data-ok data-fb="Correcto: cada dato de validación tiene vecinos casi iguales en el entrenamiento, y el bosque solo interpola entre ellos. Hay que validar con bloques contiguos más largos que la escala de decorrelación.">Que la validación es optimista por la autocorrelación</button>
+  <button data-fb="El número de árboles no produce sobreajuste en un bosque aleatorio (James et al., secc. 8.2.2).">Que faltan árboles</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Filtrar hacia adelante y hacia atrás</span>
+<p>Hartmann (p. 250) propone, cuando se analiza un registro ya completo, pasar el filtro hacia adelante y hacia atrás en el tiempo y combinar las dos estimaciones con la ec. 8.49, igual que en la combinación de dos estimaciones. Hazlo con el ejemplo de la oscilación inercial: corre el filtro con el tiempo invertido (el modelo hacia atrás es \(\mathbf G^{-1} = \mathbf G^T\)), combina las dos estimaciones en cada hora y compara el error de \(v\) en el hueco con el del filtro solo hacia adelante.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+def kalman(w, hueco, G):
+    b, P = np.zeros(2), 0.1 * np.eye(2); est = np.zeros((len(w), 2)); Ps = np.zeros((len(w), 2, 2))
+    for k in range(len(w)):
+        if k > 0:
+            b = G @ b; P = G @ P @ G.T + Ek
+        if not hueco[k]:
+            K = P @ T.T @ np.linalg.inv(T @ P @ T.T + Vk); b = b + K @ (w[k:k+1] - T @ b); P = P - K @ T @ P
+        est[k], Ps[k] = b, P
+    return est, Ps
+
+ad, Pad = kalman(w, hueco, G)
+at, Pat = kalman(w[::-1], hueco[::-1], G.T); at, Pat = at[::-1], Pat[::-1]
+comb = np.zeros_like(ad)
+for k in range(n):                                                   # ec. 8.49
+    A, B = np.linalg.inv(Pad[k]), np.linalg.inv(Pat[k])
+    comb[k] = np.linalg.solve(A + B, A @ ad[k] + B @ at[k])
+for nombre, e in [("hacia adelante", ad), ("combinado", comb)]:
+    print(f"{nombre:15s}: error RMS de v en el hueco {np.sqrt(np.mean((e - real)[hueco, 1]**2)):.3f} m/s, "
+          f"fuera {np.sqrt(np.mean((e - real)[m, 1]**2)):.3f} m/s")
+</textarea></div>
+<p>Combinar las dos pasadas reduce el error de \(v\) en el hueco de 0.113 a 0.087 m/s, y fuera de él de 0.043 a 0.030 m/s. Como explica Hartmann, al inicio del hueco pesa más la estimación hacia adelante, al final la estimación hacia atrás, y en el centro las dos por igual, porque el peso de cada una depende de su covarianza de error, que crece con la distancia a los últimos datos. Esta combinación solo es posible cuando el registro ya está completo; un pronóstico en tiempo real solo dispone de la pasada hacia adelante.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Espectro global frente a espectro de Fourier</span>
+<p>Torrence y Compo (secc. 5a, fig. 6) muestran que, a medida que se suaviza el espectro de Fourier, se parece cada vez más al espectro global de ondícula. Compruébalo con el índice Niño 3.4: calcula el periodograma, suavízalo con medias móviles de 1, 5 y 15 frecuencias y compáralo con el espectro global en los periodos de 1 a 16 años, ambos normalizados de modo que el ruido blanco valga 1.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+N = len(n34)
+fk = np.fft.rfftfreq(N, dt)[1:]                                      # ciclos por año
+Pk = (N * abs(np.fft.fft(n34 - n34.mean()) / N)**2 / var)[1:len(fk) + 1] * 2 / 2   # N|x_k|²/σ², blanco = 1 (T&C, fig. 3)
+gl = glob / var
+sel = (per >= 1) & (per <= 16)
+print("suavizado | diferencia RMS (en log10) con el espectro global, de 1 a 16 años")
+for L in [1, 5, 15]:
+    Ps = np.convolve(Pk, np.ones(L) / L, mode="same")
+    interp = np.interp(1 / per[sel], fk, Ps)
+    print(f"{L:9d} | {np.sqrt(np.mean((np.log10(interp) - np.log10(gl[sel]))**2)):.3f}")
+plt.figure(figsize=(7, 3.4))
+plt.loglog(1 / fk, Pk, color="0.75", lw=0.8, label="periodograma")
+plt.loglog(1 / fk, np.convolve(Pk, np.ones(15) / 15, mode="same"), lw=1.2, label="suavizado (15)")
+plt.loglog(per, gl, "k", lw=2, label="espectro global de ondícula")
+plt.xlim(0.5, 32); plt.xlabel("periodo (años)"); plt.legend(fontsize=8); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Sin suavizar, el periodograma se aleja mucho del espectro global (0.39 en log10, un factor de unos 2.4). Con 5 frecuencias la diferencia baja a 0.17, pero con 15 vuelve a subir (0.22). Es lo que describen Torrence y Compo: el espectro de Fourier suavizado se acerca al global, pero la cantidad de suavizado necesaria disminuye al aumentar la escala. Un suavizado fijo de 15 frecuencias borra la estructura en los periodos largos, donde hay pocas frecuencias de Fourier; el espectro global, en cambio, se suaviza en proporción a la escala, como un filtro de \(Q\) constante.</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m13-armonico.html">← 13 · Análisis armónico de mareas</a><a href="proyecto.html">Proyecto final →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-morlet canvas');
+  const sS = document.getElementById('w-s'), sW = document.getElementById('w-w');
+  function dibujar() {
+    const s = +sS.value, w0 = +sW.value;
+    document.getElementById('w-s-v').textContent = s.toFixed(2);
+    document.getElementById('w-w-v').textContent = w0.toFixed(1);
+    const x = [], re = [], env = [], envn = [];
+    for (let i = 0; i <= 800; i++) {
+      const t = -10 + 20 * i / 800, eta = t / s, a = Math.pow(Math.PI, -0.25) / Math.sqrt(s) * Math.exp(-eta * eta / 2);
+      x.push(t); re.push(a * Math.cos(w0 * eta)); env.push(a); envn.push(-a);
+    }
+    Curso.graf(cv, [
+      { x, y: env, color: 4, ancho: 1, guiones: [4, 4], nombre: 'envolvente' },
+      { x, y: envn, color: 4, ancho: 1, guiones: [4, 4] },
+      { x, y: re, color: 0, ancho: 2, nombre: 'parte real' },
+    ], { xlim: [-10, 10], ylim: [-0.8, 0.8], aspecto: 0.5, xlab: 'tiempo', ylab: 'ψ' });
+    // dispersiones de |ψ|²: en tiempo σ_t = s/√2; en frecuencia (ciclos) σ_f = 1/(2π s √2)
+    const st = s / Math.SQRT2, sf = 1 / (2 * Math.PI * s * Math.SQRT2);
+    const periodo = 4 * Math.PI * s / (w0 + Math.sqrt(2 + w0 * w0));
+    document.getElementById('w-lect').textContent =
+      `σ_t = ${st.toFixed(3)} · σ_f = ${sf.toFixed(4)} · σ_t·σ_f = ${(st * sf).toFixed(4)} (1/4π = ${(1 / (4 * Math.PI)).toFixed(4)}) · periodo de Fourier equivalente ${periodo.toFixed(2)} = ${(periodo / s).toFixed(3)}·s`;
+  }
+  [sS, sW].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

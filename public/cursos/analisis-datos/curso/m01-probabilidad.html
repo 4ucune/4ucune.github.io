@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Probabilidad y estadística descriptiva · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">01 · Probabilidad</div>
+  <ol>
+    <li><a href="#intro">Por qué probabilidad</a></li>
+    <li><a href="#momentos">Población, muestra y momentos</a></li>
+    <li><a href="#pdf">Densidad y distribución</a></li>
+    <li><a href="#normal">La distribución normal</a></li>
+    <li><a href="#rayleigh">Alturas de ola: Rayleigh</a></li>
+    <li><a href="#conjunta">Dos variables: covarianza y correlación</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 01</span><h1 id="intro">Probabilidad y estadística descriptiva</h1></div>
+
+<p class="lead">El océano es determinista en sus ecuaciones, pero <strong class="c">impredecible en sus detalles</strong>. La turbulencia, los remolinos y el oleaje dependen de forma tan sensible de las condiciones iniciales que dos situaciones casi idénticas divergen en poco tiempo. Por eso describimos el océano con probabilidades: no qué valor tendrá la temperatura mañana a las 10:00, sino qué valores son probables y con qué frecuencia.</p>
+
+<p>Una serie de tiempo medida es una <strong>realización</strong> de un proceso aleatorio: una de las infinitas historias que el océano pudo haber seguido. Las propiedades que nos interesan —la media, la varianza, el espectro— son propiedades del proceso, del conjunto de todas esas historias posibles. Solo tenemos una, así que hay que estimarlas a partir de ella. Ese salto, de lo que medimos a lo que queremos saber, es el tema de este módulo y del siguiente.</p>
+
+<div class="caja"><span class="t">Ergodicidad</span>
+<p>Para estimar promedios del conjunto con una sola realización suponemos que el proceso es <strong>estacionario</strong> (sus propiedades estadísticas no cambian con el tiempo) y <strong>ergódico</strong> (el promedio temporal de una realización larga converge al promedio del conjunto). Una serie con ciclo estacional o con tendencia no es estacionaria: su "media" depende de cuándo la midamos. Muchos pasos del análisis —quitar la tendencia, el ciclo anual o la marea— buscan acercar los datos a esta suposición.</p></div>
+
+<h2 id="momentos">Población, muestra y momentos</h2>
+
+<p>La <strong>población</strong> es el conjunto de todos los valores posibles; la <strong>muestra</strong>, los \(N\) valores que medimos. Las cantidades de la población se escriben con letras griegas (\(\mu\), \(\sigma\)) y sus estimaciones a partir de la muestra con letras latinas o con circunflejo (\(\bar{x}\), \(s\), \(\hat\sigma\)). Los <strong>momentos</strong> resumen la forma de la distribución:</p>
+
+<table>
+<thead><tr><th>Momento</th><th>Población</th><th>Estimador muestral</th><th>Describe</th></tr></thead>
+<tbody>
+<tr><td>Media</td><td>\(\mu = E[x]\)</td><td>\(\bar{x} = \frac{1}{N}\sum x_i\)</td><td>El centro</td></tr>
+<tr><td>Varianza</td><td>\(\sigma^2 = E[(x-\mu)^2]\)</td><td>\(s^2 = \frac{1}{N-1}\sum (x_i - \bar x)^2\)</td><td>La dispersión</td></tr>
+<tr><td>Asimetría</td><td>\(\gamma_1 = E[(x-\mu)^3]/\sigma^3\)</td><td>\(\frac{1}{N}\sum (x_i-\bar x)^3 / s^3\)</td><td>Hacia qué lado se alarga la cola</td></tr>
+<tr><td>Curtosis (exceso)</td><td>\(\gamma_2 = E[(x-\mu)^4]/\sigma^4 - 3\)</td><td>\(\frac{1}{N}\sum (x_i-\bar x)^4 / s^4 - 3\)</td><td>El peso de las colas (eventos extremos)</td></tr>
+</tbody>
+</table>
+
+<p><strong>¿Por qué \(N-1\) en la varianza?</strong> Porque \(\bar x\) se calcula con los mismos datos y queda, por construcción, más cerca de ellos que la media verdadera \(\mu\). Las desviaciones \(x_i - \bar x\) son en promedio más pequeñas que \(x_i - \mu\), y dividir entre \(N\) subestimaría la varianza. Se puede demostrar que</p>
+$$E\!\left[\sum_{i=1}^{N} (x_i - \bar x)^2\right] = (N-1)\,\sigma^2 ,$$
+<p>de modo que dividir entre \(N-1\) da un estimador <strong>insesgado</strong>. Otra forma de verlo: las \(N\) desviaciones suman cero, así que solo \(N-1\) de ellas son libres. Es el primer ejemplo de <strong>grados de libertad</strong>, una idea que reaparecerá en todo el curso.</p>
+
+<div class="caja aviso"><span class="t">Cuidado con los valores por defecto</span>
+<p>En NumPy, <code>np.var(x)</code> y <code>np.std(x)</code> dividen entre \(N\); hay que escribir <code>ddof=1</code> para dividir entre \(N-1\). En MATLAB es al revés: <code>var(x)</code> divide entre \(N-1\). Con miles de datos la diferencia es despreciable; con diez, no.</p></div>
+
+<div class="py" data-titulo="momentos de una muestra"><textarea>
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(1)
+# Temperatura con colas pesadas: casi todo el tiempo normal, a veces surgencias frías
+T = np.where(rng.random(2000) < 0.93,
+             rng.normal(26.0, 0.6, 2000),      # condición típica
+             rng.normal(22.5, 1.0, 2000))      # eventos de surgencia
+
+print(f"media      = {T.mean():.3f} °C")
+print(f"mediana    = {np.median(T):.3f} °C")
+print(f"desviación = {T.std(ddof=1):.3f} °C   (N-1)   vs   {T.std():.3f} °C   (N)")
+print(f"asimetría  = {stats.skew(T):+.2f}")
+print(f"curtosis   = {stats.kurtosis(T):+.2f}   (exceso respecto a la normal)")
+</textarea></div>
+
+<p>La asimetría negativa indica una cola hacia los valores fríos, y la curtosis positiva, que los eventos extremos son más frecuentes de lo que predeciría una distribución normal con la misma desviación. Fíjate también en que la media queda por debajo de la mediana: los eventos fríos la arrastran. Ante colas pesadas, la mediana describe mejor el "valor típico".</p>
+
+<h2 id="pdf">Densidad y distribución</h2>
+
+<p>Para una variable continua, la probabilidad de un valor exacto es cero; lo que tiene sentido es la probabilidad de caer en un intervalo. La <strong>función de densidad de probabilidad</strong> (PDF) \(p(x)\) la da como un área:</p>
+$$P(a \le x \le b) = \int_a^b p(x)\,dx, \qquad p(x) \ge 0, \qquad \int_{-\infty}^{\infty} p(x)\,dx = 1 .$$
+<p>La <strong>función de distribución acumulada</strong> (CDF) es la probabilidad de no superar un valor, y su derivada es la PDF:</p>
+$$F(x) = P(X \le x) = \int_{-\infty}^{x} p(u)\,du, \qquad p(x) = \frac{dF}{dx}.$$
+<p>Los momentos se calculan como promedios ponderados por la densidad: \(\mu = \int x\,p(x)\,dx\) y \(\sigma^2 = \int (x-\mu)^2 p(x)\,dx\).</p>
+
+<p>En la práctica no conocemos \(p(x)\): la estimamos con un <strong>histograma normalizado</strong>. Si \(n_k\) datos caen en un intervalo de ancho \(\Delta x\), la densidad estimada es \(\hat p_k = n_k / (N\,\Delta x)\), de modo que el área total sea uno. El ancho de los intervalos es un compromiso: muy angostos, el histograma es ruidoso porque cada barra tiene pocos datos; muy anchos, se pierde la forma de la distribución.</p>
+
+<div class="demo" id="demo-hist">
+  <div class="t">El histograma como estimador de la PDF</div>
+  <canvas width="700" height="290"></canvas>
+  <div class="ctl">
+    <label>Datos N <input type="range" id="h-n" min="1" max="4" step="0.05" value="2.3"> <span id="h-n-v"></span></label>
+    <label>Intervalos <input type="range" id="h-b" min="4" max="80" step="1" value="20"> <span id="h-b-v"></span></label>
+  </div>
+  <div class="lect">La curva es la PDF normal verdadera; las barras, el histograma normalizado de una muestra.</div>
+</div>
+
+<h2 id="normal">La distribución normal</h2>
+
+<p>La distribución normal o gaussiana,</p>
+$$p(x) = \frac{1}{\sigma\sqrt{2\pi}}\, \exp\!\left[-\frac{(x-\mu)^2}{2\sigma^2}\right],$$
+<p>queda completamente definida por su media y su varianza. Aparece por todas partes por una razón profunda que veremos en el módulo 02, el <strong>teorema del límite central</strong>: la suma de muchas contribuciones independientes tiende a ser normal, sea cual sea la distribución de cada una. La elevación de la superficie del mar, suma de miles de componentes de oleaje, es un ejemplo excelente.</p>
+
+<p>Restando la media y dividiendo entre la desviación se obtiene la variable <strong>estandarizada</strong> \(z = (x-\mu)/\sigma\), con media 0 y varianza 1, que permite usar una sola tabla para cualquier normal:</p>
+<table>
+<thead><tr><th>Intervalo</th><th class="n">Probabilidad</th></tr></thead>
+<tbody>
+<tr><td>\(\mu \pm 1\sigma\)</td><td class="n">68.3 %</td></tr>
+<tr><td>\(\mu \pm 1.96\sigma\)</td><td class="n">95.0 %</td></tr>
+<tr><td>\(\mu \pm 2\sigma\)</td><td class="n">95.4 %</td></tr>
+<tr><td>\(\mu \pm 3\sigma\)</td><td class="n">99.7 %</td></tr>
+</tbody>
+</table>
+
+<div class="py" data-titulo="probabilidades con la normal"><textarea>
+from scipy.stats import norm
+
+mu, sigma = 26.0, 0.6        # temperatura superficial típica (°C)
+
+# Probabilidad de superar 27.5 °C
+print(f"P(T > 27.5 °C) = {norm.sf(27.5, mu, sigma):.4f}")      # sf = 1 - cdf
+
+# ¿Qué temperatura se supera solo el 10 % del tiempo? (percentil 90)
+print(f"percentil 90   = {norm.ppf(0.90, mu, sigma):.2f} °C")   # ppf = inversa de la cdf
+
+# Comprobación de la regla 68-95-99.7
+for k in [1, 1.96, 3]:
+    print(f"P(|z| < {k}) = {norm.cdf(k) - norm.cdf(-k):.4f}")
+</textarea></div>
+
+<p>El percentil 90 es justamente el umbral con que se definen las <strong>olas de calor marinas</strong> en la definición más usada: periodos de al menos cinco días con la temperatura por encima del percentil 90 de la climatología de esa fecha. En ese caso la climatología se calcula día a día, porque la temperatura no es estacionaria a lo largo del año.</p>
+
+<h2 id="rayleigh">Alturas de ola: la distribución de Rayleigh</h2>
+
+<p>No todo es normal. Un ejemplo oceanográfico clásico: si la elevación de la superficie \(\eta\) es gaussiana con varianza \(\sigma^2\) y el espectro del oleaje es angosto (las olas tienen periodos parecidos), la <strong>altura de las olas</strong> \(H\) sigue una distribución de Rayleigh (Longuet-Higgins, 1952):</p>
+$$p(H) = \frac{H}{4\sigma^2}\, \exp\!\left(-\frac{H^2}{8\sigma^2}\right), \qquad H \ge 0 .$$
+<p>La idea detrás: un oleaje de banda angosta se ve como una portadora casi sinusoidal cuya amplitud \(a\) varía lentamente. La envolvente de un proceso gaussiano de banda angosta tiene distribución de Rayleigh, \(p(a) = (a/\sigma^2)\,e^{-a^2/2\sigma^2}\), y como la altura de cresta a valle es \(H = 2a\), el cambio de variable da la expresión de arriba.</p>
+
+<p>De ella salen las alturas características que se usan en ingeniería y en los pronósticos:</p>
+<table>
+<thead><tr><th>Altura</th><th>Definición</th><th class="n">En función de \(\sigma\)</th></tr></thead>
+<tbody>
+<tr><td>Media</td><td>\(\bar H = \int H\,p(H)\,dH\)</td><td class="n">\(\sqrt{2\pi}\,\sigma \approx 2.51\,\sigma\)</td></tr>
+<tr><td>Cuadrática media</td><td>\(H_{rms} = \sqrt{E[H^2]}\)</td><td class="n">\(\sqrt{8}\,\sigma \approx 2.83\,\sigma\)</td></tr>
+<tr><td>Significante</td><td>\(H_{1/3}\): media del tercio más alto</td><td class="n">\(\approx 4.00\,\sigma\)</td></tr>
+</tbody>
+</table>
+<p>La <strong>altura significante</strong> \(H_{1/3}\) es la altura media del tercio más alto de las olas, según la definición de Sverdrup y Munk (1947) que cita Longuet-Higgins. Él obtuvo las razones \(H_{1/3}/H_{rms} = 1.416\) y \(\bar H/H_{rms} = 0.886\); con \(H_{rms} = \sqrt{8}\,\sigma\) dan los valores de la tabla, \(H_{1/3} \approx 4.00\,\sigma\) y \(\bar H \approx 2.51\,\sigma\). El resultado descansa en dos supuestos que el propio Longuet-Higgins señala: un espectro de banda angosta y un sistema lineal, de modo que no se aplica a la rompiente ni a olas cercanas a su altura máxima. En la práctica, la altura significante se calcula a partir del espectro del oleaje como \(H_s = \sqrt{16\,m_0} = 4\sqrt{m_0}\), donde \(m_0\) es el momento de orden cero del espectro, es decir, la varianza de la elevación (Thomson y Emery, 2014, apéndice B): es el mismo \(4\sigma\).</p>
+
+<div class="py" data-titulo="oleaje sintético y alturas de Rayleigh"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(7)
+dt = 0.25                                   # s
+t = np.arange(0, 3 * 3600, dt)              # 3 horas de registro
+
+# Espectro angosto centrado en 10 s, con varianza total (Hs/4)^2 para Hs = 1 m
+fp, ancho = 0.10, 0.006                     # Hz
+f = np.linspace(fp - 4*ancho, fp + 4*ancho, 300); df = f[1] - f[0]
+S = np.exp(-0.5 * ((f - fp) / ancho) ** 2)
+S *= (1.0 / 4) ** 2 / (S.sum() * df)
+amp, fase = np.sqrt(2 * S * df), rng.uniform(0, 2*np.pi, f.size)
+eta = (amp[:, None] * np.cos(2*np.pi*f[:, None]*t + fase[:, None])).sum(axis=0)
+
+# Alturas entre cruces descendentes por cero
+c = np.flatnonzero((eta[:-1] > 0) & (eta[1:] <= 0))
+H = np.array([np.ptp(eta[c[i]:c[i+1]]) for i in range(len(c) - 1)])
+
+sigma = eta.std()
+H13 = np.sort(H)[-len(H)//3:].mean()
+print(f"{len(H)} olas · sigma = {sigma:.3f} m")
+print(f"H media = {H.mean()/sigma:.3f} σ   (teoría 2.507 σ)")
+print(f"H rms   = {np.sqrt((H**2).mean())/sigma:.3f} σ   (teoría 2.828 σ)")
+print(f"H 1/3   = {H13/sigma:.3f} σ   (teoría ≈ 4.0 σ)")
+
+h = np.linspace(0, 2.2, 200)
+plt.hist(H, bins=35, density=True, alpha=0.45, label="alturas simuladas")
+plt.plot(h, h/(4*sigma**2) * np.exp(-h**2 / (8*sigma**2)), lw=2, label="Rayleigh")
+plt.axvline(H13, ls="--", color="0.4", label=f"H1/3 = {H13:.2f} m")
+plt.xlabel("altura de ola H (m)"); plt.ylabel("densidad"); plt.legend()
+plt.show()
+</textarea></div>
+
+<p>¿Y la ola más alta? En un registro de \(N\) olas, la altura máxima esperada crece lentamente con \(N\): aproximadamente \(H_{max} \approx H_s\sqrt{\ln N / 2}\). Para unas mil olas (unas tres horas de oleaje de 10 s) da \(H_{max} \approx 1.86\,H_s\), un factor muy usado en diseño de estructuras. Pero el máximo de una muestra es a su vez una variable aleatoria, y con mucha dispersión: en un registro concreto puede quedar bastante por debajo o por encima. El ejercicio 3 lo comprueba.</p>
+
+<h2 id="conjunta">Dos variables: covarianza y correlación</h2>
+
+<p>Con dos variables, como las componentes \(u\) y \(v\) de una corriente, la <strong>densidad conjunta</strong> \(p(x,y)\) da la probabilidad de que el par caiga en una región del plano. Integrando sobre una de las variables se recupera la densidad <strong>marginal</strong> de la otra, \(p(x) = \int p(x,y)\,dy\). Las variables son <strong>independientes</strong> si la conjunta se factoriza: \(p(x,y) = p(x)\,p(y)\).</p>
+
+<p>La <strong>covarianza</strong> mide cómo varían juntas, y el <strong>coeficiente de correlación</strong> la normaliza para que quede entre −1 y 1:</p>
+$$\operatorname{cov}(x,y) = E[(x-\mu_x)(y-\mu_y)], \qquad \rho = \frac{\operatorname{cov}(x,y)}{\sigma_x \sigma_y}, \qquad -1 \le \rho \le 1 .$$
+<p>Su estimador muestral es \(r = \dfrac{\sum (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum (x_i-\bar x)^2 \sum (y_i - \bar y)^2}}\). Para varias variables se agrupan todas las covarianzas en la <strong>matriz de covarianza</strong> \(\mathbf{C}\), con las varianzas en la diagonal; será la protagonista de los módulos de mínimos cuadrados, mapeo objetivo y FEOs.</p>
+
+<div class="demo" id="demo-corr">
+  <div class="t">Correlación en un diagrama de dispersión</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>ρ verdadera <input type="range" id="c-r" min="-0.99" max="0.99" step="0.01" value="0.6"> <span id="c-r-v"></span></label>
+    <label>Datos N <input type="range" id="c-n" min="5" max="500" step="1" value="60"> <span id="c-n-v"></span></label>
+  </div>
+  <div class="lect" id="c-lect"></div>
+</div>
+
+<p>Con pocos datos, la correlación muestral \(r\) se aleja bastante de la verdadera: prueba con \(N = 10\). Cuánta correlación hace falta para descartar que sea casualidad es una pregunta de inferencia que el módulo 02 responde.</p>
+
+<div class="caja aviso"><span class="t">Dos advertencias</span>
+<p><strong>Correlación cero no implica independencia.</strong> \(\rho\) solo mide relación <em>lineal</em>: si \(y = x^2\) con \(x\) simétrica alrededor de cero, \(\rho = 0\) aunque \(y\) dependa por completo de \(x\).</p>
+<p><strong>Correlación no implica causalidad.</strong> Dos series con ciclo estacional, como la temperatura del mar y las ventas de helado, están muy correlacionadas sin que una cause la otra: ambas responden al Sol. En oceanografía esto aparece constantemente con tendencias, ciclos anuales y forzamientos comunes.</p></div>
+
+<div class="py" data-titulo="matriz de covarianza y correlación"><textarea>
+import numpy as np
+
+rng = np.random.default_rng(5)
+N = 500
+viento = rng.normal(6.0, 2.0, N)                          # m/s
+corriente = 0.03 * viento + rng.normal(0, 0.05, N)        # m/s, responde al viento con ruido
+y_cuadrado = (viento - 6.0) ** 2                          # depende del viento, no linealmente
+
+C = np.cov(viento, corriente)                             # usa N-1 por defecto
+print("matriz de covarianza:\n", np.round(C, 4))
+print(f"r(viento, corriente)       = {np.corrcoef(viento, corriente)[0, 1]:+.3f}")
+print(f"r(viento, (viento - 6)^2)  = {np.corrcoef(viento, y_cuadrado)[0, 1]:+.3f}   ← dependencia total, correlación ~0")
+</textarea></div>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En una serie de oleaje, \(\sigma = 0.5\) m. ¿Cuál es aproximadamente la altura significante?</div>
+  <button data-fb="0.5 m es la desviación de la elevación de la superficie, no la altura de las olas.">0.5 m</button>
+  <button data-fb="1.41 m sería la altura cuadrática media, H_rms = √8 σ.">1.41 m</button>
+  <button data-ok data-fb="H_s ≈ 4σ = 2 m. Es la media del tercio de olas más altas.">2.0 m</button>
+  <button data-fb="Eso correspondería a la ola máxima esperada en un registro largo, no a la significante.">3.7 m</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Calculas la varianza de 8 lecturas de un sensor con <code>np.var(x)</code>. ¿Qué pasa?</div>
+  <button data-ok data-fb="np.var divide entre N por defecto. Con N = 8, la varianza queda subestimada en un factor 7/8; se corrige con ddof=1.">La subestimas: NumPy divide entre N, y con 8 datos el sesgo es de un 12 %</button>
+  <button data-fb="NumPy usa ddof=0 (divide entre N) por defecto; MATLAB es quien divide entre N−1.">Obtienes el estimador insesgado, porque NumPy divide entre N−1</button>
+  <button data-fb="El sesgo de dividir entre N existe para cualquier distribución, no solo la normal.">No importa, el sesgo solo aparece en distribuciones no normales</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · El sesgo de la varianza</span>
+<p>Simula 20 000 muestras de tamaño \(N = 5\) de una normal con \(\sigma^2 = 1\). Calcula la varianza de cada muestra dividiendo entre \(N\) y entre \(N-1\), y promedia. ¿Cuál se acerca a 1? ¿A qué valor tiende la otra?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+rng = np.random.default_rng(0)
+muestras = rng.normal(0, 1, size=(20000, 5))
+print("promedio con N   :", muestras.var(axis=1, ddof=0).mean().round(4), " (teoría (N-1)/N = 0.8)")
+print("promedio con N-1 :", muestras.var(axis=1, ddof=1).mean().round(4), " (teoría 1)")
+</textarea></div>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Probabilidad de una ola grande</span>
+<p>A partir de la distribución de Rayleigh, demuestra que la probabilidad de que una ola supere una altura \(H\) es \(P(H' > H) = \exp(-H^2/8\sigma^2) = \exp(-2H^2/H_s^2)\). ¿Qué fracción de las olas supera \(H_s\)? ¿Y \(2H_s\)? Compara con las olas simuladas.</p>
+<details><summary>Ver solución</summary>
+<p>Integrando la PDF: \(P(H'>H) = \int_H^\infty \frac{h}{4\sigma^2} e^{-h^2/8\sigma^2} dh = \left[-e^{-h^2/8\sigma^2}\right]_H^\infty = e^{-H^2/8\sigma^2}\). Con \(H_s = 4\sigma\), \(8\sigma^2 = H_s^2/2\). Supera \(H_s\) una fracción \(e^{-2} \approx 13.5\,\%\) de las olas, y \(2H_s\) solo \(e^{-8} \approx 0.03\,\%\), unas 3 de cada 10 000. En el registro simulado, de unas mil olas, se espera menos de una ola así, de modo que es normal que no aparezca ninguna.</p>
+<div class="py" data-titulo="solución 2"><textarea>
+Hs = 4 * sigma
+print(f"supera Hs  : simulado {np.mean(H > Hs):.3f}   teoría {np.exp(-2):.3f}")
+print(f"supera 2Hs : simulado {np.mean(H > 2*Hs):.5f} teoría {np.exp(-8):.5f}")
+</textarea></div>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · La ola máxima es aleatoria</span>
+<p>Repite 300 veces la simulación de oleaje con fases aleatorias distintas (puedes acortar el registro a una hora y usar menos componentes para que sea rápido) y guarda \(H_{max}/H_s\) de cada realización. Dibuja el histograma. ¿Dónde queda el valor teórico \(\sqrt{\ln N/2}\)? ¿Qué tan probable es encontrar una ola mayor que \(2H_s\) en un registro?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+t1 = np.arange(0, 3600, 0.5)
+f1 = np.linspace(fp - 4*ancho, fp + 4*ancho, 120); df1 = f1[1] - f1[0]
+S1 = np.exp(-0.5 * ((f1 - fp) / ancho) ** 2); S1 *= (1/4)**2 / (S1.sum() * df1)
+a1 = np.sqrt(2 * S1 * df1)
+cos_base = np.cos(2*np.pi*f1[:, None]*t1)
+sen_base = np.sin(2*np.pi*f1[:, None]*t1)
+razones, n_olas = [], []
+for _ in range(300):
+    ph = rng.uniform(0, 2*np.pi, f1.size)
+    e = (a1*np.cos(ph)) @ cos_base - (a1*np.sin(ph)) @ sen_base     # cos(a+b) expandido
+    cc = np.flatnonzero((e[:-1] > 0) & (e[1:] <= 0))
+    HH = np.array([np.ptp(e[cc[i]:cc[i+1]]) for i in range(len(cc) - 1)])
+    razones.append(HH.max() / (4 * e.std())); n_olas.append(len(HH))
+razones = np.array(razones)
+teo = np.sqrt(np.log(np.mean(n_olas)) / 2)
+print(f"~{np.mean(n_olas):.0f} olas por registro · teoría {teo:.2f} · mediana simulada {np.median(razones):.2f}")
+print(f"fracción de registros con una ola > 2 Hs: {np.mean(razones > 2):.2f}")
+plt.hist(razones, bins=30, alpha=0.5); plt.axvline(teo, color="k", ls="--", label="teoría")
+plt.xlabel("Hmax / Hs"); plt.legend(); plt.show()
+</textarea></div>
+<p>El valor teórico queda algo por encima de la mediana simulada: la fórmula es una aproximación para \(N\) grande y para un espectro infinitamente angosto. Lo importante es la dispersión: de un registro a otro, \(H_{max}/H_s\) varía mucho, y en unos pocos por ciento de los registros de una hora aparece alguna ola mayor que \(2H_s\). Las "olas extremas" no requieren física exótica para existir; son parte de la cola de la distribución, y su probabilidad crece con la duración del temporal.</p>
+</details></div>
+
+<div class="pie-mod"><a href="m00-datos.html">← 00 · Datos del océano</a><a href="m02-inferencia.html">02 · Inferencia →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // --- Histograma ---
+  const cvh = document.querySelector('#demo-hist canvas');
+  const hn = document.getElementById('h-n'), hb = document.getElementById('h-b');
+  let datos = [];
+  function regenerar() { const N = Math.round(Math.pow(10, +hn.value)); const r = Curso.azar(11); datos = Array.from({ length: N }, r.n); }
+  function dibujarH() {
+    const N = datos.length, B = +hb.value, a = -4, b = 4, w = (b - a) / B;
+    document.getElementById('h-n-v').textContent = N; document.getElementById('h-b-v').textContent = B;
+    const n = new Array(B).fill(0);
+    datos.forEach((v) => { const k = Math.floor((v - a) / w); if (k >= 0 && k < B) n[k]++; });
+    const xc = n.map((_, k) => a + (k + 0.5) * w), dens = n.map((c) => c / (N * w));
+    const xx = [], pp = [];
+    for (let x = a; x <= b; x += 0.02) { xx.push(x); pp.push(Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI)); }
+    Curso.graf(cvh, [{ x: xc, y: dens, barras: true, anchoBarra: w, color: 0, alfa: 0.4 }, { x: xx, y: pp, color: 1, ancho: 2.2 }],
+      { xlim: [a, b], ylim: [0, Math.max(0.6, ...dens) * 1.05], xlab: 'x (unidades de σ)', ylab: 'densidad' });
+  }
+  hn.addEventListener('input', () => { regenerar(); dibujarH(); }); hb.addEventListener('input', dibujarH);
+  // --- Correlación ---
+  const cvc = document.querySelector('#demo-corr canvas');
+  const cr = document.getElementById('c-r'), cn = document.getElementById('c-n');
+  function dibujarC() {
+    const rho = +cr.value, N = +cn.value, r = Curso.azar(5);
+    document.getElementById('c-r-v').textContent = rho.toFixed(2); document.getElementById('c-n-v').textContent = N;
+    const x = [], y = [];
+    for (let i = 0; i < N; i++) { const a = r.n(), b = r.n(); x.push(a); y.push(rho * a + Math.sqrt(1 - rho * rho) * b); }
+    const mx = x.reduce((s, v) => s + v, 0) / N, my = y.reduce((s, v) => s + v, 0) / N;
+    let sxy = 0, sxx = 0, syy = 0;
+    for (let i = 0; i < N; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; }
+    Curso.graf(cvc, [{ x, y, puntos: 2.6, soloPuntos: true, color: 0 }], { xlim: [-3.5, 3.5], ylim: [-3.5, 3.5], xlab: 'x', ylab: 'y', aspecto: 0.5 });
+    document.getElementById('c-lect').textContent = `Correlación muestral r = ${(sxy / Math.sqrt(sxx * syy)).toFixed(3)}  (verdadera ρ = ${rho.toFixed(2)}, N = ${N})`;
+  }
+  cr.addEventListener('input', dibujarC); cn.addEventListener('input', dibujarC);
+  const todo = () => { dibujarH(); dibujarC(); };
+  document.addEventListener('temacambio', todo); window.addEventListener('resize', todo);
+  regenerar(); todo();
+});
+</script>
+</body>
+</html>

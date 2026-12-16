@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 · Ondas en el océano · Introducción a la oceanografía física</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+<script src="assets/datos/argo_perfiles.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Introducción a la oceanografía física</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">12 · Ondas en el océano</div>
+  <ol>
+    <li><a href="#intro">Qué es una onda en el océano</a></li>
+    <li><a href="#superficiales">Ondas superficiales de gravedad</a></li>
+    <li><a href="#grupo">Velocidad de grupo</a></li>
+    <li><a href="#espectro">El oleaje real: espectros y pronóstico</a></li>
+    <li><a href="#costa">Llegada a la costa, mareas de tormenta y tsunamis</a></li>
+    <li><a href="#internas">Ondas internas</a></li>
+    <li><a href="#rotacion">Rotación: ondas de Poincaré y ajuste geostrófico</a></li>
+    <li><a href="#kelvin">Ondas de Kelvin y modos verticales</a></li>
+    <li><a href="#rossby">Ondas de Rossby</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 12</span><h1 id="intro">Ondas en el océano</h1></div>
+
+<p class="lead">Una onda lleva energía de un lugar a otro sin que el agua viaje con ella. Para que exista hacen falta dos cosas, como en un oscilador: <strong class="c">una fuerza que devuelva el agua a su posición de equilibrio y la inercia que la haga pasarse de largo</strong> (OCN 620, secc. 19.2). En el océano hay varias fuerzas restauradoras —la tensión superficial, la gravedad en la superficie, la flotación dentro de un fluido estratificado, la rotación de la Tierra y la variación de \(f\) con la latitud— y cada una da una familia de ondas con escalas muy distintas. Este módulo las recorre de la más corta a la más larga.</p>
+
+<p>Las ondas se pueden clasificar por lo que las genera o por su dinámica (OCN 620, secc. 19.2). Por el período, Pond y Pickard (1983, citados en OCN 620) dan esta clasificación para las ondas de superficie:</p>
+
+<table>
+<thead><tr><th>Período</th><th>Tipo</th></tr></thead>
+<tbody>
+<tr><td>0 – 0.2 s</td><td>rizos (ondas capilares)</td></tr>
+<tr><td>0.2 – 9 s</td><td>oleaje local o mar de viento (<em>sea</em>), generado por el viento del lugar</td></tr>
+<tr><td>9 – 15 s</td><td>mar de fondo (<em>swell</em>), generado lejos</td></tr>
+<tr><td>15 – 30 s</td><td>mar de fondo largo y precursores (<em>forerunners</em>)</td></tr>
+<tr><td>30 s – horas</td><td>ondas de período largo: infragravitatorias (30 s a unos minutos) y tsunamis (10 a 100 min)</td></tr>
+<tr><td>12 h o más</td><td>principalmente mareas</td></tr>
+</tbody>
+</table>
+
+<p>Debajo de la superficie hay otras: las <strong>ondas internas</strong>, que viven en la estratificación, y las ondas largas donde la rotación es importante: <strong>Poincaré</strong>, <strong>Kelvin</strong> y <strong>Rossby</strong>. Estas últimas son las que transmiten los cambios del viento por las cuencas y ajustan la circulación de gran escala (DPO, secc. 7.7.3). Las mareas, que son ondas largas forzadas, se tratan en el módulo 13.</p>
+
+<p>El vocabulario es el mismo para todas (DPO, secc. 8.2; Stewart, secc. 16.1). Una onda sinusoidal \(\eta = a\cos(kx - \omega t)\) tiene amplitud \(a\) (la mitad de la altura \(H\) de cresta a valle), número de onda \(k = 2\pi/L\), frecuencia \(\omega = 2\pi/T\) y velocidad de fase \(c = L/T = \omega/k\), la de las crestas. La relación entre \(\omega\) y \(k\) es la <strong>relación de dispersión</strong>, y es lo que distingue a cada tipo de onda. Si \(c\) no depende de \(k\), la onda es <strong>no dispersiva</strong>; si depende, ondas de distinta longitud se separan con el tiempo.</p>
+
+<h2 id="superficiales">Ondas superficiales de gravedad</h2>
+
+<p>Para ondas de amplitud pequeña (\(ka \ll 1\)), sin rotación ni viscosidad, la teoría lineal da la relación de dispersión (Stewart, ec. 16.3):</p>
+$$\omega^2 = g k \tanh(kd),$$
+<p>donde \(d\) es la profundidad. Tiene dos límites útiles:</p>
+<ul>
+<li><strong>Aguas profundas</strong> (\(kd \gg 1\), \(\tanh kd \to 1\)): \(\omega^2 = gk\) y \(c = \sqrt{g/k}\). Las ondas largas van más rápido: son <strong>dispersivas</strong>.</li>
+<li><strong>Aguas someras</strong> (\(kd \ll 1\), \(\tanh kd \to kd\)): \(\omega = k\sqrt{gd}\) y \(c = \sqrt{gd}\). La velocidad depende solo de la profundidad: son <strong>no dispersivas</strong>.</li>
+</ul>
+<p>Stewart (p. 274) da como límites de validez \(d > L/4\) para aguas profundas y \(d < L/11\) para someras, con un error menor del 10 % en la relación de dispersión. Las notas de OCN 620 (secc. 19.4) usan criterios más conservadores: \(L < D\) y \(L > 20D\). La diferencia es solo cuánto error se tolera.</p>
+
+<p>Para ondas de menos de unos centímetros, la fuerza restauradora es la tensión superficial \(\Upsilon \approx 0.0735\ \mathrm{kg\,s^{-2}}\), y la relación de dispersión completa es (OCN 620, secc. 19.4):</p>
+$$\omega^2 = gk + \frac{\Upsilon k^3}{\rho}.$$
+<p>En las <strong>ondas capilares</strong> (\(L < 0.5\) cm) las más cortas van más rápido, al revés que las de gravedad. Entre ambos regímenes hay una velocidad mínima, cerca de \(L = 1.73\) cm.</p>
+
+<p>Debajo de una onda corta, las partículas describen círculos cuyo diámetro decae con la profundidad como \(e^{kz}\). En la superficie, el diámetro es la altura de la onda. En las ondas largas, el movimiento es casi horizontal y no cambia con la profundidad (OCN 620, secc. 19.5).</p>
+
+<div class="py" data-titulo="relación de dispersión: de las ondas capilares a las de aguas someras"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import gsw
+
+g, rho, Ups = 9.81, 1000.0, 0.0735
+
+def k_de_T(T, d):
+    """número de onda de gravedad para un período T y una profundidad d (Newton)"""
+    w = 2 * np.pi / T
+    k = w**2 / g                                    # semilla de aguas profundas
+    for _ in range(50):
+        F = g * k * np.tanh(k * d) - w**2
+        dF = g * np.tanh(k * d) + g * k * d / np.cosh(k * d)**2
+        k -= F / dF
+    return k
+
+print("  T (s)   d (m)    L (m)    c (m/s)   cg (m/s)   L profunda   √(gd)")
+for T in [5, 10, 20]:
+    for d in [4000, 50, 10]:
+        k = k_de_T(T, d); w = 2 * np.pi / T
+        cg = 0.5 * (w / k) * (1 + 2 * k * d / np.sinh(2 * k * d))
+        print(f"{T:6d} {d:7d} {2*np.pi/k:9.1f} {w/k:9.2f} {cg:10.2f} {g*T**2/(2*np.pi):11.1f} {np.sqrt(g*d):8.1f}")
+
+# ondas capilares y de gravedad: velocidad mínima
+k = np.logspace(0, 4, 2000)
+c = np.sqrt(g / k + Ups * k / rho)
+i = np.argmin(c)
+print(f"\nvelocidad mínima de las ondas capilares-gravedad: {c[i]:.3f} m/s con L = {2*np.pi/k[i]*100:.2f} cm")
+
+fig, ax = plt.subplots(1, 2, figsize=(8.5, 3.6))
+L = 2 * np.pi / k
+ax[0].loglog(L * 100, c, label="gravedad + tensión superficial")
+ax[0].loglog(L * 100, np.sqrt(g / k), "--", label="solo gravedad (profundas)")
+ax[0].loglog(L * 100, np.sqrt(Ups * k / rho), ":", label="solo capilar")
+ax[0].set(xlabel="longitud de onda (cm)", ylabel="c (m/s)", ylim=(0.1, 3)); ax[0].legend(fontsize=7)
+kd = np.linspace(0.01, 4, 400)
+ax[1].plot(kd, np.sqrt(np.tanh(kd) / kd), label="c / √(gd)")
+ax[1].plot(kd, 0.5 * (1 + 2 * kd / np.sinh(2 * kd)) * np.sqrt(np.tanh(kd) / kd), "--", label="c_g / √(gd)")
+ax[1].plot(kd, 1 / np.sqrt(kd), ":", label="límite profundo: c = √(g/k)")
+ax[1].set(xlabel="kd", ylabel="velocidad / √(gd)", ylim=(0, 1.1)); ax[1].legend(fontsize=7)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Una onda de 10 s tiene 156 m de longitud en aguas profundas y avanza a 15.6 m/s. Al llegar a 10 m de profundidad su longitud se reduce a 92 m y su velocidad a 9.2 m/s, ya cerca de \(\sqrt{gd} = 9.9\) m/s. La de 20 s ya «siente» el fondo a 50 m. Las ondas capilares y de gravedad no pueden ir más despacio de 0.23 m/s, y eso ocurre con unos 1.7 cm de longitud, el valor que dan las notas de OCN 620. La fórmula de \(c_g\) del bloque, \(c_g = \tfrac{c}{2}\left(1 + 2kd/\sinh 2kd\right)\), sale de derivar la relación de dispersión; la explica la sección siguiente.</p>
+
+<h2 id="grupo">Velocidad de grupo</h2>
+
+<p>Una onda sinusoidal infinita no lleva información ni energía: para eso hace falta modularla. La forma más simple es sumar dos ondas de frecuencias y números de onda un poco distintos, \(\omega_0 \pm \Delta\omega\) y \(k_0 \pm \Delta k\) (OCN 620, secc. 19.7):</p>
+$$\eta = 2\eta_0 \cos(k_0 x - \omega_0 t)\,\cos(\Delta k\, x - \Delta\omega\, t).$$
+<p>El primer factor es una portadora que avanza a la velocidad de fase \(\omega_0/k_0\). El segundo es una envolvente que avanza a \(\Delta\omega/\Delta k\). En el límite, esa es la <strong>velocidad de grupo</strong>:</p>
+$$c_g = \frac{d\omega}{dk}.$$
+<p>La energía y la información viajan con \(c_g\), no con \(c\) (OCN 620, secc. 19.7; Stewart, secc. 16.1). Para las ondas superficiales:</p>
+<ul>
+<li>aguas someras: \(c_g = c = \sqrt{gd}\);</li>
+<li>aguas profundas: \(c_g = c/2\) (Stewart, ec. 16.10). Las crestas aparecen en la parte de atrás del grupo, lo atraviesan y desaparecen por delante;</li>
+<li>ondas capilares: \(c_g = 1.5\,c\). Las crestas van hacia atrás dentro del grupo.</li>
+</ul>
+
+<div class="demo" id="demo-grupo">
+  <div class="t">Dos ondas que se suman: la cresta marcada avanza con c, el máximo de la envolvente con c<sub>g</sub></div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>tiempo (s) <input type="range" id="gr-t" min="0" max="120" step="1" value="0"> <span id="gr-t-v"></span></label>
+    <label>profundidad (m) <input type="range" id="gr-d" min="1" max="200" step="1" value="200"> <span id="gr-d-v"></span></label>
+  </div>
+  <div class="lect" id="gr-lect"></div>
+</div>
+
+<p>Con período de 8 s y 200 m de profundidad, la envolvente avanza a la mitad de la velocidad de las crestas. Al bajar la profundidad hacia unos pocos metros, las dos velocidades se igualan y la cresta marcada se queda dentro del mismo grupo: en aguas someras no hay dispersión.</p>
+
+<p>Munk y sus colegas (1963) comprobaron que el mar de fondo que llega a California se dispersa como dice la teoría (Stewart, secc. 16.1 y fig. 16.1). Con sensores de presión frente a la isla San Clemente midieron el espectro del oleaje cada día durante meses. Una tormenta lejana genera ondas de muchas frecuencias a la vez, pero las de menor frecuencia viajan más rápido, porque \(c_g = g/(2\omega)\), y llegan primero. En un diagrama de frecuencia contra tiempo, cada tormenta deja una cresta inclinada, y su pendiente es inversamente proporcional a la distancia. Así ubicaron tormentas al sur de Nueva Zelanda, a 115° de arco, cerca de la Antártida, y las compararon con los mapas del tiempo.</p>
+
+<div class="py" data-titulo="la pendiente de la cresta de Munk da la distancia a la tormenta"><textarea>
+# una onda de frecuencia f (Hz) en aguas profundas viaja con cg = g/(4π f)
+# si sale de una tormenta a distancia D en t = 0, llega en t = D / cg = 4π f D / g
+# por lo tanto f = g t / (4π D): la frecuencia crece linealmente con el tiempo de llegada
+km_grado = 2 * np.pi * 6371 / 360
+for grados in [30, 60, 115]:
+    D = grados * km_grado * 1e3
+    pend = g / (4 * np.pi * D) * 86400 * 1e3           # mHz por día
+    t20 = D / (g / (4 * np.pi * 0.05)) / 86400          # llegada de las ondas de 20 s (0.05 Hz)
+    print(f"tormenta a {grados:3d}° ({D/1e3:6.0f} km): df/dt = {pend:5.2f} mHz/día · "
+          f"las ondas de 20 s tardan {t20:4.1f} días · las de 12 s, {D / (g / (4*np.pi/12)) / 86400:4.1f} días")
+</textarea></div>
+
+<p>Desde 115° (12 800 km), la frecuencia de lo que llega sube unos 5 mHz por día, y las ondas de 20 s tardan unos 9.5 días en llegar; las de 12 s, casi 16. Por eso una misma tormenta se siente en la costa durante días, cada vez con olas de período más corto. La distancia sale solo de la pendiente: es la misma idea del ejercicio 2.</p>
+
+<h2 id="espectro">El oleaje real: espectros y pronóstico</h2>
+
+<p>El mar no es una sinusoide: las alturas cambian al azar de una ola a otra. Stewart (secc. 16.3) explica que, por períodos de una hora y distancias de decenas de kilómetros, la superficie es una <strong>superposición lineal de ondas sinusoidales independientes</strong> de muchas longitudes y direcciones, porque las interacciones no lineales son débiles. Por eso se describe con un <strong>espectro</strong>, que reparte la varianza de la elevación entre frecuencias (módulo 10 del curso de análisis de datos). La energía por unidad de área es proporcional a esa varianza (Stewart, ec. 16.12):</p>
+$$E = \rho g\,\langle \eta^2 \rangle.$$
+
+<p>La <strong>altura significativa</strong> \(H_{1/3}\) es el promedio del tercio más alto de las olas. Se definió durante la Segunda Guerra Mundial porque se parece a lo que estima un observador entrenado (Stewart, p. 277). Hoy se calcula de la desviación estándar de la elevación, \(H_{1/3} = 4\langle\eta^2\rangle^{1/2}\), válido cuando el espectro es angosto (Stewart, ec. 16.13). En mar abierto, las olas rompen cuando su peralte \(H/L\) llega a cerca de 1/7 (OCN 620, secc. 19.3). Stokes encontró que la amplitud máxima de una onda es \(a_{max} = 0.07L\) (Stewart, secc. 16.2).</p>
+
+<p><strong>El espectro de mar completamente desarrollado.</strong> Si el viento sopla igual durante mucho tiempo sobre un área grande —unos diez mil períodos de onda y cinco mil longitudes de onda de lado—, el oleaje llega al equilibrio con el viento. Pierson y Moskowitz (1964) ajustaron a datos de barcos meteorológicos del Atlántico norte (Stewart, ec. 16.28):</p>
+$$S(\omega) = \frac{\alpha g^2}{\omega^5}\exp\left[-\beta\left(\frac{\omega_0}{\omega}\right)^4\right],\qquad \alpha = 8.1\times10^{-3},\ \beta = 0.74,\ \omega_0 = \frac{g}{U_{19.5}},$$
+<p>con \(U_{19.5} \approx 1.026\,U_{10}\) el viento a 19.5 m de altura. De él salen la frecuencia del pico, \(\omega_p = 0.877\,g/U_{19.5}\), y la altura significativa, \(H_{1/3} \approx 0.22\,U_{10}^2/g\) (Stewart, ecs. 16.30–16.33). Las olas del pico viajan un 14 % más rápido que el viento a 19.5 m. ¿Cómo puede el viento generar olas más rápidas que él? Por las interacciones no lineales entre olas, que pasan energía hacia frecuencias más bajas (Stewart, secc. 16.4).</p>
+
+<div class="py" data-titulo="el espectro de Pierson–Moskowitz y lo que se deduce de él"><textarea>
+alfa, beta = 8.1e-3, 0.74
+def S_PM(w, U195):
+    return alfa * g**2 / w**5 * np.exp(-beta * (g / U195 / w)**4)
+
+w = np.linspace(0.05, 4, 20000)
+fig, ax = plt.subplots(figsize=(6.5, 3.6))
+print("U10 (m/s)   Hs integrando (m)   0.22 U10²/g (m)   T pico (s)   c pico / U19.5")
+for U10 in [10, 15, 20, 25]:
+    U = 1.026 * U10
+    S = S_PM(w, U)
+    var = np.trapezoid(S, w)
+    wp = w[np.argmax(S)]
+    print(f"{U10:6d} {4*np.sqrt(var):17.2f} {0.22*U10**2/g:17.2f} {2*np.pi/wp:13.1f} {g/wp/U:14.2f}")
+    ax.plot(w / (2 * np.pi), S * 2 * np.pi, label=f"U₁₀ = {U10} m/s")
+print(f"comprobación de Stewart (ec. 16.32): σ² g²/U⁴ = {np.trapezoid(S_PM(w, 20.0), w) * g**2 / 20.0**4:.2e} (Stewart: 2.74e-3)")
+ax.set(xlabel="frecuencia (Hz)", ylabel="S(f) (m²/Hz)", xlim=(0, 0.3)); ax.legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Integrar el espectro reproduce las fórmulas de Stewart: con 20 m/s de viento, un mar completamente desarrollado tiene una altura significativa de unos 9 m y un período en el pico de 15 s. La altura crece con el cuadrado del viento: con 25 m/s llega a 14 m.</p>
+
+<p><strong>El mar real casi nunca está completamente desarrollado.</strong> El experimento JONSWAP, en el mar del Norte, mostró que el espectro sigue creciendo con la distancia al viento, el <em>fetch</em>, porque las interacciones no lineales nunca se detienen, y que tiene un pico más agudo que el de Pierson–Moskowitz (Hasselmann et al., 1973, en Stewart, secc. 16.4). Stewart describe tres procesos en la generación: la turbulencia del viento crea ondas de pocos centímetros (Phillips, 1957); el viento sobre esas ondas crea diferencias de presión que las hacen crecer de forma exponencial (Miles, 1957); y las interacciones entre olas pasan la energía hacia ondas más largas (Hasselmann et al., 1973).</p>
+
+<p><strong>Pronóstico.</strong> Los modelos de tercera generación, como WAM, WaveWatch III y SWAN, resuelven una ecuación para la energía de cada componente del espectro direccional, con términos de entrada del viento, transferencia no lineal y disipación por rompimiento y fricción con el fondo (Stewart, ec. 16.37; OCN 620, secc. 20.4). Solo necesitan batimetría y vientos, y dan pronósticos de hasta unos 10 días. En el océano abierto conviven el <strong>mar de viento</strong>, generado allí mismo, y el <strong>mar de fondo</strong>, que viene de lejos, así que el pronóstico de oleaje no es un problema local (Stewart, secc. 16.5). En los espectros medidos, los dos a veces aparecen como picos separados y a veces no (DPO, fig. 8.2).</p>
+
+<p><strong>Medición</strong> (OCN 620, secc. 20.5; Stewart, secc. 16.6):</p>
+<ul>
+<li><strong>Boyas</strong> con acelerómetros, inclinómetros y brújula, o con GPS: dan el espectro y su dirección. Son confiables y transmiten en tiempo real, pero miden en un punto y no ven períodos mayores de unos 40 s. La doble integración de la aceleración amplifica el ruido de baja frecuencia.</li>
+<li><strong>Sensores de presión</strong> en el fondo: la señal decae con la profundidad, así que solo sirven en aguas someras. Son el único instrumento que funciona en la zona de rompientes.</li>
+<li><strong>Radares</strong> HF y de banda X desde la costa: cubren áreas grandes, pero requieren mucho procesamiento.</li>
+<li><strong>Altímetros</strong> en satélites: el pulso se estira porque se refleja primero en las crestas y después en los valles; de ese estiramiento sale la altura significativa, con un error de ±10 %.</li>
+</ul>
+
+<h2 id="costa">Llegada a la costa, mareas de tormenta y tsunamis</h2>
+
+<p>Al acercarse a la costa, una ola «siente» el fondo, se frena, se acorta y se vuelve más empinada, pero conserva su período (DPO, secc. 8.3.3). Si llega oblicua, la parte en aguas más profundas va más rápido y la cresta gira hasta quedar casi paralela a la playa: es la <strong>refracción</strong>, la misma ley de Snell de la óptica. La <strong>difracción</strong>, en cambio, es cuando las olas rodean un obstáculo, como la punta de un rompeolas (OCN 620, secc. 20.1).</p>
+
+<p>¿Cuánto crece la ola? La energía viaja con \(c_g\). Si no se pierde energía ni hay refracción, el flujo \(E\,c_g\) se conserva entre dos profundidades, y como \(E \propto H^2\) (Stewart, ec. 16.12), se deduce que</p>
+$$\frac{H_2}{H_1} = \sqrt{\frac{c_{g1}}{c_{g2}}}.$$
+<p>Esta deducción combina esas dos ideas de Stewart; vale hasta poco antes del rompimiento, porque ahí la teoría lineal deja de ser buena. Las observaciones indican que las olas rompen cuando \(H/d \approx 0.8\) (DPO, p. 228). Según la pendiente de la playa, rompen en derrame, en voluta o en oleada (DPO, fig. 8.5).</p>
+
+<div class="py" data-titulo="una ola de mar de fondo que llega a la playa"><textarea>
+def cg_de(T, d):
+    k = k_de_T(T, d); w = 2 * np.pi / T
+    return 0.5 * (w / k) * (1 + 2 * k * d / np.sinh(2 * k * d))
+
+T, H0 = 12.0, 1.5                                   # mar de fondo de 12 s y 1.5 m en aguas profundas
+cg0 = g * T / (4 * np.pi)
+d = np.linspace(40, 0.5, 400)
+H = H0 * np.sqrt(cg0 / np.array([cg_de(T, x) for x in d]))
+ir = np.argmax(H / d >= 0.8)
+print(f"en aguas profundas: L = {g*T**2/(2*np.pi):.0f} m, cg = {cg0:.1f} m/s")
+for x in [40, 20, 10, 5]:
+    j = np.argmin(abs(d - x))
+    print(f"a {x:2d} m: L = {2*np.pi/k_de_T(T, x):5.0f} m · cg = {cg_de(T, x):5.2f} m/s · H = {H[j]:.2f} m")
+print(f"rompe cuando H/d = 0.8: a {d[ir]:.1f} m de profundidad, con H = {H[ir]:.2f} m")
+
+fig, ax = plt.subplots(figsize=(6.5, 3.3))
+ax.plot(d, H, label="altura (conservando E·cg)")
+ax.plot(d, 0.8 * d, "--", label="H = 0.8 d (rompimiento)")
+ax.set(xlabel="profundidad (m)", ylabel="H (m)", xlim=(40, 0), ylim=(0, 4)); ax.legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>La ola apenas cambia de altura hasta unos 20 m: incluso baja un poco, porque en aguas intermedias \(c_g\) llega a ser algo mayor que en aguas profundas. Luego crece rápido y rompe a unos 2.6 m de profundidad con algo más de 2 m de altura. Las olas que rompen llevan momento hacia la playa y elevan el nivel medio del agua, el <strong>apilamiento</strong> (<em>set-up</em>): olas de 3 m mar adentro pueden producir 50 cm (DPO, p. 229). El agua que llega se devuelve por el fondo (resaca) o en chorros angostos, las corrientes de retorno (DPO, secc. 8.3.3).</p>
+
+<p><strong>Mareas de tormenta.</strong> Una tormenta eleva el nivel del mar por dos vías: la baja presión levanta la superficie, y el viento empuja agua contra la costa y genera olas que la apilan. Su tamaño depende de la tormenta y de la pendiente del fondo: en plataformas anchas y someras, como el mar del Norte, son grandes; donde el fondo cae rápido, son pequeñas. Son peligrosas cuando coinciden con la marea alta: en Bangladés llegaron a 10 m en 1970 y a 6 m en 1991, y el huracán Katrina produjo unos 9 m en 2005 (DPO, secc. 8.3.4).</p>
+
+<p><strong>Tsunamis.</strong> Un sismo que desplaza el fondo levanta o hunde toda la columna de agua encima, y genera una onda con longitudes de cientos a miles de kilómetros y períodos de 10 minutos a unas 2 horas (DPO, secc. 8.3.5). Como su longitud es mucho mayor que la profundidad, <strong>un tsunami es una onda de aguas someras</strong>, incluso en el océano más profundo: viaja a \(\sqrt{gd}\), entre 200 y 220 m/s con 4000 a 5000 m de profundidad, y puede cruzar el Pacífico en un día. En mar abierto su peralte es pequeñísimo; al llegar a la plataforma se frena, crece y suele entrar como una oleada, con alcances de 10 a 30 m en tierra. El de Tumaco de 1979, que vimos en el proyecto del curso de análisis de datos, es un ejemplo cercano.</p>
+
+<div class="quiz">
+  <div class="q">Un tsunami en el centro del Pacífico, con 5000 m de profundidad, ¿es una onda de aguas profundas o someras?</div>
+  <button data-fb="5000 m es mucha agua para una ola de viento, pero no para una onda de cientos de kilómetros: lo que importa es la relación entre la longitud de onda y la profundidad.">De aguas profundas, porque el océano tiene 5000 m</button>
+  <button data-ok data-fb="Correcto: con longitudes de cientos de kilómetros, d/L es muy pequeño, así que viaja a √(gd) ≈ 220 m/s, sin dispersión (DPO, secc. 8.3.5).">De aguas someras, porque su longitud de onda es mucho mayor que la profundidad</button>
+  <button data-fb="El régimen no depende de la amplitud sino del cociente entre profundidad y longitud de onda.">Depende de su amplitud</button>
+</div>
+
+<h2 id="internas">Ondas internas</h2>
+
+<p>Si se sube una parcela de agua en un océano estratificado, queda más densa que sus vecinas y baja; al volver a su nivel lleva inercia y se pasa; y así oscila con la <strong>frecuencia de flotación</strong> \(N\) (módulo 02). La fuerza restauradora es la flotación, mucho más débil que el contraste aire–agua de la superficie. Por eso las ondas internas tienen frecuencias mucho más bajas que las de superficie de la misma longitud, y amplitudes de decenas de metros (DPO, secc. 8.4). Si se ancla un correntómetro en cualquier lugar, la mayor parte de la varianza por encima de un ciclo por día será de ondas internas (OCN 620, secc. 21.1). Son a la vez «ruido» que enmascara la circulación de baja frecuencia y uno de los principales motores de la mezcla en el océano (módulo 07).</p>
+
+<p><strong>Entre dos capas</strong>, la onda vive en la interfaz y se comporta como una onda de aguas someras con la gravedad reducida \(g' = g\,\Delta\rho/\rho\) (DPO, ec. 8.6):</p>
+$$c \approx \sqrt{g' H_1}\quad (H_1 \ll H_2),\qquad c = \left(\frac{g\,\Delta\rho}{\rho}\,\frac{h_1 h_2}{h_1+h_2}\right)^{1/2}\ \text{(caso general, OCN 620, secc. 22.3.3)}.$$
+
+<p><strong>Con estratificación continua</strong>, las ondas se propagan en tres dimensiones. Si las partículas oscilan en planos inclinados un ángulo \(\theta\) respecto a la vertical, la fuerza restauradora se reduce y, con rotación, la frecuencia queda (OCN 620, secc. 21.3):</p>
+$$\omega^2 = N^2\cos^2\theta + f^2\sin^2\theta,\qquad\text{es decir,}\qquad \frac{m^2}{k^2} = \frac{N^2-\omega^2}{\omega^2-f^2}.$$
+<p>De aquí salen sus rasgos más raros:</p>
+<ul>
+<li><strong>Solo existen entre \(f\) y \(N\).</strong> Con \(\omega = N\), las partículas suben y bajan en vertical; con \(\omega = f\), giran en círculos horizontales: son las <strong>oscilaciones inerciales</strong>, de período \(2\pi/f\), medio día en los polos y un día a 30° (Apuntes, secc. 2.3). Cerca del ecuador, donde \(f\) es pequeño, hay ondas internas de períodos de muchos días (DPO, p. 235).</li>
+<li><strong>La frecuencia depende solo del ángulo</strong>, no de la longitud de onda (DPO, p. 234).</li>
+<li><strong>La velocidad de grupo es perpendicular a la de fase</strong>: la energía viaja a lo largo de los planos donde se mueven las partículas. Si la fase sube, la energía baja (OCN 620, secc. 21.3; DPO, fig. 8.10).</li>
+<li><strong>Se reflejan de forma extraña</strong>: al chocar con un fondo inclinado conservan la frecuencia y, por lo tanto, el ángulo con la vertical, no el ángulo con la superficie. La energía puede concentrarse sobre un talud y romper, y esa puede ser una de las vías principales de la mezcla (OCN 620, secc. 21.3).</li>
+</ul>
+
+<p><strong>De dónde vienen y adónde van.</strong> Las fuentes principales son la marea que pasa sobre la topografía y genera <strong>mareas internas</strong>, y el viento, que agita la capa de mezcla y genera ondas casi inerciales. También las generan la convección y las inestabilidades del flujo (OCN 620, secc. 21.4; DPO, secc. 8.4.3). Las interacciones entre ellas reparten la energía, y el espectro resultante es tan parecido en todas partes que Garrett y Munk (1972, 1975) lo describieron con una forma empírica, el espectro GM, que sigue en uso. Se disipan al romper, sobre todo cerca de los bordes (OCN 620, secc. 21.5).</p>
+
+<h2 id="rotacion">Rotación: ondas de Poincaré y ajuste geostrófico</h2>
+
+<p>Para ondas largas de períodos de horas o más, la rotación de la Tierra importa. En un océano homogéneo de profundidad \(H\), las ondas largas de gravedad modificadas por la rotación son las <strong>ondas de Poincaré</strong> (Apuntes, secc. 2.2):</p>
+$$\omega^2 = f^2 + gH(k^2+l^2) = f^2\left[1 + a^2(k^2 + l^2)\right],\qquad a = \frac{\sqrt{gH}}{f}.$$
+<p>La longitud \(a\) es el <strong>radio de deformación de Rossby</strong>. Si la longitud de onda es mucho menor que \(a\), la rotación no importa y la onda es una onda larga de gravedad común. Si es mucho mayor, \(\omega \to f\) y la onda se convierte en una oscilación inercial. Entre los dos extremos las ondas son dispersivas, y nunca tienen frecuencias menores que \(f\). Bajo una onda de Poincaré, el vector velocidad describe una elipse en sentido anticiclónico, que tiende a un círculo cuando \(\omega \to f\) (Apuntes, secc. 2.2). Con \(f = 10^{-4}\) s⁻¹, el radio de deformación es de unos 400 km en la plataforma (200 m) y de unos 2000 km en el océano profundo (4000 m).</p>
+
+<p><strong>Ajuste geostrófico.</strong> ¿Qué pasa si el nivel del mar empieza con un escalón, \(\eta = -\eta_0\,\mathrm{sgn}(x)\), en un océano en reposo? Sin rotación, el escalón se deshace y toda la energía potencial se convierte en cinética. Con rotación, no (Apuntes, secc. 1.5). Como la vorticidad potencial se conserva en cada punto, el estado final debe tenerla igual que al principio, y eso da</p>
+$$\eta(x) = \eta_0\left(e^{-|x|/a} - 1\right)\mathrm{sgn}(x),\qquad v(x) = -\frac{g\eta_0}{af}\,e^{-|x|/a}.$$
+<p>El escalón se suaviza en una distancia \(a\) y queda una corriente geostrófica a lo largo de él. Los apuntes calculan la energía: de la potencial que se libera, <strong>solo un tercio queda como energía cinética de la corriente; los otros dos tercios se van con las ondas de Poincaré</strong> que se generan durante el ajuste. En un fluido en rotación es difícil extraer energía: el estado final retiene energía potencial y no es de reposo. Esto explica por qué en el océano persisten los frentes y los remolinos, que de otro modo se aplanarían en poco tiempo.</p>
+
+<div class="py" data-titulo="ajuste geostrófico: el balance de energía de los apuntes, por integración numérica"><textarea>
+g, f, H, eta0 = 9.81, 1e-4, 4000.0, 1.0
+a = np.sqrt(g * H) / f
+x = np.linspace(-20 * a, 20 * a, 400001)
+eta = eta0 * (np.exp(-abs(x) / a) - 1) * np.sign(x)
+v = -g * eta0 / (a * f) * np.exp(-abs(x) / a)
+dEp = 0.5 * 1025 * g * np.trapezoid(eta**2 - eta0**2, x)        # cambio de energía potencial (por metro en y)
+Ec = 0.5 * 1025 * H * np.trapezoid(v**2, x)                    # energía cinética final
+print(f"a = {a/1e3:.0f} km · v máxima = {g*eta0/(a*f):.3f} m/s por metro de escalón")
+print(f"ΔEp = {dEp:.3e} J/m (apuntes: -3/2 ρ g a η0² = {-1.5*1025*g*a*eta0**2:.3e})")
+print(f"Ec  = {Ec:.3e} J/m (apuntes: 1/2 ρ g a η0² = {0.5*1025*g*a*eta0**2:.3e})")
+print(f"fracción de la energía liberada que queda en la corriente: {Ec/(-dEp):.3f}")
+
+fig, ax = plt.subplots(1, 2, figsize=(8.5, 3.2), sharex=True)
+xs = x / a; m = abs(xs) < 5
+ax[0].plot(xs[m], -np.sign(x[m]) * eta0, "--", label="inicial"); ax[0].plot(xs[m], eta[m], label="final")
+ax[0].set(xlabel="x / a", ylabel="η (m)"); ax[0].legend(fontsize=8)
+ax[1].plot(xs[m], v[m]); ax[1].set(xlabel="x / a", ylabel="v (m/s)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>La integración numérica confirma el resultado de los apuntes: la corriente se queda con exactamente un tercio. Con 4000 m de profundidad, el escalón se reparte en unos 2000 km. En un océano estratificado, lo mismo ocurre con el radio de deformación baroclínico, de decenas de kilómetros, y por eso esa es la escala de los remolinos y los frentes (DPO, secc. 7.7.4).</p>
+
+<h2 id="kelvin">Ondas de Kelvin y modos verticales</h2>
+
+<p><strong>Modos verticales.</strong> Cuando la escala horizontal es mucho mayor que la profundidad, conviene pensar las ondas como ondas horizontales con una estructura vertical fija, los <strong>modos normales</strong> (OCN 620, secc. 22.3). En un océano de dos capas hay dos: el <strong>barotrópico</strong>, en el que las capas se mueven juntas, y el <strong>baroclínico</strong>, en el que se mueven en sentidos opuestos. Con estratificación continua hay infinitos modos baroclínicos, como los armónicos de una cuerda que vibra. Su estructura vertical sale de un problema de valores propios (Apuntes, ec. 3.77):</p>
+$$\frac{d^2\hat h}{dz^2} + \frac{N^2(z)}{c^2}\,\hat h = 0,\qquad \hat h = 0\ \text{en el fondo y, con tapa rígida, en la superficie},$$
+<p>donde \(\hat h\) es la estructura de la velocidad vertical y cada valor propio \(c_j\) es la velocidad de las ondas largas de ese modo. Con \(N\) constante, \(\hat h = \sin(j\pi z/D)\) y \(c_j = ND/(j\pi)\); la velocidad horizontal tiene la forma \(\cos(j\pi z/D)\) y el modo \(j\) la anula \(j\) veces. Con la termoclina real, los modos se deforman: los cruces por cero se juntan donde la estratificación es fuerte (OCN 620, secc. 22.3.2). Para el Pacífico ecuatorial central, las notas de OCN 620 dan \(c_j\) = 2.87, 1.80, 1.12 y 0.80 m/s para los cuatro primeros modos.</p>
+
+<p>Cada modo se comporta como un océano homogéneo de <strong>profundidad equivalente</strong> \(h_j = c_j^2/g\): alrededor de un metro para el primer modo baroclínico. Su radio de deformación \(\lambda = c/f\) es de unos 2000 km para el modo barotrópico en latitudes medias y de unos 30 km para el primero baroclínico (OCN 620, secc. 22.4).</p>
+
+<div class="py" data-titulo="los modos verticales de un perfil de Argo del Pacífico tropical"><textarea>
+from js import ARGO_PERFILES
+A = ARGO_PERFILES.to_py()
+d = A["pacifico_tropical"]
+p = np.array(d["p"]); SA = gsw.SA_from_SP(np.array(d["sp"]), p, d["lon"], d["lat"])
+CT = gsw.CT_from_t(SA, np.array(d["t"]), p)
+N2, pm = gsw.Nsquared(SA, CT, p, d["lat"])
+zN = -gsw.z_from_p(pm, d["lat"])                              # profundidad positiva (m)
+N2 = np.clip(np.convolve(N2, np.ones(5) / 5, mode="same"), 1e-8, None)
+
+def modos(D, dz=5.0, nmod=4):
+    """resuelve h'' + N²/c² h = 0 con h = 0 arriba y abajo; debajo del perfil, N² constante"""
+    z = np.arange(dz, D, dz)                                   # puntos interiores
+    Nbajo = N2[(zN > 1500) & (zN < 1950)].mean()
+    Nz = np.where(z <= zN.max(), np.interp(z, zN, N2), Nbajo)
+    n = len(z)
+    L2 = (np.diag(-2 * np.ones(n)) + np.diag(np.ones(n - 1), 1) + np.diag(np.ones(n - 1), -1)) / dz**2
+    # -h'' = (1/c²) N² h  →  problema generalizado; se resuelve con N^(-1/2) simétrico
+    Mh = np.diag(1 / np.sqrt(Nz))
+    lam, V = np.linalg.eigh(Mh @ (-L2) @ Mh)
+    c = 1 / np.sqrt(lam[:nmod])
+    h = Mh @ V[:, :nmod]
+    return z, c, h, Nbajo, Nz
+
+for D in [4000, 5000]:
+    z, c, h, Nbajo, _ = modos(D)
+    print(f"fondo a {D} m (N bajo 2000 m = {np.sqrt(Nbajo):.1e} s⁻¹): c_j = " + ", ".join(f"{x:.2f}" for x in c) + " m/s")
+z, c, h, _, Nz = modos(4000)
+fN = 2 * 7.292e-5 * np.sin(np.deg2rad(d["lat"]))
+print(f"profundidad equivalente del modo 1: {c[0]**2/9.81:.2f} m · OCN 620 (Pacífico central): 2.87, 1.80, 1.12, 0.80 m/s")
+print(f"N constante con el mismo ∫N dz (fondo a 4000 m): c_j = " + ", ".join(f"{np.trapezoid(np.sqrt(Nz), z)/(j*np.pi):.2f}" for j in range(1, 5)) + " m/s")
+
+fig, ax = plt.subplots(1, 2, figsize=(8.5, 4.2), sharey=True)
+ax[0].plot(np.sqrt(N2) * 3600 / (2 * np.pi), zN); ax[0].set(xlabel="N (ciclos/h)", ylabel="profundidad (m)")
+dz = z[1] - z[0]
+for j in range(3):
+    u = np.gradient(h[:, j], dz); u /= abs(u).max()
+    ax[1].plot(u, z, label=f"modo {j+1}: c = {c[j]:.2f} m/s")
+ax[1].axvline(0, color="gray", lw=0.6); ax[1].set(xlabel="estructura de u (normalizada)"); ax[1].legend(fontsize=7)
+ax[0].invert_yaxis(); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p class="nota">Este perfil solo llega a 2000 m. Para completar la columna se supone que debajo la estratificación es constante e igual a la de 1500–1950 m, y se prueban dos profundidades del fondo. Es una suposición, no un dato, y por eso el bloque muestra cuánto cambia el resultado.</p>
+
+<p>El primer modo baroclínico sale entre 2.6 y 3.0 m/s según dónde se ponga el fondo, un intervalo que contiene los 2.87 m/s de OCN 620 para el Pacífico central, aunque el perfil es del Pacífico oriental. Que cambie un 15 % muestra que la parte profunda, que este perfil no mide, sí pesa: la estratificación débil de miles de metros de columna suma tanto como la termoclina. Con el fondo a 4000 m, la profundidad equivalente del modo 1 es de unos 0.7 m: la onda baroclínica se mueve como si viviera en un océano de menos de un metro. La figura muestra cómo los cruces por cero de los modos se apiñan en los primeros cientos de metros, donde está la termoclina. Un océano con \(N\) constante y el mismo \(\int N\,dz\) da un modo 1 más rápido, de 3.3 m/s, y modos que son cosenos sin apiñamiento: importa la forma del perfil, no solo su integral.</p>
+
+<p><strong>Ondas de Kelvin.</strong> Son ondas largas de gravedad atrapadas contra una costa o contra el ecuador (OCN 620, secc. 22.4; DPO, secc. 7.7.6; Apuntes, secc. 2.4). Sus rasgos:</p>
+<ul>
+<li>la velocidad perpendicular a la costa es cero, y la velocidad a lo largo de ella está en balance geostrófico con la pendiente del nivel del mar hacia mar adentro;</li>
+<li>la amplitud decae exponencialmente con la distancia a la costa, como \(e^{-y/\lambda}\), con \(\lambda = c/f\);</li>
+<li>a lo largo de la costa viajan exactamente como ondas largas de gravedad, \(c = \sqrt{gh_j}\), <strong>pero solo en un sentido</strong>: con la costa a la derecha en el hemisferio norte y a la izquierda en el sur. Recorren las cuencas en sentido ciclónico.</li>
+</ul>
+<p>Las <strong>ondas de Kelvin ecuatoriales</strong> son simétricas respecto al ecuador, decaen como una gaussiana con una escala de unos 350 km para el primer modo baroclínico y <strong>solo viajan hacia el este</strong>. Al llegar a la costa oriental, se dividen en dos ondas de Kelvin costeras que viajan hacia los polos (OCN 620, secc. 22.4). Así llevan la información del ecuador a lo largo de las costas orientales, y por eso son centrales en El Niño (DPO, secc. 7.7.6; módulo 13). OCN 620 advierte que las ondas de Kelvin costeras puras son más importantes en la teoría que en las observaciones: el océano no tiene paredes verticales, y sobre el talud las ondas atrapadas a la costa se parecen más a las de Rossby topográficas, aunque viajan en el mismo sentido y a velocidades parecidas (DPO, secc. 8.5).</p>
+
+<h2 id="rossby">Ondas de Rossby</h2>
+
+<p>Las ondas de Rossby no dependen solo de la rotación sino de que \(f\) cambie con la latitud. Son ondas de <strong>vorticidad</strong>: una columna de agua que se desplaza hacia el norte gana \(f\) y, para conservar su vorticidad potencial, gana vorticidad relativa negativa; ese giro empuja hacia el norte a las columnas de su oeste, y así la perturbación avanza hacia el oeste (OCN 620, secc. 23.3). Con un fondo inclinado, la variación de la profundidad hace el papel de la de \(f\), y aparecen las ondas de Rossby topográficas.</p>
+
+<p>Su relación de dispersión es (OCN 620, secc. 23.4; DPO, ec. 7.40):</p>
+$$\omega = \frac{-\beta k}{k^2 + l^2 + \lambda^{-2}},\qquad \beta = \frac{df}{dy} = \frac{2\Omega\cos\varphi}{R}.$$
+<p>Como el denominador es siempre positivo, <strong>la fase siempre viaja hacia el oeste</strong>, en los dos hemisferios. Dos casos límite:</p>
+<ul>
+<li><strong>Ondas largas</strong> (\(k \ll \lambda^{-1}\)): \(\omega = -\beta k\lambda^2\), no dispersivas, con \(c = c_g = -\beta\lambda^2 = -\beta c_1^2/f^2\). Para el primer modo baroclínico, unos 5 cm/s, o 130 km al mes.</li>
+<li><strong>Ondas cortas</strong> (\(k \gg \lambda^{-1}\)): \(\omega = -\beta/k\), muy dispersivas y aún más lentas. Su velocidad de grupo va hacia el <strong>este</strong>, pero tan despacio que su energía se disipa antes de llegar lejos. En la práctica, las ondas de Rossby llevan la energía hacia el oeste.</li>
+</ul>
+<p>Hay una <strong>frecuencia máxima</strong>, \(\omega_{max} = \beta\lambda/2 = c\cot\varphi/(2R)\). Con \(c = 2.5\) m/s, sale un ciclo por año cerca de 45°: al norte de esa latitud no pueden existir ondas de Rossby anuales del primer modo, y el ciclo estacional del viento no las puede forzar (OCN 620, secc. 23.4; DPO, secc. 7.7.4, que da 40 a 45°).</p>
+
+<div class="py" data-titulo="velocidad de las ondas de Rossby largas y el límite de las ondas anuales"><textarea>
+Om, R = 7.292e-5, 6.371e6
+c1 = 2.5                                                     # m/s, primer modo baroclínico típico (OCN 620)
+lat = np.array([5, 10, 20, 30, 40])
+phi = np.deg2rad(lat)
+fl, be = 2 * Om * np.sin(phi), 2 * Om * np.cos(phi) / R
+cR = be * c1**2 / fl**2                                      # rapidez hacia el oeste
+lam = c1 / fl
+print(" lat   λ (km)   c Rossby (cm/s)   km/mes   años para cruzar 10 000 km")
+for L, l, c in zip(lat, lam, cR):
+    print(f"{L:4d} {l/1e3:8.0f} {c*100:14.1f} {c*86400*30/1e3:10.0f} {1e7/c/86400/365.25:15.1f}")
+
+w_anual = 2 * np.pi / (365.25 * 86400)
+phi_max = np.degrees(np.arctan(c1 / (2 * R * w_anual)))
+print(f"\nω_max = c cotφ / 2R = ω_anual en φ = {phi_max:.1f}° (con c = {c1} m/s)")
+for c in [2.0, 3.0]:
+    print(f"   con c = {c} m/s: {np.degrees(np.arctan(c / (2 * R * w_anual))):.1f}°")
+
+fig, ax = plt.subplots(figsize=(6.5, 3.3))
+la = np.linspace(3, 60, 300); ph = np.deg2rad(la)
+ax.semilogy(la, 2 * Om * np.cos(ph) / R * c1**2 / (2 * Om * np.sin(ph))**2 * 100)
+ax.set(xlabel="latitud (°)", ylabel="rapidez hacia el oeste (cm/s)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>A 30°, una onda de Rossby larga avanza unos 2 cm/s: tarda más de 13 años en cruzar 10 000 km. A 10° va casi diez veces más rápido y tarda año y medio; a 5°, unos 5 meses. El valor típico de OCN 620, 5 cm/s, corresponde con este \(c\) a unos 20°. Por eso el océano tropical se ajusta en meses a un cambio del viento y el de latitudes medias en años o décadas. El límite de las ondas anuales sale a 44.6° con 2.5 m/s, como dicen las notas de OCN 620, pero se mueve entre 38° y 50° si \(c\) cambia de 2 a 3 m/s: el «unos 45°» es un orden de magnitud, no una frontera fija.</p>
+
+<p><strong>Lo que muestran las observaciones.</strong> La altimetría satelital ha sido el mejor conjunto de datos para ver ondas de Rossby (OCN 620, secc. 23.5). Confirma que la fase viaja hacia el oeste, salvo donde una corriente media hacia el este la arrastra, y que la velocidad aumenta hacia el ecuador. Pero en latitudes altas las ondas observadas van más rápido de lo que predice la teoría lineal, y el porqué sigue en discusión. Chelton et al. (2011, citados en OCN 620) analizaron los remolinos de todo el océano y compararon su velocidad con la de las ondas largas de Rossby. El radio de deformación baroclínico va de más de 200 km en los trópicos a unos 10 km en latitudes altas (Chelton et al., 1998, citados en DPO, secc. 7.7.4), y los remolinos tienen tamaños de ese orden y también viajan hacia el oeste (DPO, secc. 7.7.5).</p>
+
+<div class="quiz">
+  <div class="q">Un remolino anticiclónico en el Pacífico norte, sin corrientes medias que lo arrastren, ¿hacia dónde tiende a moverse?</div>
+  <button data-fb="Los remolinos no siguen al viento de fondo. Lo que los mueve es la variación de f con la latitud.">Hacia el este, con los vientos del oeste</button>
+  <button data-ok data-fb="Correcto: por la variación de f con la latitud, el transporte geostrófico hacia el oeste del lado sur supera al del lado norte, y el remolino se desplaza hacia el oeste, como una onda de Rossby (OCN 620, secc. 23.3).">Hacia el oeste</button>
+  <button data-fb="Sin efecto β, un remolino en balance geostrófico podría quedarse quieto; con β, no.">Se queda quieto, porque está en balance geostrófico</button>
+</div>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En aguas profundas, si se sigue un grupo de olas, ¿qué se ve hacer a las crestas?</div>
+  <button data-ok data-fb="Correcto: c = 2c_g, así que las crestas nacen atrás, cruzan el grupo y mueren adelante (Stewart, secc. 16.1).">Aparecen en la parte de atrás, atraviesan el grupo y desaparecen por delante</button>
+  <button data-fb="Eso pasa con las ondas capilares, donde c_g = 1.5c.">Aparecen adelante y se mueven hacia atrás</button>
+  <button data-fb="Eso pasa en aguas someras, donde las ondas no son dispersivas.">Se quedan siempre en la misma posición dentro del grupo</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Una onda interna con la fase propagándose hacia arriba, ¿hacia dónde lleva su energía?</div>
+  <button data-fb="En las ondas internas, la componente vertical de la velocidad de grupo es siempre opuesta a la de la fase.">Hacia arriba</button>
+  <button data-ok data-fb="Correcto: la velocidad de grupo es perpendicular a la de fase, con la componente vertical opuesta (OCN 620, secc. 21.3). Por eso las ondas casi inerciales generadas por el viento llevan energía hacia abajo con fase hacia arriba.">Hacia abajo</button>
+  <button data-fb="La energía de las ondas internas sí se propaga en la vertical.">No lleva energía en la vertical</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Mar de fondo largo (SIO 210, problema 3.5)</span>
+<p>Una tormenta lejana genera mar de fondo de período \(T = 20\) s en un océano de 5000 m. (a) Escribe la velocidad de fase en aguas profundas en función de \(L\). (b) Despeja \(L\) en función de \(T\). (c) Calcula \(L\) con \(g = 9.8\) m/s². (d) Calcula la velocidad. (e) Si la altura de las olas es \(H\), ¿qué diámetro tienen las órbitas de las partículas en la superficie? (f) ¿Es correcto suponer aguas profundas?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+g2, T, d = 9.8, 20.0, 5000.0
+L = g2 * T**2 / (2 * np.pi)                  # c = √(gL/2π) y c = L/T → L = gT²/2π
+c = g2 * T / (2 * np.pi)
+print(f"L = {L:.0f} m · c = {c:.1f} m/s · d/L = {d/L:.1f} · tanh(kd) = {np.tanh(2*np.pi/L*d):.6f}")
+print(f"cg = c/2 = {c/2:.1f} m/s: la energía cruza 10 000 km en {1e7/(c/2)/86400:.1f} días")
+</textarea></div>
+<p>(a) \(c = \sqrt{gL/2\pi}\). (b) Como \(c = L/T\), \(L = gT^2/2\pi\). (c) \(L \approx 624\) m. (d) \(c = gT/2\pi \approx 31.2\) m/s. (e) En la superficie, el diámetro de la órbita es igual a la altura de la ola: \(D = H\). (f) Sí: la profundidad es 8 veces la longitud de onda, mucho más que el \(L/4\) de Stewart, y \(\tanh(kd)\) es 1 hasta el sexto decimal. La energía, eso sí, viaja a la mitad: 15.6 m/s.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Ubicar una tormenta</span>
+<p>Un sensor de oleaje registra la llegada de mar de fondo: el pico del espectro pasa de 0.05 Hz a 0.07 Hz en 3 días. ¿A qué distancia estaba la tormenta? ¿Cuándo se generaron las olas?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+pend = (0.07 - 0.05) / (3 * 86400)               # Hz/s
+D = g / (4 * np.pi * pend)                         # de f = g t / (4π D)
+t_05 = 4 * np.pi * 0.05 * D / g                     # tiempo de viaje de las ondas de 0.05 Hz
+print(f"D = {D/1e3:.0f} km = {D/1e3/km_grado:.0f}° de arco · las ondas de 0.05 Hz viajaron {t_05/86400:.1f} días")
+</textarea></div>
+<p>Unos 10 000 km, alrededor de 90° de arco, y la tormenta generó las olas unos 7.5 días antes de que llegaran las de 0.05 Hz. Es el método de Munk et al. (1963): con la pendiente de la cresta se obtiene la distancia, y con un arreglo de sensores, la dirección. Supone que las olas se generaron todas a la vez en un punto y viajaron por aguas profundas.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Un pulso de viento en el Pacífico ecuatorial</span>
+<p>Un pulso de viento del oeste en el Pacífico ecuatorial genera una onda de Kelvin del primer modo baroclínico (\(c = 2.87\) m/s, OCN 620). (a) ¿Cuánto tarda en cruzar 100° de longitud por el ecuador? (b) Al llegar a la costa de Sudamérica, ¿hacia dónde siguen las ondas de Kelvin costeras? (c) Parte de la energía vuelve hacia el oeste como ondas de Rossby largas. ¿Cuánto tardaría una a 5° de latitud en volver cruzando esos mismos 100°?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+c1 = 2.87
+X = 100 * km_grado * 1e3
+print(f"(a) Kelvin: {X/1e3:.0f} km a {c1} m/s → {X/c1/86400:.0f} días")
+for lt in [5, 10]:
+    ph = np.deg2rad(lt)
+    cr = (2 * Om * np.cos(ph) / R) * c1**2 / (2 * Om * np.sin(ph))**2
+    Xl = X * np.cos(ph)
+    print(f"(c) Rossby largo a {lt}°: {cr:.2f} m/s → {Xl/cr/86400:.0f} días para {Xl/1e3:.0f} km")
+</textarea></div>
+<p>(a) Unos 45 días para 11 100 km. (b) Se dividen en dos ondas de Kelvin costeras: una hacia el norte, con la costa a la derecha, y otra hacia el sur, con la costa a la izquierda; en ambos casos viajan hacia el polo. (c) A 5°, una onda de Rossby larga de ese modo va a algo más de 1 m/s y tarda unos 110 días en volver; a 10°, más de un año. La asimetría —ida rápida por el ecuador, vuelta lenta fuera de él— es una pieza del ciclo de El Niño que se verá en el módulo 13. Es un cálculo con ondas libres y lineales; en la realidad las ondas se forzan y se disipan en el camino.</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m11-masas.html">← 11 · Masas de agua</a><a href="m13-mareas-nino.html">13 · Mareas, estuarios y El Niño →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-grupo canvas');
+  const sT = document.getElementById('gr-t'), sD = document.getElementById('gr-d');
+  const g = 9.81, T0 = 8;
+  function kDe(w, d) { let k = w * w / g; for (let i = 0; i < 60; i++) { const th = Math.tanh(k * d); const F = g * k * th - w * w; const dF = g * th + g * k * d / Math.cosh(k * d) ** 2; k -= F / dF; } return k; }
+  function dibujar() {
+    const t = +sT.value, d = +sD.value;
+    document.getElementById('gr-t-v').textContent = t;
+    document.getElementById('gr-d-v').textContent = d;
+    const w0 = 2 * Math.PI / T0, dw = 0.06 * w0;
+    const k1 = kDe(w0 + dw, d), k2 = kDe(w0 - dw, d), k0 = kDe(w0, d);
+    const c = w0 / k0, cg = (2 * dw) / (k1 - k2);
+    const Lenv = 2 * Math.PI / ((k1 - k2) / 2);
+    const xmax = Math.max(1.6 * Lenv, c * 120 + 0.3 * Lenv);
+    const x0 = -0.15 * Lenv;
+    const x = [], y = [], env = [], envn = [];
+    for (let i = 0; i <= 2400; i++) {
+      const xi = x0 + (xmax - x0) * i / 2400; x.push(xi / 1000);
+      y.push(Math.cos(k1 * xi - (w0 + dw) * t) + Math.cos(k2 * xi - (w0 - dw) * t));
+      const e = 2 * Math.abs(Math.cos(((k1 - k2) / 2) * xi - dw * t)); env.push(e); envn.push(-e);
+    }
+    const xg = cg * t, xcv = c * t;   // la cresta marcada y el máximo de la envolvente salen juntos de x = 0
+    Curso.graf(cv, [
+      { x: x, y: env, color: 4, ancho: 1, guiones: [4, 3] },
+      { x: x, y: envn, color: 4, ancho: 1, guiones: [4, 3] },
+      { x: x, y: y, color: 0, ancho: 1.6, nombre: 'η' },
+      { x: [xcv / 1000], y: [2.35], color: 1, puntos: 6, soloPuntos: true, nombre: 'cresta (c)' },
+      { x: [xg / 1000], y: [-2.35], color: 2, puntos: 6, soloPuntos: true, nombre: 'envolvente (c_g)' },
+    ], { xlim: [x0 / 1000, xmax / 1000], ylim: [-2.8, 2.8], aspecto: 0.42, xlab: 'x (km)', ylab: 'η' });
+    document.getElementById('gr-lect').textContent =
+      `T = ${T0} s · L = ${(2 * Math.PI / k0).toFixed(0)} m · kd = ${(k0 * d).toFixed(2)} · c = ${c.toFixed(2)} m/s · c_g = ${cg.toFixed(2)} m/s · c_g/c = ${(cg / c).toFixed(2)}`;
+  }
+  [sT, sD].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

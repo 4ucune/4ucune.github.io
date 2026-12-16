@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 · El balance de calor · Introducción a la oceanografía física</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Introducción a la oceanografía física</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">09 · El balance de calor</div>
+  <ol>
+    <li><a href="#intro">El sol mueve casi todo</a></li>
+    <li><a href="#radiacion">El balance de radiación del planeta</a></li>
+    <li><a href="#invernadero">El efecto invernadero</a></li>
+    <li><a href="#superficie">Los cuatro flujos en la superficie del mar</a></li>
+    <li><a href="#luz">La luz dentro del agua</a></li>
+    <li><a href="#distribucion">Dónde gana y dónde pierde calor el océano</a></li>
+    <li><a href="#transporte">El transporte meridional de calor</a></li>
+    <li><a href="#capa">Balance local y capa de mezcla</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 09</span><h1 id="intro">El balance de calor</h1></div>
+
+<p class="lead">El océano tiene tres fuentes de energía: la radiación del sol, la gravedad y la energía cinética de la Tierra, la Luna y el Sol, y el calor del decaimiento radiactivo en la Tierra. Las notas de OCN 620 (cap. 3) las ordenan así: la segunda mueve las mareas, la tercera es menor, y <strong class="c">la radiación solar mueve todo lo demás</strong>, directamente, porque calienta el agua de manera desigual, e indirectamente, porque mueve los vientos y reparte la evaporación y la lluvia. Este módulo sigue el recorrido de esa energía: cómo entra al océano, cómo sale y cómo la transportan las corrientes.</p>
+
+<p>Las fuentes son las notas de OCN 620 (cap. 3, 4 y 6), el capítulo 5 de Stewart y el capítulo 5 de DPO.</p>
+
+<h2 id="radiacion">El balance de radiación del planeta</h2>
+
+<p>Al borde de la atmósfera, a la distancia media al Sol, llegan \(S = 1368\) W/m² por cada metro cuadrado perpendicular a los rayos: la <strong>constante solar</strong>. La Tierra intercepta esa energía con su sección transversal, \(\pi R^2\), pero la reparte sobre toda su superficie, \(4\pi R^2\): el promedio es \(S/4 \approx 342\) W/m² (OCN 620, secc. 3.2). De eso, la Tierra con su atmósfera refleja una fracción, el <strong>albedo</strong>, de un 30 % en promedio, y absorbe unos 240 W/m². El albedo local varía mucho: 0.6 sobre el hielo antártico, menos de 0.1 en los océanos tropicales.</p>
+
+<p>Todo cuerpo emite radiación. Un cuerpo negro a temperatura absoluta \(T\) emite</p>
+
+$$E = \sigma T^4, \qquad \sigma = 5.67\times10^{-8}\ \mathrm{W\,m^{-2}\,K^{-4}},$$
+
+<p>y el máximo de su espectro está en una longitud de onda \(\lambda_{\max} = 2897\ \mu\mathrm{m\,K}/T\) (ley de Wien). El Sol, a unos 5900 K, emite sobre todo entre 0.2 y 4 μm: es la <strong>onda corta</strong>. El mar, a unos 290 K, emite con un máximo cerca de 10 μm: es la <strong>onda larga</strong> o infrarroja (OCN 620, secc. 3.3; DPO, secc. 5.4.2). Que los dos espectros casi no se solapen es la base del efecto invernadero.</p>
+
+<div class="py" data-titulo="el balance de radiación sin atmósfera"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+sigma, S = 5.67e-8, 1368.0
+I = S / 4 * (1 - 0.3)                                    # absorbido en promedio, albedo 0.3
+print(f"S/4 = {S / 4:.0f} W/m² · absorbido con albedo 0.3: {I:.0f} W/m²")
+print(f"temperatura de equilibrio sin atmósfera: {(I / sigma) ** 0.25:.0f} K = {(I / sigma) ** 0.25 - 273.15:.0f} °C")
+for nombre, T in [("Sol", 5900), ("mar", 290)]:
+    print(f"{nombre}: λ_max = {2897 / T:.2f} μm · emite σT⁴ = {sigma * T**4:.3g} W/m²")
+</textarea></div>
+
+<p>Si la Tierra no tuviera atmósfera y emitiera como un cuerpo negro todo lo que absorbe, su temperatura media sería de unos 255 K, −18 °C. La temperatura real de la superficie es mucho mayor: Stewart (secc. 5.2) dice que la atmósfera, que es casi transparente a la luz del sol y bastante opaca al infrarrojo, la mantiene <strong>unos 33 K más caliente</strong>. Es el efecto invernadero.</p>
+
+<h2 id="invernadero">El efecto invernadero</h2>
+
+<p>Las notas de OCN 620 (secc. 3.5) lo explican con un modelo mínimo. La atmósfera es una capa delgada, transparente a la onda corta, que absorbe una fracción \(e\) de la onda larga que sale del suelo. Por la ley de Kirchhoff, también emite una fracción \(e\) de lo que emitiría un cuerpo negro a su temperatura, \(eB\), la mitad hacia arriba y la mitad hacia abajo. Si \(I\) es la onda corta absorbida y \(U\) la onda larga que emite el suelo, el balance arriba de la atmósfera y en el suelo es</p>
+
+$$I = eB + (1-e)\,U, \qquad eB + I = U,$$
+
+<p>con solución</p>
+
+$$U = \frac{I}{1 - e/2}, \qquad B = \frac{U}{2}, \qquad T_g = \left(\frac{U}{\sigma}\right)^{1/4}, \qquad T_a = \left(\frac{1}{2}\right)^{1/4} T_g .$$
+
+<p>Si la atmósfera absorbe todo (\(e = 1\)), el suelo recibe el sol más una cantidad igual de radiación de la atmósfera, y su temperatura absoluta sube en un factor \(2^{1/4} = 1.19\).</p>
+
+<div class="demo" id="demo-inv">
+  <div class="t">Modelo de una capa: temperatura del suelo y de la atmósfera</div>
+  <canvas width="700" height="360"></canvas>
+  <div class="ctl">
+    <label>absorción de onda larga e <input type="range" id="in-e" min="0" max="1" step="0.01" value="0.77"> <span id="in-e-v"></span></label>
+    <label>albedo <input type="range" id="in-a" min="0.1" max="0.6" step="0.01" value="0.3"> <span id="in-a-v"></span></label>
+  </div>
+  <div class="lect" id="in-lect"></div>
+</div>
+
+<p>La curva es la temperatura del suelo para cada \(e\), con el albedo elegido; la línea discontinua marca 288 K, los 255 K de un planeta sin atmósfera más los 33 K de Stewart. Con albedo 0.3, el modelo llega a 288 K con \(e \approx 0.77\). Subir el albedo enfría el planeta tanto como bajar \(e\): por eso las nubes, que reflejan onda corta y a la vez absorben y emiten onda larga, tienen efectos de signo contrario y son difíciles de representar (OCN 620, secc. 3.6).</p>
+
+<p>Las notas advierten que el modelo deja fuera casi todo lo que de verdad ocurre: la onda larga la absorben sobre todo el vapor de agua y las nubes, y en menor medida el CO₂ y el metano; las nubes reflejan y absorben onda corta; los flujos de calor sensible y latente calientan la atmósfera y enfrían el suelo; y los vientos y las corrientes redistribuyen el calor. Stewart (secc. 5.2) añade que el infrarrojo del mar sale sobre todo por la "ventana" de 8 a 13 μm, donde la atmósfera es casi transparente y su transparencia la controla el vapor de agua, y que al aumentar el CO₂ se cierran otras bandas.</p>
+
+<h2 id="superficie">Los cuatro flujos en la superficie del mar</h2>
+
+<p>El calor de la capa superior cambia por la diferencia entre lo que entra y lo que sale por la superficie, más lo que traen o se llevan las corrientes. Stewart (ec. 5.1) lo escribe</p>
+
+$$Q = Q_{SW} + Q_{LW} + Q_S + Q_L + Q_V ,$$
+
+<p>con flujos en W/m², positivos hacia el océano. La tabla reúne los cuatro términos de superficie, sus rangos de valor medio anual según Stewart (ec. 5.5 a 5.8) y lo que los controla.</p>
+
+<table>
+<thead><tr><th>Término</th><th>Media anual (W/m²)</th><th>Signo</th><th>Lo controlan</th></tr></thead>
+<tbody>
+<tr><td>Onda corta, \(Q_{SW}\)</td><td>30 a 260</td><td>siempre gana el mar</td><td>altura del sol, duración del día, nubes</td></tr>
+<tr><td>Onda larga neta, \(Q_{LW}\)</td><td>−60 a −30</td><td>casi siempre pierde</td><td>nubes y vapor de agua, más que la temperatura del mar</td></tr>
+<tr><td>Calor latente, \(Q_L\)</td><td>−130 a −10</td><td>casi siempre pierde</td><td>viento y humedad relativa</td></tr>
+<tr><td>Calor sensible, \(Q_S\)</td><td>−42 a −2</td><td>casi siempre pierde</td><td>viento y diferencia de temperatura aire-mar</td></tr>
+</tbody>
+</table>
+
+<p>La onda larga neta varía poco porque el mar emite más cuanto más caliente está, pero el aire cálido y húmedo de los trópicos le devuelve más. Stewart lo cuantifica: de los polos al ecuador la temperatura absoluta del mar sube un 9 % y su emisión un 42 %, pero el vapor de agua puede cambiar la emisión neta en un 200 %.</p>
+
+<p>Los flujos turbulentos se calculan con <strong>fórmulas bulk</strong>, correlaciones empíricas con el viento a 10 m y las diferencias de temperatura y humedad entre el mar y el aire (OCN 620, secc. 4.2; Stewart, ec. 5.10):</p>
+
+$$Q_S = \rho_a\,c_p\,C_h\,|U_{10}|\,(T_s - T_a), \qquad E = \rho_a\,C_E\,|U_{10}|\,(q_s - q_a), \qquad Q_L = L_v\,E,$$
+
+<p>con \(C_h \approx 1\times10^{-3}\), \(C_E \approx 1.3\times10^{-3}\), \(c_p \approx 1000\) J/(kg K) para el aire y \(L_v = 2.5\times10^6\) J/kg. Aquí \(Q_S\) y \(Q_L\) son positivos hacia arriba, como en OCN 620. La humedad específica \(q_s\) es la de saturación a la temperatura del mar, y crece exponencialmente con ella.</p>
+
+<div class="py" data-titulo="tamaños típicos de los flujos turbulentos"><textarea>
+rho_a, cp_a, Ch, Lv = 1.178, 1000.0, 1e-3, 2.5e6
+for U, dT in [(10, 1), (5, 1), (15, 8)]:
+    print(f"U10 = {U:2d} m/s, Ts − Ta = {dT} K: Q_S = {rho_a * cp_a * Ch * U * dT:5.1f} W/m² (pérdida del mar)")
+
+# calor latente a partir de la evaporación media (DPO, secc. 5.4.6)
+rho_w, anio = 1025.0, 365.25 * 86400
+print()
+for nombre, cm in [("media del océano", 120), ("latitudes altas", 35), ("alisios", 200), ("ecuador", 130)]:
+    E = cm / 100 * rho_w / anio                              # kg/(m² s)
+    print(f"{nombre:17s}: evaporación {cm:3d} cm/año → Q_L = {E * Lv:4.0f} W/m²")
+</textarea></div>
+
+<p>Con 10 m/s y 1 K de diferencia, el mar pierde unos 12 W/m² de calor sensible, el ejemplo de las notas de OCN 620: es el término más pequeño, salvo donde aire frío y seco del continente sopla sobre una corriente de frontera oeste caliente en invierno, como en el último caso. El calor latente se puede estimar sin fórmula bulk a partir de la evaporación: DPO (secc. 5.4.6) da una media de 120 cm/año, de 30 a 40 cm/año en latitudes altas y hasta 200 cm/año bajo los alisios. Los 120 cm/año equivalen a unos 100 W/m², y los alisios llegan a más de 160 W/m²: el calor latente es <strong>la mayor pérdida del océano</strong>.</p>
+
+<p>Ninguno de estos términos se mide fácilmente. Solo los anemómetros sónicos de respuesta rápida, en aviones o plataformas, miden los flujos turbulentos directamente, y sirven para calibrar las fórmulas (Stewart, secc. 5.3). Stewart pide una exactitud de unos ±15 W/m², el flujo que calienta o enfría 1 °C en un año una columna de 100 m, y muestra que los productos globales todavía no la alcanzan (tabla 5.2). OCN 620 (secc. 4.2.6) da un ejemplo de lo sensibles que son: en los trópicos, 10 W/m² más de pérdida se obtienen con solo 0.25 K más de diferencia aire-mar, un 5 % más de nubes o un 1.8 % menos de humedad relativa.</p>
+
+<div class="quiz">
+  <div class="q">De pronto el viento se intensifica sobre un punto del océano, sin que cambien las temperaturas ni la humedad. ¿Qué pasa de inmediato? (OCN 620, tarea 1)</div>
+  <button data-fb="El esfuerzo crece con el cuadrado del viento y los flujos turbulentos con el viento, pero la radiación no depende de él.">Aumentan todos los flujos, incluida la onda corta</button>
+  <button data-ok data-fb="Correcto: el esfuerzo crece como U², y el calor sensible, la evaporación y el calor latente crecen como U. El mar pierde más calor y gana sal por evaporación, así que el flujo de flotabilidad hacia arriba aumenta: el agua superficial se hace más densa.">Aumentan el esfuerzo, el calor sensible, la evaporación y el calor latente; el agua superficial se hace más densa</button>
+  <button data-fb="Los flujos turbulentos dependen del viento: más viento, más mezcla en la capa límite atmosférica.">Solo aumenta el esfuerzo del viento</button>
+</div>
+
+<h2 id="luz">La luz dentro del agua</h2>
+
+<p>La onda larga y la evaporación actúan en la superficie misma: el agua es casi opaca al infrarrojo, que se absorbe en los primeros milímetros (DPO, secc. 5.4.4.2). La onda corta, en cambio, penetra de 1 a 100 m, según la longitud de onda y la claridad del agua (DPO, secc. 5.4.3.2). Cada metro absorbe una fracción de lo que llega, así que la intensidad decae casi exponencialmente (Stewart, ec. 6.14; DPO, secc. 3.8):</p>
+
+$$I(z) = I_0\,e^{-Kz},$$
+
+<p>donde \(K\) es el coeficiente de atenuación vertical y \(1/K\) la profundidad de decaimiento. \(K\) depende de la longitud de onda: el azul es lo que menos se atenúa en el agua clara, y el rojo y el infrarrojo se absorben en el primer metro. Por eso el océano abierto se ve azul. Stewart cuenta que el Kuroshio, que lleva agua muy clara del Pacífico central, significa en japonés "corriente negra". En las aguas más claras, las de tipo I de Jerlov, el 10 % de la luz azul que entra llega a 90 m (Stewart, secc. 6.10).</p>
+
+<p>DPO (tabla 3.3) reproduce una tabla de Jerlov (1976): tres columnas calculadas con \(K\) constante y dos columnas medidas en el mar. El bloque compara unas con otras.</p>
+
+<div class="py" data-titulo="penetración de la luz: exponenciales frente a mediciones (DPO, tabla 3.3)"><textarea>
+from scipy.optimize import curve_fit
+
+z = np.array([0, 1, 2, 10, 50, 100.0])
+tabla = {"K = 0.02": [100, 98, 96, 82, 37, 14], "K = 0.2": [100, 82, 67, 14, 0, 0], "K = 2": [100, 14, 2, 0, 0, 0]}
+claro = np.array([100, 45, 39, 22, 5, 0.5])                  # agua oceánica más clara (medida)
+turbio = np.array([100, 18, 8, 0, 0, 0])                     # agua costera turbia (medida)
+for nombre, col in tabla.items():
+    K = float(nombre.split("=")[1])
+    print(f"{nombre:8s}: tabla {col} · 100 e^(−Kz) = {np.round(100 * np.exp(-K * z)).astype(int).tolist()}")
+
+# el agua real no es una sola exponencial: dos bandas, una que se absorbe enseguida y otra que penetra
+dos = lambda z, A, a, b: A * np.exp(-z / a) + (1 - A) * np.exp(-z / b)
+p, _ = curve_fit(dos, z, claro / 100, p0=[0.55, 0.5, 20], bounds=([0, 0.01, 1], [1, 5, 200]))
+print(f"\najuste al agua más clara: {p[0]:.0%} con decaimiento en {p[1]:.2f} m y {1 - p[0]:.0%} con decaimiento en {p[2]:.1f} m")
+print("medido :", claro.tolist())
+print("ajuste :", np.round(100 * dos(z, *p), 1).tolist())
+
+zz = np.linspace(0, 100, 401)
+fig, ax = plt.subplots(figsize=(6, 4.2))
+ax.semilogx(100 * np.exp(-0.02 * zz), zz, "--", label="K = 0.02 m⁻¹ (una exponencial)")
+ax.semilogx(np.clip(100 * dos(zz, *p), 1e-3, None), zz, label="ajuste de dos exponenciales")
+ax.semilogx(claro, z, "o", label="agua oceánica más clara (Jerlov)")
+ax.semilogx(np.where(turbio > 0, turbio, np.nan), z, "s", label="agua costera turbia (Jerlov)")
+ax.invert_yaxis(); ax.set(xlim=(0.1, 110), xlabel="% de la energía que entra", ylabel="profundidad (m)"); ax.legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Las tres primeras columnas de la tabla son exactamente \(100\,e^{-Kz}\). Las mediciones no: incluso en el agua más clara, más de la mitad de la energía desaparece en el primer metro, porque el rojo y el infrarrojo se absorben enseguida, y lo que queda, sobre todo azul y verde, penetra decenas de metros. Una suma de dos exponenciales describe bien los primeros 10 m, pero se queda corta a 50 y 100 m, donde la mezcla de longitudes de onda sigue cambiando. DPO (secc. 3.8) cuenta que los modelos de capa de mezcla usan precisamente una suma de dos exponenciales, con coeficientes que dependen del tipo de agua de Jerlov (Paulson y Simpson, 1977). En aguas con muchos sedimentos o fitoplancton, la profundidad de decaimiento baja a menos de 5 m, y la superficie se calienta mucho más rápido que en agua clara (DPO, secc. 5.4.3.2).</p>
+
+<h2 id="distribucion">Dónde gana y dónde pierde calor el océano</h2>
+
+<p>Los mapas anuales de cada término (DPO, fig. 5.11; Stewart, fig. 5.8 a 5.10) muestran un patrón claro:</p>
+
+<ul>
+<li>La <strong>onda corta</strong> depende sobre todo de la latitud: de 50 a 150 W/m² en latitudes subpolares y de 150 a casi 250 W/m² en los trópicos y subtrópicos. Las nubes la reducen en el este de los océanos tropicales (DPO, secc. 5.5.1).</li>
+<li>La <strong>onda larga</strong> se pierde más donde hay menos nubes, como en los subtrópicos, donde baja aire seco.</li>
+<li>El <strong>calor latente</strong> domina bajo los alisios y frente a Japón y Norteamérica en invierno, cuando aire frío y seco sale del continente detrás de los frentes fríos.</li>
+<li>El <strong>calor sensible</strong> es pequeño, de −15 a 0 W/m² en casi todo el océano, salvo sobre las corrientes de frontera oeste.</li>
+</ul>
+
+<p>El resultado neto es que <strong>el océano gana calor en los trópicos y lo pierde en latitudes altas</strong>. Gana más en el ecuador, sobre todo en el Pacífico este, y en las costas este de los océanos, donde aflora agua fría. Las mayores pérdidas están sobre la Corriente del Golfo, el Kuroshio, los mares nórdicos y la corriente de Agujas: lugares donde agua cálida llega rápido a latitudes altas y entrega allí su calor (DPO, secc. 5.5.1). En promedio zonal, la onda corta y el calor latente casi se compensan, y <strong>el flujo neto es una pequeña diferencia entre términos grandes</strong> (OCN 620, secc. 4.3). Cerca de Hawái, por ejemplo, el sol calienta mucho, pero los alisios evaporan casi lo mismo.</p>
+
+<p>Esa diferencia pequeña es difícil de medir. El flujo neto promediado sobre todo el océano debería ser casi cero, porque el océano no se calienta ni se enfría rápidamente, pero los productos no lo cumplen: Stewart (secc. 5.5) cita 16 W/m² hacia el océano con los datos de barcos de ICOADS, 3.7 W/m² hacia el océano con el reanálisis de ECMWF y 5.8 W/m² hacia afuera con el de NCEP. Para que los mapas sean coherentes, se corrigen con la condición de que los transportes de calor sean los observados (Stewart, fig. 5.7).</p>
+
+<p>Esa entrega de calor del océano es la que mueve a la atmósfera. Solo un 20 % de la radiación solar se absorbe directamente en la atmósfera, y un 49 % en el océano y la tierra (Stewart, secc. 5.6). El océano tropical, para no calentarse, evapora agua. Los alisios llevan ese vapor a la zona de convergencia intertropical, donde se condensa como lluvia y libera su calor latente, que calienta la atmósfera hasta 125 W/m² en promedio anual.</p>
+
+<h2 id="transporte">El transporte meridional de calor</h2>
+
+<p>En los trópicos el planeta gana más energía de la que emite, y en las latitudes altas emite más de la que gana. Como en promedio de varios años no se calienta ni se enfría, el océano y la atmósfera juntos deben llevar calor hacia los polos: es el <strong>transporte meridional de calor</strong> (Stewart, secc. 5.7). Si \(Q(\varphi)\) es el flujo neto medio en una banda de latitud, el transporte hacia el norte a través de la latitud \(\varphi\) es la integral de todo lo que gana el planeta al sur de ella:</p>
+
+$$\mathcal{T}(\varphi) = \int_{-\pi/2}^{\varphi} Q(\varphi')\,2\pi R^2\cos\varphi'\,d\varphi' .$$
+
+<p>Así se calcula el transporte total, con el flujo neto en el tope de la atmósfera medido por satélites. Trenberth y Caron (2001), citados por Stewart, encuentran un máximo de unos <strong>6 PW</strong> (\(6\times10^{15}\) W) hacia cada polo cerca de 35° de latitud. Para la parte del océano hay tres métodos (Stewart, secc. 5.7):</p>
+
+<ul>
+<li><strong>Flujo superficial</strong>: integrar los flujos aire-mar como en la ecuación anterior. Arrastra todos sus errores.</li>
+<li><strong>Directo</strong>: medir la velocidad y la temperatura en una sección que cruce toda una cuenca, de la superficie al fondo, y sumar el calor que pasa.</li>
+<li><strong>Residual</strong>: restar al total el transporte de la atmósfera, calculado con modelos meteorológicos.</li>
+</ul>
+
+<p>El bloque ilustra la integral con un perfil de flujo idealizado: \(Q \propto 1 - 3\sin^2\varphi\), que es positivo en los trópicos, negativo en latitudes altas y suma cero sobre la esfera. Su amplitud se elige para que el máximo del transporte sea de 6 PW.</p>
+
+<div class="py" data-titulo="del flujo neto al transporte meridional"><textarea>
+Re = 6.371e6
+phi = np.radians(np.linspace(-90, 90, 3601))
+forma = 1 - 3 * np.sin(phi)**2                              # suma cero sobre la esfera
+area = 2 * np.pi * Re**2 * np.cos(phi)                       # área por radián de latitud
+T1 = np.concatenate([[0], np.cumsum(0.5 * (forma[1:] * area[1:] + forma[:-1] * area[:-1]) * np.diff(phi))])
+A = 6e15 / T1.max()                                          # amplitud para que el máximo sea 6 PW
+Q, T = A * forma, A * T1
+k = np.argmax(T)
+print(f"amplitud necesaria: Q = {Q.max():.0f} W/m² en el ecuador y {Q.min():.0f} W/m² en los polos")
+print(f"el máximo del transporte está en {np.degrees(phi[k]):.1f}°N · Q cambia de signo en {np.degrees(np.arcsin(1 / np.sqrt(3))):.1f}°")
+print(f"promedio global de Q: {np.sum(Q * area) / np.sum(area):.2e} W/m²")
+print(f"si el océano lleva el 22 % en el hemisferio norte (Trenberth y Caron): {0.22 * T.max() / 1e15:.1f} PW")
+
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.4), sharex=True)
+ax[0].plot(np.degrees(phi), Q); ax[0].axhline(0, color="0.6", lw=0.8); ax[0].set(xlabel="latitud (°)", ylabel="Q neto (W/m²)")
+ax[1].plot(np.degrees(phi), T / 1e15); ax[1].axhline(0, color="0.6", lw=0.8); ax[1].set(xlabel="latitud (°)", ylabel="transporte hacia el norte (PW)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Un flujo de unos 60 W/m² de ganancia en el ecuador y el doble de pérdida en los polos basta para exigir 6 PW. El máximo cae donde el flujo cambia de signo, a 35°, porque ahí termina la región que gana calor: con este perfil coincide con la latitud de Trenberth y Caron, aunque no hay que darle más valor que el de una ilustración. El reparto entre océano y atmósfera no es parejo. A 35°, el océano lleva solo un 22 % del total en el hemisferio norte y un 8 % en el sur; solo en los trópicos es comparable a la atmósfera (Stewart, secc. 5.7). DPO (secc. 5.6) da para el océano un máximo de 1 a 2 PW entre 20° y 30° de latitud en cada hemisferio.</p>
+
+<p>DPO (secc. 5.6) destaca un resultado contraintuitivo que aparece en todos los productos: <strong>en el Atlántico, incluido el Atlántico sur, el calor va hacia el norte</strong>, hacia el ecuador en el hemisferio sur. La causa es la enorme pérdida de calor del Atlántico subpolar y los mares nórdicos, que se alimenta con agua cálida que sube por todo el Atlántico y regresa al sur como agua profunda y fría. Es la circulación de vuelco del módulo 10. El Pacífico, que no tiene ese vuelco, lleva calor hacia ambos polos.</p>
+
+<h2 id="capa">Balance local y capa de mezcla</h2>
+
+<p>El calor que entra por la superficie se reparte en la <strong>capa de mezcla</strong> del módulo 02. Si un flujo neto \(Q\) actúa sobre una capa bien mezclada de espesor \(h\), y no hay intercambio con el agua de abajo ni con los lados, su temperatura cambia a un ritmo</p>
+
+$$\frac{dT}{dt} = \frac{Q}{\rho\,c_p\,h},$$
+
+<p>con \(c_p \approx 4000\) J/(kg K) para el agua de mar (Stewart, ec. 5.2 y 5.3). La gran capacidad calorífica del agua es lo que hace del océano el regulador del clima. Stewart (secc. 5.1) compara cuánto calor guarda cada metro cuadrado entre el verano y el invierno: el mar intercambia calor con unos 100 m de agua y cambia unos 10 °C; la tierra, con 1 m de roca y unos 20 °C.</p>
+
+<div class="py" data-titulo="cuánto calor guarda el mar y qué tan rápido cambia"><textarea>
+cp_w, rho = 4000.0, 1025.0
+E_mar = 4000 * 1000 * 100 * 10                               # Cp · masa (100 m de agua, 1000 kg/m³) · ΔT de 10 °C
+E_tierra = 800 * 3000 * 1 * 20                               # Cp de la roca · masa (1 m, 3000 kg/m³) · ΔT de 20 °C
+print(f"mar: {E_mar:.1e} J/m² · tierra: {E_tierra:.1e} J/m² · razón: {E_mar / E_tierra:.0f}")
+
+anio = 365.25 * 86400
+print(f"\n15 W/m² durante un año en 100 m de agua: ΔT = {15 * anio / (rho * cp_w * 100):.2f} °C")
+for h in [10, 50, 100]:
+    print(f"capa de mezcla de {h:3d} m con Q = 100 W/m²: {100 * 86400 / (rho * cp_w * h) * 30:.2f} °C por mes")
+
+# ¿cuánta onda corta atraviesa la capa de mezcla? con el ajuste de dos exponenciales del agua más clara
+for h in [5, 10, 20, 50]:
+    print(f"h = {h:2d} m: escapa por debajo un {100 * dos(h, *p):4.1f} % de la onda corta que entra")
+</textarea></div>
+
+<p>El mar guarda unas 83 veces más calor que la tierra en el ciclo estacional. Stewart redondea a 100, y de ahí que la oscilación anual de la temperatura del aire sobre los continentes llegue a 40 °C, y a 60 °C en Siberia, mientras sobre el océano y en las costas es de menos de 10 °C. Los 15 W/m² que Stewart pone como meta de exactitud cambian en algo más de 1 °C por año la temperatura de una columna de 100 m, lo que muestra por qué ese error importa. Una capa de mezcla delgada responde rápido: con 100 W/m², una capa de 10 m se calienta unos 6 °C en un mes, y una de 100 m, menos de 1 °C. Y si la capa es delgada, parte del sol la atraviesa: con agua muy clara, un 22 % de la onda corta pasa por debajo de 10 m según la tabla (24 % con el ajuste de dos exponenciales) y calienta el agua de abajo, algo que DPO (secc. 5.4.3.2) señala como común en latitudes bajas.</p>
+
+<p>Este balance es incompleto a propósito. En el océano real, la capa de mezcla también cambia de espesor: el viento y el enfriamiento la profundizan y arrastran agua más fría de abajo, y el calentamiento la reestratifica (módulo 02). Además, las corrientes traen o se llevan calor, el término \(Q_V\) de Stewart, que sobre las corrientes de frontera oeste es tan grande como los flujos de superficie.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Un invernadero de dos capas (OCN 620, tarea 1)</span>
+<p>Extiende el modelo de una capa a dos capas atmosféricas, cada una transparente a la onda corta y con absorción \(e\) de la onda larga que le llega. Plantea el balance arriba de todo, entre las dos capas y entre el suelo y la capa inferior, y resuélvelo para \(U\). (a) Con \(I = 240\) W/m² y \(e = 0.9\), ¿qué temperatura tiene el suelo? Compárala con la de una capa. (b) ¿Qué \(e\) haría falta para que el suelo estuviera a 14 °C?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(B_1\) y \(B_2\) para las dos capas, los tres balances son</p>
+$$\begin{aligned} 0 &= -I + (1-e)^2 U + (1-e)\,eB_1 + eB_2 ,\\ 0 &= -I + (1-e)\,U + eB_1 - eB_2 ,\\ 0 &= -I + U - eB_1 - (1-e)\,eB_2 . \end{aligned}$$
+<div class="py" data-titulo="solución 1"><textarea>
+from scipy.optimize import brentq
+I = 240.0
+def U_dos(e):                                               # resuelve el sistema lineal 3×3
+    M = np.array([[(1 - e)**2, (1 - e) * e, e], [(1 - e), e, -e], [1, -e, -(1 - e) * e]])
+    return np.linalg.solve(M, [I, I, I])[0]
+for e in [0.9]:
+    U1, U2 = I / (1 - e / 2), U_dos(e)
+    print(f"e = {e}: una capa U = {U1:.0f} W/m², T = {(U1 / sigma) ** 0.25:.0f} K · dos capas U = {U2:.0f} W/m², "
+          f"T = {(U2 / sigma) ** 0.25:.0f} K · fórmula (2+e)/(2−e)·I = {(2 + e) / (2 - e) * I:.0f}")
+T14 = 287.15
+e14 = brentq(lambda e: U_dos(e) - sigma * T14**4, 0.01, 0.99)
+print(f"para 14 °C con dos capas: e = {e14:.2f} · fórmula 2(σT⁴ − I)/(σT⁴ + I) = {2 * (sigma * T14**4 - I) / (sigma * T14**4 + I):.2f}")
+</textarea></div>
+<p>El sistema da \(U = \frac{2+e}{2-e}\,I\), unos 633 W/m² y 325 K (52 °C) con \(e = 0.9\), contra 296 K con una capa: cada capa más atrapa más radiación. Para 14 °C basta \(e \approx 0.5\), como en la solución del curso. El modelo es demasiado simple para dar \(e\) en serio, pero muestra que la temperatura de la superficie depende de cuántas veces se absorbe y reemite la onda larga antes de salir.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · CO₂ y calentamiento del océano (OCN 620, tarea 1)</span>
+<p>El forzamiento radiativo adicional del CO₂ crece con el logaritmo de su concentración: \(\Delta H = \alpha_r \ln\!\big(X(t)/X(t_0)\big)\), con \(\alpha_r = 5.4\) W/m². Las mediciones de Mauna Loa dan unos 315 ppm en 1958 y 415 ppm en 2020. (a) ¿Cuánto es \(\Delta H\)? (b) Si el forzamiento creció de forma aproximadamente lineal, toma su promedio y estima cuánto se habría calentado una capa superior de 500 m, con \(\rho = 1000\) kg/m³ y \(c_p = 4000\) J/(kg K), si todo ese calor se hubiera quedado en ella.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+dH = 5.4 * np.log(415 / 315)
+dt = (2020 - 1958) * anio
+print(f"ΔH = {dH:.2f} W/m² · promedio ≈ {dH / 2:.2f} W/m² · ΔT = {dH / 2 * dt / (1000 * 4000 * 500):.2f} °C en 500 m")
+</textarea></div>
+<p>(a) Unos 1.5 W/m². (b) Con un promedio de 0.75 W/m² durante 62 años, la capa se calentaría unos 0.7 °C, como en la solución del curso (que usa 63 años y obtiene 0.75 °C). Es una cota: parte del calor se queda en la atmósfera o se va al espacio, y parte baja a más de 500 m. Comparado con los ±15 W/m² de exactitud de los flujos (Stewart), el forzamiento es pequeño, pero actúa todo el tiempo y en todas partes.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Cuánta agua evapora el calor latente (OCN 620, tarea 1)</span>
+<p>En algunas regiones el océano pierde en promedio unos 175 W/m² de calor latente. ¿Qué masa de agua se evapora por metro cuadrado en un año? ¿Qué espesor de agua es?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+E = 175 * anio / Lv
+print(f"masa evaporada: {E:.0f} kg/m² por año · espesor: {E / 1000:.1f} m (con 1000 kg/m³)")
+</textarea></div>
+<p>Unos 2200 kg/m², más de 2 m de agua por año. La solución del curso redondea el año a \(3\times10^7\) s y obtiene 2 m. Es del orden de los 200 cm/año que DPO da para los alisios: esas regiones serían mucho más saladas si las corrientes no trajeran agua más dulce.</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m08-vorticidad.html">← 08 · Vorticidad y los giros oceánicos</a><a href="m10-abisal.html">10 · Circulación meridional y abisal →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-inv canvas');
+  const sE = document.getElementById('in-e'), sA = document.getElementById('in-a');
+  const sigma = 5.67e-8, S = 1368;
+  function dibujar() {
+    const e = +sE.value, a = +sA.value, I = S / 4 * (1 - a);
+    document.getElementById('in-e-v').textContent = e.toFixed(2);
+    document.getElementById('in-a-v').textContent = a.toFixed(2);
+    const es = [], Tg = [];
+    for (let k = 0; k <= 100; k++) { const ee = k / 100; es.push(ee); Tg.push(Math.pow(I / (1 - ee / 2) / sigma, 0.25)); }
+    const U = I / (1 - e / 2), T = Math.pow(U / sigma, 0.25), Ta = Math.pow(0.5, 0.25) * T;
+    Curso.graf(cv, [
+      { x: es, y: Tg, color: 0, ancho: 2, nombre: 'temperatura del suelo' },
+      { x: [0, 1], y: [288, 288], color: 4, ancho: 1.2, guiones: [5, 4], nombre: '288 K' },
+      { x: [e], y: [T], color: 1, puntos: 7, soloPuntos: true, nombre: 'e elegido' },
+    ], { xlim: [0, 1], ylim: [190, 320], aspecto: 0.5, xlab: 'absorción de onda larga e', ylab: 'T del suelo (K)' });
+    document.getElementById('in-lect').textContent =
+      `I absorbida = ${I.toFixed(0)} W/m² · suelo: U = ${U.toFixed(0)} W/m², T = ${T.toFixed(0)} K (${(T - 273.15).toFixed(0)} °C) · atmósfera: ${Ta.toFixed(0)} K`;
+  }
+  [sE, sA].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

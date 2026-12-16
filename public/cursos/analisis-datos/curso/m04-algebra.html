@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · Álgebra lineal para datos · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">04 · Álgebra lineal</div>
+  <ol>
+    <li><a href="#intro">Por qué matrices</a></li>
+    <li><a href="#vectores">Vectores, bases y rango</a></li>
+    <li><a href="#proyeccion">Proyección y Gram-Schmidt</a></li>
+    <li><a href="#matrices">Matrices especiales e inversa</a></li>
+    <li><a href="#derivadas">Derivadas con matrices</a></li>
+    <li><a href="#propios">Valores y vectores propios</a></li>
+    <li><a href="#svd">Descomposición en valores singulares</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 04</span><h1 id="intro">Álgebra lineal para datos</h1></div>
+
+<p class="lead">Ajustar una recta, separar una marea en constituyentes, interpolar un mapa o encontrar los modos de variabilidad de la temperatura del mar: los métodos de los próximos módulos terminan en el mismo lugar, <strong class="c">resolver o descomponer una matriz</strong>. Este módulo reúne las herramientas de álgebra lineal que necesitaremos y su interpretación geométrica.</p>
+
+<p>Gille (SIOC 221B, clase 11) plantea el problema central así: buscamos el vector de parámetros \(\mathbf m\) que minimiza \(\lVert \mathbf G\mathbf m - \mathbf d\rVert^2\), donde \(\mathbf d\) son los datos y la matriz \(\mathbf G\) describe el modelo. \(\mathbf G\) transforma un vector de parámetros en un vector de datos, y el lenguaje de los espacios vectoriales permite ver esa transformación en términos geométricos: qué combinaciones de parámetros determinan bien los datos y cuáles no.</p>
+
+<p>Si ya conoces bien estos conceptos, puedes leer este módulo como un repaso de notación. La notación sigue las convenciones del curso: vectores en minúscula negrita, matrices en mayúscula negrita.</p>
+
+<h2 id="vectores">Vectores, bases y rango</h2>
+
+<p>Para dos vectores \(\mathbf u, \mathbf v\) de \(N\) componentes, el <strong>producto escalar</strong> y la <strong>norma</strong> son (Pallàs, 2013, p. 45)</p>
+$$(\mathbf u, \mathbf v) = \mathbf u^T\mathbf v = \sum_{i=1}^{N} u_i v_i, \qquad \lVert\mathbf u\rVert = (\mathbf u^T\mathbf u)^{1/2}.$$
+<p>Los vectores son <strong>ortogonales</strong> si \(\mathbf u^T\mathbf v = 0\), y <strong>ortonormales</strong> si además tienen norma 1. Una <strong>combinación lineal</strong> de \(\mathbf f_1, \dots, \mathbf f_K\) es \(\mathbf g = \sum_i \alpha_i\mathbf f_i\). Los vectores son <strong>linealmente independientes</strong> si la única combinación que da el vector nulo es la de todos los \(\alpha_i = 0\); si no, alguno puede escribirse como combinación de los demás (Gille, SIOC 221B, clase 11).</p>
+
+<p>El conjunto de todas las combinaciones lineales de unos vectores fijos es un <strong>subespacio</strong>. Una <strong>base</strong> es un conjunto de vectores independientes que genera el espacio; todas las bases de un espacio tienen el mismo número de vectores, su <strong>dimensión</strong>. Para una matriz \(\mathbf G\) de \(N \times M\), el espacio de las filas (en \(\mathbb R^M\)) y el de las columnas (en \(\mathbb R^N\)) tienen la misma dimensión: el <strong>rango</strong> de \(\mathbf G\). Si el rango es igual al menor de \(N\) y \(M\), la matriz es de <strong>rango completo</strong> (Gille, SIOC 221B, clase 11).</p>
+
+<div class="caja"><span class="t">El rango, en oceanografía</span>
+<p>Si queremos ajustar una marea con dos constituyentes cuyas frecuencias no se separan en la duración del registro (el criterio de Rayleigh del módulo 10), las columnas de \(\mathbf G\) que las representan son casi paralelas: casi dependientes. La matriz es casi deficiente en rango, y el ajuste no puede distinguir una constituyente de la otra. El rango no es un tecnicismo: dice qué puede y qué no puede aprender un ajuste de los datos.</p></div>
+
+<h2 id="proyeccion">Proyección y Gram-Schmidt</h2>
+
+<p>La <strong>proyección</strong> de \(\mathbf v\) sobre un vector unitario \(\mathbf u\) es \((\mathbf u^T\mathbf v)\,\mathbf u\): la componente de \(\mathbf v\) en la dirección de \(\mathbf u\). Lo que queda, \(\mathbf v - (\mathbf u^T\mathbf v)\mathbf u\), es ortogonal a \(\mathbf u\). Repitiendo la idea se construye una base ortonormal a partir de vectores cualesquiera, con el proceso de <strong>Gram-Schmidt</strong> (Pallàs, 2013, p. 46): dados \(\mathbf u_1, \dots, \mathbf u_{k-1}\) ya ortonormales,</p>
+$$\mathbf w_k = \mathbf v_k - \sum_{i=1}^{k-1} (\mathbf u_i^T\mathbf v_k)\,\mathbf u_i, \qquad \mathbf u_k = \frac{\mathbf w_k}{\lVert\mathbf w_k\rVert}.$$
+
+<div class="py" data-titulo="Gram-Schmidt"><textarea>
+import numpy as np
+
+def gram_schmidt(V):
+    """Ortonormaliza las columnas de V (deben ser independientes)."""
+    U = np.zeros_like(V, dtype=float)
+    for k in range(V.shape[1]):
+        w = V[:, k] - U[:, :k] @ (U[:, :k].T @ V[:, k])   # quita las proyecciones sobre los anteriores
+        U[:, k] = w / np.linalg.norm(w)
+    return U
+
+V = np.array([[1., 2., 1.], [0., 2., 0.], [2., 3., 1.], [1., 1., 0.]])
+U = gram_schmidt(V)
+print("U =\n", U.round(4))
+print("UᵀU (debe ser la identidad):\n", (U.T @ U).round(10))
+Q, R = np.linalg.qr(V)
+print("coincide con la descomposición QR de NumPy (salvo signos):", np.allclose(np.abs(Q), np.abs(U)))
+</textarea></div>
+
+<p>Gram-Schmidt es la idea detrás de la descomposición \(\mathbf V = \mathbf Q\mathbf R\), con \(\mathbf Q\) de columnas ortonormales y \(\mathbf R\) triangular superior. En la práctica se usa la versión de las librerías numéricas, más estable frente al redondeo que la fórmula directa.</p>
+
+<h2 id="matrices">Matrices especiales e inversa</h2>
+
+<table>
+<thead><tr><th>Matriz</th><th>Definición</th><th>Ejemplo en el curso</th></tr></thead>
+<tbody>
+<tr><td>Simétrica</td><td>\(\mathbf A^T = \mathbf A\)</td><td>Matrices de covarianza</td></tr>
+<tr><td>Ortogonal</td><td>\(\mathbf A\mathbf A^T = \mathbf A^T\mathbf A = \mathbf I\)</td><td>Rotaciones, bases de FEOs</td></tr>
+<tr><td>Diagonal</td><td>\(a_{ij} = 0\) si \(i \ne j\)</td><td>Varianzas de componentes no correlacionadas</td></tr>
+<tr><td>Singular</td><td>\(\det\mathbf A = 0\): filas dependientes, sin inversa</td><td>Ajustes mal planteados</td></tr>
+</tbody>
+</table>
+<p>(Pallàs, 2013, pp. 47–49). La <strong>inversa</strong> de una matriz cuadrada cumple \(\mathbf A^{-1}\mathbf A = \mathbf A\mathbf A^{-1} = \mathbf I\), y si existe, la única solución de \(\mathbf A\mathbf x = \mathbf b\) es \(\mathbf x = \mathbf A^{-1}\mathbf b\) (Pallàs, 2013, p. 49). Dos propiedades que usaremos: \((\mathbf A\mathbf B)^T = \mathbf B^T\mathbf A^T\) y \((\mathbf A\mathbf B)^{-1} = \mathbf B^{-1}\mathbf A^{-1}\) (Pallàs, 2013, p. 54).</p>
+
+<p>La matriz de <strong>rotación</strong> en el plano,</p>
+$$\mathbf R = \begin{pmatrix}\cos\theta & -\sin\theta\\ \sin\theta & \cos\theta\end{pmatrix},$$
+<p>gira un vector un ángulo \(\theta\) en sentido antihorario (Pallàs, 2013, pp. 47–48). Es ortogonal: conserva longitudes. La usaremos para rotar corrientes a ejes a lo largo y a través de la costa.</p>
+
+<div class="caja aviso"><span class="t">No calcules inversas para resolver sistemas</span>
+<p>Para resolver \(\mathbf A\mathbf x = \mathbf b\) usa <code>np.linalg.solve(A, b)</code> (o <code>lstsq</code> si el sistema no es cuadrado), no <code>np.linalg.inv(A) @ b</code>. Las librerías resuelven el sistema factorizando la matriz, por ejemplo con la descomposición LU que describe Pallàs (2013, pp. 50–52), lo que es más rápido y menos sensible al redondeo que formar la inversa explícitamente.</p></div>
+
+<h2 id="derivadas">Derivadas con matrices</h2>
+
+<p>Para minimizar una función de un vector, como el error cuadrático de un ajuste, hay que derivar respecto a ese vector. Con \(\mathbf A\) independiente de \(\mathbf x\) y \(\mathbf y\), Pallàs (2013, pp. 54–55) da estas reglas, escritas como vectores fila:</p>
+$$\frac{\partial(\mathbf A\mathbf x)}{\partial\mathbf x} = \mathbf A, \qquad \frac{\partial(\mathbf y^T\mathbf A\mathbf x)}{\partial\mathbf x} = \mathbf y^T\mathbf A, \qquad \frac{\partial(\mathbf x^T\mathbf A\mathbf x)}{\partial\mathbf x} = \mathbf x^T(\mathbf A + \mathbf A^T).$$
+<p>Si \(\mathbf A\) es simétrica, la última se reduce a \(2\mathbf x^T\mathbf A\), el análogo de \(d(ax^2)/dx = 2ax\). Con ellas obtendremos las ecuaciones normales de mínimos cuadrados en el módulo 05. Una regla de derivación siempre se puede comprobar con diferencias finitas:</p>
+
+<div class="py" data-titulo="comprobación numérica de una derivada matricial"><textarea>
+import numpy as np
+
+rng = np.random.default_rng(0)
+A = rng.normal(size=(4, 4))            # no simétrica
+x = rng.normal(size=4)
+f = lambda x: x @ A @ x                # el escalar xᵀAx
+
+analitica = x @ (A + A.T)
+h = 1e-6
+numerica = np.array([(f(x + h*e) - f(x - h*e)) / (2*h) for e in np.eye(4)])
+print("analítica :", analitica.round(6))
+print("numérica  :", numerica.round(6))
+</textarea></div>
+
+<h2 id="propios">Valores y vectores propios</h2>
+
+<p>Un número \(\lambda\) es un <strong>valor propio</strong> de la matriz cuadrada \(\mathbf A\) si existe un vector no nulo \(\mathbf x\), su <strong>vector propio</strong>, tal que</p>
+$$\mathbf A\mathbf x = \lambda\mathbf x .$$
+<p>La matriz no cambia la dirección de \(\mathbf x\): solo la estira, la acorta o le cambia el sentido. Los valores propios son las raíces del polinomio característico \(\det(\mathbf A - \lambda\mathbf I) = 0\) (Pallàs, 2013, pp. 52–53).</p>
+
+<p>Gille (SIOC 221B, clase 12) muestra por qué importan con un ejemplo físico: dos cuentas sobre una cuerda tensa. Sus ecuaciones de movimiento están acopladas, pero se desacoplan al escribirlas en la base de vectores propios de \(\mathbf A = \begin{pmatrix} 2 & -1\\ -1 & 2\end{pmatrix}\), con valores propios 1 y 3: un modo con las dos cuentas en fase y otro en oposición. Cada modo evoluciona por separado. <strong>Los vectores propios son las coordenadas más convenientes de un sistema</strong>, y esa idea es la base de las FEOs del módulo 09.</p>
+
+<p>Para una matriz simétrica, como una covarianza, los vectores propios son ortogonales y se puede escribir (Gille, SIOC 221B, clase 12)</p>
+$$\mathbf A = \mathbf P\mathbf D\mathbf P^T, \qquad \mathbf A^{-1} = \mathbf P\mathbf D^{-1}\mathbf P^T,$$
+<p>con \(\mathbf P\) ortogonal (los vectores propios en columnas) y \(\mathbf D\) diagonal (los valores propios). La inversa existe si ningún valor propio es cero, y el cociente entre el mayor y el menor, el <strong>número de condición</strong>, indica qué tan sensible es la inversión a los errores numéricos.</p>
+
+<p><strong>Ejemplo: los ejes principales de una corriente.</strong> Las componentes este \(u\) y norte \(v\) de una corriente cerca de la costa suelen estar correlacionadas. Gille (SIOC 221B, clase 4) busca el ángulo \(\theta\) que hace no correlacionadas las componentes rotadas, y obtiene</p>
+$$\tan 2\theta = \frac{2\,\langle u'v'\rangle}{\langle u'^2\rangle - \langle v'^2\rangle}.$$
+<p>Ese mismo eje es el vector propio principal de la matriz de covarianza de \((u, v)\), y los valores propios son las varianzas a lo largo de los ejes mayor y menor de la <strong>elipse de variabilidad</strong>.</p>
+
+<div class="py" data-titulo="ejes principales por valores propios"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(1)
+N = 3000
+a_lo_largo = rng.normal(0, 0.30, N)          # m/s, variabilidad a lo largo de la costa
+a_traves = rng.normal(0, 0.08, N)            # m/s, variabilidad a través de la costa
+ang = np.deg2rad(35)                         # la costa está girada 35° respecto al este
+u = a_lo_largo*np.cos(ang) - a_traves*np.sin(ang)
+v = a_lo_largo*np.sin(ang) + a_traves*np.cos(ang)
+
+C = np.cov(u, v)
+lam, P = np.linalg.eigh(C)                   # eigh: para matrices simétricas, valores en orden creciente
+eje = P[:, -1]
+theta_eig = np.rad2deg(np.arctan2(eje[1], eje[0])) % 180
+theta_gille = np.rad2deg(0.5 * np.arctan2(2*C[0, 1], C[0, 0] - C[1, 1])) % 180
+print(f"ángulo del eje mayor: vectores propios {theta_eig:.1f}°, fórmula de Gille {theta_gille:.1f}°")
+print(f"desviaciones a lo largo de los ejes: {np.sqrt(lam[::-1]).round(3)} m/s (verdaderas 0.30 y 0.08)")
+
+plt.plot(u, v, ".", ms=1.5, alpha=0.4)
+for l, p in zip(lam, P.T):
+    plt.plot([0, 2*np.sqrt(l)*p[0]], [0, 2*np.sqrt(l)*p[1]], lw=2.5)
+plt.gca().set_aspect("equal"); plt.xlabel("u (m/s)"); plt.ylabel("v (m/s)")
+plt.show()
+</textarea></div>
+
+<h2 id="svd">Descomposición en valores singulares</h2>
+
+<p>Los valores propios solo tienen sentido para matrices cuadradas. Para una matriz \(\mathbf G\) cualquiera, de \(N \times M\), siempre existe la <strong>descomposición en valores singulares</strong> (SVD) (Gille, SIOC 221B, clase 13):</p>
+$$\mathbf G = \mathbf U\mathbf S\mathbf V^T,$$
+<p>con \(\mathbf U\) (\(N\times N\)) y \(\mathbf V\) (\(M\times M\)) ortogonales y \(\mathbf S\) diagonal, con los <strong>valores singulares</strong> \(s_1 \ge s_2 \ge \dots \ge 0\). Gille muestra de dónde salen: \(\mathbf G^T\mathbf G = \mathbf V(\mathbf S^T\mathbf S)\mathbf V^T\) y \(\mathbf G\mathbf G^T = \mathbf U(\mathbf S\mathbf S^T)\mathbf U^T\), de modo que las columnas de \(\mathbf V\) y de \(\mathbf U\) son los vectores propios de esas dos matrices simétricas, y los cuadrados de los valores singulares son sus valores propios. <strong>El número de valores singulares distintos de cero es el rango</strong> de \(\mathbf G\).</p>
+
+<p><strong>Interpretación geométrica.</strong> De \(\mathbf G\mathbf V = \mathbf U\mathbf S\) se sigue \(\mathbf G\mathbf v_i = s_i\mathbf u_i\): la matriz lleva cada vector \(\mathbf v_i\) a la dirección \(\mathbf u_i\), multiplicado por \(s_i\). En dos dimensiones, \(\mathbf G\) transforma el círculo unidad en una elipse cuyos semiejes son \(s_1\mathbf u_1\) y \(s_2\mathbf u_2\). Toda transformación lineal es una rotación (\(\mathbf V^T\)), un estiramiento a lo largo de los ejes (\(\mathbf S\)) y otra rotación (\(\mathbf U\)).</p>
+
+<div class="demo" id="demo-svd">
+  <div class="t">La SVD de una matriz de 2 × 2: el círculo se vuelve elipse</div>
+  <canvas width="700" height="330"></canvas>
+  <div class="ctl">
+    <label>a <input type="range" id="s-a" min="-2" max="2" step="0.05" value="1.5"> <span id="s-a-v"></span></label>
+    <label>b <input type="range" id="s-b" min="-2" max="2" step="0.05" value="0.6"> <span id="s-b-v"></span></label>
+    <label>c <input type="range" id="s-c" min="-2" max="2" step="0.05" value="0.3"> <span id="s-c-v"></span></label>
+    <label>d <input type="range" id="s-d" min="-2" max="2" step="0.05" value="0.8"> <span id="s-d-v"></span></label>
+  </div>
+  <div class="lect" id="s-lect"></div>
+</div>
+
+<p>En la demostración, \(\mathbf G = \begin{pmatrix} a & b\\ c & d\end{pmatrix}\). El círculo gris es el círculo unidad; la curva de color, su imagen. Las líneas marcan \(\mathbf v_1, \mathbf v_2\) (punteadas, sobre el círculo) y \(s_1\mathbf u_1, s_2\mathbf u_2\) (continuas, los semiejes de la elipse). Si haces \(ad = bc\), las columnas quedan paralelas, \(s_2 = 0\) y la elipse se aplasta en un segmento: la matriz pierde rango.</p>
+
+<p>La SVD resuelve el problema de mínimos cuadrados aun cuando la matriz es deficiente en rango. Gille (SIOC 221B, clase 13) muestra que, al escribir el error en la base de \(\mathbf U\) y \(\mathbf V\),</p>
+$$\lVert\mathbf G\mathbf m - \mathbf d\rVert^2 = \lVert\mathbf S_K\tilde{\mathbf m}_K - \tilde{\mathbf d}_K\rVert^2 + \lVert\tilde{\mathbf d}_0\rVert^2, \qquad \tilde{\mathbf m} = \mathbf V^T\mathbf m,\ \ \tilde{\mathbf d} = \mathbf U^T\mathbf d,$$
+<p>donde \(K\) es el rango. Las primeras \(K\) componentes de \(\tilde{\mathbf m}\) se fijan con \(\mathbf S_K\tilde{\mathbf m}_K = \tilde{\mathbf d}_K\); las restantes no afectan el error y forman el <strong>espacio nulo</strong>: combinaciones de parámetros que los datos no pueden ver. La solución de norma mínima las pone en cero. Volveremos a esto en los módulos 05 y 06.</p>
+
+<div class="py" data-titulo="SVD: rango y espacio nulo"><textarea>
+import numpy as np
+
+# Modelo con una columna repetida: los parámetros 2 y 3 no se pueden separar
+G = np.array([[1., 0., 0.],
+              [1., 1., 1.],
+              [1., 2., 2.],
+              [1., 3., 3.]])
+U, s, Vt = np.linalg.svd(G)
+print("valores singulares:", s.round(6))
+K = np.sum(s > 1e-10 * s[0])
+print("rango:", K)
+print("dirección del espacio nulo (última fila de Vᵀ):", Vt[-1].round(4))
+print("G · (espacio nulo) =", (G @ Vt[-1]).round(12))
+
+d = np.array([0.1, 1.9, 4.2, 5.8])
+m_min = np.linalg.pinv(G) @ d                 # solución de norma mínima (seudoinversa, vía SVD)
+print("solución de norma mínima:", m_min.round(4))
+print("otra solución igual de buena:", (m_min + 3*Vt[-1]).round(4),
+      "→ mismo error:", np.allclose(G @ m_min, G @ (m_min + 3*Vt[-1])))
+</textarea></div>
+
+<p>Con dos columnas idénticas, el tercer valor singular es cero y el rango es 2. El vector del espacio nulo es proporcional a \((0, 1, -1)\): subir el parámetro 2 y bajar el 3 en la misma cantidad no cambia nada en los datos. Cualquier múltiplo de ese vector sumado a la solución da el mismo ajuste; la seudoinversa elige la de norma mínima.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Una matriz de 50 × 4 tiene valores singulares 12.1, 3.4, 0.9 y 1e-14. ¿Qué rango tiene?</div>
+  <button data-fb="El rango no puede superar el menor de 50 y 4; además, uno de los valores es cero a la precisión numérica.">50</button>
+  <button data-fb="Un valor singular de 1e-14 es cero en la práctica: las columnas no son independientes.">4</button>
+  <button data-ok data-fb="Tres valores singulares son claramente distintos de cero; 1e-14 es ruido de redondeo. Rango 3: una combinación de columnas está en el espacio nulo.">3</button>
+</div>
+
+<div class="quiz">
+  <div class="q">La matriz de covarianza de (u, v) de una corriente tiene valores propios 0.09 y 0.0064 m²/s². ¿Qué representan?</div>
+  <button data-ok data-fb="Son las varianzas a lo largo de los ejes mayor y menor: desviaciones de 0.30 y 0.08 m/s.">Las varianzas a lo largo de los ejes mayor y menor de la elipse de variabilidad</button>
+  <button data-fb="Las varianzas de u y v en los ejes este y norte son los elementos de la diagonal de la covarianza, no sus valores propios.">Las varianzas de las componentes este y norte</button>
+  <button data-fb="Los valores propios tienen unidades de varianza (m²/s²), no de velocidad.">Las velocidades máxima y mínima de la corriente</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Los modos de las cuentas en la cuerda</span>
+<p>Calcula los valores y vectores propios de la matriz de las cuentas sobre la cuerda, \(\mathbf A = \begin{pmatrix} 2 & -1\\ -1 & 2\end{pmatrix}\), y comprueba que \(\mathbf A = \mathbf P\mathbf D\mathbf P^T\). Repite con tres cuentas, \(\mathbf A = \begin{pmatrix} 2 & -1 & 0\\ -1 & 2 & -1\\ 0 & -1 & 2\end{pmatrix}\), y describe la forma de cada modo.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+import numpy as np
+
+for A in [np.array([[2., -1.], [-1., 2.]]),
+          np.array([[2., -1., 0.], [-1., 2., -1.], [0., -1., 2.]])]:
+    lam_c, P_c = np.linalg.eigh(A)
+    print("valores propios:", lam_c.round(4))
+    print("modos (columnas):\n", P_c.round(3))
+    print("A = P D Pᵀ:", np.allclose(A, P_c @ np.diag(lam_c) @ P_c.T), "\n")
+</textarea></div>
+<p>Con dos cuentas salen los valores 1 y 3, con los modos en fase \((1, 1)/\sqrt2\) y en oposición \((1, -1)/\sqrt2\), como en Gille (SIOC 221B, clase 12). Con tres cuentas los valores propios son \(2 - \sqrt2\), 2 y \(2 + \sqrt2\): el primer modo mueve las tres cuentas en el mismo sentido, con la central más desplazada; el segundo deja quieta la central y mueve las otras en oposición; el tercero alterna signos. Cuanto mayor el valor propio, más cambios de signo tiene el modo y mayor su frecuencia de oscilación, porque en el planteamiento de Gille (SIOC 221B, clase 12) \(\lambda = \omega^2 m l / T\), con \(m\) la masa de cada cuenta, \(l\) la separación y \(T\) la tensión.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · SVD y valores propios</span>
+<p>Para una matriz aleatoria \(\mathbf G\) de 6 × 3, comprueba numéricamente que los cuadrados de sus valores singulares son los valores propios de \(\mathbf G^T\mathbf G\), y que \(\mathbf G\mathbf v_i = s_i\mathbf u_i\) para cada \(i\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+import numpy as np
+
+rng = np.random.default_rng(2)
+G = rng.normal(size=(6, 3))
+U, s, Vt = np.linalg.svd(G, full_matrices=False)
+lam_g = np.linalg.eigvalsh(G.T @ G)[::-1]
+print("s²                  :", (s**2).round(6))
+print("valores propios GᵀG :", lam_g.round(6))
+for i in range(3):
+    print(f"‖G v{i+1} − s{i+1} u{i+1}‖ = {np.linalg.norm(G @ Vt[i] - s[i]*U[:, i]):.2e}")
+</textarea></div>
+<p>Las dos listas coinciden y las diferencias son del orden del redondeo. Es la relación \(\mathbf G^T\mathbf G = \mathbf V(\mathbf S^T\mathbf S)\mathbf V^T\) de Gille (SIOC 221B, clase 13). Calcular la SVD directamente es preferible a formar \(\mathbf G^T\mathbf G\): al elevar al cuadrado, los valores singulares pequeños se vuelven mucho más pequeños y pueden perderse en el redondeo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Rotar una corriente a ejes de costa</span>
+<p>Con las series <code>u</code> y <code>v</code> del bloque de los ejes principales, usa la matriz de rotación para obtener las componentes a lo largo y a través del eje mayor. Comprueba que quedan no correlacionadas y que sus varianzas son los valores propios.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+import numpy as np
+
+th = np.deg2rad(theta_eig)
+R = np.array([[np.cos(th), np.sin(th)], [-np.sin(th), np.cos(th)]])   # gira los ejes un ángulo θ
+lo_largo, traves = R @ np.vstack([u, v])
+Cr = np.cov(lo_largo, traves)
+print("covarianza en ejes rotados:\n", Cr.round(5))
+print("valores propios (bloque de los ejes):", lam[::-1].round(5))
+</textarea></div>
+<p>La covarianza cruzada queda en cero (a la precisión numérica) y la diagonal reproduce los valores propios. Para girar los <em>ejes</em> un ángulo \(\theta\) se usa la transpuesta de la matriz que gira los <em>vectores</em>; son las ecuaciones de rotación de Gille (SIOC 221B, clase 4). Este bloque usa variables del bloque de los ejes principales: ejecútalo primero.</p>
+</details></div>
+
+<div class="pie-mod"><a href="m03-dependencia.html">← 03 · Dependencia temporal</a><a href="m05-minimos-cuadrados.html">05 · Mínimos cuadrados →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-svd canvas');
+  const M = { l: 56, r: 12, t: 10, b: 38 };   // márgenes de Curso.graf
+  const ids = ['a', 'b', 'c', 'd'], el = Object.fromEntries(ids.map((k) => [k, document.getElementById('s-' + k)]));
+  function svd2(a, b, c, d) {
+    // eigen de GᵀG = [[p, q], [q, r]]
+    const p = a * a + c * c, q = a * b + c * d, r = b * b + d * d;
+    const tr = p + r, det = p * r - q * q, disc = Math.sqrt(Math.max(tr * tr / 4 - det, 0));
+    const l1 = tr / 2 + disc, l2 = Math.max(tr / 2 - disc, 0);
+    let v1 = Math.abs(q) > 1e-12 ? [l1 - r, q] : (p >= r ? [1, 0] : [0, 1]);
+    const n1 = Math.hypot(...v1); v1 = [v1[0] / n1, v1[1] / n1];
+    const v2 = [-v1[1], v1[0]];
+    const s1 = Math.sqrt(l1), s2 = Math.sqrt(l2);
+    const Gv = (v) => [a * v[0] + b * v[1], c * v[0] + d * v[1]];
+    return { s1, s2, v1, v2, g1: Gv(v1), g2: Gv(v2) };
+  }
+  function dibujar() {
+    const [a, b, c, d] = ids.map((k) => +el[k].value);
+    ids.forEach((k) => (document.getElementById('s-' + k + '-v').textContent = (+el[k].value).toFixed(2)));
+    const th = Array.from({ length: 201 }, (_, i) => (2 * Math.PI * i) / 200);
+    const cx = th.map(Math.cos), cy = th.map(Math.sin);
+    const ex = th.map((t) => a * Math.cos(t) + b * Math.sin(t)), ey = th.map((t) => c * Math.cos(t) + d * Math.sin(t));
+    const r = svd2(a, b, c, d);
+    // misma escala en los dos ejes, para que el círculo se vea redondo
+    const asp = 0.47, Wc = cv.clientWidth || cv.width, Hc = Math.round(Wc * asp);
+    const k = (Wc - M.l - M.r) / (Hc - M.t - M.b);
+    const seg = (v, col, gu) => ({ x: [0, v[0]], y: [0, v[1]], color: col, ancho: 2.4, guiones: gu });
+    Curso.graf(cv, [
+      { x: cx, y: cy, color: 4, ancho: 1.2 },
+      { x: ex, y: ey, color: 0, ancho: 2 },
+      seg(r.v1, 1, [5, 4]), seg(r.v2, 2, [5, 4]), seg(r.g1, 1), seg(r.g2, 2),
+    ], { xlim: [-3 * k, 3 * k], ylim: [-3, 3], aspecto: asp, xlab: 'x₁', ylab: 'x₂' });
+    document.getElementById('s-lect').textContent =
+      `s₁ = ${r.s1.toFixed(3)}, s₂ = ${r.s2.toFixed(3)}, det G = ${(a * d - b * c).toFixed(3)} (= s₁·s₂ en valor absoluto)` + (r.s2 < 1e-3 ? ' · rango 1' : '');
+  }
+  ids.forEach((k) => el[k].addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

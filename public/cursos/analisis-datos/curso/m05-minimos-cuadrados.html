@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Mínimos cuadrados · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">05 · Mínimos cuadrados</div>
+  <ol>
+    <li><a href="#intro">Datos y modelos</a></li>
+    <li><a href="#norma">¿Qué error minimizar?</a></li>
+    <li><a href="#normales">Las ecuaciones normales</a></li>
+    <li><a href="#bondad">Bondad del ajuste</a></li>
+    <li><a href="#incert">Incertidumbre y pesos</a></li>
+    <li><a href="#real">Caso real: ciclo estacional</a></li>
+    <li><a href="#restric">Ajustes con restricciones</a></li>
+    <li><a href="#xy">¿y sobre x o x sobre y?</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 05</span><h1 id="intro">Mínimos cuadrados</h1></div>
+
+<p class="lead">Una tendencia del nivel del mar, la amplitud del ciclo anual de la temperatura, la mezcla de masas de agua en una isopicna: son <strong class="c">parámetros de un modelo que se ajusta a los datos</strong>. Este módulo plantea el ajuste lineal por mínimos cuadrados, cómo juzgar el resultado y, sobre todo, cuánto confiar en los parámetros obtenidos.</p>
+
+<p>Gille (SIOC 221B, clase 7) escribe los \(N\) datos como un vector \(\mathbf d\) y los \(M\) parámetros del modelo como un vector \(\mathbf m\). Si el modelo es lineal en los parámetros, la relación entre ambos es una ecuación matricial</p>
+$$\mathbf d = \mathbf G\mathbf m ,$$
+<p>con \(\mathbf G\) de \(N \times M\). "Lineal" se refiere a los parámetros, no a la variable independiente: \(y = b_0 + b_1 x + b_2 x^2\) es lineal, pero \(y = b_0 + \sin(b_1 x)\) no lo es (Thomson y Emery, 2014, secc. 3.12.1; Pallàs, 2013, p. 55). El problema clásico es <strong>sobredeterminado</strong>: más datos que parámetros, \(N > M\).</p>
+
+<p>Toda la física del problema queda en las columnas de \(\mathbf G\). Algunos ejemplos que propone Gille (SIOC 221B, clases 7 y 8):</p>
+<table>
+<thead><tr><th>Modelo</th><th>Fila \(i\) de \(\mathbf G\)</th></tr></thead>
+<tbody>
+<tr><td>Nivel del mar con aceleración: \(\eta = \eta_0 + \alpha t + \beta t^2\)</td><td>\((1,\ t_i,\ t_i^2)\)</td></tr>
+<tr><td>Ciclo anual de la temperatura</td><td>\((1,\ \cos 2\pi t_i/365.25,\ \sin 2\pi t_i/365.25)\), \(t\) en días</td></tr>
+<tr><td>Media, tendencia y marea M2</td><td>\((1,\ t_i,\ \cos 2\pi t_i/T_{M2},\ \sin 2\pi t_i/T_{M2})\)</td></tr>
+<tr><td>Plano inclinado en el espacio</td><td>\((1,\ x_i,\ y_i)\)</td></tr>
+</tbody>
+</table>
+<p>Una onda de amplitud y fase desconocidas, \(A\cos(\omega t - \phi)\), no es lineal en \(A\) y \(\phi\); pero es igual a \(a\cos\omega t + b\sin\omega t\), que sí es lineal en \(a\) y \(b\). Por eso cada frecuencia ocupa dos columnas: después se recuperan \(A = \sqrt{a^2 + b^2}\) y \(\phi = \operatorname{atan2}(b, a)\).</p>
+
+<h2 id="norma">¿Qué error minimizar?</h2>
+
+<p>Con más ecuaciones que incógnitas, ningún \(\mathbf m\) cumple todas las ecuaciones a la vez: queda un error \(\mathbf e = \mathbf G\mathbf m - \mathbf d\). Gille (SIOC 221B, clase 7) enumera varias formas de medir su tamaño:</p>
+$$\lVert\mathbf e\rVert_1 = \sum_i |e_i|, \qquad \lVert\mathbf e\rVert_2 = \Big(\sum_i e_i^2\Big)^{1/2}, \qquad \lVert\mathbf e\rVert_\infty = \max_i |e_i| .$$
+<p>Cada norma pondera distinto los errores. La \(L_1\) da menos peso a los valores atípicos grandes que la \(L_2\); la \(L_\infty\) solo se ocupa del error más grande. Los mínimos cuadrados usan la \(L_2\) por dos razones: es matemáticamente manejable, porque no tiene el valor absoluto, y es la apropiada si los errores tienen distribución normal (Gille, SIOC 221B, clase 7). Thomson y Emery (2014, secc. 3.12.6) muestran esa conexión: con errores normales, el estimador de máxima verosimilitud de la media es el de mínimos cuadrados, el promedio.</p>
+
+<div class="demo" id="demo-norma">
+  <div class="t">Un dato atípico: ajuste L2 (mínimos cuadrados) frente a L1</div>
+  <canvas width="700" height="300"></canvas>
+  <div class="ctl">
+    <label>desplazamiento del último dato <input type="range" id="n-out" min="-8" max="8" step="0.1" value="5"> <span id="n-out-v"></span></label>
+  </div>
+  <div class="lect" id="n-lect"></div>
+</div>
+<p>Los datos siguen la recta \(y = 1 + 0.5x\) con ruido. Al mover el último punto, la recta \(L_2\) (azul) gira hacia él; la recta \(L_1\) (naranja, calculada por mínimos cuadrados iterativamente reponderados) casi no se mueve. Ninguna norma es "la correcta": la elección depende del problema y de qué tan creíbles sean los atípicos. En este curso usamos \(L_2\), y por eso el control de calidad del módulo 00 va antes del ajuste.</p>
+
+<h2 id="normales">Las ecuaciones normales</h2>
+
+<p>Minimizamos \(\epsilon = \mathbf e^T\mathbf e = (\mathbf G\mathbf m - \mathbf d)^T(\mathbf G\mathbf m - \mathbf d)\). Al expandir,</p>
+$$\epsilon = \mathbf m^T\mathbf G^T\mathbf G\mathbf m - 2\,\mathbf d^T\mathbf G\mathbf m + \mathbf d^T\mathbf d,$$
+<p>y con las reglas de derivación del módulo 04 (\(\mathbf G^T\mathbf G\) es simétrica), \(\partial\epsilon/\partial\mathbf m = 2\mathbf G^T\mathbf G\mathbf m - 2\mathbf G^T\mathbf d = 0\). Resultan las <strong>ecuaciones normales</strong> (Gille, SIOC 221B, clase 7; Pallàs, 2013, pp. 59–60; Thomson y Emery, 2014, ecs. 3.88–3.90):</p>
+$$\mathbf G^T\mathbf G\,\mathbf m = \mathbf G^T\mathbf d \quad\Longrightarrow\quad \hat{\mathbf m} = (\mathbf G^T\mathbf G)^{-1}\mathbf G^T\mathbf d .$$
+<p>Son \(M\) ecuaciones con \(M\) incógnitas. La solución existe si \(\mathbf G^T\mathbf G\) es invertible, es decir, si las columnas de \(\mathbf G\) son independientes (rango completo, módulo 04). Gille (SIOC 221B, clase 7) subraya que la invertibilidad es una propiedad del <em>modelo</em> que planteamos: si el problema no es invertible, el error está en cómo lo formulamos.</p>
+
+<p>Para una recta, \(y = b_0 + b_1 x\), las ecuaciones normales dan las fórmulas conocidas (Pallàs, 2013, pp. 56–57; Thomson y Emery, 2014, secc. 3.12.1):</p>
+$$b_1 = \frac{\sum(x_i - \bar x)(y_i - \bar y)}{\sum(x_i - \bar x)^2} = \frac{C_{xy}}{s_x^2}, \qquad b_0 = \bar y - b_1\bar x ,$$
+<p>de modo que la recta pasa por el punto \((\bar x, \bar y)\) y los residuos suman cero (Pallàs, 2013, p. 57).</p>
+
+<div class="py" data-titulo="ajuste cuadrático del nivel del mar (datos sintéticos)"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Datos sintéticos, siguiendo el ejemplo de Gille (clase 7): parámetros conocidos + ruido
+rng = np.random.default_rng(7)
+t = np.arange(0, 151.0)                       # "años"
+m_verdad = np.array([1.0, 2.0, 0.5])          # constante, tendencia, aceleración
+d_verdad = m_verdad[0] + m_verdad[1]*t + m_verdad[2]*t**2
+d = d_verdad + 500*rng.normal(size=t.size)    # ruido de desviación 500
+
+G = np.column_stack([np.ones_like(t), t, t**2])
+m_normales = np.linalg.solve(G.T @ G, G.T @ d)        # ecuaciones normales
+m_lstsq = np.linalg.lstsq(G, d, rcond=None)[0]        # lo que se usa en la práctica
+print("verdaderos     :", m_verdad)
+print("ec. normales   :", m_normales.round(3))
+print("lstsq          :", m_lstsq.round(3))
+
+plt.plot(t, d, ".", ms=3, label="datos con ruido")
+plt.plot(t, d_verdad, lw=2, label="modelo verdadero")
+plt.plot(t, G @ m_lstsq, "--", lw=2, label="ajuste")
+plt.xlabel("tiempo"); plt.legend(); plt.show()
+</textarea></div>
+
+<p>Como en el ejemplo de Gille, la aceleración se recupera bien y la constante y la tendencia no tanto. No es un fallo: con este ruido y esta duración, los datos determinan bien la curvatura y mal el valor en \(t = 0\). La sección de incertidumbre lo hará cuantitativo. <code>lstsq</code> resuelve el mismo problema sin formar \(\mathbf G^T\mathbf G\) (según la documentación de NumPy, trabaja con los valores singulares de \(\mathbf G\)), lo que evita la pérdida de precisión que vimos en el ejercicio 2 del módulo 04.</p>
+
+<h2 id="bondad">Bondad del ajuste</h2>
+
+<p>Thomson y Emery (2014, ecs. 3.73) descomponen la variabilidad de los datos en tres sumas de cuadrados:</p>
+$$\underbrace{\sum(y_i - \bar y)^2}_{\text{SST, total}} = \underbrace{\sum(\hat y_i - \bar y)^2}_{\text{SSR, explicada}} + \underbrace{\sum(y_i - \hat y_i)^2}_{\text{SSE, residual}} .$$
+<p>El cociente \(r^2 = \text{SSR}/\text{SST}\) es el <strong>coeficiente de determinación</strong>: la fracción de la varianza explicada por el ajuste (Thomson y Emery, 2014, secc. 3.12.1; Pallàs, 2013, p. 57). La dispersión de los datos alrededor de la recta se mide con el <strong>error estándar de la estimación</strong> (Thomson y Emery, 2014, ec. 3.76; Pallàs, 2013, p. 58):</p>
+$$s_\varepsilon = \left[\frac{\text{SSE}}{N - 2}\right]^{1/2},$$
+<p>donde \(N - 2\) son los grados de libertad que quedan tras estimar dos parámetros. En general, los grados de libertad son el número de datos independientes menos el de parámetros estimados (Pallàs, 2013, p. 67): \(N - M\) para un modelo de \(M\) parámetros.</p>
+
+<p>Los errores estándar de los coeficientes de la recta son (Thomson y Emery, 2014, ecs. 3.77)</p>
+$$s_{b_0} = s_\varepsilon\left[\frac{1}{N} + \frac{\bar x^2}{\sum(x_i - \bar x)^2}\right]^{1/2}, \qquad s_{b_1} = \frac{s_\varepsilon}{\left[\sum(x_i - \bar x)^2\right]^{1/2}},$$
+<p>y para muestras pequeñas el intervalo de confianza de la pendiente usa la \(t\) de Student con \(N - 2\) grados de libertad: \(\hat b_1 \pm t_{\alpha/2,\,N-2}\, s_{b_1}\) (Thomson y Emery, 2014, ec. 3.78).</p>
+
+<div class="caja aviso"><span class="t">Un \(r^2\) alto no prueba nada sobre la causa</span>
+<p>Thomson y Emery (2014, secc. 3.13.3) recuerdan que una correlación alta o un buen ajuste no implican que \(x\) cause \(y\), ni que \(x\) sea un buen predictor de \(y\) en el futuro. Su ejemplo: el número de salmones que regresan al río Fraser se correlaciona con la temperatura superficial en un punto de la isla de Vancouver, y nadie cree que los peces respondan a esa temperatura; es un indicador de otros factores. Añaden que si \(|r| < 0.5\) difícilmente se justifica ajustar una recta con fines de predicción.</p></div>
+
+<h2 id="incert">Incertidumbre de los parámetros y pesos</h2>
+
+<p>Si los errores de los datos tienen una matriz de covarianza conocida \(\mathbf W = \langle \mathbf d'\mathbf d'^T\rangle\), Gille (SIOC 221B, clase 9) pondera cada ecuación por la incertidumbre de su dato. La solución <strong>ponderada</strong> es</p>
+$$\hat{\mathbf m} = (\mathbf G^T\mathbf W^{-1}\mathbf G)^{-1}\mathbf G^T\mathbf W^{-1}\mathbf d ,$$
+<p>y la covarianza de los parámetros estimados resulta ser justamente la matriz que invertimos:</p>
+$$\langle \hat{\mathbf m}'\hat{\mathbf m}'^T\rangle = (\mathbf G^T\mathbf W^{-1}\mathbf G)^{-1} .$$
+<p>La raíz de su diagonal da las desviaciones estándar de cada parámetro, y los elementos fuera de la diagonal dicen qué tan correlacionados están los errores de dos parámetros. Gille lo comprueba con el caso más simple: si \(\mathbf G\) es una columna de unos y \(\mathbf W = \sigma^2\mathbf I\), el ajuste da el promedio y su varianza es \(\sigma^2/N\): el error estándar de la media del módulo 02. Pallàs (2013, p. 63) llega a la misma forma minimizando \((\mathbf Y - \mathbf X\mathbf B)^T\mathbf W(\mathbf Y - \mathbf X\mathbf B)\) con \(\mathbf W\) igual a la inversa de la covarianza.</p>
+
+<p>Dos detalles prácticos:</p>
+<ul>
+<li>Si \(\mathbf W\) es diagonal (datos no correlacionados con varianzas \(\sigma_i^2\)), no hace falta formarla: basta dividir cada dato \(d_i\) y cada fila de \(\mathbf G\) por \(\sigma_i\) y resolver el problema sin pesos (Gille, SIOC 221B, clase 9).</li>
+<li>Si \(\sigma\) es la misma para todos los datos pero no se conoce, se estima con los residuos, \(s^2 = \text{SSE}/(N - M)\) (Thomson y Emery, 2014, ec. 3.92, para \(M = 2\)), y la covarianza es \(s^2(\mathbf G^T\mathbf G)^{-1}\).</li>
+</ul>
+<p>Gille (SIOC 221B, clase 8) añade una advertencia para modelos que mezclan variables de distinta naturaleza, como temperatura, salinidad y oxígeno en un análisis de masas de agua: hay que normalizar cada variable por su varianza o su incertidumbre; si no, la variable con números más grandes domina el ajuste.</p>
+
+<div class="py" data-titulo="la covarianza de los parámetros, comprobada con Monte Carlo"><textarea>
+import numpy as np
+
+# El mismo problema cuadrático, repetido 2000 veces con ruido nuevo
+rng = np.random.default_rng(8)
+t = np.arange(0, 151.0); sigma = 500
+G = np.column_stack([np.ones_like(t), t, t**2])
+m_verdad = np.array([1.0, 2.0, 0.5])
+ajustes = np.array([np.linalg.lstsq(G, G @ m_verdad + sigma*rng.normal(size=t.size), rcond=None)[0]
+                    for _ in range(2000)])
+
+C_teo = sigma**2 * np.linalg.inv(G.T @ G)
+print("desviación teórica  (σ²(GᵀG)⁻¹):", np.sqrt(np.diag(C_teo)).round(4))
+print("desviación Monte Carlo        :", ajustes.std(axis=0).round(4))
+corr = C_teo / np.sqrt(np.outer(np.diag(C_teo), np.diag(C_teo)))
+print("correlación teórica entre parámetros:\n", corr.round(3))
+</textarea></div>
+
+<p>La fórmula reproduce la dispersión de los 2000 ajustes. La matriz de correlación explica lo que vimos antes: los tres parámetros están fuertemente correlacionados (la constante y la tendencia se compensan entre sí), así que un error en uno arrastra a los otros.</p>
+
+<h2 id="real">Caso real: el ciclo estacional de la temperatura en San Diego</h2>
+
+<p>Ajustamos a cuatro años de temperatura diaria del agua en San Diego (NOAA, estación 9410170, 2020–2023) un modelo con media, tendencia lineal, ciclo anual y ciclo semianual, como el del ciclo estacional de la estación Papa en Gille (SIOC 221B, clase 8). Después comparamos dos estimaciones de la incertidumbre.</p>
+
+<div class="py" data-titulo="ciclo estacional y tendencia (NOAA)"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from pyodide.http import pyfetch
+
+filas = []
+for anio in [2020, 2021, 2022, 2023]:          # la API entrega como máximo un año de datos horarios por consulta
+    url = ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_temperature"
+           f"&station=9410170&begin_date={anio}0101&end_date={anio}1231&units=metric&time_zone=gmt"
+           "&interval=h&format=csv&application=curso_analisis_datos")
+    filas += (await (await pyfetch(url)).string()).strip().splitlines()[1:]
+dia = np.array([f[:10] for f in filas])
+T = np.array([float(f.split(",")[1]) if f.split(",")[1].strip() else np.nan for f in filas])
+dias = np.unique(dia)
+Td = np.array([np.nanmean(T[dia == d]) if np.any(~np.isnan(T[dia == d])) else np.nan for d in dias])
+ok = ~np.isnan(Td)
+print(f"{len(dias)} días, {np.sum(~ok)} sin datos")
+
+t = np.arange(len(Td)) / 365.25                 # años desde el 1 de enero de 2020
+w = 2*np.pi
+G = np.column_stack([np.ones_like(t), t - t.mean(), np.cos(w*t), np.sin(w*t), np.cos(2*w*t), np.sin(2*w*t)])
+Gk, dk = G[ok], Td[ok]
+N, M = Gk.shape
+m = np.linalg.lstsq(Gk, dk, rcond=None)[0]
+res = dk - Gk @ m
+s2 = res @ res / (N - M)
+se_ind = np.sqrt(np.diag(s2 * np.linalg.inv(Gk.T @ Gk)))   # suponiendo errores independientes
+
+r2 = 1 - res @ res / np.sum((dk - dk.mean())**2)
+dia_max = (np.arctan2(m[3], m[2]) / w * 365.25) % 365.25
+print(f"r² = {r2:.3f}")
+print(f"media {m[0]:.2f} °C · amplitud anual {np.hypot(m[2], m[3]):.2f} °C (máximo hacia el día {dia_max:.0f} del año)"
+      f" · amplitud semianual {np.hypot(m[4], m[5]):.2f} °C")
+print(f"tendencia: {m[1]:+.3f} ± {se_ind[1]:.3f} °C/año  (errores supuestos independientes)")
+
+plt.plot(np.arange(len(Td)), Td, lw=0.8, label="temperatura diaria")
+plt.plot(np.arange(len(Td)), G @ m, lw=2, label="ajuste")
+plt.xlabel("días desde el 1 de enero de 2020"); plt.ylabel("°C"); plt.legend(); plt.show()
+</textarea></div>
+
+<p>El ajuste explica cerca del 89 % de la varianza, con una amplitud anual de unos 3.6 °C y el máximo a comienzos de agosto. La tendencia sale en unos −0.18 °C/año con un error estándar de 0.02: parecería una tendencia muy significativa. Pero ese error supone residuos independientes, y los residuos de un día se parecen mucho a los del día siguiente: es la dependencia temporal del módulo 03.</p>
+
+<div class="py" data-titulo="la misma tendencia con residuos correlacionados"><textarea>
+import numpy as np
+
+a = np.corrcoef(res[:-1], res[1:])[0, 1]
+print(f"autocorrelación de los residuos a un día: {a:.3f}")
+
+# Suponemos que los residuos siguen un proceso AR(1) (módulo 03): cov(i, j) = var · a^|i-j|
+idx = np.where(ok)[0]
+W = res.var() * a**np.abs(idx[:, None] - idx[None, :])
+WiG = np.linalg.solve(W, Gk)                    # W⁻¹G sin invertir W explícitamente
+C_w = np.linalg.inv(Gk.T @ WiG)                 # (Gᵀ W⁻¹ G)⁻¹
+m_w = C_w @ (WiG.T @ dk)
+se_w = np.sqrt(np.diag(C_w))
+nombres = ["media", "tendencia", "cos anual", "sen anual", "cos semianual", "sen semianual"]
+print(f"{'parámetro':>14} {'indep.':>16} {'con W (AR1)':>18}")
+for k in range(M):
+    print(f"{nombres[k]:>14} {m[k]:+7.3f} ± {se_ind[k]:.3f}   {m_w[k]:+7.3f} ± {se_w[k]:.3f}")
+</textarea></div>
+
+<p>Con la covarianza de los residuos en \(\mathbf W\), los errores estándar crecen entre cinco y ocho veces, y la tendencia, unos −0.08 ± 0.16 °C/año, deja de ser distinguible de cero. El ciclo anual sigue siendo clarísimo. La lección: <strong>la fórmula de la incertidumbre es tan buena como la \(\mathbf W\) que le damos</strong>. Gille (SIOC 221B, clase 9) advierte que a menudo se supone \(\mathbf W\) diagonal porque es cómodo, aunque formalmente podría tener elementos fuera de la diagonal. Aquí el modelo AR(1) de los residuos es solo una aproximación; lo importante es que cuatro años de datos diarios no contienen 1461 datos independientes, y que cuatro años son pocos para hablar de una tendencia.</p>
+
+<h2 id="restric">Ajustes con restricciones</h2>
+
+<p>A veces los parámetros deben cumplir exactamente \(K\) condiciones lineales, \(\mathbf F\mathbf m = \mathbf h\): que las fracciones de tres masas de agua sumen uno, o que una recta pase por un punto dado. Gille (SIOC 221B, clase 10) y Pallàs (2013, pp. 62–63) lo resuelven con <strong>multiplicadores de Lagrange</strong>: se minimiza</p>
+$$L = (\mathbf G\mathbf m - \mathbf d)^T(\mathbf G\mathbf m - \mathbf d) + \boldsymbol\lambda^T(\mathbf F\mathbf m - \mathbf h),$$
+<p>lo que equivale a sumar cero al error original. Derivando respecto a \(\mathbf m\), despejando \(\boldsymbol\lambda\) con la restricción y sustituyendo, se obtiene</p>
+$$\hat{\mathbf m} = \hat{\mathbf m}_0 - (\mathbf G^T\mathbf G)^{-1}\mathbf F^T\big[\mathbf F(\mathbf G^T\mathbf G)^{-1}\mathbf F^T\big]^{-1}(\mathbf F\hat{\mathbf m}_0 - \mathbf h), \qquad \hat{\mathbf m}_0 = (\mathbf G^T\mathbf G)^{-1}\mathbf G^T\mathbf d .$$
+<p>La solución restringida es la no restringida, \(\hat{\mathbf m}_0\), más una corrección proporcional a cuánto viola esta la restricción. Pallàs (2013, p. 63) da como ejemplo una recta obligada a pasar por un punto; lo resolvemos en el ejercicio 3.</p>
+
+<h2 id="xy">¿\(y\) sobre \(x\) o \(x\) sobre \(y\)?</h2>
+
+<p>El ajuste de mínimos cuadrados minimiza las distancias <em>verticales</em>: supone que \(x\) se conoce sin error y que todo el error está en \(y\). Thomson y Emery (2014, secc. 3.13.3) subrayan que aunque la correlación no dependa de qué variable sea la independiente, la regresión sí: los coeficientes de \(y = a_1 + b_1 x\) no son los de \(x = a_2 + b_2 y\), y en general \(b_1 \ne 1/b_2\). Su ejemplo (figura 3.11c) compara diferencias de nivel del mar a través del estrecho de Juan de Fuca, medidas con mareógrafos y calculadas con correntómetros: con \(r = 0.69\), las dos regresiones dan pendientes de 0.66 y 1.40.</p>
+
+<p>Cuando no está claro cuál variable es la independiente, Thomson y Emery (2014, secc. 3.13.3 y ec. 3.109) proponen la <strong>regresión neutra</strong>, que describen como equivalente a minimizar la suma de los cuadrados de las distancias de los puntos a la recta (su figura 3.11d), con pendiente</p>
+$$b = \operatorname{sgn}(s_{xy})\,\frac{s_y}{s_x} .$$
+<p>Gille (SIOC 221B, clase 9) presenta la misma pendiente con el nombre de <em>eje mayor estándar</em>, a partir de Bellacicco et al. (2019): supone que \(x\) e \(y\) tienen incertidumbre y minimiza el área del triángulo que forman cada punto y la recta.</p>
+
+<div class="py" data-titulo="tres rectas para los mismos datos"><textarea>
+import numpy as np
+
+rng = np.random.default_rng(9)
+N = 4000
+x_real = rng.normal(0, 1, N)
+y_real = 1.0 * x_real                            # pendiente verdadera 1
+for ruido_x in [0.0, 0.5, 1.0]:
+    x = x_real + ruido_x * rng.normal(size=N)    # x medida con error
+    y = y_real + 0.5 * rng.normal(size=N)        # y medida con error
+    C = np.cov(x, y)
+    b_yx = C[0, 1] / C[0, 0]                     # y sobre x
+    b_xy = C[0, 1] / C[1, 1]                     # x sobre y (expresada como dy/dx: 1/b_xy)
+    b_neu = np.sign(C[0, 1]) * np.sqrt(C[1, 1] / C[0, 0])
+    print(f"ruido en x = {ruido_x:.1f}:  y sobre x {b_yx:.2f} · x sobre y {1/b_xy:.2f} · neutra {b_neu:.2f}")
+</textarea></div>
+
+<p>Con \(x\) exacta, la regresión de \(y\) sobre \(x\) recupera la pendiente verdadera, y las otras dos la sobrestiman porque atribuyen a \(x\) un error que no tiene. Al añadir error a \(x\), la regresión de \(y\) sobre \(x\) da pendientes cada vez menores, la de \(x\) sobre \(y\) no cambia en este ejemplo (todo su error supuesto está en \(x\)), y la neutra queda entre ambas. Ninguna recupera el 1 en todos los casos: cada estimador supone algo distinto sobre dónde está el error. Elegir la recta es una decisión sobre el error de las mediciones, no un detalle de cálculo.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Quieres ajustar a un registro de nivel del mar la media, una tendencia y las mareas M2 y K1. ¿Cuántas columnas tiene \(\mathbf G\)?</div>
+  <button data-fb="Cada constituyente necesita dos columnas (coseno y seno), porque su fase es desconocida.">4</button>
+  <button data-ok data-fb="Media (1) + tendencia (1) + M2 (cos y sen) + K1 (cos y sen) = 6.">6</button>
+  <button data-fb="La media y la tendencia ocupan una columna cada una; las constituyentes, dos cada una.">8</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Un ajuste da una tendencia de 0.30 ± 0.05 mm/año usando \(s^2(\mathbf G^T\mathbf G)^{-1}\), pero los residuos tienen autocorrelación de 0.9 a un paso. ¿Qué concluyes?</div>
+  <button data-fb="La fórmula supone residuos independientes; con autocorrelación alta subestima la incertidumbre.">La tendencia es significativa: está a seis errores estándar de cero</button>
+  <button data-ok data-fb="Con residuos correlacionados el error real es mayor; hay que incluir la covarianza en W o usar los grados de libertad efectivos.">El error estándar está subestimado; hay que tener en cuenta la correlación de los residuos</button>
+  <button data-fb="La autocorrelación de los residuos no sesga necesariamente la tendencia; afecta sobre todo a su incertidumbre.">La tendencia está mal calculada y hay que descartarla</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · El ejemplo de Thomson y Emery</span>
+<p>Thomson y Emery (2014, tabla 3.8 y secc. 3.12.4) ajustan una recta a cinco pares: \(x = (-2, -1, 0, 1, 2)\), \(y = (0, 0, 1, 1, 3)\). Calcula \(\mathbf X^T\mathbf X\), \(\mathbf X^T\mathbf Y\), los coeficientes, la SSE, \(s^2\) y \(r^2\), y compara con los valores del libro: \(b_0 = 1\), \(b_1 = 0.7\), SSE = 1.1, \(s^2 = 0.367\); Pallàs (2013, p. 65) obtiene además \(r^2 = 0.8167\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+import numpy as np
+
+x = np.array([-2., -1., 0., 1., 2.]); y = np.array([0., 0., 1., 1., 3.])
+X = np.column_stack([np.ones_like(x), x])
+print("XᵀX =\n", X.T @ X); print("XᵀY =", X.T @ y)
+B = np.linalg.solve(X.T @ X, X.T @ y)
+SSE = y @ y - B @ (X.T @ y)                    # ec. 3.93: SSE = YᵀY − BᵀXᵀY
+s2 = SSE / (len(x) - 2)
+r2 = np.sum((X @ B - y.mean())**2) / np.sum((y - y.mean())**2)
+print(f"b0 = {B[0]:.3f}, b1 = {B[1]:.3f}, SSE = {SSE:.2f}, s² = {s2:.3f}, r² = {r2:.4f}")
+</textarea></div>
+<p>Todo coincide: \(\mathbf X^T\mathbf X = \begin{pmatrix}5 & 0\\ 0 & 10\end{pmatrix}\) es diagonal porque los \(x\) están centrados, y por eso los dos coeficientes se calculan por separado. La forma \(\text{SSE} = \mathbf Y^T\mathbf Y - \mathbf B^T\mathbf X^T\mathbf Y\) (Thomson y Emery, 2014, ec. 3.93) ahorra calcular los residuos uno por uno.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Errores estándar e intervalos</span>
+<p>Con los datos de la tabla 3.7 de Thomson y Emery (2014), \(x = 1, \dots, 10\), \(y = (6.7, 4.7, 8.1, 7.1, 11.3, 10.5, 11.8, 13.7, 10.6, 13.3)\) y \(z = (3.9, 1.5, -0.2, 1.0, 0.6, -3.1, -2.8, -1.8, -6.0, -5.0)\), calcula para las regresiones de \(y\) y de \(z\) sobre \(x\): los coeficientes, el porcentaje de varianza explicada, \(s_\varepsilon\), \(s_{b_0}\), \(s_{b_1}\) y el intervalo de confianza del 90 % para la pendiente.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+import numpy as np
+from scipy import stats
+
+x = np.arange(1, 11.0)
+datos = {"y": np.array([6.7, 4.7, 8.1, 7.1, 11.3, 10.5, 11.8, 13.7, 10.6, 13.3]),
+         "z": np.array([3.9, 1.5, -0.2, 1.0, 0.6, -3.1, -2.8, -1.8, -6.0, -5.0])}
+N = len(x); Sxx = np.sum((x - x.mean())**2)
+t90 = stats.t.ppf(0.95, N - 2)                 # α/2 = 0.05 → intervalo del 90 %
+for nombre, v in datos.items():
+    b1 = np.sum((x - x.mean())*(v - v.mean())) / Sxx
+    b0 = v.mean() - b1*x.mean()
+    vh = b0 + b1*x
+    SST, SSR, SSE = np.sum((v - v.mean())**2), np.sum((vh - v.mean())**2), np.sum((v - vh)**2)
+    se = np.sqrt(SSE/(N - 2))
+    sb0 = se*np.sqrt(1/N + x.mean()**2/Sxx); sb1 = se/np.sqrt(Sxx)
+    print(f"{nombre}: b0 = {b0:.3f}, b1 = {b1:.4f}, 100·SSR/SST = {100*SSR/SST:.1f} %, s_ε = {se:.2f}, "
+          f"s_b0 = {sb0:.2f}, s_b1 = {sb1:.3f}, b1 al 90 %: [{b1 - t90*sb1:.3f}, {b1 + t90*sb1:.3f}]")
+</textarea></div>
+<p>Se reproducen los valores del texto del libro (secc. 3.12.1 y 3.12.2): para \(y\), \(b_0 \approx 5.05\), \(b_1 \approx 0.861\), 75.8 % de varianza explicada y \(s_\varepsilon = 1.56\); para \(z\), \(b_0 = 4.00\), \(b_1 = -0.94\), 85.0 % y \(s_\varepsilon = 1.27\). Un detalle: la leyenda de la figura 3.10 del libro da para \(y\) los coeficientes 5.0333 y 0.8594, que difieren un poco de los del texto; el cálculo directo coincide con el texto. Ninguno de los dos intervalos de la pendiente incluye el cero.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Una recta obligada a pasar por un punto</span>
+<p>Con los datos \(y\) del ejercicio 2, ajusta una recta que pase exactamente por \((x, y) = (0, 6)\) usando la fórmula de Lagrange. Comprueba que cumple la restricción y compara su SSE con la del ajuste libre.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+import numpy as np
+
+x = np.arange(1, 11.0)
+y = np.array([6.7, 4.7, 8.1, 7.1, 11.3, 10.5, 11.8, 13.7, 10.6, 13.3])
+G = np.column_stack([np.ones_like(x), x])
+F = np.array([[1.0, 0.0]]); h = np.array([6.0])     # b0 + b1·0 = 6
+
+A = np.linalg.inv(G.T @ G)
+m0 = A @ G.T @ y
+m_r = m0 - A @ F.T @ np.linalg.solve(F @ A @ F.T, F @ m0 - h)
+sse = lambda m: np.sum((y - G @ m)**2)
+print(f"libre      : b0 = {m0[0]:.3f}, b1 = {m0[1]:.4f}, SSE = {sse(m0):.2f}")
+print(f"restringida: b0 = {m_r[0]:.3f}, b1 = {m_r[1]:.4f}, SSE = {sse(m_r):.2f}, F·m = {(F @ m_r)[0]:.6f}")
+</textarea></div>
+<p>La recta restringida cumple la condición exactamente y su SSE es mayor que la del ajuste libre: imponer una restricción nunca puede reducir el error, porque el ajuste libre ya era el mínimo sin condiciones. Como solo se restringe \(b_0\), la pendiente se reajusta para compensar.</p>
+</details></div>
+
+<div class="pie-mod"><a href="m04-algebra.html">← 04 · Álgebra lineal</a><a href="m06-inversos.html">06 · Problemas inversos →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-norma canvas'), sl = document.getElementById('n-out');
+  const r = Curso.azar(31), N = 15;
+  const x = Array.from({ length: N }, (_, i) => i), y0 = x.map((v) => 1 + 0.5 * v + 0.6 * r.n());
+  function ajusteL2(x, y, w) {
+    w = w || x.map(() => 1);
+    let S = 0, Sx = 0, Sy = 0, Sxx = 0, Sxy = 0;
+    x.forEach((v, i) => { S += w[i]; Sx += w[i] * v; Sy += w[i] * y[i]; Sxx += w[i] * v * v; Sxy += w[i] * v * y[i]; });
+    const b1 = (S * Sxy - Sx * Sy) / (S * Sxx - Sx * Sx);
+    return [(Sy - b1 * Sx) / S, b1];
+  }
+  function ajusteL1(x, y) {             // mínimos cuadrados iterativamente reponderados
+    let b = ajusteL2(x, y);
+    for (let k = 0; k < 60; k++) {
+      const w = x.map((v, i) => 1 / Math.max(Math.abs(y[i] - b[0] - b[1] * v), 1e-6));
+      b = ajusteL2(x, y, w);
+    }
+    return b;
+  }
+  function dibujar() {
+    const y = y0.slice(); y[N - 1] += +sl.value;
+    document.getElementById('n-out-v').textContent = (+sl.value).toFixed(1);
+    const b2 = ajusteL2(x, y), b1 = ajusteL1(x, y), xs = [0, N - 1];
+    Curso.graf(cv, [
+      { x, y, color: 4, soloPuntos: true, puntos: 3.5, nombre: 'datos' },
+      { x: xs, y: xs.map((v) => b2[0] + b2[1] * v), color: 0, ancho: 2.2, nombre: 'L2' },
+      { x: xs, y: xs.map((v) => b1[0] + b1[1] * v), color: 1, ancho: 2.2, guiones: [6, 4], nombre: 'L1' },
+      { x: xs, y: xs.map((v) => 1 + 0.5 * v), color: 4, ancho: 1, guiones: [2, 3] },
+    ], { ylim: [-3, 18], xlab: 'x', ylab: 'y' });
+    document.getElementById('n-lect').textContent =
+      `pendiente L2 = ${b2[1].toFixed(3)} · pendiente L1 = ${b1[1].toFixed(3)} · verdadera = 0.500`;
+  }
+  sl.addEventListener('input', dibujar);
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

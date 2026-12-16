@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>00 · Datos del océano · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">00 · Datos del océano</div>
+  <ol>
+    <li><a href="#intro">Por qué empezar por los datos</a></li>
+    <li><a href="#plataformas">Plataformas e instrumentos</a></li>
+    <li><a href="#calidad">Exactitud, precisión y resolución</a></li>
+    <li><a href="#ruido">Señal más ruido</a></li>
+    <li><a href="#muestreo">Muestreo y aliasing</a></li>
+    <li><a href="#qc">Huecos y control de calidad</a></li>
+    <li><a href="#formatos">Formatos y datos reales</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 00</span><h1 id="intro">Datos del océano</h1></div>
+
+<p class="lead">Antes de calcular una media o un espectro hay que saber <strong class="c">qué mide el instrumento, cada cuánto y con qué error</strong>. Un resultado puede ser incorrecto aunque cada fórmula esté bien aplicada, si el dato se entendió mal: un sensor con deriva, un intervalo de muestreo que produce aliasing, un hueco rellenado sin decirlo.</p>
+
+<p>Este módulo presenta las plataformas de observación y las ideas que acompañarán todo el curso: la diferencia entre exactitud y precisión, el modelo <em>señal + ruido</em>, las consecuencias del muestreo discreto y el control de calidad. Termina descargando una serie real de nivel del mar.</p>
+
+<h2 id="plataformas">Plataformas e instrumentos</h2>
+
+<p>Ninguna plataforma observa el océano completo. Cada una muestrea una región distinta del espacio-tiempo: un barco cubre bien la vertical y una sección horizontal, pero pasa una sola vez; un anclaje registra durante meses, pero en un punto; un satélite ve una cuenca entera, pero solo la superficie y con revisitas espaciadas. Elegir el método de análisis empieza por reconocer qué escalas resuelve cada plataforma y cuáles se le escapan.</p>
+
+<table>
+<thead><tr><th>Plataforma</th><th>Instrumentos típicos</th><th>Qué resuelve bien</th><th>Qué se le escapa</th></tr></thead>
+<tbody>
+<tr><td><strong>Barcos</strong></td><td>CTD y roseta, XBT/XCTD, ADCP de casco</td><td>Estructura vertical; secciones de cientos de km</td><td>La variabilidad temporal: cada estación es una foto en un instante</td></tr>
+<tr><td><strong>Anclajes</strong></td><td>Correntómetros, ADCP, termistores, CTD fijos</td><td>Series largas (meses a años) en un punto: mareas, ondas internas, estacionalidad</td><td>La estructura espacial; la capa superficial si la boya no llega</td></tr>
+<tr><td><strong>Mareógrafos</strong></td><td>Sensores de presión, radar, flotador</td><td>Nivel del mar: constituyentes de marea, marea de tormenta, El Niño, cambio climático (Thomson y Emery, 2014, secc. 1.6)</td><td>El océano abierto: solo se instalan en costas e islas (ídem, secc. 1.6.3)</td></tr>
+<tr><td><strong>Plataformas lagrangianas</strong></td><td>Perfiladores Argo, derivadores, gliders</td><td>Cobertura global; un perfilador Argo deriva a profundidad durante un periodo fijo, por ejemplo 10 días, y sube a transmitir (Thomson y Emery, 2014, secc. 1.8)</td><td>Escalas cortas; el muestreo depende de hacia dónde los lleve la corriente</td></tr>
+<tr><td><strong>Satélites</strong></td><td>Altímetros, radiómetros (temperatura superficial), escaterómetros, color del océano</td><td>Cobertura de cuencas enteras; décadas de registro</td><td>El interior del océano; periodos menores a la revisita (aliasing de la marea)</td></tr>
+<tr><td><strong>Modelos numéricos</strong></td><td>Delft3D, CROCO, ROMS, FVCOM…</td><td>Campos completos en espacio y tiempo</td><td>No son mediciones: heredan los errores de la física, la malla y los forzamientos</td></tr>
+</tbody>
+</table>
+<p class="nota">El capítulo 1 de Thomson y Emery (2014) describe en detalle cada una de estas plataformas e instrumentos.</p>
+
+<div class="caja"><span class="t">Idea para todo el curso</span>
+<p>Lo que un conjunto de datos <em>no puede</em> resolver no desaparece: se mezcla con lo que sí resuelve. Las escalas más pequeñas que la separación entre muestras reaparecen como si fueran escalas grandes (aliasing), y las más largas que el registro se confunden con una tendencia. Buena parte de este curso trata de reconocer y cuantificar esa contaminación.</p></div>
+
+<h2 id="calidad">Exactitud, precisión y resolución</h2>
+
+<p>Tres palabras que en el lenguaje común se usan como sinónimos tienen significados distintos al describir un instrumento:</p>
+<ul>
+  <li><strong>Exactitud</strong> (<em>accuracy</em>): qué tan cerca está la medición del valor verdadero, en promedio. La degrada el <strong>error sistemático</strong> o sesgo: una calibración vieja, una deriva del sensor, un desfase de reloj. Thomson y Emery (2014, p. 2) dan dos ejemplos de deriva: los sensores de presión de la estación ALOHA, al norte de Honolulu, derivan unos 4 dbar en tres años, y aun los termómetros de platino derivan del orden de 0.001 °C por año; por eso los instrumentos se calibran antes y después de cada campaña.</li>
+  <li><strong>Precisión</strong> (<em>precision</em>): qué tanto se repite la medición cuando el valor verdadero no cambia. La degrada el <strong>error aleatorio</strong>: el ruido electrónico, la turbulencia a escala del sensor.</li>
+  <li><strong>Resolución</strong>: el cambio más pequeño que el instrumento puede registrar, limitado por el número de bits del conversor o por la tinta del dígito menos significativo.</li>
+</ul>
+
+<p>Si \(x_i\) son mediciones repetidas de un valor verdadero \(x_v\), el error de cada una se separa en dos partes:</p>
+$$x_i = x_v + \underbrace{b}_{\text{sesgo}} + \underbrace{\varepsilon_i}_{\text{error aleatorio}}, \qquad E[\varepsilon_i] = 0, \quad \operatorname{Var}(\varepsilon_i) = \sigma^2 .$$
+<p>El sesgo \(b\) mide la exactitud y la desviación \(\sigma\) mide la precisión. La diferencia práctica es enorme: <strong>promediar muchas mediciones reduce el error aleatorio, pero no toca el sesgo</strong>. Un instrumento muy preciso y descalibrado produce, con toda confianza, un valor equivocado. Formalmente, el error cuadrático medio de un estimador \(\hat x\) se separa en esas dos partes, \(E[(\hat x - x)^2] = \operatorname{Var}(\hat x) + \left(E[\hat x] - x\right)^2\): varianza más sesgo al cuadrado (Thomson y Emery, 2014, apéndice B).</p>
+
+<div class="py" data-titulo="exactitud y precisión"><textarea>
+import numpy as np
+
+rng = np.random.default_rng(42)        # generador reproducible
+T_verdadera = 15.000                    # °C, valor que queremos medir
+
+# Termómetro A: calibrado (sin sesgo) pero ruidoso
+A = T_verdadera + 0.000 + rng.normal(0, 0.050, size=200)
+# Termómetro B: muy estable pero descalibrado
+B = T_verdadera + 0.080 + rng.normal(0, 0.005, size=200)
+
+for nombre, x in [("A", A), ("B", B)]:
+    sesgo = x.mean() - T_verdadera
+    print(f"Termómetro {nombre}: sesgo = {sesgo:+.4f} °C   desviación = {x.std(ddof=1):.4f} °C")
+</textarea></div>
+
+<p>El termómetro A es exacto y poco preciso; el B, preciso y poco exacto. Con 200 lecturas, la media de A queda a unas milésimas del valor verdadero; la de B, a 0.08 °C por mucho que promediemos.</p>
+
+<div class="quiz">
+  <div class="q">Un CTD recién calibrado registra 30 perfiles en el mismo sitio y a la misma hora. Las temperaturas a 500 m varían ±0.002 °C entre perfiles. ¿Qué describe ese número?</div>
+  <button data-fb="Esa variación entre mediciones repetidas habla de la repetibilidad, es decir, de la precisión. La exactitud no se puede saber sin comparar con una referencia.">La exactitud del sensor</button>
+  <button data-ok data-fb="La dispersión entre mediciones repetidas describe la precisión (más la variabilidad real del océano en esos minutos). Para conocer la exactitud hace falta una referencia independiente, como una muestra de botella o un baño de calibración.">La precisión del sensor (y la variabilidad real del océano a esa escala)</button>
+  <button data-fb="La resolución es el menor cambio registrable; un sensor con resolución de 0.0001 °C puede tener una dispersión mucho mayor.">La resolución del sensor</button>
+</div>
+
+<h2 id="ruido">Señal más ruido</h2>
+
+<p>Casi todo el curso se apoya en un modelo muy simple: lo que medimos es la suma de lo que nos interesa y de todo lo demás,</p>
+$$x(t) = s(t) + e(t).$$
+<p>La "señal" \(s\) depende de la pregunta. Para quien estudia la marea, la marea es la señal y las ondas internas son ruido; para quien estudia ondas internas, es exactamente al revés. El ruido no es solo error instrumental: incluye toda la variabilidad física que no estamos modelando.</p>
+
+<p>Si el ruido es aleatorio, independiente entre muestras y de varianza \(\sigma^2\), la media de \(N\) muestras tiene una desviación</p>
+$$\sigma_{\bar{x}} = \frac{\sigma}{\sqrt{N}} .$$
+<p>Es la razón por la que promediar funciona, y también la razón por la que funciona <em>lentamente</em>: para reducir el error a la mitad hay que cuadruplicar las muestras. El módulo 03 mostrará que en el océano casi nunca se cumple la condición de independencia, y que el \(N\) que importa es el número de muestras <em>independientes</em>, mucho menor que el número de datos.</p>
+
+<div class="py" data-titulo="el error de la media decrece como 1/√N"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(0)
+sigma = 0.05
+tamanos = np.array([4, 16, 64, 256, 1024])
+error = []
+for N in tamanos:
+    medias = rng.normal(0, sigma, size=(2000, N)).mean(axis=1)   # 2000 experimentos
+    error.append(medias.std())
+
+plt.loglog(tamanos, error, "o-", label="dispersión de la media (simulada)")
+plt.loglog(tamanos, sigma / np.sqrt(tamanos), "--", label=r"$\sigma/\sqrt{N}$ (teoría)")
+plt.xlabel("número de muestras N"); plt.ylabel("error de la media"); plt.legend()
+plt.show()
+</textarea></div>
+
+<h2 id="muestreo">Muestreo y aliasing</h2>
+
+<p>Un instrumento registra una muestra cada \(\Delta t\) durante un tiempo total \(T = N\Delta t\). Esos dos números fijan los límites de lo que podemos ver:</p>
+<ul>
+  <li>La <strong>frecuencia de Nyquist</strong>, la más alta que se puede resolver: \( f_N = \dfrac{1}{2\Delta t}\). Hacen falta al menos dos muestras por ciclo.</li>
+  <li>La <strong>resolución en frecuencia</strong>, la separación mínima entre dos frecuencias distinguibles: \( \Delta f = \dfrac{1}{T}\). Para separar dos oscilaciones hace falta un registro lo bastante largo para que se desfasen un ciclo completo.</li>
+</ul>
+
+<p>¿Qué pasa con una oscilación de frecuencia mayor que \(f_N\)? No desaparece: <strong>se disfraza de una frecuencia menor</strong>. Al muestrear con frecuencia \(f_s = 1/\Delta t\), las frecuencias \(f\) y \(f - k f_s\) (con \(k\) entero) producen exactamente las mismas muestras, porque</p>
+$$\cos\!\big(2\pi f\, n\Delta t\big) = \cos\!\big(2\pi (f - k f_s)\, n\Delta t + 2\pi k n\big) = \cos\!\big(2\pi (f - k f_s)\, n\Delta t\big).$$
+<p>La frecuencia aparente es la que queda dentro del intervalo \([0, f_N]\):</p>
+$$f_a = \left| f - k f_s \right|, \qquad k = \operatorname{redondeo}(f / f_s).$$
+
+<div class="demo" id="demo-alias">
+  <div class="t">Aliasing: una oscilación muestreada demasiado despacio</div>
+  <canvas width="700" height="290"></canvas>
+  <div class="ctl">
+    <label>Periodo real <input type="range" id="al-per" min="2" max="40" step="0.1" value="12.4"> <span id="al-per-v"></span></label>
+    <label>Intervalo de muestreo Δt <input type="range" id="al-dt" min="0.5" max="30" step="0.1" value="10"> <span id="al-dt-v"></span></label>
+  </div>
+  <div class="lect" id="al-lect"></div>
+</div>
+
+<p>En oceanografía el aliasing no es una curiosidad académica. Dos ejemplos clásicos:</p>
+<ul>
+  <li><strong>Una medición diaria a la misma hora</strong> muestrea la marea semidiurna lunar M2 (periodo de 12.42 h; los periodos de las constituyentes siguen a Codiga, 2011) cada 24 h. La M2 aparece como una oscilación lenta de unos 14.8 días, que se puede confundir con un ciclo de mareas vivas y muertas o con variabilidad meteorológica. La marea solar S2 (12 h exactas) se vuelve directamente una constante, es decir, un sesgo, y la diurna K1 aparece con periodo de un año: se confundiría con el ciclo estacional.</li>
+  <li><strong>Un altímetro satelital</strong> revisita cada punto cada 9.9156 días (órbita de TOPEX/Poseidon y de la serie Jason; el ejemplo sigue a Gille, SIOC 221A, 2016, clase 12). Con ese muestreo, la marea M2 aparece con un periodo cercano a 62 días. Por eso la marea debe modelarse y restarse antes de estudiar la variabilidad del nivel del mar con altimetría.</li>
+</ul>
+
+<div class="py" data-titulo="periodos aparentes por aliasing"><textarea>
+import numpy as np
+
+def periodo_aparente(periodo_h, dt_h):
+    """Periodo (en horas) que aparenta una oscilación muestreada cada dt_h horas."""
+    f, fs = 1 / periodo_h, 1 / dt_h
+    k = np.round(f / fs)
+    fa = abs(f - k * fs)
+    return np.inf if fa == 0 else 1 / fa
+
+M2, S2, K1, O1 = 12.4206012, 12.0, 23.9344696, 25.8193417   # periodos en horas
+
+print("Muestreo diario (24 h):")
+for nombre, P in [("M2", M2), ("S2", S2), ("K1", K1), ("O1", O1)]:
+    Pa = periodo_aparente(P, 24.0)
+    print(f"  {nombre}: {Pa/24:8.2f} días" if np.isfinite(Pa) else f"  {nombre}:   infinito (se vuelve una constante)")
+
+dt_alt = 9.9156 * 24          # revisita de TOPEX/Jason, en horas
+print(f"\nAltímetro (cada 9.9156 días): M2 aparece con periodo de {periodo_aparente(M2, dt_alt)/24:.1f} días")
+</textarea></div>
+
+<div class="quiz">
+  <div class="q">Un ADCP registra una muestra cada 2 horas. ¿Qué ocurre con las mareas semidiurnas (periodo cercano a 12 h)?</div>
+  <button data-fb="Con Δt = 2 h, f_N = 1/(4 h) = 0.25 ciclos/h; la marea semidiurna está en ~0.08 ciclos/h, por debajo de Nyquist.">Se pierden por aliasing</button>
+  <button data-ok data-fb="La frecuencia de Nyquist es 1/(2·2 h) = 0.25 ciclos por hora, equivalente a un periodo de 4 h. Las mareas semidiurnas (~0.08 ciclos/h) se resuelven sin problema; lo que haya por encima de 0.25 ciclos/h, como ondas internas de alta frecuencia, sí se pliega.">Se resuelven: la frecuencia de Nyquist corresponde a un periodo de 4 h</button>
+  <button data-fb="Hacen falta al menos dos muestras por ciclo, no una: con Δt = 2 h hay unas seis muestras por ciclo semidiurno.">Se resuelven solo si hay una muestra por ciclo</button>
+</div>
+
+<h2 id="qc">Huecos y control de calidad</h2>
+
+<p>Los datos reales llegan con picos espurios, tramos congelados, saltos por cambio de sensor y huecos cuando el instrumento falla. El control de calidad (QC) busca marcar esos problemas <strong>sin borrar la información original</strong>: cada dato recibe una bandera que indica qué tan confiable es. Aquí seguimos el manual QARTOD de nivel del mar del sistema de observación de EE. UU. (IOOS, 2021), que usa esta escala:</p>
+
+<table>
+<thead><tr><th class="n">Bandera</th><th>Significado (QARTOD)</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td>Pasa: superó las pruebas y se considera apto como dato preliminar</td></tr>
+<tr><td class="n">2</td><td>No evaluado: la prueba no se aplicó</td></tr>
+<tr><td class="n">3</td><td>Sospechoso: requiere revisión de un operador</td></tr>
+<tr><td class="n">4</td><td>Falla: no superó una prueba crítica</td></tr>
+<tr><td class="n">9</td><td>Dato faltante</td></tr>
+</tbody>
+</table>
+
+<p>La <strong>prueba de picos</strong> de QARTOD (su prueba 6) compara cada dato con el promedio de sus dos vecinos, que sirve de referencia, y usa dos umbrales que fija el operador: si la diferencia supera el umbral alto, el dato falla; si solo supera el bajo, queda como sospechoso, porque un pico pequeño puede ser real:</p>
+$$r_n = \left| x_n - \tfrac{1}{2}\left(x_{n-1} + x_{n+1}\right) \right|, \qquad \text{bandera} = \begin{cases} 4 & r_n > u_{\text{alto}} \\ 3 & u_{\text{bajo}} < r_n \le u_{\text{alto}} \\ 1 & \text{en otro caso.} \end{cases}$$
+<p>El manual da como ejemplo \(u_{\text{bajo}} = 0.1\) m y \(u_{\text{alto}} = 0.2\) m, y aclara que los umbrales también pueden fijarse como un múltiplo de la desviación estándar en un periodo elegido. Los extremos de la serie no tienen dos vecinos; los marcamos como no evaluados.</p>
+
+<div class="py" data-titulo="prueba de picos de QARTOD"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(2)
+t = np.arange(0, 72, 0.25)                          # 3 días, cada 15 min (horas)
+nivel = 0.8 * np.cos(2*np.pi*t/12.42) + 0.03 * rng.normal(size=t.size)
+malos = np.sort(rng.choice(np.arange(5, t.size-5), 5, replace=False))
+tamano = np.array([0.30, -0.35, 0.25, -0.32, 0.15])   # cuatro picos grandes y uno pequeño
+nivel[malos] += tamano
+
+def prueba_picos(x, bajo=0.1, alto=0.2):
+    """Prueba 6 de QARTOD: compara cada dato con el promedio de sus dos vecinos."""
+    bandera = np.full(len(x), 2)                      # 2 = no evaluado (extremos)
+    r = np.abs(x[1:-1] - 0.5 * (x[:-2] + x[2:]))
+    bandera[1:-1] = np.where(r > alto, 4, np.where(r > bajo, 3, 1))
+    return bandera
+
+bandera = prueba_picos(nivel)
+print("picos insertados (índice: tamaño):", {int(i): float(v) for i, v in zip(malos, tamano)})
+print("bandera 4 (falla):     ", np.flatnonzero(bandera == 4))
+print("bandera 3 (sospechoso):", np.flatnonzero(bandera == 3))
+
+plt.plot(t, nivel, lw=0.8, color="0.5", label="serie")
+for b, m, nombre in [(4, "o", "bandera 4"), (3, "s", "bandera 3")]:
+    plt.plot(t[bandera == b], nivel[bandera == b], m, mfc="none", ms=8, label=nombre)
+plt.xlabel("tiempo (h)"); plt.ylabel("nivel (m)"); plt.legend()
+plt.show()
+</textarea></div>
+
+<p>Fíjate en lo que pasa alrededor de cada pico grande. El pico entra en el promedio de referencia de sus dos vecinos, y los desplaza la mitad de su tamaño: por eso, en la salida, casi todos los datos contiguos a los picos grandes quedan marcados como sospechosos (los índices vecinos de los insertados), mientras que el pico pequeño de 0.15 m queda él mismo como sospechoso. No es un error del código, es una propiedad de la prueba, y es la razón de que la bandera 3 exista: señala datos que una persona debe revisar antes de descartar nada. El manual también advierte que la prueba está pensada para picos de un solo dato; los picos de varios datos seguidos son difíciles de detectar con ella. El ejercicio 4 explora estos límites.</p>
+
+<h2 id="formatos">Formatos y datos reales</h2>
+
+<p>Los formatos más comunes en oceanografía son:</p>
+<ul>
+  <li><strong>CSV y texto</strong>: simples y legibles, pero sin una forma estándar de guardar unidades, banderas ni metadatos.</li>
+  <li><strong>NetCDF</strong>: binario y autodescriptivo; guarda arreglos multidimensionales con sus unidades y atributos. Con las convenciones <strong>CF</strong> (Climate and Forecast) es el estándar de los modelos, los satélites y los repositorios de datos.</li>
+  <li>Formatos propios de cada fabricante (los <code>.cnv</code> de Sea-Bird, los binarios de los ADCP), que se convierten a NetCDF o CSV para analizarlos.</li>
+</ul>
+
+<p>Dos reglas evitan muchos errores: guardar y analizar el tiempo en <strong>UTC</strong>, y no confiar en la unidad o el datum vertical de una serie hasta leerlo en sus metadatos. El nivel del mar referido al nivel medio (MSL) y al nivel medio de bajamares (MLLW) difiere en más de un metro en muchos puertos.</p>
+
+<p>Para terminar, descarguemos datos reales. El servicio CO-OPS de la NOAA ofrece las series de sus mareógrafos sin registro. Este bloque pide un mes de nivel horario del mareógrafo de San Diego (estación 9410170), referido al nivel medio del mar y en UTC:</p>
+
+<div class="py" data-titulo="nivel del mar real (NOAA)"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from pyodide.http import pyfetch
+
+url = ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
+       "?product=hourly_height&station=9410170&begin_date=20240101&end_date=20240131"
+       "&datum=MSL&units=metric&time_zone=gmt&format=csv&application=curso_analisis_datos")
+texto = await (await pyfetch(url)).string()
+
+lineas = texto.strip().splitlines()
+print(lineas[0])                       # encabezado
+tiempo, nivel = [], []
+for ln in lineas[1:]:
+    campos = ln.split(",")
+    tiempo.append(np.datetime64(campos[0].strip().replace(" ", "T")))
+    nivel.append(float(campos[1]) if campos[1].strip() else np.nan)
+tiempo, nivel = np.array(tiempo), np.array(nivel)
+
+dt = np.diff(tiempo).astype("timedelta64[m]").astype(int)
+print(f"{len(nivel)} datos, de {tiempo[0]} a {tiempo[-1]}")
+print(f"intervalo de muestreo: {np.unique(dt)} min · faltantes: {np.isnan(nivel).sum()}")
+print(f"media = {np.nanmean(nivel):+.3f} m · rango = {np.nanmax(nivel) - np.nanmin(nivel):.2f} m")
+
+plt.plot(tiempo, nivel, lw=0.8)
+plt.ylabel("nivel respecto al MSL (m)"); plt.title("San Diego, enero de 2024")
+plt.gcf().autofmt_xdate()
+plt.show()
+</textarea></div>
+
+<p>Se distinguen a simple vista la marea mixta, con dos pleamares diarias de distinta altura, y la modulación de quincena entre mareas vivas y muertas. El módulo 10 descompondrá esta serie en frecuencias, y el 13 extraerá sus constituyentes armónicas.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · El aliasing de un muestreo cada 8 horas</span>
+<p>Una boya transmite datos cada 8 horas. Usa la función <code>periodo_aparente</code> para calcular con qué periodo aparecen M2, S2, K1 y O1. ¿Cuáles se resuelven y cuáles se pliegan? ¿Qué conclusión equivocada podría sacar alguien que analice esa serie sin pensar en el aliasing?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+for nombre, P in [("M2", M2), ("S2", S2), ("K1", K1), ("O1", O1)]:
+    Pa = periodo_aparente(P, 8.0)
+    print(f"{nombre}: periodo real {P:6.2f} h -> aparente " + (f"{Pa:8.2f} h" if np.isfinite(Pa) else "infinito"))
+# Con Δt = 8 h, el periodo mínimo resoluble es 16 h.
+# Las diurnas (K1, O1) quedan por encima de ese límite y se resuelven bien.
+# Las semidiurnas no: M2 aparece con unas 22.5 h y S2 con 24 h exactas.
+# Quien analice la serie sin pensar en el aliasing concluiría que la marea del
+# lugar es casi puramente diurna, y sumaría la energía semidiurna a la diurna.
+</textarea></div>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Promediar no corrige un sesgo</span>
+<p>Repite el bloque de los termómetros con 20 000 lecturas en lugar de 200. ¿Cuánto cambia el sesgo de cada termómetro? ¿Y su desviación? ¿Qué cantidad sí disminuye al aumentar el número de lecturas?</p>
+<details><summary>Ver solución</summary>
+<p>La desviación de cada termómetro y el sesgo de B prácticamente no cambian: son propiedades del instrumento. Lo que disminuye es la incertidumbre de la <em>media</em>, \(\sigma/\sqrt{N}\): con 20 000 lecturas, la media de A queda a unos \(0.05/\sqrt{20000} \approx 0.0004\) °C del valor verdadero, mientras que la de B sigue 0.08 °C por encima.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Otra estación</span>
+<p>Cambia la estación del último bloque por otra de la red de NOAA —por ejemplo Honolulu (1612340) o Key West (8724580)— y compara el rango de marea y el tipo de marea (diurna, semidiurna o mixta) con el de San Diego.</p>
+<details><summary>Ver solución</summary>
+<p>Basta reemplazar <code>station=9410170</code> en la URL. Con los datos de enero de 2023, el rango diario medio (pleamar más alta menos bajamar más baja de cada día) es de unos 1.9 m en San Diego, frente a unos 0.6 m en Honolulu y en Key West. El tipo de marea se cuantifica en el módulo 13 con el análisis armónico; por ahora, observa en las gráficas si las dos pleamares de cada día tienen la misma altura.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 4 · Los límites de la prueba de picos</span>
+<p>En el bloque de la prueba de picos, multiplica el vector <code>tamano</code> por 1.5 y vuelve a ejecutarlo. ¿Qué les pasa a los vecinos de los picos? Después restaura los tamaños y convierte el pico de índice <code>malos[0]</code> en un pico de dos datos seguidos (suma también 0.30 a <code>nivel[malos[0] + 1]</code>). ¿Lo detecta la prueba?</p>
+<details><summary>Ver solución</summary>
+<p>Con picos 1.5 veces mayores, varios vecinos se desplazan más de 0.2 m y pasan de sospechosos a falla: datos buenos quedan marcados como malos (en la salida aparecen, por ejemplo, los índices 28, 69 y 71). Con un pico de dos datos, cada uno tiene como vecino al otro, la referencia sube y la diferencia baja a la mitad: el par, que con un solo dato habría fallado, queda solo como sospechoso. Por eso QARTOD combina varias pruebas (rango, tasa de cambio, línea plana…) y deja la decisión final de los casos dudosos a un operador.</p>
+</details></div>
+
+<div class="pie-mod"><a href="index.html">← Temario</a><a href="m01-probabilidad.html">01 · Probabilidad →</a></div>
+</main>
+</div>
+
+<script>
+// Demo de aliasing (JavaScript puro, respuesta instantánea)
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-alias canvas');
+  const per = document.getElementById('al-per'), dt = document.getElementById('al-dt');
+  function dibujar() {
+    const P = +per.value, D = +dt.value, Tmax = 120;
+    document.getElementById('al-per-v').textContent = P.toFixed(1) + ' h';
+    document.getElementById('al-dt-v').textContent = D.toFixed(1) + ' h';
+    const f = 1 / P, fs = 1 / D, k = Math.round(f / fs), fa = Math.abs(f - k * fs);
+    const tc = [], yc = [], ts = [], ys = [], ya = [];
+    for (let t = 0; t <= Tmax; t += 0.1) { tc.push(t); yc.push(Math.cos(2 * Math.PI * f * t)); ya.push(Math.cos(2 * Math.PI * (f - k * fs) * t)); }
+    for (let t = 0; t <= Tmax + 1e-9; t += D) { ts.push(t); ys.push(Math.cos(2 * Math.PI * f * t)); }
+    const series = [{ x: tc, y: yc, color: 4, ancho: 1, nombre: 'señal real' }];
+    if (f > fs / 2) series.push({ x: tc, y: ya, color: 1, ancho: 2, guiones: [6, 4], nombre: 'lo que parece' });
+    series.push({ x: ts, y: ys, color: 0, puntos: 4, soloPuntos: true, nombre: 'muestras' });
+    Curso.graf(cv, series, { xlim: [0, Tmax], ylim: [-1.25, 1.25], xlab: 'tiempo (h)' });
+    const lect = document.getElementById('al-lect');
+    lect.textContent = f > fs / 2
+      ? `Nyquist: periodo mínimo resoluble = ${(2 * D).toFixed(1)} h. La oscilación de ${P.toFixed(1)} h se ve con periodo aparente de ${fa === 0 ? '∞ (constante)' : (1 / fa).toFixed(1) + ' h'}.`
+      : `Nyquist: periodo mínimo resoluble = ${(2 * D).toFixed(1)} h. La oscilación de ${P.toFixed(1)} h se resuelve correctamente.`;
+  }
+  per.addEventListener('input', dibujar); dt.addEventListener('input', dibujar);
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

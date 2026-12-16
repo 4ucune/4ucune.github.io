@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 · Filtrado · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">12 · Filtrado</div>
+  <ol>
+    <li><a href="#intro">Para qué filtrar</a></li>
+    <li><a href="#convolucion">Convolución y respuesta en frecuencia</a></li>
+    <li><a href="#ideal">El filtro ideal y Gibbs</a></li>
+    <li><a href="#corrido">Promedio corrido</a></li>
+    <li><a href="#lanczos">Filtros coseno-Lanczos</a></li>
+    <li><a href="#marea">Filtros de marea</a></li>
+    <li><a href="#recursivos">Filtros recursivos</a></li>
+    <li><a href="#real">El residuo de San Diego</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 12</span><h1 id="intro">Filtrado</h1></div>
+
+<p class="lead">Filtrar es modificar a propósito el contenido en frecuencia de una serie: quitar la marea para ver la señal meteorológica, quitar el ruido de alta frecuencia, aislar una banda. Todo filtro lineal es una <strong class="c">convolución</strong>, y su efecto se lee en su <strong class="c">respuesta en frecuencia</strong>.</p>
+
+<p>Thomson y Emery (2014, secc. 6.1) enumeran los usos habituales en oceanografía: suavizar y diezmar series, eliminar fluctuaciones en bandas seleccionadas, aislar la variabilidad de las corrientes cerca de la frecuencia inercial, quitar el fondo del nivel del mar al estudiar tsunamis o eliminar las mareas para estudiar las corrientes de baja frecuencia. A las series sin marea se les llama "residuales". Advierten también que no hay un filtro único para todo: la elección depende del contenido en frecuencia de los datos y del análisis que se hará después. Hartmann (ATMS 552, cap. 7) añade una advertencia: es un método "muy usado y muy abusado", y un pasabanda puede hacer que incluso el ruido parezca periódico.</p>
+
+<p>Un buen filtro pasa-bajas debería tener cinco cualidades (Thomson y Emery, secc. 6.2): (1) un corte abrupto, para eliminar las componentes de alta frecuencia; (2) una banda de paso plana, que no altere las bajas frecuencias; (3) una respuesta limpia a los transitorios, sin oscilaciones espurias ("ringing"); (4) desfase cero; y (5) un costo de cómputo aceptable. Estas cualidades se excluyen entre sí: un corte más abrupto produce más ringing y más pérdida de datos en los extremos. Todo el módulo gira en torno a ese compromiso.</p>
+
+<h2 id="convolucion">Convolución y respuesta en frecuencia</h2>
+
+<p>Un filtro digital lineal no recursivo calcula cada valor de salida como una combinación ponderada de los datos de entrada (Thomson y Emery, ec. 6.3):</p>
+
+$$y_n = \sum_{k=-M}^{M} w_k\, x_{n-k} .$$
+
+<p>Los pesos \(w_k\) forman la <strong>respuesta al impulso</strong>: si la entrada es un impulso unitario, \(x_n = \delta_{0,n}\), la salida es \(y_n = w_n\) (ecs. 6.5–6.6). Si el filtro usa datos pasados y futuros (\(-M \le k \le M\)) no es "físicamente realizable", pero eso no importa con datos ya registrados. Si solo usa el pasado es <strong>causal</strong>, el que se necesita en tiempo real. Si además usa salidas anteriores, \(y_{n-j}\), es <strong>recursivo</strong> (ec. 6.2).</p>
+
+<p>El <strong>teorema de convolución</strong> (Hartmann, secc. 7.1) dice que la transformada de Fourier de una convolución es el producto de las transformadas. Aplicado a la ec. 6.3 (Thomson y Emery, ecs. 6.7–6.8):</p>
+
+$$Y(\omega) = W(\omega)\,X(\omega), \qquad W(\omega) = \sum_{k=-M}^{M} w_k\, e^{-i\omega k\Delta t} .$$
+
+<p>\(W(\omega)\) es la <strong>respuesta en frecuencia</strong> o función de transferencia. Escrita como \(W = |W|e^{i\phi}\), \(|W|\) es la <em>ganancia</em> y \(\phi\) el desfase (ec. 6.11), y el espectro de potencia de la salida es el de la entrada multiplicado por \(|W|^2\) (ec. 6.12). Para pesos simétricos (\(w_k = w_{-k}\)), los senos se cancelan:</p>
+
+$$W(\omega) = w_0 + 2\sum_{k=1}^{M} w_k \cos(\omega k\Delta t) \quad\text{(ec. 6.9)},$$
+
+<p>que es real: <strong>un filtro simétrico no cambia la fase</strong>. Por eso los filtros simétricos son los preferidos para datos registrados (Thomson y Emery, secc. 6.3; Hartmann, secc. 7.3).</p>
+
+<p><strong>Los extremos.</strong> Con \(2M+1\) pesos, los primeros y los últimos \(M\) datos no tienen vecinos suficientes. Thomson y Emery (pp. 595–596) dan tres opciones: (1) aceptar \(2M\) datos menos; (2) inventar datos fuera del registro, por ejemplo reflejando la serie en sus extremos; o (3) acortar el filtro progresivamente al acercarse a los bordes. La primera es la más honesta: las otras producen valores que dependen de supuestos.</p>
+
+<div class="py" data-titulo="convolución, teorema de convolución y respuesta del promedio corrido"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(0)
+x = np.cumsum(rng.standard_normal(500))             # una serie cualquiera
+w = np.ones(5) / 5                                   # promedio corrido de 5 puntos
+
+# 1) convolución directa, solo donde hay datos completos (se pierden M = 2 datos por lado)
+y_dir = np.convolve(x, w, mode="valid")
+# 2) la misma operación con el teorema de convolución (producto de transformadas, convolución circular)
+n = len(x)
+W = np.fft.rfft(np.r_[w, np.zeros(n - len(w))])
+y_fft = np.fft.irfft(np.fft.rfft(x) * W, n)[len(w) - 1:]
+print(f"datos de entrada: {n} · de salida: {len(y_dir)} · diferencia máxima entre métodos: {np.max(abs(y_dir - y_fft)):.1e}")
+
+# respuesta al impulso: la salida para un impulso son los pesos
+imp = np.zeros(21); imp[10] = 1
+print("respuesta al impulso:", np.round(np.convolve(imp, w, mode="same")[7:14], 3))
+
+# respuesta en frecuencia de promedios corridos: ec. 6.9 frente a la fórmula cerrada 6.32b
+f = np.linspace(1e-4, 0.5, 400)                       # ciclos por paso; la de Nyquist es 0.5
+def respuesta(w, f):
+    M = len(w) // 2; k = np.arange(-M, M + 1)
+    return np.array([np.sum(w * np.cos(2 * np.pi * ff * k)) for ff in f])
+plt.figure(figsize=(6.6, 3.4))
+for L in [3, 5, 9]:
+    R = respuesta(np.ones(L) / L, f)
+    R_632 = np.sin(np.pi * L * f) / (L * np.sin(np.pi * f))  # ec. 6.32b con ω/ω_N = 2f
+    print(f"promedio de {L}: diferencia entre 6.9 y 6.32b = {np.max(abs(R - R_632)):.1e}")
+    plt.plot(f, R, label=f"{L} puntos")
+plt.axhline(0, color="0.6", lw=0.8)
+plt.xlabel("frecuencia (ciclos por paso)"); plt.ylabel("W(f)"); plt.legend(fontsize=8)
+plt.title("respuesta en frecuencia del promedio corrido"); plt.show()
+</textarea></div>
+
+<h2 id="ideal">El filtro ideal y el fenómeno de Gibbs</h2>
+
+<p>El filtro pasa-bajas <strong>ideal</strong> tiene ganancia 1 en la banda de paso y 0 en la de rechazo, con un escalón en la frecuencia de corte \(\omega_c\) (Thomson y Emery, ec. 6.13). Para filtros reales, la transición tiene un ancho finito, y \(\omega_c\) se define como la frecuencia donde la amplitud cae a \(1/\sqrt2\) de la de la banda de paso: la potencia cae a la mitad, −3 dB (p. 598). Los pasa-altas y pasabandas se arman a partir de pasa-bajas: \(W_H = 1 - W_L\) (restar a la serie su versión suavizada) y \(W_B = W_L \cdot W_H\) (aplicar uno tras otro) (Thomson y Emery, secc. 6.4.2; Hartmann, ec. 7.4).</p>
+
+<p>¿Qué pesos dan la respuesta ideal? Invirtiendo la ec. 6.9 (Hartmann, ecs. 7.15–7.18), con \(\nu = \omega_c/\omega_N\) la frecuencia de corte normalizada por la de Nyquist:</p>
+
+$$w_k = \frac{\sin(\pi k\nu)}{\pi k}, \qquad w_0 = \nu .$$
+
+<p>Los pesos son una función sinc que decae solo como \(1/k\). Hay que truncarlos en algún \(M\), y al hacerlo la respuesta oscila cerca del corte: es el <strong>fenómeno de Gibbs</strong>, y esas oscilaciones dejan pasar energía de la banda de rechazo. Lanczos (1956, citado por Thomson y Emery, secc. 6.7.2) mostró que se atenúan multiplicando los pesos por los <strong>factores sigma</strong>,</p>
+
+$$\sigma(M,k) = \frac{\sin(\pi k/M)}{\pi k/M} \quad\text{(ec. 6.46)} .$$
+
+<p>Hartmann (ecs. 7.19–7.22) da la interpretación: equivalen a suavizar la respuesta con un promedio corrido de ancho igual al periodo del último armónico incluido, que es justamente el periodo de las oscilaciones de Gibbs. El precio es un corte algo menos abrupto. Thomson y Emery proponen además un control numérico: la suma de los pesos (ec. 6.54) debe ser cercana a 1 en un pasa-bajas y a 0 en un pasa-altas.</p>
+
+<div class="demo" id="demo-filtro">
+  <div class="t">Respuesta de un filtro coseno truncado</div>
+  <canvas width="700" height="360"></canvas>
+  <div class="ctl">
+    <label>número de pesos M <input type="range" id="d-m" min="3" max="60" step="1" value="10"> <span id="d-m-v"></span></label>
+    <label>corte ω<sub>c</sub>/ω<sub>N</sub> <input type="range" id="d-c" min="0.05" max="0.9" step="0.01" value="0.4"> <span id="d-c-v"></span></label>
+    <label><input type="checkbox" id="d-s" checked> factores sigma de Lanczos</label>
+  </div>
+  <div class="lect" id="d-lect"></div>
+</div>
+
+<p>Con \(M = 10\) y \(\omega_c/\omega_N = 0.4\), la demostración reproduce las curvas de la fig. 6.12 del libro (tomada de Hamming, 1977). Prueba a acercar el corte a 0 con pocos pesos: la respuesta en frecuencia cero se aleja de 1, el problema que el libro ilustra con un registro corto (p. 615).</p>
+
+<h2 id="corrido">Promedio corrido</h2>
+
+<p>El <strong>promedio corrido</strong> de \(2M+1\) puntos, con pesos iguales \(w_k = 1/(2M+1)\), es el filtro más simple y uno de los más usados (Thomson y Emery, secc. 6.5). Su respuesta es</p>
+
+$$W(\omega) = \frac{1}{2M+1}\,\frac{\sin[(\pi/2)(2M+1)(\omega/\omega_N)]}{\sin[(\pi/2)(\omega/\omega_N)]} \quad\text{(ec. 6.32b)} ,$$
+
+<p>la versión discreta de una función sinc, que el primer bloque comprobó. Tiene dos propiedades útiles y un defecto grave:</p>
+<ul>
+  <li><strong>Elimina exactamente</strong> las oscilaciones cuyo periodo cabe un número entero de veces en la ventana. Un promedio de 12 meses quita el ciclo anual y todos sus armónicos (Hartmann, secc. 7.3).</li>
+  <li><strong>No cambia la fase</strong>, porque es simétrico.</li>
+  <li><strong>Sus lóbulos laterales son grandes y decaen lentamente</strong>, y en los intervalos donde \(W\) es negativa la señal sale invertida, con un desfase de 180° (Hartmann). El libro concluye que solo debe usarse con series largas comparadas con el filtro y que un filtrado preciso requiere filtros más elaborados (p. 608).</li>
+</ul>
+
+<p>Una alternativa sencilla sin lóbulos negativos es el filtro triangular 1-2-1, con pesos (1/4, 1/2, 1/4) y respuesta \(\cos^2(\omega\Delta t/2)\). Aplicado \(v\) veces, su respuesta es \(\cos^{2v}(\omega\Delta t/2)\), que tiende a una campana de Gauss (Hartmann, secc. 7.4).</p>
+
+<h2 id="lanczos">Filtros coseno-Lanczos</h2>
+
+<p>Los <strong>filtros coseno</strong> son la aproximación por serie de Fourier truncada al filtro ideal, con pesos (Thomson y Emery, ec. 6.43)</p>
+
+$$w_k = \frac{\omega_c}{\omega_N}\,\frac{\sin(\pi k\omega_c/\omega_N)}{\pi k\omega_c/\omega_N}, \qquad w_0 = \frac{\omega_c}{\omega_N},$$
+
+<p>que son los mismos de la sección anterior escritos de otra forma. Multiplicados por una ventana para controlar el Gibbs, se llaman <strong>filtros coseno-Lanczos</strong>: con los factores sigma (ec. 6.47) o con otras ventanas. Por su sencillez y buenas características se han vuelto muy populares en oceanografía física (secc. 6.7, que cita a Mooers y Smith, 1967; Bryden, 1979; y Freeland et al., 1986).</p>
+
+<p>Una versión muy difundida es el filtro pasa-bajas de Mooers y Smith (1967), que usa una ventana de Hanning en lugar de los factores sigma. Para datos horarios con 121 pesos (\(\pm 60\) h, 5 días en total), la salida es (Thomson y Emery, ecs. 6.55–6.57)</p>
+
+$$y_n = \frac{1}{A}\left[x_n + \sum_{k=1}^{60} F(k)\,(x_{n-k} + x_{n+k})\right], \qquad F(k) = \frac12\left[1 + \cos\frac{\pi k}{60}\right]\frac{\sin(p\pi k/12)}{p\pi k/12},$$
+
+<p>con \(A = 1 + 2\sum F(k)\) para normalizar, y \(p\) la frecuencia de media amplitud en ciclos por día. La ventana de Hanning pondera más suavemente los términos de la serie que los factores sigma.</p>
+
+<h2 id="marea">Filtros para quitar la marea</h2>
+
+<p>Para estudiar la variabilidad de baja frecuencia (lo que forzó el viento, la presión o la circulación) hay que quitar las mareas diurnas y semidiurnas. Dos familias de filtros son las más usadas.</p>
+
+<p><strong>Filtros de Godin.</strong> Godin (1972, citado por Thomson y Emery, secc. 6.6) propuso promedios corridos en cascada. El más usado para datos horarios es \(A_{24}^2A_{25}/(24^2\cdot 25)\): dos promedios de 24 h y uno de 25 h. Su respuesta es (ec. 6.37)</p>
+
+$$W(f) = \frac{1}{24^2\,25}\,\frac{\sin^2(24\pi f\Delta t)\,\sin(25\pi f\Delta t)}{\sin^3(\pi f\Delta t)} ,$$
+
+<p>tiene 71 pesos (se pierden 35 h en cada extremo) y su punto de media amplitud está cerca de 67 h. Elimina casi toda la energía diurna y semidiurna, pero su transición lenta también atenúa la variabilidad no mareal de 2 a 3 días (p. 612).</p>
+
+<p><strong>Filtros coseno-Lanczos de 40 h.</strong> El valor \(p = 0.7\) cpd del filtro de Mooers y Smith (corte en 34.29 h) da una respuesta aceptable para periodos de dos días o más, pero se demostró que deja pasar demasiada energía de la banda diurna, en particular de las constituyentes O1 y Q1 (Walters y Heston, 1982, citados en la p. 616). Thompson (1983) propuso usar \(p = 0.6\) cpd, el filtro "Lancz6", que equivale a un periodo de corte de 40 h: elimina esa fuga, a costa de desplazar un poco el corte hacia periodos algo mayores de 2 días (p. 617). El primer cero de su respuesta cae en 14°/h, cerca de O1 (13.9°/h); el de Lancz7, en 15.4°/h.</p>
+
+<div class="py" data-titulo="los filtros de Godin y de Lanczos de 40 h"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+def respuesta(w, f):                               # pesos simétricos centrados; f en ciclos por paso
+    M = len(w) // 2; k = np.arange(-M, M + 1)
+    return np.array([np.sum(w * np.cos(2 * np.pi * ff * k)) for ff in f])
+
+# Godin A24 A24 A25 / (24² 25), como cascada de promedios corridos
+godin = np.convolve(np.convolve(np.ones(24) / 24, np.ones(24) / 24), np.ones(25) / 25)
+k = np.arange(36)
+w638 = np.where(k <= 11, 0.5 / (24**2 * 25) * (1200 - (12 - k) * (13 - k) - (12 + k) * (13 + k)),
+                0.5 / (24**2 * 25) * (36 - k) * (37 - k))          # forma explícita, ec. 6.38
+print(f"Godin: {len(godin)} pesos · suma {godin.sum():.6f} · diferencia con la ec. 6.38: {np.max(abs(godin[35:] - w638)):.1e}")
+
+def lanczos_hanning(p, M=60):                      # Mooers y Smith (1967), ecs. 6.55–6.56; p en cpd
+    kk = np.arange(1, M + 1)
+    F = 0.5 * (1 + np.cos(np.pi * kk / M)) * np.sin(p * np.pi * kk / 12) / (p * np.pi * kk / 12)
+    return np.r_[F[::-1], 1.0, F] / (1 + 2 * F.sum())
+
+filtros = {"Godin A24²A25": godin, "Lancz7 (p = 0.7)": lanczos_hanning(0.7), "Lancz6 (p = 0.6)": lanczos_hanning(0.6)}
+f = np.linspace(1e-4, 0.1, 6000)                   # ciclos por hora
+ondas = {"O1": 13.9430 / 360, "K1": 15.0411 / 360, "M2": 28.9841 / 360}   # velocidades angulares (°/h) / 360
+print(f"\n{'filtro':18s} {'media amplitud':>15s} {'primer cero':>12s} {'W(O1)':>10s} {'W(K1)':>10s} {'W(M2)':>10s}")
+for nombre, w in filtros.items():
+    R = respuesta(w, f)
+    media = 1 / f[np.argmin(abs(R - 0.5))]
+    cero = f[np.argmax(R < 0)] * 360
+    Wo = [respuesta(w, [ondas[c]])[0] for c in ondas]
+    print(f"{nombre:18s} {media:12.1f} h {cero:9.2f}°/h {Wo[0]:10.1e} {Wo[1]:10.1e} {Wo[2]:10.1e}")
+    plt.plot(f * 24, R, lw=1.4, label=nombre)
+for c, fc in ondas.items():
+    plt.axvline(fc * 24, color="0.75", lw=0.8, zorder=0); plt.text(fc * 24, 1.03, c, ha="center", fontsize=8, color="0.4")
+plt.axhline(0, color="0.6", lw=0.8); plt.axhline(0.5, color="0.8", lw=0.8, ls=":")
+plt.xlim(0, 2.3); plt.ylim(-0.1, 1.1)
+plt.xlabel("frecuencia (ciclos por día)"); plt.ylabel("W(f)"); plt.legend(fontsize=8)
+plt.title("filtros pasa-bajas para quitar la marea (datos horarios)"); plt.show()
+</textarea></div>
+
+<p>El bloque reproduce los valores del libro: 71 pesos para Godin, con media amplitud en unas 66 h ("cerca de 67 h"); media amplitud en 34.3 h para Lancz7 y en 40 h para Lancz6; primer cero de Lancz6 en 14.0°/h. Lancz7 deja pasar el 6 % de la amplitud de O1, la fuga que señalaron Walters y Heston; Lancz6 la reduce a una décima de punto porcentual.</p>
+
+<p class="nota">Dos diferencias con el texto del libro. (1) Thomson y Emery (p. 612) dicen que el filtro de Godin reduce la amplitud de K1 en un factor de 3.2 × 10⁻³; con su ec. 6.37 se obtiene 3.2 × 10⁻⁷. La mantisa coincide, así que probablemente es una errata en el exponente; en cualquier caso, K1 queda eliminada. (2) Para el primer cero de Lancz7, el libro da 15.4°/h (0.0428 cph); la ec. 6.57 da 15.5°/h (0.0431 cph). La diferencia es pequeña y no cambia la conclusión.</p>
+
+<div class="quiz">
+  <div class="q">Quieres estudiar oscilaciones de 2.5 días en el nivel del mar de una estación con marea mixta. ¿Qué filtro de marea elegirías, entre los dos de esta sección?</div>
+  <button data-fb="El Godin tiene su media amplitud cerca de 67 h: atenúa fuertemente la señal de 2.5 días (60 h), justo la que quieres estudiar (p. 612).">El de Godin, porque elimina casi toda la energía diurna</button>
+  <button data-ok data-fb="Correcto: su corte en 40 h deja pasar casi intactos los 60 h, y su primer cero está cerca de O1, así que la fuga diurna es pequeña.">El coseno-Lanczos de 40 h (Lancz6)</button>
+  <button data-fb="Un promedio de 24 h elimina K1 y S2, pero no O1 ni M2 exactamente, y sus lóbulos laterales dejan pasar mucha energía mareal.">Un promedio corrido de 24 h</button>
+</div>
+
+<h2 id="recursivos">Filtros recursivos</h2>
+
+<p>Un filtro <strong>recursivo</strong> también usa las salidas anteriores (Thomson y Emery, ec. 6.2; Hartmann, ec. 7.24). Logra respuestas más abruptas con muchos menos coeficientes, pero en general no es simétrico, así que introduce un desfase que depende de la frecuencia (Hartmann, secc. 7.6.2). Un ejemplo es el de Hartmann (ec. 7.28):</p>
+
+$$y_n = x_n + 0.95\,y_{n-1} ,$$
+
+<p>cuya respuesta al impulso, \(1, 0.95, 0.9025, \dots\), decae muy lentamente. Por eso, concluye Hartmann, un filtro recursivo pierde aproximadamente tantos datos en los extremos como un no recursivo equivalente; su ventaja real es el menor costo de cómputo.</p>
+
+<p>El desfase se elimina pasando los datos <strong>hacia adelante y luego hacia atrás</strong> por el mismo filtro: el segundo paso introduce el desfase contrario, y la respuesta neta es \(|W(\omega)|^2\), real (Thomson y Emery, ec. 6.28d y fig. 6.6). Así se usan los <strong>filtros de Butterworth</strong>, con respuesta al cuadrado (ec. 6.59)</p>
+
+$$|W_L(\omega)|^2 = \frac{1}{1 + (\xi/\xi_c)^{2q}} ,$$
+
+<p>monótona y plana en las bandas de paso y de rechazo, cuya pendiente aumenta con el orden \(q\). Como es una respuesta al cuadrado, la potencia en el corte es 1/2 (p. 617). En la práctica, <code>scipy.signal.butter</code> diseña el filtro y <code>scipy.signal.filtfilt</code> lo aplica en los dos sentidos.</p>
+
+<div class="py" data-titulo="un filtro recursivo: desfase en un sentido, fase cero en dos"><textarea>
+import scipy.signal as sg
+
+t = np.arange(24 * 20, dtype=float)                       # 20 días horarios
+lenta = np.sin(2 * np.pi * t / 96)                         # señal de 4 días
+x = lenta + 0.8 * np.cos(2 * np.pi * t / 12.42)            # más una marea semidiurna
+b, a = sg.butter(4, (1 / 40) / 0.5)                        # Butterworth de orden 4, corte 1/40 cph (Nyquist 0.5 cph)
+y1 = sg.lfilter(b, a, x)                                   # un solo sentido
+y2 = sg.filtfilt(b, a, x)                                  # adelante y atrás
+
+def retraso(y, s):                                         # retraso que maximiza la correlación con s
+    c = [np.corrcoef(y[200:-200], np.roll(s, d)[200:-200])[0, 1] for d in range(-30, 31)]
+    return np.arange(-30, 31)[np.argmax(c)]
+print(f"retraso respecto de la señal de 4 días: un sentido {retraso(y1, lenta)} h · dos sentidos {retraso(y2, lenta)} h")
+
+imp = np.zeros(400); imp[0] = 1
+h = sg.lfilter([1], [1, -0.95], imp)                       # el ejemplo de Hartmann
+print("respuesta al impulso de y_n = x_n + 0.95 y_(n-1):", np.round(h[:5], 4), f"· cae a 1 % en n = {np.argmax(h < 0.01)}")
+
+plt.figure(figsize=(7, 3.2))
+plt.plot(t / 24, x, color="0.8", lw=0.8, label="serie")
+plt.plot(t / 24, lenta, "k", lw=1, label="señal de 4 días")
+plt.plot(t / 24, y1, lw=1.4, label="Butterworth, un sentido")
+plt.plot(t / 24, y2, "--", lw=1.4, label="Butterworth, adelante y atrás")
+plt.xlabel("días"); plt.legend(fontsize=8, ncol=2); plt.show()
+</textarea></div>
+
+<p>El filtro aplicado en un solo sentido retrasa la señal varias horas; en los dos sentidos, el retraso es cero. Fíjate también en los primeros días: el arranque del filtro produce un transitorio, el equivalente recursivo de la pérdida de datos en los extremos.</p>
+
+<p class="nota">Filtrar en el dominio de la frecuencia (transformar, poner a cero los coeficientes fuera de la banda y antitransformar) parece más directo, pero tiene problemas (Thomson y Emery, secc. 6.4.1): la frecuencia de corte puede caer entre dos frecuencias de Fourier, y el corte abrupto produce ringing en todo el registro (Walters y Heston, 1982; fig. 6.5 del libro). La solución es reducir los coeficientes gradualmente, como hicieron Nowlin et al. (1986) con una banda trapezoidal. Hartmann (secc. 7.2.1) añade que la serie reconstruida puede no parecerse a la original cerca de los extremos, y que el método necesita el registro completo. El ejercicio 2 lo muestra.</p>
+
+<h2 id="real">El residuo de San Diego</h2>
+
+<p>Apliquemos el filtro Lancz6 a un año de nivel del mar horario en San Diego para obtener el residuo submareal, y comparémoslo con lo que predice el barómetro invertido del módulo 11 a partir de la presión atmosférica, filtrada igual. Así ninguna de las dos series conserva la marea, ni la oscilación de 12 h de la presión.</p>
+
+<div class="py" data-titulo="residuo submareal en San Diego (NOAA)"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from pyodide.http import pyfetch
+
+async def noaa(producto, extra=""):
+    url = ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?"
+           f"product={producto}&station=9410170&begin_date=20230101&end_date=20231231"
+           "&datum=MSL&units=metric&time_zone=gmt&format=csv&application=curso_analisis_datos" + extra)
+    filas = (await (await pyfetch(url)).string()).strip().splitlines()[1:]
+    return np.array([float(f.split(",")[1]) if f.split(",")[1].strip() else np.nan for f in filas])
+
+eta = await noaa("hourly_height") * 100                    # cm
+pa = await noaa("air_pressure", "&interval=h")             # hPa
+for s in (eta, pa):
+    malos = np.isnan(s); s[malos] = np.interp(np.flatnonzero(malos), np.flatnonzero(~malos), s[~malos])
+
+def lanczos_hanning(p, M=60):
+    kk = np.arange(1, M + 1)
+    F = 0.5 * (1 + np.cos(np.pi * kk / M)) * np.sin(p * np.pi * kk / 12) / (p * np.pi * kk / 12)
+    return np.r_[F[::-1], 1.0, F] / (1 + 2 * F.sum())
+
+w = lanczos_hanning(0.6)
+M = len(w) // 2
+eta_f = np.convolve(eta - eta.mean(), w, mode="valid")     # se pierden 60 h en cada extremo
+pa_f = np.convolve(pa - pa.mean(), w, mode="valid")
+bi = -0.99 * pa_f                                          # barómetro invertido (cm), módulo 11
+t = (np.arange(len(eta_f)) + M) / 24                       # días desde el 1 de enero
+
+print(f"varianza: serie {eta.var():.0f} cm² · residuo filtrado {eta_f.var():.1f} cm²")
+r = np.corrcoef(eta_f, bi)[0, 1]
+print(f"correlación residuo–barómetro invertido: {r:.2f} · varianza del residuo que queda al restarlo: "
+      f"{100 * (eta_f - bi).var() / eta_f.var():.0f} %")
+# las mismas dos series sin sus variaciones de más de un mes (restando un promedio corrido de 31 días)
+L = 24 * 31
+quitar = lambda s: (s - np.convolve(s, np.ones(L) / L, mode="same"))[L:-L]
+r2 = np.corrcoef(quitar(eta_f), quitar(bi))[0, 1]
+print(f"sin las variaciones de más de un mes: correlación {r2:.2f}")
+
+fig, ax = plt.subplots(2, 1, figsize=(7.5, 5.4), sharex=True)
+ax[0].plot(np.arange(len(eta)) / 24, eta - eta.mean(), color="0.75", lw=0.4, label="nivel horario")
+ax[0].plot(t, eta_f, lw=1.3, label="filtrado (Lancz6)"); ax[0].set_ylabel("cm"); ax[0].legend(fontsize=8)
+ax[1].plot(t, eta_f, lw=1.3, label="residuo")
+ax[1].plot(t, bi, lw=1.1, label="−0.99 × presión filtrada"); ax[1].set_ylabel("cm")
+ax[1].set_xlabel("días de 2023"); ax[1].legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El filtro reduce la varianza en más de un orden de magnitud: casi toda la varianza del nivel del mar de San Diego es marea. El residuo sigue a la presión en los eventos de pocos días, como predice el barómetro invertido, pero se separa de ella en las escalas largas: en 2023 el residuo sube unos 25 cm de la primera a la segunda mitad del año sin que la presión lo explique. Por eso la correlación de las series completas es moderada (0.60) y sube algo (a 0.67) cuando se quitan las variaciones de más de un mes. Es lo que mostraba la coherencia del módulo 11, menor a baja frecuencia, donde otros forzamientos pesan más (Thomson y Emery, p. 513). Las primeras y últimas 60 horas no tienen valor filtrado.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Aplicas a una serie horaria un promedio corrido de 25 horas. ¿Qué pasa con una oscilación de periodo 12.5 h?</div>
+  <button data-fb="El promedio corrido elimina exactamente los periodos que caben un número entero de veces en la ventana: 25 h = 2 × 12.5 h.">Se atenúa a la mitad</button>
+  <button data-ok data-fb="Correcto: la ventana contiene exactamente dos periodos y su promedio es cero (Hartmann, secc. 7.3).">Desaparece por completo</button>
+  <button data-fb="Un filtro simétrico no introduce desfase; y aquí la respuesta es exactamente cero.">Pasa con un desfase de 180°</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Pasa-altas y pasabanda a partir de un pasa-bajas</span>
+<p>Con el filtro Lancz6 del bloque de filtros de marea, construye (a) un pasa-altas restando a la serie su versión filtrada y comprueba numéricamente que su respuesta es \(1 - W_L\) (Thomson y Emery, secc. 6.4.2; Hartmann, ec. 7.4); y (b) un pasabanda para la banda diurna, como la diferencia entre dos pasa-bajas Lancz con \(p = 1.5\) cpd y \(p = 0.6\) cpd. Calcula su respuesta en O1, K1 y M2 y en una oscilación de 4 días.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+wL = lanczos_hanning(0.6)
+M = len(wL) // 2
+delta = np.zeros_like(wL); delta[M] = 1.0                  # el filtro "identidad"
+wH = delta - wL                                            # pesos del pasa-altas: x - x_filtrada
+f = np.linspace(1e-4, 0.1, 500)
+print("¿W_H = 1 - W_L?", np.allclose(respuesta(wH, f), 1 - respuesta(wL, f)))
+print(f"suma de los pesos (ec. 6.54): pasa-bajas {wL.sum():.4f} · pasa-altas {wH.sum():.4f}")
+
+wB = lanczos_hanning(1.5) - lanczos_hanning(0.6)           # pasabanda = diferencia de dos pasa-bajas
+for nombre, fr in [("4 días", 1 / 96), ("O1", ondas["O1"]), ("K1", ondas["K1"]), ("M2", ondas["M2"])]:
+    print(f"pasabanda diurno en {nombre}: W = {respuesta(wB, [fr])[0]:+.3f}")
+</textarea></div>
+<p>La suma de los pesos del pasa-altas es exactamente 0 y la del pasa-bajas 1, el control que recomienda el libro. El pasabanda deja pasar casi íntegras O1 y K1 y prácticamente elimina M2 y la oscilación de 4 días (menos del 1 % de su amplitud).</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Filtrar en el dominio de la frecuencia</span>
+<p>Construye una serie horaria de 60 días con un escalón de 10 cm en el día 30 más una marea M2 de 50 cm. Quita la marea de dos maneras en el dominio de la frecuencia: (a) poniendo a cero todos los coeficientes de Fourier por encima de 0.6 cpd, y (b) reduciéndolos linealmente a cero entre 0.6 y 0.9 cpd (una banda trapezoidal). Compara el ringing que aparece lejos del escalón, entre los días 10 y 20, con el del filtro Lancz6 en el dominio del tiempo.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+t = np.arange(24 * 60, dtype=float)
+x = 10.0 * (t >= 24 * 30) + 50 * np.cos(2 * np.pi * t / 12.42)
+X = np.fft.rfft(x)
+fcpd = np.fft.rfftfreq(len(x), d=1 / 24)                   # ciclos por día
+abrupto = (fcpd <= 0.6).astype(float)
+trapecio = np.clip((0.9 - fcpd) / 0.3, 0, 1)
+y_a = np.fft.irfft(X * abrupto, len(x))
+y_b = np.fft.irfft(X * trapecio, len(x))
+y_l = np.full(len(x), np.nan)
+w = lanczos_hanning(0.6); M = len(w) // 2
+y_l[M:-M] = np.convolve(x, w, mode="valid")
+
+lejos = (t >= 24 * 10) & (t < 24 * 20)                     # verdadero: 0 cm en esos días
+for nombre, y in [("corte abrupto", y_a), ("trapecio", y_b), ("Lancz6", y_l)]:
+    print(f"{nombre:14s} error máximo entre los días 10 y 20: {np.nanmax(abs(y[lejos])):.2f} cm")
+plt.figure(figsize=(7, 3.2))
+for nombre, y in [("corte abrupto", y_a), ("trapecio", y_b), ("Lancz6", y_l)]:
+    plt.plot(t / 24, y, lw=1.2, label=nombre)
+plt.plot(t / 24, 10.0 * (t >= 24 * 30), "k", lw=0.8, label="escalón real")
+plt.xlabel("días"); plt.ylabel("cm"); plt.legend(fontsize=8); plt.show()
+</textarea></div>
+<p>El corte abrupto deja ondulaciones en todo el registro, de casi 0.1 cm (1 % del escalón) incluso a 10 o 20 días de él, porque la transformada discreta trata la serie como periódica y el escalón como una discontinuidad que se extiende por todas las frecuencias. El trapecio las reduce mucho, y el Lancz6 las confina a unos días alrededor del escalón (el tamaño de su ventana, ±60 h), a costa de perder los extremos.</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m11-espectros-cruzados.html">← 11 · Espectros vectoriales y cruzados</a><a href="m13-armonico.html">13 · Análisis armónico de mareas →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-filtro canvas');
+  const sM = document.getElementById('d-m'), sC = document.getElementById('d-c'), sS = document.getElementById('d-s');
+  function dibujar() {
+    const M = +sM.value, nu = +sC.value, sigma = sS.checked;
+    document.getElementById('d-m-v').textContent = M;
+    document.getElementById('d-c-v').textContent = nu.toFixed(2);
+    const w = [nu];
+    for (let k = 1; k <= M; k++) {
+      let wk = Math.sin(Math.PI * k * nu) / (Math.PI * k);
+      if (sigma) wk *= Math.sin(Math.PI * k / M) / (Math.PI * k / M);
+      w.push(wk);
+    }
+    const x = [], y = [], ideal = [];
+    for (let i = 0; i <= 400; i++) {
+      const r = i / 400; let s = w[0];
+      for (let k = 1; k <= M; k++) s += 2 * w[k] * Math.cos(Math.PI * k * r);
+      x.push(r); y.push(s); ideal.push(r <= nu ? 1 : 0);
+    }
+    Curso.graf(cv, [
+      { x, y: ideal, color: 4, ancho: 1.2, guiones: [5, 4], nombre: 'ideal' },
+      { x, y, color: 0, ancho: 2.2, nombre: sigma ? 'con factores sigma' : 'truncado' },
+    ], { xlim: [0, 1], ylim: [-0.25, 1.25], aspecto: 0.5, xlab: 'ω / ω_N', ylab: 'W' });
+    const suma = w[0] + 2 * w.slice(1).reduce((a, b) => a + b, 0);
+    let rmax = 0; for (let i = 0; i < x.length; i++) if (x[i] > nu + 0.1) rmax = Math.max(rmax, Math.abs(y[i]));
+    document.getElementById('d-lect').textContent =
+      `${2 * M + 1} pesos · W(0) = ${y[0].toFixed(3)} · suma de pesos ${suma.toFixed(3)} · máximo |W| en la banda de rechazo (más allá de ω_c + 0.1 ω_N): ${rmax.toFixed(3)}`;
+  }
+  [sM, sC, sS].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

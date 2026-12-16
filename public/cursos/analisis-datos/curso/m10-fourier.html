@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 · Análisis de Fourier y espectro de potencia · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">10 · Fourier</div>
+  <ol>
+    <li><a href="#intro">La idea</a></li>
+    <li><a href="#series">Series de Fourier</a></li>
+    <li><a href="#dft">La transformada discreta</a></li>
+    <li><a href="#parseval">Parseval y el espectro</a></li>
+    <li><a href="#resolucion">Resolución: el criterio de Rayleigh</a></li>
+    <li><a href="#fuga">Fuga espectral y ventanas</a></li>
+    <li><a href="#welch">Un estimador ruidoso: Welch</a></li>
+    <li><a href="#real">Espectro del nivel del mar</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 10</span><h1 id="intro">Análisis de Fourier y espectro de potencia</h1></div>
+
+<p class="lead">Una serie de tiempo se puede ver de dos formas equivalentes: como una sucesión de valores en el tiempo o como una <strong class="c">suma de oscilaciones de distintas frecuencias</strong>. La segunda mirada separa procesos que en el tiempo están mezclados: la marea diurna de la semidiurna, el oleaje del mar de fondo, las ondas internas de las inerciales.</p>
+
+<p>El <strong>espectro de potencia</strong> responde a una pregunta concreta: ¿cómo se reparte la varianza de la serie entre las frecuencias? Para un oceanógrafo es probablemente la herramienta de análisis más usada. También es una de las más fáciles de calcular mal, porque una FFT siempre devuelve algo, tenga o no sentido. Este módulo construye el espectro desde las series de Fourier y se detiene en sus tres trampas: la resolución limitada, la fuga espectral y la enorme incertidumbre de un periodograma crudo.</p>
+
+<h2 id="series">Series de Fourier</h2>
+
+<p>Una función periódica de periodo \(T\) se puede escribir como una suma de cosenos y senos cuyas frecuencias son múltiplos enteros de la fundamental \(f_1 = 1/T\):</p>
+$$x(t) = \frac{A_0}{2} + \sum_{p=1}^{\infty} \Big[ A_p \cos(2\pi f_p t) + B_p \sin(2\pi f_p t) \Big], \qquad f_p = \frac{p}{T}.$$
+
+<p>La clave para encontrar los coeficientes es la <strong>ortogonalidad</strong>: sobre un periodo completo, el producto de dos de estas funciones con frecuencias distintas integra cero,</p>
+$$\int_0^T \cos(2\pi f_p t)\cos(2\pi f_q t)\,dt = \frac{T}{2}\,\delta_{pq}, \qquad \int_0^T \sin(2\pi f_p t)\cos(2\pi f_q t)\,dt = 0 \quad (p, q \ge 1).$$
+<p>Multiplicando la serie por \(\cos(2\pi f_q t)\) e integrando, todos los términos se anulan menos uno, y queda</p>
+$$A_p = \frac{2}{T}\int_0^T x(t)\cos(2\pi f_p t)\,dt, \qquad B_p = \frac{2}{T}\int_0^T x(t)\sin(2\pi f_p t)\,dt .$$
+<p>Cada coeficiente mide cuánto "se parece" la serie a la oscilación de esa frecuencia: es una proyección, igual que la componente de un vector sobre un eje. El módulo 04 hará explícita esta interpretación geométrica.</p>
+
+<p>Con la identidad de Euler \(e^{i\theta} = \cos\theta + i\sin\theta\) la serie se escribe de forma más compacta, con coeficientes complejos y frecuencias positivas y negativas:</p>
+$$x(t) = \sum_{p=-\infty}^{\infty} c_p\, e^{i 2\pi f_p t}, \qquad c_p = \frac{1}{T}\int_0^T x(t)\, e^{-i 2\pi f_p t}\,dt, \qquad c_{\pm p} = \tfrac{1}{2}(A_p \mp i B_p).$$
+<p>Las frecuencias negativas no tienen un significado físico nuevo para una serie real: son la mitad de la descripción de cada coseno, \(\cos\theta = (e^{i\theta} + e^{-i\theta})/2\). En el módulo 11 sí lo tendrán, cuando analicemos corrientes como números complejos \(u + iv\) y el signo de la frecuencia indique el sentido de giro.</p>
+
+<h2 id="dft">La transformada discreta de Fourier</h2>
+
+<p>Con \(N\) muestras \(x_n = x(n\Delta t)\), las integrales se vuelven sumas. La <strong>transformada discreta de Fourier</strong> (DFT) y su inversa son</p>
+$$X_k = \sum_{n=0}^{N-1} x_n\, e^{-i 2\pi k n / N}, \qquad x_n = \frac{1}{N}\sum_{k=0}^{N-1} X_k\, e^{i 2\pi k n / N}, \qquad f_k = \frac{k}{N\Delta t}.$$
+<p>Algunas consecuencias que conviene tener claras:</p>
+<ul>
+  <li>Las frecuencias van de \(0\) a la de Nyquist, \(f_{N/2} = 1/(2\Delta t)\), en pasos de \(\Delta f = 1/(N\Delta t) = 1/T\).</li>
+  <li>Para una serie real, \(X_{N-k} = X_k^*\): la segunda mitad del vector es el reflejo conjugado de la primera y corresponde a las frecuencias negativas. Basta con \(k = 0, \dots, N/2\) (en NumPy, <code>np.fft.rfft</code>).</li>
+  <li>\(X_0 = \sum x_n = N\bar{x}\): el primer coeficiente es la media multiplicada por \(N\).</li>
+  <li>Los coeficientes reales se recuperan como \(A_k = \frac{2}{N}\operatorname{Re}X_k\) y \(B_k = -\frac{2}{N}\operatorname{Im}X_k\) para \(0 < k < N/2\), y la amplitud como \(C_k = \frac{2}{N}|X_k|\).</li>
+  <li>La <strong>FFT</strong> (transformada rápida) no es otra transformada: es un algoritmo que calcula la DFT en \(O(N\log N)\) operaciones en lugar de \(O(N^2)\). Con un año de datos horarios, la diferencia es de milisegundos frente a minutos.</li>
+</ul>
+
+<div class="caja aviso"><span class="t">Convenciones de normalización</span>
+<p>Cada lenguaje y cada libro reparte el factor \(1/N\) a su manera: NumPy y MATLAB lo ponen en la inversa, como aquí; otros usan \(1/\sqrt{N}\) en ambas. Antes de interpretar amplitudes o espectros, comprueba la convención con una señal conocida, como hace el siguiente bloque.</p></div>
+
+<div class="py" data-titulo="recuperar amplitudes con la FFT"><textarea>
+import numpy as np
+
+dt = 1.0                         # h
+N = 24 * 30                      # 30 días de datos horarios
+t = np.arange(N) * dt
+
+# Señal con frecuencias que caben un número entero de veces en el registro
+x = 0.5 + 1.2*np.cos(2*np.pi*t/12) + 0.4*np.sin(2*np.pi*t/24) + 0.1*np.cos(2*np.pi*t/8)
+
+X = np.fft.rfft(x)
+f = np.fft.rfftfreq(N, dt)       # ciclos por hora
+C = 2 * np.abs(X) / N            # amplitud de cada componente
+C[0] /= 2                        # la media no lleva el factor 2
+
+print(f"media recuperada: {C[0]:.3f}")
+for k in np.argsort(C[1:])[::-1][:3] + 1:
+    print(f"f = {f[k]:.5f} cph  (periodo {1/f[k]:5.1f} h)   amplitud = {C[k]:.3f}")
+</textarea></div>
+
+<h2 id="parseval">El teorema de Parseval y el espectro de potencia</h2>
+
+<p>La energía —la varianza— se conserva al pasar del tiempo a la frecuencia. En forma discreta, el <strong>teorema de Parseval</strong> dice</p>
+$$\frac{1}{N}\sum_{n=0}^{N-1} x_n^2 = \frac{1}{N^2}\sum_{k=0}^{N-1} |X_k|^2 .$$
+<p>Esto permite definir un <strong>espectro de densidad de potencia</strong> \(S_k\) que reparte la varianza entre las frecuencias, de modo que su integral sea el valor cuadrático medio. Con la convención de un solo lado (solo frecuencias positivas, sumando la contribución de las negativas):</p>
+$$S_k = \frac{2\Delta t}{N}\,|X_k|^2 \quad (0 < k < N/2), \qquad \sum_{k} S_k\, \Delta f = \frac{1}{N}\sum_n x_n^2 .$$
+<p>Los extremos \(k = 0\) y \(k = N/2\) no tienen pareja negativa y no llevan el factor 2. Las unidades de \(S\) son las de la variable al cuadrado por unidad de frecuencia, por ejemplo m²/cph para el nivel del mar: es una <em>densidad</em>, y su valor depende de las unidades de frecuencia elegidas. Si se quita antes la media, la suma da la varianza.</p>
+
+<div class="py" data-titulo="Parseval y normalización del espectro"><textarea>
+from scipy import signal
+
+def espectro(x, dt):
+    """Periodograma de un solo lado, normalizado como densidad (unidades² por unidad de frecuencia)."""
+    N = len(x)
+    X = np.fft.rfft(x)
+    S = 2 * dt / N * np.abs(X) ** 2
+    S[0] /= 2
+    if N % 2 == 0:
+        S[-1] /= 2                       # Nyquist, solo si N es par
+    return np.fft.rfftfreq(N, dt), S
+
+rng = np.random.default_rng(0)
+y = rng.normal(0, 2, 1024)
+fy, Sy = espectro(y, 0.5)
+df = fy[1] - fy[0]
+print(f"media cuadrática en el tiempo : {np.mean(y**2):.6f}")
+print(f"integral del espectro         : {Sy.sum() * df:.6f}")
+
+# Comparación con scipy (misma definición: scaling='density')
+_, Ss = signal.periodogram(y, fs=1/0.5, window="boxcar", detrend=False, scaling="density")
+print(f"diferencia máxima con scipy   : {np.max(np.abs(Ss - Sy)):.2e}")
+</textarea></div>
+
+<h2 id="resolucion">Resolución en frecuencia: el criterio de Rayleigh</h2>
+
+<p>La DFT solo evalúa las frecuencias \(f_k = k/T\). Dos oscilaciones cuya diferencia de frecuencia sea menor que \(\Delta f = 1/T\) caen en el mismo intervalo y no se pueden separar. Es el <strong>criterio de Rayleigh</strong> (Thomson y Emery, 2014, secc. 1.2.2, que usan como ejemplo justamente la separación de M2 y S2): para distinguir dos constituyentes hace falta un registro de longitud</p>
+$$T \ge \frac{1}{|f_1 - f_2|}.$$
+<p>Físicamente es el tiempo que tardan en desfasarse un ciclo completo. Para las mareas:</p>
+<table>
+<thead><tr><th>Par de constituyentes</th><th class="n">Registro mínimo</th><th>Por qué importa</th></tr></thead>
+<tbody>
+<tr><td>M2 y S2</td><td class="n">14.8 días</td><td>Su batido produce el ciclo de mareas vivas y muertas</td></tr>
+<tr><td>M2 y N2</td><td class="n">27.6 días</td><td>Efecto de la órbita elíptica de la Luna</td></tr>
+<tr><td>K1 y P1</td><td class="n">182.6 días</td><td>Por eso se recomienda al menos medio año (mejor un año) para un análisis armónico completo</td></tr>
+</tbody>
+</table>
+<p>El módulo 13 retoma este criterio para el análisis armónico, donde además se usan relaciones de inferencia para estimar constituyentes que el registro no alcanza a separar.</p>
+
+<h2 id="fuga">Fuga espectral y ventanas</h2>
+
+<p>La DFT supone, implícitamente, que el registro se repite periódicamente. Si una oscilación no completa un número entero de ciclos en el registro, esa repetición tiene un salto en los bordes, y su energía <strong>se fuga</strong> hacia las frecuencias vecinas en lugar de concentrarse en un solo intervalo. En la naturaleza las frecuencias nunca son múltiplos exactos de \(1/T\), así que la fuga siempre está presente.</p>
+
+<p>Matemáticamente, cortar la serie equivale a multiplicarla por una ventana rectangular, y en frecuencia eso convoluciona el espectro verdadero con la transformada de la ventana: una función \(\sin(x)/x\) con lóbulos laterales que decaen lentamente. La solución estándar es multiplicar la serie por una <strong>ventana</strong> que vaya suavemente a cero en los bordes, como la de Hann:</p>
+$$w_n = \frac{1}{2}\left[1 - \cos\!\left(\frac{2\pi n}{N}\right)\right].$$
+<p>La ventana tiene un costo: ensancha el pico principal, es decir, empeora la resolución, a cambio de bajar muchísimo los lóbulos laterales. Además reduce la varianza total, de modo que el espectro se corrige dividiendo entre el promedio de \(w_n^2\).</p>
+
+<div class="demo" id="demo-fuga">
+  <div class="t">Fuga espectral: una sola oscilación, 128 muestras</div>
+  <canvas width="700" height="290"></canvas>
+  <div class="ctl">
+    <label>Ciclos en el registro <input type="range" id="fu-c" min="8" max="16" step="0.05" value="10.5"> <span id="fu-c-v"></span></label>
+    <label><input type="checkbox" id="fu-w"> Ventana de Hann</label>
+  </div>
+  <div class="lect">Escala logarítmica. Con un número entero de ciclos toda la energía cae en un intervalo; con un número fraccionario se fuga a todo el espectro.</div>
+</div>
+
+<p>La fuga es grave cuando el espectro tiene un rango dinámico grande, que es lo habitual en oceanografía: en el espectro de San Diego, al final de este módulo, la banda semidiurna supera al continuo vecino en un factor de unas 80 000, casi cinco órdenes de magnitud (el bloque de esa sección lo calcula). Sin ventana, los lóbulos laterales de la marea pueden tapar por completo señales débiles cercanas, como las ondas internas o la energía inercial.</p>
+
+<h2 id="welch">Un estimador ruidoso: el método de Welch</h2>
+
+<p>El periodograma tiene un problema serio: <strong>no mejora al aumentar el número de datos</strong>. Para un proceso aleatorio, cada estimación \(S_k\) se distribuye como el valor verdadero multiplicado por \(\chi^2_2/2\), una variable cuya desviación estándar es igual a su media. Con más datos obtenemos más frecuencias, más finas, pero cada una igual de ruidosa: el error relativo de cada estimación sigue siendo del 100 %.</p>
+
+<div class="py" data-titulo="el periodograma no mejora con N"><textarea>
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.2), sharey=True)
+for a, N in zip(ax, [256, 8192]):
+    ruido = rng.normal(0, 1, N)                # ruido blanco: espectro verdadero plano = 2·dt·σ² = 2
+    fr, Sr = espectro(ruido, 1.0)
+    a.semilogy(fr[1:], Sr[1:], lw=0.5)
+    a.axhline(2, color="k", ls="--")
+    a.set_title(f"N = {N}:  desviación/media = {Sr[1:-1].std()/Sr[1:-1].mean():.2f}")
+    a.set_xlabel("frecuencia")
+ax[0].set_ylabel("densidad espectral")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>La solución es <strong>promediar</strong>, aceptando perder resolución. El método de Bartlett divide la serie en \(K\) segmentos de longitud \(L = N/K\), calcula el periodograma de cada uno y los promedia. Welch (1967) añadió dos mejoras: aplicar una ventana a cada segmento y solaparlos, típicamente al 50 %, para recuperar parte de la información que la ventana descarta en los bordes.</p>
+
+<p>El promedio de \(K\) periodogramas independientes tiene \(\nu = 2K\) <strong>grados de libertad</strong>: su error relativo baja como \(1/\sqrt{K}\), y la resolución empeora a \(\Delta f = 1/(L\Delta t)\). Con segmentos solapados, los periodogramas ya no son independientes. Welch (1967) calculó la varianza del promedio de \(K\) segmentos con ventana \(w_n\) desplazados \(D\) datos entre sí:</p>
+$$\operatorname{Var}[\hat S] \approx \frac{S^2}{K}\left[1 + 2\sum_{j=1}^{K-1} \frac{K-j}{K}\,\rho(j)\right], \qquad \rho(j) = \frac{\left(\sum_n w_n\, w_{n+jD}\right)^2}{\left(\sum_n w_n^2\right)^2}.$$
+<p>Con solape del 50 % (\(D = L/2\)) solo se superponen segmentos consecutivos, así que solo \(\rho(1)\) es distinto de cero. Para la ventana de Hann, \(w = \sin^2\), el producto de las dos mitades que se superponen es \(\sin^2\theta\cos^2\theta\), cuyo promedio es \(1/8\) sobre la mitad del segmento, mientras que \(\sin^4\) promedia \(3/8\) sobre el segmento entero: \(\sqrt{\rho(1)} = (1/16)/(3/8) = 1/6\), es decir, \(\rho(1) = 1/36\). Para \(K\) grande, la varianza crece en un factor \(1 + 2/36 = 19/18\) respecto al caso independiente, y los grados de libertad, \(\nu = 2\,E[\hat S]^2/\operatorname{Var}[\hat S]\), son</p>
+$$\nu \approx \frac{2K}{19/18} = \frac{36}{19}\,K \approx 1.89\,K,$$
+<p>donde \(K\) cuenta los segmentos solapados. Con la ventana que usó Welch, \(\rho(1) = 1/9\) y el factor es \(11/9\): la ventana de Hann, al ser casi nula en los bordes, deja los segmentos solapados más independientes. Thomson y Emery (2014, secc. 5.4) recogen el mismo punto: la mayoría de los analistas solapan los segmentos entre un 30 y un 50 %, y citan a Nuttall y Carter (1980), según quienes una ventana de Hann con 50 % de solape alcanza el 92 % del máximo de grados de libertad equivalentes.</p>
+
+<p>Con \(\nu\) grados de libertad, \(\nu\hat S/S\) sigue una distribución \(\chi^2_\nu\), y el <strong>intervalo de confianza</strong> al \(100(1-\alpha)\,\%\) para el espectro verdadero es</p>
+$$\frac{\nu\,\hat S(f)}{\chi^2_{\nu,\,1-\alpha/2}} \;\le\; S(f) \;\le\; \frac{\nu\,\hat S(f)}{\chi^2_{\nu,\,\alpha/2}},$$
+<p>donde \(\chi^2_{\nu,q}\) es el cuantil \(q\) de la distribución (Thomson y Emery, 2014, ec. 5.107). En escala logarítmica, este intervalo tiene el mismo tamaño en todas las frecuencias, y por eso se dibuja como una barra de error única junto al espectro (ídem, secc. 5.4.8.1).</p>
+
+<div class="py" data-titulo="Welch con intervalo de confianza"><textarea>
+from scipy.stats import chi2
+
+def welch(x, dt, L, alfa=0.05):
+    """Welch con ventana de Hann y 50 % de solape. Devuelve f, S, nu y factores del intervalo de confianza."""
+    f, S = signal.welch(x, fs=1/dt, window="hann", nperseg=L, noverlap=L//2,
+                        detrend="constant", scaling="density")
+    K = (len(x) - L) // (L // 2) + 1          # número de segmentos solapados
+    nu = 36 / 19 * K                          # grados de libertad (Hann, 50 %; Welch, 1967)
+    abajo, arriba = nu / chi2.ppf(1 - alfa/2, nu), nu / chi2.ppf(alfa/2, nu)
+    return f, S, nu, (abajo, arriba)
+
+# Prueba con ruido rojo (AR(1)), cuyo espectro verdadero conocemos
+N, a1 = 8192, 0.9
+e = rng.normal(0, 1, N); r = np.zeros(N)
+for n in range(1, N):
+    r[n] = a1 * r[n-1] + e[n]
+f_w, S_w, nu, (lo, hi) = welch(r, 1.0, 512)
+S_teo = 2 / (1 + a1**2 - 2*a1*np.cos(2*np.pi*f_w))       # espectro teórico del AR(1), un lado, dt = 1
+
+fp_, Sp_ = espectro(r, 1.0)
+plt.loglog(fp_[1:], Sp_[1:], lw=0.4, color="0.7", label="periodograma crudo")
+plt.loglog(f_w[1:], S_w[1:], lw=1.6, label=f"Welch (ν ≈ {nu:.0f})")
+plt.loglog(f_w[1:], S_teo[1:], "k--", lw=1, label="espectro verdadero")
+x0, y0 = 0.25, 3 * S_teo[np.searchsorted(f_w, 0.25)]
+plt.errorbar([x0], [y0], yerr=[[y0 - y0*lo], [y0*hi - y0]], fmt="o", color="k", capsize=4, label="IC 95 %")
+plt.xlabel("frecuencia (ciclos por muestra)"); plt.ylabel("densidad espectral"); plt.legend(fontsize=8)
+plt.show()
+print(f"IC 95 %: el espectro verdadero está entre {lo:.2f} y {hi:.2f} veces el estimado")
+</textarea></div>
+
+<p>El espectro de ruido rojo, que decae hacia las altas frecuencias, es el "ruido de fondo" típico de las variables oceánicas y atmosféricas: la inercia térmica y dinámica hace que los valores consecutivos se parezcan. Un pico solo es significativo si sobresale de ese fondo más de lo que permite el intervalo de confianza, no si sobresale de cero.</p>
+
+<h2 id="real">Espectro del nivel del mar</h2>
+
+<p>Apliquemos todo a un año de datos horarios del mareógrafo de San Diego. Usamos segmentos de 30 días: suficiente para separar las bandas de marea, pero no las constituyentes dentro de cada banda (para eso haría falta el registro completo, o el análisis armónico del módulo 13).</p>
+
+<div class="py" data-titulo="un año de nivel del mar (NOAA)"><textarea>
+from pyodide.http import pyfetch
+
+async def nivel_noaa(estacion, inicio, fin):
+    url = ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=hourly_height"
+           f"&station={estacion}&begin_date={inicio}&end_date={fin}"
+           "&datum=MSL&units=metric&time_zone=gmt&format=csv&application=curso_analisis_datos")
+    filas = (await (await pyfetch(url)).string()).strip().splitlines()[1:]
+    t = np.array([np.datetime64(f.split(",")[0].strip().replace(" ", "T")) for f in filas])
+    h = np.array([float(f.split(",")[1]) if f.split(",")[1].strip() else np.nan for f in filas])
+    return t, h
+
+t_sd, h_sd = await nivel_noaa("9410170", "20230101", "20231231")
+print(f"{len(h_sd)} datos horarios · faltantes: {np.isnan(h_sd).sum()}")
+h = h_sd - np.nanmean(h_sd)
+h[np.isnan(h)] = 0.0                          # pocos huecos: se rellenan con la media (ver módulo 07)
+
+f_h, S_h, nu_h, (lo_h, hi_h) = welch(h, 1.0, 24 * 30)
+cpd = f_h * 24
+pico = S_h[(cpd > 1.8) & (cpd < 2.1)].max()          # banda semidiurna
+continuo = np.median(S_h[(cpd > 1.3) & (cpd < 1.7)])  # continuo entre las dos bandas
+print(f"la banda semidiurna supera al continuo vecino en un factor de {pico/continuo:.0f}")
+plt.loglog(f_h[1:], S_h[1:], lw=1.2)
+for nombre, per in [("diurna", 24.0), ("semidiurna", 12.42), ("3 cpd", 8.28), ("4 cpd", 6.21), ("6 cpd", 4.14)]:
+    plt.axvline(1/per, color="0.8", lw=0.8, zorder=0)
+    plt.text(1/per * 0.97, 3e-5, nombre, rotation=90, ha="right", va="bottom", fontsize=8, color="0.4")
+y0 = 1e-5
+plt.errorbar([0.35], [y0], yerr=[[y0 - y0*lo_h], [y0*hi_h - y0]], fmt="o", color="k", capsize=4)
+plt.text(0.35 * 1.08, y0, "IC 95 %", va="center", fontsize=8)
+plt.xlabel("frecuencia (ciclos por hora)"); plt.ylabel("m² / cph")
+plt.title(f"San Diego 2023 · Welch, segmentos de 30 días, ν ≈ {nu_h:.0f}")
+plt.show()
+</textarea></div>
+
+<p>Se ven las bandas diurna (~1 ciclo por día) y semidiurna (~2 ciclos por día) varios órdenes de magnitud por encima del continuo, y una serie de picos mucho más débiles entre 3 y 7 ciclos por día, el más marcado en 6 ciclos por día (unas 4.1 h). Corresponden a las constituyentes de aguas someras que el análisis armónico incluye (Codiga, 2011); su origen físico se estudia en el módulo 13. Hacia las bajas frecuencias, el continuo crece: allí está la variabilidad que no es marea.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Tienes 10 días de datos horarios de corriente. ¿Puedes separar M2 de S2 en el espectro?</div>
+  <button data-fb="Con 10 días, Δf = 1/240 h ≈ 0.0042 cph, mientras que |f_M2 − f_S2| ≈ 0.0028 cph: caen en el mismo intervalo.">Sí, ambas están muy por debajo de Nyquist</button>
+  <button data-ok data-fb="El criterio de Rayleigh exige T ≥ 1/|f_M2 − f_S2| ≈ 14.8 días. Con 10 días, ambas caen en el mismo intervalo de frecuencia; el espectro muestra un solo pico semidiurno.">No: el criterio de Rayleigh exige al menos 14.8 días</button>
+  <button data-fb="Una ventana mejora la fuga, pero empeora (no mejora) la resolución.">Sí, si se aplica una ventana de Hann</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Divides una serie en 16 segmentos sin solape y promedias sus periodogramas. ¿Cuántos grados de libertad tiene cada estimación y cuánto cambia el error relativo respecto al periodograma crudo?</div>
+  <button data-fb="Cada periodograma aporta 2 grados de libertad (parte real e imaginaria), no 1.">16 grados de libertad; el error se reduce 16 veces</button>
+  <button data-ok data-fb="ν = 2K = 32. El error relativo (desviación/media = √(2/ν)) pasa de 1 a 0.25: se reduce como 1/√K, es decir, 4 veces.">32 grados de libertad; el error relativo se reduce 4 veces</button>
+  <button data-fb="El error relativo baja como 1/√K, no como 1/K.">32 grados de libertad; el error relativo se reduce 16 veces</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Encuentra las frecuencias escondidas</span>
+<p>El siguiente bloque genera 60 días de una serie horaria con tres oscilaciones de frecuencia y amplitud desconocidas, más ruido rojo. Calcula su espectro con Welch, identifica los periodos de las tres oscilaciones y estima cuáles son significativas al 95 %.</p>
+<div class="py" data-titulo="ejercicio 1: datos"><textarea>
+rng_m = np.random.default_rng(2024)
+tm = np.arange(24 * 60) * 1.0
+ocultas = [(rng_m.uniform(10, 14), rng_m.uniform(0.3, 0.6)),
+           (rng_m.uniform(22, 27), rng_m.uniform(0.2, 0.4)),
+           (rng_m.uniform(60, 90), rng_m.uniform(0.15, 0.3))]
+misterio = sum(A * np.cos(2*np.pi*tm/P + rng_m.uniform(0, 2*np.pi)) for P, A in ocultas)
+ruido_r = np.zeros(tm.size); e_m = rng_m.normal(0, 0.08, tm.size)
+for n in range(1, tm.size):
+    ruido_r[n] = 0.95 * ruido_r[n-1] + e_m[n]
+misterio = misterio + ruido_r
+print("Serie lista: variable 'misterio', 60 días horarios.")
+</textarea></div>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+f_m, S_m, nu_m, (lo_m, hi_m) = welch(misterio, 1.0, 24 * 15)    # segmentos de 15 días
+picos, _ = signal.find_peaks(S_m, prominence=S_m.max() * 0.01)
+for k in picos[np.argsort(S_m[picos])[::-1][:3]]:
+    print(f"pico en {1/f_m[k]:6.1f} h")
+print("periodos verdaderos:", [round(P, 1) for P, _ in ocultas])
+plt.semilogy(f_m, S_m); plt.semilogy(f_m, S_m * lo_m, "0.7", lw=0.8)
+plt.xlim(0, 0.12); plt.xlabel("cph"); plt.title("espectro y límite inferior del IC 95 %"); plt.show()
+</textarea></div>
+<p>Con segmentos de 15 días, la resolución es \(1/360\) cph: los periodos estimados quedan a algunas décimas de hora de los verdaderos. Un pico es significativo si su límite inferior queda por encima del nivel del fondo rojo en las frecuencias vecinas. La oscilación de más largo periodo es la más difícil: cae en la zona donde el ruido rojo tiene más energía.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Comprueba los grados de libertad</span>
+<p>El texto deduce que, con ventana de Hann y 50 % de solape, \(\nu \approx 36K/19\). Compruébalo de dos maneras: calcula \(\rho(1)\) directamente con la ventana discreta y, además, genera 300 series de ruido blanco de 4096 datos, calcula su espectro de Welch con segmentos de 256 y estima \(\nu\) a partir de la media y la varianza de las estimaciones, usando que para una variable \(\chi^2_\nu\) escalada, \(\nu = 2\,\text{media}^2/\text{varianza}\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+est = np.array([signal.welch(rng.normal(size=4096), window="hann", nperseg=256, noverlap=128)[1][5:-5]
+                for _ in range(300)])
+K = (4096 - 256) // 128 + 1
+nu_emp = 2 * est.mean()**2 / est.var()
+w = signal.get_window("hann", 256)
+rho1 = (w[:128] @ w[128:])**2 / (w @ w)**2
+nu_welch = 2 * K / (1 + 2 * (K - 1) / K * rho1)
+print(f"ρ(1) = {rho1:.4f}   (1/36 = {1/36:.4f})")
+print(f"K = {K} segmentos solapados")
+print(f"ν empírico = {nu_emp:.1f} · fórmula de Welch = {nu_welch:.1f} · 36K/19 = {36*K/19:.1f} · 2K = {2*K}")
+</textarea></div>
+<p>La ventana discreta da \(\rho(1)\) prácticamente igual a \(1/36\), y el valor empírico queda cerca de la fórmula de Welch y lejos de \(2K\): los segmentos solapados no son independientes, y contar \(2K\) grados de libertad haría los intervalos de confianza demasiado estrechos.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · El criterio de Rayleigh en acción</span>
+<p>Con la serie de San Diego, calcula el periodograma (sin promediar, con ventana de Hann) usando los primeros 10, 30 y 90 días y el año completo, y dibuja la banda semidiurna (entre 0.075 y 0.086 cph). ¿Con qué longitud aparecen separados los picos de M2 (0.0805 cph) y S2 (0.0833 cph)? ¿Y N2 (0.0790 cph)?</p>
+<p>Para ver la forma de cada pico, calcula la FFT rellenando con ceros (<code>np.fft.rfft(x, n=2**18)</code>). Rellenar con ceros <strong>no mejora la resolución</strong>: solo evalúa el mismo espectro en una malla más fina, como interpolar una curva.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+fig, ax = plt.subplots(4, 1, figsize=(7, 7.5), sharex=True)
+nfft = 2 ** 18
+for a, dias in zip(ax, [10, 30, 90, 365]):
+    L = 24 * dias
+    w = signal.get_window("hann", L)
+    X = np.fft.rfft(h[:L] * w, n=nfft)                 # relleno con ceros: solo interpola
+    fz = np.fft.rfftfreq(nfft, 1.0)
+    Sz = 2 * np.abs(X) ** 2 / (L * np.mean(w ** 2))
+    banda = (fz > 0.075) & (fz < 0.086)
+    a.semilogy(fz[banda], Sz[banda], lw=1)
+    a.set_ylim(Sz[banda].max() / 1e4, Sz[banda].max() * 3)
+    a.set_title(f"{dias} días", fontsize=9)
+    for fr in [1/12.6583, 1/12.4206, 1/12.0]:
+        a.axvline(fr, color="0.7", lw=0.8)
+ax[-1].set_xlim(0.075, 0.086); ax[-1].set_xlabel("cph  (líneas: N2, M2, S2)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Con 10 días hay un único pico ancho que contiene toda la banda. Con 30 días, M2 y S2 aparecen como picos separados (el criterio pide 14.8 días, pero la ventana de Hann ensancha los picos y hace falta algo más), y N2 es apenas un hombro. Con 90 días, N2 ya se separa (pide 27.6 días). Con el año completo aparece algo nuevo: el pico de S2 se desdobla y a su derecha surge K2 (0.0836 cph), que necesita unos 183 días para separarse de S2. Cada vez que el registro se alarga, el espectro revela constituyentes que antes estaban fundidas en un mismo pico.</p>
+</details></div>
+
+<div class="pie-mod"><a href="m09-feos.html">← 09 · Funciones empíricas ortogonales</a><a href="m11-espectros-cruzados.html">11 · Espectros vectoriales y cruzados →</a></div>
+</main>
+</div>
+
+<script>
+// Demo de fuga espectral: DFT directa de 128 muestras en JavaScript
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-fuga canvas');
+  const cic = document.getElementById('fu-c'), win = document.getElementById('fu-w');
+  const N = 128;
+  function dibujar() {
+    const c = +cic.value, hann = win.checked;
+    document.getElementById('fu-c-v').textContent = c.toFixed(2);
+    const x = [], w = [];
+    let U = 0;
+    for (let n = 0; n < N; n++) { const wn = hann ? 0.5 * (1 - Math.cos(2 * Math.PI * n / N)) : 1; w.push(wn); U += wn * wn; x.push(Math.cos(2 * Math.PI * c * n / N) * wn); }
+    U /= N;
+    const k = [], S = [];
+    for (let j = 0; j <= N / 2; j++) {
+      let re = 0, im = 0;
+      for (let n = 0; n < N; n++) { re += x[n] * Math.cos(2 * Math.PI * j * n / N); im -= x[n] * Math.sin(2 * Math.PI * j * n / N); }
+      k.push(j); S.push(Math.max((re * re + im * im) * 2 / (N * U), 1e-12));
+    }
+    Curso.graf(cv, [{ x: k, y: S, color: 0, puntos: 2.2, ancho: 1.2 }],
+      { xlim: [0, 64], ylim: [1e-7, 200], logy: true, xlab: 'índice de frecuencia k (ciclos por registro)', ylab: 'potencia' });
+  }
+  cic.addEventListener('input', dibujar); win.addEventListener('change', dibujar);
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

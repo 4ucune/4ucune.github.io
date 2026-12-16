@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 · Análisis armónico de mareas · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">13 · Análisis armónico de mareas</div>
+  <ol>
+    <li><a href="#intro">Frecuencias conocidas</a></li>
+    <li><a href="#prediccion">La ecuación de predicción</a></li>
+    <li><a href="#mc">Mínimos cuadrados</a></li>
+    <li><a href="#rayleigh">El criterio de Rayleigh</a></li>
+    <li><a href="#sandiego">Un año en San Diego</a></li>
+    <li><a href="#nodal">El ciclo nodal</a></li>
+    <li><a href="#elipses">Elipses de corriente</a></li>
+    <li><a href="#demod">Demodulación compleja</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 13</span><h1 id="intro">Análisis armónico de mareas</h1></div>
+
+<p class="lead">El análisis de Fourier busca energía en frecuencias igualmente espaciadas que dependen de la longitud del registro. La marea es distinta: <strong class="c">sabemos de antemano sus frecuencias</strong>, fijadas por la astronomía. El análisis armónico aprovecha ese conocimiento y ajusta por mínimos cuadrados la amplitud y la fase de cada constituyente.</p>
+
+<p>Parker (2007, secc. 3.4.1) lo resume así: el análisis armónico aprovecha que se conocen a priori todas las frecuencias donde habrá energía de marea. La mayoría son de origen astronómico, pero muchas se deben a los efectos hidrodinámicos no lineales en aguas someras. En aguas someras la marea se distorsiona y aparecen <em>sobremareas</em> (armónicos superiores, como M4 = 2 × M2) y <em>mareas compuestas</em>, algunas con las mismas frecuencias que constituyentes astronómicas (Parker, cap. 1). Las amplitudes y fases, en cambio, no las da la astronomía: dependen de la hidrodinámica de cada sitio y hay que medirlas (secc. 3.4.4).</p>
+
+<p>El método no es exclusivo de la marea. Thomson y Emery (2014, secc. 5.9) lo presentan como una forma de demodulación de señales que sirve para cualquier oscilación de frecuencia conocida, como el ciclo anual y sus armónicos de 6 y 3 meses. Al restar la señal armónica reconstruida se obtiene la serie "sin marea" o residual.</p>
+
+<h2 id="prediccion">La ecuación de predicción</h2>
+
+<p>La altura de la marea se representa como la suma de las contribuciones de \(n\) constituyentes (Parker, ec. 3.1, tomada de Schureman, 1958):</p>
+
+$$h(t) = H_0 + \sum_{i=1}^{n} f_i H_i \cos\big(a_i t + \{V_0 + u\}_i - \kappa_i\big),$$
+
+<p>donde \(H_0\) es el nivel medio, \(H_i\) la amplitud del constituyente, \(a_i\) su velocidad angular (en grados por hora), \(\kappa_i\) su <em>época</em> o desfase, \(f_i\) el <strong>factor nodal</strong> y \(\{V_0+u\}_i\) el <strong>argumento de equilibrio</strong> en \(t = 0\). El argumento de equilibrio es la fase teórica del constituyente en la marea de equilibrio, la de una Tierra cubierta de agua que respondiera al instante a las fuerzas de marea. Por eso la época \(\kappa\) mide el retraso de la marea real respecto de la de equilibrio. El ángulo \(u\) y el factor \(f\) cambian lentamente con el ciclo nodal lunar de 18.6 años, y corrigen la amplitud y la fase de los constituyentes lunares (Parker, secc. 3.4.2).</p>
+
+<p>Las velocidades angulares se conocen con mucha precisión. Por ejemplo, M2 avanza 28.9841042°/h, es decir, \(28.9841042/360 = 0.0805\) ciclos por hora, un periodo de 12.42 h (Parker, secc. 3.4.2 y su tabla de constituyentes). En este módulo las tomamos de esa tabla.</p>
+
+<p class="nota">Calcular \(f\), \(u\) y \(V_0\) requiere las fórmulas astronómicas de Schureman (1958) o de Doodson, que quedan fuera del alcance de este curso. Por eso aquí estimamos amplitudes \(f_iH_i\) y fases referidas al inicio de cada registro, no épocas de Greenwich. Programas como UTide (Codiga, 2011) hacen ese cálculo completo. Veremos que, aun sin las fórmulas, el efecto de \(f\) se puede <em>medir</em>.</p>
+
+<h2 id="mc">Mínimos cuadrados</h2>
+
+<p>Escribiendo cada coseno como \(A_q\cos\omega_q t + B_q\sin\omega_q t\), el modelo es lineal en los coeficientes (Thomson y Emery, ecs. 5.265–5.267):</p>
+
+$$x(t_n) = \bar x + \sum_{q=1}^{M}\left[A_q\cos(\omega_q t_n) + B_q\sin(\omega_q t_n)\right] + x_r(t_n), \qquad C_q = \sqrt{A_q^2 + B_q^2},\quad \phi_q = \tan^{-1}\frac{B_q}{A_q},$$
+
+<p>y los coeficientes salen de minimizar la varianza del residuo \(x_r\): un sistema de \(2M+1\) ecuaciones normales, \(\mathbf D\mathbf z = \mathbf y\) (ecs. 5.268–5.273). Es exactamente el problema de mínimos cuadrados del módulo 05. Parker (secc. 3.4.5) enumera sus ventajas sobre el análisis de Fourier clásico: (1) los datos no tienen que ser continuos ni equiespaciados, y puede haber huecos grandes; (2) la longitud del registro es flexible, sin tener que coincidir con un periodo sinódico; y (3) se puede ver cuánto reduce la varianza del residuo cada constituyente que se añade.</p>
+
+<p>El ejemplo de Thomson y Emery (secc. 5.9.5, tabla 5.17) son 32 horas de nivel del mar en Tofino (Columbia Británica), del 10 de septiembre de 1986. Con tan poco registro solo se pueden resolver K1 y M2.</p>
+
+<div class="py" data-titulo="el ejemplo de Tofino (tablas 5.17 y 5.18 de Thomson y Emery)"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Thomson y Emery (2014), tabla 5.17: nivel del mar horario en Tofino (m), n = 1..32
+h = np.array([1.97, 1.46, 0.98, 0.73, 0.67, 0.82, 1.15, 1.58, 2.00, 2.33, 2.48, 2.43, 2.25, 2.02, 1.82, 1.72,
+              1.75, 1.91, 2.22, 2.54, 2.87, 3.10, 3.15, 2.94, 2.57, 2.06, 1.56, 1.13, 0.84, 0.73, 0.79, 1.07])
+n = np.arange(1, 33, dtype=float)
+fK1, fM2 = 0.0418, 0.0805                                 # cph, como en el libro
+G = np.c_[np.ones_like(n), np.cos(2*np.pi*fK1*n), np.cos(2*np.pi*fM2*n),
+          np.sin(2*np.pi*fK1*n), np.sin(2*np.pi*fM2*n)]
+z = np.linalg.solve(G.T @ G, G.T @ h)                     # ecuaciones normales D z = y
+A0, A1, A2, B1, B2 = z
+print(f"A0 = {A0:.3f} m · K1: A = {A1:.3f}, B = {B1:.3f} · M2: A = {A2:.3f}, B = {B2:.3f}")
+print("libro (ec. 5.284):  1.992, 0.186, -0.574, 0.523, -0.604")
+C1, C2 = np.hypot(A1, B1), np.hypot(A2, B2)
+print(f"amplitudes: K1 {C1:.3f} m · M2 {C2:.3f} m   (sus cuadrados: {C1**2:.3f} y {C2**2:.3f})")
+r = h - G @ z
+print(f"desviación estándar: datos {h.std():.3f} m · ajuste {(G @ z).std():.3f} m · varianza explicada {1 - r.var()/h.var():.1%}")
+
+tt = np.linspace(1, 32, 300)
+Gt = np.c_[np.ones_like(tt), np.cos(2*np.pi*fK1*tt), np.cos(2*np.pi*fM2*tt), np.sin(2*np.pi*fK1*tt), np.sin(2*np.pi*fM2*tt)]
+plt.figure(figsize=(6.6, 3.2))
+plt.plot(n, h, "o", ms=4, label="datos (tabla 5.17)"); plt.plot(tt, Gt @ z, lw=1.5, label="K1 + M2")
+plt.xlabel("hora"); plt.ylabel("m"); plt.legend(fontsize=8); plt.title("Tofino, 10–11 de septiembre de 1986"); plt.show()
+</textarea></div>
+
+<p>Los coeficientes coinciden con los del libro. Las desviaciones estándar (0.741 m los datos, 0.736 m el ajuste) también, y los dos constituyentes explican más del 99 % de la varianza, como dice el texto.</p>
+
+<p class="nota">La columna \(C_q\) de la tabla 5.18 del libro da 0.365 m para K1 y 0.638 m para M2, que no son \(\sqrt{A_q^2+B_q^2}\) (0.604 y 0.799 m) sino sus cuadrados. Es una errata de la tabla. Y las amplitudes que el libro obtiene con 29 días de datos (0.286 m para K1 y 0.986 m para M2) son muy distintas: con 32 horas, K1 absorbe a O1 y a P1, y M2 absorbe a S2 y a N2. Es el criterio de Rayleigh, el tema de la sección siguiente.</p>
+
+<h2 id="rayleigh">El criterio de Rayleigh</h2>
+
+<p>Para separar dos constituyentes de frecuencias \(f_1\) y \(f_2\), el registro tiene que durar al menos el <strong>periodo sinódico</strong>, el intervalo entre dos conjunciones de fase consecutivas (Parker, secc. 3.3, citando a Schureman):</p>
+
+$$T > T_{\text{sin}} = \frac{1}{|f_2 - f_1|} .$$
+
+<p>Se le llama criterio de Rayleigh porque Lord Rayleigh lo propuso en óptica, para separar dos componentes de luz en una red de difracción (Godin, 1972, citado por Parker). Por ejemplo, para M2 y N2, \(T_{\text{sin}} = 661\) h = 27.56 días. Con un mes de datos no hay constituyentes astronómicas importantes que afecten a M2 ni a O1, pero sin medio año de datos K1 queda mezclada con P1 y S2 con K2, y sin un año K1 queda mezclada con S1 (Parker, tablas 3.1 y 3.2).</p>
+
+<p>Thomson y Emery (secc. 5.9.4) lo usan para decidir qué constituyentes incluir: \(f_m\) entra si \(|f_m - f_R|\,T > R\), donde \(f_R\) es su "constituyente de comparación" (el vecino más importante ya incluido) y \(R\) suele valer 1. Las tablas 5.14 a 5.16 dan las longitudes necesarias: 13 h para M2, 355 h para S2, 662 h para N2, 4383 h para K2 y P1, 328 h para O1. El criterio tiene matices (Parker, pp. 86–87): Munk y Hasselmann (1964) sugirieron que con poco ruido el registro puede acortarse en proporción a la relación señal-ruido; y, según Pugh (1987), es una buena guía en datos de plataforma de latitudes medias y altas, pero en condiciones ideales se logra más resolución. Codiga (2011) incluye una versión del criterio modificada por el ruido.</p>
+
+<div class="py" data-titulo="K1 y P1: qué pasa por debajo del periodo sinódico"><textarea>
+rng = np.random.default_rng(1)
+vel = {"K1": 15.0410686, "P1": 14.9589314}                # °/h (Parker)
+w = {c: np.radians(v) for c, v in vel.items()}            # rad/h
+print(f"periodo sinódico K1-P1: {1/((vel['K1'] - vel['P1'])/360)/24:.1f} días")
+aK1, aP1 = 1.0, 0.193 / 0.584                              # cociente de potencial P1/K1 (tablas 5.15)
+
+def ajustar(t, x, consts):
+    G = np.c_[[np.ones_like(t)] + [f(w[c] * t) for c in consts for f in (np.cos, np.sin)]].T
+    z, *_ = np.linalg.lstsq(G, x, rcond=None)
+    s = np.linalg.svd(G, compute_uv=False)
+    return {c: np.hypot(z[1 + 2*i], z[2 + 2*i]) for i, c in enumerate(consts)}, s[0] / s[-1]
+
+def ensayar(dias_lista, ruido):
+  print(f"\nruido = {ruido}")
+  print(f"{'días':>5s} | {'solo K1':>18s} | {'K1 + P1':>28s} | número de condición")
+  for dias in dias_lista:
+    res = []
+    for ensayo in range(40):                               # fase inicial al azar: depende de cuándo empieza el registro
+        t = np.arange(24 * dias, dtype=float) + rng.uniform(0, 24 * 183)
+        x = aK1*np.cos(w["K1"]*t) + aP1*np.cos(w["P1"]*t + 1.0) + ruido*rng.standard_normal(len(t))
+        a1, _ = ajustar(t, x, ["K1"]); a2, k = ajustar(t, x, ["K1", "P1"])
+        res.append((a1["K1"], a2["K1"], a2["P1"], k))
+    r = np.array(res)
+    print(f"{dias:5d} | K1 = {r[:,0].mean():.2f} ± {r[:,0].std():.2f} | K1 = {r[:,1].mean():.2f} ± {r[:,1].std():.2f}, "
+          f"P1 = {r[:,2].mean():.2f} ± {r[:,2].std():.2f} | {np.median(r[:,3]):9.1f}")
+
+ensayar([15, 30, 90, 183, 365], 0.05)
+ensayar([15, 30, 90], 0.5)
+print(f"valores reales: K1 = {aK1:.2f}, P1 = {aP1:.2f}")
+</textarea></div>
+
+<p>Con registros más cortos que el periodo sinódico (unos 183 días), ajustar solo K1 da una amplitud que oscila según cuándo empieza el registro, porque P1 se suma o se resta. Ajustar los dos sí lo arregla cuando el ruido es bajo: con ruido 0.05, el ajuste conjunto recupera ambas amplitudes incluso con 15 días. Es lo que anticipaban Munk y Hasselmann (Parker, p. 86): con poco ruido, el registro puede ser más corto que el que pide Rayleigh. Pero el precio se ve en la última columna: el número de condición crece al acortar el registro (de 1.4 con medio año a 13.5 con 15 días), y ese número multiplica el efecto del ruido sobre los coeficientes. El segundo ensayo lo muestra: con ruido 0.5, el ajuste conjunto de 15 días da P1 con sesgo y con una dispersión del orden de su propio valor; con 30 días ya se recupera. Cuando el registro no alcanza, la alternativa clásica es <em>inferir</em> la constituyente que falta: suponer que su relación con una vecina (P1/K1, por ejemplo) sigue la del potencial de marea (Parker, secc. 4.2.1, método de Schureman) o, mejor, la de una estación de referencia cercana con un registro largo (Parker, secc. 4.2.2).</p>
+
+<div class="quiz">
+  <div class="q">Tienes 60 días de nivel del mar horario. ¿Cuál de estos pares de constituyentes NO puedes separar según el criterio de Rayleigh?</div>
+  <button data-fb="M2 y N2 requieren 27.6 días: con 60 días se separan.">M2 y N2</button>
+  <button data-fb="K1 y O1 requieren 328 h (13.7 días): con 60 días se separan.">K1 y O1</button>
+  <button data-ok data-fb="Correcto: S2 y K2 requieren unos 183 días (4383 h en la tabla 5.14). Con 60 días, K2 queda mezclada en la amplitud de S2.">S2 y K2</button>
+</div>
+
+<h2 id="sandiego">Un año en San Diego</h2>
+
+<p>Analicemos el año 2023 del mareógrafo de San Diego con 15 constituyentes, entre ellas las anual (Sa) y semianual (Ssa), que con un año ya se resuelven. Para validar, NOAA publica las constantes armónicas oficiales de la estación (amplitud \(H\), ya corregida por el factor nodal, y época), calculadas como promedio vectorial de 5 años (2017–2021). Las descargamos de su servicio de metadatos.</p>
+
+<p>¿Cuánto confiar en una amplitud? El error formal de mínimos cuadrados supone residuos independientes, pero el residuo de la marea es ruido rojo (módulo 05). Parker (pp. 86–87) propone la verificación práctica: <em>analizar varios registros de la misma longitud y ver qué tan consistentes son las amplitudes y épocas</em>. El bloque lo hace con los 12 meses de 2023.</p>
+
+<div class="py" data-titulo="análisis armónico de un año en San Diego (NOAA)"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import json
+from pyodide.http import pyfetch
+
+async def nivel(anio, estacion="9410170"):
+    url = ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=hourly_height"
+           f"&station={estacion}&begin_date={anio}0101&end_date={anio}1231"
+           "&datum=MSL&units=metric&time_zone=gmt&format=csv&application=curso_analisis_datos")
+    filas = (await (await pyfetch(url)).string()).strip().splitlines()[1:]
+    return np.array([float(f.split(",")[1]) if f.split(",")[1].strip() else np.nan for f in filas])
+
+oficial = json.loads(await (await pyfetch(
+    "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9410170/harcon.json?units=metric")).string())
+noaa = {c["name"]: c for c in oficial["HarmonicConstituents"]}
+print("NOAA:", noaa["M2"]["comments"])
+
+def armonico(t, x, consts):
+    """Mínimos cuadrados con media + cos/sen de cada constituyente; t en horas. Devuelve amplitud, fase (°), error formal."""
+    w = np.radians([noaa[c]["speed"] for c in consts])
+    G = np.c_[np.ones_like(t), np.cos(np.outer(t, w)), np.sin(np.outer(t, w))]
+    ok = ~np.isnan(x)
+    z, *_ = np.linalg.lstsq(G[ok], x[ok], rcond=None)
+    r = x[ok] - G[ok] @ z
+    cov = np.linalg.inv(G[ok].T @ G[ok]) * r.var()         # supone residuos independientes
+    m = len(consts); A, B = z[1:m+1], z[m+1:]
+    amp = np.hypot(A, B)
+    err = np.sqrt((A**2 * np.diag(cov)[1:m+1] + B**2 * np.diag(cov)[m+1:]) / amp**2)
+    return amp, np.degrees(np.arctan2(B, A)) % 360, err, r, G @ z, ok
+
+h23 = await nivel(2023)
+t = np.arange(len(h23), dtype=float)
+consts = ["M2", "S2", "N2", "K2", "K1", "O1", "P1", "Q1", "NU2", "2N2", "J1", "M4", "MS4", "SA", "SSA"]
+amp, fase, err, r, ajuste, ok = armonico(t, h23, consts)
+print(f"\n{len(h23)} horas · varianza explicada por la marea: {1 - r.var()/np.nanvar(h23):.1%}")
+print(f"{'':4s} {'2023 (fH)':>10s} {'error formal':>13s} {'NOAA (H)':>9s} {'cociente':>9s}")
+for c, a, e in zip(consts, amp, err):
+    H = noaa[c]["amplitude"]
+    print(f"{c:4s} {a:10.4f} {e:13.4f} {H:9.3f} {a/H if H > 0 else float('nan'):9.3f}")
+
+# consistencia mes a mes (Parker): constituyentes separables con un mes
+mensual = ["M2", "N2", "S2", "K1", "O1"]
+filas = []
+for mes in range(12):
+    s = slice(mes * 730, (mes + 1) * 730)
+    a_m, _, e_m, *_ = armonico(t[s], h23[s], mensual)
+    filas.append((a_m, e_m))
+a_m = np.array([f[0] for f in filas]); e_m = np.array([f[1] for f in filas])
+print("\n12 análisis mensuales:")
+for i, c in enumerate(mensual):
+    print(f"  {c}: media {a_m[:, i].mean():.3f} m · dispersión entre meses {a_m[:, i].std():.4f} m · error formal típico {np.median(e_m[:, i]):.4f} m")
+</textarea></div>
+
+<p>La marea explica alrededor del 99 % de la varianza del nivel del mar de San Diego. Tres resultados merecen atención:</p>
+<ul>
+  <li><strong>Los cocientes con NOAA son el factor nodal.</strong> NOAA publica \(H\), sin el factor nodal; nuestro ajuste de un año da \(fH\) para 2023. Para S2 y P1, que son solares, el cociente es 1.00: Parker recuerda que S2, siendo solar, no debe mostrar variación nodal lunar. Para los constituyentes lunares no lo es: M2 sale un 3 % por debajo y K1, O1 y Q1 entre un 10 y un 16 % por encima. Son los factores \(f\) de 2023, medidos sin usar ninguna fórmula astronómica. La anual Sa se aparta mucho, pero por otra razón: su origen es meteorológico y varía de un año a otro, como advierte el propio comentario de NOAA ("los demás constituyentes de periodo largo son inestables") y explica Parker (secc. 3.7.1).</li>
+  <li><strong>El error formal es optimista.</strong> Para M2 y O1, la dispersión de las amplitudes entre los 12 meses es parecida al error formal de cada análisis mensual. Para N2, S2 y K1 es de 4 a 18 veces mayor. La diferencia viene del residuo rojo y de constituyentes que un mes no separa (S2 absorbe a K2; K1 absorbe a P1). Codiga (2011) estima intervalos de confianza escalando por el espectro del residuo, siguiendo a Pawlowicz et al. (2002), precisamente por esto.</li>
+  <li><strong>Las sobremareas son pequeñas</strong> (M4 de 2 mm): San Diego es una estación de costa abierta, sin la distorsión de aguas someras que domina en estuarios.</li>
+</ul>
+
+<h2 id="nodal">El ciclo nodal de 18.6 años</h2>
+
+<p>Si los cocientes del bloque anterior son factores nodales, deberían cambiar de año en año con un periodo de 18.6 años, en los constituyentes lunares y no en los solares. Parker (fig. 2.33) hace una comparación de este tipo: calcula año por año los "factores nodales" a partir de los datos y los compara con los astronómicos, y encuentra que los constituyentes diurnos son los que más se les parecen. Repitámoslo con 20 años de San Diego.</p>
+
+<div class="py" data-titulo="amplitudes año por año: el ciclo nodal"><textarea>
+anios = list(range(2004, 2024))
+series = {c: [] for c in ["M2", "S2", "K1", "O1"]}
+for an in anios:
+    x = await nivel(an)
+    tt = np.arange(len(x), dtype=float)
+    a, *_ = armonico(tt, x, ["M2", "S2", "N2", "K2", "K1", "O1", "P1", "Q1", "SA", "SSA"])
+    d = dict(zip(["M2", "S2", "N2", "K2", "K1", "O1", "P1", "Q1", "SA", "SSA"], a))
+    for c in series: series[c].append(d[c] / noaa[c]["amplitude"])
+print("años:", anios[0], "a", anios[-1])
+plt.figure(figsize=(7, 3.6))
+for c, est in zip(series, ["-", "--", "-", "-"]):
+    v = np.array(series[c])
+    print(f"{c}: cociente fH/H entre {v.min():.3f} y {v.max():.3f}")
+    plt.plot(anios, v, est, marker="o", ms=3, label=c)
+plt.axhline(1, color="0.6", lw=0.8)
+plt.xlabel("año"); plt.ylabel("amplitud anual / H de NOAA"); plt.legend(fontsize=8, ncol=4)
+plt.title("San Diego: amplitudes de cada año"); plt.show()
+
+# ajuste de una sinusoide de 18.6 años al cociente de cada constituyente
+ta = np.array(anios, dtype=float)
+for c in series:
+    v = np.array(series[c])
+    G = np.c_[np.ones_like(ta), np.cos(2*np.pi*ta/18.6), np.sin(2*np.pi*ta/18.6)]
+    z, *_ = np.linalg.lstsq(G, v, rcond=None)
+    print(f"{c}: amplitud de la oscilación de 18.6 años = {np.hypot(z[1], z[2]):.3f} · varianza explicada {1 - np.var(v - G@z)/np.var(v):.0%}")
+</textarea></div>
+
+<p>M2, K1 y O1 oscilan con un periodo de unos 18.6 años, y las oscilaciones de K1 y O1 son mucho mayores que la de M2 y opuestas en signo a ella. S2 no muestra el ciclo, como corresponde a un constituyente solar. Si se analiza un año y se predice otro sin corregir por \(f\), el error en las amplitudes lunares puede ser de varios por ciento en M2 y de más del 10 % en las diurnas. La alternativa que menciona Parker (secc. 4.1.5) es incluir explícitamente los "constituyentes satélite" y analizar 19 años o más, lo que además incorpora los efectos hidrodinámicos sobre la variación de 18.6 años.</p>
+
+<h2 id="elipses">Elipses de corriente de marea</h2>
+
+<p>La corriente es un vector, así que su marea se analiza con dos ecuaciones de predicción, una por componente, o con una sola usando álgebra compleja (Parker, secc. 3.4.2). Con \(w = u + iv\), cada constituyente se escribe como en el módulo 11 (Thomson y Emery, ec. 5.285):</p>
+
+$$w(t) - \bar w = A^+ e^{i(\omega t + \varepsilon^+)} + A^- e^{-i(\omega t + \varepsilon^-)},$$
+
+<p>y \(A^\pm\), \(\varepsilon^\pm\) salen por mínimos cuadrados (ecs. 5.286–5.287). Codiga (2011, ec. 9) define los cuatro parámetros de la elipse que se reportan por convención: el semieje mayor \(A^+ + A^-\); el semieje menor \(A^+ - A^-\), <em>con signo</em>, positivo si el giro es antihorario y negativo si es horario; la orientación \(\theta\) del semieje mayor, entre 0 y \(\pi\), medida en sentido antihorario desde el este; y la fase \(g\).</p>
+
+<p class="nota">Atención a los signos: Thomson y Emery escriben la componente horaria como \(e^{-i(\omega t + \varepsilon^-)}\), mientras que en el módulo 11 usamos \(W^- e^{-i\omega t}\) con \(W^- = A^-e^{i\varepsilon^-}\). Con la primera forma, la orientación es \(\theta = (\varepsilon^+ - \varepsilon^-)/2\); con la segunda, \((\varepsilon^+ + \varepsilon^-)/2\). Ambas describen la misma elipse. Antes de comparar fases entre programas, revisa cuál usan.</p>
+
+<div class="py" data-titulo="elipses de M2 y K1 por mínimos cuadrados complejos"><textarea>
+rng = np.random.default_rng(7)
+t = np.arange(24 * 60, dtype=float)                        # 60 días horarios
+vel = {"M2": 28.9841042, "K1": 15.0410686, "S2": 30.0, "O1": 13.9430356}
+reales = {"M2": (30.0, 10.0, 25.0), "K1": (8.0, -5.0, 120.0)}   # semieje mayor, menor (con signo), orientación (°), en cm/s
+
+def w_constituyente(t, mayor, menor, theta, fase, om):
+    ap, am = (mayor + menor) / 2, (mayor - menor) / 2
+    return np.exp(1j * np.radians(theta)) * (ap * np.exp(1j * (om * t - fase)) + am * np.exp(-1j * (om * t - fase)))
+
+w = 5.0 + 2.0j                                             # corriente media
+for c, (M, m, th) in reales.items():
+    w = w + w_constituyente(t, M, m, th, rng.uniform(0, 2*np.pi), np.radians(vel[c]))
+w = w + 4.0 * (rng.standard_normal(len(t)) + 1j * rng.standard_normal(len(t)))   # ruido
+
+consts = ["M2", "S2", "K1", "O1"]
+G = np.c_[[np.ones_like(t)] + [np.exp(s * 1j * np.radians(vel[c]) * t) for c in consts for s in (1, -1)]].T
+z, *_ = np.linalg.lstsq(G, w, rcond=None)                  # mínimos cuadrados con incógnitas complejas
+print(f"corriente media: {z[0].real:.2f} + {z[0].imag:.2f}i cm/s")
+print(f"{'':3s} {'mayor':>7s} {'menor':>7s} {'θ (°)':>7s}   reales")
+for i, c in enumerate(consts):
+    Wp, Wm = z[1 + 2*i], z[2 + 2*i]                        # coeficientes de e^{+iωt} y e^{-iωt}
+    Ap, Am = abs(Wp), abs(Wm)
+    theta = np.degrees((np.angle(Wp) + np.angle(Wm)) / 2) % 180
+    real = reales.get(c, (0, 0, 0))
+    print(f"{c:3s} {Ap + Am:7.2f} {Ap - Am:7.2f} {theta:7.1f}   {real}")
+</textarea></div>
+
+<p>El ajuste recupera las dos elipses: la de M2, antihoraria (semieje menor positivo), y la de K1, horaria (negativo), con sus orientaciones. S2 y O1, que no pusimos, salen con amplitudes del orden del ruido. Fíjate en que 60 días bastan para separar M2 de S2 y K1 de O1, pero no K1 de P1 ni S2 de K2: con datos reales habría que tenerlo en cuenta.</p>
+
+<h2 id="demod">Demodulación compleja</h2>
+
+<p>A veces interesa cómo cambian la amplitud y la fase de una frecuencia a lo largo del registro: por ejemplo, cómo varían las elipses de la marea semidiurna con la profundidad y el tiempo al paso de paquetes de ondas internas. Thomson y Emery (secc. 5.9.6) llaman a esto <strong>demodulación compleja</strong>, y la técnica habitual es ajustar por mínimos cuadrados los parámetros en segmentos sucesivos (o traslapados) del registro. Cada segmento debe contener al menos un ciclo de la frecuencia de interés y muchos más datos que parámetros. Su ejemplo son las oscilaciones inerciales: con \(\omega = 2\Omega\sin\theta\), segmentos de 24 h dan la evolución de su amplitud y su fase, y a 70°N el periodo inercial es de 12.73 h.</p>
+
+<p>Apliquémoslo al nivel del mar de San Diego: ajustamos M2 en ventanas de 2 días, una por día. En dos días M2 y S2 no se separan (necesitan 355 h, según la tabla 5.14), así que la "amplitud de M2" de cada ventana incluye a S2. La consecuencia es medible: la amplitud demodulada debería oscilar con el periodo sinódico de M2 y S2, unos 14.77 días: el ciclo de mareas vivas y muertas.</p>
+
+<div class="py" data-titulo="demodulación de la banda semidiurna: mareas vivas y muertas"><textarea>
+x = h23 - np.nanmean(h23)
+largo, paso = 48, 24                                       # ventanas de 2 días, una por día
+om = {c: np.radians(noaa[c]["speed"]) for c in ["M2", "K1"]}
+centros, ampM2 = [], []
+for ini in range(0, len(x) - largo, paso):
+    tt = np.arange(ini, ini + largo, dtype=float); xx = x[ini:ini + largo]
+    if np.isnan(xx).any(): continue
+    G = np.c_[np.ones(largo), np.cos(om["M2"]*tt), np.sin(om["M2"]*tt), np.cos(om["K1"]*tt), np.sin(om["K1"]*tt)]
+    zz, *_ = np.linalg.lstsq(G, xx, rcond=None)
+    centros.append((ini + largo / 2) / 24); ampM2.append(np.hypot(zz[1], zz[2]))
+centros, ampM2 = np.array(centros), np.array(ampM2)
+
+# periodo dominante de la amplitud demodulada
+a = ampM2 - ampM2.mean()
+F = np.abs(np.fft.rfft(a * np.hanning(len(a))))**2
+fr = np.fft.rfftfreq(len(a), d=1.0)                        # ciclos por día
+k = np.argmax(F[1:]) + 1
+Tsin = 1 / ((30.0 - 28.9841042) / 360) / 24
+print(f"periodo dominante de la amplitud 'M2' demodulada: {1/fr[k]:.1f} días · periodo sinódico M2–S2: {Tsin:.2f} días")
+print(f"la amplitud varía entre {ampM2.min():.2f} y {ampM2.max():.2f} m; M2 + S2 = {amp[0] + amp[1]:.2f} m, M2 - S2 = {amp[0] - amp[1]:.2f} m")
+
+plt.figure(figsize=(7.5, 3.2))
+plt.plot(centros, ampM2, lw=1.2)
+plt.axhline(amp[0] + amp[1], color="0.6", ls="--", lw=0.8); plt.axhline(amp[0] - amp[1], color="0.6", ls="--", lw=0.8)
+plt.xlabel("días de 2023"); plt.ylabel("amplitud en la frecuencia de M2 (m)")
+plt.title("demodulación en ventanas de 2 días"); plt.show()
+</textarea></div>
+
+<p>La amplitud demodulada oscila alrededor de M2 − S2 y M2 + S2 (las líneas punteadas, con las amplitudes del análisis anual), con un periodo dominante de unos 14.5 días, el valor más cercano a 14.77 que permite la resolución espectral de un año. El rango real (0.18 a 1.00 m) es más amplio que el de las líneas porque en la ventana de 2 días también entran N2 y K2, que modulan la amplitud con sus propios periodos sinódicos (tablas 5.14 y 5.15): por eso las mareas vivas no son todas iguales. La demodulación no "ve" a S2 como un constituyente aparte: la ve como una modulación de M2. Es la otra cara del criterio de Rayleigh, y la razón por la que las mareas vivas y muertas son, en términos armónicos, el batido de M2 y S2.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Analizas un año de corrientes y, para K1, obtienes un semieje menor de −3 cm/s con la convención de Codiga. ¿Qué significa el signo?</div>
+  <button data-fb="El signo del semieje menor no indica dirección del flujo medio, sino el sentido de giro del vector.">Que la corriente de K1 va hacia el oeste</button>
+  <button data-ok data-fb="Correcto: semieje menor negativo significa que domina la componente horaria, \(A^- > A^+\).">Que el vector gira en sentido horario a lo largo del ciclo</button>
+  <button data-fb="El error estaría en un intervalo de confianza; el signo es parte de la definición (Codiga, 2011, ec. 9).">Que es un error del ajuste</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Las longitudes de registro de las tablas 5.14 y 5.15</span>
+<p>Con las velocidades angulares de la tabla de Parker (M2 28.9841042, S2 30.0, N2 28.4397295, K2 30.0821373, K1 15.0410686, O1 13.9430356, P1 14.9589314 y Q1 13.3986609 °/h), calcula el periodo sinódico de cada constituyente con su constituyente de comparación (S2–M2, N2–M2, K2–S2, O1–K1, P1–K1, Q1–O1) y compáralo con las longitudes de las tablas 5.14 y 5.15 de Thomson y Emery: 355, 662, 4383, 328, 4383 y 662 h.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+v = {"M2": 28.9841042, "S2": 30.0, "N2": 28.4397295, "K2": 30.0821373,
+     "K1": 15.0410686, "O1": 13.9430356, "P1": 14.9589314, "Q1": 13.3986609}
+pares = [("S2", "M2", 355), ("N2", "M2", 662), ("K2", "S2", 4383), ("O1", "K1", 328), ("P1", "K1", 4383), ("Q1", "O1", 662)]
+for a, b, libro in pares:
+    T = 360 / abs(v[a] - v[b])                              # horas
+    print(f"{a}–{b}: {T:7.0f} h = {T/24:6.1f} días   (tabla: {libro} h)")
+</textarea></div>
+<p>Los periodos sinódicos coinciden con las tablas. K2–S2 y P1–K1 dan media año (182.6 días), la razón por la que los análisis de menos de seis meses no pueden separar esos pares.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Demodulación de una oscilación inercial</span>
+<p>Siguiendo el ejemplo de Thomson y Emery (secc. 5.9.6), simula 20 días de corriente horaria a 70°N con una oscilación inercial horaria de periodo 12.73 h cuya amplitud crece de golpe a 25 cm/s el día 5 (como tras una tormenta) y decae exponencialmente con una escala de 3 días, más ruido. Demodula con ventanas de 24 h, sin traslape, ajustando \(A^+\) y \(A^-\) a la frecuencia inercial, y compara la amplitud horaria \(A^-\) obtenida con la real.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+rng = np.random.default_rng(3)
+t = np.arange(24 * 20, dtype=float)
+om = 2 * np.pi / 12.73                                     # frecuencia inercial a 70°N (T&E, secc. 5.9.6)
+amp_real = np.where(t >= 24 * 5, 25 * np.exp(-(t - 24 * 5) / (24 * 3)), 0.0)
+w = amp_real * np.exp(-1j * om * t) + 2 * (rng.standard_normal(len(t)) + 1j * rng.standard_normal(len(t)))
+print(" día |  A- estimada | A- real (media de la ventana) |  A+ estimada")
+for d in range(20):
+    s = slice(24 * d, 24 * (d + 1)); tt = t[s]
+    G = np.c_[np.ones(24), np.exp(1j * om * tt), np.exp(-1j * om * tt)]
+    zz, *_ = np.linalg.lstsq(G, w[s], rcond=None)
+    print(f"{d:4d} | {abs(zz[2]):11.2f} | {amp_real[s].mean():29.2f} | {abs(zz[1]):11.2f}")
+</textarea></div>
+<p>La amplitud horaria \(A^-\) sigue a la real día a día, incluido el salto del día 5 (esa ventana mezcla un día tranquilo con el inicio del evento), mientras que \(A^+\) se queda en el nivel del ruido. Con ventanas de 24 h, cada una contiene casi dos periodos inerciales, más de lo que pide el método. Hacia el ecuador el periodo inercial crece y las ventanas tendrían que alargarse (p. 557).</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m12-filtrado.html">← 12 · Filtrado</a><a href="m14-temas.html">14 · Temas selectos →</a></div>
+</main>
+</div>
+</body>
+</html>

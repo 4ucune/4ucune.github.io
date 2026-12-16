@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto final · Introducción a la oceanografía física</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+<script src="assets/datos/p19c_seccion.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Introducción a la oceanografía física</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del proyecto">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">Proyecto final</div>
+  <ol>
+    <li><a href="#intro">El encargo</a></li>
+    <li><a href="#datos">1 · Los datos y TEOS-10</a></li>
+    <li><a href="#secciones">2 · La sección</a></li>
+    <li><a href="#masas">3 · Masas de agua</a></li>
+    <li><a href="#oxigeno">4 · El mínimo de oxígeno</a></li>
+    <li><a href="#estabilidad">5 · Estabilidad y termoclina</a></li>
+    <li><a href="#geostrofia">6 · Corrientes geostróficas</a></li>
+    <li><a href="#ecuador">7 · El ecuador</a></li>
+    <li><a href="#informe">8 · El informe</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Proyecto final</span><h1 id="intro">Una sección hidrográfica del Pacífico oriental</h1></div>
+
+<p class="lead">En marzo de 1993, el buque <em>Knorr</em> cruzó el Pacífico oriental de sur a norte midiendo perfiles de CTD de la superficie al fondo, en el marco del Experimento Mundial de Circulación Oceánica (WOCE). Es la sección <strong class="c">P19C</strong>. Este proyecto usa su tramo a lo largo de 85.8°W, entre 15°S y 4°N, unos 700 km al oeste de la costa del Ecuador. Con él vas a aplicar casi todo el curso: TEOS-10, estabilidad, masas de agua, geostrofía y la dinámica ecuatorial.</p>
+
+<p><strong>Cómo trabajarlo.</strong> Cada parte trae un bloque que hace el cálculo central y una pregunta para tu informe. Los bloques comparten variables, así que ejecútalos en orden. Los números del texto salen de esos bloques; si cambias algo, revisa que tus conclusiones sigan valiendo. La parte 8 propone la estructura del informe.</p>
+
+<h2 id="datos">1 · Los datos y TEOS-10</h2>
+
+<p>La sección P19C la dirigió Lynne D. Talley (Scripps), entre el 22 de febrero y el 13 de abril de 1993, de Punta Arenas (Chile) a Ciudad de Panamá; según el informe del crucero, tuvo 221 estaciones (p19cdo.txt, archivo CCHDO). El tramo que usamos son las estaciones 337 a 387, medidas entre el 22 de marzo y el 2 de abril, separadas medio grado de latitud, y un tercio de grado cerca del ecuador. Los datos vienen del archivo CCHDO (Universidad de California en San Diego) en formato WHP Exchange; conservé niveles cada 10 dbar con bandera de calidad 2 (aceptable). El oxígeno es el del sensor del CTD.</p>
+
+<p>Lo primero es pasar a las variables de TEOS-10, como en el módulo 01: salinidad absoluta \(S_A\), temperatura conservativa \(\Theta\) y densidad potencial \(\sigma_0\). Para trabajar con secciones conviene poner todas las estaciones en una misma malla de presión, con huecos (NaN) bajo el fondo. En 22 estaciones falta el nivel de 0 dbar, y en una también el de 10 dbar; el bloque copia hacia arriba el primer dato válido. Es una suposición —que la capa más superficial es homogénea—, razonable para 10 o 20 dbar pero no exacta: en esta sección la temperatura puede cambiar varios grados en los primeros 30 dbar.</p>
+
+<div class="py" data-titulo="cargar la sección y pasar a TEOS-10"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import gsw
+from js import P19C
+
+est = P19C.to_py()["estaciones"]
+lat = np.array([e["lat"] for e in est]); lon = np.array([e["lon"] for e in est])
+fondo = np.array([e["prof"] for e in est])
+p = np.arange(0, 4810, 10.0)                                   # malla de presión, dbar
+n, m = len(est), p.size
+SP, t, O2 = (np.full((m, n), np.nan) for _ in range(3))
+for j, e in enumerate(est):
+    k = (np.array(e["p"]) / 10).astype(int)
+    SP[k, j] = e["sp"]; t[k, j] = e["t"]
+    O2[k, j] = [x if isinstance(x, (int, float)) else np.nan for x in e["o2"]]   # null → NaN
+    k0 = np.where(np.isfinite(SP[:, j]) & np.isfinite(t[:, j]))[0][0]    # primer nivel con dato
+    if p[k0] <= 20:                                               # si falta la superficie, se extiende el primer dato hacia arriba
+        SP[:k0, j], t[:k0, j], O2[:k0, j] = SP[k0, j], t[k0, j], O2[k0, j]
+P = p[:, None] * np.ones(n)
+SA = gsw.SA_from_SP(SP, P, lon, lat)
+CT = gsw.CT_from_t(SA, t, P)
+s0 = gsw.sigma0(SA, CT)
+print(f"{n} estaciones, de {lat.min():.2f}° a {lat.max():.2f}° de latitud, longitud media {lon.mean():.2f}°")
+print(f"separación media entre estaciones: {np.mean(np.diff(lat)) * 111.2:.0f} km · profundidad del fondo de {fondo.min():.0f} a {fondo.max():.0f} m")
+print(f"temperatura conservativa en superficie: de {np.nanmin(CT[0]):.2f} a {np.nanmax(CT[0]):.2f} °C · "
+      f"salinidad absoluta en superficie: de {np.nanmin(SA[0]):.3f} a {np.nanmax(SA[0]):.3f} g/kg")
+print(f"datos de oxígeno válidos: {np.isfinite(O2).sum() / np.isfinite(t).sum():.1%} de los niveles con temperatura")
+</textarea></div>
+
+<h2 id="secciones">2 · La sección</h2>
+
+<p>Una sección se dibuja con la latitud en el eje horizontal y la presión, hacia abajo, en el vertical. Aquí van los primeros 1500 dbar, donde están casi todas las estructuras; la parte profunda la verás en la sección de masas de agua.</p>
+
+<div class="py" data-titulo="secciones de Θ, S_A, σ₀ y oxígeno"><textarea>
+pm = p <= 1500
+campos = [(CT, "Θ (°C)", "RdYlBu_r", np.arange(2, 30, 1)), (SA, "S_A (g/kg)", "viridis", np.arange(34.4, 35.6, 0.05)),
+          (s0, "σ₀ (kg/m³)", "cividis_r", np.arange(20, 27.8, 0.2)), (O2, "oxígeno (µmol/kg)", "magma", np.arange(0, 260, 10))]
+fig, ax = plt.subplots(2, 2, figsize=(9, 6.4), sharex=True, sharey=True)
+for a, (F, nom, cm, niv) in zip(ax.flat, campos):
+    c = a.contourf(lat, p[pm], F[pm], levels=niv, cmap=cm, extend="both")
+    a.contour(lat, p[pm], s0[pm], levels=[24, 25, 26, 26.5, 27, 27.2], colors="k", linewidths=0.4)
+    a.set_title(nom, fontsize=9); fig.colorbar(c, ax=a, shrink=0.85)
+for a in ax[:, 0]: a.set_ylabel("presión (dbar)")
+for a in ax[1]: a.set_xlabel("latitud (°)")
+ax[0, 0].invert_yaxis()
+plt.tight_layout(); plt.show()
+
+z20 = np.array([np.interp(20, CT[pm, j][::-1], p[pm][::-1]) if np.nanmax(CT[pm, j]) > 20 else np.nan for j in range(n)])
+print("profundidad de la isoterma de 20 °C (dbar): " + " · ".join(f"{la:.0f}°: {z:.0f}" for la, z in zip(lat[::5], z20[::5])))
+</textarea></div>
+
+<p><strong>Para el informe.</strong> Describe la sección como lo haría un atlas. ¿Dónde está el agua más cálida y la más salada de la superficie? ¿A qué profundidad está la termoclina, y cómo cambia con la latitud? Las líneas negras son isopicnas: donde se inclinan hay cizalla geostrófica (módulo 06). La isoterma de 20 °C, que en el módulo 13 usamos como centro de la termoclina ecuatorial, está aquí entre 28 y 73 dbar en toda la sección: una termoclina muy somera, como corresponde al Pacífico oriental, donde OCN 620 (secc. 24.2) la sitúa en unos 50 m en 95°W. Busca también la zona entre 1°S y 1°N donde las isotermas se separan; la parte 7 la estudia.</p>
+
+<h2 id="masas">3 · Masas de agua</h2>
+
+<p>El diagrama \(\Theta\)–\(S_A\) del módulo 11 identifica las masas de agua por sus extremos. DPO (secc. 10.9) describe las que se esperan en el Pacífico tropical:</p>
+<ul>
+<li><strong>Agua Subtropical Subsuperficial</strong> (STUW): un máximo somero de salinidad, a menos de 200 m, presente en todas las secciones meridionales del Pacífico entre 25°S y 25°N. Se forma por subducción del agua muy salada del centro del giro subtropical (DPO, p. 352).</li>
+<li><strong>Agua de 13 °C</strong>: un engrosamiento de la capa centrada en 13 °C, entre unos 75 y 300 m, llevado hacia el este desde las corrientes de borde oeste de bajas latitudes (DPO, p. 355).</li>
+<li><strong>Agua Intermedia Antártica</strong> (AAIW): el mínimo de salinidad intermedio. Entre 15°S y el ecuador, sus valores medios son 5.4 °C, 34.52 psu y \(\sigma_\theta\) = 27.25 kg/m³ (DPO, p. 359, para el Pacífico tropical occidental).</li>
+<li><strong>Agua Profunda del Pacífico</strong> (PDW): muy vieja y homogénea, con el pico más alto del diagrama T–S volumétrico mundial en 1.1–1.2 °C y 34.68–34.69 psu (DPO, p. 359).</li>
+</ul>
+
+<div class="py" data-titulo="el diagrama Θ–S_A y los extremos de salinidad"><textarea>
+fig, ax = plt.subplots(figsize=(7, 5.2))
+okk = np.isfinite(SA) & np.isfinite(CT)
+sc = ax.scatter(SA[okk], CT[okk], c=(np.ones((m, 1)) * lat)[okk], s=2, cmap="coolwarm")
+Sg, Tg = np.meshgrid(np.linspace(34.4, 35.8, 100), np.linspace(0, 30, 100))
+cs = ax.contour(Sg, Tg, gsw.sigma0(Sg, Tg), levels=[22, 24, 25, 26, 26.5, 27, 27.25, 27.5, 27.7], colors="0.5", linewidths=0.6)
+ax.clabel(cs, fontsize=7, fmt="%.2f")
+ax.set(xlabel="S_A (g/kg)", ylabel="Θ (°C)", xlim=(34.4, 35.8)); fig.colorbar(sc, label="latitud (°)")
+plt.tight_layout(); plt.show()
+
+# máximo somero (STUW) y mínimo intermedio (AAIW) de salinidad práctica, estación por estación
+def extremo(j, p1, p2, fun):
+    s = (p >= p1) & (p <= p2) & np.isfinite(SP[:, j])
+    k = np.where(s)[0][fun(SP[s, j])]
+    return p[k], SP[k, j], gsw.pt0_from_t(SA[k, j], t[k, j], p[k]), gsw.sigma0(SA[k, j], CT[k, j])
+print("estación   lat   | máx. somero S (≤ 250 dbar)      | mín. intermedio S (400–1200 dbar)")
+for j in range(0, n, 5):
+    a = extremo(j, 0, 250, np.argmax); b = extremo(j, 400, 1200, np.argmin)
+    print(f"{est[j]['est']}  {lat[j]:6.2f} | {a[1]:.3f} a {a[0]:4.0f} dbar (θ {a[2]:4.1f} °C) | "
+          f"{b[1]:.3f} a {b[0]:4.0f} dbar, θ {b[2]:.2f} °C, σθ {b[3]:.2f}")
+sur = lat < 0
+mins = np.array([extremo(j, 400, 1200, np.argmin) for j in range(n)])
+print(f"\nAAIW entre {lat[sur].min():.0f}°S y el ecuador: S = {mins[sur, 1].mean():.3f}, θ = {mins[sur, 2].mean():.2f} °C, "
+      f"σθ = {mins[sur, 3].mean():.2f} kg/m³, a {mins[sur, 0].mean():.0f} dbar")
+prof = (p >= 2000) & (p <= 3500)
+print(f"entre 2000 y 3500 dbar: θ de {np.nanmin(gsw.pt0_from_t(SA, t, P)[prof]):.2f} a {np.nanmax(gsw.pt0_from_t(SA, t, P)[prof]):.2f} °C, "
+      f"S de {np.nanmin(SP[prof]):.3f} a {np.nanmax(SP[prof]):.3f}")
+h13 = np.array([np.sum((CT[:, j] >= 12) & (CT[:, j] < 14)) * 10 for j in range(n)])
+print("espesor de la capa de 12 a 14 °C (dbar): " + " · ".join(f"{la:.0f}°: {h:.0f}" for la, h in zip(lat[::5], h13[::5])))
+</textarea></div>
+
+<p class="nota">DPO da la temperatura potencial \(\theta\) y \(\sigma_\theta\) con la salinidad práctica (EOS-80); por eso, para comparar con sus valores, el bloque calcula \(\theta\) con <code>gsw.pt0_from_t</code> y usa la salinidad práctica medida. La diferencia entre \(\sigma_\theta\) y \(\sigma_0\) de TEOS-10 es pequeña, pero no nula (módulo 01).</p>
+
+<p>Lo que sale de la sección:</p>
+<ul>
+<li><strong>Máximo somero de salinidad.</strong> Al sur de 10°S está en los primeros 40 dbar, con 35.6–35.8; al norte de 3°S está a 60–170 dbar, con 35.0–35.2. En las estaciones del norte, la superficie es mucho más dulce (menos de 33.5 al norte de 2°N), en línea con el mínimo superficial de salinidad bajo la zona de convergencia intertropical que describe DPO (p. 351).</li>
+<li><strong>AAIW.</strong> El mínimo intermedio aparece en todas las estaciones, a 770–940 dbar. Entre 15°S y el ecuador, su media es S = 34.55, θ = 5.09 °C y σθ = 27.31 kg/m³: algo más salada, más fría y más densa que la media de DPO para el Pacífico tropical occidental (34.52, 5.4 °C, 27.25 kg/m³).</li>
+<li><strong>Agua de 13 °C.</strong> La capa de 12 a 14 °C tiene de 70 a 160 dbar de espesor, con el máximo hacia 5–8°S, no en el ecuador.</li>
+<li><strong>Agua profunda.</strong> Entre 2000 y 3500 dbar, θ va de 1.5 a 2.3 °C y S de 34.64 a 34.69: la salinidad de la PDW, pero más cálida que su pico de 1.1–1.2 °C.</li>
+</ul>
+<p><strong>Para el informe.</strong> Compara cada masa de agua con DPO y discute las diferencias. Para la AAIW, recuerda que DPO da medias del Pacífico occidental y que el mínimo cambia a lo largo de su camino por la mezcla diapicna (p. 359); ¿qué esperarías en el extremo oriental, lejos de la ruta principal que describe DPO? Para el agua profunda, ten en cuenta que el pico de la PDW es un valor del diagrama volumétrico de todo el océano, no de una sección. Y para el agua de 13 °C, DPO la asocia a las contracorrientes subsuperficiales: mira si su engrosamiento coincide con alguna corriente de la parte 6.</p>
+
+<h2 id="oxigeno">4 · El mínimo de oxígeno</h2>
+
+<p>DPO (p. 355 y fig. 10.32, que usa justamente la sección P19) describe dos regiones de oxígeno extremadamente bajo en el Pacífico tropical oriental, centradas en 10°N y 7°S, más intensas cerca del borde oriental. Allí el oxígeno es tan bajo que las bacterias usan el nitrato para respirar (desnitrificación), lo que deja un máximo de nitrito. Un dato importante: esas aguas contienen CFC, así que han estado en contacto con la atmósfera en las últimas décadas. El oxígeno es bajo por la alta productividad biológica, no porque el agua sea muy vieja.</p>
+
+<div class="py" data-titulo="dónde está el mínimo de oxígeno"><textarea>
+print("estación   lat    | O₂ mínimo (µmol/kg) | presión | σ₀  | espesor con O₂ < 20 µmol/kg")
+for j in range(0, n, 4):
+    s = np.isfinite(O2[:, j]) & (p < 1500)
+    k = np.where(s)[0][np.argmin(O2[s, j])]
+    print(f"{est[j]['est']}  {lat[j]:6.2f}  | {O2[k, j]:6.1f}              | {p[k]:5.0f}   | {s0[k, j]:.2f} | {np.sum(O2[s, j] < 20) * 10:4.0f} dbar")
+omin = np.nanmin(np.where(p[:, None] < 1500, O2, np.nan), axis=0)
+print(f"\nel O₂ más bajo de la sección: {np.nanmin(omin):.1f} µmol/kg en {lat[np.nanargmin(omin)]:.2f}°")
+print(f"latitud con la capa más gruesa de O₂ < 20: {lat[np.argmax(np.sum((O2 < 20) & (p[:, None] < 1500), axis=0))]:.2f}°")
+</textarea></div>
+
+<p class="nota">El oxígeno del sensor del CTD es menos exacto que el de las botellas, que se mide por titulación química, y a valores muy bajos su error relativo crece. Los mínimos de pocas unidades de µmol/kg hay que leerlos como «casi cero». Para un análisis cuantitativo del mínimo, se usaría el archivo de botellas de la misma sección (p19c_hy1.csv en CCHDO).</p>
+
+<p>El oxígeno más bajo de la sección, 0.8 µmol/kg, está en 7°S a 480 dbar, justo donde DPO centra el mínimo del hemisferio sur. La capa con menos de 20 µmol/kg es más gruesa entre 9 y 7°S (más de 600 dbar) y más delgada cerca del ecuador, donde el mínimo es menos intenso (unos 10 µmol/kg).</p>
+<p><strong>Para el informe.</strong> ¿A qué densidad está el mínimo, y cómo se compara con la densidad del agua de 13 °C y de la AAIW? ¿Por qué el mínimo es menos intenso en el ecuador? Piensa en la Corriente Subecuatorial, que lleva agua desde el oeste. Ten en cuenta que DPO dice que el mínimo es más intenso cerca del borde oriental, y esta sección está a unos 700 km de la costa.</p>
+
+<h2 id="estabilidad">5 · Estabilidad y termoclina</h2>
+
+<p>La frecuencia de Brunt–Väisälä \(N^2\) del módulo 02 mide la estabilidad. Su máximo marca la picnoclina, y la profundidad de la capa de mezcla se puede estimar con el criterio de diferencia de densidad: la presión a la que \(\sigma_0\) supera en 0.03 kg/m³ al valor a 10 dbar (de Boyer Montégut et al., 2004, citados en DPO, secc. 4.2.2; módulo 10).</p>
+
+<div class="py" data-titulo="N², picnoclina y capa de mezcla"><textarea>
+N2, pmid = gsw.Nsquared(SA, CT, P, lat=lat)
+pmid = pmid[:, 0]
+pico, Nmax, cm = [], [], []
+for j in range(n):
+    s = np.isfinite(N2[:, j]) & (pmid < 400)
+    k = np.where(s)[0][np.argmax(N2[s, j])]
+    pico.append(pmid[k]); Nmax.append(np.sqrt(N2[k, j]))
+    s10 = s0[1, j]
+    kk = np.where(s0[1:, j] > s10 + 0.03)[0]
+    cm.append(p[1:][kk[0]] if kk.size else np.nan)
+pico, Nmax, cm = map(np.array, (pico, Nmax, cm))
+for j in range(0, n, 5):
+    print(f"{lat[j]:6.2f}°: capa de mezcla {cm[j]:4.0f} dbar · máximo de N a {pico[j]:4.0f} dbar, N = {Nmax[j]:.4f} s⁻¹ "
+          f"(período de flotabilidad {2 * np.pi / Nmax[j] / 60:.1f} min)")
+print(f"\nN máximo de la sección: {Nmax.max():.4f} s⁻¹ en {lat[np.argmax(Nmax)]:.2f}° · capa de mezcla media {np.nanmean(cm):.0f} dbar")
+
+fig, ax = plt.subplots(figsize=(8, 3.6))
+c = ax.contourf(lat, pmid[pmid < 400], np.log10(np.clip(N2[pmid < 400], 1e-7, None)), levels=np.arange(-6, -2.4, 0.25), cmap="viridis")
+ax.plot(lat, pico, "w.", ms=4, label="máximo de N²"); ax.plot(lat, cm, "r-", lw=1, label="capa de mezcla (Δσ₀ = 0.03)")
+ax.invert_yaxis(); ax.set(xlabel="latitud (°)", ylabel="presión (dbar)"); fig.colorbar(c, label="log₁₀ N² (s⁻²)")
+ax.legend(fontsize=8, loc="lower right"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p><strong>Para el informe.</strong> Compara la profundidad de la capa de mezcla y de la picnoclina con lo visto en el módulo 13: en el Pacífico oriental, la termoclina es somera. ¿Qué período de flotabilidad tiene la picnoclina? Con él, ¿qué ondas internas pueden existir allí (módulo 12)? ¿En qué parte de la sección la capa de mezcla es más profunda?</p>
+
+<h2 id="geostrofia">6 · Corrientes geostróficas</h2>
+
+<p>Con la altura dinámica de cada estación, la diferencia entre dos estaciones vecinas da la velocidad geostrófica perpendicular a la sección, relativa a un nivel de referencia (módulo 06). Como la sección va de sur a norte, lo que se obtiene es la velocidad zonal \(u\):</p>
+$$u(p) - u(p_0) = -\frac{1}{f}\,\frac{\partial\,\Delta\Phi}{\partial y},$$
+<p>con \(\Delta\Phi\) la anomalía de geopotencial entre \(p\) y \(p_0\). Usamos \(p_0 = 1000\) dbar, el nivel que usan Wyrtki y Kilonsky (1984) para su sección del Pacífico central (DPO, fig. 10.19). Hay dos advertencias. Primera, es una velocidad <em>relativa</em>: si a 1000 dbar hay corriente, se suma a todo el perfil. Segunda, la geostrofía falla cerca del ecuador, donde \(f \to 0\): Lagerloef et al. (1999), citados por Stewart (p. 239), mostraron que funciona a más de 2.2° del ecuador. Por eso el bloque descarta los pares de estaciones a menos de 2.2°.</p>
+
+<div class="py" data-titulo="velocidad geostrófica relativa a 1000 dbar"><textarea>
+p0 = 1000
+phi = np.full((m, n), np.nan)
+for j in range(n):
+    s = np.isfinite(SA[:, j]) & np.isfinite(CT[:, j]) & (p <= 2000)
+    phi[s, j] = gsw.geo_strf_dyn_height(SA[s, j], CT[s, j], p[s], p_ref=p0)
+latm = (lat[1:] + lat[:-1]) / 2
+dy = np.diff(lat) * 111195.0                                     # m (1° de latitud con R = 6371 km)
+fm = gsw.f(latm)
+valido = np.abs(latm) > 2.2
+
+def vel(F):
+    U = -np.diff(F, axis=1) / dy / fm                             # m/s
+    U[:, ~valido] = np.nan
+    return U
+u_par = vel(phi)                                                  # par a par
+# promedio móvil de 5 estaciones (≈ 2°) de la altura dinámica, nivel por nivel
+ker = np.ones(5)
+num = np.array([np.convolve(np.nan_to_num(r), ker, "same") for r in phi])
+cnt = np.array([np.convolve(np.isfinite(r).astype(float), ker, "same") for r in phi])
+phis = np.where(cnt >= 3, num / np.where(cnt > 0, cnt, 1), np.nan)
+phis[:, :2] = np.nan; phis[:, -2:] = np.nan                       # en los bordes la ventana queda incompleta
+u = vel(phis)
+
+print("u geostrófica a 10 dbar (cm/s, + este) · par a par → suavizada:")
+print(" · ".join(f"{la:.1f}°: {100*a:+.0f}→{100*b:+.0f}" for la, a, b in zip(latm[valido][::3], u_par[1, valido][::3], u[1, valido][::3])))
+print(f"desviación estándar de u a 10 dbar: par a par {np.nanstd(u_par[1]) * 100:.0f} cm/s · suavizada {np.nanstd(u[1]) * 100:.0f} cm/s")
+for la in [3, 8, 14]:
+    print(f"a {la}°: 1 cm de error de altura dinámica entre estaciones a 43 km → u = {9.81 * 0.01 / (gsw.f(la) * 43e3) * 100:.0f} cm/s")
+print(f"desnivel dinámico de la superficie respecto a 1000 dbar: de {np.nanmin(phi[0]) / 9.81 * 100:.1f} a {np.nanmax(phi[0]) / 9.81 * 100:.1f} cm")
+
+# transporte zonal en los primeros 1000 dbar, con la velocidad suavizada
+T = np.nansum(u[p <= p0] * 10, axis=0) * dy / 1e6               # Sv por intervalo entre estaciones (dz ≈ dp)
+for a_, b_, nom in [(-15.2, -2.2, "entre 14°S y 2.2°S"), (2.2, 4.1, "al norte de 2.2°N")]:
+    s_ = (latm > a_) & (latm < b_) & np.isfinite(u[1])
+    print(f"transporte 0–1000 dbar {nom}: hacia el oeste {T[s_][T[s_] < 0].sum():.1f} Sv, hacia el este {T[s_][T[s_] > 0].sum():.1f} Sv, neto {T[s_].sum():+.1f} Sv")
+
+fig, ax = plt.subplots(figsize=(8, 3.8))
+lim = np.nanmax(np.abs(u[p <= 600])) if np.isfinite(u).any() else 1
+c = ax.contourf(latm, p[p <= 600], 100 * u[p <= 600], levels=np.linspace(-100 * lim, 100 * lim, 21), cmap="RdBu_r")
+ax.contour(lat, p[p <= 600], s0[p <= 600], levels=[24, 25, 26, 26.5], colors="k", linewidths=0.4)
+ax.axvspan(-2.2, 2.2, color="0.85", lw=0); ax.text(0, 300, "sin\ngeostrofía", ha="center", fontsize=8)
+ax.invert_yaxis(); ax.set(xlabel="latitud (°)", ylabel="presión (dbar)"); fig.colorbar(c, label="u (cm/s), + este")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p class="nota">El transporte se calcula con \(dz \approx dp\) (1 dbar ≈ 1 m), una aproximación de alrededor del 1 %. Los pares de estaciones a menos de 2.2° del ecuador se excluyen.</p>
+
+<p><strong>El resultado es ruidoso, y eso es parte de lo que hay que aprender.</strong> Par a par, la velocidad en superficie salta de una estación a la siguiente, con una desviación estándar de 48 cm/s y picos de más de 1 m/s cerca de 3°S. El bloque muestra por qué: con estaciones a 43 km, un error de solo 1 cm en la altura dinámica produce 30 cm/s en 3° de latitud, 11 cm/s en 8° y 6 cm/s en 14°. Cualquier cosa que mueva las isopicnas entre dos lances —ondas internas, remolinos, la marea interna— aparece como corriente, y cerca del ecuador \(1/f\) la amplifica. Promediar la altura dinámica sobre 5 estaciones (unos 2°) baja la desviación a 21 cm/s. Lo que queda son corrientes débiles, de menos de 15 cm/s, entre 14 y 5°S, y una banda hacia el este de 20–30 cm/s entre 4 y 2.5°S. En la franja de 2.2 a 4°S, los transportes hacia el este y hacia el oeste casi se cancelan (17 Sv en cada sentido).</p>
+
+<p><strong>Para el informe.</strong> Compara con las bandas de corriente de DPO (fig. 10.20 y p. 338): la Corriente Ecuatorial del Sur hacia el oeste, la Contracorriente Ecuatorial del Norte hacia el este al norte del ecuador, y las contracorrientes subsuperficiales a pocos grados del ecuador. ¿Puedes identificar alguna con confianza en una sola sección? Prueba otros niveles de referencia (500 dbar, o 2000 dbar, aunque algunas estaciones cerca del ecuador no llegan) y otro ancho de suavizado, y mira qué resultados se mantienen. Y recuerda que es una foto de diez días de marzo de 1993: DPO describe las corrientes ecuatoriales con promedios de muchas secciones (figs. 10.19–10.21), precisamente por este ruido.</p>
+
+<h2 id="ecuador">7 · El ecuador</h2>
+
+<p>En la franja de ±2.2° no podemos calcular la geostrofía con la fórmula anterior, pero la sección sí muestra la Corriente Subecuatorial de forma indirecta. Según DPO (p. 338), en el ecuador «las isotermas de 13 a 26 °C se abren hacia arriba por encima de la corriente y hacia abajo por debajo de ella»: la termoclina se ensancha. Ese ensanchamiento produce la cizalla geostrófica que la corriente necesita, porque la geostrofía vuelve a valer a unos grados del ecuador.</p>
+
+<div class="py" data-titulo="el ensanchamiento de la termoclina en el ecuador"><textarea>
+def prof_iso(T0, j):
+    s = np.isfinite(CT[:, j]) & (p < 600)
+    x, y = CT[s, j], p[s]
+    if x.max() < T0 or x.min() > T0: return np.nan
+    k = np.where(x < T0)[0][0]
+    return np.interp(T0, [x[k], x[k - 1]], [y[k], y[k - 1]])
+banda = np.abs(lat) < 4
+print("latitud | profundidad (dbar) de las isotermas de 15 °C y 22 °C | separación")
+for j in np.where(banda)[0][::2]:
+    a, b = prof_iso(22, j), prof_iso(15, j)
+    print(f"{lat[j]:6.2f}° | {a:5.0f}   {b:5.0f} | {b - a:5.0f} dbar")
+fig, ax = plt.subplots(figsize=(7.5, 3.6))
+for T0 in range(13, 27):
+    ax.plot(lat[banda], [prof_iso(T0, j) for j in np.where(banda)[0]], lw=0.9, color="C0" if T0 % 5 else "C3")
+ax.invert_yaxis(); ax.set(xlabel="latitud (°)", ylabel="presión (dbar)", title="isotermas de 13 a 26 °C (en otro color: 15, 20 y 25 °C)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Sí se abren: la distancia entre las isotermas de 22 y 15 °C es de unos 92 dbar en ±0.2° del ecuador, frente a 55–68 dbar a 2–3.5° a cada lado. La isoterma de 15 °C es la que más se hunde: de 93–107 dbar a 2–3.5° de latitud pasa a unos 130 dbar en el ecuador.</p>
+
+<p><strong>Para el informe.</strong> ¿Coincide con lo que describe DPO? ¿A qué profundidad estaría el núcleo de la corriente? Compáralo con Stewart (p. 240): el núcleo sube hacia el este, de 100 m en 140°W a 40 m en 98°W, y aquí estamos en 86°W. Para medir la Corriente Subecuatorial hacen falta mediciones directas de corriente; DPO (fig. 10.21) muestra el promedio de 41 secciones de corrientímetros.</p>
+
+<h2 id="informe">8 · El informe</h2>
+
+<p>Te propongo esta estructura, en no más de seis páginas:</p>
+<ol>
+<li><strong>Introducción.</strong> La región, la sección y la pregunta: ¿qué masas de agua y qué corrientes hay en el Pacífico oriental a 86°W, y qué tan bien se explican con lo que dicen DPO y Stewart?</li>
+<li><strong>Datos y métodos.</strong> El crucero, el control de calidad (banderas WHP), TEOS-10, el criterio de capa de mezcla, el nivel de referencia y la franja ecuatorial excluida. Cita el archivo CCHDO y el informe del crucero.</li>
+<li><strong>Resultados.</strong> Una figura por tema: secciones, diagrama Θ–S, oxígeno, estabilidad, velocidad geostrófica. Cada figura con una o dos frases de lo que muestra y los números que la resumen.</li>
+<li><strong>Discusión.</strong> Compara cada resultado con la literatura del curso. Sé explícito sobre los límites: es una sola foto en el tiempo, la velocidad es relativa, el oxígeno es del CTD y la geostrofía no vale en el ecuador.</li>
+<li><strong>Conclusiones.</strong> Tres a cinco frases.</li>
+</ol>
+
+<p><strong>Para ir más allá</strong> (no es obligatorio):</p>
+<ul>
+<li>Haz lo mismo con el tramo sur de la sección, más allá de 15°S, donde aparecen el agua central del Pacífico Sur y la Corriente Circumpolar Antártica: en CCHDO está todo el crucero (EXPOCODE 316N138_12).</li>
+<li>Usa el archivo de botellas para comparar el oxígeno del CTD con el de titulación y para ver los nutrientes (nitrato, nitrito, silicato) en el mínimo de oxígeno.</li>
+<li>Combina la sección con perfiles Argo actuales de la misma zona, como los del módulo 11, para ver qué ha cambiado en treinta años. Ojo: una diferencia entre dos fotos no es una tendencia.</li>
+</ul>
+
+<div class="pie-mod"><a href="m13-mareas-nino.html">← 13 · Mareas, estuarios y El Niño</a><a href="index.html">Temario →</a></div>
+</main>
+</div>
+</body>
+</html>

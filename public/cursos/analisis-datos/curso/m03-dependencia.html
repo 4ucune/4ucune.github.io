@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Dependencia temporal · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">03 · Dependencia temporal</div>
+  <ol>
+    <li><a href="#intro">Datos que se parecen a sus vecinos</a></li>
+    <li><a href="#caminata">Caminata aleatoria y difusividad</a></li>
+    <li><a href="#error">El error de la media con datos correlacionados</a></li>
+    <li><a href="#autocov">Autocovarianza y autocorrelación</a></li>
+    <li><a href="#escala">Escala de decorrelación y N*</a></li>
+    <li><a href="#rojo">Ruido blanco y ruido rojo</a></li>
+    <li><a href="#real">Un caso real: temperatura en San Diego</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 03</span><h1 id="intro">Dependencia temporal</h1></div>
+
+<p class="lead">El módulo 02 suponía datos independientes. Un termistor que registra cada minuto no da datos independientes: cada lectura se parece a la anterior, porque el océano no cambia tan rápido. <strong class="c">Tener muchos datos no es lo mismo que tener mucha información</strong>, y este módulo enseña a medir cuánta información independiente hay en una serie.</p>
+
+<p>Gille (SIOC 221B, clase 6) lo resume así: las variables geofísicas se muestrean, en el tiempo o en el espacio, más rápido de lo que el sistema evoluciona, y por eso las mediciones cercanas están correlacionadas. Si la estadística es estacionaria, esa correlación depende solo de la separación entre mediciones, y la describe la <strong>función de autocorrelación</strong>.</p>
+
+<h2 id="caminata">Caminata aleatoria y difusividad</h2>
+
+<p>Empecemos por el caso más simple de una cantidad que acumula azar: una partícula que en cada paso de tiempo \(\Delta t\) recibe una velocidad aleatoria \(v_n\), independiente de las anteriores, con media cero y varianza \(\langle v^2\rangle\). Su posición después de \(N\) pasos es (Gille, SIOC 221B, clase 5)</p>
+$$x_N = x_0 + \Delta t \sum_{n=1}^{N} v_n .$$
+<p>Como las velocidades son independientes, \(\langle v_n v_m\rangle = \langle v^2\rangle\,\delta_{nm}\), y la varianza de la posición crece linealmente con el número de pasos:</p>
+$$\langle x_N^2\rangle = (\Delta t)^2 \sum_{n=1}^{N}\sum_{m=1}^{N} \langle v_n v_m\rangle = (\Delta t)^2 \langle v^2\rangle\, N = \Delta t\,\langle v^2\rangle\, t, \qquad t = N\Delta t .$$
+<p>La distancia típica crece como \(\sqrt t\), no como \(t\). Además, \(x_N\) es una suma de muchas variables independientes, y por el teorema del límite central su distribución tiende a ser normal. Se define la <strong>difusividad</strong></p>
+$$k = \frac{1}{2}\frac{d\langle x^2\rangle}{dt} = \frac{1}{2}\langle v^2\rangle\,\Delta t, \qquad \text{de modo que} \qquad \langle x^2\rangle = 2kt .$$
+<p>Una mancha de trazador liberada en el origen y empujada por muchos impulsos aleatorios se extiende entonces como una gaussiana de varianza \(2kt\), que es la solución de la ecuación de difusión \(\partial\theta/\partial t = k\,\partial^2\theta/\partial x^2\) (Gille, SIOC 221B, clase 5).</p>
+
+<div class="demo" id="demo-caminata">
+  <div class="t">Caminatas aleatorias: la dispersión crece como √t</div>
+  <canvas width="700" height="300"></canvas>
+  <div class="ctl">
+    <label>Partículas <input type="range" id="c-n" min="5" max="200" step="5" value="40"> <span id="c-n-v"></span></label>
+  </div>
+  <div class="lect">Cada línea gris es una partícula. Las curvas de color marcan ±√(2kt) y ±2√(2kt): entre ellas deben quedar cerca del 68 % y del 95 % de las partículas en cada instante.</div>
+</div>
+
+<div class="py" data-titulo="caminata aleatoria: ⟨x²⟩ = 2kt"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(1)
+dt, sv, N, P = 600.0, 0.05, 1000, 5000          # paso de 10 min, σ_v = 5 cm/s, 1000 pasos, 5000 partículas
+v = rng.normal(0, sv, size=(P, N))
+x = dt * np.cumsum(v, axis=1)                    # posición de cada partícula (m)
+t = dt * np.arange(1, N + 1)
+
+k = 0.5 * sv**2 * dt
+print(f"difusividad k = ½ ⟨v²⟩ Δt = {k:.2f} m²/s")
+var_sim = x.var(axis=0)
+print(f"⟨x²⟩ al final: simulada {var_sim[-1]:.3g} m², teoría 2kt = {2*k*t[-1]:.3g} m²")
+
+plt.plot(t/86400, var_sim, label="simulada")
+plt.plot(t/86400, 2*k*t, "--", label="2kt")
+plt.xlabel("tiempo (días)"); plt.ylabel("⟨x²⟩ (m²)"); plt.legend()
+plt.show()
+</textarea></div>
+
+<p>El mismo argumento explica el error estándar del módulo 02: la suma de \(N\) datos independientes tiene varianza proporcional a \(N\), así que su promedio, dividido entre \(N\), tiene varianza proporcional a \(1/N\) (Gille, SIOC 221B, clase 5). Lo que cambia todo es la palabra <em>independientes</em>.</p>
+
+<h2 id="error">El error de la media con datos correlacionados</h2>
+
+<p>Sea \(x'_n = x_n - \mu\) la fluctuación. La varianza del error de la media muestral es el promedio de todos los productos cruzados de fluctuaciones (Gille, SIOC 221B, clase 5):</p>
+$$E^2 = \left\langle\left(\bar x - \mu\right)^2\right\rangle = \frac{1}{N^2}\sum_{n=1}^{N}\sum_{m=1}^{N}\langle x'_n x'_m\rangle .$$
+<p>Con datos independientes solo sobreviven los términos \(n = m\) y \(E^2 = \sigma^2/N\). Si en cambio \(\langle x'_n x'_m\rangle = \sigma^2\rho(|n-m|)\), agrupando los términos por su separación \(j = n - m\) (hay \(N - |j|\) pares con cada separación),</p>
+$$E^2 = \frac{\sigma^2}{N}\sum_{j=-(N-1)}^{N-1}\left(1 - \frac{|j|}{N}\right)\rho(j) \;\equiv\; \frac{\sigma^2}{N_E}.$$
+<p>Es decir: la media de datos correlacionados se comporta como la media de \(N_E\) datos independientes, con</p>
+$$N_E = \frac{N}{\displaystyle\sum_{j}\left(1 - \frac{|j|}{N}\right)\rho(j)} \;\approx\; \frac{N}{\displaystyle\sum_{j}\rho(j)} .$$
+<p>Esta es la expresión de Gille (SIOC 221B, clase 6, ecs. 11 y 12). Si los datos son independientes, \(\rho(j) = \delta_{j0}\) y \(N_E = N\). Si están positivamente correlacionados, la suma es mayor que 1 y \(N_E < N\).</p>
+
+<h2 id="autocov">Autocovarianza y autocorrelación</h2>
+
+<p>La <strong>autocovarianza</strong> al retraso \(r\) es la covarianza de la serie consigo misma desplazada \(r\) pasos. Hay dos estimadores habituales, que difieren en el denominador (Gille, SIOC 221B, clase 6):</p>
+$$\hat C_{\text{insesgado}}(r) = \frac{1}{N - r}\sum_{i=1}^{N-r} x'_i\, x'_{i+r}, \qquad \hat C_{\text{sesgado}}(r) = \frac{1}{N}\sum_{i=1}^{N-r} x'_i\, x'_{i+r}.$$
+<p>El primero promedia los \(N - r\) pares disponibles, pero a retrasos grandes quedan pocos pares y la estimación se vuelve muy ruidosa. El segundo divide siempre entre \(N\), lo que equivale a multiplicar el anterior por \((N - r)/N\): tiende a cero en los retrasos grandes y es más estable, y por eso es el más usado. La <strong>autocorrelación</strong> es la autocovarianza dividida entre la varianza, \(\rho(r) = C(r)/C(0)\), y va de \(-1\) a \(1\).</p>
+
+<div class="py" data-titulo="autocorrelación de una serie"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+def autocorrelacion(x, max_retraso):
+    """Autocorrelación con el estimador sesgado (divide entre N)."""
+    x = np.asarray(x, float) - np.mean(x)
+    N = len(x)
+    c = np.array([np.sum(x[:N-r] * x[r:]) / N for r in range(max_retraso + 1)])
+    return c / c[0]
+
+# Gille (clase 6): números aleatorios repetidos 10 veces seguidas
+rng = np.random.default_rng(2)
+z = np.repeat(rng.normal(size=1000), 10)
+rho = autocorrelacion(z, 30)
+plt.plot(range(31), rho, "o-", ms=3)
+plt.axhline(0, color="0.6", lw=0.8)
+plt.xlabel("retraso (pasos)"); plt.ylabel("autocorrelación")
+plt.show()
+print("ρ en los retrasos 0, 5, 10 y 15:", rho[[0, 5, 10, 15]].round(3))
+</textarea></div>
+
+<p>El ejemplo es el de Gille (SIOC 221B, clase 6): cada número aleatorio se repite 10 veces seguidas. La autocorrelación es un triángulo que baja de 1 a 0 en 10 pasos, porque la autocorrelación es la convolución de la serie consigo misma, y la convolución de un pulso rectangular consigo mismo es un triángulo. Sabemos que hay un dato independiente cada 10: la escala de decorrelación es de 10 pasos.</p>
+
+<h2 id="escala">Escala de decorrelación y N*</h2>
+
+<p>Gille (SIOC 221B, clase 6) describe tres maneras de estimar la escala de decorrelación:</p>
+<ol>
+  <li><strong>El primer cruce por cero</strong> de la autocorrelación. Es simple, pero sensible al ruido, y series con estructuras de correlación muy distintas pueden cruzar el cero en el mismo retraso.</li>
+  <li><strong>El ancho a media altura</strong>: el retraso en que la autocorrelación cae a 0.5. Algo menos sensible al ruido.</li>
+  <li><strong>La integral de la autocorrelación</strong>, la más robusta y la que usaremos.</li>
+</ol>
+<p>Thomson y Emery (2014, secc. 3.15.2, ecs. 3.137 y 3.138) definen la <strong>escala integral de tiempo</strong> \(T\) y el número efectivo de grados de libertad \(N^*\):</p>
+$$T = \frac{2}{C(0)}\int_0^{\infty} C(\tau)\,d\tau = \int_{-\infty}^{\infty}\rho(\tau)\,d\tau, \qquad N^* = \frac{N\,\Delta t}{T}.$$
+<p>El factor 2 aparece porque la autocovarianza es simétrica y solo se integran los retrasos positivos. \(T\) es el ancho del rectángulo de altura \(C(0)\) que tiene la misma área que \(C(\tau)\). En la versión discreta, \(T/\Delta t = \sum_j \rho(j)\), y \(N^*\) coincide con el \(N_E\) de la sección anterior. Con el triángulo del ejemplo, \(T = 10\) pasos.</p>
+
+<div class="caja aviso"><span class="t">¿Hasta qué retraso sumar?</span>
+<p>Sumar la autocorrelación estimada hasta el final del registro no funciona: a retrasos grandes la estimación es casi puro ruido y las componentes de baja frecuencia la hacen oscilar o no llegar a cero (Thomson y Emery, 2014, secc. 3.15.2, que recomiendan sumar solo hasta retrasos mucho menores que \(N/2\)). Gille (SIOC 221B, clase 6) sugiere probar varios retrasos máximos y, sin otra información, quedarse con la opción conservadora: el menor \(N_E\), es decir, la mayor escala de decorrelación.</p></div>
+
+<p>Para una estimación rápida, Thomson y Emery (2014, secc. 3.15.1) mencionan además \(N^* \approx (1 - r)\,N\), con \(r\) la correlación entre datos consecutivos, y advierten que es solo aproximada.</p>
+
+<h2 id="rojo">Ruido blanco y ruido rojo</h2>
+
+<p>El <strong>ruido blanco</strong> no tiene memoria: cada valor es independiente de los demás, su autocorrelación es \(\rho(j) = \delta_{j0}\) y su espectro es plano. Muchas series geofísicas se parecen más a un <strong>ruido rojo</strong>, con más energía en las bajas frecuencias. Su modelo más simple es el proceso autorregresivo de orden 1, AR(1) (Torrence y Compo, 1998, secc. 4a):</p>
+$$x_n = a\,x_{n-1} + z_n,$$
+<p>donde \(z_n\) es ruido blanco gaussiano y \(a\) es la autocorrelación al retraso 1. Multiplicando por \(x_{n-j}\) y promediando, como \(z_n\) es independiente del pasado, \(\langle x_n x_{n-j}\rangle = a\,\langle x_{n-1}x_{n-j}\rangle\), y por inducción</p>
+$$\rho(j) = a^{|j|}.$$
+<p>La autocorrelación decae exponencialmente. La escala integral es una serie geométrica:</p>
+$$\frac{T}{\Delta t} = \sum_{j=-\infty}^{\infty} a^{|j|} = 1 + \frac{2a}{1-a} = \frac{1+a}{1-a}, \qquad N^* = N\,\frac{1-a}{1+a}.$$
+<p>Con \(a = 0.9\), \(T = 19\,\Delta t\): de 1000 datos solo unos 53 son independientes. Con \(a = 0.99\), unos 5.</p>
+
+<div class="py" data-titulo="ruido rojo: el error de la media"><textarea>
+import numpy as np
+
+def ar1(a, N, realizaciones, rng):
+    """Realizaciones de un AR(1) de varianza 1."""
+    z = rng.normal(0, np.sqrt(1 - a**2), size=(realizaciones, N))
+    x = np.empty_like(z)
+    x[:, 0] = rng.normal(size=realizaciones)        # arranque estacionario
+    for n in range(1, N):
+        x[:, n] = a * x[:, n-1] + z[:, n]
+    return x
+
+rng = np.random.default_rng(3)
+N = 1000
+for a in [0.0, 0.5, 0.9, 0.98]:
+    x = ar1(a, N, 4000, rng)
+    disp = x.mean(axis=1).std()                        # dispersión real de la media
+    Nstar = N * (1 - a) / (1 + a)
+    print(f"a = {a:4.2f}: N* = {Nstar:6.1f}   dispersión de la media = {disp:.4f}"
+          f"   σ/√N = {1/np.sqrt(N):.4f}   σ/√N* = {1/np.sqrt(Nstar):.4f}")
+</textarea></div>
+
+<p>La dispersión real de la media coincide con \(\sigma/\sqrt{N^*}\), no con \(\sigma/\sqrt N\). Con \(a = 0.98\), usar \(N\) en lugar de \(N^*\) subestimaría el error de la media en un factor de casi 10, y cualquier intervalo de confianza o prueba de hipótesis del módulo 02 saldría falsamente estrecho.</p>
+
+<h2 id="real">Un caso real: temperatura en San Diego</h2>
+
+<p>Usamos la temperatura del agua de 2023 en el mareógrafo de San Diego (NOAA, estación 9410170), promediada por día. Primero quitamos el ciclo anual ajustando un seno de periodo de un año por mínimos cuadrados (técnica del módulo 05); lo que queda son las anomalías diarias. Después estimamos su autocorrelación y su escala integral para varios retrasos máximos.</p>
+
+<div class="py" data-titulo="escala integral de la temperatura del agua (NOAA)"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from pyodide.http import pyfetch
+
+url = ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_temperature"
+       "&station=9410170&begin_date=20230101&end_date=20231231&units=metric&time_zone=gmt"
+       "&interval=h&format=csv&application=curso_analisis_datos")
+filas = (await (await pyfetch(url)).string()).strip().splitlines()[1:]
+dia = np.array([f[:10] for f in filas])
+T = np.array([float(f.split(",")[1]) if f.split(",")[1].strip() else np.nan for f in filas])
+
+dias = np.unique(dia)
+Td = np.array([np.nanmean(T[dia == d]) if np.any(~np.isnan(T[dia == d])) else np.nan for d in dias])
+print(f"{len(filas)} datos horarios, {len(dias)} días, días sin datos: {np.isnan(Td).sum()}")
+
+n = np.arange(len(Td)); ok = ~np.isnan(Td)
+G = np.column_stack([np.ones(n.size), np.cos(2*np.pi*n/365.25), np.sin(2*np.pi*n/365.25)])
+coef = np.linalg.lstsq(G[ok], Td[ok], rcond=None)[0]
+anom = Td - G @ coef
+anom[~ok] = 0.0                                   # pocos huecos: se rellenan con la media de las anomalías
+print(f"amplitud del ciclo anual: {np.hypot(coef[1], coef[2]):.2f} °C · desviación de las anomalías: {anom[ok].std(ddof=1):.2f} °C")
+
+x = anom - anom.mean(); Nd = len(x)
+rho = np.array([np.sum(x[:Nd-r] * x[r:]) / Nd for r in range(91)]); rho /= rho[0]
+for L in [5, 10, 20, 40, 60]:
+    Tint = 1 + 2 * rho[1:L+1].sum()               # T/Δt sumando hasta el retraso L
+    print(f"sumando hasta {L:2d} días: T = {Tint:5.1f} días → N* = {Nd/Tint:5.1f}")
+
+plt.plot(rho, "o-", ms=2.5)
+plt.axhline(0, color="0.6", lw=0.8)
+plt.xlabel("retraso (días)"); plt.ylabel("autocorrelación de las anomalías")
+plt.show()
+</textarea></div>
+
+<p>Observa cómo cambia \(T\) según el retraso máximo: unos 9 días sumando hasta 5, unos 13 sumando hasta 10, de nuevo unos 9 hasta 20, 5 hasta 40, y un valor negativo, sin sentido, al sumar hasta 60 días, cuando la suma ya está dominada por el ruido de los retrasos grandes. Es la dificultad práctica que advierten Gille y Thomson y Emery. El valor conservador es el mayor \(T\) razonable, unos 13 días, y con él \(N^* \approx 28\): de los 365 días del registro, menos de 30 son independientes. Ese \(N^*\), y no 365, es el que debe ir en el intervalo de confianza de la media anual o en la significancia de una correlación con estas anomalías.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Una serie AR(1) de 2000 datos tiene autocorrelación 0.95 al retraso 1. ¿Cuántos datos independientes tiene, aproximadamente?</div>
+  <button data-fb="Eso sería con datos independientes. Con a = 0.95, cada dato se parece mucho al anterior.">2000</button>
+  <button data-ok data-fb="N* = N(1 − a)/(1 + a) = 2000 · 0.05/1.95 ≈ 51.">Unos 51</button>
+  <button data-fb="Ese sería el resultado de la aproximación rápida (1 − r)N = 100, que sobrestima N* para un AR(1).">Unos 100</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Por qué no conviene sumar la autocorrelación estimada hasta el final del registro para calcular la escala integral?</div>
+  <button data-fb="La autocorrelación teórica sí puede integrarse hasta el infinito; el problema es la estimada.">Porque la integral de la autocorrelación siempre diverge</button>
+  <button data-ok data-fb="A retrasos grandes hay pocos pares de datos, la estimación es casi ruido y las bajas frecuencias la hacen oscilar: la suma se vuelve errática.">Porque a retrasos grandes la estimación es muy ruidosa y la suma se vuelve errática</button>
+  <button data-fb="El estimador sesgado tiende a cero a retrasos grandes, pero eso no resuelve el problema del ruido en la suma.">Porque el estimador sesgado da exactamente cero después de N/2</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · La escala integral de un AR(1)</span>
+<p>Genera una realización de un AR(1) con \(a = 0.8\) y \(N = 5000\). Estima su autocorrelación con la función <code>autocorrelacion</code> de este módulo y compárala con \(a^j\). Calcula \(T/\Delta t\) sumando hasta distintos retrasos máximos y compáralo con el valor teórico \((1+a)/(1-a) = 9\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+import numpy as np
+
+rng = np.random.default_rng(10)
+a, N = 0.8, 5000
+x = np.empty(N); x[0] = rng.normal()
+z = rng.normal(0, np.sqrt(1 - a**2), N)
+for n in range(1, N):
+    x[n] = a * x[n-1] + z[n]
+rho = autocorrelacion(x, 200)
+print("retraso  estimada  teórica")
+for j in [1, 2, 5, 10]:
+    print(f"{j:6d}   {rho[j]:7.3f}   {a**j:7.3f}")
+for L in [10, 20, 50, 200]:
+    print(f"T/Δt sumando hasta {L:3d}: {1 + 2*rho[1:L+1].sum():5.2f}   (teórico {(1+a)/(1-a):.0f})")
+</textarea></div>
+<p>La autocorrelación estimada sigue a \(a^j\) en los primeros retrasos. La escala integral estimada oscila alrededor de 9 (entre 8.6 y 10.3 según el retraso máximo): una sola realización de 5000 datos no permite fijarla con más precisión, porque cada término de la suma tiene su propio error de estimación. Este bloque usa la función <code>autocorrelacion</code> definida antes en la página: si da error, ejecuta primero ese bloque.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Una correlación espuria entre series rojas</span>
+<p>Genera 2000 pares de series AR(1) <em>independientes</em> entre sí, de 200 datos cada una, con \(a = 0.9\). ¿Qué fracción de sus correlaciones supera el valor crítico al 5 % calculado con \(\nu = N - 2\)? Repite usando el número efectivo de datos para una <em>correlación</em>, que depende de la autocorrelación de las dos series (Pallàs, 2013, p. 68):</p>
+$$N^* = \frac{N}{\displaystyle\sum_{\tau}\left[\rho_{xx}(\tau)\,\rho_{yy}(\tau) + \rho_{xy}(\tau)\,\rho_{yx}(\tau)\right]}.$$
+<details><summary>Ver solución</summary>
+<p>Si las series son independientes, \(\rho_{xy} = 0\); si ambas son AR(1) con el mismo \(a\), \(\rho_{xx}\rho_{yy} = a^{2|\tau|}\) y la suma es una serie geométrica: \(N^* = N\,(1-a^2)/(1+a^2)\).</p>
+<div class="py" data-titulo="solución 2"><textarea>
+import numpy as np
+from scipy import stats
+
+def serie_ar1(a, N, M, rng):
+    z = rng.normal(0, np.sqrt(1 - a**2), size=(M, N)); x = np.empty_like(z)
+    x[:, 0] = rng.normal(size=M)
+    for n in range(1, N):
+        x[:, n] = a * x[:, n-1] + z[:, n]
+    return x
+
+def r_critico(nu):
+    t = stats.t.ppf(0.975, nu); return t / np.sqrt(nu + t**2)
+
+rng = np.random.default_rng(11)
+a, N, M = 0.9, 200, 2000
+x, y = serie_ar1(a, N, M, rng), serie_ar1(a, N, M, rng)
+xc, yc = x - x.mean(1, keepdims=True), y - y.mean(1, keepdims=True)
+r = (xc*yc).sum(1) / np.sqrt((xc**2).sum(1) * (yc**2).sum(1))
+Nstar = N * (1 - a**2) / (1 + a**2)
+print(f"N* para la correlación = {Nstar:.1f}")
+for nombre, nu in [("ν = N − 2 ", N - 2), ("ν = N* − 2", Nstar - 2)]:
+    print(f"{nombre}: r crítico = {r_critico(nu):.3f}, fracción 'significativa' = {np.mean(np.abs(r) > r_critico(nu)):.3f}")
+</textarea></div>
+<p>Con \(\nu = N - 2\), alrededor de la mitad de las correlaciones entre series independientes resultan "significativas": dos series rojas se pasean lentamente y pueden coincidir por azar durante tramos largos. Con el \(N^*\) de la correlación la fracción vuelve a estar cerca del 5 % (3.5 % en esta simulación). Fíjate en que este \(N^*\) (unos 21) es mayor que el de cada serie por separado (unos 11): usar el \(N^*\) de la media para una correlación sería demasiado conservador.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Muestrear más rápido no siempre ayuda</span>
+<p>Una variable tiene autocorrelación exponencial, \(\rho(t) = e^{-|t|/\tau}\), con \(\tau = 1\) día. Si se muestrea cada \(\Delta t\), las muestras forman un AR(1) con \(a = e^{-\Delta t/\tau}\). Compara \(N\) y \(N^*\) para un registro de 60 días muestreado cada día, cada hora y cada minuto.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+import numpy as np
+
+tau, duracion = 1.0, 60.0                 # días
+for nombre, dt in [("diario", 1.0), ("horario", 1/24), ("cada minuto", 1/1440)]:
+    a = np.exp(-dt / tau)
+    N = duracion / dt
+    print(f"{nombre:12s}: N = {N:7.0f}, a = {a:.4f}, N* = {N*(1-a)/(1+a):5.1f}")
+T = 2 * tau                                # escala integral de e^(-|t|/τ)
+print(f"límite: duración / T = {duracion/T:.0f}")
+</textarea></div>
+<p>Pasar de muestreo diario a horario multiplica los datos por 24, pero \(N^*\) solo sube de unos 28 a 30, y pasar a cada minuto ya no cambia nada. El límite es la duración del registro dividida por la escala integral, \(T = \int e^{-|t|/\tau}\,dt = 2\tau\) (Thomson y Emery, 2014, ec. 3.138). Muestrear más rápido mejora la resolución de las altas frecuencias, pero no aumenta la información sobre la media: para eso hace falta un registro más largo.</p>
+</details></div>
+
+<div class="pie-mod"><a href="m02-inferencia.html">← 02 · Inferencia</a><a href="m04-algebra.html">04 · Álgebra lineal →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-caminata canvas');
+  const cn = document.getElementById('c-n');
+  const pasos = 300, r = Curso.azar(31), todas = [];
+  for (let p = 0; p < 200; p++) { let x = 0; const tr = [0]; for (let i = 1; i <= pasos; i++) { x += r.n(); tr.push(x); } todas.push(tr); }
+  const t = Array.from({ length: pasos + 1 }, (_, i) => i);
+  function dibujar() {
+    const P = +cn.value;
+    document.getElementById('c-n-v').textContent = P;
+    const series = [];
+    for (let p = 0; p < P; p++) series.push({ x: t, y: todas[p], color: 4, ancho: 0.7, alfa: 0.5 });
+    const s1 = t.map((i) => Math.sqrt(i)), s2 = t.map((i) => 2 * Math.sqrt(i));
+    series.push({ x: t, y: s1, color: 0, ancho: 2 }, { x: t, y: s1.map((v) => -v), color: 0, ancho: 2 });
+    series.push({ x: t, y: s2, color: 1, ancho: 2, guiones: [6, 4] }, { x: t, y: s2.map((v) => -v), color: 1, ancho: 2, guiones: [6, 4] });
+    Curso.graf(cv, series, { xlim: [0, pasos], ylim: [-45, 45], xlab: 'paso de tiempo', ylab: 'posición (unidades de σ_v Δt)' });
+  }
+  cn.addEventListener('input', dibujar);
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

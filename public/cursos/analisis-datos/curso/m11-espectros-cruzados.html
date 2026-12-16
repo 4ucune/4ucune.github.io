@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 · Espectros vectoriales y cruzados · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">11 · Espectros vectoriales y cruzados</div>
+  <ol>
+    <li><a href="#intro">Dos series a la vez</a></li>
+    <li><a href="#cruzado">El espectro cruzado</a></li>
+    <li><a href="#coherencia">Coherencia</a></li>
+    <li><a href="#significancia">¿Es significativa?</a></li>
+    <li><a href="#transferencia">Función de transferencia</a></li>
+    <li><a href="#barometro">Nivel del mar y presión</a></li>
+    <li><a href="#rotatorio">Espectro rotatorio</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 11</span><h1 id="intro">Espectros vectoriales y cruzados</h1></div>
+
+<p class="lead">El espectro de una serie dice cómo se reparte su varianza entre frecuencias. Con dos series queremos algo más: saber en qué frecuencias <strong class="c">oscilan juntas</strong>, con qué <strong class="c">desfase</strong> y con qué <strong class="c">ganancia</strong> pasa la señal de una a otra.</p>
+
+<p>Thomson y Emery (2014, secc. 5.6) lo plantean así: el autoespectro solo involucra productos \(x_1 x_1^*\), que son reales, y por eso pierde toda la información de fase. El espectro cruzado involucra \(x_1^* x_2\), que es complejo: su parte real e imaginaria guardan las porciones correlacionadas de las amplitudes y las fases relativas de las dos señales. Las dos series pueden ser la misma variable en dos sitios (corrientes de anclajes vecinos) o variables distintas. Su ejemplo: el espectro cruzado de las fluctuaciones de velocidad \(u'\) y de temperatura \(T'\) en un punto estima, por frecuencias, el flujo turbulento de calor \(q' = \rho C_p u'T'\).</p>
+
+<p>Este módulo usa las herramientas del módulo 10 (transformada discreta, Welch, ventanas, grados de libertad) y termina con el caso vectorial: el <strong>espectro rotatorio</strong> de una corriente, que separa la rotación horaria de la antihoraria.</p>
+
+<h2 id="cruzado">El espectro cruzado</h2>
+
+<p>Sean \(x_1(t)\) y \(x_2(t)\) dos series de \(N\) datos, con el mismo intervalo \(\Delta t\), simultáneas, sin media ni tendencia, y \(X_1(f_k)\), \(X_2(f_k)\) sus transformadas discretas. El <strong>espectro cruzado</strong> bilateral es (Thomson y Emery, ec. 5.154a)</p>
+
+$$ S_{12}(f_k) = \frac{1}{N\Delta t}\, X_1^*(f_k)\, X_2(f_k), $$
+
+<p>y el unilateral, \(G_{12} = 2S_{12}\) para \(f_k \ge 0\) (ec. 5.154b). Con segmentos, se calcula en cada uno y se promedia, exactamente como en Welch (pasos 1 a 6 de la secc. 5.6.3): quitar media y tendencia, dividir en bloques, aplicar ventana, transformar, multiplicar y promediar. El orden importa: \(S_{21} = S_{12}^*\).</p>
+
+<p>Como es complejo, hay dos maneras equivalentes de describirlo (Thomson y Emery, secc. 5.6.4 y 5.6.5):</p>
+<ul>
+  <li><strong>Coespectro y espectro de cuadratura:</strong> \(S_{12} = C_{12} - iQ_{12}\). El coespectro \(C_{12}\) (parte real, función par) mide la covarianza entre las componentes de las dos series que están <em>en fase</em> (desfase de 0 o 180°). El espectro de cuadratura \(Q_{12}\) (función impar) mide la de las componentes que están <em>en cuadratura</em> (desfase de ±90°).</li>
+  <li><strong>Amplitud cruzada y fase:</strong> \(S_{12} = A_{12}\,e^{i\phi_{12}}\), con</li>
+</ul>
+
+$$ A_{12} = \sqrt{C_{12}^2 + Q_{12}^2}, \qquad \phi_{12} = \tan^{-1}\!\left[\frac{-Q_{12}}{C_{12}}\right] \quad\text{(ecs. 5.164–5.165)}. $$
+
+<p>Para dos cosenos \(x_k = A_k\cos(2\pi f_0 t + \phi_k)\), el libro muestra (ecs. 5.156–5.161) que \(\phi_{12} = \phi_2 - \phi_1\): una fase positiva significa que \(x_2\) <em>adelanta</em> a \(x_1\). Si \(x_2\) es \(x_1\) retrasada un tiempo \(\tau\), entonces \(X_2 = X_1 e^{-i2\pi f\tau}\) y</p>
+
+$$ \phi_{12}(f) = -2\pi f \tau : $$
+
+<p>un retraso puro produce una fase que <strong>decrece linealmente</strong> con la frecuencia. La pendiente da el retraso, aunque la fase "dé la vuelta" cada vez que cruza ±180°.</p>
+
+<p class="nota">Las convenciones de signo varían entre autores y programas. Aquí seguimos a Thomson y Emery: \(S_{12} \propto X_1^* X_2\) y \(S_{12} = C - iQ\). La función <code>scipy.signal.csd(x, y)</code> calcula \(X^*Y\), la misma convención. Antes de interpretar el signo de una fase, compruébalo con un ejemplo de retraso conocido, como el del bloque siguiente.</p>
+
+<p>El espectro cruzado y la <strong>covarianza cruzada</strong> con desfase,</p>
+
+$$ C_{12}(\tau) = \frac{1}{N-m}\sum_{n=0}^{N-m} x_1(n\Delta t)\,x_2(n\Delta t + \tau), \qquad \tau = m\Delta t \quad\text{(ec. 5.150)}, $$
+
+<p>son un par de Fourier (ec. 5.155), igual que el autoespectro y la autocovarianza. El libro recomienda calcular primero el espectro cruzado con la FFT y obtener la covarianza cruzada como su transformada inversa (secc. 5.6.2): el método de Blackman-Tukey, que va en sentido contrario, sufre porque los valores vecinos de la covarianza muestral están muy correlacionados.</p>
+
+<div class="py" data-titulo="espectro cruzado de una serie y su copia retrasada"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import scipy.signal as sg
+
+rng = np.random.default_rng(1)
+N, retraso = 4096, 7
+x = sg.lfilter([1], [1, -0.8], rng.standard_normal(N + 50))[50:]   # ruido rojo AR(1)
+y = np.roll(x, retraso) + 0.5 * rng.standard_normal(N)           # y = x retrasada 7 pasos + ruido
+
+# espectro cruzado de todo el registro (sin promediar)
+X, Y = np.fft.rfft(x), np.fft.rfft(y)
+S12 = np.conj(X) * Y / N
+C, Q = S12.real, -S12.imag                   # S12 = C - iQ
+cov = np.fft.irfft(S12, n=N)                 # transformada inversa: covarianza cruzada (circular)
+print(f"la covarianza cruzada es máxima en el desfase {np.argmax(cov)} (retraso real: {retraso})")
+
+# espectro cruzado promediado (Welch, Hann, 50 % de traslape)
+f, P = sg.csd(x, y, window="hann", nperseg=256, noverlap=128)
+fase = np.angle(P)                            # = atan2(-Q, C)
+
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.4))
+ax[0].plot(np.arange(-30, 31), np.roll(cov, 30)[:61] / N, "o-", ms=3)
+ax[0].axvline(retraso, color="0.6", ls="--", lw=1)
+ax[0].set_xlabel("desfase (pasos)"); ax[0].set_title("covarianza cruzada")
+ax[1].plot(f, np.degrees(fase), ".", ms=4, label="fase estimada")
+ax[1].plot(f, np.degrees(np.angle(np.exp(-2j * np.pi * f * retraso))), lw=1, label=r"$-2\pi f\tau$ (envuelta)")
+ax[1].set_xlabel("frecuencia (ciclos por paso)"); ax[1].set_ylabel("grados")
+ax[1].set_title("fase del espectro cruzado"); ax[1].legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>La fase sigue la recta \(-2\pi f\tau\), "envuelta" entre −180° y 180°, y se vuelve ruidosa a frecuencias altas: allí la serie roja tiene poca energía y el ruido añadido domina. Para saber dónde creerle a la fase hace falta la coherencia.</p>
+
+<h2 id="coherencia">Coherencia</h2>
+
+<p>La <strong>coherencia al cuadrado</strong> normaliza el espectro cruzado por los dos autoespectros (Thomson y Emery, ec. 5.170):</p>
+
+$$ \gamma_{12}^2(f_k) = \frac{|G_{12}(f_k)|^2}{G_{11}(f_k)\,G_{22}(f_k)} = \frac{C_{12}^2 + Q_{12}^2}{G_{11}\,G_{22}}, \qquad 0 \le \gamma_{12}^2 \le 1 . $$
+
+<p>Es el análogo, frecuencia por frecuencia, del coeficiente de correlación al cuadrado: representa la fracción de la varianza de \(x_1\) que puede atribuirse a \(x_2\) mediante una relación lineal (p. 509). Dos señales son muy coherentes y están en fase en \(f_k\) si \(\gamma^2 \approx 1\) y \(\phi_{12} \approx 0\). El libro recomienda hablar siempre de la coherencia <em>al cuadrado</em>, porque "coherencia" se usa en la literatura tanto para \(\gamma^2\) como para \(|\gamma|\).</p>
+
+<p><strong>Sin promediar, la coherencia vale 1 en todas las frecuencias.</strong> Con un solo segmento, \(|X_1^*X_2|^2 = |X_1|^2|X_2|^2\) y el cociente es idénticamente 1, sean cuales sean las series. El libro lo señala (p. 509): sin suavizado espectral la coherencia es la unidad en todas partes, algo físicamente irreal. Por eso la coherencia solo tiene sentido con promedios, por segmentos o por bandas de frecuencias.</p>
+
+<p>¿Cuánto debería valer? Si \(x_2 = h * x_1 + n\), con \(h\) un sistema lineal (respuesta en frecuencia \(H\)) y \(n\) un ruido independiente de \(x_1\), entonces \(G_{12} = H G_{11}\) y \(G_{22} = |H|^2 G_{11} + G_{nn}\), de modo que</p>
+
+$$ \gamma_{12}^2 = \frac{|H|^2 G_{11}}{|H|^2 G_{11} + G_{nn}} : $$
+
+<p>la fracción de la varianza de \(x_2\) que no es ruido. El ruido aleatorio en un sistema lineal disminuye la coherencia y hace más ruidosa la fase (p. 509), y el libro advierte que la fase deja de ser confiable donde la coherencia cae por debajo del nivel de confianza del 90–95 %.</p>
+
+<div class="py" data-titulo="coherencia: sin promediar y promediando"><textarea>
+# sin promediar: siempre 1
+g_crudo = np.abs(S12)**2 / ((np.abs(X)**2 / N) * (np.abs(Y)**2 / N))
+print("coherencia sin promediar, primeras frecuencias:", np.round(g_crudo[1:6], 6))
+
+# promediando segmentos: se compara con la teoría |H|²G11 / (|H|²G11 + Gnn)
+f, g = sg.coherence(x, y, window="hann", nperseg=256, noverlap=128)
+G11 = 1 / np.abs(1 - 0.8 * np.exp(-2j * np.pi * f))**2       # espectro del AR(1) (bilateral, Δt = 1)
+g_teo = G11 / (G11 + 0.5**2)                                  # |H| = 1 (retraso puro), ruido de varianza 0.25
+
+plt.figure(figsize=(6.4, 3.4))
+plt.plot(f, g, lw=1.2, label="estimada (Welch, 31 segmentos)")
+plt.plot(f, g_teo, "--", lw=1.5, label="teórica")
+plt.ylim(0, 1.02); plt.xlabel("frecuencia (ciclos por paso)"); plt.ylabel(r"$\gamma^2$")
+plt.legend(fontsize=8); plt.title("coherencia entre x y su copia retrasada con ruido")
+plt.show()
+</textarea></div>
+
+<p>El retraso no reduce la coherencia: \(|H| = 1\) en todas las frecuencias. Lo que la reduce es el ruido, y lo hace donde la señal es débil comparada con él.</p>
+
+<h2 id="significancia">¿Es significativa?</h2>
+
+<p>Aunque dos series sean independientes, la coherencia estimada con un número finito de promedios no es cero. Thomson y Emery (ec. 5.173, tomada de Thompson, 1979) dan el nivel que la coherencia al cuadrado puede alcanzar por azar con probabilidad \(1-\alpha\):</p>
+
+$$ \gamma^2_{1-\alpha} = 1 - \alpha^{1/(\mathrm{EDoF}-1)}, \qquad \mathrm{EDoF} = \mathrm{DoF}/2 , $$
+
+<p>donde EDoF es el número de realizaciones independientes del espectro cruzado en cada banda. Con \(\alpha = 0.05\) se obtiene el nivel del 95 %. Ejemplo del libro: promediando tres componentes de Fourier vecinas (EDoF = 3), \(\gamma^2_{95} = 1 - 0.05^{0.5} = 0.78\). Con EDoF = 2, \(\gamma^2_{95} = 0.95\), y con un solo segmento el nivel es 1: cualquier coherencia es compatible con el azar.</p>
+
+<p>Con Welch, ventana de Hann y 50 % de traslape, en el módulo 10 obtuvimos \(\nu \approx 36K/19\) grados de libertad para \(K\) segmentos; entonces \(\mathrm{EDoF} \approx 18K/19\). Gille (SIOC 221A, clase 15) da el mismo nivel en términos del número efectivo de segmentos.</p>
+
+<p>Thompson (1979) comprobó la fórmula con simulaciones de Monte Carlo: generó series aleatorias, calculó la coherencia con \(K\) = EDoF promedios y comparó los percentiles 90 y 95 con la fórmula (tabla 5.9 de Thomson y Emery). El siguiente bloque repite su experimento y lo extiende a Welch.</p>
+
+<div class="py" data-titulo="Monte Carlo: la tabla 5.9 y el caso de Welch"><textarea>
+rng = np.random.default_rng(2)
+print("EDoF | percentil 90 / 95 (Monte Carlo) | fórmula 5.173")
+for K in [4, 5, 6, 8, 10, 20, 30]:
+    a = rng.standard_normal((20000, K)) + 1j * rng.standard_normal((20000, K))   # K coeficientes de Fourier
+    b = rng.standard_normal((20000, K)) + 1j * rng.standard_normal((20000, K))   # independientes
+    g2 = np.abs((np.conj(a) * b).sum(1))**2 / ((np.abs(a)**2).sum(1) * (np.abs(b)**2).sum(1))   # ec. 5.174
+    mc = np.percentile(g2, [90, 95])
+    print(f"{K:4d} |   {mc[0]:.3f} / {mc[1]:.3f}   |  {1-0.10**(1/(K-1)):.3f} / {1-0.05**(1/(K-1)):.3f}")
+
+# Welch con Hann y 50 % de traslape: ¿EDoF = K o 18K/19?
+N, nper = 2048, 256
+K = (N - nper) // (nper // 2) + 1
+nulos, fases = [], []
+gam2 = 0.6; a_ = np.sqrt(gam2 / (1 - gam2))
+for r in range(300):
+    x0, y0 = rng.standard_normal(N), rng.standard_normal(N)
+    nulos.append(sg.coherence(x0, y0, window="hann", nperseg=nper, noverlap=nper // 2)[1][5:-5])
+    _, P0 = sg.csd(x0, a_ * x0 + y0, window="hann", nperseg=nper, noverlap=nper // 2)   # γ² = 0.6, fase 0
+    fases.append(np.angle(P0[5:-5]))
+E = 18 * K / 19
+print(f"\nWelch, K = {K} segmentos: percentil 95 de la coherencia nula = {np.percentile(np.concatenate(nulos), 95):.3f}")
+print(f"  fórmula con EDoF = 18K/19 = {E:.1f}: {1 - 0.05**(1/(E-1)):.3f}   ·   con EDoF = K: {1 - 0.05**(1/(K-1)):.3f}")
+sd = np.concatenate(fases).std()
+print(f"desviación estándar de la fase con γ² = 0.6: {np.degrees(sd):.1f}° (Monte Carlo) · "
+      f"{np.degrees(np.sqrt((1-gam2)/(gam2*2*E))):.1f}° (Bendat y Piersol)")
+</textarea></div>
+
+<p>Los percentiles de la simulación coinciden con la fórmula en todos los casos, como en la tabla de Thompson. Con Welch, el número correcto de realizaciones independientes es \(18K/19\), no \(K\): los segmentos traslapados no son del todo independientes. La diferencia es pequeña, pero usar \(K\) haría el nivel un poco más bajo y declararía significativas coherencias que no lo son.</p>
+
+<p>Para la fase, Gille (clase 16) cita la aproximación de Bendat y Piersol para su desviación estándar, en radianes:</p>
+
+$$ \sigma_\phi \approx \sqrt{\frac{1-\gamma^2}{2\,n_d\,\gamma^2}} , $$
+
+<p>con \(n_d\) el número efectivo de segmentos. La última línea del bloque la compara con la simulación. Gille muestra con un Monte Carlo similar que esta aproximación es confiable. Thomson y Emery (ecs. 5.175–5.180) presentan el marco general: para un estimador con sesgo pequeño y error normalizado \(\varepsilon \lesssim 0.2\), el intervalo de 95 % es aproximadamente \(\hat\varphi(1 \pm 2\varepsilon)\).</p>
+
+<div class="quiz">
+  <div class="q">Calculas la coherencia entre dos series usando un solo segmento (todo el registro, sin promediar) y obtienes \(\gamma^2 = 1\) en todas las frecuencias. ¿Qué concluyes?</div>
+  <button data-fb="Con un solo segmento \(|X_1^*X_2|^2 = |X_1|^2|X_2|^2\): el cociente es 1 para cualquier par de series, aunque sean independientes.">Que las series están perfectamente relacionadas en todas las frecuencias</button>
+  <button data-ok data-fb="Correcto. Con EDoF = 1 la fórmula 5.173 da un nivel de confianza igual a 1: el resultado no contiene información. Hay que promediar segmentos o frecuencias vecinas.">Nada: sin promedios la coherencia vale 1 por construcción</button>
+  <button data-fb="El problema no es el ruido: la coherencia de un solo segmento es exactamente 1 aunque haya mucho ruido.">Que las series no tienen ruido</button>
+</div>
+
+<h2 id="transferencia">Función de transferencia</h2>
+
+<p>Si \(x_1\) es la entrada de un sistema lineal y \(x_2\) su salida, la <strong>admitancia</strong> o <strong>función de transferencia</strong> se estima como (Thomson y Emery, ecs. 5.181–5.182)</p>
+
+$$ H_{12}(f_k) = \frac{G_{12}(f_k)}{G_{11}(f_k)} = |H_{12}|\,e^{-i\phi_{12}}, \qquad |H_{12}| = \frac{\sqrt{C_{12}^2 + Q_{12}^2}}{G_{11}} . $$
+
+<p>La ganancia \(|H|\) se comporta como un coeficiente de regresión espectral en cada frecuencia (p. 512): es el análogo de la pendiente \(b = \overline{x_1 x_2}/\overline{x_1^2}\) de una regresión lineal, como subraya Gille (SIOC 221A, clase 17). Y como en la regresión, importa cuál variable es la "entrada":</p>
+<ul>
+  <li>Si el ruido está en la <strong>salida</strong>, \(G_{12}\) no cambia (el ruido no está correlacionado con la entrada) y \(G_{11}\) tampoco: el estimador no tiene sesgo, solo se vuelve más ruidoso donde la coherencia es baja.</li>
+  <li>Si el ruido está en la <strong>entrada medida</strong>, \(G_{11}\) crece a \(G_{11} + G_{nn}\) mientras \(G_{12}\) no cambia: la ganancia se subestima por el factor \(G_{11}/(G_{11}+G_{nn})\). Es la misma dilución de la pendiente que ocurre en una regresión con error en la variable independiente.</li>
+</ul>
+
+<div class="py" data-titulo="función de transferencia: ruido en la salida o en la entrada"><textarea>
+rng = np.random.default_rng(4)
+N = 2**15
+x = sg.lfilter([1], [1, -0.9], rng.standard_normal(N))       # entrada roja
+b, a = [0.2], [1, -0.8]                                       # sistema lineal conocido
+y = sg.lfilter(b, a, x)
+f = np.linspace(0, 0.5, 129)
+_, H_real = sg.freqz(b, a, worN=2 * np.pi * f)               # respuesta en frecuencia exacta
+
+def transferencia(entrada, salida):
+    _, Pxy = sg.csd(entrada, salida, window="hann", nperseg=256, noverlap=128)
+    _, Pxx = sg.welch(entrada, window="hann", nperseg=256, noverlap=128)
+    return Pxy / Pxx
+
+H_sal = transferencia(x, y + 0.3 * rng.standard_normal(N))
+H_ent = transferencia(x + 1.0 * rng.standard_normal(N), y)
+
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.4))
+ax[0].semilogy(f, np.abs(H_real), "k", lw=2, label="exacta")
+ax[0].semilogy(f, np.abs(H_sal), lw=1, label="ruido en la salida")
+ax[0].semilogy(f, np.abs(H_ent), lw=1, label="ruido en la entrada")
+ax[0].set_xlabel("frecuencia (ciclos por paso)"); ax[0].set_title("ganancia |H|"); ax[0].legend(fontsize=8)
+ax[1].plot(f, np.degrees(np.angle(H_real)), "k", lw=2)
+ax[1].plot(f, np.degrees(np.angle(H_sal)), lw=1); ax[1].plot(f, np.degrees(np.angle(H_ent)), lw=1)
+ax[1].set_xlabel("frecuencia (ciclos por paso)"); ax[1].set_title("fase de H (grados)")
+plt.tight_layout(); plt.show()
+k = 60
+print(f"en f = {f[k]:.3f}: |H| exacta {abs(H_real[k]):.3f} · ruido en la salida {abs(H_sal[k]):.3f} · ruido en la entrada {abs(H_ent[k]):.3f}")
+</textarea></div>
+
+<p>Cuando la salida depende de varias entradas correlacionadas entre sí, la coherencia ordinaria con cada una por separado no basta: la suma de las coherencias puede superar 1. Thomson y Emery (secc. 5.6.7.1, siguiendo a Bendat y Piersol) presentan el análisis espectral de <strong>entradas múltiples</strong>, con coherencias múltiples y parciales. Lo usaron Cartwright (1968), Groves y Hannan (1968) y Wunsch (1972) para explicar el nivel del mar con la presión atmosférica y el viento. Por ejemplo, en la tabla 5.10 del libro (Aberdeen, según Cartwright), la varianza residual del nivel del mar baja de 181 a 38 cm² en la banda de 0 a 0.5 cpd al incluir la presión y sus derivadas espaciales.</p>
+
+<h2 id="barometro">Nivel del mar y presión atmosférica</h2>
+
+<p>Un caso real de una entrada: el nivel del mar y la presión atmosférica en San Diego, ambos medidos en la estación 9410170 de NOAA. Si la superficie del mar se ajusta de forma hidrostática a la presión, la presión total en el fondo no cambia: \(\Delta p_a + \rho g \Delta\eta = 0\), de modo que</p>
+
+$$ \frac{\Delta\eta}{\Delta p_a} = -\frac{1}{\rho g} \approx -\frac{100\ \text{Pa}}{(1025\ \text{kg m}^{-3})(9.81\ \text{m s}^{-2})} \approx -0.99\ \text{cm/hPa} . $$
+
+<p>Es el <strong>efecto de barómetro invertido</strong> (Parker, 2007, lo menciona al tratar las variaciones estacionales del nivel del mar). Esta hipótesis predice una ganancia cercana a 1 cm/hPa y una fase de 180°. Pongámosla a prueba con dos años de datos horarios. Thomson y Emery (p. 513) advierten que las fluctuaciones de baja frecuencia del nivel del mar costero responden a la vez a la presión, al viento a lo largo y a través de la costa y al flujo de flotabilidad, así que no esperamos coherencia perfecta.</p>
+
+<div class="py" data-titulo="San Diego: nivel del mar y presión atmosférica (NOAA)"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import scipy.signal as sg
+from pyodide.http import pyfetch
+
+async def noaa(producto, anio, extra=""):
+    url = ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?"
+           f"product={producto}&station=9410170&begin_date={anio}0101&end_date={anio}1231"
+           "&datum=MSL&units=metric&time_zone=gmt&format=csv&application=curso_analisis_datos" + extra)
+    filas = (await (await pyfetch(url)).string()).strip().splitlines()[1:]
+    return np.array([float(f.split(",")[1]) if f.split(",")[1].strip() else np.nan for f in filas])
+
+eta = np.r_[await noaa("hourly_height", 2022), await noaa("hourly_height", 2023)] * 100        # cm
+pa = np.r_[await noaa("air_pressure", 2022, "&interval=h"), await noaa("air_pressure", 2023, "&interval=h")]  # hPa
+for s in (eta, pa):
+    malos = np.isnan(s)
+    s[malos] = np.interp(np.flatnonzero(malos), np.flatnonzero(~malos), s[~malos])
+print(f"{len(eta)} horas · huecos rellenados por interpolación lineal (ver módulo 07)")
+
+nper = 24 * 30                                     # segmentos de 30 días
+opc = dict(fs=24.0, window="hann", nperseg=nper, noverlap=nper // 2, detrend="linear")   # fs en ciclos por día
+f, g2 = sg.coherence(pa, eta, **opc)
+_, Ppe = sg.csd(pa, eta, **opc)
+_, Ppp = sg.welch(pa, **opc)
+H = Ppe / Ppp                                      # admitancia (cm/hPa), entrada = presión
+K = (len(eta) - nper) // (nper // 2) + 1
+E = 18 * K / 19
+umbral = 1 - 0.05**(1 / (E - 1))
+print(f"K = {K} segmentos · EDoF ≈ {E:.1f} · nivel de 95 % para γ²: {umbral:.3f}")
+
+banda = (f >= 0.1) & (f <= 0.7) & (g2 > umbral)
+print(f"entre 0.1 y 0.7 cpd: γ² medio {g2[banda].mean():.2f} · |H| medio {np.abs(H[banda]).mean():.2f} cm/hPa"
+      f" · fase media {np.degrees(np.angle(np.mean(H[banda] / np.abs(H[banda])))):.0f}°")
+
+k2 = np.argmin(abs(f - 2.0))                       # 2 ciclos por día: periodo de 12 h solares (S2)
+tt = np.arange(len(pa)) / 24
+coef = np.linalg.lstsq(np.c_[np.cos(4 * np.pi * tt), np.sin(4 * np.pi * tt), np.ones_like(tt)], pa, rcond=None)[0]
+print(f"en 2 cpd: γ² = {g2[k2]:.2f} · |H| = {np.abs(H[k2]):.0f} cm/hPa · fase {np.degrees(np.angle(H[k2])):.0f}°"
+      f" · amplitud de la oscilación de 12 h en la presión: {np.hypot(*coef[:2]):.2f} hPa")
+
+fig, ax = plt.subplots(3, 1, figsize=(7, 7), sharex=True)
+ax[0].plot(f, g2, lw=1.2); ax[0].axhline(umbral, color="0.5", ls="--", lw=1)
+ax[0].text(2.4, umbral + 0.03, "95 %", fontsize=8, color="0.4"); ax[0].set_ylabel(r"$\gamma^2$"); ax[0].set_ylim(0, 1)
+sig = g2 > umbral
+ax[1].semilogy(f[sig], np.abs(H[sig]), ".", ms=4); ax[1].axhline(0.99, color="0.5", ls="--", lw=1)
+ax[1].set_ylabel("|H| (cm/hPa)"); ax[1].set_ylim(0.1, 10)
+ax[2].plot(f[sig], np.degrees(np.angle(H[sig])) % 360, ".", ms=4); ax[2].axhline(180, color="0.5", ls="--", lw=1)
+ax[2].set_ylabel("fase (grados)"); ax[2].set_ylim(0, 360); ax[2].set_xlabel("frecuencia (ciclos por día)")
+ax[2].set_xlim(0, 3)
+ax[0].set_title("San Diego 2022–2023: presión atmosférica → nivel del mar")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Entre unos 0.1 y 0.7 ciclos por día (periodos de 1.5 a 10 días), la coherencia es significativa y la admitancia se mantiene cerca de 1 cm/hPa con fase de 180°, como predice el barómetro invertido. En los gráficos de ganancia y fase solo aparecen las frecuencias con coherencia significativa. En la banda diurna y en la mayor parte de la semidiurna la coherencia se desploma: allí la varianza del nivel del mar es la de la marea astronómica, que no está producida por la presión local, y la relación lineal con la presión explica una fracción despreciable de ella.</p>
+
+<p><strong>La excepción de 2 ciclos por día es una advertencia.</strong> Justo en 2 cpd la coherencia sube a 0.9, pero la "admitancia" vale decenas de cm/hPa (queda fuera del gráfico) y la fase ronda los 30°, lejos de 180°: nada que ver con el barómetro invertido. Lo que ocurre es que las dos series contienen una oscilación con exactamente la misma frecuencia. La presión tiene una oscilación de 12 h solares de unos 0.7 hPa (la última línea del bloque la mide por mínimos cuadrados), y el nivel del mar tiene la constituyente S2 de la marea, cuyo periodo es también de 12.00 h. Dos cosenos de la misma frecuencia son coherentes por construcción, como en las ecs. 5.156–5.160 del libro, aunque ninguno cause al otro. La coherencia mide relación lineal, no causalidad: interpretarla requiere un modelo físico de qué debería relacionarse con qué.</p>
+
+<div class="quiz">
+  <div class="q">En la banda de 2 a 5 días, la fase del espectro cruzado entre la presión (entrada) y el nivel del mar (salida) es cercana a 180°. ¿Qué significa?</div>
+  <button data-fb="Un retraso de medio periodo daría 180° en una frecuencia, pero no en toda una banda: un retraso produce una fase que cambia linealmente con la frecuencia.">Que el nivel del mar responde con un retraso de medio periodo en todas esas frecuencias</button>
+  <button data-ok data-fb="Correcto: una fase constante de 180° es un cambio de signo. Cuando la presión sube, el nivel baja, como predice el balance hidrostático.">Que el nivel del mar baja cuando la presión sube, sin retraso apreciable</button>
+  <button data-fb="Una fase de 180° con coherencia alta indica una relación fuerte, solo que inversa.">Que las dos series no están relacionadas</button>
+</div>
+
+<h2 id="rotatorio">Espectro rotatorio</h2>
+
+<p>Una corriente horizontal es un vector \((u, v)\). Thomson y Emery (secc. 5.4.4) lo escriben como un número complejo \(w = u + iv\) y calculan su transformada discreta (ec. 5.52) y su espectro (ec. 5.53) igual que para una serie escalar. La diferencia es que, como \(w\) es complejo, su espectro <strong>no es simétrico</strong>: las frecuencias positivas y negativas contienen información distinta.</p>
+
+<p>Cada componente de frecuencia \(\omega\) se puede escribir como la suma de dos vectores que giran en sentidos opuestos (ecs. 5.54–5.57):</p>
+
+$$ w(t) = W^+ e^{i\omega t} + W^- e^{-i\omega t}, \qquad W^\pm = A^\pm e^{i\varepsilon^\pm}, $$
+
+<p>uno antihorario (\(+\), frecuencia positiva) y otro horario (\(-\), frecuencia negativa). La punta del vector suma traza una <strong>elipse</strong> en cada ciclo (fig. 5.14 del libro), con</p>
+
+$$ \text{semieje mayor} = A^+ + A^-, \qquad \text{semieje menor} = |A^+ - A^-|, \qquad \theta = \tfrac12(\varepsilon^+ + \varepsilon^-) , $$
+
+<p>donde \(\theta\) es la inclinación del eje mayor, medida en sentido antihorario desde el este (ecs. 5.58–5.60). El sentido de giro lo da la componente de mayor amplitud. Si una de las dos es nula, el movimiento es circular. Si son iguales, la elipse se aplana a una línea: el movimiento es rectilíneo, de ida y vuelta.</p>
+
+<div class="demo" id="demo-rot">
+  <div class="t">Dos vectores que giran en sentidos opuestos</div>
+  <canvas width="700" height="380"></canvas>
+  <div class="ctl">
+    <label>A<sup>+</sup> (antihorario) <input type="range" id="r-ap" min="0" max="5" step="0.1" value="3"> <span id="r-ap-v"></span></label>
+    <label>A<sup>−</sup> (horario) <input type="range" id="r-am" min="0" max="5" step="0.1" value="1.5"> <span id="r-am-v"></span></label>
+    <label>ε<sup>+</sup> <input type="range" id="r-ep" min="-180" max="180" step="5" value="60"> <span id="r-ep-v"></span></label>
+    <label>ε<sup>−</sup> <input type="range" id="r-em" min="-180" max="180" step="5" value="0"> <span id="r-em-v"></span></label>
+    <label>fase ωt <input type="range" id="r-wt" min="0" max="360" step="5" value="40"> <span id="r-wt-v"></span></label>
+  </div>
+  <div class="lect" id="r-lect"></div>
+</div>
+
+<p>Los espectros de cada componente son \(S^\pm = (A^\pm)^2/(N\Delta t)\), y su cociente define el <strong>coeficiente rotatorio</strong> (ec. 5.61):</p>
+
+$$ r(\omega) = \frac{S^+ - S^-}{S^+ + S^-}, $$
+
+<p>que va de −1 (giro horario puro) a +1 (antihorario puro), con 0 para un movimiento rectilíneo. Gonella (1972) usa el signo opuesto (p. 457): en sus trabajos un coeficiente positivo es horario. Conviene revisar la convención antes de comparar resultados.</p>
+
+<p>El libro da tres razones para usar esta descomposición (p. 454):</p>
+<ul>
+  <li>Separa aspectos físicos importantes; ha sido especialmente útil para corrientes sobre topografía abrupta, movimientos inerciales generados por el viento, ondas de plataforma de frecuencia diurna y otros flujos oscilatorios de banda angosta.</li>
+  <li>A menudo domina una sola componente. Los movimientos inerciales, por ejemplo, son casi enteramente horarios en el hemisferio norte (antihorarios en el sur).</li>
+  <li>\(S^+\), \(S^-\) y \(r\) son <strong>invariantes ante la rotación de los ejes</strong>: no dependen de si \(u\) es el este o la dirección de la costa, mientras que los espectros de \(u\) y \(v\) sí.</li>
+</ul>
+
+<p>El bloque siguiente construye una corriente sintética de 120 días con tres partes: una oscilación horaria de periodo 17 h, como un movimiento inercial del hemisferio norte; una marea M2 elíptica (\(A^+ = 5\), \(A^- = 3\) cm/s, \(\varepsilon^+ = 40°\), \(\varepsilon^- = 20°\)); y ruido.</p>
+
+<div class="py" data-titulo="espectro rotatorio de una corriente sintética"><textarea>
+rng = np.random.default_rng(3)
+N = 24 * 120; t = np.arange(N, dtype=float)                 # horas
+T_in, f_M2 = 17.0, 1 / 12.42
+Ap, Am, ep, em = 5.0, 3.0, np.radians(40), np.radians(20)
+w = (10 * np.exp(-2j * np.pi * t / T_in)                               # giro horario (frecuencia negativa)
+     + Ap * np.exp(1j * ep) * np.exp(2j * np.pi * f_M2 * t)            # marea: componente antihoraria
+     + Am * np.exp(1j * em) * np.exp(-2j * np.pi * f_M2 * t)           #        componente horaria
+     + 2 * (rng.standard_normal(N) + 1j * rng.standard_normal(N)))     # ruido
+u, v = w.real, w.imag
+
+def rotatorio(w, nper=24 * 15):
+    f, S = sg.welch(w, fs=1.0, window="hann", nperseg=nper, noverlap=nper // 2,
+                    return_onesided=False, detrend=False)
+    f, S = np.fft.fftshift(f), np.fft.fftshift(S)
+    fp = f[f > 0]
+    return fp, S[f > 0], S[f < 0][::-1][:len(fp)]           # S+ y S- en las mismas |f|
+
+fp, Sp, Sm = rotatorio(w)
+r = (Sp - Sm) / (Sp + Sm)
+for nombre, ff in [("17 h", 1 / T_in), ("M2", f_M2), ("ruido (5 h)", 0.2)]:
+    i = np.argmin(abs(fp - ff))
+    print(f"{nombre:12s} S+ = {Sp[i]:8.1f}   S- = {Sm[i]:8.1f}   r = {r[i]:+.2f}")
+print(f"r esperado para la marea: (A+² - A-²)/(A+² + A-²) = {(Ap**2 - Am**2) / (Ap**2 + Am**2):+.2f}")
+
+# invariancia: rotar los ejes 30° no cambia S+ ni S-, pero sí el espectro de u
+w_rot = w * np.exp(-1j * np.radians(30))
+_, Sp2, Sm2 = rotatorio(w_rot)
+fu, Guu = sg.welch(u, fs=1.0, window="hann", nperseg=360, noverlap=180)
+_, Guu2 = sg.welch(w_rot.real, fs=1.0, window="hann", nperseg=360, noverlap=180)
+j = np.argmin(abs(fu - f_M2))
+print(f"\nal rotar 30°: S+ y S- cambian como máximo {np.max(np.abs(Sp2 - Sp) / Sp):.1e} (relativo); "
+      f"Guu en M2 pasa de {Guu[j]:.0f} a {Guu2[j]:.0f}")
+
+# la elipse de M2 por mínimos cuadrados sobre todo el registro
+E = np.exp(2j * np.pi * f_M2 * t)
+c = np.linalg.lstsq(np.c_[E, np.conj(E), np.exp(-2j * np.pi * t / T_in), np.ones(N)], w, rcond=None)[0]
+A_p, A_m, e_p, e_m = abs(c[0]), abs(c[1]), np.angle(c[0]), np.angle(c[1])
+print(f"M2: semieje mayor {A_p + A_m:.2f} (real 8) · menor {abs(A_p - A_m):.2f} (real 2) · "
+      f"θ = {np.degrees((e_p + e_m) / 2):.1f}° (real 30°)")
+
+plt.figure(figsize=(7, 3.4))
+plt.semilogy(fp * 24, Sp, lw=1.2, label="$S^+$ (antihorario)")
+plt.semilogy(fp * 24, Sm, lw=1.2, label="$S^-$ (horario)")
+plt.xlim(0, 4); plt.xlabel("|frecuencia| (ciclos por día)"); plt.ylabel("(cm/s)² / cph")
+plt.legend(fontsize=8); plt.title("espectro rotatorio"); plt.show()
+</textarea></div>
+
+<p>La oscilación de 17 h aparece solo en \(S^-\) (\(r = -1\)). La marea tiene energía en las dos componentes, con \(r\) igual a \((A^{+2} - A^{-2})/(A^{+2} + A^{-2})\), y el ruido, que no tiene sentido de giro preferido, da \(r \approx 0\). Al rotar los ejes, los espectros rotatorios no cambian, pero el espectro de \(u\) en M2 sí. La elipse ajustada recupera la que pusimos.</p>
+
+<p class="nota">Las amplitudes y fases de una sola frecuencia, como las de la elipse de M2, se estiman mejor por mínimos cuadrados (módulo 05) que con la FFT, porque la frecuencia de la marea no coincide con una frecuencia de Fourier del registro. El módulo 13 desarrolla este análisis armónico.</p>
+
+<p>Los espectros rotatorios también se pueden calcular a partir de los espectros cartesianos (Gonella, 1972; Mooers, 1973), y su análisis cruzado entre dos sitios (secc. 5.6.8 del libro) da las coherencias rotatorias "interior" y "exterior" de Mooers (1973). La fig. 5.42 del libro muestra un ejemplo con corrientes de dos sitios separados unos 300 km en la costa noreste de Australia (Middleton y Cunningham, 1984).</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En el espectro rotatorio de una corriente medida en el hemisferio norte, la banda inercial tiene \(r \approx -0.95\). ¿Qué describe?</div>
+  <button data-fb="Con la convención de Thomson y Emery, \(r = +1\) es antihorario. Gonella usaría el signo contrario: hay que revisar la convención.">Un movimiento casi circular antihorario</button>
+  <button data-ok data-fb="Correcto: domina \(S^-\), el giro horario, como se espera para los movimientos inerciales del hemisferio norte (p. 454).">Un movimiento casi circular horario</button>
+  <button data-fb="Un movimiento rectilíneo tiene \(S^+ = S^-\) y \(r = 0\).">Un movimiento rectilíneo</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · El espectro rotatorio desde las componentes cartesianas</span>
+<p>Thomson y Emery (ec. 5.62) expresan los espectros rotatorios con los espectros unilaterales \(G_{uu}\), \(G_{vv}\) y el espectro de cuadratura \(Q_{uv}\). Con la corriente sintética del bloque anterior, verifica numéricamente que, con la convención \(G_{uv} = C_{uv} - iQ_{uv}\) y los espectros unilaterales de Welch, se cumple</p>
+$$ S^\pm = \tfrac12\left(G_{uu} + G_{vv}\right) \pm Q_{uv} . $$
+<p>Compara con la forma impresa en el libro, \(\tfrac12[G_{uu} + G_{vv} \pm Q_{uv}]\). ¿Qué cambia?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+opc = dict(fs=1.0, window="hann", nperseg=360, noverlap=180, detrend=False)   # igual que en rotatorio()
+fq, Guu = sg.welch(u, **opc)
+_, Gvv = sg.welch(v, **opc)
+_, Guv = sg.csd(u, v, **opc)              # unilateral, = C - iQ
+Quv = -Guv.imag
+fp, Sp, Sm = rotatorio(w)                  # bilaterales, en las mismas frecuencias positivas
+fq = fq[1:len(fp) + 1]; Guu, Gvv, Quv = Guu[1:len(fp) + 1], Gvv[1:len(fp) + 1], Quv[1:len(fp) + 1]
+print("¿coinciden las frecuencias?", np.allclose(fq, fp))
+print("S+ = ½(Guu+Gvv) + Q :", np.allclose(Sp, 0.5 * (Guu + Gvv) + Quv))
+print("S- = ½(Guu+Gvv) - Q :", np.allclose(Sm, 0.5 * (Guu + Gvv) - Quv))
+j = np.argmin(abs(fp - f_M2))
+print(f"en M2: S+ = {Sp[j]:.0f} · ½(Guu+Gvv)+Q = {0.5*(Guu[j]+Gvv[j])+Quv[j]:.0f} · ½(Guu+Gvv+Q) = {0.5*(Guu[j]+Gvv[j]+Quv[j]):.0f}")
+</textarea></div>
+<p>La relación se cumple exactamente con el término de cuadratura completo, \(\pm Q_{uv}\), no \(\pm\tfrac12 Q_{uv}\). La razón es directa: \(|U + iV|^2 = |U|^2 + |V|^2 - 2\,\mathrm{Im}(U^*V)\), y con \(U^*V \propto C - iQ\) el término cruzado es \(+2Q\) en el espectro bilateral, es decir, \(+Q\) unilateral. La ec. 5.63 del libro define \(Q_{uv}\) con los coeficientes de Fourier sin el factor de normalización \(2/(N\Delta t)\) de la ec. 5.154b, así que la diferencia es de normalización. Con tu propia normalización, verifica siempre la relación con un caso sintético antes de usarla.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El retraso a partir de la pendiente de la fase</span>
+<p>Con las series \(x\) y \(y\) del primer bloque (\(y\) es \(x\) retrasada 7 pasos, más ruido), estima el retraso ajustando una recta \(\phi = -2\pi f\tau\) a la fase del espectro cruzado de Welch. Usa solo las frecuencias con coherencia significativa al 95 %, desenvuelve la fase con <code>np.unwrap</code> y pondera cada punto por \(1/\sigma_\phi^2\), con la \(\sigma_\phi\) de Bendat y Piersol. Da el retraso con su error.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+rng = np.random.default_rng(1)
+N, retraso = 4096, 7
+x = sg.lfilter([1], [1, -0.8], rng.standard_normal(N + 50))[50:]
+y = np.roll(x, retraso) + 0.5 * rng.standard_normal(N)
+
+nper = 256
+K = (N - nper) // (nper // 2) + 1; E = 18 * K / 19
+f, P = sg.csd(x, y, window="hann", nperseg=nper, noverlap=nper // 2)
+_, g2 = sg.coherence(x, y, window="hann", nperseg=nper, noverlap=nper // 2)
+ok = (g2 > 1 - 0.05**(1 / (E - 1))) & (f > 0)
+# desenvolver solo el tramo continuo desde la frecuencia más baja
+corte = np.flatnonzero(~ok[1:])
+fin = corte[0] + 1 if len(corte) else len(f)
+fs_, ph = f[1:fin], np.unwrap(np.angle(P[1:fin]))
+sig = np.sqrt((1 - g2[1:fin]) / (2 * E * g2[1:fin]))
+# ajuste ponderado de ph = -2π f τ (recta por el origen)
+W = 1 / sig**2
+A = -2 * np.pi * fs_
+tau = np.sum(W * A * ph) / np.sum(W * A**2)
+err = 1 / np.sqrt(np.sum(W * A**2))
+print(f"{len(fs_)} frecuencias usadas · retraso estimado = {tau:.3f} ± {err:.3f} pasos (real: {retraso})")
+</textarea></div>
+<p>El retraso se recupera con un error de milésimas de paso. Es la idea del método de Kundu y Allen (1976) que muestra la fig. 5.41 del libro: estimar la velocidad de propagación de una señal entre dos sitios a partir del retraso. Ellos lo hacían con el máximo de la correlación cruzada; con la fase se aprovechan todas las frecuencias coherentes.</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m10-fourier.html">← 10 · Análisis de Fourier</a><a href="m12-filtrado.html">12 · Filtrado →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-rot canvas');
+  const M = { l: 56, r: 12, t: 10, b: 38 };
+  const ids = ['r-ap', 'r-am', 'r-ep', 'r-em', 'r-wt'];
+  const el = Object.fromEntries(ids.map((i) => [i, document.getElementById(i)]));
+  const rad = Math.PI / 180;
+  function dibujar() {
+    const Ap = +el['r-ap'].value, Am = +el['r-am'].value, ep = +el['r-ep'].value * rad, em = +el['r-em'].value * rad, wt = +el['r-wt'].value * rad;
+    document.getElementById('r-ap-v').textContent = Ap.toFixed(1);
+    document.getElementById('r-am-v').textContent = Am.toFixed(1);
+    document.getElementById('r-ep-v').textContent = el['r-ep'].value + '°';
+    document.getElementById('r-em-v').textContent = el['r-em'].value + '°';
+    document.getElementById('r-wt-v').textContent = el['r-wt'].value + '°';
+    const ang = Array.from({ length: 241 }, (_, i) => (2 * Math.PI * i) / 240);
+    const ex = ang.map((a) => Ap * Math.cos(a + ep) + Am * Math.cos(-a + em));
+    const ey = ang.map((a) => Ap * Math.sin(a + ep) + Am * Math.sin(-a + em));
+    const px = Ap * Math.cos(wt + ep), py = Ap * Math.sin(wt + ep);
+    const qx = px + Am * Math.cos(-wt + em), qy = py + Am * Math.sin(-wt + em);
+    const th = 0.5 * (ep + em), mayor = Ap + Am, menor = Math.abs(Ap - Am);
+    const asp = 0.54, Wc = cv.clientWidth || cv.width, Hc = Math.round(Wc * asp);
+    const esc = (Wc - M.l - M.r) / (Hc - M.t - M.b), lim = 10.5;
+    Curso.graf(cv, [
+      { x: ex, y: ey, color: 0, ancho: 2, nombre: 'elipse' },
+      { x: [-mayor * Math.cos(th), mayor * Math.cos(th)], y: [-mayor * Math.sin(th), mayor * Math.sin(th)], color: 4, ancho: 1.2, guiones: [5, 4], nombre: 'eje mayor (θ)' },
+      { x: [0, px], y: [0, py], color: 1, ancho: 2.2, nombre: 'W⁺ (antihorario)' },
+      { x: [px, qx], y: [py, qy], color: 2, ancho: 2.2, nombre: 'W⁻ (horario)' },
+      { x: [qx], y: [qy], color: 3, soloPuntos: true, puntos: 5, nombre: 'w(t)' },
+    ], { xlim: [-lim * esc, lim * esc], ylim: [-lim, lim], aspecto: asp, xlab: 'u', ylab: 'v' });
+    const S = Ap * Ap + Am * Am, r = S > 0 ? (Ap * Ap - Am * Am) / S : 0;
+    const sentido = Math.abs(r) < 0.02 ? 'rectilíneo' : (r > 0 ? 'antihorario' : 'horario');
+    let thg = (th / rad) % 180; if (thg < 0) thg += 180;
+    document.getElementById('r-lect').textContent =
+      `semieje mayor ${mayor.toFixed(1)} · menor ${menor.toFixed(1)} · θ = ${thg.toFixed(0)}° · r = ${r.toFixed(2)} (${sentido})`;
+  }
+  ids.forEach((i) => el[i].addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

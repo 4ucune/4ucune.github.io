@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · Leyes de conservación · Introducción a la oceanografía física</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Introducción a la oceanografía física</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">04 · Leyes de conservación</div>
+  <ol>
+    <li><a href="#intro">Conservar es contar</a></li>
+    <li><a href="#masa">Conservación de la masa</a></li>
+    <li><a href="#caja">Presupuestos en una caja</a></li>
+    <li><a href="#knudsen">Sal, agua dulce y Knudsen</a></li>
+    <li><a href="#flujos">Advección y difusión</a></li>
+    <li><a href="#turbulencia">Turbulencia y difusión de remolinos</a></li>
+    <li><a href="#newton">De la conservación a la dinámica</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 04</span><h1 id="intro">Leyes de conservación</h1></div>
+
+<p class="lead">Los principios de conservación (de la masa, de la sal, de la energía, del momento) son sencillos, pero tienen consecuencias de enorme alcance (DPO, cap. 5). La idea es contar: <strong class="c">lo que cambia dentro de un volumen es lo que entra menos lo que sale</strong>, más lo que se produce adentro. Este módulo aplica esa idea al agua, a la sal y al calor, y presenta los dos mecanismos que los transportan: la advección y la difusión.</p>
+
+<h2 id="masa">Conservación de la masa</h2>
+
+<p>En la mecánica de sólidos, conservar la masa es casi trivial: basta seguir los cuerpos. En un fluido, sin forma fija, hay que razonar con un volumen fijo en el espacio (OCN 620, secc. 5.2). La masa que se pierde dentro del volumen debe ser igual al flujo neto de masa que sale por su frontera. Con el flujo de masa \(\rho\vec u\) y el teorema de la divergencia (módulo 03),</p>
+
+$$-\int_V \frac{\partial\rho}{\partial t}\,dV = \oint_A \rho\vec u\cdot d\vec a = \int_V \nabla\cdot(\rho\vec u)\,dV.$$
+
+<p>Como vale para cualquier volumen, por pequeño que sea, los integrandos deben ser iguales en cada punto. Desarrollando la divergencia y usando la derivada material:</p>
+
+$$\frac{\partial\rho}{\partial t} + \nabla\cdot(\rho\vec u) = 0 \quad\Longleftrightarrow\quad \frac{1}{\rho}\frac{D\rho}{Dt} + \nabla\cdot\vec u = 0.$$
+
+<p>Es la <strong>ecuación de continuidad</strong>: la tasa relativa de cambio de la densidad siguiendo el movimiento es menos la divergencia de la velocidad. En los líquidos, el primer término es pequeño frente a los de la divergencia, y se usa la aproximación</p>
+
+$$\nabla\cdot\vec u = 0,$$
+
+<p>la forma que se usa en el resto del curso. Las notas de OCN 620 advierten que no sirve para la acústica: equivale a suponer una velocidad del sonido infinita.</p>
+
+<h2 id="caja">Presupuestos en una caja</h2>
+
+<p>DPO (secc. 5.1) aplica la conservación a una "caja", por ejemplo un fiordo con un río en su cabecera. Si el nivel medio del mar en el fiordo no cambia, lo que entra debe salir. Con transportes de volumen \(V\) en m³/s (entrada \(i\), salida \(o\)), escorrentía de ríos \(R\), precipitación \(P\) y evaporación \(E\) (en m/s) sobre un área \(A\), la conservación del volumen es (DPO, ecs. 5.1–5.2)</p>
+
+$$V_o - V_i = (R + AP) - AE \equiv F,$$
+
+<p>donde \(F\) es el aporte neto de agua dulce. Para una caja dentro del océano, sin costa ni superficie, simplemente \(V_o = V_i\) (ec. 5.3). La unidad usual para los transportes oceánicos es el <strong>sverdrup</strong>: 1 Sv = 10<sup>6</sup> m³/s.</p>
+
+<p>Al medir las corrientes de un fiordo se suele encontrar que sale mucha más agua que la que aporta el río. Por continuidad debe haber otra entrada, y la hay: una corriente de agua salada que entra por debajo, se mezcla con el agua del río, sube y sale con ella. Es la <strong>circulación estuarina</strong>, que se verá en el módulo 13 (DPO, p. 111).</p>
+
+<h2 id="knudsen">Sal, agua dulce y Knudsen</h2>
+
+<p>La cantidad total de sal del océano es prácticamente constante. Los ríos aportan unos 3×10<sup>12</sup> kg de sólidos disueltos al año, frente a 5×10<sup>19</sup> kg de sal en el océano: aumentarían la salinidad media en una parte en 17 millones al año, unas 500 veces menos que la exactitud con que se mide la salinidad (DPO, secc. 5.2). Para una cuenca, la conservación de la sal dice que la sal que entra es la que sale (ec. 5.5, despreciando la pequeña diferencia de densidades):</p>
+
+$$V_i S_i = V_o S_o.$$
+
+<p>Combinada con la conservación del volumen, da las <strong>relaciones de Knudsen</strong> (Knudsen, 1901; DPO, ecs. 5.6–5.7):</p>
+
+$$V_i = F\,\frac{S_o}{S_i - S_o}, \qquad V_o = F\,\frac{S_i}{S_i - S_o}, \qquad F = V_i\left(\frac{S_i}{S_o} - 1\right).$$
+
+<p>Su lectura cualitativa es clara. Si las dos salinidades son parecidas, el denominador es pequeño y los intercambios con el océano son mucho mayores que el aporte de agua dulce: la cuenca está bien renovada. Si las salinidades son muy distintas, el intercambio es pequeño y el agua tiende a estancarse. Una cuenca con \(F > 0\) (más lluvia y ríos que evaporación) se llama <em>positiva</em>; con \(F < 0\), <em>negativa</em>.</p>
+
+<p>DPO (secc. 5.3) da dos ejemplos vecinos y opuestos. El <strong>Mediterráneo</strong> es negativo: el agua del Atlántico entra por arriba en Gibraltar con salinidad 36.1, y sale por el fondo agua de 38.4. El <strong>mar Negro</strong> es positivo: entra por el fondo en el Bósforo agua de 35 y sale por arriba agua de 17.</p>
+
+<div class="py" data-titulo="Knudsen en el Mediterráneo y el mar Negro"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+Sv = 1e6
+# Mediterráneo (DPO, secc. 5.3.1): entrada medida en Gibraltar
+Si, So, Vi = 36.1, 38.4, 0.72 * Sv
+Vo = Vi * Si / So; F = Vi * (Si / So - 1)
+print(f"Mediterráneo:  V_o = {Vo / Sv:.2f} Sv · F = {F / Sv:+.3f} Sv · |S_o/(S_i−S_o)| = {abs(So / (Si - So)):.1f}")
+vol = 3.8e6 * 1e9                                    # m³ (DPO)
+print(f"   tiempo de renovación = volumen / entrada = {vol / Vi / (365.25 * 86400):.0f} años")
+
+# mar Negro (DPO, secc. 5.3.2)
+Si, So, Vi = 35.0, 17.0, 9.5e3
+Vo = Vi * Si / So; F = Vi * (Si / So - 1)
+print(f"\nmar Negro:  V_o = {Vo:.0f} m³/s · F = {F:+.0f} m³/s · S_o/(S_i−S_o) = {So / (Si - So):.1f}, S_i/(S_i−S_o) = {Si / (Si - So):.1f}")
+vol = 0.6e6 * 1e9
+for V, nombre in [(Vi, "entrada"), (Vo, "salida")]:
+    print(f"   tiempo de renovación con la {nombre}: {vol / V / (365.25 * 86400):.0f} años")
+</textarea></div>
+
+<p>En el Mediterráneo, el factor \(S_o/(S_i - S_o)\) vale unos 16 en magnitud: el intercambio con el Atlántico es 16 veces la pérdida neta por evaporación, que resulta de unos 0.04 Sv. Con una entrada de 0.72 Sv, el agua se renueva en unos 165 años, como da DPO. En el mar Negro los factores valen 1 y 2: el intercambio es del mismo orden que el aporte de agua dulce. El tiempo de renovación sale de 1000 a 2000 años según se use la entrada o la salida, el intervalo de DPO. La consecuencia se mide: el agua del Mediterráneo tiene más de 160 µmol/kg de oxígeno, mientras que bajo los 200 m el mar Negro no tiene oxígeno y sí mucho ácido sulfhídrico. La razón física es el clima: en el norte del Mediterráneo la evaporación y el enfriamiento del invierno forman agua densa que se hunde, mientras que en el mar Negro la lluvia y los ríos bajan tanto la salinidad que ni el invierno más frío la hace hundirse (DPO, p. 118).</p>
+
+<div class="quiz">
+  <div class="q">Una laguna costera recibe mucho más agua de ríos que la que pierde por evaporación, y su salida tiene una salinidad muy distinta de la del agua que entra del mar. ¿Qué esperas de su renovación?</div>
+  <button data-fb="Cuando las salinidades son muy distintas, el intercambio con el mar es pequeño comparado con el aporte de agua dulce.">Rápida, porque el intercambio con el mar es grande</button>
+  <button data-ok data-fb="Correcto: con S_i − S_o grande, los factores de Knudsen son pequeños y el intercambio es del orden del aporte de agua dulce. La laguna se renueva lentamente y puede estancarse, como el mar Negro (DPO, p. 116).">Lenta, porque el intercambio es del orden del aporte de agua dulce</button>
+  <button data-fb="Las relaciones de Knudsen dependen precisamente de las salinidades.">No depende de las salinidades</button>
+</div>
+
+<h2 id="flujos">Advección y difusión</h2>
+
+<p>Las propiedades del agua se transportan de dos maneras (OCN 620, cap. 6; DPO, secc. 5.1.3):</p>
+<ul>
+  <li><strong>Advección</strong>: el movimiento del fluido arrastra la propiedad. El flujo de masa es \(\rho\vec u\), el de sal \(\rho S\vec u\) y el de calor, aproximadamente, \(\rho c_w T\vec u\), con \(c_w\) cercano a 4000 J kg<sup>−1</sup> K<sup>−1</sup>. Las notas distinguen <em>convección</em> como el caso particular de advección causado por una inestabilidad gravitacional, por ejemplo un enfriamiento en la superficie.</li>
+  <li><strong>Difusión</strong>: el movimiento aleatorio de las moléculas transporta la propiedad desde donde hay más hacia donde hay menos. El flujo es proporcional al gradiente (ley de Fick): \(\vec F_S = -\kappa_S\,\rho\,\nabla S\), con \(\kappa_S\) la difusividad. La densidad no se difunde por sí misma; cambia solo porque se difunden la temperatura y la sal.</li>
+</ul>
+
+<p>Haciendo el balance en una caja fija y usando la continuidad, se obtienen las ecuaciones de conservación de la sal y la temperatura (OCN 620, secc. 6.5):</p>
+
+$$\frac{DS}{Dt} = \kappa_S\nabla^2 S, \qquad \frac{DT}{Dt} = \kappa_T\nabla^2 T + \frac{H}{\rho c_p},$$
+
+<p>donde \(H\) agrupa las fuentes de calor: la divergencia de la radiación, el calentamiento por fricción y el de compresión, que se elimina usando la temperatura potencial. DPO subraya que la difusión solo cambia una propiedad si su gradiente cambia de un lugar a otro: con un gradiente constante, lo que entra por un lado sale por el otro.</p>
+
+<p>Las difusividades moleculares son diminutas (DPO, tabla S7.1, con salinidad 35): la viscosidad cinemática es de 1.83×10<sup>−6</sup> m²/s a 0 °C, la difusividad térmica de unos 1.4×10<sup>−7</sup> m²/s y la de la sal de 1.3×10<sup>−9</sup> m²/s. Por eso la difusión molecular solo actúa en escalas de hasta un centímetro (OCN 620, secc. 6.5). Una forma de verlo es comparar dos escalas de tiempo: la que tarda la difusión en recorrer una distancia \(L\), del orden de \(L^2/\kappa\), y la que tarda una corriente \(U\) en recorrerla, \(L/U\).</p>
+
+<div class="py" data-titulo="¿qué tan lejos llega la difusión molecular?"><textarea>
+anio = 365.25 * 86400
+kappas = {"calor (molecular)": 1.4e-7, "sal (molecular)": 1.3e-9,
+          "vertical turbulenta": 1e-5, "horizontal turbulenta": 1e3}   # DPO, tabla S7.1
+print(f"{'tiempo L²/κ para recorrer':28s} {'1 cm':>10s} {'1 m':>10s} {'100 m':>10s} {'1000 km':>10s}")
+for nombre, k in kappas.items():
+    fila = []
+    for L in [0.01, 1.0, 100.0, 1e6]:
+        t = L**2 / k
+        fila.append(f"{t:8.1f} s" if t < 3600 else (f"{t / 86400:7.1f} d" if t < anio else f"{t / anio:7.1e} a"))
+    print(f"{nombre:28s} " + " ".join(f"{x:>10s}" for x in fila))
+U = 0.1                                               # corriente típica de 10 cm/s
+print(f"\nuna corriente de {U} m/s recorre 1000 km en {1e6 / U / 86400:.0f} días")
+</textarea></div>
+
+<p>La difusión molecular del calor tarda unos 12 minutos en recorrer 1 cm, pero más de 2000 años en recorrer 100 m; la de la sal es cien veces más lenta. Una corriente modesta recorre 1000 km en unos cuatro meses. En el océano, por lo tanto, la advección domina en todas las escalas mayores que centímetros, y la difusión molecular solo importa en la microestructura (módulo 00). Con difusividades turbulentas (siguiente sección) los tiempos se acortan mucho, pero aun así la difusión vertical tarda unos 30 años en recorrer 100 m.</p>
+
+<h2 id="turbulencia">Turbulencia y difusión de remolinos</h2>
+
+<p>Los modelos del océano no pueden resolver las escalas de la difusión molecular ni la mayor parte de las de la turbulencia. Su efecto sobre el flujo de gran escala se representa suponiendo que la mezcla de "manchas" de fluido por la turbulencia es análoga a la mezcla de moléculas por el movimiento térmico (OCN 620, secc. 6.6–6.7). Se separa cada variable en una media y una perturbación, la <strong>descomposición de Reynolds</strong>:</p>
+
+$$S = \overline S + S', \qquad \vec u = \overline{\vec u} + \vec u', \qquad \overline{S'} = \overline{\vec u'} = 0.$$
+
+<p>Al promediar la ecuación de la sal, sin difusión molecular, aparece un término nuevo:</p>
+
+$$\frac{D\overline S}{Dt} = -\nabla\cdot\left(\overline{S'\vec u'}\right).$$
+
+<p>\(\overline{S'\vec u'}\) es el <strong>flujo de remolinos</strong> de sal: aunque la perturbación de velocidad tenga media cero, si está correlacionada con la de salinidad transporta sal. Se parametriza como una difusión con <strong>difusividades turbulentas</strong> \(A_H\) y \(A_V\), mucho mayores que las moleculares y muy distintas en la horizontal y en la vertical, porque la estratificación frena el movimiento turbulento vertical:</p>
+
+$$\overline{S'u'} = -A_H\frac{\partial\overline S}{\partial x}, \quad \overline{S'v'} = -A_H\frac{\partial\overline S}{\partial y}, \quad \overline{S'w'} = -A_V\frac{\partial\overline S}{\partial z}.$$
+
+<p>DPO (tabla S7.1) da valores típicos: de 10² a 10⁴ m²/s a lo largo de las isopicnas, y de 10<sup>−5</sup> m²/s a través de ellas para el calor y la sal (10<sup>−4</sup> m²/s para el momento). Las notas de OCN 620 advierten que estos coeficientes no son constantes de verdad: dependen del lugar, de las escalas que se resuelven, de la intensidad del flujo y de la dirección. El bloque siguiente muestra de dónde sale un flujo de remolinos.</p>
+
+<div class="py" data-titulo="un flujo de remolinos"><textarea>
+rng = np.random.default_rng(4)
+n = 100000
+dSdy = -2e-6                                      # gradiente medio: la salinidad baja hacia el norte (1/m)
+d = rng.normal(0, 20e3, n)                         # distancia que cada parcela recorrió hacia el norte (m)
+Sp = -d * dSdy                                     # conserva la salinidad de su origen: si vino del sur (d > 0), es más salada
+vp = 0.05 * d / 20e3 + rng.normal(0, 0.05, n)      # las que se desplazaron al norte se mueven, en promedio, hacia el norte
+print(f"media de v' = {vp.mean():+.4f} m/s · media de S' = {Sp.mean():+.5f}")
+flujo = np.mean(Sp * vp)
+print(f"flujo de remolinos de sal ⟨S'v'⟩ = {flujo:+.2e} m/s (positivo: hacia el norte)")
+print(f"difusividad equivalente A_H = −⟨S'v'⟩ / (∂S/∂y) = {-flujo / dSdy:.0f} m²/s")
+</textarea></div>
+
+<p>Las perturbaciones tienen media cero, pero su producto no: las parcelas que vienen del sur traen agua más salada y se mueven hacia el norte, así que el flujo neto de sal va hacia el norte, bajando por el gradiente. La difusividad equivalente sale de unos 1000 m²/s, dentro del intervalo horizontal de DPO (10² a 10⁴ m²/s). Este es el sentido de las notas de OCN 620: lo que en gran escala llamamos difusión de remolinos es el resultado neto de la advección en escalas pequeñas.</p>
+
+<h2 id="newton">De la conservación a la dinámica</h2>
+
+<p>La conservación de la masa y de las propiedades dice cómo se redistribuyen el agua, la sal y el calor, pero no por qué se mueve el agua. Para eso hace falta la conservación del momento: la segunda ley de Newton, \(\vec F = d\vec p/dt\). OCN 620 (secc. 5.3–5.5) recuerda que la gravedad es una fuerza conservativa, que se puede escribir como menos el gradiente de un potencial, \(\Phi = gz\) cerca de la superficie terrestre, y que entonces la suma de la energía potencial y la cinética se conserva. El módulo 05 escribe la segunda ley para un fluido en un planeta que gira.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Calentar y endulzar una franja costera (SIO 210, problemario 1)</span>
+<p>(a) La zona de surgencia de la Corriente de California mide unos 2000 km a lo largo de la costa y 100 km de ancho. Si recibe un calentamiento neto de 75 W/m² en promedio anual, aplicado a los primeros 100 m, ¿cuánto se calienta en un año? Si empieza a 10 °C, ¿cuál es la temperatura final? (b) Más al norte, en la Corriente de Alaska, hay una precipitación neta de 100 cm/año sobre una franja del mismo tamaño y profundidad. ¿Cuánto se endulza en un año, si empieza con salinidad 33?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+rho, cp, h, anio = 1025.0, 3990.0, 100.0, 365.25 * 86400
+dT = 75 * anio / (rho * cp * h)                     # el área se cancela: flujo por unidad de área
+print(f"(a) calentamiento en un año: {dT:.2f} °C  →  temperatura final {10 + dT:.1f} °C")
+P = 1.0                                             # m de agua dulce por año
+S0 = 33.0
+S1 = S0 * h / (h + P)                               # la sal se conserva: S0·h = S1·(h + P)
+print(f"(b) salinidad final: {S1:.2f}  (cambio de {S1 - S0:.2f})")
+</textarea></div>
+<p>(a) Unos 5.8 °C en un año: si nada se lo llevara, la franja pasaría de 10 a casi 16 °C. Como en la realidad la temperatura no sube año tras año, ese calor debe salir de la franja con las corrientes: es la advección la que cierra el balance. El área de la franja no influye, porque el flujo de calor ya es por unidad de área. (b) Agregar 1 m de agua dulce a una columna de 100 m diluye la sal en un 1 %: la salinidad baja unos 0.33, de 33 a 32.67. Otra vez, como esto no se acumula año tras año, la advección debe traer agua más salada o llevarse la más dulce.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Un mar más evaporativo</span>
+<p>Supón que el clima del Mediterráneo cambia y la pérdida neta de agua dulce se duplica, de 0.04 a 0.08 Sv, mientras la salinidad del agua que entra se mantiene en 36.1. Si el intercambio por Gibraltar no cambiara (0.72 Sv de entrada), ¿qué salinidad debería tener el agua de salida? Si en cambio la salinidad de salida se mantuviera en 38.4, ¿cuánto debería aumentar el intercambio?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+Si, Vi, F = 36.1, 0.72e6, -0.08e6
+Vo = Vi + F                                          # conservación del volumen (V_o − V_i = F)
+So = Vi * Si / Vo                                    # conservación de la sal
+print(f"con el mismo intercambio: V_o = {Vo / 1e6:.2f} Sv, S_o = {So:.2f}")
+So = 38.4
+Vi2 = F * So / (Si - So)                             # Knudsen
+print(f"con S_o = 38.4: V_i = {Vi2 / 1e6:.2f} Sv (antes 0.72 Sv), V_o = {(Vi2 + F) / 1e6:.2f} Sv")
+</textarea></div>
+<p>Con el mismo intercambio, la salida tendría que ser más salada, cerca de 40.6. Si la salinidad de salida no cambiara, el intercambio tendría que duplicarse, a unos 1.3 Sv. En la realidad cambiarían las dos cosas, porque la salinidad y la densidad del agua profunda controlan la fuerza del flujo por el estrecho; las relaciones de Knudsen solo dicen cómo deben estar ligadas.</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m03-movimiento.html">← 03 · Describir y medir el movimiento</a><a href="m05-ecuaciones.html">05 · Fuerzas y ecuaciones de movimiento →</a></div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+---
+// Muestra dentro del sitio un curso de varias páginas (public/cursos/<slug>/curso/).
+// La dirección del sitio sigue al curso: /cursos/<slug>/#m06-geostrofia/balance
+// = página m06-geostrofia.html, sección #balance.
+interface Props {
+  slug: string;
+  nombre: string;
+}
+const { slug, nombre } = Astro.props;
+---
+
+<iframe id="curso" class="marco-curso" title={`Curso: ${nombre}`} data-base={`/cursos/${slug}/curso/`} data-nombre={nombre}></iframe>
+
+<script>
+  const marco = document.getElementById('curso') as HTMLIFrameElement;
+  const BASE = marco.dataset.base!;
+  const NOMBRE = marco.dataset.nombre!;
+  const valido = /^[\w-]+$/;
+
+  // Traduce la dirección del sitio (#pagina/seccion) a la página del curso
+  function destino() {
+    const [pag = '', sec = ''] = decodeURIComponent(location.hash.slice(1)).split('/');
+    const pagina = valido.test(pag) ? pag : 'index';
+    return BASE + pagina + '.html' + (valido.test(sec) ? '#' + sec : '');
+  }
+  marco.src = destino();
+
+  // El curso avisa qué página y sección se están viendo
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.data?.tipo !== 'ruta' || e.source !== marco.contentWindow) return;
+    const pag = String(e.data.pagina || 'index.html').replace(/\.html$/, '');
+    const sec = String(e.data.hash || '').replace(/^#/, '');
+    const nuevo = '#' + pag + (sec ? '/' + sec : '');
+    if (location.hash !== nuevo) history.replaceState(null, '', nuevo);
+    document.title = `${e.data.titulo} · Keiner Ruiz`;
+  });
+
+  // Si cambias la dirección a mano, el curso va a esa página
+  window.addEventListener('hashchange', () => { marco.src = destino(); });
+
+  void NOMBRE;
+</script>

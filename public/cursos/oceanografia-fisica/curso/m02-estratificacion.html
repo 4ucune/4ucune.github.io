@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · Estratificación, estabilidad y sonido · Introducción a la oceanografía física</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+<script src="assets/datos/argo_perfiles.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Introducción a la oceanografía física</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">02 · Estratificación, estabilidad y sonido</div>
+  <ol>
+    <li><a href="#intro">Un océano en capas</a></li>
+    <li><a href="#hidrostatica">Equilibrio hidrostático</a></li>
+    <li><a href="#perfiles">Dos perfiles reales</a></li>
+    <li><a href="#estabilidad">Estabilidad y frecuencia de flotabilidad</a></li>
+    <li><a href="#capamezcla">Capa de mezcla y termoclina</a></li>
+    <li><a href="#sonido">El sonido en el mar</a></li>
+    <li><a href="#hielo">Congelación y hielo marino</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 02</span><h1 id="intro">Estratificación, estabilidad y sonido</h1></div>
+
+<p class="lead">El océano está ordenado en capas: el agua liviana arriba, la densa abajo. Esa <strong class="c">estratificación</strong> frena el movimiento vertical, favorece el horizontal y permite que cada capa se mueva distinto. Las notas de OCN 620 (secc. 1.4) la ponen, junto con la rotación, en el centro de toda la dinámica del océano. Este módulo trata de cómo se mide y de sus consecuencias: la estabilidad, la capa de mezcla, la propagación del sonido y la formación del hielo.</p>
+
+<h2 id="hidrostatica">Equilibrio hidrostático</h2>
+
+<p>Antes de estudiar el fluido en movimiento conviene entenderlo en reposo. Las notas de OCN 620 (cap. 8) lo hacen con una analogía: masas apoyadas en resortes. Cada resorte sostiene el peso de todo lo que tiene encima, y lo mismo hace la presión en un fluido. Si se toma un pequeño volumen \(\delta V = \delta x\,\delta y\,\delta z\) en reposo, las únicas fuerzas verticales son su peso, \(-g\rho\,\delta V\), y la diferencia de presión entre su cara de abajo y la de arriba. Con el primer término de la serie de Taylor para la presión, el balance da (OCN 620, secc. 8.3)</p>
+
+$$\frac{\partial p}{\partial z} = -\rho g.$$
+
+<p>Es el <strong>equilibrio hidrostático</strong>. Las notas dicen que sería difícil exagerar su importancia para la física del océano y de la atmósfera: para casi todos los movimientos de gran escala, la ecuación vertical del movimiento se reduce a él. Integrándolo desde la superficie \(z = \eta\), donde la presión del mar se toma como cero, se obtiene la presión a cualquier profundidad:</p>
+
+$$p(z) = \int_z^{\eta} g\,\rho(z')\,dz' \;\approx\; g\rho\,(\eta - z) \quad (\text{con } g \text{ y } \rho \text{ constantes}).$$
+
+<p>Integrar el equilibrio solo da diferencias de presión: para la presión absoluta hay que conocerla en un nivel de referencia, que suele ser la superficie.</p>
+
+<h2 id="perfiles">Dos perfiles reales</h2>
+
+<p>Para todo el módulo usamos dos perfiles de flotadores Argo, en modo diferido y solo con datos de buena calidad. Uno es del Pacífico tropical oriental, frente a Colombia y Ecuador (1.4°N, 85.8°W, 13 de febrero de 2024). El otro es del mar de Labrador al final del invierno (58.4°N, 55.7°W, 27 de marzo de 2024), uno de los pocos lugares del océano con convección profunda (módulo 10). El primer bloque los carga, calcula con TEOS-10 las variables del módulo 01 y comprueba el equilibrio hidrostático.</p>
+
+<div class="py" data-titulo="carga de los perfiles Argo y equilibrio hidrostático"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import gsw
+from js import ARGO_PERFILES                    # datos del archivo assets/datos/argo_perfiles.js
+
+perfiles = {}
+for clave, nombre in [("pacifico_tropical", "Pacífico tropical"), ("labrador", "mar de Labrador")]:
+    d = ARGO_PERFILES.to_py()[clave]
+    p, t, sp = np.array(d["p"]), np.array(d["t"]), np.array(d["sp"])
+    SA = gsw.SA_from_SP(sp, p, d["lon"], d["lat"]); CT = gsw.CT_from_t(SA, t, p)
+    perfiles[nombre] = dict(p=p, t=t, SA=SA, CT=CT, lat=d["lat"], lon=d["lon"], rho=gsw.rho(SA, CT, p), z=gsw.z_from_p(p, d["lat"]))
+    print(f"{nombre}: flotador {d['flotador']}, ciclo {d['ciclo']}, {d['fecha'][:10]}, {d['lat']:.2f}°, {d['lon']:.2f}° · {len(p)} niveles hasta {p[-1]:.0f} dbar")
+
+# equilibrio hidrostático: integrar ρ g dz y comparar con la presión medida
+for nombre, P in perfiles.items():
+    z, rho = P["z"], P["rho"]
+    dp = np.concatenate([[0], np.cumsum(0.5 * (rho[1:] + rho[:-1]) * 9.81 * -np.diff(z))]) / 1e4     # dbar
+    print(f"{nombre}: presión medida en el fondo del perfil − primera = {P['p'][-1] - P['p'][0]:.1f} dbar · "
+          f"integral de ρg dz = {dp[-1]:.1f} dbar")
+
+fig, ax = plt.subplots(1, 3, figsize=(9, 4.2), sharey=True)
+for nombre, P in perfiles.items():
+    ax[0].plot(P["CT"], P["p"], label=nombre); ax[1].plot(P["SA"], P["p"]); ax[2].plot(gsw.sigma0(P["SA"], P["CT"]), P["p"])
+for a, x in zip(ax, ["Θ (°C)", "S_A (g/kg)", "σ0 (kg/m³)"]): a.set_xlabel(x)
+ax[0].set_ylabel("presión (dbar)"); ax[0].invert_yaxis(); ax[0].legend(fontsize=8); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Integrar \(\rho g\,dz\) con la densidad medida reproduce la presión medida dentro de unos pocos decibares: el océano está en equilibrio hidrostático a la precisión de los instrumentos. La diferencia que queda viene sobre todo de usar \(g\) constante (la gravedad varía con la latitud y la profundidad). Los dos perfiles son muy distintos. En el tropical, la temperatura baja de unos 27 °C en la superficie a unos 15 °C a 100 dbar, y encima hay una capa delgada poco salina (\(S_A\) cerca de 32.7 g/kg, frente a 35.2 g/kg a unos 40 dbar), típica de una región con mucha lluvia. El de Labrador es casi uniforme, entre 3 y 3.5 °C, de la superficie a 2000 dbar.</p>
+
+<h2 id="estabilidad">Estabilidad y frecuencia de flotabilidad</h2>
+
+<p>Si una parcela se desplaza hacia arriba en una columna estratificada, queda más densa que el agua que la rodea y se hunde: es el principio de Arquímedes. Al volver a su posición todavía lleva impulso, se pasa de largo y oscila (OCN 620, secc. 21.2; DPO, secc. 3.5.6). La frecuencia de esa oscilación es la <strong>frecuencia de flotabilidad</strong> o de Brunt–Väisälä, \(N\). Si el agua fuera incompresible,</p>
+
+$$N^2 = -\frac{g}{\rho}\frac{\partial \rho}{\partial z},$$
+
+<p>que tiene la forma esperada: la frecuencia de un oscilador es la raíz de la fuerza restauradora por unidad de masa, aquí proporcional a \(g\) y al gradiente de densidad. Como el agua sí es compresible, hay que restar el cambio de densidad que tendría la parcela solo por compresión. DPO (ecs. 3.10–3.11) y OCN 620 lo escriben de dos formas equivalentes:</p>
+
+$$N^2 = -\frac{g}{\rho}\left(\frac{\partial\rho}{\partial z} + \frac{g\rho}{C^2}\right) \approx -\frac{g}{\rho}\frac{\partial\sigma_n}{\partial z},$$
+
+<p>con \(C\) la velocidad del sonido y \(\sigma_n\) la densidad potencial referida a la presión local. DPO llama a \(E = N^2/g\) la <strong>estabilidad estática</strong>: la columna es estable si \(N^2 > 0\), neutra si \(N^2 = 0\) e inestable si \(N^2 < 0\). El período de la oscilación es \(2\pi/N\).</p>
+
+<div class="demo" id="demo-flotabilidad">
+  <div class="t">Una parcela desplazada en una columna estratificada</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>Δσ en 100 m <input type="range" id="b-ds" min="0.01" max="4" step="0.01" value="1"> <span id="b-ds-v"></span></label>
+    <label>desplazamiento inicial <input type="range" id="b-z0" min="1" max="20" step="1" value="10"> <span id="b-z0-v"></span></label>
+  </div>
+  <div class="lect" id="b-lect"></div>
+</div>
+
+<p>El deslizador cambia la diferencia de densidad potencial en 100 m de columna. Con 1 kg/m³ en 100 m, como en una picnoclina, la parcela oscila con un período de unos 11 minutos. Como \(N\) es proporcional a la raíz del gradiente, con una diferencia cien veces menor el período es diez veces mayor: casi 2 horas. El modelo no tiene fricción, así que la oscilación no se amortigua.</p>
+
+<p>DPO (p. 45) da los órdenes de magnitud: en los primeros 1000 m del océano abierto, \(E\) va de 1000×10<sup>−8</sup> a 100×10<sup>−8</sup> m<sup>−1</sup>, con períodos de 10 a 33 minutos; en el océano profundo, \(E\) es de unos 10<sup>−8</sup> m<sup>−1</sup> y el período de unas 6 horas. Las notas de OCN 620 dan un intervalo parecido: desde un ciclo cada 5 minutos o menos en la termoclina ecuatorial hasta un ciclo cada 3 horas a 5000 m. La picnoclina, muy estable, es una barrera para la turbulencia y para el transporte vertical de agua y de propiedades (DPO, p. 45).</p>
+
+<div class="py" data-titulo="frecuencia de flotabilidad de los dos perfiles"><textarea>
+fig, ax = plt.subplots(1, 2, figsize=(8.5, 4.2), sharey=True)
+for nombre, P in perfiles.items():
+    N2, pm = gsw.Nsquared(P["SA"], P["CT"], P["p"], P["lat"])
+    N2s = np.convolve(N2, np.ones(5) / 5, mode="same")                # suavizado leve sobre 5 intervalos
+    cph = np.sqrt(np.clip(N2s, 0, None)) / (2 * np.pi) * 3600          # ciclos por hora
+    i = np.argmax(N2s)
+    print(f"{nombre}: N máxima = {cph[i]:.1f} ciclos/h (período {60 / cph[i]:.0f} min) a {pm[i]:.0f} dbar · "
+          f"intervalos con N² < 0 (sin suavizar): {100 * np.mean(N2 < 0):.0f} %")
+    for pz in [100, 500, 1500]:
+        k = np.argmin(abs(pm - pz))
+        per = 2 * np.pi / np.sqrt(N2s[k]) / 60 if N2s[k] > 0 else np.inf
+        print(f"   a {pz:4d} dbar: E = N²/g = {N2s[k] / 9.81 * 1e8:8.1f} × 10⁻⁸ m⁻¹, período {per:6.0f} min")
+    ax[0].plot(gsw.sigma0(P["SA"], P["CT"]), P["p"], label=nombre); ax[1].semilogx(np.clip(cph, 1e-2, None), pm)
+ax[0].set(xlabel="σ0 (kg/m³)", ylabel="presión (dbar)"); ax[0].invert_yaxis(); ax[0].legend(fontsize=8)
+ax[1].set(xlabel="N (ciclos por hora)"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El perfil tropical tiene una picnoclina muy intensa justo debajo de la capa superficial: a 25 dbar, \(N\) llega a unos 30 ciclos por hora, un período de 2 minutos, más rápido aún que el ciclo cada 5 minutos que las notas de OCN 620 dan para la termoclina ecuatorial. A 100 dbar el período es de 9 minutos, y entre 500 y 1500 dbar, de 35 a 40 minutos, dentro del intervalo de DPO. En el mar de Labrador, \(E\) vale entre 4 y 9×10<sup>−8</sup> m<sup>−1</sup> en toda la columna, cien veces menos que en la termoclina tropical, con períodos de 2 a casi 3 horas, y casi un tercio de los intervalos tiene \(N^2\) ligeramente negativo. Una columna así casi no opone resistencia a la mezcla vertical: es lo que permite la convección profunda.</p>
+
+<h2 id="capamezcla">Capa de mezcla y termoclina</h2>
+
+<p>El viento revuelve las capas superiores y forma una <strong>capa de mezcla</strong>: una capa delgada con temperatura y salinidad casi constantes desde la superficie (Stewart, secc. 6.4). Su base se define con un criterio arbitrario: por ejemplo, la profundidad donde la temperatura es entre 0.02 y 0.1 °C menor que en la superficie. En la mayor parte de los trópicos y las latitudes medias tiene de 10 a 200 m de espesor, y su profundidad cambia de un día a otro y entre estaciones por dos procesos: los flujos de calor en la superficie, que cambian el contraste de densidad con el agua de abajo, y la turbulencia, que depende del viento y de las olas.</p>
+
+<p>En latitudes medias la capa de mezcla es más delgada al final del verano y más gruesa al final del invierno, cuando la superficie pierde calor (Stewart, fig. 6.7). Debajo, la temperatura cae rápido con la profundidad, salvo en latitudes altas: es la <strong>termoclina</strong>. Como la densidad depende sobre todo de la temperatura, la termoclina suele coincidir con la <strong>picnoclina</strong>, la capa de mayor gradiente de densidad. La <strong>termoclina permanente</strong> se extiende bajo la estacional hasta unos 1500 a 2000 m (Stewart, p. 83).</p>
+
+<div class="py" data-titulo="profundidad de la capa de mezcla con distintos criterios"><textarea>
+def capa_mezcla(p, x, umbral, pref=10.0):
+    """Primera presión, por debajo de pref, donde |x − x(pref)| supera el umbral."""
+    x0 = np.interp(pref, p, x)
+    j = np.where((p > pref) & (abs(x - x0) > umbral))[0]
+    return p[j[0]] if len(j) else np.nan
+
+for nombre, P in perfiles.items():
+    t_inicio = P["p"][0]
+    pref = max(10.0, t_inicio)
+    print(f"{nombre} (primer dato a {t_inicio:.1f} dbar, referencia a {pref:.0f} dbar):")
+    for u in [0.02, 0.1, 0.2, 0.5]:
+        print(f"   criterio de temperatura de {u:4.2f} °C: {capa_mezcla(P['p'], P['CT'], u, pref):7.1f} dbar")
+    print(f"   criterio de densidad de 0.03 kg/m³: {capa_mezcla(P['p'], gsw.sigma0(P['SA'], P['CT']), 0.03, pref):7.1f} dbar")
+</textarea></div>
+
+<p>La profundidad de la capa de mezcla depende del criterio, y no poco. En el perfil tropical el primer dato de buena calidad está a 16.8 dbar, y la temperatura ya cae justo debajo: el perfil no resuelve la capa de mezcla, y solo se puede decir que tiene menos de unos 18 m. Es una limitación frecuente de los perfiles Argo, que muchas veces no miden los últimos metros. En el de Labrador, con una columna casi homogénea, cambiar el umbral de 0.02 a 0.5 °C mueve la base cientos de metros o la manda al fondo del perfil. Al reportar una profundidad de capa de mezcla hay que decir siempre con qué criterio se calculó. El criterio de densidad de 0.03 kg/m³ es uno de uso común en la literatura, pero aquí lo tomamos solo como ejemplo: Stewart da los criterios de temperatura.</p>
+
+<div class="quiz">
+  <div class="q">Al final del verano, en latitudes medias, ¿cómo esperas la capa de mezcla?</div>
+  <button data-ok data-fb="Correcto: es más delgada al final del verano, con vientos débiles y mucho calentamiento; a veces tiene solo unos metros (Stewart, secc. 6.4).">Delgada, porque el viento es débil y el sol calienta la superficie</button>
+  <button data-fb="Es más gruesa al final del invierno, después de meses de enfriamiento y tormentas.">Gruesa, porque acumuló el calor del verano</button>
+  <button data-fb="Su espesor cambia mucho con las estaciones.">Igual que en invierno</button>
+</div>
+
+<h2 id="sonido">El sonido en el mar</h2>
+
+<p>En el aire la luz llega más lejos que el sonido; en el mar es al revés. La luz del sol se detecta con instrumentos hasta unos 1000 m en el agua más clara, pero el sonido se propaga a grandes distancias (DPO, secc. 3.7). El sonido es una onda de compresión, así que su velocidad depende de la compresibilidad del medio (DPO, ec. 3.13):</p>
+
+$$C = (\beta\rho)^{-1/2}, \qquad \beta = \frac{1}{\rho}\left(\frac{\partial\rho}{\partial p}\right)_{\theta, S}.$$
+
+<p>DPO (ec. 3.14) da una fórmula simplificada, derivada de Mackenzie (1981), que muestra cómo depende de cada variable:</p>
+
+$$C \approx 1448.96 + 4.59\,T - 0.053\,T^2 + 1.34\,(S - 35) + 0.016\,p,$$
+
+<p>con \(T\) en °C, \(S\) la salinidad y \(p\) en decibares. La velocidad aumenta unos 4.5 m/s por grado, 1.3 m/s por unidad de salinidad y 16 m/s por cada 1000 dbar: el agua caliente y la que está a alta presión son menos compresibles. En la mayor parte del océano, la superficie cálida y el fondo a alta presión tienen velocidades altas, y en medio queda un mínimo: el <strong>canal SOFAR</strong>. Los rayos de sonido que salen de cerca del mínimo se refractan hacia él y quedan atrapados, de modo que el sonido de baja frecuencia viaja miles de kilómetros. En latitudes altas, donde el agua superficial es fría, no hay máximo superficial y el canal queda en la superficie (DPO, pp. 50–51).</p>
+
+<div class="py" data-titulo="velocidad del sonido y canal SOFAR"><textarea>
+fig, ax = plt.subplots(figsize=(5.5, 4.4))
+for nombre, P in perfiles.items():
+    C = gsw.sound_speed(P["SA"], P["CT"], P["p"])
+    Cm = 1448.96 + 4.59 * P["t"] - 0.053 * P["t"]**2 + 1.34 * (gsw.SP_from_SA(P["SA"], P["p"], P["lon"], P["lat"]) - 35) + 0.016 * P["p"]
+    i = np.argmin(C)
+    print(f"{nombre}: mínimo de C = {C[i]:.1f} m/s a {P['p'][i]:.0f} dbar · diferencia media con la ec. 3.14 de DPO: {np.mean(Cm - C):+.1f} m/s")
+    ax.plot(C, P["p"], label=nombre)
+ax.invert_yaxis(); ax.set(xlabel="velocidad del sonido (m/s)", ylabel="presión (dbar)"); ax.legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El perfil tropical muestra el canal SOFAR típico: velocidad alta en la superficie cálida, un mínimo a mitad de columna y un aumento hacia abajo por la presión. En el mar de Labrador, con agua fría y casi uniforme, la velocidad crece con la profundidad desde la superficie: el mínimo está arriba, como dice DPO para latitudes altas. La fórmula simplificada sigue a TEOS-10 con una diferencia media de menos de 1 m/s en estos perfiles: sirve para entender la física, aunque la acústica de precisión usa las fórmulas completas.</p>
+
+<h2 id="hielo">Congelación y hielo marino</h2>
+
+<p>La sal baja el punto de congelación del agua por debajo de 0 °C y también la temperatura de máxima densidad (DPO, secc. 3.5.7 y tabla 3.4). En el agua dulce, al enfriar la superficie, el agua se hunde y la columna se mezcla hasta llegar a 3.98 °C; después, el agua superficial más fría queda arriba porque es más liviana, y una capa delgada se congela pronto. En agua de mar con salinidad mayor de 24.7, la máxima densidad ocurre en el punto de congelación, así que hay que enfriar mucha más agua antes de que empiece a congelarse (DPO, p. 61). La presión también baja el punto de congelación, unos 0.08 K por cada 100 m (DPO, p. 60).</p>
+
+<p>El hielo marino no es agua pura: al congelarse atrapa salmuera en celdas, y tiene una salinidad de hasta 15 cuando es nuevo. La salmuera va escapando: el hielo del primer año tiene salinidad de 4 a 10, el del segundo de 1 a 3, y el de varios años, menos de 1. La sal expulsada hace más salada y densa el agua de abajo. Sobre las plataformas continentales, ese <strong>rechazo de salmuera</strong> puede formar agua muy densa: es el mecanismo principal de formación del agua profunda y de fondo de la Antártida (DPO, secc. 3.9.2; módulo 10).</p>
+
+<div class="py" data-titulo="punto de congelación y máxima densidad"><textarea>
+# tabla 3.4 de DPO: punto de congelación y temperatura de máxima densidad a presión atmosférica
+dpo = {0: (0.0, 3.98), 10: (-0.5, 1.83), 20: (-1.08, -0.32), 24.7: (-1.33, -1.33), 30: (-1.63, None), 35: (-1.91, None)}
+print(" S    | congelación DPO | TEOS-10 | máx. densidad DPO | TEOS-10")
+for S, (tf, tm) in dpo.items():
+    sa = gsw.SR_from_SP(S)
+    tf10 = gsw.t_freezing(sa, 0, 0)
+    T = np.linspace(-3, 5, 8001)
+    sig = gsw.sigma0(sa, gsw.CT_from_t(sa, T, 0)); sig[T < tf10] = np.nan
+    tm10 = T[np.nanargmax(sig)]
+    print(f"{S:5.1f} | {tf:15.2f} | {tf10:7.2f} | {('—' if tm is None else f'{tm:.2f}'):>17s} | {tm10:7.2f}")
+print(f"\npunto de congelación a 1000 dbar con S = 35: {gsw.t_freezing(gsw.SR_from_SP(35), 1000, 0):.2f} °C")
+</textarea></div>
+
+<p>TEOS-10 reproduce el punto de congelación de la tabla 3.4 de DPO con diferencias de unas centésimas; la temperatura de máxima densidad difiere más, hasta 0.12 °C con salinidad 20. Para salinidades de 30 y 35, la temperatura de máxima densidad coincide con el punto de congelación: el máximo de densidad queda en el borde del intervalo líquido. A 1000 dbar, el punto de congelación baja unos 0.75 °C respecto a la superficie, del orden de los 0.08 K por cada 100 m que da DPO.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En un perfil, la densidad potencial local disminuye con la profundidad entre 200 y 210 m. ¿Qué significa?</div>
+  <button data-fb="Una columna estable tiene la densidad potencial aumentando hacia abajo.">La columna es muy estable allí</button>
+  <button data-ok data-fb="Correcto: N² < 0, la columna es estáticamente inestable y tiende a voltearse. DPO (p. 45) señala que estas inestabilidades se encuentran a escala de metros, cerca de las interfaces donde se mezclan aguas distintas.">Es inestable: N² es negativa y la columna tiende a voltearse</button>
+  <button data-fb="N² = 0 corresponde a densidad potencial constante.">La columna es neutra</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Barómetro invertido e icebergs (OCN 620, tarea 2)</span>
+<p>(a) Si la presión hidrostática a 100 m de profundidad no cambia, ¿cuánto sube el nivel del mar por cada 1 mb (100 Pa) que baja la presión atmosférica? ¿Cuánto aportaría este efecto a la marea de tormenta de un huracán con 920 mb en el centro, si el día típico tiene 1020 mb? (b) Con el equilibrio hidrostático, estima qué porcentaje del volumen de un iceberg sobresale del agua, si el hielo tiene una densidad de 900 kg/m³.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+g, rho = 9.81, 1025.0
+d_eta = 100 / (rho * g)                          # Δη = −Δp_atm / (ρ g)
+print(f"(a) 1 mb menos  →  el nivel sube {100 * d_eta:.2f} cm;  100 mb menos  →  {100 * 100 * d_eta:.0f} cm")
+for rw in [1000.0, 1025.0]:
+    print(f"(b) con agua de {rw:.0f} kg/m³: sobresale el {100 * (1 - 900 / rw):.1f} % del iceberg")
+</textarea></div>
+<p>(a) Unos 1 cm por milibar, de modo que un huracán de 920 mb eleva el nivel cerca de 1 m solo por el barómetro invertido. (b) La presión bajo el iceberg debe ser igual a la del agua libre a la misma profundidad, así que \(\rho_{hielo} h_{hielo} = \rho_{agua} h_{sumergida}\). Con 1000 kg/m³, como en la solución del curso, sobresale el 10 %; con agua de mar de 1025 kg/m³, cerca del 12 %.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Un remolino de dos capas (OCN 620, tarea 2)</span>
+<p>Un remolino anticiclónico cerca de Hawái se modela con dos capas: arriba agua cálida de 1023 kg/m³, abajo agua fría de 1027 kg/m³. La superficie sube 0.2 m de la periferia al centro del remolino. Si la presión en la capa inferior es la misma en el centro y en la periferia, ¿cuánto más arriba o más abajo está la interfaz entre las capas en el centro? ¿Por qué el resultado no depende del espesor medio de la capa superior?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+r1, r2, eta = 1023.0, 1027.0, 0.2
+dh = eta * r1 / (r2 - r1)                         # igualar la presión a una profundidad fija de la capa inferior
+print(f"la interfaz está {dh:.0f} m más abajo en el centro que en la periferia")
+# comprobación numérica: presión a 500 m en el centro y en la periferia
+h0 = 200.0                                        # espesor de la capa superior en la periferia (cualquier valor sirve)
+D = 500.0
+p_per = 9.81 * (r1 * (0 + h0) + r2 * (D - h0))
+p_cen = 9.81 * (r1 * (eta + h0 + dh) + r2 * (D - h0 - dh))
+print(f"presión a {D:.0f} m: periferia {p_per / 1e4:.3f} dbar, centro {p_cen / 1e4:.3f} dbar")
+</textarea></div>
+<p>La interfaz baja unos 51 m en el centro: 0.2 m × 1023 / 4. Una subida de la superficie de solo 20 cm se compensa con un hundimiento de la interfaz 250 veces mayor, porque la diferencia de densidad entre capas es pequeña. El resultado no depende del espesor medio de la capa superior porque la presión en la capa inferior solo depende de la diferencia de masa sobre ella: el agua cálida de más en el centro (los 0.2 m de superficie más el hundimiento de la interfaz) debe pesar lo mismo que el agua fría que reemplaza. Es la razón por la que los remolinos cálidos se ven en la altimetría como pequeñas lomas de la superficie del mar (módulo 06).</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m01-agua-de-mar.html">← 01 · El agua de mar y TEOS-10</a><a href="m03-movimiento.html">03 · Describir y medir el movimiento →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-flotabilidad canvas');
+  const sD = document.getElementById('b-ds'), sZ = document.getElementById('b-z0');
+  function dibujar() {
+    const ds = +sD.value, z0 = +sZ.value;
+    document.getElementById('b-ds-v').textContent = ds.toFixed(2) + ' kg/m³';
+    document.getElementById('b-z0-v').textContent = z0 + ' m';
+    const N = Math.sqrt(9.81 / 1025 * ds / 100);                 // rad/s
+    const T = 2 * Math.PI / N;                                    // s
+    const t = [], z = [];
+    const tmax = 3 * 3600;
+    for (let i = 0; i <= 900; i++) { const s = tmax * i / 900; t.push(s / 60); z.push(z0 * Math.cos(N * s)); }
+    Curso.graf(cv, [{ x: t, y: z, color: 0, ancho: 2, nombre: 'desplazamiento de la parcela' }],
+      { xlim: [0, 180], ylim: [-21, 21], aspecto: 0.46, xlab: 'tiempo (minutos)', ylab: 'desplazamiento (m)' });
+    document.getElementById('b-lect').textContent =
+      `N = ${N.toExponential(2)} rad/s · N²/g = ${(N * N / 9.81 * 1e8).toFixed(0)} × 10⁻⁸ m⁻¹ · período 2π/N = ${(T / 60).toFixed(1)} min`;
+  }
+  [sD, sZ].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

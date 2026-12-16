@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 · Masas de agua · Introducción a la oceanografía física</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+<script src="assets/datos/argo_perfiles.js"></script>
+<script src="assets/datos/stewart_endeavor.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Introducción a la oceanografía física</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">11 · Masas de agua</div>
+  <ol>
+    <li><a href="#intro">Agua con historia</a></li>
+    <li><a href="#ts">El diagrama T–S</a></li>
+    <li><a href="#mezcla">Mezcla y densificación</a></li>
+    <li><a href="#fracciones">Cuánto hay de cada fuente</a></li>
+    <li><a href="#isopicno">Método del núcleo y análisis isopicno</a></li>
+    <li><a href="#censo">El censo de las aguas del océano</a></li>
+    <li><a href="#trazadores">Trazadores</a></li>
+    <li><a href="#formacion">Agua Profunda del Atlántico Norte y Agua de Fondo Antártica</a></li>
+    <li><a href="#oceanos">Las masas de agua de cada océano</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 11</span><h1 id="intro">Masas de agua</h1></div>
+
+<p class="lead">El agua de mar adquiere su temperatura y su salinidad en la superficie: allí la calientan, la enfrían, la llueven y la evaporan. Cuando se hunde por debajo de la capa de mezcla, esas propiedades solo cambian al mezclarse con el agua vecina. Por eso <strong class="c">el agua profunda lleva consigo la huella del lugar donde estuvo por última vez en la superficie</strong>, y esa huella permite seguirla por todo el océano (Stewart, p. 223). Este módulo trata de cómo se lee esa huella y de qué masas de agua llenan cada océano.</p>
+
+<p>Las fuentes son la sección 13.4 de Stewart, las secciones 6.7 y 3.5.5 de DPO con sus capítulos 9 a 13 sobre cada océano, y los capítulos 16 y 17 de las notas de OCN 620.</p>
+
+<p>El concepto viene de la meteorología. Vilhelm Bjerknes describió las masas de aire frío que se forman en los polos y que chocan con las de aire cálido en lugares que llamó frentes, como los ejércitos (Stewart, p. 222). Tomczak (1999, citado por Stewart) define una <strong>masa de agua</strong> como un cuerpo de agua con una historia de formación común, originado en una región física del océano: tiene un volumen medible, ocupa sola su región de formación y en el resto del océano comparte el espacio con otras masas con las que se mezcla.</p>
+
+<h2 id="ts">El diagrama T–S</h2>
+
+<p>Helland-Hansen (1916) fue el primero en dibujar la temperatura contra la salinidad de una estación (DPO, secc. 6.7.1). Hoy se usa casi siempre la temperatura potencial, para quitar el efecto adiabático de la presión, y se dibujan encima las curvas de densidad potencial. Las notas de OCN 620 (secc. 16.2) fijan la terminología:</p>
+<ul>
+<li>Un <strong>tipo de agua</strong> es un punto del diagrama: un ideal matemático.</li>
+<li>Una <strong>masa de agua</strong> es una línea o una franja: puede salir de mezclar tipos de agua, o de que los flujos de la superficie varíen de un lugar a otro.</li>
+</ul>
+
+<p>Como \(\theta\) y \(S\) son conservativas, la mezcla de dos tipos de agua cae sobre la recta que los une. Con tres tipos se forma un triángulo, y la mezcla posterior redondea sus vértices (Stewart, fig. 13.7; DPO, fig. 6.14).</p>
+
+<p>Stewart (fig. 13.6) muestra con dos estaciones del Endeavor, a ambos lados de la Corriente del Golfo, por qué el diagrama es tan útil. Son los mismos datos del módulo 06:</p>
+
+<div class="py" data-titulo="dos estaciones a ambos lados de la Corriente del Golfo"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import gsw
+from js import STEWART_ENDEAVOR, ARGO_PERFILES
+
+E = STEWART_ENDEAVOR.to_py()
+def estacion(k):
+    d = E[k]
+    p, t, S = np.array(d["p"]), np.array(d["t"]), np.array(d["S"])
+    SA = gsw.SA_from_SP(S, p, d["lon"], d["lat"])
+    return p, S, gsw.pt0_from_t(SA, t, p)
+
+def isopicnas(ax, Smin, Smax, tmin, tmax):
+    Sg, tg = np.meshgrid(np.linspace(Smin, Smax, 120), np.linspace(tmin, tmax, 120))
+    SAg = gsw.SA_from_SP(Sg, 0, -40, 30)
+    cs = ax.contour(Sg, tg, gsw.sigma0(SAg, gsw.CT_from_pt(SAg, tg)), colors="gray", linewidths=0.6, levels=np.arange(20, 29, 0.5))
+    ax.clabel(cs, fontsize=7, fmt="%.1f")
+
+fig, ax = plt.subplots(1, 2, figsize=(8.5, 4.2))
+for k, nombre in [("est61", "estación 61 (lado sur)"), ("est64", "estación 64 (lado norte)")]:
+    p, S, th = estacion(k)
+    ax[0].plot(th, p, label=nombre); ax[1].plot(S, th, ".-", ms=4, label=nombre)
+    orden = np.argsort(th)
+    sal = [np.interp(x, th[orden], S[orden]) for x in [4, 6, 10, 15]]
+    print(f"{nombre}: S a θ = 4, 6, 10, 15 °C → {', '.join(f'{x:.3f}' for x in sal)} · θ = 10 °C a {np.interp(10, th[::-1], p[::-1]):.0f} dbar")
+ax[0].invert_yaxis(); ax[0].set(xlabel="θ (°C)", ylabel="presión (dbar)"); ax[0].legend(fontsize=8)
+isopicnas(ax[1], 34.6, 36.6, 0, 28); ax[1].set(xlabel="salinidad", ylabel="θ (°C)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Contra la profundidad, las dos estaciones no se parecen: la isoterma de 10 °C está a 844 dbar en una y a 209 en la otra. En el diagrama θ–S, en cambio, casi coinciden por debajo de la capa de mezcla: a 10 °C, las dos tienen salinidad 35.324. El agua es la misma, solo que a distinta profundidad, porque la Corriente del Golfo inclina las isopicnas. Esto es lo que Stewart (p. 224) señala: la temperatura y la salinidad de las aguas de la termoclina y de abajo no son independientes, porque vienen de la misma región de origen.</p>
+
+<div class="quiz">
+  <div class="q">Dos aguas cualquiera se mezclan en proporción 1:3. ¿Dónde cae la mezcla en el diagrama θ–S?</div>
+  <button data-fb="Así sería si mezclaran la densidad, pero lo que se conserva y se promedia son θ y S, y la densidad no es lineal en ellas.">Sobre la isopicna promedio de las dos</button>
+  <button data-ok data-fb="Correcto: θ y S son conservativas, así que la mezcla cae sobre la recta que une los dos tipos de agua, a un cuarto del camino desde el más abundante.">Sobre la recta que las une, a un cuarto de la distancia desde la que aporta las tres cuartas partes</button>
+  <button data-fb="El punto medio corresponde a una mezcla 1:1.">En el punto medio de la recta que las une</button>
+</div>
+
+<h2 id="mezcla">Mezcla y densificación</h2>
+
+<p>Las isopicnas del diagrama θ–S son curvas: la recta que une dos puntos de una misma isopicna queda del lado más denso. Por eso, si dos aguas de la misma densidad se mezclan, la mezcla, que cae sobre esa recta, <strong>es más densa que cualquiera de las dos</strong>. Stewart (fig. 13.8) llama a esto densificación; DPO (secc. 3.5.5) lo llama <em>cabbeling</em>, y advierte que por esta razón la densidad potencial no se conserva al mezclar (DPO, secc. 6.7.3).</p>
+
+<div class="py" data-titulo="dos aguas de la misma densidad que se mezclan"><textarea>
+from scipy.optimize import brentq
+
+def con_densidad(theta, sig0, lon=-30, lat=40):
+    """salinidad práctica que da σθ = sig0 a la temperatura potencial theta, y su (SA, CT)"""
+    f = lambda S: gsw.sigma0(gsw.SA_from_SP(S, 0, lon, lat), gsw.CT_from_pt(gsw.SA_from_SP(S, 0, lon, lat), theta)) - sig0
+    S = brentq(f, 30, 40); SA = gsw.SA_from_SP(S, 0, lon, lat)
+    return S, SA, gsw.CT_from_pt(SA, theta)
+
+S1, SA1, CT1 = con_densidad(10.0, 27.0)            # agua cálida y salada
+S2, SA2, CT2 = con_densidad(2.0, 27.0)             # agua fría y dulce
+print(f"agua 1: θ = 10.0 °C, S = {S1:.3f} · agua 2: θ = 2.0 °C, S = {S2:.3f} · ambas con σθ = 27.00")
+for x in [0.25, 0.5, 0.75]:
+    sm = gsw.sigma0(x * SA1 + (1 - x) * SA2, x * CT1 + (1 - x) * CT2)
+    print(f"mezcla con {x:.0%} del agua 1: σθ = {sm:.3f} kg/m³ (+{sm - 27:.3f})")
+</textarea></div>
+
+<p>Dos aguas con σθ = 27.00, una de 10 °C y otra de 2 °C, dan a partes iguales una mezcla con σθ ≈ 27.10: casi una décima más densa, sin que nadie la enfríe. Es poco, pero en el fondo del océano las diferencias de densidad entre masas de agua son de ese orden, y la mezcla densificada se hunde por debajo de sus dos fuentes. (Las cuentas se hacen con la salinidad absoluta y la temperatura conservativa de TEOS-10, que son las variables que se mezclan de manera lineal.)</p>
+
+<h2 id="fracciones">Cuánto hay de cada fuente</h2>
+
+<p>Si una muestra es mezcla de tres tipos de agua conocidos, sus fracciones \(x_1, x_2, x_3\) cumplen tres ecuaciones: una para \(\theta\), una para \(S\) y la conservación de la masa (DPO, secc. 6.7.3):</p>
+
+$$\begin{aligned} x_1\theta_1 + x_2\theta_2 + x_3\theta_3 &= \theta_{obs},\\ x_1S_1 + x_2S_2 + x_3S_3 &= S_{obs},\\ x_1 + x_2 + x_3 &= 1 . \end{aligned}$$
+
+<p>Con más propiedades que fuentes (oxígeno, nutrientes, vorticidad potencial), el sistema queda sobredeterminado y se resuelve por mínimos cuadrados: es el <strong>análisis óptimo multiparamétrico</strong> (OMP), que introdujo Tomczak (1981) y formalizaron Mackas, Denman y Bennett (1987). Los mapas globales de fracciones de Agua Profunda del Atlántico Norte y de Agua de Fondo Antártica de Johnson (2008) son resultados de OMP (DPO, secc. 6.7.3 y fig. 14.15).</p>
+
+<p>Stewart (tabla 13.1) da, tomados de Defant (1961), los tipos de agua del Atlántico sur:</p>
+
+<table>
+<thead><tr><th>Tipo de agua</th><th>θ (°C)</th><th>S</th></tr></thead>
+<tbody>
+<tr><td>Agua Intermedia Antártica (AAIW)</td><td>3.3</td><td>34.15</td></tr>
+<tr><td>Agua de Fondo Antártica (AABW)</td><td>0.4</td><td>34.67</td></tr>
+<tr><td>Agua Profunda del Atlántico Norte (NADW)</td><td>4.0</td><td>35.00</td></tr>
+<tr><td>Agua de Fondo del Atlántico Norte</td><td>2.5</td><td>34.90</td></tr>
+<tr><td>Agua Subtropical Inferior</td><td>18.0</td><td>35.94</td></tr>
+</tbody>
+</table>
+
+<p>¿Qué pasa si se aplican los tres primeros a las muestras profundas del Endeavor, en el Atlántico noroeste?</p>
+
+<div class="py" data-titulo="fracciones de tres tipos de agua en las muestras profundas"><textarea>
+M = np.array([[3.3, 4.0, 0.4],      # θ de AAIW, NADW, AABW (Stewart, tabla 13.1)
+              [34.15, 35.00, 34.67],  # S
+              [1.0, 1.0, 1.0]])       # masa
+for k in ["est61", "est64"]:
+    p, S, th = estacion(k)
+    print(k)
+    for i in np.where(p >= 1000)[0][::2]:
+        x = np.linalg.solve(M, [th[i], S[i], 1.0])
+        print(f"   {p[i]:5.0f} dbar  θ = {th[i]:.2f}  S = {S[i]:.3f}  →  AAIW {x[0]:+.2f}  NADW {x[1]:+.2f}  AABW {x[2]:+.2f}")
+</textarea></div>
+
+<p>Entre unos 1400 y 1800 dbar en la estación 61, y entre 1000 y 1400 en la 64, el agua sale como NADW casi pura. Pero a 1000 dbar en la estación 61, la fracción de NADW pasa de 1 y la de AABW es negativa, y en el fondo la de AAIW es negativa, de −0.1. Una fracción negativa no tiene sentido físico: indica que la muestra cae fuera del triángulo de los tipos elegidos. DPO (secc. 6.7.3) discute exactamente esto: unas pocas fracciones negativas no obligan a cambiar las fuentes, pero si aparecen muchas, la elección es inadecuada. Aquí lo es: los tipos de Defant describen el Atlántico sur, y en el Atlántico noroeste la NADW es más fría y menos salada que 4.0 °C y 35.00, y hay aguas que el triángulo no incluye, como el Agua del Mar de Labrador. El ejercicio 2 repite el cálculo con otro triángulo.</p>
+
+<h2 id="isopicno">Método del núcleo y análisis isopicno</h2>
+
+<p>Las notas de OCN 620 (secc. 17.2.3) distinguen dos maneras clásicas de inferir el flujo con trazadores, que parten de supuestos opuestos:</p>
+<ul>
+<li>El <strong>método del núcleo</strong> supone que la mezcla domina. Una masa de agua con una propiedad extrema, como el mínimo de salinidad del Agua Intermedia Antártica, se mezcla poco a poco con el agua vecina. Siguiendo el extremo, el <em>núcleo</em>, se sigue el eje del flujo; el extremo se va debilitando aguas abajo, así que el flujo cruza las isolíneas de la propiedad.</li>
+<li>El <strong>análisis isopicno</strong> supone que el flujo va casi por completo a lo largo de superficies de densidad potencial constante, y que la mezcla es mínima. Entonces conviene mapear los trazadores sobre esas superficies, y el flujo sigue las líneas de propiedad constante. En rigor deberían usarse superficies neutras, sobre las que dos parcelas pueden intercambiarse sin cambiar la energía potencial (McDougall, citado en OCN 620).</li>
+</ul>
+
+<p>Stewart (p. 225–227) aplica el método del núcleo a una sección de salinidad del Atlántico occidental (Lynn y Reid, 1968): un núcleo de baja salinidad a unos 1000 m, que nace cerca de 55°S, es el Agua Intermedia Antártica; debajo, un núcleo salado a unos 2000 m, que viene del Atlántico norte, es la NADW; y el fondo lo llena la AABW. Añade dos advertencias. Una deriva lenta y la mezcla horizontal producen la misma distribución, y el método no las separa. Y solo funciona con trazadores que no influyen en la densidad: si el trazador controla la densidad, el flujo geostrófico rodea el núcleo en lugar de seguirlo. Por eso la temperatura suele ser mala elección. Las notas de OCN 620 suman la advertencia del módulo 10: en un modelo simplificado de oxígeno abisal (Kuo y Veronis, 1973), los núcleos no coinciden con el flujo.</p>
+
+<h2 id="censo">El censo de las aguas del océano</h2>
+
+<p>Montgomery (1958) y luego Worthington (1981) contaron cuánta agua del océano cae en cada casilla de θ y S, con casillas de 0.1 °C y 0.01 (DPO, secc. 6.7.2 y fig. 4.17). Las notas de OCN 620 (secc. 16.3) resumen lo que muestra el censo:</p>
+<ul>
+<li>La mayor parte del agua de mar es fría.</li>
+<li>Hay una enorme acumulación cerca de 1.1 a 1.2 °C y 34.68 a 34.69: el Agua del Pacífico Norte o <strong>Agua Común</strong>.</li>
+<li>Hay otro máximo cerca de 2 °C y 34.88: el Agua Profunda del Atlántico Norte.</li>
+<li>Las aguas más frías forman la cola de la Y, por debajo de 0 °C y con salinidad de unos 34.65: el Agua de Fondo Antártica.</li>
+<li>Por cuencas, el Atlántico es el más salado y el Pacífico el más dulce.</li>
+</ul>
+
+<p>El Agua Común que llena gran parte del Pacífico y del Índico es una mezcla de AABW, NADW y Agua Intermedia Antártica, que se produce en la Corriente Circumpolar Antártica: esa corriente llega al fondo, y por ella tiene que pasar el agua profunda para llegar al Pacífico y al Índico (OCN 620, secc. 16.7).</p>
+
+<h2 id="trazadores">Trazadores</h2>
+
+<p>Además de \(\theta\) y \(S\), el océano trae otros marcadores. Las notas de OCN 620 (secc. 17.2.4) los clasifican en <strong>conservativos</strong> (\(\theta\), \(S\)), que solo cambian por advección y difusión, y <strong>no conservativos</strong>, que además se crean o se destruyen: radiactivos o radiogénicos, como el tritio, el carbono 14 y el helio 3, o químicos, como el oxígeno y los nutrientes. Y en <strong>estacionarios</strong> o <strong>transitorios</strong>, según si su fuente es constante o si entraron de golpe o a ritmo creciente.</p>
+
+<table>
+<thead><tr><th>Trazador</th><th>Qué lo pone y qué lo quita</th><th>Para qué sirve</th></tr></thead>
+<tbody>
+<tr><td>Oxígeno</td><td>Entra en la superficie, más en agua fría; lo consumen la respiración y la oxidación de materia orgánica</td><td>Agua recién ventilada frente a agua vieja</td></tr>
+<tr><td>Nitrato, fosfato</td><td>Los consume el fitoplancton arriba; los libera la descomposición en la columna</td><td>Bajos en superficie, altos en profundidad: índice aproximado del tiempo desde que el agua dejó la superficie</td></tr>
+<tr><td>"NO" = O₂ + 9 NO₃, "PO" = O₂ + 135 PO₄</td><td>La descomposición consume oxígeno y libera nutrientes en proporción fija</td><td>Combinaciones casi conservativas</td></tr>
+<tr><td>Sílice</td><td>Disolución de diatomeas, muy abundantes en el océano Austral</td><td>Índice de la influencia de la AABW</td></tr>
+<tr><td>Tritio (³H)</td><td>Pruebas nucleares de los años 50 y principios de los 60, sobre todo en el hemisferio norte; vida media de unos 12 años</td><td>Formación reciente de agua profunda</td></tr>
+<tr><td>Freones (CFC)</td><td>Producción industrial creciente desde su invención</td><td>Varias funciones de fuente distintas; se miden a bordo</td></tr>
+<tr><td>Carbono 14</td><td>Razón ¹⁴C:¹²C máxima en la atmósfera; vida media de 5700 años</td><td>Edad del agua profunda, de decenas a cientos de años</td></tr>
+</tbody>
+</table>
+
+<p>La tabla resume las notas de OCN 620 (secc. 17.2.4). Stewart (p. 227–229) añade el helio 3, cuyas pocas fuentes están en volcanes y fuentes hidrotermales del fondo, y el hexafluoruro de azufre, que se puede inyectar a propósito y seguir durante meses. Stewart da para el tritio una vida media de 12.3 años, y enumera las condiciones del trazador ideal: fácil de medir aun en concentraciones mínimas, conservativo, sin efecto en la densidad, presente solo en la masa de agua que se quiere seguir e inocuo para los organismos.</p>
+
+<div class="py" data-titulo="relojes radiactivos"><textarea>
+T_trit, T_c14 = 12.3, 5700.0                       # vidas medias en años (Stewart; OCN 620)
+for anios in [10, 30, 60]:
+    print(f"tritio que queda después de {anios:2d} años: {2 ** (-anios / T_trit):6.1%}")
+print()
+for oceano, edad in [("Pacífico", 510), ("Índico", 250), ("Atlántico", 275)]:
+    print(f"{oceano:9s}: edad media {edad} años bajo 1500 m → queda {2 ** (-edad / T_c14):.1%} del ¹⁴C inicial")
+</textarea></div>
+
+<p>Sesenta años después de las pruebas nucleares queda un 3 % del tritio, y por eso las notas de OCN 620 dicen que la señal se está agotando, compensada en parte por técnicas de análisis más sensibles. El carbono 14 tiene el problema opuesto: con las edades medias del agua profunda (OCN 620), apenas ha decaído entre un 3 y un 6 %. Hay que medir con mucha precisión, y además las partículas que se hunden y se disuelven aportan carbono que complica la cuenta (OCN 620, secc. 17.2.4).</p>
+
+<h2 id="formacion">Agua Profunda del Atlántico Norte y Agua de Fondo Antártica</h2>
+
+<p>Las notas de OCN 620 (secc. 16.4) ponen tres condiciones para formar agua muy densa y profunda: la estratificación tiene que ser débil de arriba abajo, de modo que el agua de superficie ya sea muy densa; tiene que haber una pérdida grande de flotabilidad; y el agua densa tiene que formarse lo bastante rápido para hundirse sin diluirse tanto que se detenga. Las dos regiones principales son los mares de Noruega y Groenlandia, y el mar de Weddell, con procesos y aguas muy distintos.</p>
+
+<p><strong>Agua Profunda del Atlántico Norte (NADW).</strong> La salinidad general del Atlántico norte es esencial (OCN 620, secc. 16.5). El agua de la Corriente del Golfo se enfría y se sala en su camino al norte, y entra al mar de Noruega notablemente cálida y salada, a unos 8 °C y 35.25. El clima del mar de Noruega la enfría drásticamente; el Ártico aporta agua de fondo muy fría y salada por rechazo de sal en sus plataformas; y la convección invernal llena los mares de Noruega y Groenlandia con agua de unos 34.9 y menos de 0 °C. Esa agua desborda los umbrales que separan esos mares del Atlántico: el estrecho de Dinamarca, de menos de 800 m; el canal del banco de las Feroe, de unos 800 m; y el paso entre Islandia y las Feroe, de 300 a 400 m. DPO (secc. 9.8.4) da unos 3 Sv por el estrecho de Dinamarca, 0.5 a 1 Sv por el paso Islandia-Feroe y 2 a 2.5 Sv por el canal Feroe-Shetland: unos 6 Sv en total. Al bajar, el agua se mezcla con el Agua Mediterránea y el Agua del Mar de Labrador, y por eso la NADW tiene un rango amplio de propiedades. Frente a las otras aguas profundas, se distingue por su <strong>alto oxígeno, alta salinidad y poca sílice</strong>. En el mar de Labrador hay enfriamiento intenso, con convección ocasional hasta 2000 m, pero el agua es demasiado dulce para llegar al fondo.</p>
+
+<p><strong>Agua de Fondo Antártica (AABW).</strong> Se forma sobre todo en el mar de Weddell (OCN 620, secc. 16.6). Allí el agua de superficie no llega de latitudes medias: la Corriente Circumpolar la separa, y al sur de ella está la Divergencia Antártica, una región de surgencia. El agua es poco estratificada, ha pasado poco tiempo en la superficie, y es rica en nutrientes y pobre en oxígeno. Lo esencial es la producción neta de hielo marino y su alejamiento de la costa por la deriva de Ekman: el hielo se lleva agua dulce y deja la superficie más salada y densa. El enfriamiento final ocurre probablemente en polinias, costeras o de mar abierto. El agua más densa está en la plataforma, se mezcla con agua algo menos densa al salir de ella y baja muy despacio siguiendo las isóbatas. Como se mezcla con aguas de un rango estrecho de propiedades, la AABW que se extiende por el océano es mucho más homogénea que la NADW.</p>
+
+<div class="quiz">
+  <div class="q">¿Por qué la NADW tiene un rango de propiedades mucho más amplio que la AABW?</div>
+  <button data-fb="Las dos se forman en invierno; la diferencia está en con qué se mezclan.">Porque se forma en varias estaciones del año</button>
+  <button data-ok data-fb="Correcto: las aguas que desbordan los umbrales arrastran agua del Atlántico norte de propiedades muy variadas, como el Agua Mediterránea y la del Mar de Labrador, y cada umbral aporta una mezcla distinta. La AABW se mezcla con aguas de un rango estrecho (OCN 620, secc. 16.5 y 16.6).">Porque al bajar de los umbrales se mezcla con aguas muy distintas, y cada umbral aporta una mezcla diferente</button>
+  <button data-fb="La AABW también se mezcla al salir de la plataforma; lo que cambia es la variedad del agua con que se mezcla.">Porque la AABW no se mezcla con nada al formarse</button>
+</div>
+
+<h2 id="oceanos">Las masas de agua de cada océano</h2>
+
+<p>DPO describe las masas de agua de cada océano por capas: superficie, termoclina, intermedias, profundas y de fondo (secc. 9.8, 10.9, 11.8, 12.5 y 13.5). Este cuadro resume las principales debajo de la termoclina:</p>
+
+<table>
+<thead><tr><th>Océano</th><th>Intermedias (unos 500 a 1500 m)</th><th>Profundas y de fondo</th></tr></thead>
+<tbody>
+<tr><td>Atlántico</td><td>Agua del Mar de Labrador (mínimo de salinidad, mínimo de vorticidad potencial, agua recién ventilada); Agua Mediterránea (máximo de salinidad); AAIW (mínimo de salinidad, en el Atlántico sur y tropical)</td><td>NADW, capa de alta salinidad y oxígeno y pocos nutrientes entre 1500 y 3500 m; AABW, más fría de unos 2 °C y más dulce de 34.8, con agua bajo 0 °C en el sur</td></tr>
+<tr><td>Pacífico</td><td>Agua Intermedia del Pacífico Norte (NPIW), desde el mar de Ojotsk; AAIW, mínimo de salinidad a 700–1000 m en el Pacífico sur, que llega hasta unos 15°N</td><td>Agua Profunda del Pacífico o Agua Común: sin fuente de superficie, formada dentro del Pacífico por surgencia y difusión, la más vieja del océano global; abajo, Agua Circumpolar Profunda Inferior</td></tr>
+<tr><td>Índico</td><td>AAIW al sur de unos 12°S; Agua Intermedia Indonesia, del flujo a través de Indonesia; Agua del Mar Rojo, salada</td><td>No hay fuentes de superficie de agua profunda: entra Agua Circumpolar Profunda (y NADW por el oeste) y se forma internamente el Agua Profunda del Índico, vieja y pobre en oxígeno</td></tr>
+<tr><td>Ártico</td><td>Agua Atlántica: máximo de temperatura a 200–900 m, de unos 3 °C y más de 35.0 en el estrecho de Fram, que se enfría a 0.4 °C a lo largo de su recorrido</td><td>Agua Profunda desde unos 800 m al fondo, cerca del 60 % del volumen del Ártico; los umbrales la aíslan, así que es muy uniforme</td></tr>
+<tr><td>Austral</td><td>AAIW, nacida al norte del Frente Subantártico cerca del paso de Drake</td><td>Agua Circumpolar Profunda, mezcla de las aguas profundas de los tres océanos, dividida en superior (mínimo de oxígeno) e inferior (máximo de salinidad); AABW, más densa que la circumpolar</td></tr>
+</tbody>
+</table>
+
+<p>Las intermedias de baja salinidad (Labrador, Pacífico Norte y Antártica) tienen temperaturas parecidas, de 3 a 5 °C, pero densidades muy distintas, porque la salinidad general de su océano es distinta. Las de alta salinidad, la Mediterránea y la del Mar Rojo, son mucho más cálidas, de 12 a 15 °C, y son densas por su sal (DPO, p. 497–498).</p>
+
+<p>El perfil Argo del Pacífico tropical (1.4°N, 86°W) muestra varias de estas capas en un solo lance:</p>
+
+<div class="py" data-titulo="las masas de agua en un perfil del Pacífico tropical"><textarea>
+A = ARGO_PERFILES.to_py()
+d = A["pacifico_tropical"]
+p, t, sp_ = np.array(d["p"]), np.array(d["t"]), np.array(d["sp"])
+SA = gsw.SA_from_SP(sp_, p, d["lon"], d["lat"]); th = gsw.pt0_from_t(SA, t, p)
+s0 = gsw.sigma0(SA, gsw.CT_from_t(SA, t, p))
+i = np.argmin(np.where(p > 300, sp_, 99))
+print(f"mínimo de salinidad: {sp_[i]:.3f} a {p[i]:.0f} dbar · θ = {th[i]:.2f} °C · σθ = {s0[i]:.2f} kg/m³")
+j = np.argmax(np.where(p < 300, sp_, 0))
+print(f"máximo de salinidad en la termoclina: {sp_[j]:.3f} a {p[j]:.0f} dbar · θ = {th[j]:.2f} °C")
+print(f"a {p[-1]:.0f} dbar: θ = {th[-1]:.2f} °C · S = {sp_[-1]:.3f}")
+
+fig, ax = plt.subplots(figsize=(6, 4.4))
+ax.plot(sp_, th, ".", ms=2, label="Argo, Pacífico tropical")
+for k, c in [("est61", "C1"), ("est64", "C2")]:
+    pp, S, tt = estacion(k); ax.plot(S, tt, ".-", ms=3, color=c, lw=0.6, label=f"Endeavor {k[-2:]}, Atlántico NO")
+d2 = A["labrador"]; p2 = np.array(d2["p"]); sp2 = np.array(d2["sp"])
+th2 = gsw.pt0_from_t(gsw.SA_from_SP(sp2, p2, d2["lon"], d2["lat"]), np.array(d2["t"]), p2)
+ax.plot(sp2, th2, ".", ms=2, color="C3", label="Argo, mar de Labrador")
+isopicnas(ax, 32.4, 36.8, 0, 28)
+ax.plot(sp_[i], th[i], "o", mfc="none", mec="k", ms=9)
+ax.set(xlabel="salinidad", ylabel="θ (°C)"); ax.legend(fontsize=7, loc="lower right")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Debajo de la termoclina aparece un mínimo de salinidad de 34.56 a unos 800 dbar, con unos 5 °C y σθ ≈ 27.3. Encaja con el Agua Intermedia Antártica que DPO (secc. 10.9.2) describe en el Pacífico tropical: un mínimo de salinidad, que en el oeste tropical tiene en promedio 5.4 °C, 34.52 y σθ = 27.25, valores muy parecidos. A 2000 dbar el agua tiene unos 2.2 °C y 34.65, el camino hacia el Agua Común del censo. En el mismo diagrama, el agua del Atlántico noroeste es mucho más salada a igual temperatura, y la del mar de Labrador forma un grupo apretado cerca de 3.3 °C y 34.9: la diferencia entre océanos que muestra el censo, en tres perfiles.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Cómo reconocer la NADW (SIO 210, tarea 4)</span>
+<p>(a) En el Atlántico tropical, ¿qué propiedades del agua sirven para identificar la NADW, y qué valores la caracterizan? (b) ¿Cuáles son las tres masas de agua formadas en el Atlántico norte que se juntan para formar la NADW?</p>
+<details><summary>Ver solución</summary>
+<p>(a) La NADW es la capa de alta salinidad, alto oxígeno y pocos nutrientes que se encuentra entre unos 1500 y 3500 m a lo largo de todo el Atlántico (DPO, secc. 9.8.4). (b) Las aguas de desborde de los mares nórdicos (por el estrecho de Dinamarca y por los umbrales al este de Islandia), el Agua del Mar de Labrador y el Agua Mediterránea (DPO, secc. 9.8.3 y 9.8.4).</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Otro triángulo de mezcla</span>
+<p>Repite el cálculo de fracciones para las muestras del Endeavor por debajo de 2000 dbar, pero con los tipos de agua de Stewart (tabla 13.1) que corresponden al Atlántico norte: la NADW (4.0 °C, 35.00), el Agua de Fondo del Atlántico Norte (2.5 °C, 34.90) y la AABW (0.4 °C, 34.67). ¿Desaparecen las fracciones negativas?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+M2 = np.array([[4.0, 2.5, 0.4], [35.00, 34.90, 34.67], [1.0, 1.0, 1.0]])
+for k in ["est61", "est64"]:
+    p, S, th = estacion(k)
+    for i in np.where(p >= 2000)[0]:
+        x = np.linalg.solve(M2, [th[i], S[i], 1.0])
+        print(f"{k} {p[i]:5.0f} dbar: NADW {x[0]:+.2f}  NABW {x[1]:+.2f}  AABW {x[2]:+.2f}")
+</textarea></div>
+<p>No desaparecen: empeoran. Por debajo de 2500 dbar, la fracción del Agua de Fondo del Atlántico Norte pasa de 1 y las otras dos son negativas. Las muestras del fondo, con θ ≈ 1.9 °C y S ≈ 34.90, son más frías que el agua de fondo de Defant con la misma salinidad, y caen fuera de este triángulo, más lejos que del primero. El resultado depende por completo de qué tipos de agua se elijan, y por eso DPO insiste en revisarlos cuando aparecen fracciones negativas. Aquí el problema de fondo es que los tipos de Defant se definieron para el Atlántico sur, no para el Atlántico noroeste de estas estaciones. Con solo θ y S, además, cualquier conjunto de tres tipos da una solución exacta, sin residuos que permitan juzgar si la elección es buena: para eso hacen falta más trazadores que fuentes, como en el OMP.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Densificación en el océano Austral</span>
+<p>Al norte del Frente Polar, el agua cálida y salada del lado subtropical se encuentra con agua fría y dulce del lado antártico. Toma dos aguas con σθ = 27.3, una de 8 °C y otra de 1 °C. ¿Cuánto más densa es su mezcla a partes iguales? ¿Y si las dos tuvieran 2 y 1 °C?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+for ta, tb in [(8.0, 1.0), (2.0, 1.0)]:
+    Sa, SAa, CTa = con_densidad(ta, 27.3); Sb, SAb, CTb = con_densidad(tb, 27.3)
+    sm = gsw.sigma0((SAa + SAb) / 2, (CTa + CTb) / 2)
+    print(f"θ = {ta} y {tb} °C (S = {Sa:.3f} y {Sb:.3f}): mezcla σθ = {sm:.3f} · +{sm - 27.3:.3f} kg/m³")
+</textarea></div>
+<p>La densificación crece con el contraste de temperatura entre las dos aguas, porque la curvatura de las isopicnas hace que la recta de mezcla se separe más de la isopicna cuanto más lejos están los extremos. Con dos aguas casi iguales, el efecto casi desaparece. Por eso es importante en los frentes, donde se encuentran aguas de la misma densidad pero de propiedades muy distintas.</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m10-abisal.html">← 10 · Circulación meridional y abisal</a><a href="m12-ondas.html">12 · Ondas en el océano →</a></div>
+</main>
+</div>
+</body>
+</html>

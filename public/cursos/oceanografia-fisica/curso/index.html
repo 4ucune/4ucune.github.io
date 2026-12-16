@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducción a la oceanografía física</title>
+<meta name="description" content="Curso de introducción a la oceanografía física: propiedades del agua de mar, leyes de conservación, dinámica en un planeta en rotación, circulación forzada por el viento y por flotabilidad, masas de agua, ondas y mareas, con Python ejecutable en el navegador.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><span class="marca">Introducción a la oceanografía física</span><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido">
+  <div class="titulo">Introducción a la oceanografía física</div>
+  <div class="sub">Curso de posgrado</div>
+  <ol>
+    <li><a href="#presentacion">Presentación</a></li>
+    <li><a href="#como">Cómo usar el curso</a></li>
+    <li><a href="#temario">Temario</a></li>
+    <li><a href="#requisitos">Requisitos</a></li>
+    <li><a href="#referencias">Referencias</a></li>
+  </ol>
+</nav>
+
+<main>
+<h1 id="presentacion">Introducción a la oceanografía física</h1>
+
+<p class="lead">¿Por qué el agua más densa del océano está en el fondo, pero no toda la que está en el fondo se formó en el mismo lugar? ¿Por qué la Corriente del Golfo corre pegada a la costa oeste del Atlántico y no a la este? ¿Por qué el viento empuja el agua en una dirección distinta a la que sopla? Este curso trata de <strong class="c">cómo la rotación, la estratificación y la forma de la Tierra</strong>, junto con la física básica de un fluido en movimiento, producen la variedad de estructuras que observamos en el océano.</p>
+
+<p>El temario sigue el del curso obligatorio <em>Introducción a la oceanografía física</em> del posgrado en Oceanografía Física del CICESE (10 unidades, 48 horas). Cada tema parte de las observaciones, llega a las ecuaciones con sus pasos y termina en cálculos y simulaciones que se pueden ejecutar y modificar en esta misma página.</p>
+
+<h2 id="como">Cómo usar el curso</h2>
+<ul>
+  <li><strong>Python en el navegador.</strong> Los bloques de código corren aquí mismo, sin instalar nada (con <a href="https://pyodide.org">Pyodide</a>: NumPy, SciPy, Matplotlib y la librería oficial de TEOS-10, <code>gsw</code>). La primera ejecución descarga Python y tarda unos segundos. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ejecuta el bloque.</li>
+  <li><strong>Los bloques de una misma página comparten variables</strong>, como las celdas de un notebook: ejecútalos en orden.</li>
+  <li><strong>Visualizaciones interactivas</strong> con deslizadores, para ver el efecto de cada parámetro.</li>
+  <li><strong>Preguntas y ejercicios</strong> en cada módulo, con la solución oculta. Muchos se basan en problemas de exámenes y tareas de cursos de posgrado (SIO 210 de Scripps, OCN 620 de la Universidad de Hawái).</li>
+  <li><strong>Cada afirmación lleva su fuente.</strong> Las referencias principales son Stewart, Talley et al. (DPO), las notas de OCN 620 y el manual de TEOS-10; las citas indican capítulo, sección o página.</li>
+</ul>
+<div class="caja"><span class="t">Convenciones</span>
+<p>Sistema de coordenadas local: \(x\) hacia el este, \(y\) hacia el norte, \(z\) hacia arriba (negativa bajo la superficie), con velocidades \((u, v, w)\). Densidad \(\rho\), presión \(p\), aceleración de la gravedad \(g\), velocidad angular de la Tierra \(\Omega\), latitud \(\varphi\) y parámetro de Coriolis \(f = 2\Omega\sin\varphi\). Unidades del Sistema Internacional, salvo la presión del mar en decibares (1 dbar = 10<sup>4</sup> Pa, aproximadamente 1 m de profundidad).</p></div>
+
+<h2 id="temario">Temario</h2>
+<p>Las unidades del temario de CICESE aparecen entre corchetes. Algunas se dividen en dos módulos para que cada uno tenga un tamaño manejable.</p>
+
+<ol class="modulos">
+  <li><span class="n">00</span><span class="nom"><a href="m00-panorama.html">El océano: panorama y escalas</a></span>
+    <span class="cont">[U1] Qué estudia la oceanografía física y con qué herramientas. Escalas espaciales y temporales del movimiento. Dimensiones del océano y topografía del fondo. Circulación general de la atmósfera y del océano; las corrientes principales.</span></li>
+  <li><span class="n">01</span><span class="nom"><a href="m01-agua-de-mar.html">El agua de mar y TEOS-10</a></span>
+    <span class="cont">[U2] El agua pura. Exactitud y precisión. Temperatura, salinidad, conductividad y presión: qué son y cómo se miden. La ecuación de estado TEOS-10 y la función de Gibbs. Temperatura potencial y conservativa, densidad potencial y neutral.</span></li>
+  <li><span class="n">02</span><span class="nom"><a href="m02-estratificacion.html">Estratificación, estabilidad y sonido</a></span>
+    <span class="cont">[U2, U5] Estabilidad estática, frecuencia de Brunt–Väisälä y flotabilidad (principio de Arquímedes). Velocidad del sonido en el mar. Hielo marino. Capa de mezcla, termoclina y picnoclina.</span></li>
+  <li><span class="n">03</span><span class="nom"><a href="m03-movimiento.html">Describir y medir el movimiento</a></span>
+    <span class="cont">[U3] Descripciones lagrangeana y euleriana. La derivada material. Mediciones lagrangeanas (derivadores, Argo) y eulerianas (correntómetros, ADCP, anclajes); altimetría. Problemas de muestreo.</span></li>
+  <li><span class="n">04</span><span class="nom"><a href="m04-conservacion.html">Leyes de conservación</a></span>
+    <span class="cont">[U4] Conservación de masa y sal; ecuación de continuidad y caso incompresible. Transportes de volumen, calor y agua dulce. Presupuestos de cuenca y relaciones de Knudsen. Difusión molecular y turbulenta, esfuerzos de Reynolds, advección frente a difusión.</span></li>
+  <li><span class="n">05</span><span class="nom"><a href="m05-ecuaciones.html">Fuerzas y ecuaciones de movimiento</a></span>
+    <span class="cont">[U5] Segunda ley de Newton para un fluido. Gravedad, gradiente de presión y fricción. Sistemas en rotación: aceleraciones de Coriolis y centrífuga. Oscilaciones inerciales. Análisis de escala y números adimensionales. Equilibrio hidrostático.</span></li>
+  <li><span class="n">06</span><span class="nom"><a href="m06-geostrofia.html">Geostrofía y viento térmico</a></span>
+    <span class="cont">[U5] Balance geostrófico. Viento térmico y ecuación de Margules. Geopotencial y altura dinámica. Corrientes geostróficas a partir de hidrografía y de altimetría; el nivel de no movimiento.</span></li>
+  <li><span class="n">07</span><span class="nom"><a href="m07-ekman.html">El viento y la capa de Ekman</a></span>
+    <span class="cont">[U6] Esfuerzo del viento. Oscilaciones inerciales forzadas. Capa y espiral de Ekman; transporte de Ekman. Bombeo de Ekman. Surgencias costeras y ecuatoriales; corrientes de frontera este.</span></li>
+  <li><span class="n">08</span><span class="nom"><a href="m08-vorticidad.html">Vorticidad y los giros oceánicos</a></span>
+    <span class="cont">[U6] Vorticidad relativa, planetaria y potencial; su conservación. Balance y transporte de Sverdrup. Intensificación occidental: los modelos de Stommel y Munk. Circulación observada en latitudes medias y termoclina ventilada.</span></li>
+  <li><span class="n">09</span><span class="nom"><a href="m09-calor.html">El balance de calor</a></span>
+    <span class="cont">[U7] Radiación de onda corta y larga, calor latente y sensible. Efecto invernadero. Penetración de la luz en el agua. Transporte meridional de calor en el océano y la atmósfera. Balance local de calor y capa de mezcla.</span></li>
+  <li><span class="n">10</span><span class="nom"><a href="m10-abisal.html">Circulación meridional y abisal</a></span>
+    <span class="cont">[U8] Formación de aguas profundas y de fondo: convección profunda. El modelo de Stommel–Arons y las corrientes profundas de frontera oeste. La circulación de vuelco meridional y su papel en el clima. La Corriente Circumpolar Antártica.</span></li>
+  <li><span class="n">11</span><span class="nom"><a href="m11-masas.html">Masas de agua</a></span>
+    <span class="cont">[U9] Mezcla. Diagramas T–S y análisis isopicno. Trazadores: oxígeno, nutrientes y trazadores químicos. Masas de agua de los océanos Pacífico, Atlántico, Índico, Ártico y Austral.</span></li>
+  <li><span class="n">12</span><span class="nom"><a href="m12-ondas.html">Ondas en el océano</a></span>
+    <span class="cont">[U10] Ondas superficiales de gravedad: dispersión, velocidad de grupo, aguas someras y profundas. Ondas internas. Ondas de Poincaré y de Kelvin. Ondas de Rossby y ajuste geostrófico.</span></li>
+  <li><span class="n">13</span><span class="nom"><a href="m13-mareas-nino.html">Mareas, estuarios y El Niño</a></span><span class="cont">[U10] La marea de equilibrio y la marea real. Circulación estuarina. Dinámica ecuatorial, ondas ecuatoriales y El Niño–Oscilación del Sur.</span></li>
+  <li><span class="n">—</span><span class="nom"><a href="proyecto.html">Proyecto final</a></span>
+    <span class="cont">La sección hidrográfica WOCE P19C a lo largo de 86°W (1993): masas de agua, mínimo de oxígeno, estabilidad, corrientes geostróficas y el ecuador, con TEOS-10.</span></li>
+</ol>
+
+<h2 id="requisitos">Requisitos</h2>
+<p>El temario de CICESE pide leyes de Newton, conservación de momento lineal y angular, derivadas parciales, integrales, escalares y vectores, gradiente, divergencia y rotacional. Las herramientas de cálculo vectorial se repasan en el módulo 03. No hace falta experiencia previa en Python.</p>
+
+<h2 id="referencias">Referencias</h2>
+<p><strong>Principales</strong></p>
+<ul class="refs">
+  <li>Stewart, R. H. (2008). <em>Introduction to Physical Oceanography</em>. Texas A&amp;M University. Edición de código abierto (versión del 27 de septiembre de 2022), licencia CC BY-NC-SA 4.0: <a href="https://github.com/introocean/introocean-en">github.com/introocean/introocean-en</a>.</li>
+  <li>Talley, L. D., Pickard, G. L., Emery, W. J. y Swift, J. H. (2011). <em>Descriptive Physical Oceanography: An Introduction</em>, 6.ª ed. Academic Press. Incluye los capítulos suplementarios S1–S16 del sitio del libro. Se cita como DPO.</li>
+  <li>Firing, E. et al. <em>OCN 620 Physical Oceanography</em>, notas del curso, Departamento de Oceanografía, Universidad de Hawái en Mānoa (versión en línea del curso de otoño de 2026, dirigido por P. Thompson): <a href="https://uhslc.soest.hawaii.edu/ocn620/">uhslc.soest.hawaii.edu/ocn620</a>. Versión anterior, hasta 2020: <a href="https://currents.soest.hawaii.edu/ocn620/">currents.soest.hawaii.edu/ocn620</a>.</li>
+  <li>IOC, SCOR e IAPSO (2010). <em>The international thermodynamic equation of seawater – 2010: Calculation and use of thermodynamic properties</em>. Intergovernmental Oceanographic Commission, Manuals and Guides No. 56, UNESCO.</li>
+  <li>McDougall, T. J. y Barker, P. M. (2011). <em>Getting started with TEOS-10 and the Gibbs Seawater (GSW) Oceanographic Toolbox</em>. SCOR/IAPSO WG127.</li>
+</ul>
+<p><strong>Complementarias</strong></p>
+<ul class="refs">
+  <li>Ripa, P. (1996). <em>La increíble historia de la malentendida fuerza de Coriolis</em>. Colección La Ciencia desde México, Fondo de Cultura Económica.</li>
+  <li>Apuntes del curso <em>Oceanografía Dinámica I</em> (2011, última revisión del 4 de febrero de 2020).</li>
+  <li>Talley, L. D. <em>SIO 210: Introduction to Physical Oceanography</em>, diapositivas, tareas y exámenes, Scripps Institution of Oceanography (2019).</li>
+  <li>Beal, L. <em>MPO 503: Introduction to Physical Oceanography</em>, notas de clase, RSMAS, Universidad de Miami (2018).</li>
+</ul>
+<p><strong>Datos y artículos consultados</strong></p>
+<ul class="refs">
+  <li>Argo (2000). Argo float data and metadata from Global Data Assembly Centre (Argo GDAC). SEANOE. doi:10.17882/42182. Perfiles usados en los módulos 02, 08, 10, 11 y 12.</li>
+  <li>University of Hawaii Sea Level Center. <em>JASL/UHSLC Research Quality Data Set</em>, nivel del mar horario de Tumaco (estación 303, aportada por el IDEAM). <a href="https://uhslc.soest.hawaii.edu/data/">uhslc.soest.hawaii.edu/data</a>. Módulo 13.</li>
+  <li>WOCE P19C, R/V Knorr 138-12 (1993), jefa científica L. D. Talley. Datos CTD en formato WHP Exchange, CCHDO, EXPOCODE 316N138_12: <a href="https://cchdo.ucsd.edu">cchdo.ucsd.edu</a>. Proyecto final.</li>
+  <li>Parker, B. B. (2007). <em>Tidal Analysis and Prediction</em>. NOAA Special Publication NOS CO-OPS 3. Clasificación de los tipos de marea (p. 44).</li>
+  <li>Herd, D. G., Youd, T. L., Meyer, H., Arango, J. L., Person, W. J. y Mendoza, C. (1981). The great Tumaco, Colombia earthquake of 12 December 1979. <em>Science</em>, 211(4481), 441–445. doi:10.1126/science.211.4481.441.</li>
+</ul>
+<p><strong>Citados a través de las referencias principales</strong></p>
+<p>Estos trabajos se citan en los módulos tal como los presentan Stewart, DPO u OCN 620.</p>
+<ul class="refs">
+  <li>Módulo 12: Munk et al. (1963), propagación del oleaje a través del Pacífico; Pierson y Moskowitz (1964) y Hasselmann et al. (1973), espectros del oleaje; Garrett y Munk (1972, 1975), espectro de las ondas internas; Chelton et al. (1998), radio de deformación; Chelton et al. (2011), ondas de Rossby y remolinos (vía Stewart, DPO y OCN 620).</li>
+  <li>Módulo 13: Doodson (1922), desarrollo del potencial de marea; Munk y Cartwright (1966), método de respuesta; Egbert y Ray (2000), disipación de la marea; Defant (1961), número de forma (vía Parker); Cameron y Pritchard (1963), definición de estuario; Dyer (1997), tiempo de renovación; Arthur (1960), Corriente Subecuatorial; Bjerknes (1966); Wyrtki (1975, 1985); Trenberth (1997), definición de El Niño; Picaut et al. (1997), fin de los eventos; Lagerloef et al. (1999), geostrofía cerca del ecuador (vía Stewart y DPO).</li>
+  <li>Módulo 10: de Boyer Montégut et al. (2004), capa de mezcla (vía DPO).</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

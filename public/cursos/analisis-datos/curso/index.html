@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análisis de datos oceanográficos</title>
+<meta name="description" content="Curso de análisis de datos oceanográficos: estadística, mínimos cuadrados, mapeo objetivo, FEOs, análisis espectral, filtros y mareas, con Python ejecutable en el navegador.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><span class="marca">Análisis de datos oceanográficos</span><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido">
+  <div class="titulo">Análisis de datos oceanográficos</div>
+  <div class="sub">Curso de posgrado</div>
+  <ol>
+    <li><a href="#presentacion">Presentación</a></li>
+    <li><a href="#como">Cómo usar el curso</a></li>
+    <li><a href="#temario">Temario</a></li>
+    <li><a href="#requisitos">Requisitos</a></li>
+    <li><a href="#referencias">Referencias</a></li>
+  </ol>
+</nav>
+
+<main>
+<h1 id="presentacion">Análisis de datos oceanográficos</h1>
+
+<p class="lead">El océano se mide mal: pocos puntos, series cortas, instrumentos con ruido, huecos y aliasing. Este curso trata de cómo extraer de esas mediciones imperfectas una conclusión física, <strong class="c">y de cuánto podemos confiar en ella</strong>.</p>
+
+<p>Cubre las herramientas estadísticas y espectrales que usa un oceanógrafo físico en el día a día: estadística y probabilidad, mínimos cuadrados, interpolación y mapeo objetivo, funciones empíricas ortogonales, análisis espectral, filtros y análisis armónico de mareas. Cada tema parte de la intuición física, llega a las ecuaciones con todos los pasos y termina en código que se puede ejecutar y modificar en esta misma página.</p>
+
+<h2 id="como">Cómo usar el curso</h2>
+<ul>
+  <li><strong>Python en el navegador.</strong> Los bloques de código corren aquí mismo, sin instalar nada (con <a href="https://pyodide.org">Pyodide</a>: Python 3.13, NumPy, SciPy y Matplotlib). La primera ejecución descarga Python y tarda unos segundos; las siguientes son inmediatas. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ejecuta el bloque.</li>
+  <li><strong>Los bloques de una misma página comparten variables</strong>, como las celdas de un notebook: ejecútalos en orden.</li>
+  <li><strong>Visualizaciones interactivas</strong> con deslizadores, para ver el efecto de cada parámetro antes de escribir código.</li>
+  <li><strong>Preguntas y ejercicios</strong> al final de cada sección, con la solución oculta.</li>
+  <li><strong>Datos reales y públicos</strong> (mareógrafos de NOAA, boyas, temperatura superficial del mar) además de datos sintéticos, donde conocemos la respuesta y podemos comprobar los métodos.</li>
+</ul>
+<div class="caja"><span class="t">Convenciones</span>
+<p>Series de tiempo \(x_n = x(t_n)\), con \(t_n = n\,\Delta t\) y \(n = 0, \dots, N-1\). Vectores en minúscula negrita (\(\mathbf{x}\)), matrices en mayúscula negrita (\(\mathbf{A}\)), el valor esperado como \(E[\cdot]\) o \(\langle \cdot \rangle\), y la media muestral con barra (\(\bar{x}\)). Las frecuencias se dan en ciclos por unidad de tiempo (\(f\)) salvo que se indique la frecuencia angular \(\omega = 2\pi f\).</p></div>
+
+<h2 id="temario">Temario</h2>
+<p>El orden sigue el de los cursos de análisis de datos de los posgrados en oceanografía física: primero la estadística y el álgebra lineal, que son la base de todo lo demás; luego los métodos para datos dispersos en el espacio; y al final el análisis en el dominio de la frecuencia.</p>
+
+<ol class="modulos">
+  <li><span class="n">00</span><span class="nom"><a href="m00-datos.html">Datos del océano</a></span>
+    <span class="cont">Plataformas e instrumentos (CTD, ADCP, mareógrafos, anclajes, boyas, gliders, satélites). Exactitud, precisión y resolución. Muestreo, aliasing y el modelo señal + ruido. Formatos (CSV, NetCDF) y control de calidad.</span></li>
+  <li><span class="n">01</span><span class="nom"><a href="m01-probabilidad.html">Probabilidad y estadística descriptiva</a></span>
+    <span class="cont">Población y muestra. Momentos: media, varianza, asimetría y curtosis. Funciones de densidad y de distribución. Distribuciones normal y de Rayleigh (alturas de ola). Distribuciones conjuntas, covarianza y correlación.</span></li>
+  <li><span class="n">02</span><span class="nom"><a href="m02-inferencia.html">Inferencia estadística</a></span>
+    <span class="cont">Teorema del límite central. Distribuciones t, \(\chi^2\) y F. Intervalos de confianza y pruebas de hipótesis. Significancia de una correlación. Propagación de errores.</span></li>
+  <li><span class="n">03</span><span class="nom"><a href="m03-dependencia.html">Dependencia temporal</a></span>
+    <span class="cont">Caminata aleatoria y difusividad. Autocovarianza y autocorrelación. Escala de decorrelación y grados de libertad efectivos. Ruido blanco y ruido rojo (AR(1)). Error de muestreo.</span></li>
+  <li><span class="n">04</span><span class="nom"><a href="m04-algebra.html">Álgebra lineal para datos</a></span>
+    <span class="cont">Espacios vectoriales, bases y proyecciones. Diferenciación matricial. Valores y vectores propios. Descomposición en valores singulares (SVD) y su interpretación geométrica.</span></li>
+  <li><span class="n">05</span><span class="nom"><a href="m05-minimos-cuadrados.html">Mínimos cuadrados</a></span>
+    <span class="cont">Regresión y correlación. Ecuaciones normales y solución por SVD. Incertidumbre de los parámetros. Mínimos cuadrados ponderados y con restricciones.</span></li>
+  <li><span class="n">06</span><span class="nom"><a href="m06-inversos.html">Problemas inversos</a></span>
+    <span class="cont">Problemas sobre y subdeterminados. Inversa generalizada y matrices de resolución. Mínimos cuadrados no lineales. El problema de la velocidad de referencia.</span></li>
+  <li><span class="n">07</span><span class="nom"><a href="m07-interpolacion.html">Interpolación</a></span>
+    <span class="cont">Interpolación lineal y polinómica (Lagrange) y el fenómeno de Runge. Splines cúbicos. Interpolación de perfiles y de series con huecos.</span></li>
+  <li><span class="n">08</span><span class="nom"><a href="m08-mapeo-objetivo.html">Mapeo objetivo</a></span>
+    <span class="cont">Estimación lineal óptima (Gauss-Markov). Funciones de covarianza y escalas de decorrelación. Mapas con su error. Relación con el kriging y la asimilación de datos.</span></li>
+  <li><span class="n">09</span><span class="nom"><a href="m09-feos.html">Funciones empíricas ortogonales (FEOs)</a></span>
+    <span class="cont">Matriz de covarianza espacio-tiempo. FEOs y componentes principales. Varianza explicada y significancia. Elipses de variabilidad. FEOs de temperatura superficial del mar.</span></li>
+  <li><span class="n">10</span><span class="nom"><a href="m10-fourier.html">Análisis de Fourier y espectro de potencia</a></span>
+    <span class="cont">Series de Fourier y ortogonalidad. Transformada discreta (DFT/FFT). Frecuencias fundamental y de Nyquist, aliasing. Teorema de Parseval. Periodograma, fuga espectral y ventanas. Promedio por segmentos (Welch) e intervalos de confianza.</span></li>
+  <li><span class="n">11</span><span class="nom"><a href="m11-espectros-cruzados.html">Espectros vectoriales y cruzados</a></span>
+    <span class="cont">Espectro rotatorio de corrientes. Espectro cruzado, coherencia y fase. Admitancia y función de transferencia. Significancia de la coherencia.</span></li>
+  <li><span class="n">12</span><span class="nom"><a href="m12-filtrado.html">Filtrado</a></span>
+    <span class="cont">Convolución y teorema de convolución. Respuesta en frecuencia. Promedio corrido, filtro coseno y filtro de Lanczos. Filtros de marea (pasa-bajas de 40 h). Efectos de borde.</span></li>
+  <li><span class="n">13</span><span class="nom"><a href="m13-armonico.html">Análisis armónico de mareas</a></span>
+    <span class="cont">Constituyentes y criterio de Rayleigh. Ajuste por mínimos cuadrados. Correcciones nodales. Elipses de corriente de marea. Demodulación compleja.</span></li>
+  <li><span class="n">14</span><span class="nom"><a href="m14-temas.html">Temas selectos</a></span>
+    <span class="cont">Análisis por ondículas (wavelets). Introducción al aprendizaje automático y a la asimilación de datos.</span></li>
+  <li><span class="n">—</span><span class="nom"><a href="proyecto.html">Proyecto final</a></span>
+    <span class="cont">El nivel del mar horario de Tumaco, 1951–2018 (UHSLC): control de calidad, estadística, armónicos, espectro, medias mensuales, tendencias con incertidumbre realista y relación con El Niño, con un informe final.</span></li>
+</ol>
+
+<h2 id="requisitos">Requisitos</h2>
+<p>Cálculo diferencial e integral, álgebra lineal básica (matrices, sistemas de ecuaciones) y estadística de pregrado. Los conceptos se repasan brevemente cuando aparecen. No hace falta experiencia previa en Python: la sintaxis se explica en los primeros módulos, y quien venga de MATLAB encontrará equivalencias directas (<code>np.mean</code> ↔ <code>mean</code>, <code>np.fft.fft</code> ↔ <code>fft</code>).</p>
+
+<h2 id="referencias">Referencias</h2>
+<p>El curso sigue el temario de los cursos de análisis de datos de los posgrados en oceanografía física, y se apoya en estas obras, recomendadas para profundizar:</p>
+<ul class="refs">
+  <li>Thomson, R. E. y Emery, W. J. (2014). <em>Data Analysis Methods in Physical Oceanography</em>, 3.ª ed. Elsevier.</li>
+  <li>Hartmann, D. L. <em>Objective Analysis</em>, notas del curso ATMS 552, Universidad de Washington. <a href="https://atmos.washington.edu/~dennis/552.index.html">atmos.washington.edu/~dennis/552</a></li>
+  <li>Gille, S. T. <em>Analysis of Physical Oceanographic Data</em>, notas de los cursos SIOC 221A y 221B, Scripps Institution of Oceanography. <a href="https://pordlabs.ucsd.edu/sgille/">pordlabs.ucsd.edu/sgille</a></li>
+  <li>Rudnick, D. L. <em>Analysis of Physical Oceanographic Data</em>, notas del curso SIOC 221B, Scripps Institution of Oceanography (2020).</li>
+  <li>Strang, G. (2023). <em>Introduction to Linear Algebra</em>, 6.ª ed. Wellesley-Cambridge Press. Curso libre: <a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/">MIT 18.06</a>.</li>
+  <li>Petersen, K. B. y Pedersen, M. S. <em>The Matrix Cookbook</em>.</li>
+  <li>Bendat, J. S. y Piersol, A. G. (2010). <em>Random Data: Analysis and Measurement Procedures</em>, 4.ª ed. Wiley.</li>
+  <li>Codiga, D. L. (2011). <em>Unified Tidal Analysis and Prediction Using the UTide Matlab Functions</em>. GSO Technical Report 2011-01, Universidad de Rhode Island.</li>
+  <li>Huang, B. et al. (2017). Extended Reconstructed Sea Surface Temperature, Version 5 (ERSSTv5): Upgrades, Validations, and Intercomparisons. <em>Journal of Climate</em>. doi:10.1175/JCLI-D-16-0836.1. Datos: NOAA PSL.</li>
+  <li>North, G. R., Bell, T. L., Cahalan, R. F. y Moeng, F. J. (1982). Sampling errors in the estimation of empirical orthogonal functions. <em>Monthly Weather Review</em>, 110, 699–706.</li>
+  <li>NOAA Climate Prediction Center. <em>Oceanic Niño Index (ONI)</em>, tabla de episodios cálidos y fríos basada en ERSST. <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/oni/v6/">cpc.ncep.noaa.gov</a></li>
+  <li>Longuet-Higgins, M. S. (1952). On the statistical distribution of the heights of sea waves. <em>Journal of Marine Research</em>, 11(3), 245–266.</li>
+  <li>Welch, P. D. (1967). The use of fast Fourier transform for the estimation of power spectra: a method based on time averaging over short, modified periodograms. <em>IEEE Transactions on Audio and Electroacoustics</em>, 15(2), 70–73.</li>
+  <li>U.S. Integrated Ocean Observing System (2021). <em>Manual for Real-Time Quality Control of Water Level Data</em>, versión 2.1 (QARTOD). <a href="https://ioos.noaa.gov/project/qartod/">ioos.noaa.gov/project/qartod</a></li>
+  <li>Epperson, J. F. (1987). On the Runge example. <em>The American Mathematical Monthly</em>, 94(4), 329–341.</li>
+  <li>Runge, C. (1901). Über empirische Funktionen und die Interpolation zwischen äquidistanten Ordinaten. <em>Zeitschrift für Mathematik und Physik</em>, 46, 224–243 (citado por Epperson, 1987).</li>
+  <li>Thompson (1979), sobre niveles de significancia de la coherencia (citado por Thomson y Emery, 2014, secc. 5.6.6.1).</li>
+  <li>Parker, B. B. (2007). <em>Tidal Analysis and Prediction</em>. NOAA Special Publication NOS CO-OPS 3.</li>
+  <li>University of Hawaii Sea Level Center. <em>JASL/UHSLC Research Quality Data Set</em>, nivel del mar horario de Tumaco (estación 303, aportada por el IDEAM), y su documento de evaluación de calidad qa303a (actualizado el 20 de junio de 2019). <a href="https://uhslc.soest.hawaii.edu/data/">uhslc.soest.hawaii.edu/data</a></li>
+  <li>Herd, D. G., Youd, T. L., Meyer, H., Arango, J. L., Person, W. J. y Mendoza, C. (1981). The great Tumaco, Colombia earthquake of 12 December 1979. <em>Science</em>, 211(4481), 441–445. doi:10.1126/science.211.4481.441.</li>
+  <li>Defant (1961), Dietrich (1967) y otras clasificaciones del tipo de marea (citadas por Parker, 2007, p. 43).</li>
+  <li>Munk y Hasselmann (1964), Pugh (1987) y Schureman (1958), sobre resolución de constituyentes e inferencia (citados por Parker, 2007). Pawlowicz et al. (2002), sobre intervalos de confianza en el análisis armónico (citado por Codiga, 2011).</li>
+  <li>Torrence, C. y Compo, G. P. (1998). A practical guide to wavelet analysis. <em>Bulletin of the American Meteorological Society</em>, 79(1), 61–78.</li>
+  <li>James, G., Witten, D., Hastie, T., Tibshirani, R. y Taylor, J. (2023). <em>An Introduction to Statistical Learning with Applications in Python</em>. Springer. Edición libre de los autores: <a href="https://www.statlearning.com/">statlearning.com</a>.</li>
+  <li>Gilman et al. (1963), sobre el espectro del ruido rojo (citado por Torrence y Compo, 1998). Landschützer et al. (2013), Giglio et al. (2018) y Wunsch et al. (2009), sobre aprendizaje automático y asimilación de datos en oceanografía (citados por Gille, SIOC 221B, clases 18 y 19).</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

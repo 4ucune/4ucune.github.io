@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 · Geostrofía y viento térmico · Introducción a la oceanografía física</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+<script src="assets/datos/stewart_endeavor.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Introducción a la oceanografía física</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">06 · Geostrofía y viento térmico</div>
+  <ol>
+    <li><a href="#intro">El pilar central</a></li>
+    <li><a href="#balance">El balance geostrófico</a></li>
+    <li><a href="#altimetria">Geoide y altimetría</a></li>
+    <li><a href="#vientotermico">El viento térmico</a></li>
+    <li><a href="#altura">Altura dinámica: el cálculo práctico</a></li>
+    <li><a href="#limites">Barotrópico, baroclínico y nivel de no movimiento</a></li>
+    <li><a href="#margules">La ecuación de Margules</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 06</span><h1 id="intro">Geostrofía y viento térmico</h1></div>
+
+<p class="lead">Salvo en escalas cortas de tiempo o espacio, el océano y la atmósfera están casi en equilibrio hidrostático en la vertical y <strong class="c">geostrófico en la horizontal</strong>. Las notas de OCN 620 (cap. 11) dicen que la importancia de la geostrofía no se puede exagerar: está en el centro de la dinámica y es la herramienta de diagnóstico más usada para estimar corrientes y transportes. Este módulo la deduce, muestra cómo se usa con datos de satélite y de barco, y cuáles son sus límites.</p>
+
+<h2 id="balance">El balance geostrófico</h2>
+
+<p>El análisis de escala del módulo 05 mostró que, para flujos que duran días o más y cambian lentamente en el espacio, la aceleración relativa es pequeña frente a la de Coriolis, y la fricción también, salvo en las decenas de metros cerca de la superficie. Lo que queda es (OCN 620, secc. 11.4)</p>
+
+$$-fv = -\frac{1}{\rho}\frac{\partial p}{\partial x}, \qquad fu = -\frac{1}{\rho}\frac{\partial p}{\partial y}, \qquad 0 = -\frac{1}{\rho}\frac{\partial p}{\partial z} - g.$$
+
+<p>Las dos primeras son el <strong>balance geostrófico</strong>; la tercera, el hidrostático. La fuerza de Coriolis equilibra al gradiente horizontal de presión, y como Coriolis es perpendicular a la velocidad, el agua no fluye de alta a baja presión sino a lo largo de las isobaras. En el hemisferio norte, mirando en el sentido de la corriente, la presión alta queda a la derecha; en el sur, a la izquierda. Donde la Corriente de Florida va hacia el norte, la presión es mayor mar adentro, al este, y menor junto a la costa. El flujo alrededor de un máximo de presión es <strong>anticiclónico</strong> en ambos hemisferios, y alrededor de un mínimo, como un huracán, <strong>ciclónico</strong>.</p>
+
+<p>Las fuerzas en juego son diminutas. Con \(f \approx 10^{-4}\) s<sup>−1</sup> y una corriente rápida de 1 m/s, la fuerza de Coriolis es de 10<sup>−4</sup> m/s². Cerca de la superficie el gradiente de presión es la pendiente del nivel del mar por \(g\), así que</p>
+
+$$fv = g\frac{\partial\eta}{\partial x} \quad\Rightarrow\quad \frac{\partial\eta}{\partial x} \approx \frac{10^{-4}}{10} = 10^{-5},$$
+
+<p>un metro de desnivel en 100 km (OCN 620, secc. 11.4; Stewart, fig. 10.2). Las corrientes más intensas del océano se sostienen con pendientes de la superficie del mar que serían imposibles de ver a simple vista.</p>
+
+<div class="demo" id="demo-geo">
+  <div class="t">Pendiente del nivel del mar y corriente geostrófica</div>
+  <canvas width="700" height="300"></canvas>
+  <div class="ctl">
+    <label>desnivel <input type="range" id="g-dh" min="0.05" max="1.5" step="0.05" value="1"> <span id="g-dh-v"></span></label>
+    <label>en una distancia de <input type="range" id="g-L" min="20" max="500" step="10" value="100"> <span id="g-L-v"></span></label>
+    <label>latitud <input type="range" id="g-lat" min="-60" max="60" step="1" value="35"> <span id="g-lat-v"></span></label>
+  </div>
+  <div class="lect" id="g-lect"></div>
+</div>
+
+<p>La superficie sube de oeste a este. La corriente geostrófica resultante va hacia el norte en el hemisferio norte y hacia el sur en el sur, con la misma pendiente. Acercándose al ecuador, el mismo desnivel produce corrientes cada vez más rápidas, porque \(f\) tiende a cero; en el ecuador mismo el balance geostrófico deja de valer.</p>
+
+<h2 id="altimetria">Geoide y altimetría</h2>
+
+<p>¿Respecto a qué se mide esa pendiente? La gravedad que sentimos es la suma de la atracción gravitacional y la fuerza centrífuga, y se puede escribir como menos el gradiente de un potencial, el <strong>geopotencial</strong> \(\Phi\). Lo "horizontal" es una superficie de geopotencial constante. La superficie equipotencial que coincidiría con el mar si no hubiera vientos, corrientes ni gradientes de densidad es el <strong>geoide</strong> (OCN 620, secc. 11.3). Depende de la rotación y de cómo se reparte la masa en la Tierra, incluidas las montañas submarinas y la densidad de las rocas.</p>
+
+<p>La altura del mar sobre el geoide es la <strong>topografía dinámica</strong>, y en la superficie la corriente geostrófica es proporcional a su pendiente (Stewart, ec. 10.10):</p>
+
+$$u_s = -\frac{g}{f}\frac{\partial\eta}{\partial y}, \qquad v_s = \frac{g}{f}\frac{\partial\eta}{\partial x}.$$
+
+<p>La topografía dinámica tiene una amplitud de alrededor de ±1 m, y sus pendientes típicas son de 1 a 10 microrradianes para corrientes de 0.1 a 1 m/s en latitudes medias. Es unas cien veces menor que las ondulaciones del geoide, así que la forma del mar está dominada por las variaciones locales de la gravedad (Stewart, secc. 10.3). Medirla exige satélites altímetros muy exactos. TOPEX/Poseidon, lanzado en 1992, fue el primero diseñado para medir la circulación media; lo siguieron Jason en 2001 y Jason-2 en 2008. Como el geoide se conocía mal antes de unos 2004, estos satélites repiten exactamente su trayectoria cada 9.9156 días: restando la altura medida en dos pasadas se eliminan el geoide, que no cambia, y quedan los cambios de las corrientes, como los remolinos de mesoescala. La misión GRACE mide hoy el geoide, suavizado en más de unos 400 km, con una exactitud de ±1 mm. La altura del mar en coordenadas geocéntricas se conoce dentro de ±2 a 5 cm (Stewart, pp. 156–158).</p>
+
+<h2 id="vientotermico">El viento térmico</h2>
+
+<p>En el interior del océano no se conoce la presión sobre las superficies geopotenciales con la exactitud necesaria. Stewart (p. 160) lo cuantifica: una corriente de 10 cm/s a 30° de latitud exige un gradiente de presión de 750 Pa en 100 km, equivalente a cambiar la profundidad de un sensor en 7.4 cm. Ningún sensor se ubica con esa precisión. Lo que sí se mide bien es la densidad. Derivando el balance geostrófico respecto a \(z\) y usando el hidrostático, se obtienen las ecuaciones del <strong>viento térmico</strong> (OCN 620, secc. 11.5):</p>
+
+$$-f\frac{\partial v}{\partial z} = \frac{g}{\rho}\frac{\partial\rho}{\partial x}, \qquad f\frac{\partial u}{\partial z} = \frac{g}{\rho}\frac{\partial\rho}{\partial y}.$$
+
+<p>El nombre viene de la meteorología. Dicen que la variación vertical de la velocidad es proporcional al gradiente horizontal de densidad, girado 90° por la rotación. Las notas dan una regla para el hemisferio norte: <strong>"lo liviano, a la derecha"</strong>. Imagina que estás sumergido a la profundidad de la termoclina en la Corriente del Golfo, de pie y mirando al norte. Las isotermas bajan hacia el este, así que el agua cálida y liviana queda a tu derecha: la corriente te empuja de cara, porque el agua a la altura de tu cabeza va más rápido hacia el norte que la de tus pies. El viento térmico da solo esa diferencia de velocidad entre niveles, no la velocidad absoluta.</p>
+
+<h2 id="altura">Altura dinámica: el cálculo práctico</h2>
+
+<p>En la práctica se usa la presión como coordenada vertical, porque es lo que mide un CTD (OCN 620, secc. 11.6; Stewart, secc. 10.4). El volumen específico \(\alpha = 1/\rho\) se separa en el de un agua estándar de salinidad 35 y 0 °C, que solo depende de la presión, más la <strong>anomalía de volumen específico</strong> \(\delta\), pequeña. Integrando \(\delta\) entre dos presiones se obtiene la <strong>anomalía de geopotencial</strong> (Stewart, ec. 10.16):</p>
+
+$$\Delta\Phi = \int_{p_1}^{p_2} \delta\,dp.$$
+
+<p>Con dos estaciones A y B a una distancia \(L\), la velocidad perpendicular a la línea que las une, en la presión superior y relativa a la inferior, es (Stewart, ec. 10.17)</p>
+
+$$V = \frac{\Delta\Phi_B - \Delta\Phi_A}{2\Omega L\sin\varphi} = \frac{\Delta\Phi_B - \Delta\Phi_A}{fL}.$$
+
+<p>El cálculo da directamente una velocidad <em>promediada</em> entre las estaciones, o un transporte: una debilidad, porque limita la resolución horizontal, y una ventaja, porque muchas veces lo que se quiere es el transporte (OCN 620, secc. 11.6). Stewart (secc. 10.5) trabaja un ejemplo con dos estaciones CTD a ambos lados de la Corriente del Golfo, sobre 71°W al sur de Cape Cod, del crucero 88 del R/V <em>Endeavor</em> en agosto de 1982, tomado de un manual de procesamiento de datos (JPOTS, 1991). La estación 61 está del lado del mar de los Sargazos y la 64, al norte de la corriente, a 110.935 km. El bloque siguiente repite su cálculo con TEOS-10.</p>
+
+<div class="py" data-titulo="velocidad geostrófica a través de la Corriente del Golfo (Endeavor, 1982)"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import gsw
+from js import STEWART_ENDEAVOR                        # tablas 10.2 a 10.4 de Stewart
+D = STEWART_ENDEAVOR.to_py()
+
+phi = {}
+for est in ["est61", "est64"]:
+    e = D[est]
+    p, t, S = np.array(e["p"]), np.array(e["t"]), np.array(e["S"])
+    SA = gsw.SA_from_SP(S, p, e["lon"], e["lat"]); CT = gsw.CT_from_t(SA, t, p)
+    # altura dinámica (anomalía de geopotencial, m²/s²) referida a 2000 dbar, con TEOS-10
+    phi[est] = gsw.geo_strf_dyn_height(SA, CT, p, p_ref=2000)
+    print(f"estación {est[3:]}: δ en superficie según Stewart {e['delta'][0]:.1f} × 10⁻⁸ m³/kg · "
+          f"TEOS-10 {gsw.specvol_anom_standard(SA[0], CT[0], p[0]) * 1e8:.1f} × 10⁻⁸ m³/kg")
+
+L = 110935.0
+f = 0.88104e-4                                         # f medio que usa Stewart
+V = (phi["est61"] - phi["est64"]) / (f * L)
+t4 = D["tabla10_4"]
+p = np.array(t4["p"])
+print("\n p (dbar) | V Stewart (m/s) | V TEOS-10 (m/s)")
+for k in [0, 5, 10, 14, 16, 19, 24, 26, 28, 30]:
+    print(f"{p[k]:9.0f} | {t4['V'][k]:15.2f} | {V[k]:15.2f}")
+print(f"\ndesnivel de la superficie relativo a 2000 dbar: {(phi['est61'][0] - phi['est64'][0]) / 9.81:.2f} m en {L / 1e3:.0f} km")
+
+plt.figure(figsize=(4.8, 5))
+plt.plot(t4["V"], p, "o", ms=4, label="Stewart, tabla 10.4 (EOS-80)")
+plt.plot(V, p, "-", label="TEOS-10")
+plt.axvline(0, color="0.6", lw=0.8); plt.gca().invert_yaxis()
+plt.xlabel("velocidad relativa a 2000 dbar (m/s)"); plt.ylabel("presión (dbar)"); plt.legend(fontsize=8)
+plt.title("Corriente del Golfo, 71°W, agosto de 1982"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>TEOS-10 reproduce la tabla 10.4 de Stewart con diferencias de un centímetro por segundo o menos: una corriente de casi 1 m/s en superficie, que decae hacia el fondo y se anula, por construcción, en 2000 dbar. La velocidad es positiva porque, con la estación 61 al sur, el agua cálida y liviana del mar de los Sargazos queda a la derecha de una corriente que va hacia el este, perpendicular a la línea entre estaciones: "lo liviano, a la derecha". La superficie del mar sube casi 1 m hacia el sur en 111 km (0.96 m), la pendiente de 10<sup>−5</sup> de la primera sección. Stewart calcula una pendiente de 8.4×10<sup>−6</sup> con su tabla (p. 172).</p>
+
+<h2 id="limites">Barotrópico, baroclínico y nivel de no movimiento</h2>
+
+<p>Si las superficies de presión constante son paralelas a las de densidad constante, el flujo es <strong>barotrópico</strong>: no cambia con la profundidad y la hidrografía no lo puede detectar. Si están inclinadas entre sí, el flujo es <strong>baroclínico</strong>, cambia con la profundidad, y la hidrografía da su parte relativa (Stewart, secc. 10.4). Stewart cita a Wunsch (1996), que advierte que la palabra "barotrópico" se usa de tantas maneras que casi pierde sentido.</p>
+
+<p>El cálculo con hidrografía solo da velocidades relativas a un nivel. Para convertirlas en absolutas hay tres caminos (Stewart, secc. 10.6):</p>
+<ul>
+  <li><strong>Suponer un nivel de no movimiento</strong>, tradicionalmente cerca de los 2000 m, donde la cizalla vertical es mínima. Funciona en el océano profundo, pero no sobre la plataforma continental.</li>
+  <li><strong>Usar corrientes conocidas</strong>, de correntómetros o de altimetría, con el problema de que se miden en momentos distintos que la hidrografía.</li>
+  <li><strong>Usar las leyes de conservación</strong> de masa y sal en una caja cerrada por secciones hidrográficas: un problema inverso.</li>
+</ul>
+<p>Stewart agrega otros límites: las estaciones deben estar separadas decenas de kilómetros, y la geostrofía ignora la aceleración. En la Corriente del Golfo, la velocidad medida en el núcleo fue de 10 a 25 cm/s mayor que la geostrófica, cerca de un 10 %; al incluir la curvatura de la corriente, el error bajó a menos de 5 a 10 cm/s (Stewart, p. 171). Las notas de OCN 620 (cap. 26) suman uno más: las ondas internas contaminan la altura dinámica medida en un instante.</p>
+
+<h2 id="margules">La ecuación de Margules</h2>
+
+<p>Cuando una sección muestra dos masas de agua de densidades \(\rho_1 < \rho_2\) separadas por una interfaz inclinada, la diferencia de velocidad entre ellas se estima con una idea de Margules (1906), descrita por Defant (1961) y citada por Stewart (secc. 10.7). Si las dos capas están en balance geostrófico y la interfaz no se mueve, su pendiente \(\gamma\) es</p>
+
+$$\tan\gamma \approx \frac{f}{g}\,\frac{\rho_1}{\rho_2 - \rho_1}\,(v_2 - v_1).$$
+
+<p>Como la diferencia de densidad es pequeña, la interfaz se inclina unas mil veces más que la superficie del mar, y en sentido contrario: en la Corriente del Golfo las isopicnas bajan hacia el este mientras la superficie sube hacia el este. Es lo mismo que mostró el remolino de dos capas del módulo 02.</p>
+
+<div class="py" data-titulo="Margules en la Corriente del Golfo"><textarea>
+f = 2 * 7.292e-5 * np.sin(np.radians(36))
+r1, r2 = 1026.7, 1027.5                                # Stewart, p. 172 (a 500 dbar)
+tan_g = (650 - 350) / 70e3                             # la isopicna σt = 27.1 baja de 350 a 650 m en 70 km
+dv = tan_g * 9.81 * (r2 - r1) / (f * r1)
+print(f"pendiente de la interfaz: {tan_g:.4f} · diferencia de velocidad v1 − v2 ≈ {dv:.2f} m/s")
+print(f"tabla 10.4, a 500 dbar (relativa a 2000 dbar): {t4['V'][14]:.2f} m/s")
+</textarea></div>
+
+<p>Margules da unos 0.38 m/s para la capa superior, si la inferior está quieta, el mismo valor que Stewart y cercano a los 0.48 m/s de la tabla 10.4 a 500 dbar. Es una estimación rápida, "a ojo" sobre una sección de densidad. Con la misma idea se interpreta la estructura de los remolinos: en uno anticiclónico, de núcleo cálido, las isopicnas se hunden en el centro y la superficie del mar sube; en uno ciclónico, de núcleo frío, al revés (Stewart, fig. 10.12).</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En el hemisferio norte miras hacia el suroeste. La densidad aumenta hacia el noroeste. Por el viento térmico, ¿hacia dónde te empuja la corriente? (OCN 620, tarea 3)</div>
+  <button data-ok data-fb="Correcto: mirando al suroeste, el noroeste queda a tu derecha y el sureste a tu izquierda. Lo liviano está a la izquierda, así que la regla 'lo liviano a la derecha' se cumple mirando al noreste: el agua de arriba va hacia el noreste relativa a la de abajo, es decir, hacia tu espalda. Tu cabeza se inclina hacia atrás.">Hacia atrás: el agua de arriba va hacia el noreste respecto a la de abajo</button>
+  <button data-fb="Revisa en qué lado queda el agua liviana mirando al suroeste.">Hacia adelante: el agua de arriba va hacia el suroeste</button>
+  <button data-fb="Un gradiente horizontal de densidad siempre produce cizalla vertical en el balance de viento térmico.">No te empuja: el viento térmico no actúa</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Viento térmico cerca de Hawái (OCN 620, tarea 3)</span>
+<p>Cerca de Hawái (20°N) mides la densidad entre la superficie y 1000 m en dos estaciones separadas 100 km en dirección norte–sur. La densidad típica es de 1025 kg/m³, pero a todas las profundidades es unos 0.05 kg/m³ mayor en la estación del norte. (a) ¿Qué puedes decir de la velocidad geostrófica? (b) Si un altímetro indica que la corriente geostrófica en superficie es de 0.14 m/s hacia el noreste, ¿cuál es la velocidad a 1000 m?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+f = 2 * 7.292e-5 * np.sin(np.radians(20))
+dudz = 9.81 / (1025 * f) * (0.05 / 100e3)              # f ∂u/∂z = (g/ρ) ∂ρ/∂y
+du = dudz * 1000
+print(f"(a) ∂u/∂z = {dudz:.2e} 1/s → u(superficie) − u(1000 m) = {du:.3f} m/s (hacia el este); v sin cizalla")
+us = vs = 0.14 / np.sqrt(2)
+print(f"(b) en superficie: u = {us:.3f}, v = {vs:.3f} m/s  →  a 1000 m: u = {us - du:.3f}, v = {vs:.3f} m/s")
+</textarea></div>
+<p>(a) Como la densidad solo cambia en la dirección norte–sur, la cizalla es solo en \(u\): la velocidad hacia el este aumenta hacia arriba unos 0.1 m/s en 1000 m. Sin otra información no se conoce la velocidad absoluta, solo esa diferencia; tampoco se sabe nada de \(v\). (b) Con la corriente superficial conocida, a 1000 m queda casi nula la componente hacia el este y se mantiene la componente hacia el norte: unos 0.1 m/s casi hacia el norte.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La Corriente Norecuatorial (OCN 620, tarea 3)</span>
+<p>La Corriente Norecuatorial del Pacífico fluye hacia el oeste entre unos 10°N y 20°N. Supón que la diferencia de altura del mar entre 10°N y 20°N es siempre de 30 cm. (a) ¿En qué lado de la corriente es mayor la altura? (b) ¿Es más intensa cuando se concentra entre 10°N y 15°N o entre 15°N y 20°N? (c) Si bajo la corriente hay una picnoclina marcada cerca de 400 m, el agua de abajo está casi quieta y la diferencia de densidad entre las capas es de 0.5 %, ¿qué forma tiene la picnoclina?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+deta, dy = 0.30, 5 * 111e3                             # 30 cm en 5° de latitud
+for lat0 in [12.5, 17.5]:
+    f = 2 * 7.292e-5 * np.sin(np.radians(lat0))
+    print(f"concentrada en torno a {lat0}°N: u = −(g/f) Δη/Δy = {-9.81 / f * deta / dy:.2f} m/s")
+dh = deta / 0.005                                      # la interfaz se inclina al revés, unas 1/(Δρ/ρ) veces más
+print(f"(c) la picnoclina es ~{dh:.0f} m más profunda en el lado norte que en el sur")
+</textarea></div>
+<p>(a) La corriente va hacia el oeste; en el hemisferio norte, mirando hacia el oeste, la presión alta está a la derecha, al norte: la altura es mayor a 20°N. (b) Con el mismo desnivel en la misma distancia, la corriente es más intensa más cerca del ecuador, porque \(f\) es menor: unos 0.17 m/s hacia el oeste entre 10° y 15°N, frente a unos 0.12 m/s entre 15° y 20°N. (c) Con la capa inferior quieta, la presión allí no cambia horizontalmente; como en el remolino de dos capas del módulo 02, la picnoclina se inclina al revés que la superficie y unas 200 veces más: está unos 60 m más profunda en el norte que en el sur.</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m05-ecuaciones.html">← 05 · Fuerzas y ecuaciones de movimiento</a><a href="m07-ekman.html">07 · El viento y la capa de Ekman →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-geo canvas');
+  const sH = document.getElementById('g-dh'), sL = document.getElementById('g-L'), sLat = document.getElementById('g-lat');
+  function dibujar() {
+    const dh = +sH.value, L = +sL.value, lat = +sLat.value;
+    document.getElementById('g-dh-v').textContent = dh.toFixed(2) + ' m';
+    document.getElementById('g-L-v').textContent = L + ' km';
+    document.getElementById('g-lat-v').textContent = (lat >= 0 ? lat + '°N' : -lat + '°S');
+    const xs = [], ys = [];
+    for (let i = 0; i <= 200; i++) { const x = -L + 3 * L * i / 200; xs.push(x); ys.push(x < 0 ? 0 : x > L ? dh : dh * x / L); }
+    Curso.graf(cv, [{ x: xs, y: ys, color: 0, ancho: 2.2, nombre: 'superficie del mar' }],
+      { xlim: [-L, 2 * L], ylim: [-0.2, 1.7], aspecto: 0.42, xlab: 'distancia hacia el este (km)', ylab: 'altura (m)' });
+    const f = 2 * 7.292e-5 * Math.sin(lat * Math.PI / 180);
+    let txt;
+    if (Math.abs(lat) < 2) txt = `latitud ${lat}°: f ≈ 0, el balance geostrófico no se aplica`;
+    else {
+      const v = 9.81 / f * dh / (L * 1e3);
+      txt = `pendiente ${(dh / (L * 1e3)).toExponential(1)} · f = ${f.toExponential(2)} 1/s · v = ${Math.abs(v).toFixed(2)} m/s hacia el ${v > 0 ? 'norte' : 'sur'} en la zona inclinada`;
+    }
+    document.getElementById('g-lect').textContent = txt;
+  }
+  [sH, sL, sLat].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

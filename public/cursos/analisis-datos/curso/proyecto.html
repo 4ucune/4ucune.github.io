@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto final · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+<script src="assets/datos/uhslc_tumaco_horario.js"></script>
+<script src="assets/datos/ersst_pacifico_tropical.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del proyecto">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">Proyecto final · Tumaco</div>
+  <ol>
+    <li><a href="#intro">El encargo</a></li>
+    <li><a href="#datos">1 · Los datos</a></li>
+    <li><a href="#qc">2 · Control de calidad</a></li>
+    <li><a href="#marea">3 · La marea</a></li>
+    <li><a href="#espectro">4 · El espectro</a></li>
+    <li><a href="#mensual">5 · Del dato horario al mensual</a></li>
+    <li><a href="#tendencia">6 · Tendencias y su incertidumbre</a></li>
+    <li><a href="#nino">7 · El Niño en Tumaco</a></li>
+    <li><a href="#informe">8 · El informe</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Proyecto final</span><h1 id="intro">El nivel del mar en Tumaco, 1951–2018</h1></div>
+
+<p class="lead">El proyecto final es un análisis completo de una serie real: <strong class="c">67 años de nivel del mar horario en Tumaco</strong>, en el Pacífico colombiano. Usarás casi todo el curso: control de calidad, estadística, análisis armónico, espectros, filtrado, mínimos cuadrados con incertidumbre realista y relación con El Niño.</p>
+
+<p>Cada parte trae una tarea y una solución propuesta. Intenta primero resolverla tú: la solución es una forma de hacerlo, no la única, y en varias partes hay decisiones (umbrales, periodos, criterios) que puedes cambiar y discutir. Los bloques de solución se apoyan en los anteriores, así que ejecútalos en orden.</p>
+
+<p><strong>Los datos.</strong> La serie proviene del <em>Research Quality Data Set</em> del Centro del Nivel del Mar de la Universidad de Hawái (UHSLC), estación 303, aportada por el IDEAM. Según los metadatos del conjunto, los datos se pueden usar y redistribuir libremente, no son aptos para uso legal y no tienen garantía. El curso incluye una copia en <code>assets/datos/uhslc_tumaco_horario.js</code>, porque el servidor de UHSLC no permite leerlos desde una página web. La documentación de la estación, el documento de evaluación de calidad <code>qa303a</code> (UHSLC, actualizado el 20 de junio de 2019), está en <code>referencias/Datos_UHSLC/</code>. <strong>Léela antes de empezar</strong>: es parte del análisis, no un trámite. Entre otras cosas dice:</p>
+
+<ul>
+  <li>Las horas están en GMT y las alturas en milímetros; el cero es la "marea baja media".</li>
+  <li>Instrumento: mareógrafo analógico de flotador con pozo de amortiguación de 1951 a octubre de 1989; registrador analógico-digital desde noviembre de 1989.</li>
+  <li>Hay derivas de tiempo y huecos en todo el registro, en especial en 1952, 1969–1970, 1999–2000 y 2004–2007; parece haber contaminación del pozo de amortiguación entre octubre de 1991 y enero de 1992 y entre 2005 y 2007.</li>
+  <li>UHSLC corrigió un desplazamiento de referencia de −300 mm entre el 1 y el 12 de febrero de 2014.</li>
+  <li>La estabilidad de la referencia a largo plazo parece buena según comparaciones con Galápagos y con altimetría satelital entre 1993 y 2018.</li>
+</ul>
+
+<h2 id="datos">1 · Los datos</h2>
+
+<p><strong>Tarea.</strong> Carga la serie, construye el vector de fechas y calcula, para cada año, el porcentaje de horas con dato. Identifica los huecos de más de un mes y compáralos con la lista del documento <code>qa303a</code>. Calcula también la estadística básica del nivel horario: mínimo, máximo, media y percentiles (módulo 01).</p>
+
+<div class="py" data-titulo="cargar la serie de Tumaco"><textarea>
+import base64
+import numpy as np
+import matplotlib.pyplot as plt
+from js import UHSLC_TUMACO as U            # datos del archivo assets/datos/uhslc_tumaco_horario.js
+
+v = np.frombuffer(base64.b64decode(U.b64), dtype="<i2")
+h = np.where(v == U.faltante, np.nan, v * U.escala)                 # cm sobre el cero de la estación
+fechas = np.datetime64("1951-11-01T05:00") + np.arange(h.size).astype("timedelta64[h]")
+anio = fechas.astype("datetime64[Y]").astype(int) + 1970
+th = np.arange(h.size, dtype=float)                                 # horas desde el inicio
+print(f"{h.size} horas, de {fechas[0]} a {fechas[-1]} (GMT) · con dato: {np.isfinite(h).mean():.1%}")
+</textarea></div>
+
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1: cobertura, huecos y estadística"><textarea>
+print("porcentaje de horas con dato por año:")
+anios = np.arange(1952, 2019)
+cob = np.array([np.isfinite(h[anio == a]).mean() for a in anios])
+print("  ".join(f"{a}:{100*c:.0f}" for a, c in zip(anios, cob)))
+
+ok = np.isfinite(h).astype(int)
+ini = np.where(np.diff(ok) == -1)[0] + 1; fin = np.where(np.diff(ok) == 1)[0] + 1
+fin = fin[fin > ini[0]]; ini = ini[:len(fin)]
+largos = fin - ini
+print(f"\n{len(largos)} huecos; {np.sum(largos <= 24)} de un día o menos; {np.sum(largos > 720)} de más de 30 días:")
+for i, f in zip(ini[largos > 720], fin[largos > 720]):
+    print(f"  {str(fechas[i])[:10]} → {str(fechas[f])[:10]}  ({(f - i) / 24:.0f} días)")
+
+print(f"\nnivel horario: mín {np.nanmin(h):.1f} cm · máx {np.nanmax(h):.1f} cm · media {np.nanmean(h):.1f} cm")
+print("percentiles 1, 5, 50, 95, 99: " + ", ".join(f"{np.nanpercentile(h, p):.1f}" for p in [1, 5, 50, 95, 99]) + " cm")
+
+fig, ax = plt.subplots(2, 1, figsize=(9, 5))
+ax[0].bar(anios, 100 * cob, width=0.8); ax[0].set_ylabel("% de horas"); ax[0].set_title("cobertura anual")
+ax[1].hist(h[np.isfinite(h)], bins=80, density=True); ax[1].set_xlabel("nivel (cm)"); ax[1].set_title("distribución del nivel horario")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Los huecos largos que detecta el código coinciden con la lista "Gaps &gt; 1 mon" del documento <code>qa303a</code>, por ejemplo del 23 de junio de 1977 al 19 de septiembre de 1978, del 12 de diciembre de 1979 al 27 de mayo de 1980 y del 7 de mayo de 1983 al 23 de junio de 1984. La distribución del nivel horario es bimodal: la marea semidiurna pasa más tiempo cerca de sus extremos que de la media, como la distribución de una sinusoide (módulo 01). Por eso la media y la mediana dicen poco aquí; los percentiles extremos son más útiles para describir el rango.</p>
+</details>
+
+<h2 id="qc">2 · Control de calidad</h2>
+
+<p>Los datos RQDS ya pasaron por el control de calidad de UHSLC, pero el documento advierte de periodos dudosos. ¿Los puedes encontrar por tu cuenta?</p>
+
+<p><strong>Tarea.</strong> Aplica la prueba de picos de QARTOD (módulo 00). Con una marea de más de 3 m de rango, la prueba sobre la serie cruda confundiría la marea con picos, así que aplícala sobre el <em>residuo</em>: quita la marea con un análisis armónico año por año (módulo 13) y prueba el residuo. Elige un umbral, cuenta los datos marcados por año y compara los años con más marcas con lo que dice el documento <code>qa303a</code>.</p>
+
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2: residuo de la marea y prueba de picos"><textarea>
+# velocidades angulares (°/h) de Parker (2007), tabla de constituyentes
+vel = {"M2": 28.9841042, "S2": 30.0, "N2": 28.4397295, "K2": 30.0821373, "K1": 15.0410686, "O1": 13.9430356,
+       "P1": 14.9589314, "Q1": 13.3986609, "M4": 57.9682084, "MS4": 58.9841042, "MN4": 57.4238337,
+       "M6": 86.9523127, "SA": 0.0410686, "SSA": 0.0821373}
+
+def armonico(t, x, consts):
+    w = np.radians([vel[c] for c in consts])
+    G = np.c_[np.ones_like(t), np.cos(np.outer(t, w)), np.sin(np.outer(t, w))]
+    o = np.isfinite(x)
+    z, *_ = np.linalg.lstsq(G[o], x[o], rcond=None)
+    m = len(consts)
+    return dict(zip(consts, np.hypot(z[1:m+1], z[m+1:]))), G @ z, z[0]
+
+marea = [c for c in vel if c not in ("SA", "SSA")]       # SA y SSA se quedan en el residuo (no son solo marea)
+res = np.full(h.size, np.nan)
+for a in range(1952, 2019):
+    s = anio == a
+    if np.isfinite(h[s]).sum() < 24 * 60:                # menos de dos meses de datos: no se analiza
+        continue
+    _, ajuste, media = armonico(th[s], h[s], marea)
+    res[s] = h[s] - ajuste + media                        # residuo, conservando el nivel medio del año
+
+dif = np.abs(res[1:-1] - (res[:-2] + res[2:]) / 2)        # prueba 6 de QARTOD sobre el residuo
+print(f"desviación estándar del residuo horario: {np.nanstd(res - np.nanmean(res)):.1f} cm")
+for u in [10, 20, 30]:
+    print(f"umbral {u} cm: {np.nansum(dif > u)} datos marcados")
+marca = np.where(dif > 20)[0] + 1
+a_m, n_m = np.unique(anio[marca], return_counts=True)
+orden = np.argsort(n_m)[::-1][:10]
+print("años con más marcas (umbral 20 cm): " + ", ".join(f"{a_m[i]} ({n_m[i]})" for i in orden))
+
+plt.figure(figsize=(9, 3))
+plt.bar(a_m, n_m); plt.yscale("log"); plt.ylabel("datos marcados"); plt.title("prueba de picos sobre el residuo (umbral 20 cm)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Los años con más marcas son 1991 y 1992, de lejos, seguidos por 2000, 1970, 2006, 1999 y 2007: los mismos periodos que el documento <code>qa303a</code> señala por contaminación del pozo de amortiguación (1991–1992, 2005–2007) y por derivas de tiempo (1969–1970, 1999–2000). Aparecen también años que el documento no destaca, como 1994 y 2001, con unas 20 o 30 marcas: merecen una mirada, pero no necesariamente son errores. Una prueba automática sencilla, aplicada sobre la variable adecuada, recupera lo que el operador de UHSLC encontró revisando los residuos. Una deriva de tiempo, por ejemplo, desfasa la marea medida respecto a la ajustada y deja en el residuo una señal semidiurna espuria, con cambios bruscos de hora en hora.</p>
+<p>La decisión de qué hacer con esos datos es tuya. Para lo que sigue no se eliminan: las medias diarias y mensuales promedian el ruido de alta frecuencia, y UHSLC los mantuvo en la serie. Si analizaras la marea de 1991, en cambio, convendría excluir esos meses.</p>
+</details>
+
+<h2 id="marea">3 · La marea</h2>
+
+<p><strong>Tarea.</strong> Haz el análisis armónico de un año completo (1985 tiene el 100 % de las horas). Reporta las amplitudes de las constituyentes principales y la varianza explicada, y clasifica la marea con el cociente \(F = (K_1+O_1)/(M_2+S_2)\). Parker (2007, p. 43) recoge varias clasificaciones; la de Defant (1961), que él mismo usa, llama semidiurna a la marea con \(F < 0.25\), mixta principalmente semidiurna entre 0.25 y 1.5, mixta principalmente diurna entre 1.5 y 3, y diurna por encima de 3. Luego repite el análisis para todos los años con al menos el 90 % de cobertura y grafica la amplitud de M2 año por año: ¿ves el ciclo nodal del módulo 13?</p>
+
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3: análisis armónico y ciclo nodal"><textarea>
+s = anio == 1985
+A, ajuste, _ = armonico(th[s], h[s], list(vel))
+r = h[s] - ajuste
+print(f"1985 · varianza explicada: {1 - np.nanvar(r) / np.nanvar(h[s]):.1%} · residuo: {np.nanstd(r):.1f} cm")
+print("  ".join(f"{c}: {A[c]:.1f}" for c in vel) + "  (cm)")
+F = (A["K1"] + A["O1"]) / (A["M2"] + A["S2"])
+print(f"F = (K1 + O1)/(M2 + S2) = {F:.3f}")
+
+filas = []
+for a in range(1952, 2019):
+    s = anio == a
+    if np.isfinite(h[s]).mean() < 0.9:
+        continue
+    Aa, _, _ = armonico(th[s], h[s], marea)
+    filas.append((a, Aa["M2"], Aa["K1"], Aa["O1"]))
+f = np.array(filas)
+print(f"\n{len(f)} años con ≥ 90 % de datos · M2 entre {f[:,1].min():.1f} y {f[:,1].max():.1f} cm")
+fig, ax = plt.subplots(figsize=(8, 3.2))
+for j, c in [(1, "M2"), (2, "K1"), (3, "O1")]:
+    ax.plot(f[:, 0], f[:, j] / f[:, j].mean(), "o-", ms=3, label=c)
+ax.set(xlabel="año", ylabel="amplitud / media"); ax.legend(fontsize=8); ax.set_title("amplitudes anuales en Tumaco")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>La marea explica más del 99 % de la varianza horaria de 1985. M2 domina (unos 117 cm), seguida por S2 y N2; las diurnas son pequeñas (K1 de unos 12 cm, O1 de unos 2.5 cm). Con \(F \approx 0.1\), la marea de Tumaco es <strong>semidiurna</strong> según la clasificación de Defant. Las constituyentes de aguas someras (M4, MS4, M6) son de apenas 1 cm o menos en este mareógrafo.</p>
+<p>La amplitud anual de M2 oscila unos pocos por ciento con un periodo cercano a 18.6 años, y K1 y O1 oscilan con más amplitud y en sentido contrario, como en San Diego (módulo 13). Los años con poca cobertura o con problemas de calidad aportan puntos que se apartan de la curva: por eso el filtro del 90 %.</p>
+</details>
+
+<h2 id="espectro">4 · El espectro</h2>
+
+<p><strong>Tarea.</strong> Calcula el espectro de Welch del nivel horario de 1985 y el del residuo de la marea del mismo año (módulo 10), con sus intervalos de confianza. ¿Qué queda en el residuo en las bandas de marea? ¿Qué hay en baja frecuencia?</p>
+
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 4: espectros de la serie y del residuo"><textarea>
+from scipy.signal import welch
+from scipy.stats import chi2
+s = anio == 1985
+x = h[s] - np.nanmean(h[s]); xr = res[s] - np.nanmean(res[s])
+L = 24 * 30                                                 # segmentos de 30 días
+f1, P1 = welch(x, fs=24, nperseg=L, window="hann")           # frecuencia en ciclos por día
+f2, P2 = welch(xr, fs=24, nperseg=L, window="hann")
+K = len(x) // (L // 2) - 1; nu = 36 * K / 19                  # Hann con 50 % de traslape (módulo 10)
+lo, hi = nu / chi2.ppf(0.975, nu), nu / chi2.ppf(0.025, nu)
+print(f"{K} segmentos · ν ≈ {nu:.1f} · intervalo del 95 %: × {lo:.2f} a × {hi:.2f}")
+for banda, (a, b) in {"diurna": (0.9, 1.1), "semidiurna": (1.85, 2.1), "cuartodiurna": (3.8, 4.1)}.items():
+    m = (f1 >= a) & (f1 <= b)
+    print(f"banda {banda:12s}: varianza en la serie {np.trapezoid(P1[m], f1[m]):9.2f} cm² · en el residuo {np.trapezoid(P2[m], f2[m]):7.3f} cm²")
+plt.figure(figsize=(8, 3.6))
+plt.loglog(f1[1:], P1[1:], label="nivel horario 1985"); plt.loglog(f2[1:], P2[1:], label="residuo de la marea")
+plt.fill_between(f2[1:], P2[1:] * lo, P2[1:] * hi, alpha=0.2)
+plt.xlabel("frecuencia (ciclos por día)"); plt.ylabel("cm²/cpd"); plt.legend(fontsize=8); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>El análisis armónico quita casi toda la varianza de las bandas de marea: en la semidiurna queda menos del 0.5 % (unos 30 de 7500 cm²). Lo que queda es energía de marea que no es exactamente periódica y ruido de esas bandas. Aparecen además picos pequeños en otras frecuencias, por ejemplo cerca de 3 ciclos por día, que probablemente corresponden a constituyentes que no incluimos en el ajuste; si quisieras quitarlos, habría que buscarlas en la tabla de Parker y agregarlas. En baja frecuencia el residuo se vuelve rojo: ahí están las variaciones de días a meses del nivel medio, que son las que estudian las partes siguientes. Este espectro rojo es también la razón por la que el error formal del análisis armónico es optimista (módulo 13).</p>
+</details>
+
+<h2 id="mensual">5 · Del dato horario al mensual</h2>
+
+<p><strong>Tarea.</strong> Construye medias diarias y mensuales del residuo. Para el día, exige al menos 20 horas con dato. Para el mes, usa el criterio de UHSLC: el documento <code>qa303a</code> dice que la media mensual se calcula solo si faltan 7 días o menos. Calcula la anomalía mensual quitando el ciclo anual medio. Compara: ¿por qué conviene promediar el residuo y no el nivel horario crudo?</p>
+
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 5: medias diarias y mensuales"><textarea>
+dia = (np.arange(h.size) + 5) // 24                           # días GMT completos desde 1951-11-01
+nd = dia.max() + 1
+sd = np.bincount(dia, np.nan_to_num(res), nd); cd = np.bincount(dia, np.isfinite(res), nd)
+diario = np.where(cd >= 20, sd / np.maximum(cd, 1), np.nan)
+fdia = np.datetime64("1951-11-01") + np.arange(nd).astype("timedelta64[D]")
+im = fdia.astype("datetime64[M]").astype(int); im -= im.min()
+nm = im.max() + 1
+sm = np.bincount(im, np.nan_to_num(diario), nm); cm = np.bincount(im, np.isfinite(diario), nm); tot = np.bincount(im, minlength=nm)
+mensual = np.where(tot - cm <= 7, sm / np.maximum(cm, 1), np.nan)   # criterio de UHSLC
+tm = 1951 + 10 / 12 + (np.arange(nm) + 0.5) / 12                    # tiempo en años (centro del mes)
+mes = (np.arange(nm) + 10) % 12                                      # 0 = enero
+clim = np.array([np.nanmean(mensual[mes == k]) for k in range(12)])
+anom = mensual - clim[mes]
+print(f"{np.isfinite(mensual).sum()} meses válidos de {nm}")
+print("ciclo anual medio (cm, de enero a diciembre): " + " ".join(f"{c - clim.mean():+.1f}" for c in clim))
+print(f"desviación estándar de la anomalía mensual: {np.nanstd(anom):.1f} cm")
+plt.figure(figsize=(9, 3.2)); plt.plot(tm, anom, lw=0.9); plt.axhline(0, color="0.6", lw=0.6)
+plt.ylabel("cm"); plt.title("anomalía mensual del nivel medio en Tumaco"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Promediar el nivel crudo de un mes incompleto mezcla la marea con el nivel medio: si faltan días de mareas vivas o muertas, la media se sesga. El residuo ya no tiene la marea astronómica, así que sus promedios dependen mucho menos de qué horas faltan. UHSLC usa además un filtro de 119 puntos para las medias diarias (documento <code>qa303a</code>); aquí usamos la media simple del residuo, más sencilla. Comparar las dos sería un buen ejercicio adicional con el filtrado del módulo 12.</p>
+<p>El ciclo anual medio va de unos −8.5 cm en marzo a unos +5 cm en junio. La anomalía mensual muestra un nivel medio que no es constante: hay saltos, tendencias y eventos de varios meses. Las dos partes siguientes los analizan.</p>
+</details>
+
+<h2 id="tendencia">6 · Tendencias y su incertidumbre</h2>
+
+<p><strong>Tarea.</strong> Ajusta una tendencia lineal a la anomalía mensual y calcula su error estándar de dos formas: suponiendo residuos independientes y corrigiendo por la autocorrelación con el modelo AR(1) del módulo 03 (factor \(\sqrt{(1+a)/(1-a)}\), módulo 05). Hazlo para todo el registro y por tramos. Mira la serie con cuidado alrededor de 1979–1980 antes de decidir los tramos.</p>
+
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 6: tendencias por tramos"><textarea>
+def tendencia(a, b):
+    s = (tm >= a) & (tm < b)
+    x, y = tm[s], anom[s]; o = np.isfinite(y)
+    p = np.polyfit(x[o], y[o], 1); r = np.full(y.size, np.nan); r[o] = y[o] - np.polyval(p, x[o])
+    se = np.sqrt(np.nansum(r**2) / (o.sum() - 2) / np.sum((x[o] - x[o].mean())**2))
+    par = np.isfinite(r[:-1]) & np.isfinite(r[1:])
+    al = np.corrcoef(r[:-1][par], r[1:][par])[0, 1]
+    print(f"{a:.0f}–{b:.0f}: {10*p[0]:+6.2f} mm/año · ± {10*se:.2f} (independientes) · ± {10*se*np.sqrt((1+al)/(1-al)):.2f} (AR(1), a = {al:.2f}) · {o.sum()} meses")
+
+for nombre, a, b in [("ene. 1975–nov. 1979", 1975, 1979.95), ("jun. 1980–jun. 1982", 1980.4, 1982.5), ("ene. 1985–dic. 1989", 1985, 1990)]:
+    s = (tm >= a) & (tm < b)
+    print(f"nivel medio mensual {nombre}: {np.nanmean(mensual[s]):.1f} cm ({np.isfinite(mensual[s]).sum()} meses)")
+print()
+tendencia(1952, 2019)
+tendencia(1952, 1979.95)
+tendencia(1980.4, 2019)
+tendencia(1993, 2019)
+</textarea></div>
+<p>Con todo el registro, la tendencia sale cerca de −0.8 mm/año, pero ese número no significa nada. La serie tiene un <strong>salto</strong> en el hueco que empieza el 12 de diciembre de 1979: el nivel medio de 1975–1979 queda claramente por debajo del de los años siguientes, y la tendencia antes del salto (unos −8 mm/año) es muy distinta de la posterior. Para estimar el tamaño del salto hay que evitar el periodo de El Niño de 1982–83, que eleva el nivel (parte 7): por eso el bloque compara 1975–1979 con mediados de 1980 a mediados de 1982 y con 1985–1989. El nivel medio pasa de unos 148 cm a 168 y 162 cm: un salto de entre 14 y 20 cm, según el periodo de comparación. Una recta ajustada sobre un salto mezcla dos regímenes. El documento <code>qa303a</code> no explica el salto. Parker (2007, p. 23) recuerda que un mareógrafo se refiere a la tierra mediante nivelación a puntos de referencia, y que la referencia cambia si el terreno se hunde o se levanta; un mareógrafo, por sí solo, mide el nivel del mar <em>relativo</em> a la tierra y no puede separar los dos efectos. Interpretar el salto y la tendencia anterior exige información que no está en los datos: la historia de la estación y mediciones geodésicas del movimiento del terreno.</p>
+<p>Hay un dato externo que no se puede ignorar: el hueco empieza el mismo día del <strong>gran sismo de Tumaco del 12 de diciembre de 1979</strong> (magnitud cercana a 8). Herd et al. (1981) documentan lo que pasó, y su artículo explica casi todo lo que vemos en los datos:</p>
+<ul>
+  <li><strong>El hueco.</strong> La llegada del tsunami no quedó registrada en Tumaco "porque el mareógrafo fue destruido por la sacudida del sismo" (p. 443). Eso explica el hueco de cinco meses del documento <code>qa303a</code>.</li>
+  <li><strong>El salto.</strong> Un tramo de 200 km de costa se hundió tectónicamente, hasta 1.6 m en San Juan. Para Tumaco reportan un hundimiento de <strong>15 a 30 cm</strong> (fig. 1 y p. 443: "sectores de Tumaco, que se hundieron unos 0.15 a 0.30 m, se inundan con las mareas muy altas"). Un hundimiento del terreno se ve en un mareógrafo como una subida del nivel del mar relativo, y nuestro salto, de 14 a 20 cm, va en ese sentido y cae en ese rango.</li>
+</ul>
+<p>Con eso, la hipótesis de que el salto es el hundimiento cosísmico tiene un respaldo sólido. Quedan dos reservas honestas. Primero, el mareógrafo se reinstaló después del sismo, y ni el artículo ni el documento <code>qa303a</code> dicen cómo se refirió el nuevo cero al anterior; si la nivelación no se conservó, parte del salto podría ser instrumental. Segundo, Herd et al. describen asentamientos de rellenos mal compactados y licuación de suelos en Tumaco (p. 445), así que el movimiento del terreno justo en el sitio del mareógrafo pudo diferir del valor de la ciudad. Un dato más para la discusión: los autores sugieren que la costa ya se estaba hundiendo de forma gradual antes del sismo, por árboles que murieron desde 1966 (pp. 443–444), pero el mareógrafo muestra lo contrario entre 1952 y 1979, un nivel relativo que <em>baja</em> unos 8 mm/año. Reconciliar las dos cosas requiere información geodética que no está en estos datos.</p>
+<p>Hay dos lecciones más. Primero, la incertidumbre que supone residuos independientes es entre 2.5 y 3 veces menor que la corregida por autocorrelación: la anomalía mensual tiene \(a \approx 0.7\)–0.8, y reportar el error ingenuo haría parecer significativas tendencias que no lo son. Segundo, el tramo 1993–2018 es el que el documento respalda mejor, porque UHSLC verificó la estabilidad de la referencia con altimetría y con Galápagos en ese periodo. Su tendencia es de unos +3 mm/año, pero con un error de unos ±1.6 mm/año: 26 años con fuerte variabilidad interanual dejan mucha incertidumbre, aun corrigiendo bien los grados de libertad.</p>
+</details>
+
+<h2 id="nino">7 · El Niño en Tumaco</h2>
+
+<p><strong>Tarea.</strong> Compara la anomalía mensual del nivel del mar con el índice tipo Niño 3.4 que calculaste en los módulos 09 y 14 con ERSST. Calcula la correlación con desfases de −3 a +3 meses y su significancia usando un número efectivo de grados de libertad (módulo 03). Para no confundir el salto de 1979–1980 con El Niño, quita una tendencia lineal a cada tramo por separado antes de correlacionar. Luego mira la anomalía del nivel del mar en los eventos cálidos de 1982–83, 1997–98 y 2015–16.</p>
+
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 7: correlación con el índice Niño 3.4"><textarea>
+from js import ERSST_PACIFICO as E
+from scipy.stats import t as t_student
+lat = np.array(E.lat.to_py()); lon = np.array(E.lon.to_py())
+q = np.frombuffer(base64.b64decode(E.b64), dtype="<i2").reshape(E.meses, lat.size, lon.size)
+sst = np.where(q == E.faltante, np.nan, q * E.escala)
+caja = (abs(lat) <= 5)[:, None] & ((lon >= 190) & (lon <= 240))[None, :]
+n34 = np.nanmean(sst[:, caja], axis=1); me = np.arange(E.meses) % 12
+n34 = n34 - np.array([n34[me == k].mean() for k in range(12)])[me]
+te = 1960 + (np.arange(E.meses) + 0.5) / 12
+
+nmar = anom.copy()                                            # nivel sin tendencia, tramo por tramo
+for a, b in [(1951, 1979.95), (1980.4, 2019)]:
+    s = (tm >= a) & (tm < b) & np.isfinite(nmar)
+    nmar[s] -= np.polyval(np.polyfit(tm[s], nmar[s], 1), tm[s])
+i0 = np.argmin(abs(tm - te[0]))                               # alinear: enero de 1960
+sl = nmar[i0:i0 + np.sum(te < 2019)]; ni = n34[:sl.size]
+
+def r1(z):
+    o = np.isfinite(z[:-1]) & np.isfinite(z[1:]); return np.corrcoef(z[:-1][o], z[1:][o])[0, 1]
+print("desfase (meses; + = el nivel va después) | r | N* | p")
+for d in range(-3, 4):
+    a_, b_ = (ni[:sl.size - d], sl[d:]) if d >= 0 else (ni[-d:], sl[:sl.size + d])
+    o = np.isfinite(b_); r = np.corrcoef(a_[o], b_[o])[0, 1]
+    Ne = o.sum() * (1 - r1(a_) * r1(b_)) / (1 + r1(a_) * r1(b_))          # N* (módulo 03)
+    tt = r * np.sqrt((Ne - 2) / (1 - r**2)); p = 2 * t_student.sf(abs(tt), Ne - 2)
+    print(f"{d:+3d} | {r:.2f} | {Ne:5.0f} | {p:.1e}")
+o = np.isfinite(sl); pend = np.polyfit(ni[o], sl[o], 1)[0]
+print(f"\nregresión: {pend:.1f} cm de nivel por °C de anomalía Niño 3.4 (desfase 0)")
+for ev in [(1982.75, 1983.25), (1997.75, 1998.25), (2015.75, 2016.25)]:
+    s = (tm >= ev[0]) & (tm < ev[1]); s2 = (te >= ev[0]) & (te < ev[1])
+    print(f"{int(ev[0])}–{int(ev[1])} (oct.–mar.): nivel {np.nanmean(nmar[s]):+.1f} cm · Niño 3.4 {n34[s2].mean():+.2f} °C · meses con dato {np.isfinite(nmar[s]).sum()}")
+
+fig, ax1 = plt.subplots(figsize=(9, 3.2)); ax2 = ax1.twinx()
+ax1.plot(te[:sl.size], sl, lw=0.9, label="nivel (cm)"); ax2.plot(te[:sl.size], ni, color="C1", lw=0.9, label="Niño 3.4 (°C)")
+ax1.set_ylabel("nivel (cm)"); ax2.set_ylabel("°C"); ax1.set_title("Tumaco y el índice Niño 3.4"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>La correlación es positiva y significativa en todos los desfases probados, con un máximo de 0.51 con desfase 0 y −1 mes: cuando el Pacífico ecuatorial central está anómalamente cálido, el nivel medio en Tumaco está alto, al mismo tiempo o con el nivel un mes adelantado respecto al índice. Con datos mensuales y una correlación tan ancha, no conviene darle mucha importancia a un mes de diferencia. El índice explica así una cuarta parte de la varianza mensual del nivel; el resto se debe a otros procesos y al ruido. Con \(N^*\) en lugar de \(N\), los valores de \(p\) siguen siendo pequeños, pero son honestos.</p>
+<p>Los eventos no son iguales. Entre octubre y marzo, los tres tienen anomalías Niño 3.4 parecidas (de 2.0 a 2.4 °C), pero el nivel en Tumaco sube unos 26 cm en 1982–83, 16 cm en 1997–98 y 12 cm en 2015–16. La regresión, de unos 4.5 cm por °C, subestima los tres: describe la relación promedio de todos los meses, no la de los eventos fuertes. Es una razón para no usarla como predicción de un evento concreto. Además, en 1982–83 falta un mes, y el registro se interrumpe de nuevo de mayo de 1983 a junio de 1984.</p>
+<p class="nota">Explicar <em>por qué</em> el nivel en Tumaco responde a El Niño (ondas atrapadas en la costa, cambios de densidad, vientos) es física que este curso no cubre. Para escribirlo en un informe necesitarías citar una referencia sobre la dinámica del Pacífico oriental tropical.</p>
+</details>
+
+<h2 id="informe">8 · El informe</h2>
+
+<p>Un análisis no termina en los números: termina en un texto que otra persona pueda leer, verificar y usar. Escribe un informe corto, de dos o tres páginas, con esta estructura:</p>
+
+<ol>
+  <li><strong>Datos y procedencia.</strong> Estación, periodo, institución, instrumento, cobertura, huecos y los problemas que señala la documentación. Cita la fuente y la versión de los datos.</li>
+  <li><strong>Control de calidad.</strong> Qué pruebas aplicaste, con qué umbrales, qué encontraste y qué decidiste hacer con los datos marcados.</li>
+  <li><strong>Marea.</strong> Constituyentes principales con su amplitud, varianza explicada, tipo de marea y variación nodal.</li>
+  <li><strong>Nivel medio.</strong> Ciclo anual, anomalías, tendencias por tramo con su incertidumbre corregida por autocorrelación, y el salto de 1979–1980 descrito sin interpretarlo más allá de lo que soportan los datos.</li>
+  <li><strong>Variabilidad interanual.</strong> Relación con El Niño: correlación, desfase, significancia con \(N^*\) y comportamiento en eventos concretos.</li>
+  <li><strong>Limitaciones.</strong> Qué no se puede concluir con estos datos y qué información haría falta.</li>
+</ol>
+
+<p>Dos criterios para revisar tu propio informe, tomados de todo el curso: <strong>cada número lleva su incertidumbre</strong>, calculada con un número realista de grados de libertad, y <strong>cada afirmación física lleva su fuente</strong> o se presenta como hipótesis. Un resultado bien acotado vale más que una conclusión llamativa sin respaldo.</p>
+
+<div class="pie-mod"><a href="m14-temas.html">← 14 · Temas selectos</a><a href="index.html">Temario →</a></div>
+</main>
+</div>
+</body>
+</html>

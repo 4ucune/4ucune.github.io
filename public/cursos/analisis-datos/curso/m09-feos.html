@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 · Funciones empíricas ortogonales · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+<script src="assets/datos/ersst_pacifico_tropical.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">09 · Funciones empíricas ortogonales</div>
+  <ol>
+    <li><a href="#intro">Muchas series, pocos patrones</a></li>
+    <li><a href="#teoria">FEOs y valores propios</a></li>
+    <li><a href="#svd">FEOs con la SVD</a></li>
+    <li><a href="#propaga">Ondas que se propagan</a></li>
+    <li><a href="#preparar">Preparar los datos</a></li>
+    <li><a href="#elipses">Elipses de variabilidad</a></li>
+    <li><a href="#cuantos">¿Cuántos modos creer?</a></li>
+    <li><a href="#sst">El Pacífico tropical</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 09</span><h1 id="intro">Funciones empíricas ortogonales</h1></div>
+
+<p class="lead">Un arreglo de anclajes, una malla de satélite o una sección repetida producen cientos de series de tiempo que varían juntas. Las <strong class="c">funciones empíricas ortogonales</strong> (FEOs) las reescriben como unos pocos patrones espaciales, cada uno con su serie de tiempo, ordenados por la varianza que explican.</p>
+
+<p>Rudnick (SIOC 221B, nota XVII) y Gille (SIOC 221B, clase 13) plantean el problema así: tenemos series de tiempo en un grupo de lugares y queremos una descripción más simple que \(N\) series por separado, sea como fin en sí misma o como entrada para un estimador lineal. Pallàs (2013, p. 83) distingue tres formas de organizar los datos en una matriz: espacio-tiempo (una variable en \(M\) lugares y \(N\) tiempos), parámetro-tiempo (\(M\) variables en un lugar) y parámetro-espacio (\(M\) variables en \(N\) lugares al mismo tiempo). El método es el mismo en los tres casos; aquí usamos sobre todo el primero.</p>
+
+<p>Thomson y Emery (2014, secc. 4.4) resumen la historia del método. En estadística se llama <strong>análisis de componentes principales</strong> (ACP); en oceanografía y meteorología, análisis de FEOs, nombre que acuñó Lorenz (1956) al aplicarlo a la predicción del tiempo. Su núcleo, la descomposición en valores singulares, se remonta a Beltrami (1873) y Jordan (1874), y Pearson (1901) le dio la interpretación geométrica que usamos hoy. El método reúne las herramientas de los módulos 02 a 04: covarianza, valores propios y SVD.</p>
+
+<h2 id="teoria">FEOs y valores propios</h2>
+
+<p>Sea \(\mathbf y(t)\) el vector con los datos de los \(M\) lugares en el tiempo \(t\), con la media de cada serie ya restada. Siempre se puede escribir como combinación de \(M\) vectores ortonormales \(\mathbf b_i\) (Rudnick, nota XVII, ecs. 1–3; Thomson y Emery, 2014, ecs. 4.30–4.31):</p>
+$$\mathbf y(t) = \sum_{i=1}^{M} a_i(t)\,\mathbf b_i, \qquad \mathbf b_i^{\mathsf T}\mathbf b_j = \delta_{ij}, \qquad a_i(t) = \mathbf b_i^{\mathsf T}\mathbf y(t).$$
+<p>Hay infinitas bases posibles; la base canónica, con un 1 en la posición \(i\), devuelve simplemente las series originales. Las FEOs son la base que hace que las amplitudes \(a_i(t)\) sean <strong>no correlacionadas</strong> entre sí (Rudnick, ec. 4; Thomson y Emery, ec. 4.33):</p>
+$$\overline{a_i\,a_j} = \mathbf b_i^{\mathsf T}\,\overline{\mathbf y\mathbf y^{\mathsf T}}\,\mathbf b_j = \lambda_i\,\delta_{ij} \quad\Longrightarrow\quad \mathbf C\,\mathbf B = \mathbf B\,\mathbf D ,$$
+<p>donde \(\mathbf C = \overline{\mathbf y\mathbf y^{\mathsf T}}\) es la matriz de covarianza entre lugares, \(\mathbf B\) tiene los \(\mathbf b_i\) como columnas y \(\mathbf D\) es diagonal. Es un problema de valores propios, el del módulo 04: <strong>las FEOs son los vectores propios de la matriz de covarianza</strong>, las amplitudes \(a_i(t)\) se llaman <strong>componentes principales</strong> (CPs), y cada valor propio \(\lambda_i\) es la varianza de su amplitud (Rudnick, ec. 5; Pallàs, 2013, p. 84; Thomson y Emery, ecs. 4.34–4.37). Como la covarianza es simétrica y definida no negativa, los \(\lambda_i\) son reales y no negativos, y se ordenan de mayor a menor (Thomson y Emery, p. 339, ec. 4.40).</p>
+
+<p>Tres propiedades hacen útil la descomposición:</p>
+<ul>
+  <li><strong>La varianza se reparte sin perderse.</strong> La suma de las varianzas de las \(M\) series es igual a la suma de los valores propios (Thomson y Emery, 2014, ec. 4.41). Por eso \(\lambda_i / \sum_j \lambda_j\) es la <strong>fracción de varianza explicada</strong> por el modo \(i\).</li>
+  <li><strong>Son la base más eficiente.</strong> Si se quiere aproximar los datos con solo \(K &lt; M\) vectores, el error cuadrático medio es \(\overline{\mathbf y^{\mathsf T}\mathbf y} - \sum_{i=1}^{K}\lambda_i\), y ningún otro conjunto de \(K\) vectores ortonormales da un error menor que las primeras \(K\) FEOs (Rudnick, ecs. 6–9; Thomson y Emery, ecs. 4.43–4.44, que lo atribuyen a Davis, 1976). Rudnick lo demuestra maximizando la varianza explicada con multiplicadores de Lagrange, que vuelve a dar el mismo problema de valores propios; Gille (clase 12) hace la misma derivación como análisis de componentes principales.</li>
+  <li><strong>Las CPs también son ortogonales.</strong> No solo las FEOs lo son en el espacio: las amplitudes lo son en el tiempo (Pallàs, 2013, p. 88).</li>
+</ul>
+
+<p class="nota">Una advertencia que repiten todas las fuentes: <strong>las FEOs no son modos físicos</strong>. Los modos normales de un sistema físico salen de sus ecuaciones de movimiento y condiciones de frontera, y su ortogonalidad suele expresar la conservación de la energía; por ejemplo, los modos verticales del océano son ortogonales con un producto interior ponderado por la frecuencia de flotabilidad al cuadrado. Las FEOs son ortogonales con un simple producto punto, que depende de dónde quedaron los instrumentos. Un proceso físico dominante debería aparecer en los primeros modos, pero no hay una correspondencia uno a uno (Rudnick, ecs. 15–16; Gille, clase 14; Pallàs, 2013, p. 83; Thomson y Emery, 2014, pp. 336 y 350).</p>
+
+<h2 id="svd">FEOs con la SVD</h2>
+
+<p>Si se ordenan los datos en una matriz \(\mathbf Y\) de \(M \times N\), con una fila por lugar y una columna por tiempo, la covarianza es \(\mathbf C = \mathbf Y\mathbf Y^{\mathsf T}/N\) (Rudnick usa \(1/N\); Thomson y Emery, ec. 4.56, usan \(1/(N - 1)\)). Con la SVD \(\mathbf Y = \mathbf U\mathbf S\mathbf V^{\mathsf T}\) del módulo 04 (Rudnick, ecs. 10–14; Gille, clase 13; Pallàs, 2013, pp. 88–90):</p>
+$$\mathbf C = \frac1N\,\mathbf U\,\mathbf S\mathbf S^{\mathsf T}\,\mathbf U^{\mathsf T}, \qquad \lambda_i = \frac{s_i^2}{N}, \qquad \mathbf U^{\mathsf T}\mathbf Y = \mathbf S\mathbf V^{\mathsf T} .$$
+<p>Las columnas de \(\mathbf U\) son las FEOs y las filas de \(\mathbf S\mathbf V^{\mathsf T}\) son las amplitudes. Gille (clase 13) insiste en un detalle que causa errores frecuentes: la fracción de varianza se calcula con los valores singulares <strong>al cuadrado</strong>, \(s_i^2/\sum s_j^2\), no con los \(s_i\).</p>
+
+<p>Hay dos razones para preferir la SVD (Thomson y Emery, 2014, secc. 4.4.3, que siguen a Kelly, 1988): da FEOs, valores propios y amplitudes en un solo paso, sin formar la matriz de covarianza; y es mucho más barata cuando hay muchos más lugares que tiempos, como en las imágenes de satélite. Con \(M = 5000\) puntos y \(N = 50\) imágenes, la matriz de covarianza sería de \(5000 \times 5000\). Pallàs (2013, pp. 85–87) añade que \(\mathbf Y\mathbf Y^{\mathsf T}\) (\(M \times M\)) contiene covarianzas temporales entre lugares, mientras que \(\mathbf Y^{\mathsf T}\mathbf Y\) (\(N \times N\)) contiene covarianzas espaciales entre tiempos; la SVD da ambas descomposiciones a la vez, en \(\mathbf U\) y en \(\mathbf V\).</p>
+
+<p>El bloque construye datos con dos patrones conocidos, \(\sin(\pi x)\) y \(\sin(2\pi x)\), con amplitudes aleatorias de desviación estándar 3 y 1.5, más ruido independiente de desviación 0.3 en cada lugar, y comprueba todo lo anterior:</p>
+
+<div class="py" data-titulo="FEOs por valores propios y por SVD"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(1)
+M, N = 30, 400                                   # lugares, tiempos
+x = np.linspace(0, 1, M)
+p1 = np.sin(np.pi * x);     p1 /= np.linalg.norm(p1)
+p2 = np.sin(2 * np.pi * x); p2 /= np.linalg.norm(p2)
+Y = np.outer(p1, 3.0 * rng.standard_normal(N)) + np.outer(p2, 1.5 * rng.standard_normal(N)) \
+    + 0.3 * rng.standard_normal((M, N))          # filas: lugares; columnas: tiempos
+Y = Y - Y.mean(axis=1, keepdims=True)            # quitar la media de cada serie
+
+# 1) valores propios de la covarianza
+C = Y @ Y.T / (N - 1)
+lam, B = np.linalg.eigh(C)                       # eigh los da de menor a mayor
+orden = np.argsort(lam)[::-1]; lam, B = lam[orden], B[:, orden]
+# 2) SVD de la matriz de datos
+U, s, Vt = np.linalg.svd(Y, full_matrices=False)
+
+print("λ (covarianza)  :", np.round(lam[:4], 3))
+print("s²/(N-1) (SVD)   :", np.round(s[:4]**2 / (N - 1), 3))
+print("varianza total   :", round(np.trace(C), 3), "= suma de λ:", round(lam.sum(), 3))
+print("fracción de varianza:", np.round(lam[:4] / lam.sum(), 3))
+print("|FEO1 · U1| =", round(abs(B[:, 0] @ U[:, 0]), 6), "  |FEO2 · U2| =", round(abs(B[:, 1] @ U[:, 1]), 6))
+
+A = B.T @ Y                                       # amplitudes (componentes principales)
+print("correlación entre CP1 y CP2:", round(np.corrcoef(A[0], A[1])[0, 1], 4))
+for K in [1, 2, 3]:
+    resto = Y - B[:, :K] @ A[:K]
+    print(f"K = {K}: error cuadrático medio {np.sum(resto**2) / (N - 1):8.3f}  ·  suma de λ no usados {lam[K:].sum():8.3f}")
+
+fig, ax = plt.subplots(1, 2, figsize=(8, 3))
+for i, (p, nom) in enumerate([(p1, "sin(πx)"), (p2, "sin(2πx)")]):
+    signo = np.sign(B[:, i] @ p)                 # el signo de una FEO es arbitrario
+    ax[i].plot(x, p, "k", lw=1, label=nom); ax[i].plot(x, signo * B[:, i], "o", ms=3, label=f"FEO {i+1}")
+    ax[i].set_xlabel("x"); ax[i].legend()
+plt.show()
+</textarea></div>
+
+<p>Los dos caminos dan los mismos valores propios y las mismas FEOs (el producto punto es 1). Los dos primeros modos explican el 60 % y el 20 % de la varianza; los otros 28 valores propios no pasan de 0.14 y su promedio, 0.083, está cerca de la varianza del ruido en cada lugar, \(0.3^2 = 0.09\): son el ruido repartido en el resto de las direcciones. Las amplitudes no están correlacionadas, y el error de reconstruir con \(K\) modos es exactamente la suma de los valores propios descartados, como dice la propiedad de eficiencia. Fíjate en el comentario sobre el signo: una FEO multiplicada por \(-1\) sigue siendo un vector propio, así que el signo de cada modo es arbitrario y solo tiene sentido el producto FEO × amplitud.</p>
+
+<h2 id="propaga">Ondas que se propagan</h2>
+
+<p>Gille (clase 12) analiza patrones sencillos para entender qué ve el método. Un tablero de ajedrez, en el que cada fila es \(+1\) o \(-1\) veces las demás, tiene un solo valor propio distinto de cero. Una señal que se propaga, en cambio, necesita <strong>dos modos</strong>: "los patrones que se propagan se representan necesariamente como pares de patrones ortogonales (un modo seno y un modo coseno)". Thomson y Emery (2014, p. 336) lo dicen de otra forma: las FEOs convencionales solo detectan oscilaciones estacionarias, y para estudiar ondas que se propagan hacen falta matrices de covarianza con retraso o FEOs complejas, una de las variantes de la sección 4.4.6.</p>
+
+<div class="py" data-titulo="una onda estacionaria y una que se propaga"><textarea>
+import numpy as np
+
+M, N = 40, 240
+x = np.linspace(0, 2, M)[:, None]                # dos longitudes de onda
+t = np.arange(N)[None, :] / 24                   # periodo de 1 unidad de tiempo
+casos = {"estacionaria  cos(2πx)·cos(2πt)": np.cos(2*np.pi*x) * np.cos(2*np.pi*t),
+         "progresiva    cos(2πx − 2πt)   ": np.cos(2*np.pi*(x - t))}
+for nombre, Y in casos.items():
+    Y = Y - Y.mean(axis=1, keepdims=True)
+    s = np.linalg.svd(Y, compute_uv=False)
+    print(f"{nombre}: fracción de varianza de los modos 1–3 = {np.round(s[:3]**2 / np.sum(s**2), 3)}")
+
+U, s, Vt = np.linalg.svd(casos["progresiva    cos(2πx − 2πt)   "], full_matrices=False)
+desfase = np.degrees(np.angle(np.fft.rfft(Vt[0])[10] / np.fft.rfft(Vt[1])[10]))
+print(f"desfase entre las amplitudes de los modos 1 y 2: {abs(desfase):.0f}°")
+</textarea></div>
+
+<p>La onda estacionaria cabe en un solo modo. La que se propaga reparte su varianza a partes iguales entre dos modos cuyas amplitudes están desfasadas 90°: ninguno de los dos, por separado, describe la onda. Es también el primer caso de la regla práctica de Gille (clase 14): dos modos que explican casi la misma varianza no son distinguibles y deben interpretarse como pareja.</p>
+
+<h2 id="preparar">Preparar los datos</h2>
+
+<p>Thomson y Emery (2014, secc. 4.4.2) dan una receta para el cálculo, que sigue a Preisendorfer (1988):</p>
+<ol>
+  <li>Que todas las series empiecen y terminen al mismo tiempo; típicamente \(N &gt; M\).</li>
+  <li>Quitar a cada serie su media y su tendencia lineal (o cualquier otra tendencia que no interese).</li>
+  <li>Opcionalmente, dividir cada serie por su desviación estándar, para que ninguna domine el análisis; entonces cada serie tiene varianza 1 y \(\sum\lambda_i = M\).</li>
+  <li>Para series vectoriales, como corrientes, conviene rotar cada una a sus ejes principales (sección siguiente).</li>
+  <li>Formar la matriz de datos y la covarianza con \(1/(N - 1)\).</li>
+</ol>
+<p>El paso 3 es una decisión, no un trámite: si las series son de variables distintas (temperatura y velocidad, por ejemplo), hay que normalizar; si son de una sola variable, normalizar da el mismo peso a un lugar tranquilo que a uno muy variable, y cambia los modos. Rudnick (ecs. 17–19) generaliza la idea con una matriz de pesos \(\mathbf W\): se resuelve el problema para \(\mathbf W^{1/2}\mathbf y\) y se deshace el cambio al final. North et al. (1982, ecs. 11–14) usan esos pesos en datos en malla: cada punto se pondera con la raíz de su área, \((\Delta A)^{1/2}\), para que las FEOs no dependan de la densidad de la malla. En una malla de latitud y longitud, el área de cada celda es proporcional a \(\cos(\text{latitud})\).</p>
+
+<p><strong>Datos con huecos.</strong> Si faltan datos en algunos tiempos, las amplitudes no se pueden calcular con la proyección directa. Una salida es interpolar primero (módulo 07). Thomson y Emery (2014, ecs. 4.45–4.48) describen otra, de Davis (1976): calcular la covarianza con los pares de datos disponibles y estimar cada amplitud solo con los lugares que tienen dato, corrigiendo con un factor que minimiza el error esperado. Según los trabajos que citan, el error resulta pequeño aun con bastantes huecos, porque los modos dominantes tienen escalas espaciales grandes.</p>
+
+<h2 id="elipses">Elipses de variabilidad</h2>
+
+<p>El caso más pequeño de FEOs es el de una sola serie vectorial, por ejemplo la velocidad \((u, v)\) en un correntómetro: \(M = 2\). Thomson y Emery (2014, secc. 4.4.1) lo llaman análisis de <strong>ejes principales</strong>. Con las fluctuaciones \(u'\), \(v'\) (media restada), la covarianza es una matriz de \(2 \times 2\) y sus valores propios salen de una ecuación cuadrática (ecs. 4.50–4.53):</p>
+$$\tan(2\theta_p) = \frac{2\,\overline{u'v'}}{\overline{u'^2} - \overline{v'^2}}, \qquad
+\lambda_{1,2} = \tfrac12\left\{\overline{u'^2} + \overline{v'^2} \pm \left[\left(\overline{u'^2} - \overline{v'^2}\right)^2 + 4\,\overline{u'v'}^{\,2}\right]^{1/2}\right\}.$$
+<p>\(\theta_p\) es el ángulo del eje mayor, medido en sentido antihorario desde el este; \(\lambda_1\) es la varianza a lo largo del eje mayor y \(\lambda_2\) a lo largo del menor, y en esos ejes las componentes rotadas no están correlacionadas. Al calcular \(\theta_p\) hay que resolver la ambigüedad del arcotangente según los signos del numerador y el denominador (en programación, con <code>atan2</code>). Thomson y Emery deducen las mismas ecuaciones maximizando la varianza a lo largo de un eje que se rota (ecs. 4.70–4.78), y es la misma fórmula del ángulo que ya vimos con Gille en el módulo 04. Una elipse con semiejes \(\sqrt{\lambda_1}\) y \(\sqrt{\lambda_2}\) orientada según \(\theta_p\) resume la variabilidad: es la <strong>elipse de variabilidad</strong>, que se dibuja en el mapa sobre cada instrumento o celda.</p>
+
+<p>Su uso más común es costero: como las corrientes medias y de baja frecuencia en aguas someras tienden a seguir la línea de costa y la batimetría, el eje mayor suele definir la dirección "a lo largo de la costa" y el menor la dirección "a través de la costa" (Thomson y Emery, 2014, pp. 342–343, con un ejemplo de un correntómetro frente a la isla de Vancouver y otro de derivadores frente a California). Advierten también un riesgo: cuando el flujo a lo largo de la costa es intenso y variable, un error pequeño en el ángulo cambia mucho el flujo estimado a través de la costa.</p>
+
+<div class="demo" id="demo-elipse">
+  <div class="t">Ejes principales de una nube de velocidades</div>
+  <canvas width="700" height="380"></canvas>
+  <div class="ctl">
+    <label>correlación u–v <input type="range" id="e-r" min="-0.95" max="0.95" step="0.05" value="0.6"> <span id="e-r-v"></span></label>
+    <label>σ<sub>v</sub> / σ<sub>u</sub> <input type="range" id="e-k" min="0.3" max="2" step="0.05" value="1"> <span id="e-k-v"></span></label>
+  </div>
+  <div class="lect" id="e-lect"></div>
+</div>
+<p>Los 300 puntos son velocidades simuladas con la correlación y la razón de desviaciones que elijas (\(\sigma_u = 1\)). La elipse tiene semiejes \(\sqrt{\lambda_1}\) y \(\sqrt{\lambda_2}\), calculados con las fórmulas anteriores sobre la propia muestra. Con correlación cero y \(\sigma_v = \sigma_u\), el ángulo queda indefinido: todas las direcciones tienen la misma varianza, el caso degenerado que retomaremos con North.</p>
+
+<div class="py" data-titulo="los ejes principales de la tabla 4.2 de Thomson y Emery"><textarea>
+import numpy as np
+
+# Thomson y Emery (2014), tabla 4.2: corrientes diarias (cm/s) a 1700 m en tres sitios, 8 días
+D = np.array([[-0.3,  0.0,  0.4, -0.4, -0.8, -1.4],
+              [-0.1,  0.3,  0.4, -0.3, -1.1,  0.0],
+              [-0.1, -0.4,  0.0, -0.5,  0.0, -2.5],
+              [ 0.2,  0.6,  0.0, -0.6, -0.7,  0.4],
+              [ 0.3, -0.1, -0.6, -0.3,  0.0, -0.3],
+              [ 0.5,  0.0,  0.9, -0.6,  0.6,  0.3],
+              [ 0.2,  0.2, -0.1, -0.7,  1.2, -2.8],
+              [-0.5, -0.9,  0.0, -0.6,  0.0, -1.8]])   # columnas: u1 v1 u2 v2 u3 v3
+
+def ejes(u, v):
+    u, v = u - u.mean(), v - v.mean()
+    uu, vv, uv = np.mean(u*u), np.mean(v*v), np.mean(u*v)          # promedios con 1/N (ec. 4.50b,c)
+    theta = 0.5 * np.degrees(np.arctan2(2*uv, uu - vv))             # ec. 4.52, cuadrante con atan2
+    raiz = np.sqrt((uu - vv)**2 + 4*uv**2)
+    return theta, 0.5*(uu + vv + raiz), 0.5*(uu + vv - raiz)       # ec. 4.53
+
+print("sitio   θ (°)   λ1      λ2      √λ1 (cm/s)   √λ2 (cm/s)")
+for k in range(3):
+    th, l1, l2 = ejes(D[:, 2*k], D[:, 2*k + 1])
+    print(f"  {k+1}   {th:6.1f}   {l1:.3f}   {l2:.3f}   {np.sqrt(l1):8.3f}   {np.sqrt(l2):10.3f}")
+print("tabla 4.4 del libro: 59.9 / 0.226 / 0.054 · −3.3 / 0.172 / 0.020 · −69.7 / 1.574 / 0.362")
+</textarea></div>
+
+<p>El cálculo reproduce exactamente la tabla 4.4 de Thomson y Emery: los ángulos y, en las columnas "eje mayor" y "eje menor", los valores propios \(\lambda_1\) y \(\lambda_2\) calculados con \(1/N\). Un detalle del libro: esa tabla da las longitudes de los ejes en cm/s, pero los valores coinciden con las <strong>varianzas</strong> \(\lambda\), cuyas unidades son (cm/s)²; los semiejes en cm/s son \(\sqrt{\lambda}\), las dos últimas columnas. Conviene comprobar siempre qué representa cada número de una tabla publicada.</p>
+
+<h2 id="cuantos">¿Cuántos modos creer?</h2>
+
+<p>Siempre se pueden calcular FEOs, incluso de ruido puro, así que la pregunta importante es cuántas reflejan estructura real. Pallàs (2013, p. 90) propone cuatro preguntas: ¿la varianza del modo es mayor que la esperada si los datos no tuvieran estructura?, ¿hay una explicación física a priori?, ¿el patrón resiste cambios en el dominio del análisis? y ¿resiste si se analizan por separado partes de los datos? Para la primera hay dos herramientas cuantitativas.</p>
+
+<p><strong>La regla de North.</strong> North et al. (1982) estimaron el error de muestreo de valores y vectores propios con teoría de perturbaciones a primer orden. Si los datos son \(N\) realizaciones independientes, el error típico de un valor propio es (ec. 24)</p>
+$$\delta\lambda_\alpha \approx \lambda_\alpha\,\sqrt{2/N},$$
+<p>y el error de la FEO correspondiente es aproximadamente (ec. 26)</p>
+$$\delta\boldsymbol\Phi_\alpha \approx \frac{\delta\lambda_\alpha}{\Delta\lambda_\alpha}\,\boldsymbol\Phi_{\alpha'},$$
+<p>donde \(\Delta\lambda_\alpha\) es la separación hasta el valor propio más cercano, \(\lambda_{\alpha'}\). La consecuencia, que es su "regla práctica" (secc. 5): si \(\delta\lambda\) es comparable a la separación con un valor propio vecino o mayor que ella, el error de la FEO es del tamaño de la FEO vecina. Los dos modos forman un "multiplete efectivamente degenerado", y cada muestra elige una combinación distinta de ellos; solo el subespacio que generan juntos está bien determinado. North et al. muestran un ejemplo con 300 realizaciones de un campo parecido a la altura geopotencial de 500 mb en el que los patrones verdaderos "apenas son reconocibles" (fig. 3), y concluyen que pueden hacer falta miles de realizaciones independientes. Gille (clase 14) resume la regla: si dos valores propios vecinos difieren en menos de \(\delta\lambda = \lambda\sqrt{2/N}\), es poco probable que los modos representen patrones únicos y significativos.</p>
+
+<p>El \(N\) de la fórmula es el número de realizaciones <strong>independientes</strong>, no el número de mapas. Con datos autocorrelacionados hay que usar el \(N^*\) del módulo 03.</p>
+
+<div class="py" data-titulo="la regla de North con dos modos casi degenerados"><textarea>
+import numpy as np
+
+rng = np.random.default_rng(5)
+M = 20
+Q, _ = np.linalg.qr(rng.standard_normal((M, M)))       # FEOs verdaderas: base ortonormal al azar
+lam_v = np.array([10.0, 6.0, 5.5] + [0.5] * (M - 3))   # λ2 y λ3 muy cercanos
+L = Q * np.sqrt(lam_v)                                 # Y = L z tiene covarianza Q diag(λ) Qᵀ
+
+print("   N   |  δλ2 de North  separación λ2–λ3  |  |FEO1·verdadera|  |FEO2·verdadera|  |FEO3·verdadera|")
+for N in [50, 300, 3000, 30000]:
+    proy = []
+    for rep in range(50):
+        Y = L @ rng.standard_normal((M, N))
+        U = np.linalg.svd(Y - Y.mean(1, keepdims=True), full_matrices=False)[0]
+        proy.append([abs(U[:, i] @ Q[:, i]) for i in range(3)])
+    p = np.median(proy, axis=0)
+    print(f"{N:6d} |  {lam_v[1]*np.sqrt(2/N):10.2f}  {lam_v[1]-lam_v[2]:14.2f}       |"
+          f"  {p[0]:14.3f}  {p[1]:15.3f}  {p[2]:15.3f}")
+</textarea></div>
+
+<p>La tabla da, para cada tamaño de muestra, la mediana en 50 repeticiones del producto punto entre la FEO estimada y la verdadera (1 = idénticas). La FEO 1, bien separada de las demás (\(\Delta\lambda = 4\)), se estima bien desde \(N = 50\). Las FEOs 2 y 3, separadas por solo 0.5, se mezclan mientras \(\delta\lambda_2\) es mayor que esa separación, y solo se resuelven cuando \(N\) es de varios miles, como anticipan North et al.</p>
+
+<p><strong>La prueba N.</strong> La otra herramienta compara la fracción de varianza de cada modo con la que tendrían datos sin estructura del mismo tamaño. Gille (clases 13 y 14, citando a Preisendorfer, 1988) la describe así: generar 100 o 1000 conjuntos de ruido gaussiano de las mismas dimensiones que los datos, calcular sus FEOs, tomar para cada número de modo el percentil 95 de la fracción de varianza, y retener solo los modos que superan ese umbral. Si los datos son autocorrelacionados, el ruido debe filtrarse para imitar ese suavizado. Gille advierte que es una prueba imperfecta, porque la fracción del modo 2 depende de la del modo 1, y así sucesivamente, pero sirve como orden de magnitud para decidir si interpretar 2, 4 o 15 modos. La aplicamos en el ejercicio 2.</p>
+
+<h2 id="sst">El Pacífico tropical</h2>
+
+<p>Para un caso real usamos la reconstrucción mensual de temperatura superficial del mar ERSST v5 de NOAA (Huang et al., 2017), una malla global de 2° basada en observaciones in situ. El curso incluye un recorte: el Pacífico tropical entre 20°S y 20°N y entre 120°E y 80°W, tomando uno de cada dos puntos de la malla (cada 4°), mensual de enero de 1960 a diciembre de 2025. Los datos están en el archivo <code>assets/datos/ersst_pacifico_tropical.js</code> del curso, así que este bloque no necesita internet para los datos.</p>
+
+<p>Seguimos la receta de Thomson y Emery: quitamos el ciclo anual medio de cada punto (para obtener anomalías), quitamos la tendencia lineal y no normalizamos, porque todas las series son de la misma variable y en °C. No ponderamos por área: entre 20°S y 20°N, \(\cos(\text{latitud})\) solo varía entre 0.94 y 1. Para tener un punto de comparación independiente calculamos además, con los mismos datos, una versión del índice que NOAA usa para vigilar El Niño. El Centro de Predicción Climática (CPC) de NOAA define el <strong>Índice Oceánico de El Niño</strong> (ONI) como la media móvil de tres meses de las anomalías de temperatura superficial en la región Niño 3.4 (5°N–5°S, 120°–170°W), calculadas con ERSST; un episodio cálido (El Niño) o frío (La Niña) se marca cuando el índice supera +0.5 °C o queda por debajo de −0.5 °C durante al menos cinco temporadas consecutivas (NOAA CPC, tabla ONI). Nuestra versión usa anomalías respecto al ciclo anual de todo el periodo, sin tendencia, en lugar de los periodos base de 30 años del CPC, así que es solo una aproximación.</p>
+
+<div class="py" data-titulo="FEOs de la temperatura superficial del Pacífico tropical (ERSST v5)"><textarea>
+import base64
+import numpy as np
+import matplotlib.pyplot as plt
+from js import ERSST_PACIFICO as E          # datos del archivo assets/datos/ersst_pacifico_tropical.js
+
+lat = np.array(E.lat.to_py()); lon = np.array(E.lon.to_py())
+q = np.frombuffer(base64.b64decode(E.b64), dtype="<i2").reshape(E.meses, lat.size, lon.size)
+sst = np.where(q == E.faltante, np.nan, q * E.escala)              # °C; NaN en tierra
+mar = ~np.isnan(sst).any(axis=0)
+X = sst[:, mar]                                                     # tiempo × puntos de mar
+nt = X.shape[0]; mes = np.arange(nt) % 12; t = 1960 + (np.arange(nt) + 0.5) / 12
+
+anom = X - np.array([X[mes == m].mean(0) for m in range(12)])[mes]  # quitar el ciclo anual medio
+pend, inter = np.polyfit(t, anom, 1)
+anom = anom - np.outer(t, pend) - inter                             # quitar la tendencia lineal
+print(f"{nt} meses × {mar.sum()} puntos de mar · tendencia retirada: media {10*pend.mean():.2f} °C/década")
+
+U, s, Vt = np.linalg.svd(anom.T, full_matrices=False)               # filas: lugares; columnas: tiempos
+lam = s**2 / (nt - 1); frac = lam / lam.sum()
+for i in range(3):                                                  # signo: máximo absoluto positivo
+    if U[np.argmax(abs(U[:, i])), i] < 0: U[:, i] *= -1; Vt[i] *= -1
+cp = Vt * s[:, None]                                                # amplitudes (°C)
+
+# N* de la CP1 con la aproximación AR(1) del módulo 03, y la regla de North
+a = np.corrcoef(cp[0, :-1], cp[0, 1:])[0, 1]
+Nef = nt * (1 - a) / (1 + a)
+print(f"autocorrelación a un mes de la CP1: {a:.3f}  →  N* ≈ {Nef:.0f} realizaciones independientes")
+print("modo  varianza (%)   δλ de North (%)   separación con el siguiente (%)")
+for i in range(5):
+    print(f"  {i+1}    {100*frac[i]:7.1f}      ±{100*frac[i]*np.sqrt(2/Nef):6.1f}            {100*(frac[i]-frac[i+1]):6.1f}")
+
+# índice tipo Niño 3.4 con los mismos datos: 5°N–5°S, 170°W–120°W (190°E–240°E), media móvil de 3 meses
+caja = (np.abs(lat)[:, None] <= 5) & (lon[None, :] >= 190) & (lon[None, :] <= 240)
+nino = anom[:, caja[mar]].mean(1)
+suav = lambda y: np.convolve(y, np.ones(3) / 3, mode="same")
+nino3, cp1 = suav(nino), suav(cp[0])
+print(f"correlación entre la CP1 y el índice tipo Niño 3.4: {np.corrcoef(cp1[1:-1], nino3[1:-1])[0, 1]:.3f}")
+picos = []
+for k in np.argsort(cp1)[::-1]:
+    if all(abs(k - j) > 24 for j in picos): picos.append(k)
+    if len(picos) == 4: break
+print("máximos de la CP1:", ", ".join(f"{int(t[k])}-{mes[k]+1:02d}" for k in sorted(picos)))
+
+fig, ax = plt.subplots(2, 1, figsize=(8, 6.5), gridspec_kw={"height_ratios": [1, 1]})
+mapa = np.full(mar.shape, np.nan); mapa[mar] = U[:, 0] * np.sqrt(lam[0])   # °C por desviación estándar de la CP1
+m = ax[0].pcolormesh(lon, lat, mapa, cmap="RdBu_r", vmin=-1.5, vmax=1.5, shading="nearest")
+fig.colorbar(m, ax=ax[0], label="°C"); ax[0].set_title(f"FEO 1 ({100*frac[0]:.0f} % de la varianza)")
+ax[0].set_xlabel("longitud (°E)"); ax[0].set_ylabel("latitud")
+ax[1].plot(t, cp1 / cp1.std(), lw=1.2, label="CP1 (normalizada)")
+ax[1].plot(t, nino3 / nino3.std(), lw=1, label="índice tipo Niño 3.4 (normalizado)")
+ax[1].axhline(0, color="0.5", lw=0.6); ax[1].set_xlabel("año"); ax[1].legend(loc="upper left")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>La primera FEO explica el 54 % de la varianza de las anomalías. Su patrón es una lengua de anomalías del mismo signo a lo largo del ecuador, con el máximo (más de 1 °C por cada desviación estándar de su amplitud) en el Pacífico central y oriental, entre 200° y 260°E, y valores grandes también junto a la costa de Sudamérica; hacia el oeste y en los subtrópicos las anomalías son pequeñas o de signo contrario. Su amplitud se parece mucho al índice tipo Niño 3.4 calculado con los mismos datos: la correlación es de 0.97. Sus cuatro máximos, separados entre sí por más de dos años, caen al final de 1972, 1982, 1997 y 2015, y en la tabla ONI del CPC de NOAA esos años terminan con valores de 1.8, 2.1, 2.4 y 2.6 °C, es decir, con episodios cálidos. Así que, en estos datos, el modo que más varianza explica describe la misma variabilidad que el índice con que NOAA vigila El Niño. Esa conclusión viene de comparar con un índice independiente, no de la FEO sola: recuerda que las FEOs no son modos físicos.</p>
+
+<p>La regla de North muestra lo frágiles que son los modos siguientes. La amplitud de la CP1 tiene una autocorrelación de 0.965 a un mes; con la aproximación AR(1) del módulo 03 eso deja unas 14 realizaciones independientes en 66 años. El número es aproximado (El Niño no es un proceso AR(1), y la fórmula es solo una aproximación), pero el orden de magnitud basta. Con él, el error de la fracción de varianza de la FEO 1 es de unos ±20 puntos, mucho menor que su separación de la FEO 2 (42 puntos): la FEO 1 está bien determinada. La FEO 2 (12 %, ±5) queda apenas separada de la 3 (6.8 puntos). En cambio, las FEOs 3, 4 y 5 (5.5, 3.9 y 3.5 %) están separadas por menos que su error: forman un multiplete efectivamente degenerado, y no tiene sentido interpretar sus patrones por separado. North et al. (1982, secc. 5) concluyen que en muchos casos de interés climático los errores de muestreo son inaceptables incluso con unos pocos cientos de realizaciones independientes; con apenas unas decenas, como aquí, solo resisten los modos muy separados de sus vecinos.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Calculas las FEOs con la SVD de la matriz de datos. ¿Cómo obtienes la fracción de varianza del modo 1?</div>
+  <button data-fb="Los valores singulares están en unidades de los datos; la varianza va con su cuadrado (Gille, clase 13).">\(s_1 / \sum_j s_j\)</button>
+  <button data-ok data-fb="Correcto: \(\lambda_i = s_i^2/(N-1)\), y el factor se cancela en la fracción.">\(s_1^2 / \sum_j s_j^2\)</button>
+  <button data-fb="La primera columna de U es la FEO; su norma es 1 por construcción.">Con la norma de la primera columna de \(\mathbf U\)</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Los dos primeros modos explican 31 % y 29 % de la varianza, y \(\delta\lambda\) de North es de 5 puntos porcentuales. ¿Qué concluyes?</div>
+  <button data-fb="Sus patrones individuales no están bien determinados: la separación (2 %) es menor que el error de muestreo.">Que el modo 1 es más importante que el 2 y se puede interpretar por separado</button>
+  <button data-ok data-fb="Forman un multiplete efectivamente degenerado: solo el par está bien determinado. Si además sus amplitudes están desfasadas, puede ser una señal que se propaga.">Que forman una pareja que hay que interpretar junta</button>
+  <button data-fb="North no dice que los modos sean ruido, solo que no se pueden separar entre sí. Juntos pueden explicar 60 % de la varianza.">Que los dos son ruido y se descartan</button>
+</div>
+
+<div class="quiz">
+  <div class="q">La FEO 1 de un arreglo de anclajes tiene el mismo signo en todos los instrumentos. ¿Qué puedes afirmar?</div>
+  <button data-fb="Las FEOs no son modos físicos (Rudnick, nota XVII): la correspondencia no está garantizada.">Que es el modo barotrópico del sistema</button>
+  <button data-ok data-fb="Es lo único que dice el análisis. Rudnick (FASINEX) señala que un primer modo en fase en todos los lugares es común; su interpretación física necesita otros argumentos.">Que la mayor parte de la varianza corresponde a fluctuaciones en fase en todo el arreglo</button>
+  <button data-fb="El signo de una FEO es arbitrario: −FEO con −amplitud describe lo mismo.">Que la variable aumenta en todos los instrumentos a la vez durante todo el registro</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Reproducir las tablas 4.5 y 4.6 de Thomson y Emery</span>
+<p>Con los datos de la tabla 4.2 (corrientes de tres sitios a 1700 m, en el bloque de los ejes principales), calcula las FEOs de las seis series normalizadas y compara los valores propios con la tabla 4.5 del libro: 2.2218, 1.7495, 1.1787, 0.6953, 0.1498 y 0.0048. Prueba dos preparaciones: (a) quitar solo la media, como dice el texto de la sección 4.4.4, y (b) quitar media y tendencia lineal, como indica la nota de la tabla 4.3. En ambos casos, divide por la desviación estándar (con \(N - 1\)) de la serie ya preparada.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+import numpy as np
+
+D = np.array([[-0.3,  0.0,  0.4, -0.4, -0.8, -1.4], [-0.1,  0.3,  0.4, -0.3, -1.1,  0.0],
+              [-0.1, -0.4,  0.0, -0.5,  0.0, -2.5], [ 0.2,  0.6,  0.0, -0.6, -0.7,  0.4],
+              [ 0.3, -0.1, -0.6, -0.3,  0.0, -0.3], [ 0.5,  0.0,  0.9, -0.6,  0.6,  0.3],
+              [ 0.2,  0.2, -0.1, -0.7,  1.2, -2.8], [-0.5, -0.9,  0.0, -0.6,  0.0, -1.8]])
+dia = np.arange(1, 9.0)
+libro = np.array([2.2218, 1.7495, 1.1787, 0.6953, 0.1498, 0.0048])
+
+def feos(Z):
+    Z = Z / Z.std(axis=0, ddof=1)                     # paso 3: varianza 1 en cada serie
+    C = Z.T @ Z / (len(Z) - 1)                        # paso 5: covarianza con N − 1
+    lam, B = np.linalg.eigh(C)
+    i = np.argsort(lam)[::-1]
+    return lam[i], B[:, i]
+
+a = D - D.mean(axis=0)
+pend, inter = np.polyfit(dia, D, 1)
+b = D - np.outer(dia, pend) - inter
+for nombre, Z in [("(a) solo media      ", a), ("(b) media y tendencia", b)]:
+    lam, B = feos(Z)
+    print(f"{nombre}: λ = {np.round(lam, 4)}  suma = {lam.sum():.4f}")
+print(f"tabla 4.5 del libro  : λ = {libro}")
+print("porcentajes (b):", np.round(100 * feos(b)[0] / 6, 1))
+
+lam, B = feos(b)
+B = B / np.abs(B).max(axis=0)                         # como la tabla 4.6: máximo de cada modo = 1
+B = B * np.sign(B[np.abs(B).argmax(axis=0), range(6)])
+print("FEO 1 normalizada al máximo:", np.round(B[:, 0], 3))
+print("tabla 4.6, modo 1          : [ 1.    0.958  0.405 -0.329  0.349  0.654]")
+</textarea></div>
+<p>La preparación (b) reproduce la tabla 4.5 a cuatro decimales (37.0, 29.2, 19.6, 11.6, 2.5 y 0.1 % de la varianza), así que el libro sí quitó la tendencia, como dice la nota de su tabla 4.3, aunque el texto de la sección 4.4.4 diga lo contrario. Con solo la media, los valores cambian bastante (2.235, 1.852, 1.037…). La lección es la del paso 2 de la receta: quitar o no la tendencia cambia los modos, y en un registro de 8 días una tendencia lineal no es un detalle menor. Con la normalización, la suma de los valores propios es 6, el número de series. Compara también la FEO 1 con la primera columna de la tabla 4.6; el signo es arbitrario y aquí se eligió para que el máximo sea positivo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La prueba N</span>
+<p>Aplica la prueba N de Gille a los datos sintéticos del primer bloque del módulo (dos patrones más ruido, \(M = 30\), \(N = 400\)): genera 200 matrices de ruido blanco gaussiano del mismo tamaño, calcula la fracción de varianza de sus modos y compara la de los datos con el percentil 95 del ruido, modo por modo. ¿Cuántos modos supera? Repite con un caso más difícil: amplitudes de desviación estándar 0.6 y 0.4 en lugar de 3 y 1.5.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+import numpy as np
+
+rng = np.random.default_rng(1)
+M, N = 30, 400
+x = np.linspace(0, 1, M)
+p1 = np.sin(np.pi * x);     p1 /= np.linalg.norm(p1)
+p2 = np.sin(2 * np.pi * x); p2 /= np.linalg.norm(p2)
+frac = lambda Y: (lambda s: s**2 / np.sum(s**2))(np.linalg.svd(Y - Y.mean(1, keepdims=True), compute_uv=False))
+
+ruido = np.array([frac(rng.standard_normal((M, N))) for _ in range(200)])
+p95 = np.percentile(ruido, 95, axis=0)
+for s1, s2 in [(3.0, 1.5), (0.6, 0.4)]:
+    Y = np.outer(p1, s1 * rng.standard_normal(N)) + np.outer(p2, s2 * rng.standard_normal(N)) \
+        + 0.3 * rng.standard_normal((M, N))
+    f = frac(Y)
+    print(f"amplitudes {s1}, {s2}: fracciones de los modos 1–4 = {np.round(f[:4], 3)}")
+    print(f"   percentil 95 del ruido       = {np.round(p95[:4], 3)}  →  modos que lo superan: "
+          f"{[i+1 for i in range(4) if f[i] > p95[i]]}")
+</textarea></div>
+<p>En el primer caso los dos modos verdaderos superan con holgura el umbral del ruido, y el tercero no. Observa un efecto de la advertencia de Gille: en los datos, los modos 3 y 4 quedan <em>por debajo</em> del percentil del ruido, porque los dos primeros modos ya se llevaron casi toda la varianza y la fracción que queda para los demás es pequeña. Por eso la prueba compara bien los primeros modos, pero no dice cuánta estructura hay en los modos altos. En el caso difícil, la varianza total del ruido (30 lugares × 0.09 = 2.7) es unas cinco veces la de las dos señales (0.36 + 0.16), y aun así la prueba detecta los dos modos: el ruido se reparte en 30 direcciones, mientras cada señal se concentra en una sola. Es la razón por la que las FEOs sirven para encontrar patrones coherentes débiles dentro de mucho ruido incoherente.</p>
+</details></div>
+
+<div class="pie-mod"><a href="m08-mapeo-objetivo.html">← 08 · Mapeo objetivo</a><a href="m10-fourier.html">10 · Análisis de Fourier →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-elipse canvas'), sR = document.getElementById('e-r'), sK = document.getElementById('e-k');
+  const M = { l: 56, r: 12, t: 10, b: 38 };
+  const az = Curso.azar(7), z1 = [], z2 = [];
+  for (let i = 0; i < 300; i++) { z1.push(az.n()); z2.push(az.n()); }
+  function dibujar() {
+    const r = +sR.value, k = +sK.value;
+    document.getElementById('e-r-v').textContent = r.toFixed(2); document.getElementById('e-k-v').textContent = k.toFixed(2);
+    const u = z1, v = z1.map((a, i) => k * (r * a + Math.sqrt(1 - r * r) * z2[i]));
+    const n = u.length, mu = u.reduce((a, b) => a + b) / n, mv = v.reduce((a, b) => a + b) / n;
+    let uu = 0, vv = 0, uv = 0;
+    for (let i = 0; i < n; i++) { const a = u[i] - mu, b = v[i] - mv; uu += a * a; vv += b * b; uv += a * b; }
+    uu /= n; vv /= n; uv /= n;
+    const th = 0.5 * Math.atan2(2 * uv, uu - vv), raiz = Math.sqrt((uu - vv) ** 2 + 4 * uv * uv);
+    const l1 = 0.5 * (uu + vv + raiz), l2 = Math.max(0.5 * (uu + vv - raiz), 0);
+    const a1 = Math.sqrt(l1), a2 = Math.sqrt(l2), c = Math.cos(th), s = Math.sin(th);
+    const ang = Array.from({ length: 181 }, (_, i) => (2 * Math.PI * i) / 180);
+    const ex = ang.map((t) => mu + a1 * Math.cos(t) * c - a2 * Math.sin(t) * s);
+    const ey = ang.map((t) => mv + a1 * Math.cos(t) * s + a2 * Math.sin(t) * c);
+    const asp = 0.54, Wc = cv.clientWidth || cv.width, Hc = Math.round(Wc * asp);
+    const esc = (Wc - M.l - M.r) / (Hc - M.t - M.b), lim = 3.5;
+    Curso.graf(cv, [
+      { x: u, y: v, color: 4, soloPuntos: true, puntos: 2 },
+      { x: ex, y: ey, color: 0, ancho: 2.2, nombre: 'elipse (√λ₁, √λ₂)' },
+      { x: [mu - 2 * a1 * c, mu + 2 * a1 * c], y: [mv - 2 * a1 * s, mv + 2 * a1 * s], color: 1, ancho: 1.6, guiones: [6, 4], nombre: 'eje mayor' },
+      { x: [mu + 2 * a2 * s, mu - 2 * a2 * s], y: [mv - 2 * a2 * c, mv + 2 * a2 * c], color: 2, ancho: 1.6, guiones: [6, 4], nombre: 'eje menor' },
+    ], { xlim: [-lim * esc, lim * esc], ylim: [-lim, lim], aspecto: asp, xlab: "u'", ylab: "v'" });
+    document.getElementById('e-lect').textContent =
+      `θp = ${(th * 180 / Math.PI).toFixed(1)}° · λ₁ = ${l1.toFixed(2)}, λ₂ = ${l2.toFixed(2)} · el eje mayor explica ${(100 * l1 / (l1 + l2)).toFixed(0)} % de la varianza`;
+  }
+  [sR, sK].forEach((x) => x.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

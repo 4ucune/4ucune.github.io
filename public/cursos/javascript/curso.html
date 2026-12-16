@@ -57,6 +57,13 @@ h2,h3,h4{line-height:1.25}
 #toc .ck{margin-left:auto;color:var(--ok);font-weight:700;visibility:hidden}
 #toc a.done .ck{visibility:visible}
 #toc a.active .ck{color:#fff}
+.module h3{scroll-margin-top:72px}
+.aviso-errores{margin:22px 0 0;font-size:13px;color:var(--muted)}
+#toc .sub{list-style:none;margin:2px 0 8px 36px;padding:0;display:none}
+#toc li.abierto > .sub{display:block}
+#toc .sub a{display:block;padding:3px 8px;font-size:13px;line-height:1.35;color:var(--muted);border-left:2px solid var(--line);border-radius:0}
+#toc .sub a:hover{color:var(--fg);background:none}
+#toc .sub a.activo{color:var(--fg);border-left-color:var(--accent)}
 
 /* ---------- contenido ---------- */
 main{margin-left:var(--side);padding:84px 32px 80px}
@@ -265,6 +272,8 @@ html.incrustado #toc a.active{background:none;color:var(--fg);font-weight:600;bo
 html.incrustado #toc .n{background:none;color:var(--muted);font-weight:500}
 html.incrustado #toc a.active .n{background:none;color:var(--accent)}
 html.incrustado #toc a.active .ck{color:var(--ok)}
+html.incrustado #toc .sub a{padding:3px 8px;font-size:13px;font-weight:400;border-left:2px solid var(--line)}
+html.incrustado #toc .sub a.activo{color:var(--fg);border-left-color:var(--accent)}
 /* títulos y recuadros con la escala del sitio */
 html.incrustado .module{max-width:780px}
 html.incrustado .module>h2{font-size:26px;font-weight:600;letter-spacing:0}
@@ -335,8 +344,8 @@ console.log("Presión aproximada:", presion, "dbar");
 <li>Con <strong>Node.js</strong> también ejecutas JavaScript fuera del navegador (scripts, servidores, procesamiento de archivos).</li>
 </ul>
 
-<h3>Tu ruta: de los datos a la web (ADSO)</h3>
-<p>El curso tiene tres tramos que siguen el camino de un dato: desde que lo procesas hasta que una persona sin formación técnica lo entiende en su teléfono.</p>
+<h3>La ruta: de los datos a la web</h3>
+<p>El curso tiene cuatro tramos que siguen el camino de un dato: desde que lo procesas hasta que una persona sin formación técnica lo entiende en su teléfono.</p>
 <table class="tbl">
 <tr><th>Tramo</th><th>Módulos</th><th>Para qué te sirve</th></tr>
 <tr><td><b>1. El lenguaje por dentro</b></td><td>1 – 11</td><td>Cómo está estructurado JavaScript, cómo usa la memoria y cómo escribir código correcto. Es la base de todo lo demás.</td></tr>
@@ -344,7 +353,7 @@ console.log("Presión aproximada:", presion, "dbar");
 <tr><td><b>3. Backend y comunicación</b></td><td>16 – 19</td><td>Cómo funciona la web (HTTP), crear tu propia API con Node.js y Express, guardar datos en una base de datos SQL y presentar resultados a público no experto en una aplicación completa.</td></tr>
 <tr><td><b>4. TypeScript</b></td><td>20</td><td>JavaScript con tipos: detectar errores antes de ejecutar, documentar tus datos y trabajar como en los proyectos profesionales.</td></tr>
 </table>
-<p>Estos temas coinciden con las competencias del programa <b>ADSO</b> (lógica de programación, frontend, backend, bases de datos, APIs). Aquí las aplicas a datos oceanográficos reales.</p>
+<p>Estos temas cubren las competencias básicas del desarrollo web: lógica de programación, frontend, backend, bases de datos y APIs. Aquí se aplican a datos oceanográficos reales.</p>
 
 <h3>Mapa del curso</h3>
 <div class="mapa" id="mapa"></div>
@@ -4203,7 +4212,7 @@ console.log(await pedir(app, "GET", "/api/mediciones?desde=2025-02-02"));
 </textarea>
 
 <h3>17.6 Estructura de un proyecto backend</h3>
-<p>Cuando la API crece, se separa en <b>capas</b>, cada una con una responsabilidad (en ADSO lo verás como el patrón <b>MVC</b> o la arquitectura en capas):</p>
+<p>Cuando la API crece, se separa en <b>capas</b>, cada una con una responsabilidad (es la idea detrás del patrón <b>MVC</b> y de la arquitectura en capas):</p>
 <textarea class="code" data-lang="texto">
 api-oceano/
 ├── package.json          ← dependencias y scripts ("start": "node src/app.js")
@@ -4378,7 +4387,7 @@ console.log(await pedir(app, "GET", "/api/estaciones/E77/resumen"));
 <table><tr><th colspan="2">mediciones</th></tr>
 <tr><td class="pk">🔑 id</td><td>INTEGER</td></tr><tr><td class="fk">🔗 estacion_id</td><td>TEXT</td></tr><tr><td>fecha</td><td>TEXT (ISO)</td></tr><tr><td>temp</td><td>REAL</td></tr><tr><td>sal</td><td>REAL</td></tr></table>
 </div>
-<figcaption><b>Clave primaria</b> (🔑): identifica cada fila sin repetirse. <b>Clave foránea</b> (🔗): apunta a la clave primaria de otra tabla. En ADSO lo modelarás como un diagrama entidad-relación.</figcaption>
+<figcaption><b>Clave primaria</b> (🔑): identifica cada fila sin repetirse. <b>Clave foránea</b> (🔗): apunta a la clave primaria de otra tabla. Este modelo se dibuja como un diagrama entidad-relación.</figcaption>
 </figure>
 <div class="box py"><b>¿Por qué no guardar la estación dentro de cada medición?</b>
 <p>Si repites "Bahía Norte, 10.42, -75.55" en un millón de filas, ocupas espacio de más y, si corriges la latitud, tendrás que cambiar un millón de filas (y alguna quedará mal). Separar los datos en tablas sin repeticiones se llama <b>normalización</b>. Es lo contrario de un CSV "plano" con todas las columnas.</p></div>
@@ -4573,7 +4582,7 @@ app.listen(3000, () => console.log("API con SQLite en http://localhost:3000"));
 <tr><th>Base de datos</th><th>Tipo</th><th>Cuándo usarla</th></tr>
 <tr><td><b>SQLite</b></td><td>Relacional, en un archivo</td><td>Aprender, prototipos, aplicaciones de escritorio y servidores con pocos usuarios que escriben a la vez.</td></tr>
 <tr><td><b>PostgreSQL</b></td><td>Relacional, servidor</td><td>La opción profesional más versátil. Con <b>PostGIS</b> maneja datos geoespaciales (puntos, trayectorias, polígonos) y con <b>TimescaleDB</b>, series temporales masivas. Muy recomendable para datos oceanográficos.</td></tr>
-<tr><td><b>MySQL / MariaDB</b></td><td>Relacional, servidor</td><td>Muy extendida en hosting y en cursos (frecuente en ADSO).</td></tr>
+<tr><td><b>MySQL / MariaDB</b></td><td>Relacional, servidor</td><td>Muy extendida en hosting y en cursos.</td></tr>
 <tr><td><b>MongoDB</b></td><td>Documental (NoSQL)</td><td>Guarda documentos tipo JSON con estructura flexible.</td></tr>
 </table>
 <p>En proyectos grandes se suelen usar un <b>ORM</b> o un <em>query builder</em> (Prisma, Drizzle, Sequelize, Knex): permiten trabajar con la base de datos desde objetos de JavaScript y gestionar los cambios de esquema (<em>migraciones</em>). Aprende primero SQL: un ORM no te exime de entender lo que ocurre debajo.</p>
@@ -4949,7 +4958,7 @@ app.listen(PUERTO, () => console.log(`Visor en http://localhost:${PUERTO}`));
 <li><b>TypeScript</b>: tipos sobre JavaScript; detecta errores antes de ejecutar.</li>
 <li><b>Un framework de frontend</b> (React, Vue o Svelte) cuando tus interfaces crezcan, y librerías de gráficas y mapas (Plotly.js, ECharts, Leaflet).</li>
 <li><b>Pruebas automáticas, Docker y seguridad</b> (OWASP Top 10).</li>
-<li><b>Análisis y diseño</b> (requisitos, casos de uso, UML, metodologías ágiles): es la "A" de ADSO, y es lo que convierte código en un producto útil para la gente.</li>
+<li><b>Análisis y diseño</b> (requisitos, casos de uso, UML, metodologías ágiles): es lo que convierte código en un producto útil para la gente.</li>
 </ol>
 <div class="box key"><b>Has recorrido el camino completo</b>
 <p>De cómo se guarda un número en memoria (M1–M2) a una aplicación web con API, base de datos y una interfaz pensada para personas. Cada capa se apoya en la anterior: cuando algo falle en el backend o en el frontend, los modelos mentales de memoria, alcance, referencias y event loop te dirán dónde buscar.</p></div>
@@ -4979,7 +4988,7 @@ app.listen(PUERTO, () => console.log(`Visor en http://localhost:${PUERTO}`));
 <p class="lead">TypeScript es JavaScript con <strong>tipos</strong>. No es otro lenguaje: todo lo que aprendiste sigue valiendo. Lo que añade es un "revisor" que lee tu código y te avisa de los errores <em>antes</em> de ejecutarlo, como un corrector ortográfico para la lógica.</p>
 
 <div class="objetivos"><b>Objetivos</b>
-<ul><li>Qué es TypeScript y qué <em>no</em> cambia respecto a JavaScript.</li><li>Tipos básicos, funciones e inferencia.</li><li>Describir tus datos con <code>interface</code> y <code>type</code>.</li><li>Uniones, tipos literales y el manejo seguro de <code>null</code>/<code>undefined</code>.</li><li>Genéricos y tipos utilitarios.</li><li>El gran límite: validar los datos externos en tiempo de ejecución.</li><li>Usar TypeScript en Node.js, Express y Astro (tu sitio personal).</li></ul></div>
+<ul><li>Qué es TypeScript y qué <em>no</em> cambia respecto a JavaScript.</li><li>Tipos básicos, funciones e inferencia.</li><li>Describir tus datos con <code>interface</code> y <code>type</code>.</li><li>Uniones, tipos literales y el manejo seguro de <code>null</code>/<code>undefined</code>.</li><li>Genéricos y tipos utilitarios.</li><li>El gran límite: validar los datos externos en tiempo de ejecución.</li><li>Usar TypeScript en Node.js, Express y Astro.</li></ul></div>
 
 <h3>20.1 Qué es (y qué no es) TypeScript</h3>
 <figure class="diagram">
@@ -5286,7 +5295,7 @@ if (esMedicion(dato)) {
   console.log("✘ Dato rechazado: no cumple el formato de Medicion");
 }
 </textarea>
-<p>En proyectos reales se usan librerías como <b>Zod</b> o <b>Valibot</b>: defines un <em>esquema</em> una sola vez y obtienes a la vez la validación en tiempo de ejecución y el tipo de TypeScript. Astro usa Zod para validar el contenido de tu sitio (sección 20.11).</p>
+<p>En proyectos reales se usan librerías como <b>Zod</b> o <b>Valibot</b>: defines un <em>esquema</em> una sola vez y obtienes a la vez la validación en tiempo de ejecución y el tipo de TypeScript. Astro usa Zod para validar el contenido de un sitio (sección 20.11).</p>
 
 <h3>20.11 TypeScript en proyectos reales</h3>
 <h4>La configuración: <code>tsconfig.json</code></h4>
@@ -5342,7 +5351,7 @@ function validar(x: unknown): string[] { /* como en el Módulo 17 */ return []; 
 export default router;
 </textarea>
 
-<h4>En Astro (tu sitio personal)</h4>
+<h4>En Astro</h4>
 <p>Astro trae TypeScript configurado desde el inicio. Un uso muy práctico: definir un <em>esquema</em> para el frontmatter de tus páginas de proyecto. Si a una ficha le falta un campo o tiene un error de escritura, el sitio no se construye y te dice exactamente qué falla.</p>
 <textarea class="code" data-lang="ts" data-label="src/content.config.ts · orientativo (la sintaxis exacta depende de la versión de Astro/Starlight)">
 import { defineCollection, z } from "astro:content";
@@ -5509,7 +5518,7 @@ equipos.forEach(e => console.log(ficha(e)));
 </textarea></details></div>
 
 <div class="box key"><b>Cómo seguir</b>
-<p>La mejor forma de aprender TypeScript es usarlo en un proyecto real: empieza por tipar los datos (interfaces de tus mediciones, estaciones y respuestas de la API) y deja que el editor te guíe. Tu sitio personal en Astro y la API del Módulo 17 son los candidatos perfectos. Referencia oficial: el <a href="https://www.typescriptlang.org/docs/handbook/intro.html" target="_blank" rel="noopener">TypeScript Handbook</a> y su <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener">Playground</a> en línea.</p></div>
+<p>La mejor forma de aprender TypeScript es usarlo en un proyecto real: empieza por tipar los datos (interfaces de tus mediciones, estaciones y respuestas de la API) y deja que el editor te guíe. Un sitio en Astro y la API del Módulo 17 son buenos candidatos. Referencia oficial: el <a href="https://www.typescriptlang.org/docs/handbook/intro.html" target="_blank" rel="noopener">TypeScript Handbook</a> y su <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener">Playground</a> en línea.</p></div>
 </section>
 
 <!-- ===================================================== ANEXO -->
@@ -6103,7 +6112,20 @@ try { done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e)
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch (e) {} };
 
 const toc = $("#toc");
-toc.innerHTML = sections.map((s, k) => `<li><a href="#${s.id}" data-id="${s.id}"><span class="n">${s.id === "apx" ? "★" : k}</span><span>${esc(s.dataset.title)}</span><span class="ck">✓</span></a></li>`).join("");
+// Subtemas (h3) de cada módulo, con identificador estable, para el acordeón del índice
+sections.forEach(s => $$("h3", s).forEach((h, j) => { if (!h.id) h.id = `${s.id}-${j + 1}`; }));
+toc.innerHTML = sections.map((s, k) => {
+  const subs = $$("h3", s).map(h => `<li><a href="#${h.id}" data-sub="${h.id}">${esc(h.textContent.trim())}</a></li>`).join("");
+  return `<li data-mod="${s.id}"><a href="#${s.id}" data-id="${s.id}"><span class="n">${s.id === "apx" ? "★" : k}</span><span>${esc(s.dataset.title)}</span><span class="ck">✓</span></a>${subs ? `<ol class="sub">${subs}</ol>` : ""}</li>`;
+}).join("");
+// Acordeón dinámico: solo queda desplegado el módulo que se está viendo
+const abrirModulo = id => $$("#toc > li").forEach(li => li.classList.toggle("abierto", li.dataset.mod === id));
+// Subtema visible resaltado en el índice
+const obsSub = "IntersectionObserver" in window ? new IntersectionObserver(ents => ents.forEach(en => {
+  if (!en.isIntersecting) return;
+  $$("#toc .sub a").forEach(x => x.classList.toggle("activo", x.dataset.sub === en.target.id));
+}), { rootMargin: "0px 0px -75% 0px" }) : null;
+if (obsSub) sections.forEach(s => $$("h3", s).forEach(h => obsSub.observe(h)));
 const mapa = $("#mapa");
 if (mapa) mapa.innerHTML = sections.slice(1).map(s => `<a href="#${s.id}"><b>${s.id === "apx" ? "ANEXO" : "MÓDULO " + s.id.slice(1)}</b>${esc(s.dataset.title)}</a>`).join("");
 
@@ -6112,6 +6134,10 @@ sections.forEach((s, k) => {
   p.className = "pager";
   p.innerHTML = `<button data-go="${k - 1}" ${k === 0 ? "disabled" : ""}>← ${k > 0 ? esc(sections[k - 1].dataset.title) : ""}</button><button class="done-btn" data-done="${s.id}"></button><button data-go="${k + 1}" ${k === sections.length - 1 ? "disabled" : ""}>${k < sections.length - 1 ? esc(sections[k + 1].dataset.title) : ""} →</button>`;
   s.appendChild(p);
+  const av = document.createElement("p");
+  av.className = "aviso-errores";
+  av.innerHTML = `Este material puede contener errores. Si encuentras alguno, te agradezco que me escribas a <a href="mailto:keiner.ruizm@gmail.com?subject=${encodeURIComponent("Error en el curso de JavaScript: " + s.dataset.title)}">keiner.ruizm@gmail.com</a>.`;
+  s.appendChild(av);
 });
 
 function refreshProgress() {
@@ -6121,12 +6147,17 @@ function refreshProgress() {
   $("#progTxt").textContent = `${done.size}/${sections.length}`;
 }
 function show(id) {
-  const target = sections.find(s => s.id === id) || sections[0];
+  let target = sections.find(s => s.id === id);
+  const sub = !target && id ? document.getElementById(id) : null;
+  if (sub) target = sub.closest(".module");
+  target = target || sections[0];
   sections.forEach(s => s.classList.toggle("show", s === target));
   $$("#toc a").forEach(a => a.classList.toggle("active", a.dataset.id === target.id));
   try { localStorage.setItem("cursojs-ultimo", target.id); } catch (e) {}
   document.body.classList.remove("nav-open");
-  window.scrollTo({ top: 0, behavior: "instant" });
+  abrirModulo(target.id);
+  if (sub) { const ir = () => sub.scrollIntoView({ block: "start" }); requestAnimationFrame(ir); setTimeout(ir, 300); }
+  else window.scrollTo({ top: 0, behavior: "instant" });
 }
 document.addEventListener("click", e => {
   const go = e.target.closest("[data-go]");

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 · Mapeo objetivo · Análisis de datos oceanográficos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Análisis de datos oceanográficos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">08 · Mapeo objetivo</div>
+  <ol>
+    <li><a href="#intro">De los datos al mapa</a></li>
+    <li><a href="#estim">Estimación lineal óptima</a></li>
+    <li><a href="#ruido">El ruido</a></li>
+    <li><a href="#mapa">Un mapa con su error</a></li>
+    <li><a href="#cov">¿De dónde sale la covarianza?</a></li>
+    <li><a href="#escasos">Datos escasos, kriging y asimilación</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 08</span><h1 id="intro">Mapeo objetivo</h1></div>
+
+<p class="lead">Los perfiladores Argo, las estaciones de un crucero o las boyas miden en puntos irregulares, y casi todo lo que queremos hacer después necesita un mapa en una malla regular. El <strong class="c">mapeo objetivo</strong> construye ese mapa con la mínima varianza del error, y entrega algo que ningún otro método de interpolación da: un mapa de cuánto confiar en cada punto del mapa.</p>
+
+<p>Gille (SIOC 221B, clase 15) presenta el cambio de enfoque respecto a los módulos anteriores. Hasta ahora usábamos los datos para estimar los parámetros de una relación; ahora usamos el conocimiento previo de la <em>covarianza</em> entre cantidades para inferir una cantidad que no medimos. El ejemplo típico es pasar los datos irregulares de Argo a una malla regular. La misma técnica recibe varios nombres: los oceanógrafos la llaman mapeo o interpolación objetiva, los estadísticos <em>kriging</em>, y también se conoce como estimación de Gauss-Markov (Gille, SIOC 221B, clases 15 y 16). Gille cita como referencia estándar en oceanografía a Bretherton et al. (1976) y, para aplicaciones atmosféricas, a Daley (1991).</p>
+
+<h2 id="estim">Estimación lineal óptima</h2>
+
+<p>Empecemos con una sola variable. Queremos predecir \(y\) a partir de \(x\), ambas con media cero, con un modelo lineal \(\hat y = \alpha x\). Minimizando el error cuadrático medio \(\langle(\alpha x - y)^2\rangle\) respecto a \(\alpha\) se obtiene la <strong>ganancia</strong> (Gille, SIOC 221B, clase 15):</p>
+$$\alpha = \frac{\langle xy\rangle}{\langle x^2\rangle}, \qquad \langle(\hat y - y)^2\rangle = \langle y^2\rangle(1 - \rho^2) = \langle y^2\rangle - \langle\hat y^2\rangle .$$
+<p>Es la pendiente de la regresión del módulo 05. Pero aquí hay un cambio de perspectiva: no necesitamos los valores de \(y\), solo las estadísticas \(\langle xy\rangle\) y \(\langle x^2\rangle\). Gille subraya que, con esas estadísticas, ningún otro modelo estadístico o dinámico basado en los mismos datos puede tener un error cuadrático medio menor. Si las variables no tienen media cero, el modelo óptimo es el mismo aplicado a las anomalías: por eso siempre hay que quitar la media antes de estimar (Gille, SIOC 221B, clase 15).</p>
+
+<p>Con un vector de datos \(\mathbf x\) y el modelo \(\hat y = \mathbf a^T\mathbf x\), el mismo procedimiento da (Gille, SIOC 221B, clase 15, ecs. 26–28):</p>
+$$\mathbf a = \langle\mathbf x\mathbf x^T\rangle^{-1}\langle\mathbf x y\rangle, \qquad \langle(\hat y - y)^2\rangle = \langle y^2\rangle - \langle y\mathbf x^T\rangle\langle\mathbf x\mathbf x^T\rangle^{-1}\langle\mathbf x y\rangle .$$
+
+<p>Para un mapa, \(\mathbf x\) son las anomalías medidas en las estaciones y \(y\) la anomalía en un punto de la malla. Las dos covarianzas que se necesitan son la de los datos entre sí, \(\mathbf R\), y la de los datos con el punto del mapa, \(\mathbf Q\). Con ellas (Gille, SIOC 221B, clases 16 y 17; Pallàs, 2013, pp. 76–78):</p>
+$$\hat{\mathbf y} = \mathbf Q\mathbf R^{-1}\mathbf d, \qquad \frac{\langle(\hat y - y)^2\rangle}{\langle y^2\rangle} = 1 - \frac{\operatorname{diag}(\mathbf Q\mathbf R^{-1}\mathbf Q^T)}{P},$$
+<p>donde \(P\) es la varianza de la señal en el mapa. Pallàs escribe lo mismo con correlaciones: \(\hat g = \mathbf r_{gs}\mathbf r_{ss}^{-1}\boldsymbol\theta\) y \(\epsilon = 1 - \mathbf r_{gs}\mathbf r_{ss}^{-1}\mathbf r_{gs}^T\). Dos casos límite lo aclaran (Pallàs, 2013, p. 78): si un punto de la malla coincide con una estación y los datos son perfectos, el mapa toma el valor medido y el error es cero; si el punto está lejos de todas las estaciones, los pesos son cero, el mapa vuelve a la media y el error normalizado es 1.</p>
+
+<p>Una función de covarianza típica es la gaussiana, que solo depende de la separación entre los puntos (Gille, SIOC 221B, clase 15):</p>
+$$\langle x(t_1)x(t_2)\rangle = A\exp\left[-\frac{(t_1 - t_2)^2}{T^2}\right].$$
+<p>Gille reproduce una demostración de Rudnick con solo dos datos, en \(t = -1\) y \(t = +1\). Puedes explorarla aquí:</p>
+
+<div class="demo" id="demo-om">
+  <div class="t">Dos datos, covarianza gaussiana: el mapa y su habilidad</div>
+  <canvas width="700" height="300"></canvas>
+  <div class="ctl">
+    <label>escala T <input type="range" id="o-T" min="0.2" max="4" step="0.05" value="1"> <span id="o-T-v"></span></label>
+    <label>ruido ε²/A <input type="range" id="o-e" min="0" max="1" step="0.01" value="0.1"> <span id="o-e-v"></span></label>
+  </div>
+  <div class="lect" id="o-lect"></div>
+</div>
+<p>Los datos valen 3 en \(t = -1\) y 5 en \(t = +1\), los valores del ejemplo en Python de Gille. La curva azul es el mapa; la naranja, la habilidad \(1 - \text{error normalizado}\). Como describe Gille, al aumentar \(T\) el mapa se acerca a una recta y la habilidad mejora; con \(T\) pequeño, el mapa y la habilidad caen a cero en cuanto nos alejamos de los datos. El mapa vuelve a cero lejos de los datos: por eso hay que mapear anomalías respecto a una media que tenga sentido.</p>
+
+<h2 id="ruido">El ruido</h2>
+
+<p>Si dos datos están muy cerca, o en el mismo punto, la matriz \(\mathbf R\) es casi singular: dos filas casi iguales (Gille, SIOC 221B, clase 16; Pallàs, 2013, p. 79). La solución es física, no un truco numérico: los datos tienen ruido. Gille enumera tres fuentes: el error instrumental; el <strong>error de representación</strong>, cuando el dato refleja procesos que no queremos mapear (un perfil en medio de un remolino cuando buscamos el estado medio); y la física que falta en el modelo. En la práctica, según Gille, el error de representación es el principal: incluso dos mediciones muy cercanas no están tan correlacionadas como cada una consigo misma.</p>
+
+<p>Si cada dato es señal más ruido no correlacionado con la señal ni de un dato a otro, la covarianza de los datos es (Gille, SIOC 221B, clases 16 y 17)</p>
+$$\mathbf R = \langle\tilde{\mathbf x}\tilde{\mathbf x}^T\rangle + \epsilon^2\mathbf I ,$$
+<p>la covarianza de la señal más la varianza del ruido en la diagonal. Esto hace a \(\mathbf R\) invertible y representa mejor la incertidumbre. Pallàs (2013, p. 79) muestra la consecuencia: con ruido, los pesos son menores y el mapa se acerca más a la media o climatología, dando menos peso a las observaciones. Gille (SIOC 221B, clase 16) lo resume así: las estimaciones de mínimo error cuadrático medio tienden hacia la media en presencia de ruido, y por eso conviene partir de la mejor estimación previa disponible. Se pueden poner varianzas de ruido distintas en la diagonal para dar menos peso a las estaciones menos confiables (Pallàs, 2013, p. 79).</p>
+
+<div class="caja aviso"><span class="t">La covarianza debe ser simétrica</span>
+<p>No hace falta que la covarianza sea gaussiana: puede ser exponencial, \(A\exp(-|\tau|/T)\), o una forma empírica. Pero Gille (SIOC 221B, clase 16) advierte que la matriz debe ser simétrica: \(\langle x(t_1)x(t_2)\rangle = \langle x(t_2)x(t_1)\rangle\). Una exponencial sin el valor absoluto, o una escala que dependa solo del primer índice, rompen esa condición.</p></div>
+
+<h2 id="mapa">Un mapa con su error</h2>
+
+<p>Mapeamos un campo sintético de anomalías de temperatura en dos dimensiones, con covarianza gaussiana isótropa \(A\exp(-r^2/L^2)\) (Gille, SIOC 221B, clase 17), a partir de 60 estaciones dispersas. Como el campo es sintético, podemos comparar el mapa con la verdad.</p>
+
+<div class="py" data-titulo="mapa objetivo en dos dimensiones"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(8)
+L, A, ruido = 60.0, 1.0, 0.1                     # escala (km), varianza de la señal, varianza del ruido
+cov = lambda r: A * np.exp(-(r / L)**2)
+
+# Campo "verdadero": una realización de un proceso con esa covarianza, en una malla de 41 × 41
+g = np.linspace(0, 400, 41)
+GX, GY = np.meshgrid(g, g); pm = np.column_stack([GX.ravel(), GY.ravel()])
+dist = lambda a, b: np.hypot(a[:, None, 0] - b[None, :, 0], a[:, None, 1] - b[None, :, 1])
+C = cov(dist(pm, pm)) + 1e-6*np.eye(len(pm))
+verdad = np.linalg.cholesky(C) @ rng.normal(size=len(pm))
+
+# 60 estaciones irregulares, más densas en la mitad izquierda
+est = np.vstack([rng.uniform([0, 0], [200, 400], (45, 2)), rng.uniform([200, 0], [400, 400], (15, 2))])
+k = np.argmin(dist(est, pm), axis=1)              # cada estación toma el valor del nodo más cercano
+d = verdad[k] + np.sqrt(ruido)*rng.normal(size=len(est))
+
+R = cov(dist(est, est)) + ruido*np.eye(len(est))   # datos-datos (con ruido en la diagonal)
+Q = cov(dist(pm, est))                             # mapa-datos
+mapa = Q @ np.linalg.solve(R, d)
+err = 1 - np.sum(Q * np.linalg.solve(R, Q.T).T, axis=1) / A    # error normalizado
+print(f"error RMS del mapa respecto a la verdad: {np.sqrt(np.mean((mapa - verdad)**2)):.2f}")
+print(f"error normalizado medio: mitad izquierda {err[pm[:,0] < 200].mean():.2f} · mitad derecha {err[pm[:,0] >= 200].mean():.2f}")
+
+fig, ax = plt.subplots(1, 3, figsize=(11, 3.6))
+for a, z, t in [(ax[0], verdad, "verdad"), (ax[1], mapa, "mapa objetivo")]:
+    im = a.pcolormesh(g, g, z.reshape(41, 41), vmin=-2.5, vmax=2.5, cmap="RdBu_r"); a.set_title(t)
+ax[1].plot(est[:, 0], est[:, 1], "k.", ms=3)
+im2 = ax[2].pcolormesh(g, g, err.reshape(41, 41), vmin=0, vmax=1, cmap="viridis"); ax[2].set_title("error normalizado")
+ax[2].plot(est[:, 0], est[:, 1], "w.", ms=3)
+for a in ax: a.set_aspect("equal"); a.set_xticks([]); a.set_yticks([])
+fig.colorbar(im, ax=ax[:2], shrink=0.8); fig.colorbar(im2, ax=ax[2], shrink=0.8); plt.show()
+</textarea></div>
+
+<p>El mapa reproduce las estructuras grandes donde hay estaciones y se desvanece hacia cero (la media) donde no las hay. El mapa de error lo dice antes de mirar la verdad: es bajo en la mitad izquierda, con más estaciones, y alto en la derecha. Gille y Pallàs coinciden en que el error es quizá la característica más importante del mapeo objetivo, y que suele mostrarse el mapa solo donde el error normalizado es menor que un umbral (Gille, SIOC 221B, clase 17; Pallàs, 2013, p. 78).</p>
+
+<div class="caja"><span class="t">Diseño de experimentos</span>
+<p>Observa la fórmula del error: depende de \(\mathbf Q\) y \(\mathbf R\), que solo dependen de las posiciones de las estaciones y de la covarianza supuesta, no de los valores medidos. Por eso el error se puede calcular <em>antes</em> de medir, y sirve para diseñar dónde poner las estaciones (Gille, SIOC 221B, clase 17; Pallàs, 2013, p. 78). Lo harás en el ejercicio 2.</p></div>
+
+<h2 id="cov">¿De dónde sale la covarianza?</h2>
+
+<p>Todo depende de la covarianza supuesta. Gille (SIOC 221B, clase 17) describe varias formas de obtenerla:</p>
+<ul>
+<li>Si hay muchas realizaciones del campo, como en la predicción del tiempo, se calcula directamente.</li>
+<li>En un crucero oceanográfico, se supone <strong>homogeneidad</strong> (las estadísticas no cambian con la posición), se promedian los productos de pares de datos en intervalos de separación parecida y se ajusta una función continua. Con <strong>isotropía</strong>, la dirección de la separación no importa.</li>
+<li>A veces el mapeo objetivo se usa simplemente para ver las consecuencias de suponer cierta covarianza.</li>
+</ul>
+<p>Tradicionalmente los oceanógrafos recomendaron no estimar la covarianza con los mismos datos que se mapean, porque sesga las estadísticas; trabajos más recientes de estadísticos, como el de Kuusela y Stein (2018) con datos Argo, argumentan que con suficientes observaciones se puede hacer (Gille, SIOC 221B, clases 16 y 17). Si los rasgos están alargados en una dirección, la covarianza es anisótropa y cada dirección tiene su escala (Gille, SIOC 221B, clase 17). Otra decisión delicada es la media que se resta: Pallàs (2013, p. 75) propone, cuando no se conoce, ajustar a los datos un polinomio de grado bajo, mapear las anomalías y sumar la media al final.</p>
+
+<div class="py" data-titulo="estimar la covarianza con pares de datos"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Con las 60 estaciones del bloque anterior: productos de pares agrupados por separación
+r = dist(est, est); i, j = np.triu_indices(len(est), k=0)
+sep, prod = r[i, j], (d - d.mean())[i] * (d - d.mean())[j]
+bordes = np.arange(0, 260, 20.0)
+centros = 0.5*(bordes[1:] + bordes[:-1])
+c_emp = np.array([prod[(sep >= a) & (sep < b) & (sep > 0)].mean() for a, b in zip(bordes[:-1], bordes[1:])])
+n_par = np.array([np.sum((sep >= a) & (sep < b) & (sep > 0)) for a, b in zip(bordes[:-1], bordes[1:])])
+var0 = prod[sep == 0].mean()
+
+plt.plot(centros, c_emp, "o-", label="pares de datos (r > 0)")
+plt.plot([0], [var0], "s", label="r = 0: señal + ruido")
+rr = np.linspace(0, 250, 200); plt.plot(rr, cov(rr), "k", lw=1, label="covarianza verdadera de la señal")
+plt.xlabel("separación (km)"); plt.ylabel("covarianza"); plt.legend(); plt.show()
+print("pares por intervalo:", n_par)
+print(f"varianza en r = 0: {var0:.2f} (señal {A} + ruido {ruido})")
+</textarea></div>
+
+<p>Con solo 60 estaciones de una única realización del campo, la covarianza estimada cae con la separación como la verdadera, pero queda por debajo de ella y se vuelve negativa a separaciones de 90 a 170 km, donde la verdadera es prácticamente cero. Hay pocos pares a separaciones pequeñas (23 en el primer intervalo) y al restar la media de los propios datos se quita parte de la varianza. El valor en \(r = 0\) incluye el ruido, mientras que los pares separados solo ven la señal; pero aquí el salto entre ambos (de 1.05 a 0.74) es mayor que la varianza del ruido (0.1), así que no sirve para estimarla con precisión. Es un ejemplo del problema que Gille describe: con pocos datos, las estadísticas estimadas son inciertas, y el mapa hereda esa incertidumbre.</p>
+
+<h2 id="escasos">Datos escasos, kriging y asimilación</h2>
+
+<p>Cuando los datos están más cerca que la escala de decorrelación, el mapeo objetivo da mapas suaves y plausibles; cuando son escasos, hay problemas (Gille, SIOC 221B, clase 18). Su ejemplo es el contenido de calor del océano antes de Argo: Levitus et al. (2000) rellenaron los huecos con la climatología, lo que es coherente con el método (el mapa vuelve a la media donde no hay datos), pero como gran parte del océano no estaba muestreada, muchos puntos tienen el valor medio y la tendencia puede parecer pequeña. Otros grupos usaron estrategias distintas, como la covarianza entre la altimetría y la temperatura subsuperficial, o FEOs (módulo 09) para extender el análisis hacia atrás en el tiempo; las diferencias entre estrategias explican parte de las diferencias entre las estimaciones del aumento del contenido de calor (Gille, SIOC 221B, clase 18, con Boyer et al., 2016).</p>
+
+<p>Dos conexiones con otros temas:</p>
+<ul>
+<li><strong>Kriging.</strong> Es el nombre que dan los estadísticos a este mismo método (Gille, SIOC 221B, clases 15 y 16). Thomson y Emery (2014, secc. 4.3) cuentan que se originó en la tesis de maestría de D. G. Krige para estimar leyes de oro en minas de Sudáfrica, y lo ubican, como el análisis objetivo, entre los estimadores lineales de mínimos cuadrados. Sus pesos se derivan del semivariograma, \(\gamma(s_i, s_j) = \tfrac12\operatorname{var}[Z(s_i) - Z(s_j)]\) (ec. 4.16), que describen como otra forma de la función de covarianza; usar funciones distintas es, según ellos, una de las diferencias fundamentales entre el kriging y la interpolación óptima.</li>
+<li><strong>Asimilación de datos.</strong> La solución del módulo 06, un modelo previo corregido por los datos con pesos que dependen de las covarianzas del modelo y de los datos, es una representación simplificada de lo que hace un sistema de asimilación (Gille, SIOC 221B, clase 10). Gille (clase 15) añade que usar la salida de un modelo dinámico como dato en un modelo estadístico lineal mejora la predicción, y que esa idea es central en la predicción del tiempo.</li>
+</ul>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En un mapa objetivo, ¿qué pasa lejos de todas las estaciones?</div>
+  <button data-fb="El mapeo objetivo no extrapola tendencias: sin datos correlacionados, los pesos son cero.">El mapa extrapola la tendencia de las estaciones más cercanas</button>
+  <button data-ok data-fb="Los pesos tienden a cero: el mapa vuelve a la media (anomalía cero) y el error normalizado tiende a 1.">El mapa vuelve a la media y el error normalizado se acerca a 1</button>
+  <button data-fb="El error es máximo, no cero, lejos de los datos.">El error normalizado se acerca a 0</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Aumentas la varianza del ruido en la diagonal de R. ¿Qué le pasa al mapa?</div>
+  <button data-ok data-fb="Con más ruido, los pesos bajan: el mapa se suaviza y se acerca a la media (Pallàs, p. 79).">Se suaviza y se acerca más a la media</button>
+  <button data-fb="Más ruido significa confiar menos en cada dato, no más.">Pasa más cerca de cada dato</button>
+  <button data-fb="El error de mapeo depende del ruido: con más ruido, el error aumenta.">No cambia: el ruido solo afecta al error</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · La demostración de Rudnick en Python</span>
+<p>Reproduce la demostración de dos datos: datos 3 y 5 en \(t = \mp1\), covarianza gaussiana de varianza 1, ruido 0.1, escalas \(T = 0.1\) y \(T = 1\). Calcula el mapa y la habilidad entre \(t = -5\) y \(5\), y comprueba que en los puntos de los datos el mapa no toma exactamente el valor medido.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+d = np.array([3.0, 5.0]); tdat = np.array([-1.0, 1.0]); ruido = 0.1
+t = np.arange(-5, 5.01, 0.1)
+fig, ax = plt.subplots(2, 1, figsize=(7, 5), sharex=True)
+for T in [0.1, 1.0]:
+    R = np.exp(-((tdat[:, None] - tdat[None, :]) / T)**2) + ruido*np.eye(2)
+    Q = np.exp(-((t[:, None] - tdat[None, :]) / T)**2)
+    mapa = Q @ np.linalg.solve(R, d)
+    habil = np.sum(Q * np.linalg.solve(R, Q.T).T, axis=1)
+    ax[0].plot(t, mapa, label=f"T = {T}"); ax[1].plot(t, habil)
+    i = [np.argmin(abs(t + 1)), np.argmin(abs(t - 1))]
+    print(f"T = {T}: mapa en t = ∓1: {mapa[i].round(3)} · habilidad: {habil[i].round(3)}")
+ax[0].plot(tdat, d, "ko"); ax[0].legend(); ax[0].set_ylabel("mapa"); ax[1].set_ylabel("habilidad"); ax[1].set_xlabel("t")
+plt.show()
+</textarea></div>
+<p>Con ruido, el mapa no pasa exactamente por los datos: cada valor se reduce aproximadamente por el factor \(1/(1 + 0.1)\) (3 → 2.73, 5 → 4.55) y la habilidad en los datos es \(1/1.1 \approx 0.91\). Con las dos escalas el resultado en los datos es casi igual, porque los datos están separados 2 unidades y su correlación con \(T = 1\) es apenas \(e^{-4} \approx 0.02\). La diferencia está entre los datos: con \(T = 0.1\) el mapa cae a cero en cuanto se aleja de cada dato, y con \(T = 1\) los une con una curva suave. Es la tendencia hacia la media en presencia de ruido que describen Gille y Pallàs.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Diseñar un muestreo</span>
+<p>Tienes 25 estaciones para mapear el cuadrado de 400 × 400 km del bloque del mapa, con la misma covarianza (\(L = 60\) km, ruido 0.1). Compara el error normalizado medio de tres diseños: una malla regular de 5 × 5, 25 estaciones al azar y 25 estaciones concentradas en la mitad izquierda. No necesitas ningún dato.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+import numpy as np
+
+L, A, ruido = 60.0, 1.0, 0.1
+cov = lambda r: A*np.exp(-(r/L)**2)
+dist = lambda a, b: np.hypot(a[:, None, 0] - b[None, :, 0], a[:, None, 1] - b[None, :, 1])
+g = np.linspace(0, 400, 41); GX, GY = np.meshgrid(g, g); pm = np.column_stack([GX.ravel(), GY.ravel()])
+rng = np.random.default_rng(3)
+s = np.linspace(40, 360, 5); SX, SY = np.meshgrid(s, s)
+disenos = {"malla 5 × 5": np.column_stack([SX.ravel(), SY.ravel()]),
+           "al azar": rng.uniform(0, 400, (25, 2)),
+           "mitad izquierda": rng.uniform([0, 0], [200, 400], (25, 2))}
+for nombre, e in disenos.items():
+    R = cov(dist(e, e)) + ruido*np.eye(len(e)); Q = cov(dist(pm, e))
+    err = 1 - np.sum(Q * np.linalg.solve(R, Q.T).T, axis=1)/A
+    print(f"{nombre:16}: error normalizado medio {err.mean():.2f} · fracción del área con error < 0.5: {np.mean(err < 0.5):.2f}")
+</textarea></div>
+<p>La malla regular da el menor error medio y cubre mejor el área; el diseño al azar deja huecos; concentrar las estaciones deja media región sin información. Con una escala de 60 km y estaciones a 80 km, incluso la malla deja zonas con error considerable entre estaciones. Nada de esto requirió medir: es el uso del error para diseñar experimentos que mencionan Gille y Pallàs.</p>
+</details></div>
+
+<div class="pie-mod"><a href="m07-interpolacion.html">← 07 · Interpolación</a><a href="m09-feos.html">09 · Funciones empíricas ortogonales →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-om canvas'), sT = document.getElementById('o-T'), sE = document.getElementById('o-e');
+  const td = [-1, 1], d = [3, 5];
+  function dibujar() {
+    const T = +sT.value, e = +sE.value;
+    document.getElementById('o-T-v').textContent = T.toFixed(2); document.getElementById('o-e-v').textContent = e.toFixed(2);
+    const c = (a, b) => Math.exp(-(((a - b) / T) ** 2));
+    const r11 = 1 + e, r12 = c(-1, 1), det = r11 * r11 - r12 * r12;
+    const inv = [[r11 / det, -r12 / det], [-r12 / det, r11 / det]];
+    const t = Array.from({ length: 201 }, (_, k) => -5 + k * 0.05), mapa = [], hab = [];
+    t.forEach((ti) => {
+      const q = [c(ti, -1), c(ti, 1)];
+      const w = [q[0] * inv[0][0] + q[1] * inv[1][0], q[0] * inv[0][1] + q[1] * inv[1][1]];
+      mapa.push(w[0] * d[0] + w[1] * d[1]); hab.push(w[0] * q[0] + w[1] * q[1]);
+    });
+    Curso.graf(cv, [
+      { x: t, y: mapa, color: 0, ancho: 2.2, nombre: 'mapa' },
+      { x: t, y: hab.map((h) => 5 * h), color: 1, ancho: 2, guiones: [6, 4], nombre: 'habilidad × 5' },
+      { x: td, y: d, color: 4, soloPuntos: true, puntos: 4, nombre: 'datos' },
+    ], { ylim: [-0.3, 6], xlab: 't', ylab: 'valor' });
+    const h0 = hab[100];
+    document.getElementById('o-lect').textContent = `en t = 0: mapa = ${mapa[100].toFixed(2)}, habilidad = ${h0.toFixed(2)} · en t = ±1 la habilidad es ${hab[80].toFixed(2)}`;
+  }
+  [sT, sE].forEach((s) => s.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

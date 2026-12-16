@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 · Vorticidad y los giros oceánicos · Introducción a la oceanografía física</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+<script src="assets/datos/argo_perfiles.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Introducción a la oceanografía física</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">08 · Vorticidad y los giros oceánicos</div>
+  <ol>
+    <li><a href="#intro">Más allá de la capa de Ekman</a></li>
+    <li><a href="#vorticidad">Vorticidad relativa y planetaria</a></li>
+    <li><a href="#taylor">El teorema de Taylor-Proudman</a></li>
+    <li><a href="#potencial">Vorticidad potencial</a></li>
+    <li><a href="#sverdrup">El balance de Sverdrup</a></li>
+    <li><a href="#oeste">¿Por qué en el oeste?</a></li>
+    <li><a href="#stommel">El modelo de Stommel</a></li>
+    <li><a href="#munk">El modelo de Munk</a></li>
+    <li><a href="#observaciones">Lo que muestran las observaciones</a></li>
+    <li><a href="#termoclina">La termoclina ventilada</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 08</span><h1 id="intro">Vorticidad y los giros oceánicos</h1></div>
+
+<p class="lead">El viento empuja directamente solo los primeros 100 m del océano, pero la circulación que genera llega mucho más hondo y tiene una forma que el viento no tiene: los giros son <strong class="c">más intensos en su lado oeste</strong>, donde corren la Corriente del Golfo y el Kuroshio. Stewart (cap. 11) plantea las preguntas de este módulo: ¿por qué hay corrientes, como la Contracorriente Ecuatorial Norte, que van contra el viento? ¿Por qué las corrientes fuertes están frente a las costas este de los continentes y no frente a las oeste? Las respuestas salieron de tres artículos publicados entre 1947 y 1950, de Sverdrup, Stommel y Munk, y todas pasan por una misma magnitud: la vorticidad.</p>
+
+<p>Este módulo sigue las notas de OCN 620 (cap. 12 a 15) y los capítulos 11 y 12 de Stewart, con la sección 7.8 de DPO.</p>
+
+<h2 id="vorticidad">Vorticidad relativa y planetaria</h2>
+
+<p>La vorticidad es la rotación del fluido: el rotacional de la velocidad (módulo 03). Para la circulación de gran escala solo importa su componente vertical, porque las capas del océano son delgadas frente al radio de la Tierra y el flujo es casi horizontal (DPO, secc. 7.7). Se distinguen dos partes (Stewart, secc. 12.1):</p>
+
+<ul>
+<li><strong>Vorticidad planetaria</strong>, \(f = 2\Omega\sin\varphi\): la rotación que todo tiene por girar con la Tierra. Es el parámetro de Coriolis del módulo 05. Es máxima en los polos, cero en el ecuador y negativa en el hemisferio sur.</li>
+<li><strong>Vorticidad relativa</strong>, la debida a las corrientes:
+$$\zeta = \frac{\partial v}{\partial x} - \frac{\partial u}{\partial y},$$
+positiva para un giro antihorario visto desde arriba, el mismo sentido de la rotación terrestre en el hemisferio norte.</li>
+</ul>
+
+<p>Su suma, \(\zeta + f\), es la <strong>vorticidad absoluta</strong>. La vorticidad relativa no necesita que el agua gire como un cuerpo rígido: basta una cizalla. En un borde oeste, donde \(u \approx 0\) y \(v = v(x)\), es \(\zeta = \partial v/\partial x\). Stewart estima su tamaño en el borde de la Corriente del Golfo frente al cabo Hatteras, donde la velocidad cae 1 m/s en 100 km.</p>
+
+<div class="py" data-titulo="¿qué tan grande es la vorticidad relativa?"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+Omega, Re, rho = 7.292e-5, 6.371e6, 1025.0
+f = lambda lat: 2 * Omega * np.sin(np.radians(lat))
+beta = lambda lat: 2 * Omega * np.cos(np.radians(lat)) / Re
+
+zeta = 1.0 / 100e3                                       # 1 m/s en 100 km (Stewart, secc. 12.1)
+print(f"borde de la Corriente del Golfo: ζ = {zeta:.1e} 1/s = {zeta * 86400 / (2 * np.pi):.2f} ciclos/día")
+print(f"f a 35°N = {f(35):.1e} 1/s = {f(35) * 86400 / (2 * np.pi):.2f} ciclos/día  →  f/ζ = {f(35) / zeta:.1f}")
+print(f"un remolino típico, un ciclo al mes: ζ/f = {2 * np.pi / (30 * 86400) / f(35):.3f}")
+print()
+for la in [0, 30, 60]:
+    print(f"β({la:2d}°) = {beta(la):.3e} 1/(m s)")
+</textarea></div>
+
+<p>Incluso en uno de los bordes más intensos del océano, \(\zeta\) es unas ocho veces menor que \(f\). Stewart, que redondea las unidades, dice "casi siete veces". En los remolinos típicos, de un ciclo al mes, la vorticidad relativa es menos del 3 % de la planetaria. Por eso, en el interior de los giros, <strong>la vorticidad planetaria domina</strong>. La última columna es \(\beta = \partial f/\partial y = 2\Omega\cos\varphi/R\), el ritmo al que cambia \(f\) con la latitud. Las notas de OCN 620 dan \(2.29\times10^{-11}\) m⁻¹s⁻¹ en el ecuador, que es lo que sale. Toda la teoría de este módulo depende de que \(\beta\) no sea cero.</p>
+
+<h2 id="taylor">El teorema de Taylor-Proudman</h2>
+
+<p>Empecemos con un fluido homogéneo (densidad constante), en flujo lento, estacionario y sin fricción: geostrófico en la horizontal e hidrostático en la vertical. El viento térmico del módulo 06 dice que la cizalla vertical es proporcional al gradiente horizontal de densidad; si la densidad es constante, no hay cizalla (OCN 620, secc. 12.2):</p>
+
+$$\frac{\partial u}{\partial z} = \frac{\partial v}{\partial z} = 0.$$
+
+<p>Es el <strong>teorema de Taylor-Proudman</strong>. Una columna vertical de agua se mueve como una unidad, como un manojo de palillos verticales que pueden deslizarse entre sí pero no inclinarse. Si además \(f\) es constante, el flujo geostrófico no tiene divergencia horizontal: derivando las dos ecuaciones geostróficas y sumando, los términos de presión se cancelan,</p>
+
+$$\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} = 0 \quad\Rightarrow\quad \frac{\partial w}{\partial z} = 0 .$$
+
+<p>Las columnas no se pueden estirar ni comprimir. Stewart (secc. 12.4) cita a Taylor (1921): la rotación "endurece" el fluido. Un flujo geostrófico no puede pasar por encima de un monte submarino; tiene que rodearlo. En un tanque giratorio, el agua sobre un pequeño obstáculo en el fondo se mueve con él como si estuviera pegada, una <strong>columna de Taylor</strong>.</p>
+
+<p>Pero entonces, ¿cómo puede el bombeo de Ekman del módulo 07 empujar agua hacia abajo? Alguna de las hipótesis tiene que fallar, y la que falla en el océano es la de \(f\) constante (Stewart, secc. 12.4). Si \(f = f_0 + \beta y\), la divergencia del flujo geostrófico ya no es cero:</p>
+
+$$f\,\frac{\partial w}{\partial z} = \beta v .$$
+
+<p>Un estiramiento vertical exige un movimiento meridional. Esa es la semilla de la teoría de Sverdrup.</p>
+
+<h2 id="potencial">Vorticidad potencial</h2>
+
+<p>Si se conservan los términos no lineales, para una columna de altura \(H\) sin fricción se obtiene (OCN 620, secc. 12.5; Stewart, ec. 12.9)</p>
+
+$$\frac{D}{Dt}\left(\frac{f+\zeta}{H}\right) = 0 .$$
+
+<p>La cantidad entre paréntesis es la <strong>vorticidad potencial</strong>, y se conserva siguiendo a la columna. Las notas de OCN 620 muestran que equivale a conservar el momento angular: un cilindro de volumen \(V\) y altura \(H\) que gira con velocidad angular \((f+\zeta)/2\) tiene momento angular</p>
+
+$$L = \frac{\rho V^2}{4\pi}\left(\frac{f+\zeta}{H}\right).$$
+
+<p>Si la columna se estira, se adelgaza, su momento de inercia baja y gira más rápido, como una patinadora que recoge los brazos (Stewart, fig. 12.2). Hay tres formas de compensar un cambio:</p>
+
+<ul>
+<li><strong>Cambiar de altura</strong>: estirar la columna aumenta \(f+\zeta\); comprimirla lo reduce.</li>
+<li><strong>Cambiar de latitud</strong>: hacia el polo \(f\) crece, así que \(\zeta\) o \(H\) deben compensarlo.</li>
+<li><strong>Cambiar la vorticidad relativa</strong> girando más o menos rápido respecto al fondo.</li>
+</ul>
+
+<p>Stewart (secc. 12.3) saca tres consecuencias. Como \(\zeta \ll f\), en un océano de profundidad constante \(f/H\) constante obliga a que <strong>el flujo sea casi zonal</strong>, este-oeste. Un flujo barotrópico que encuentra una cordillera submarina se desvía hacia el ecuador para reducir \(f\) a la par de \(H\): es el <strong>guiado topográfico</strong>; si el cambio de profundidad es demasiado grande, no puede cruzarla. Y, como veremos, la vorticidad potencial explica por qué las corrientes intensas están en el oeste.</p>
+
+<div class="demo" id="demo-vp">
+  <div class="t">Vorticidad potencial: una columna que cambia de latitud y de altura</div>
+  <canvas width="700" height="360"></canvas>
+  <div class="ctl">
+    <label>latitud final <input type="range" id="vp-lat" min="-20" max="70" step="1" value="20"> <span id="vp-lat-v"></span></label>
+    <label>altura final / inicial <input type="range" id="vp-h" min="0.5" max="1.5" step="0.01" value="1"> <span id="vp-h-v"></span></label>
+  </div>
+  <div class="lect" id="vp-lect"></div>
+</div>
+
+<p>Una columna parte en reposo (\(\zeta = 0\)) a 40°N. La curva da la vorticidad relativa que tendría al llegar a cada latitud con la altura elegida, \(\zeta_1 = f_0 H_1/H_0 - f_1\); el punto marca la latitud final. Sin cambiar de altura, al moverse hacia el ecuador adquiere vorticidad positiva, un giro antihorario. Al cruzar al hemisferio sur, ese giro antihorario equivale a varias veces la vorticidad planetaria local: es el giroscopio que el explorador de las notas de OCN 620 lleva del polo norte al sur. Si la columna se comprime al 80 %, puede bajar hasta unos 31°N sin girar.</p>
+
+<h2 id="sverdrup">El balance de Sverdrup</h2>
+
+<p>Ahora juntamos las tres piezas: la capa de Ekman, el interior geostrófico y la vorticidad. Se repite la deducción de la ecuación de vorticidad incluyendo el esfuerzo turbulento, y se integra desde la superficie hasta una profundidad \(-H\) donde el esfuerzo y la velocidad vertical son despreciables. Sin el término temporal queda (OCN 620, secc. 13.2; Stewart, ec. 11.6)</p>
+
+$$\beta V = \frac{1}{\rho}\,\mathrm{rot}_z\,\vec\tau, \qquad V = \int_{-H}^{0} v\,dz, \qquad \mathrm{rot}_z\,\vec\tau = \frac{\partial\tau^y}{\partial x} - \frac{\partial\tau^x}{\partial y}.$$
+
+<p>Es el <strong>balance de Sverdrup</strong>: el transporte meridional del interior lo fija el rotacional del esfuerzo del viento, no el esfuerzo mismo. Igual que el transporte de Ekman no depende de los detalles de la capa de Ekman, el de Sverdrup no depende de cómo varían el esfuerzo o la velocidad con la profundidad (OCN 620, secc. 13.2).</p>
+
+<p>La explicación física es la de la vorticidad potencial (OCN 620, secc. 13.3; Stewart, secc. 12.4). Bajo los giros subtropicales, el transporte de Ekman converge y el bombeo empuja agua hacia abajo: comprime las columnas del interior. Como \(\zeta\) es pequeña, para conservar \(f/H\) con \(H\) menor la columna tiene que ir hacia donde \(f\) es menor: <strong>hacia el ecuador</strong>. Stewart cita a Rhines (1984): la columna que trata de escapar del aplastamiento escapa moviéndose al sur, unas 5000 veces más rápido que la velocidad vertical de Ekman. En los giros subpolares, donde el bombeo es hacia arriba, el interior va hacia el polo.</p>
+
+<p>Un detalle que las notas de OCN 620 subrayan: \(V\) es el transporte <strong>total</strong>, Ekman más geostrófico, y ambos pueden ser del mismo tamaño. Y la componente zonal sale de la continuidad. Integrando desde el borde este, donde no puede haber flujo normal (OCN 620, secc. 13.4; Stewart, ec. 11.10),</p>
+
+$$U(x) = (x_e - x)\,\frac{\partial V}{\partial y},$$
+
+<p>que solo se puede integrar desde el este, por razones que veremos enseguida. El bloque aplica el balance a un océano de 10 000 km de ancho con el viento idealizado del módulo 07: alisios al sur, vientos del oeste al norte.</p>
+
+<div class="py" data-titulo="el balance de Sverdrup en un océano idealizado"><textarea>
+lat = np.linspace(5, 55, 501)
+taux = -0.1 * np.cos(np.pi * (lat - 5) / 40)              # mismo perfil del módulo 07
+y = Re * np.radians(lat)
+rot = -np.gradient(taux, y)                               # rot_z τ = −∂τx/∂y (viento solo zonal)
+V = rot / (rho * beta(lat))                               # Sverdrup: transporte total (m²/s)
+VE = -taux / (rho * f(lat))                               # parte de Ekman
+Vg = V - VE                                               # parte geostrófica
+W = 10_000e3                                              # ancho de la cuenca
+for la in [15, 25, 35, 45]:
+    k = np.argmin(abs(lat - la))
+    print(f"{la}°N: rot τ = {rot[k]:+.2e} N/m³ · V = {V[k]:+.2f} m²/s (Ekman {VE[k]:+.2f}, geostrófico {Vg[k]:+.2f}) · "
+          f"en todo el ancho: {V[k] * W / 1e6:+5.1f} Sv")
+
+# función de corriente del interior: V = ∂ψ/∂x, U = −∂ψ/∂y, ψ = 0 en el borde este
+x = np.linspace(0, W, 201)
+X, LA = np.meshgrid(x, lat)
+psi = -(W - X) * V[:, None] / 1e6                         # Sv
+fig, ax = plt.subplots(1, 2, figsize=(9, 4), gridspec_kw=dict(width_ratios=[1, 2]))
+ax[0].plot(V, lat, label="total (Sverdrup)"); ax[0].plot(VE, lat, "--", label="Ekman")
+ax[0].plot(Vg, lat, ":", label="geostrófico"); ax[0].axvline(0, color="0.6", lw=0.8)
+ax[0].set(xlabel="V (m²/s)", ylabel="latitud (°N)"); ax[0].legend(fontsize=8)
+c = ax[1].contour(X / 1e3, LA, psi, levels=np.arange(-40, 41, 5), colors="k", linewidths=0.8)
+ax[1].clabel(c, fmt="%d", fontsize=7)
+ax[1].set(xlabel="distancia desde el borde oeste (km)", title="ψ de Sverdrup (Sv), sin corriente de frontera")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Bajo el máximo de rotacional negativo, a 25°N, el interior lleva hacia el sur unos 3.3 m²/s, más de 30 Sv en todo el ancho, aunque ahí el viento no sopla (el esfuerzo zonal es cero). Al norte de 45°N el rotacional cambia de signo y el interior va hacia el norte: es el giro subpolar. En el panel izquierdo se ve que el transporte de Ekman y el geostrófico tienen tamaños comparables y a veces signos opuestos. En el mapa, todas las líneas de corriente del interior llegan al borde oeste sin cerrarse: el balance de Sverdrup, solo, no conserva la masa.</p>
+
+<div class="quiz">
+  <div class="q">Un viento zonal es uniforme en toda la cuenca (no cambia con la latitud). ¿Qué transporte de Sverdrup produce en el interior?</div>
+  <button data-fb="El esfuerzo uniforme sí produce transporte de Ekman, pero el balance de Sverdrup depende del rotacional.">Un transporte hacia el sur proporcional al esfuerzo</button>
+  <button data-ok data-fb="Correcto: si τx no cambia con y, su rotacional es cero y V = 0. El transporte de Ekman existe, pero el geostrófico lo compensa exactamente.">Ninguno: el rotacional es cero</button>
+  <button data-fb="El balance de Sverdrup no produce transporte zonal directamente; la componente U sale de la continuidad y depende de ∂V/∂y.">Un transporte zonal en el sentido del viento</button>
+</div>
+
+<h2 id="oeste">¿Por qué en el oeste?</h2>
+
+<p>En una cuenca cerrada, el transporte neto a través de cualquier paralelo tiene que ser cero en estado estacionario. Si el interior va al sur, debe existir una región donde el balance de Sverdrup no valga y el agua regrese al norte: una <strong>capa límite</strong> (OCN 620, secc. 14.3). Ese regreso podría estar en el este o en el oeste, pero cuatro tipos de argumento llegan a la misma conclusión: está en el oeste. Todos dependen del efecto \(\beta\):</p>
+
+<ul>
+<li><strong>Fricción de fondo</strong>, en el modelo de Stommel (1948).</li>
+<li><strong>Fricción lateral</strong>, en el de Munk (1950).</li>
+<li><strong>No linealidad</strong>, en los modelos inerciales de Morgan y de Charney.</li>
+<li><strong>Dependencia temporal</strong>: el argumento de Pedlosky (1965) con ondas de Rossby, el más fundamental según las notas de OCN 620.</li>
+</ul>
+
+<p>La versión con vorticidad es la de Stewart (secc. 12.3) y DPO (fig. 7.14). El viento del giro subtropical introduce vorticidad negativa. En el interior, las columnas la compensan yendo al sur, donde \(f\) es menor. Para volver al norte, la columna necesita ganar vorticidad positiva, y tiene que salir de algún lado: de la fricción en una corriente estrecha y con mucha cizalla. Junto a una costa oeste, una corriente hacia el norte que es nula en la pared y crece mar adentro tiene \(\partial v/\partial x > 0\): la fricción con la pared le da justo la vorticidad positiva que necesita. Junto a una costa este, la misma corriente tendría \(\partial v/\partial x < 0\) y recibiría vorticidad del signo equivocado.</p>
+
+<p>El argumento de las ondas, que se verá en el módulo 12, es este: las perturbaciones de vorticidad potencial de gran escala se propagan como ondas de Rossby, cuya fase siempre va hacia el oeste. Las ondas largas, que llevan la energía hacia el oeste, son rápidas; las cortas, que la llevarían al este, son tan lentas que se disipan antes. La energía se acumula en escalas pequeñas junto al borde oeste: el borde oeste "se entera" de todo el forzamiento del interior, y el este no (OCN 620, secc. 14.7).</p>
+
+<h2 id="stommel">El modelo de Stommel</h2>
+
+<p>Stommel (1948) usó una cuenca rectangular, de fondo plano y densidad constante, con un viento zonal \(\tau^x = -F\cos(\pi y/b)\): alisios al sur y vientos del oeste al norte (Stewart, ec. 11.16). Añadió un frenado lineal, equivalente al efecto de una capa de Ekman de fondo. Su ecuación de vorticidad, promediada en la vertical, es (OCN 620, secc. 14.4)</p>
+
+$$\beta v = \frac{1}{\rho H}\,\mathrm{rot}_z\,\vec\tau - R\,\zeta .$$
+
+<p>Con una función de corriente \(\psi\) tal que \(u = -\partial\psi/\partial y\), \(v = \partial\psi/\partial x\) y \(\zeta = \nabla^2\psi\), queda una sola ecuación lineal,</p>
+
+$$R\,\nabla^2\psi + \beta\,\frac{\partial\psi}{\partial x} = \frac{1}{\rho H}\,\mathrm{rot}_z\,\vec\tau, \qquad \psi = 0 \text{ en los bordes}.$$
+
+<p>Lejos de los bordes, \(\zeta\) es pequeña y se recupera Sverdrup. En la capa límite, el balance es \(\beta v = -R\zeta\). Si la capa tiene un ancho \(\delta\), es \(\zeta \sim v/\delta\), y la igualdad de magnitudes da una escala:</p>
+
+$$\delta_S \sim \frac{R}{\beta}.$$
+
+<p>El bloque resuelve la ecuación por diferencias finitas en una cuenca de 5000 × 2500 km, primero con \(\beta = 0\) y después con \(\beta \neq 0\). Así repite el experimento de Stommel (Stewart, fig. 11.5).</p>
+
+<div class="py" data-titulo="el modelo de Stommel por diferencias finitas"><textarea>
+import scipy.sparse as sp
+import scipy.sparse.linalg as spl
+
+Lx, Ly, H, tau0, h = 5000e3, 2500e3, 1000.0, 0.1, 12.5e3
+nx, ny = int(Lx / h) - 1, int(Ly / h) - 1                  # puntos interiores; ψ = 0 en los bordes
+x, y = np.arange(1, nx + 1) * h, np.arange(1, ny + 1) * h
+X, Y = np.meshgrid(x, y)
+F = (-tau0 * np.pi / Ly * np.sin(np.pi * Y / Ly) / (rho * H)).ravel()   # rot τ / (ρH), τx = −τ0 cos(πy/Ly)
+
+def d2(n):                                                 # segunda derivada, ψ = 0 en los extremos
+    e = np.ones(n); return sp.diags([e[:-1], -2 * e, e[:-1]], [-1, 0, 1]) / h**2
+Ix, Iy = sp.eye(nx), sp.eye(ny)
+LAP = sp.kron(Iy, d2(nx)) + sp.kron(d2(ny), Ix)
+ex = np.ones(nx)
+DX = sp.kron(Iy, sp.diags([-ex[:-1], ex[:-1]], [-1, 1]) / (2 * h))
+
+def stommel(R, b):
+    return spl.spsolve((R * LAP + b * DX).tocsc(), F).reshape(ny, nx)
+
+b0 = 2e-11                                                  # β constante
+R = 50e3 * b0                                               # frenado elegido para que R/β = 50 km
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.4))
+for a, b, tit in [(ax[0], 0.0, "β = 0"), (ax[1], b0, "β = 2×10⁻¹¹ m⁻¹s⁻¹")]:
+    psi = stommel(R, b)
+    a.contour(X / 1e3, Y / 1e3, psi * H / 1e6, 12, colors="k", linewidths=0.8)
+    a.set(title=f"{tit}: máx. {psi.max() * H / 1e6:.0f} Sv", xlabel="x (km)"); a.set_aspect("equal")
+    print(f"{tit}: transporte máximo del giro = {psi.max() * H / 1e6:.1f} Sv")
+ax[0].set_ylabel("y (km)")
+plt.tight_layout(); plt.show()
+
+# ancho de la capa límite frente a R/β, en la latitud central
+j = ny // 2
+print(f"\nSverdrup en el centro: V = {F.reshape(ny, nx)[j, 0] * H / b0:.2f} m²/s; en todo el ancho: {F.reshape(ny, nx)[j, 0] * H / b0 * Lx / 1e6:.1f} Sv")
+for d in [50e3, 100e3, 200e3]:
+    psi = stommel(d * b0, b0)
+    xp, pp = np.r_[0, x, Lx], np.r_[0, psi[j], 0]           # incluye la pared, donde ψ = 0
+    v = np.gradient(pp, xp)
+    a = v - v[len(xp) // 2]                                 # exceso sobre el interior
+    e = xp[np.argmax(a < a[0] / np.e)]
+    print(f"R/β = {d / 1e3:3.0f} km: la corriente cae a 1/e a {e / 1e3:3.0f} km de la pared · "
+          f"v en la pared {v[0]:.2f} m/s · corriente de frontera {psi[j].max() * H / 1e6:.1f} Sv")
+</textarea></div>
+
+<p>Con \(\beta = 0\) el giro es simétrico y no hay corriente de frontera: la vorticidad del viento la equilibra el frenado en toda la cuenca, y el giro es mucho más intenso (Stewart, fig. 11.5; DPO, fig. S7.33a). Con \(\beta\), el interior va lentamente hacia el sur casi en balance de Sverdrup y el regreso se concentra en una franja estrecha junto al borde oeste. El ancho medido es \(R/\beta\) más unos 12 km, el tamaño de una celda de la malla: la escala deducida se cumple. Las corrientes de frontera llevan entre unos 14 y 24 Sv, menos que los 31 Sv del transporte de Sverdrup integrado a lo ancho de la cuenca: con un frenado tan fuerte, el interior no está del todo en balance de Sverdrup. Cuanto menor es \(R\), más se acercan los dos números.</p>
+
+<p>Stommel mostró así que <strong>la intensificación oeste se debe a la variación de \(f\) con la latitud</strong>. DPO (secc. S7.8.2) advierte que su fricción es poco realista: es contra el fondo, así que la circulación del viento tendría que llegar al fondo, y con estratificación no es obvio que lo haga.</p>
+
+<h2 id="munk">El modelo de Munk</h2>
+
+<p>Munk (1950) reemplazó el frenado por una viscosidad turbulenta lateral \(A_H\) constante, entre las corrientes y las paredes, y supuso que la corriente es nula en la pared (sin deslizamiento). Su ecuación para la función de corriente del transporte es (Stewart, ec. 11.18; con nuestra convención de signos)</p>
+
+$$\beta\,\frac{\partial\psi}{\partial x} - A_H\,\nabla^4\psi = \frac{1}{\rho H}\,\mathrm{rot}_z\,\vec\tau ,\qquad \psi = 0,\ \ \frac{\partial\psi}{\partial n} = 0 \text{ en los bordes}.$$
+
+<p>La fricción solo pesa donde las derivadas son grandes, cerca de las paredes; en el interior vuelve a valer Sverdrup. En la capa límite, \(\beta v \sim A_H v/\delta^3\), de donde</p>
+
+$$\delta_M \sim \left(\frac{A_H}{\beta}\right)^{1/3}.$$
+
+<p>Stewart (secc. 11.3) dice que con \(A_H = 5\times10^3\) m²/s la solución de Munk da una corriente de frontera de unos 225 km de ancho, de forma parecida a la Corriente del Golfo y al Kuroshio. Lo comprobamos resolviendo la ecuación.</p>
+
+<div class="py" data-titulo="el modelo de Munk por diferencias finitas"><textarea>
+def d4(n):                                                 # cuarta derivada con ψ = 0 y ∂ψ/∂n = 0 (punto fantasma reflejado)
+    e = np.ones(n)
+    M = sp.diags([e[:-2], -4 * e[:-1], 6 * e, -4 * e[:-1], e[:-2]], [-2, -1, 0, 1, 2]).tolil()
+    M[0, 0] += 1; M[-1, -1] += 1
+    return M.tocsr() / h**4
+BIH = sp.kron(Iy, d4(nx)) + sp.kron(d4(ny), Ix) + 2 * sp.kron(d2(ny), d2(nx))
+
+AH = 5e3
+psi = spl.spsolve((b0 * DX - AH * BIH).tocsc(), F).reshape(ny, nx)
+j = ny // 2
+xp, pp = np.r_[0, x, Lx], np.r_[0, psi[j], 0]
+v = np.gradient(pp, xp)
+v[0] = 0.0                                                 # sin deslizamiento: v = 0 en la pared
+k = np.argmax(v)
+cero = xp[k + np.argmax(v[k:] < 0)]
+print(f"δ_M = (A_H/β)^(1/3) = {(AH / b0) ** (1 / 3) / 1e3:.0f} km")
+print(f"máximo de v = {v.max():.2f} m/s a {xp[k] / 1e3:.0f} km de la pared; v cambia de signo a {cero / 1e3:.0f} km")
+print(f"corriente de frontera: {psi[j].max() * H / 1e6:.1f} Sv")
+
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.4), gridspec_kw=dict(width_ratios=[1.4, 1]))
+ax[0].contour(X / 1e3, Y / 1e3, psi * H / 1e6, 12, colors="k", linewidths=0.8)
+ax[0].set(xlabel="x (km)", ylabel="y (km)", title=f"Munk, A_H = {AH:.0e} m²/s"); ax[0].set_aspect("equal")
+ax[1].plot(xp / 1e3, v * 100); ax[1].axhline(0, color="0.6", lw=0.8); ax[1].axvline(cero / 1e3, ls="--", color="0.5")
+ax[1].set(xlim=(0, 600), xlabel="distancia a la pared (km)", ylabel="v (cm/s)", title="latitud central")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>La velocidad es cero en la pared, sube hasta un máximo a unos 75 km y cambia de signo a unos 225 km: el ancho que da Stewart. Más allá hay una contracorriente débil, propia de la fricción lateral. El ancho de la corriente es varias veces \(\delta_M\), unos 60 km, porque \(\delta_M\) es una escala y no el ancho mismo. La corriente de frontera lleva unos 34 Sv: los 31 Sv que el interior manda al sur, más el agua que recircula por la contracorriente. Stewart (secc. 11.3) subraya que el transporte de la corriente de frontera no depende de \(A_H\), solo del rotacional del viento integrado a lo ancho de la cuenca. La fricción decide la forma.</p>
+
+<div class="quiz">
+  <div class="q">Si la viscosidad lateral \(A_H\) se multiplica por 8, ¿qué le pasa a la corriente de frontera de Munk?</div>
+  <button data-fb="El transporte lo fija el rotacional del viento integrado a lo ancho de la cuenca, no la fricción.">Lleva 8 veces menos agua</button>
+  <button data-ok data-fb="Correcto: δ_M ∝ A_H^(1/3), así que el ancho se duplica (8^(1/3) = 2); como el transporte es el mismo, la velocidad baja más o menos a la mitad.">Se hace el doble de ancha y más lenta, con el mismo transporte</button>
+  <button data-fb="Sin β no hay corriente de frontera, pero A_H no cambia de qué lado está.">Se pasa al borde este</button>
+</div>
+
+<h2 id="observaciones">Lo que muestran las observaciones</h2>
+
+<p>La teoría de Sverdrup, Stommel y Munk describe un flujo idealizado: estacionario, lineal y con la fricción reducida a un coeficiente (OCN 620, secc. 15.2). ¿Qué tanto se parece al océano?</p>
+
+<ul>
+<li><strong>Las magnitudes son correctas.</strong> Con los vientos de su época, Munk calculó 36 Sv para la Corriente del Golfo y 39 Sv para el Kuroshio. Leetmaa y Bunker (1978), con un coeficiente de arrastre moderno y promedios más finos, obtuvieron 32 Sv (Stewart, secc. 11.3). Gray y Riser (2014) compararon el transporte de Sverdrup calculado con vientos de satélite con el geostrófico de los perfiles Argo, referido a las velocidades de deriva de los flotadores a unos 1000 m, y encontraron buen acuerdo en latitudes medias y bajas (OCN 620, secc. 15.5).</li>
+<li><strong>Pero la Corriente del Golfo lleva mucho más.</strong> Su transporte aumenta de unos 30 Sv en el estrecho de Florida a unos 150 Sv cerca de 40°N, mientras la teoría predice un máximo de unos 30 Sv cerca de 28°N (Stewart, secc. 11.4). La diferencia es una <strong>recirculación</strong> al sur de la corriente, impulsada por la energía potencial de la termoclina inclinada a través de la inestabilidad baroclínica, que lleva de dos a tres veces más agua que el giro de Sverdrup y llega hasta el fondo.</li>
+<li><strong>El océano está lleno de remolinos.</strong> Las trayectorias de 110 boyas de deriva en el Atlántico norte parecen espagueti, y la energía cinética de los remolinos es de 8 a 37 veces la del flujo medio (Richardson, citado por Stewart, secc. 11.4). Los remolinos oceánicos miden unos 80 km, mucho menos que las tormentas de la atmósfera.</li>
+</ul>
+
+<p>Wunsch (1996), citado por Stewart, resume el balance: la relación de Sverdrup es tan central que casi todas las teorías la dan por válida sin comentarios, aunque demostrar su validez cuantitativa con observaciones ha sido difícil. Mediciones posteriores, como las del Pacífico ecuatorial de Yu y McPhaden (1999), muestran que allí sí se cumple.</p>
+
+<h2 id="termoclina">La termoclina ventilada</h2>
+
+<p>El balance de Sverdrup da el transporte integrado en la vertical, pero no cómo se reparte con la profundidad. La teoría de la <strong>termoclina ventilada</strong> aborda esa pregunta representando el océano como varias capas de densidad uniforme y espesor variable (OCN 620, secc. 15.3; DPO, secc. 7.8.5):</p>
+
+<ul>
+<li>Cada capa solo cambia su vorticidad potencial donde aflora en la superficie y el viento la toca. Bajo la superficie, el flujo es geostrófico y sigue contornos de \(f/H\) constante.</li>
+<li>En el giro subtropical, el bombeo de Ekman empuja el agua de la capa de mezcla hacia el ecuador, donde la superficie es menos densa. El agua se desliza por debajo siguiendo su isopicna: es la <strong>subducción</strong>, término que DPO atribuye a Luyten, Pedlosky y Stommel (1983). Así se forma el Agua Central del giro.</li>
+<li>En el borde este no puede haber flujo normal, así que las interfases tienen profundidad constante a lo largo de él. Las líneas de corriente subducidas se curvan hacia el suroeste y dejan regiones sin ventilar: las <strong>zonas de sombra</strong> en el sureste, de agua estancada y pobre en oxígeno, que efectivamente se observan. En el oeste queda una alberca sin ventilar, con agua que entra y sale de la corriente de frontera sin pasar por la superficie.</li>
+</ul>
+
+<p>Para trabajar con capas estratificadas, la vorticidad potencial se escribe con la densidad. Donde \(\zeta \ll f\) y los gradientes horizontales de densidad son pequeños frente a los verticales, como en la termoclina (Stewart, ec. 12.12),</p>
+
+$$q \approx -\frac{f}{\rho}\,\frac{\partial\rho}{\partial z} = \frac{f\,N^2}{g},$$
+
+<p>que <strong>se calcula solo con datos hidrográficos</strong>, sin conocer la velocidad. El bloque lo hace con los dos perfiles Argo del módulo 02.</p>
+
+<div class="py" data-titulo="vorticidad potencial con perfiles Argo"><textarea>
+import gsw
+from js import ARGO_PERFILES
+
+fig, ax = plt.subplots(figsize=(6, 4.2))
+for clave, nombre in [("pacifico_tropical", "Pacífico tropical, 1.4°N"), ("labrador", "mar de Labrador, 58°N")]:
+    d = ARGO_PERFILES.to_py()[clave]
+    p, t, sp_ = np.array(d["p"]), np.array(d["t"]), np.array(d["sp"])
+    SA = gsw.SA_from_SP(sp_, p, d["lon"], d["lat"]); CT = gsw.CT_from_t(SA, t, p)
+    N2, pm = gsw.Nsquared(SA, CT, p, d["lat"])
+    q = f(d["lat"]) * N2 / 9.81
+    # suaviza con una media corrida de ~50 dbar para ver la estructura
+    dp = np.median(np.diff(pm)); n = max(1, int(50 / dp))
+    qs = np.convolve(q, np.ones(n) / n, mode="same")
+    ax.semilogx(np.clip(qs, 1e-13, None), pm, label=nombre)
+    for z0, z1 in [(100, 300), (500, 1000)]:
+        s = (pm > z0) & (pm < z1)
+        print(f"{nombre}: q medio entre {z0} y {z1} dbar = {np.mean(q[s]):.1e} 1/(m s)")
+ax.invert_yaxis(); ax.set(xlabel="q = f N²/g  (1/(m s))", ylabel="presión (dbar)", ylim=(1500, 0)); ax.legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Los dos perfiles muestran los dos factores de \(q\). En el Pacífico tropical la estratificación es fuerte, pero \(f\) es tan pequeña cerca del ecuador que \(q\) queda baja. En el mar de Labrador \(f\) es grande, pero la convección invernal del módulo 02 dejó la columna casi sin estratificación en los primeros cientos de metros, y \(q\) es todavía menor: la convección destruye la vorticidad potencial. Las capas de baja \(q\) que se forman así se reconocen después, lejos de su origen, como mínimos de vorticidad potencial: es como se siguen las aguas modales y el Agua del Mar del Labrador en todo el Atlántico (DPO, secc. 4.2 y fig. 9.21).</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · El transporte del Kuroshio con el balance de Sverdrup (SIO 210, problemario 3)</span>
+<p>En el mapa de rotacional del esfuerzo del viento, el valor máximo a 30°N en el Pacífico norte es de unos \(-1\times10^{-7}\) N/m³. Supón que el rotacional es uniforme a lo ancho de la cuenca, de unos 10 000 km. (a) Calcula el transporte de Sverdrup por unidad de ancho. (b) ¿Cuál es el transporte total hacia el sur a través de 30°N? (c) ¿Qué transporte debe llevar el Kuroshio?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+rot = -1e-7
+V = rot / (rho * beta(30))
+print(f"β(30°N) = {beta(30):.2e} 1/(m s) · V = {V:.2f} m²/s · total = {V * 10_000e3 / 1e6:.0f} Sv")
+print(f"de paso, el bombeo de Ekman: w_E = rot/(ρ f) = {rot / (rho * f(30)) * 86400 * 365.25:.0f} m/año")
+</textarea></div>
+<p>(a) Unos −5 m²/s: \(f\) no aparece, solo \(\beta\). (b) Unos 50 Sv hacia el sur. (c) En estado estacionario, el Kuroshio debe devolver al norte esos 50 Sv. La solución de esta tarea en el SIO 210 (L. Talley) lo compara con un mapa de transporte de Sverdrup, que da un valor muy parecido en el borde oeste a esa latitud; un mapa equivalente es la fig. 11.3 de Stewart.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Una cuenca idealizada (OCN 620, tarea 4)</span>
+<p>Una cuenca de \(10^4\) km de ancho tiene un viento puramente zonal que crece linealmente de −7 m/s a 20°N a +7 m/s a 30°N. Usa la fórmula de arrastre del módulo 00 (\(C_D = 1.2\times10^{-3}\), \(\rho_a = 1.178\) kg/m³) y \(\beta\) constante a 25°N. (a) Calcula el transporte de Ekman total a 20°, 25° y 30°N. ¿Converge o diverge? (b) Calcula el transporte de Sverdrup total a esas latitudes. (c) Si el océano tiene 1000 m de profundidad, ¿cuál es la velocidad media en el interior? (d) ¿Cuánto lleva la parte geostrófica? (e) ¿Cuánto lleva la corriente de frontera oeste, y a qué velocidad, si mide 100 km de ancho y 1000 m de profundidad?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+CD, rho_a, W, Hc = 1.2e-3, 1.178, 1e7, 1000.0
+la = np.linspace(20, 30, 1001)
+U = -7 + 14 * (la - 20) / 10
+tx = rho_a * CD * np.abs(U) * U
+yy = Re * np.radians(la)
+rotc = -np.gradient(tx, yy)
+for l in [20, 25, 30]:
+    k = np.argmin(abs(la - l))
+    VE = -tx[k] / (rho * f(l)) * W / 1e6
+    VS = rotc[k] / (rho * beta(25)) * W / 1e6
+    print(f"{l}°N: τx = {tx[k]:+.4f} N/m² · Ekman {VE:+6.1f} Sv · Sverdrup {VS:+6.1f} Sv · "
+          f"v medio interior {VS * 1e6 / (W * Hc) * 100:+.3f} cm/s · geostrófico {VS - VE:+6.1f} Sv · "
+          f"frontera oeste {-VS:+6.1f} Sv a {-VS * 1e6 / (100e3 * Hc):+.2f} m/s")
+</textarea></div>
+<p>(a) A 20°N, unos +13.5 Sv (al norte); a 30°N, unos −9.3 Sv (al sur); a 25°N, cero. Los transportes convergen entre 20° y 30°N, así que el bombeo es hacia abajo, como corresponde a un rotacional negativo. (b) El transporte de Sverdrup es de unos −117 Sv a 20° y a 30°N, pero cero a 25°N: como \(\tau \propto U|U|\), su derivada se anula donde el viento cambia de signo. Es un efecto de la fórmula cuadrática de arrastre; con un esfuerzo que variara linealmente, el rotacional sería uniforme. (c) Unos 1.2 cm/s hacia el sur a 20° y 30°N. (d) La parte geostrófica es la diferencia: unos −131 Sv a 20°N y −108 Sv a 30°N. Es mucho mayor que la de Ekman, y a 20°N va en sentido contrario. (e) La corriente de frontera devuelve unos 117 Sv hacia el norte a 20° y 30°N, a unos 1.2 m/s, cien veces más rápido que el interior. La cuenca es idealizada: el rotacional que produce este viento es más del doble del máximo real del Pacífico norte del ejercicio 1.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Más viento (OCN 620, tarea 4)</span>
+<p>Imagina que el patrón del esfuerzo del viento sobre el Atlántico norte se mantiene igual, pero su magnitud se duplica. ¿Qué cambiaría en la circulación de gran escala, según la teoría de este módulo?</p>
+<details><summary>Ver solución</summary>
+<p>Todo lo que es lineal en el esfuerzo se duplica: el transporte de Ekman, el bombeo, el transporte de Sverdrup del interior y, por conservación de la masa, el de la corriente de frontera oeste. Lo que no cambia es la geometría: el rotacional cambia de signo en las mismas latitudes, así que los giros conservan sus límites, y el ancho de la corriente de frontera, que solo depende de la fricción y de \(\beta\), sería el mismo en los modelos de Stommel y Munk. La corriente de frontera llevaría el doble de agua en el mismo ancho, así que sería el doble de rápida. La respuesta del océano real no sería tan simple: no es estacionario, tarda años en ajustarse y los remolinos y la recirculación no son lineales (OCN 620, secc. 15.2).</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m07-ekman.html">← 07 · El viento y la capa de Ekman</a><a href="m09-calor.html">09 · El balance de calor →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-vp canvas');
+  const sL = document.getElementById('vp-lat'), sH = document.getElementById('vp-h');
+  const f = (la) => 2 * 7.292e-5 * Math.sin(la * Math.PI / 180);
+  function dibujar() {
+    const la1 = +sL.value, r = +sH.value, f0 = f(40);
+    document.getElementById('vp-lat-v').textContent = la1 + '°';
+    document.getElementById('vp-h-v').textContent = r.toFixed(2);
+    const las = [], zs = [];
+    for (let la = -20; la <= 70; la += 0.5) { las.push(la); zs.push((f0 * r - f(la)) * 1e5); }
+    const z1 = f0 * r - f(la1);
+    Curso.graf(cv, [
+      { x: las, y: zs, color: 0, ancho: 2, nombre: 'ζ al llegar a cada latitud' },
+      { x: [-20, 70], y: [0, 0], color: 4, ancho: 1, guiones: [4, 4] },
+      { x: [40], y: [0], color: 4, puntos: 5, soloPuntos: true, nombre: 'salida (40°N, en reposo)' },
+      { x: [la1], y: [z1 * 1e5], color: 1, puntos: 7, soloPuntos: true, nombre: 'llegada' },
+    ], { xlim: [-20, 70], ylim: [-15, 25], aspecto: 0.5, xlab: 'latitud (°)', ylab: 'ζ (10⁻⁵ 1/s)' });
+    const f1 = f(la1);
+    const sentido = z1 > 0 ? 'antihorario' : (z1 < 0 ? 'horario' : 'sin giro');
+    const rel = Math.abs(f1) > 1e-7 ? ` · ζ/f = ${(z1 / f1).toFixed(2)}` : '';
+    document.getElementById('vp-lect').textContent =
+      `f inicial = ${(f0 * 1e5).toFixed(2)}×10⁻⁵ 1/s · f final = ${(f1 * 1e5).toFixed(2)}×10⁻⁵ · ζ final = ${(z1 * 1e5).toFixed(2)}×10⁻⁵ 1/s (giro ${sentido})${rel}`;
+  }
+  [sL, sH].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

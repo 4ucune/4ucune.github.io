@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 · Mareas, estuarios y El Niño · Introducción a la oceanografía física</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+<script src="assets/datos/uhslc_tumaco_horario.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Introducción a la oceanografía física</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">13 · Mareas, estuarios y El Niño</div>
+  <ol>
+    <li><a href="#intro">Tres ritmos del nivel del mar</a></li>
+    <li><a href="#equilibrio">La marea de equilibrio</a></li>
+    <li><a href="#constituyentes">Constituyentes y frecuencias</a></li>
+    <li><a href="#real">La marea real</a></li>
+    <li><a href="#tumaco">La marea de Tumaco</a></li>
+    <li><a href="#estuarios">Estuarios</a></li>
+    <li><a href="#ecuador">La dinámica ecuatorial</a></li>
+    <li><a href="#nino">El Niño–Oscilación del Sur</a></li>
+    <li><a href="#nino-tumaco">El Niño en el mareógrafo de Tumaco</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 13</span><h1 id="intro">Mareas, estuarios y El Niño</h1></div>
+
+<p class="lead">En un mareógrafo de la costa del Pacífico colombiano se ven tres ritmos superpuestos. El más rápido y regular es la <strong class="c">marea</strong>, una onda larga forzada por la Luna y el Sol. Donde un río llega al mar, la marea y el agua dulce organizan la <strong class="c">circulación estuarina</strong>. Y cada pocos años el nivel medio sube durante meses: es la huella de <strong class="c">El Niño</strong>, que llega desde el Pacífico ecuatorial como ondas de Kelvin. Este módulo aplica a los tres lo visto en el módulo 12, y termina con los datos del mareógrafo de Tumaco.</p>
+
+<h2 id="equilibrio">La marea de equilibrio</h2>
+
+<p>La fuerza que genera la marea no es la atracción de la Luna, sino su <strong>diferencia</strong> entre un punto de la superficie terrestre y el centro de la Tierra. Del lado que mira a la Luna, la atracción es mayor que en el centro; del lado opuesto, menor. Por eso se forman dos abultamientos, uno hacia la Luna y otro en el lado contrario (DPO, secc. 8.6.1). Stewart (secc. 17.4) lo deduce con el potencial gravitatorio: al desarrollarlo en potencias de \(r/R\) —el radio terrestre sobre la distancia a la Luna, cerca de 1/60—, el primer término no produce fuerza, el segundo mantiene a la Tierra en su órbita y el tercero es el que genera la marea:</p>
+$$V = -\frac{\gamma M r^2}{2R^3}\left(3\cos^2\varphi - 1\right),$$
+<p>donde \(\gamma\) es la constante de gravitación, \(M\) la masa del cuerpo y \(\varphi\) el ángulo con la línea Tierra–Luna. Lo que genera la marea es la componente horizontal de la fuerza; la vertical la equilibra la presión (Stewart, p. 303). La fuerza decae como \(1/R^3\), no como \(1/R^2\): por eso el Sol, mucho más masivo pero mucho más lejano, genera una marea de solo 0.46 veces la de la Luna (Stewart, ec. 17.14).</p>
+
+<p>La <strong>marea de equilibrio</strong> es la forma que tendría un océano que cubriera toda la Tierra y respondiera al instante a esa fuerza. De ella salen los rasgos básicos (DPO, secc. 8.6.1):</p>
+<ul>
+<li><strong>Dos pleamares al día.</strong> Como la Luna avanza en su órbita en el mismo sentido en que gira la Tierra, el día lunar dura 24 h 50 min, y las pleamares lunares se separan unas 12 h 25 min.</li>
+<li><strong>Mareas vivas y muertas.</strong> Cuando la Luna y el Sol están alineados —luna nueva y llena— sus mareas se suman: son las <strong>mareas vivas</strong> (de sicigia). Cuando forman un ángulo recto —cuartos creciente y menguante— se contrarrestan: <strong>mareas muertas</strong> (de cuadratura). Hay dos de cada una al mes.</li>
+<li><strong>Desigualdad diurna.</strong> Cuando la Luna está fuera del plano del ecuador terrestre, un observador queda más cerca de un abultamiento que del otro, y las dos pleamares del día son distintas. La desigualdad desaparece cuando la Luna cruza el ecuador, dos veces al mes. Lo mismo ocurre con el Sol, cuya declinación cambia a lo largo del año.</li>
+<li><strong>Perigeo y apogeo.</strong> La órbita de la Luna es elíptica: una vez al mes está más cerca y la marea es mayor. Y como el plano de la órbita lunar rota con un período de 18.6 años, la desigualdad diurna varía con ese período.</li>
+</ul>
+
+<h2 id="constituyentes">Constituyentes y frecuencias</h2>
+
+<p>Al girar la Tierra bajo ese potencial, un punto fijo ve tres grupos de frecuencias: semidiurnas, diurnas y de período largo (Stewart, ec. 17.16). Doodson (1922) desarrolló el potencial en una serie de Fourier usando seis frecuencias fundamentales, con las que cada <strong>constituyente</strong> de la marea tiene frecuencia (Stewart, ec. 17.17 y tabla 17.1):</p>
+$$f = n_1 f_1 + n_2 f_2 + n_3 f_3 + n_4 f_4 + n_5 f_5 + n_6 f_6,$$
+<p>con \(f_1\) el día lunar, \(f_2\) el mes, \(f_3\) el año, \(f_4\) los 8.85 años del perigeo lunar, \(f_5\) los 18.61 años del nodo y \(f_6\) los 20 940 años del perigeo solar. Los \(n_i\) son enteros pequeños. El desarrollo de Doodson tiene 399 constituyentes, pero la mayoría son diminutas; las más grandes llevan los nombres que les dio George Darwin (Stewart, tabla 17.2):</p>
+
+<table>
+<thead><tr><th>Constituyente</th><th>Nombre</th><th>Período (h)</th><th>Amplitud de equilibrio (m)</th></tr></thead>
+<tbody>
+<tr><td>M2</td><td>lunar principal semidiurna</td><td>12.4206</td><td>0.242</td></tr>
+<tr><td>S2</td><td>solar principal semidiurna</td><td>12.0000</td><td>0.113</td></tr>
+<tr><td>N2</td><td>lunar elíptica</td><td>12.6584</td><td>0.046</td></tr>
+<tr><td>K2</td><td>lunisolar</td><td>11.9673</td><td>0.031</td></tr>
+<tr><td>K1</td><td>lunisolar diurna</td><td>23.9344</td><td>0.142</td></tr>
+<tr><td>O1</td><td>lunar principal diurna</td><td>25.8194</td><td>0.101</td></tr>
+<tr><td>P1</td><td>solar principal diurna</td><td>24.0659</td><td>0.047</td></tr>
+<tr><td>Q1</td><td>lunar elíptica diurna</td><td>26.8684</td><td>0.019</td></tr>
+</tbody>
+</table>
+
+<p>¿Por qué tantas líneas? Stewart (secc. 17.4) lo explica con un caso simple: si la distancia a la Luna oscila una vez al mes, la marea semidiurna queda modulada en amplitud, y una onda modulada es la suma de tres frecuencias: la original y dos laterales separadas por un ciclo al mes. Es el mismo principio de la radio AM. Por eso el espectro de la marea no es continuo como el del oleaje, sino de <strong>líneas discretas</strong>, agrupadas en racimos separados por un ciclo al mes, al año, a los 8.85 años, y así sucesivamente.</p>
+
+<div class="py" data-titulo="las constituyentes a partir de las frecuencias de Doodson"><textarea>
+import base64
+import numpy as np
+import matplotlib.pyplot as plt
+import gsw
+
+# frecuencias fundamentales de Doodson en grados por hora (Stewart, tabla 17.1)
+f = np.array([14.49205211, 0.54901653, 0.04106864, 0.00464184, -0.00220641])
+doodson = {"M2": [2, 0, 0, 0, 0], "S2": [2, 2, -2, 0, 0], "N2": [2, -1, 0, 1, 0], "K2": [2, 2, 0, 0, 0],
+           "K1": [1, 1, 0, 0, 0], "O1": [1, -1, 0, 0, 0], "P1": [1, 1, -2, 0, 0], "Q1": [1, -2, 0, 1, 0]}
+vel = {k: np.dot(n, f) for k, n in doodson.items()}            # grados por hora
+for k, v in vel.items():
+    print(f"{k}: {v:9.5f} °/h → período {360 / v:8.4f} h")
+
+def batido(a, b):
+    return 360 / abs(vel[a] - vel[b]) / 24                     # días
+print(f"\nvivas–muertas (S2 − M2): {batido('S2', 'M2'):.2f} días · M2 − N2 (perigeo): {batido('M2', 'N2'):.2f} días"
+      f" · K1 − O1 (declinación): {batido('K1', 'O1'):.2f} días")
+print(f"para separar K1 de P1 y S2 de K2 hacen falta {batido('K1', 'P1'):.1f} días de datos")
+
+# ¿qué tan rápido tendría que ir una onda para seguir a la Luna por el ecuador?
+c_luna = 2 * np.pi * 6.371e6 / (360 / vel["M2"] * 2 * 3600)
+print(f"\nseguir a la Luna en el ecuador exige {c_luna:.0f} m/s → una profundidad de {c_luna**2 / 9.81 / 1e3:.1f} km")
+</textarea></div>
+
+<p>Las combinaciones de Doodson reproducen los períodos de la tabla. Las diferencias entre constituyentes dan los ritmos que se ven en un mareógrafo: S2 y M2 se refuerzan y se cancelan cada 14.8 días (el ciclo de mareas vivas y muertas), M2 y N2 cada 27.6 días (el mes anomalístico, de perigeo a perigeo) y K1 y O1 cada 13.7 días (media vuelta de la declinación lunar). Separar K1 de P1 exige medio año de datos: es el criterio de Rayleigh del módulo 10 del curso de análisis de datos.</p>
+
+<p>El último cálculo explica por qué la marea real no es la de equilibrio: para que el abultamiento siguiera a la Luna por el ecuador, la onda larga tendría que avanzar a unos 450 m/s, lo que exige un océano de más de 20 km de profundidad (Stewart, p. 308, da 460 m/s y 22 km). El océano real tiene 4 km, y además los continentes interrumpen la onda.</p>
+
+<h2 id="real">La marea real</h2>
+
+<p>La marea real es la respuesta dinámica de cada cuenca a ese forzamiento (DPO, secc. 8.6.2; Stewart, secc. 17.5). Las frecuencias las fija la astronomía, pero las amplitudes y las fases dependen de la geometría de cada cuenca y de cómo resuena con cada frecuencia. Stewart enumera lo que hay que tener en cuenta: la marea es una onda de aguas someras en todas partes, que viaja más despacio sobre dorsales y plataformas; las cuencas tienen resonancias cercanas a las frecuencias de marea, así que la marea real puede ser mayor que la de equilibrio; el peso del agua deforma el fondo y la propia marea altera el campo de gravedad; y la energía se disipa por fricción en mares someros y al generar ondas internas.</p>
+
+<p>Los mapas de la marea obtenidos con el altímetro de TOPEX/Poseidon, que tienen una exactitud de unos 2 cm en aguas profundas, muestran su forma (Stewart, fig. 17.13; DPO, fig. 8.14). La pleamar <strong>gira alrededor de las cuencas</strong>, en sentido antihorario en el hemisferio norte y horario en el sur, como las ondas de Kelvin del módulo 12. Los puntos donde la amplitud es nula y las líneas de igual fase (cotidales) se cruzan se llaman <strong>puntos anfidrómicos</strong>. Las mareas más altas tienden a estar en las costas. Las semidiurnas son grandes en todas las cuencas; las diurnas son pequeñas en el Atlántico y grandes en el Pacífico y el Índico, porque el Atlántico es demasiado pequeño para resonar cerca de 24 horas.</p>
+
+<p>En golfos y estuarios, la marea no la genera directamente el potencial: la impone el océano abierto en la boca. Son <strong>mareas de co-oscilación</strong>, y pueden ser enormes si el período natural de la cuenca se acerca al de la marea. En el golfo de Maine y la bahía de Fundy, con un período de resonancia cercano a 13.3 horas, la amplitud llega a 15 m (DPO, secc. 8.6.2). En aguas muy someras la marea se vuelve no lineal: se empina y genera armónicos de sus frecuencias, como M4 (dos veces M2); en casos extremos el frente se vuelve casi vertical y avanza como un <strong>macareo</strong> (Stewart, p. 309).</p>
+
+<p><strong>Disipación.</strong> Las mareas disipan unos 3.75 TW, de los que 3.5 TW se pierden en el océano. Esa disipación alarga el día unos 2 milisegundos por siglo y aleja a la Luna 3.86 cm por año. Unos dos tercios de la energía de M2 se disipan en plataformas y mares someros, y un tercio pasa a ondas internas en el océano profundo, donde contribuye a la mezcla que sostiene la circulación abisal del módulo 10 (Stewart, p. 311; Egbert y Ray, 2000, citados por Stewart).</p>
+
+<p><strong>Predicción.</strong> El <strong>método armónico</strong> ajusta por mínimos cuadrados la amplitud y la fase de cada constituyente a un registro de mareógrafo, con frecuencias conocidas de antemano. Stewart (p. 308) señala sus limitaciones: se necesitan 18.6 años para resolver la modulación lunar, muchas constituyentes para una buena exactitud, y en puertos someros la marea no lineal multiplica el número de constituyentes. En la práctica, con un año de datos se obtienen las principales, y la modulación de 18.6 años se incorpora con correcciones nodales calculadas de la astronomía. El <strong>método de respuesta</strong> de Munk y Cartwright (1966) calcula en cambio la relación entre la marea observada y el potencial, y le bastan unos meses de datos (Stewart, p. 309).</p>
+
+<h3>Tipos de marea</h3>
+
+<p>Según cuánto pesan las diurnas frente a las semidiurnas, la marea se clasifica con el número de forma. Parker (2007, p. 44) recoge la clasificación de Defant (1961):</p>
+$$F = \frac{K_1 + O_1}{M_2 + S_2}:\qquad F < 0.25\ \text{semidiurna};\quad 0.25\text{–}1.5\ \text{mixta, principalmente semidiurna};\quad 1.5\text{–}3\ \text{mixta, principalmente diurna};\quad F > 3\ \text{diurna}.$$
+<p>Parker advierte que hay otros criterios —con solo M2 en el denominador, o con otros límites—, así que conviene decir cuál se usa.</p>
+
+<div class="demo" id="demo-marea">
+  <div class="t">Una marea sintética de 30 días: M2 + S2 + K1 + O1</div>
+  <canvas width="700" height="300"></canvas>
+  <div class="ctl">
+    <label>S2 / M2 <input type="range" id="mr-s" min="0" max="0.8" step="0.02" value="0.30"> <span id="mr-s-v"></span></label>
+    <label>(K1 + O1) / (M2 + S2) <input type="range" id="mr-f" min="0" max="5" step="0.05" value="0.15"> <span id="mr-f-v"></span></label>
+  </div>
+  <div class="lect" id="mr-lect"></div>
+</div>
+
+<p>Con \(F\) pequeño aparecen dos pleamares casi iguales al día, moduladas por el ciclo de 14.8 días de vivas y muertas; su contraste lo controla el cociente S2/M2. Al subir \(F\), las dos pleamares del día se hacen distintas (la desigualdad diurna) y, por encima de 3, queda una sola al día, que se hace grande y pequeña con el ritmo de 13.7 días de K1 y O1. En la demostración, las cuatro constituyentes salen en fase en el instante inicial; en una marea real, cada una tiene su fase.</p>
+
+<h2 id="tumaco">La marea de Tumaco</h2>
+
+<p>El mareógrafo de Tumaco tiene datos horarios desde 1951 en el archivo del Centro del Nivel del Mar de la Universidad de Hawái (UHSLC, estación 303, aportada por el IDEAM), los mismos del proyecto del curso de análisis de datos. Con un año completo se pueden ajustar las constituyentes principales, incluidas K1 y P1, que exigen medio año para separarse.</p>
+
+<div class="py" data-titulo="análisis armónico de un año en Tumaco"><textarea>
+from js import UHSLC_TUMACO as U
+v = np.frombuffer(base64.b64decode(U.b64), dtype="<i2")
+h = np.where(v == U.faltante, np.nan, v * U.escala)              # cm sobre el cero de la estación
+fechas = np.datetime64("1951-11-01T05:00") + np.arange(h.size).astype("timedelta64[h]")
+anio = fechas.astype("datetime64[Y]").astype(int) + 1970
+
+# el año más completo entre 2000 y 2018
+cob = {a: np.isfinite(h[anio == a]).mean() for a in range(2000, 2019)}
+A = max(cob, key=cob.get)
+m = anio == A
+t = (fechas[m] - fechas[m][0]).astype("timedelta64[h]").astype(float)   # horas
+y = h[m]; ok = np.isfinite(y)
+print(f"año {A}: {ok.mean():.1%} de las horas con dato")
+
+nombres = ["M2", "S2", "N2", "K2", "K1", "O1", "P1", "Q1"]
+w = {k: np.deg2rad(vel[k]) for k in nombres}                       # rad/h
+w["M4"] = 2 * w["M2"]; w["MS4"] = w["M2"] + w["S2"]
+nombres += ["M4", "MS4"]
+X = [np.ones(t.size)]
+for k in nombres:
+    X += [np.cos(w[k] * t), np.sin(w[k] * t)]
+X = np.array(X).T
+coef, *_ = np.linalg.lstsq(X[ok], y[ok], rcond=None)
+amp = {k: np.hypot(coef[1 + 2*i], coef[2 + 2*i]) for i, k in enumerate(nombres)}
+ajuste = X @ coef
+print("amplitudes (cm): " + " · ".join(f"{k} {amp[k]:.1f}" for k in nombres))
+F = (amp["K1"] + amp["O1"]) / (amp["M2"] + amp["S2"])
+print(f"número de forma F = {F:.3f}")
+print(f"varianza explicada por la marea: {1 - np.nanvar(y - ajuste) / np.nanvar(y):.4f}")
+print(f"rango en vivas ≈ 2(M2+S2) = {2*(amp['M2']+amp['S2']):.0f} cm · en muertas ≈ 2(M2−S2) = {2*(amp['M2']-amp['S2']):.0f} cm")
+print(f"M2 de Tumaco / M2 de equilibrio (24.2 cm): {amp['M2'] / 24.2:.1f}")
+
+fig, ax = plt.subplots(2, 1, figsize=(8, 5.2))
+dias = t / 24; s = (dias >= 0) & (dias < 30)
+ax[0].plot(dias[s], y[s] - coef[0], lw=0.9, label="observado")
+ax[0].plot(dias[s], ajuste[s] - coef[0], "--", lw=0.9, label="10 constituyentes")
+ax[0].set(xlabel=f"días desde el inicio de {A}", ylabel="nivel (cm)"); ax[0].legend(fontsize=8)
+ax[1].plot(dias, y - ajuste, lw=0.5)
+ax[1].set(xlabel=f"días de {A}", ylabel="residuo (cm)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p class="nota">El ajuste no incluye las correcciones nodales, que modulan la amplitud de las constituyentes lunares con el período de 18.6 años. Para comparar amplitudes de años distintos habría que aplicarlas; para describir un año, basta así.</p>
+
+<p>La marea de Tumaco es <strong>semidiurna</strong>: \(F\) sale en 0.08, muy por debajo de 0.25. M2 tiene 1.2 m de amplitud, unas cinco veces la marea de equilibrio de M2: la respuesta dinámica del Pacífico y de la plataforma colombiana amplifica la onda. Le siguen S2 (33 cm) y N2 (26 cm); K1, la diurna mayor, tiene apenas 11 cm. El rango va de unos 3.1 m en mareas vivas a 1.8 m en muertas. Diez constituyentes explican el 99 % de la varianza horaria. El 1 % restante —lo que no es marea— incluye la respuesta al viento, a la presión atmosférica y a las ondas de mayor escala; la sección <a href="#nino-tumaco">El Niño en el mareógrafo de Tumaco</a> se ocupa de la más grande de ellas.</p>
+
+<h2 id="estuarios">Estuarios</h2>
+
+<p>Un estuario es, según la definición de Cameron y Pritchard (1963), «un cuerpo de agua costero semicerrado, con conexión libre con el mar abierto, dentro del cual el agua de mar se diluye de forma medible con agua dulce que proviene del drenaje terrestre» (DPO, secc. S8.8). El agua del río sale hacia el mar por arriba, mezclándose en el camino con el agua salada, y por debajo entra agua de mar. La característica que define la circulación estuarina es que <strong>lo que entra es más denso que lo que sale</strong>. En los estuarios la densidad la controla la salinidad, no la temperatura.</p>
+
+<p>Por su forma se distinguen los de llanura costera (valles fluviales inundados, como la bahía de Chesapeake), los de cuenca profunda (los fiordos, con un umbral en la boca) y los de barra (DPO, secc. S8.8.1). Por su estratificación, se distinguen cuatro tipos, aunque la clasificación no es rígida:</p>
+<ul>
+<li><strong>Verticalmente mezclados:</strong> someros, homogéneos de arriba abajo; la salinidad crece hacia la boca, el flujo neto va al mar a todas las profundidades y la sal entra por difusión turbulenta.</li>
+<li><strong>Ligeramente estratificados:</strong> dos capas con una zona de mezcla entre ellas; salida por arriba y entrada por abajo.</li>
+<li><strong>Altamente estratificados</strong>, típicos de los fiordos: la capa superior pasa de casi agua dulce en la cabeza a casi agua de mar en la boca, y la profunda es casi uniforme. Entre ellas, haloclinas de 10 a 20 de salinidad por metro en verano. La mezcla sube sal hacia la capa superior, pero casi no baja agua dulce: una explicación es que las ondas internas de la interfaz rompen por arriba y lanzan «rocío» salado hacia la capa superior.</li>
+<li><strong>De cuña salina</strong>, en ríos de gran caudal: el agua de mar entra por el fondo como una cuña bajo el agua del río, que no se sala hasta la boca. La cuña avanza y retrocede con la marea, a veces varios kilómetros.</li>
+</ul>
+
+<p>Las mareas que importan en los estuarios son casi siempre de co-oscilación, y la estratificación cambia con la marea y el viento, que son las principales fuentes de mezcla (DPO, secc. S8.8.1).</p>
+
+<p><strong>Cuánta agua mueve.</strong> Como la capa superior arrastra agua salada desde abajo, su caudal crece hacia la boca, donde puede ser de 10 a 30 veces el caudal del río (DPO, secc. S8.8.2). Ese número sale de la conservación del volumen y de la sal. En estado estacionario, con un caudal de río \(R\), entra un caudal \(Q_e\) de salinidad \(S_e\) por abajo y sale \(Q_s\) de salinidad \(S_s\) por arriba:</p>
+$$Q_s = Q_e + R,\qquad Q_e S_e = Q_s S_s\quad\Longrightarrow\quad Q_s = R\,\frac{S_e}{S_e - S_s}.$$
+<p>Este balance de dos capas se plantea a partir de la descripción de DPO y de las leyes de conservación del módulo 05; en la literatura se conoce como relaciones de Knudsen. Muestra algo importante: <strong>cuanto más salada sale el agua, más agua de mar tiene que entrar</strong> para diluir el mismo caudal de río.</p>
+
+<p><strong>Tiempo de renovación.</strong> El tiempo que tarda el río en renovar el agua dulce del estuario es el volumen de agua dulce dividido por el caudal. Si \(S_0\) es la salinidad del mar y \(\langle S\rangle\) la media del estuario, la fracción de agua dulce es \(F = (S_0 - \langle S\rangle)/S_0\), y (Dyer, 1997, en DPO, ec. S8.10):</p>
+$$t_F = \frac{F\,V}{R}.$$
+<p>Va de días a un año: Dyer da de 12 a 40 días para la bahía de Narragansett, según el caudal, y de 100 a 300 días para el estuario del Severn (DPO, secc. S8.8.3).</p>
+
+<div class="py" data-titulo="balance de un estuario de dos capas"><textarea>
+R = 500.0                                   # caudal del río, m³/s (un valor ilustrativo)
+Se = 34.0                                   # salinidad del agua de mar que entra
+for Ss in [20, 28, 31, 32, 33]:
+    Qs = R * Se / (Se - Ss); Qe = Qs - R
+    print(f"si sale con S = {Ss}: sale {Qs:6.0f} m³/s ({Qs / R:4.1f} veces el río) y entran {Qe:6.0f} m³/s de agua de mar")
+
+# tiempo de renovación de un estuario hipotético
+V = 2e9                                      # m³ (por ejemplo, 100 km² × 20 m)
+for Smed in [25, 30, 33]:
+    Fd = (Se - Smed) / Se
+    print(f"salinidad media {Smed}: fracción de agua dulce {Fd:.2f} → t_F = {Fd * V / R / 86400:5.1f} días")
+</textarea></div>
+
+<p>Con agua de salida de 31 a 33, el caudal de la capa superior es de 11 a 34 veces el del río: el intervalo de DPO. Los números de caudal y volumen son ilustrativos; para un estuario real se necesitan sus mediciones. En el Pacífico colombiano, con ríos caudalosos y mareas de 3 m, la competencia entre el agua dulce y la mezcla por marea cambia a lo largo del ciclo de vivas y muertas, como señala DPO.</p>
+
+<h2 id="ecuador">La dinámica ecuatorial</h2>
+
+<p>En el ecuador, \(f = 0\). ¿Se vuelven infinitas las corrientes geostróficas y de Ekman, que van como \(1/f\)? No, pero la dinámica cambia (OCN 620, secc. 24.1). Cerca del ecuador se usa el <strong>plano β ecuatorial</strong>, \(f = \beta y\), y el balance geostrófico falla a distancias del ecuador del orden de \(\sqrt{U/\beta}\): unos 200 km, o 2° de latitud, para \(U = 1\) m/s. Lagerloef et al. (1999) mostraron con corrientes medidas que la geostrofía funciona a más de 2.2° del ecuador (Stewart, p. 239).</p>
+
+<p><strong>La estructura media</strong> (Stewart, secc. 14.1; OCN 620, secc. 24.2):</p>
+<ul>
+<li>Una capa cálida, delgada y somera sobre agua fría, con una termoclina aguda. Tomando la isoterma de 20 °C como su centro, la termoclina sube de unos 180 m en el oeste a 50 m en 95°W, con la mayor parte de la pendiente al este de la línea de cambio de fecha.</li>
+<li>Los alisios soplan hacia el oeste. El transporte de Ekman es hacia el norte al norte del ecuador y hacia el sur al sur: diverge en el ecuador y provoca <strong>surgencia ecuatorial</strong>. En el oeste el agua que sube es cálida; en el este, donde la termoclina es somera, es fría: es la <strong>lengua fría</strong> que se extiende desde Sudamérica hacia la línea de cambio de fecha.</li>
+<li>Corrientes casi solo zonales: la Corriente Ecuatorial del Sur y la del Norte hacia el oeste, y la Contracorriente Ecuatorial del Norte hacia el este entre 3 y 10°N, bajo la zona de convergencia intertropical.</li>
+<li>La <strong>Corriente Subecuatorial</strong> (<em>Equatorial Undercurrent</em>): una cinta de 0.2 km × 300 km × 13 000 km que corre hacia el este a 0.5–1.5 m/s, con hasta 30 Sv, centrada en el ecuador entre unos 20–40 m y 400 m. Su núcleo sube de 100 m en 140°W a 40 m en 98°W (Arthur, 1960, citado por Stewart). Fue la última gran corriente en descubrirse: Cromwell la estudió en 1952 después de notar que los aparejos de pesca derivaban hacia el este.</li>
+</ul>
+
+<p><strong>Por qué existe la Corriente Subecuatorial.</strong> Stewart (p. 240) da una explicación simplificada. Los alisios empujan agua hacia el oeste, profundizan allí la termoclina y elevan el nivel del mar en el oeste. Eso crea un gradiente de presión hacia el este en los primeros cientos de metros. En la capa superficial, el viento lo equilibra: \(\tau_x/H = -\partial p/\partial x\). Debajo, donde el viento ya no llega, el gradiente no está equilibrado y acelera agua hacia el este hasta que la fricción lo frena. Más abajo, el gradiente es demasiado débil. La fuerza de Coriolis mantiene la corriente centrada: si se desvía al norte, la empuja al sur, y viceversa.</p>
+
+<div class="py" data-titulo="la pendiente del nivel del mar ecuatorial y el viento que la sostiene"><textarea>
+g, rho, Om, Rt = 9.81, 1025.0, 7.292e-5, 6.371e6
+beta = 2 * Om / Rt
+# modelo de 1.5 capas (Apuntes, secc. 3.2): la capa profunda en reposo → el nivel del mar sube g'/g por cada metro que baja la termoclina
+dr = 0.003                                   # Δρ/ρ entre capas (Stewart, p. 247)
+dh = 180 - 50                                # la isoterma de 20 °C: de 180 m en el oeste a 50 m en 95°W (OCN 620)
+X = 140 * np.pi / 180 * Rt                   # unos 140° de longitud (supuesto)
+deta = dr * dh
+print(f"desnivel del mar oeste–este ≈ {deta*100:.0f} cm sobre {X/1e3:.0f} km")
+for H in [50, 150]:
+    tau = rho * g * H * deta / X             # τ/H = ∂p/∂x con p = ρ g η en la capa superior
+    print(f"viento necesario si el equilibrio se da en {H} m: τ = {tau:.3f} N/m²")
+
+# escalas ecuatoriales
+U = 1.0
+print(f"\nla geostrofía falla a √(U/β) = {np.sqrt(U/beta)/1e3:.0f} km = {np.degrees(np.sqrt(U/beta)/Rt):.1f}° del ecuador")
+c = np.sqrt(9.81 * dr * 150)
+print(f"Kelvin ecuatorial: c = √(g' H) = {c:.2f} m/s (Stewart: 2.1) · escala ecuatorial √(c/β) = {np.sqrt(c/beta)/1e3:.0f} km")
+print(f"Rossby ecuatorial n = 1: c/3 = {c/3:.2f} m/s")
+print(f"la escala de 350 km de OCN 620 corresponde a c = β L² = {beta * 350e3**2:.1f} m/s")
+</textarea></div>
+
+<p>Con \(\Delta\rho/\rho = 0.003\), una termoclina que sube 130 m de oeste a este implica un desnivel del mar de unos 40 cm. Para sostenerlo sobre unos 15 000 km hace falta un esfuerzo del viento del orden de 0.01 a 0.04 N/m², según el espesor en el que se reparta. El ancho de la cuenca es un supuesto de este cálculo y el cálculo es de orden de magnitud, pero muestra que los alisios bastan para mantener la pendiente. La escala ecuatorial \(\sqrt{c/\beta}\) sale de suponer que el radio de deformación \(c/f\) se calcula con la \(f\) que hay a esa misma distancia del ecuador, \(f = \beta y\): con la \(c\) de Stewart da unos 300 km. OCN 620 (secc. 22) da una escala típica de 350 km para el primer modo baroclínico, que corresponde a \(c \approx 2.8\) m/s; las mismas notas (secc. 22.3.3) dan 2.87 m/s para el primer modo en el Pacífico ecuatorial central. La diferencia con Stewart viene de la estratificación supuesta: un modelo de dos capas con 150 m arriba frente a los modos de una estratificación real. Coinciden en el orden de magnitud.</p>
+
+<p><strong>Ondas ecuatoriales.</strong> El ecuador actúa como una guía de ondas (Stewart, secc. 14.2). En un modelo de dos capas, la onda de Kelvin ecuatorial va solo hacia el este, sin dispersión, a \(c = \sqrt{g'H}\): unos 2.1 m/s con \(\Delta\rho/\rho = 0.003\) y \(H = 150\) m, y cruza el Pacífico en pocos meses. Las ondas de Rossby ecuatoriales van solo hacia el oeste, con velocidad de grupo \(c/(2n+1)\); la más rápida, unos 0.8 m/s (Stewart, ecs. 14.2–14.3). Lejos del ecuador, las ondas de Rossby largas van mucho más despacio, como se vio en el módulo 12. Por eso <strong>el océano ecuatorial responde a los cambios del viento mucho más rápido que el de latitudes medias</strong>.</p>
+
+<h2 id="nino">El Niño–Oscilación del Sur</h2>
+
+<p><strong>Un poco de historia</strong> (Stewart, secc. 14.2). En el siglo XIX, los marineros de Paita, en Perú, llamaban «corriente del Niño» a una contracorriente cálida que aparecía hacia el sur después de Navidad. En algunos años era más fuerte, llegaba más al sur y traía lluvias intensas a la costa. Por otro lado, los meteorólogos Walker y otros notaron a comienzos del siglo XX que la presión atmosférica en Darwin (Australia) y en Tahití oscila en oposición, y llamaron a eso la <strong>Oscilación del Sur</strong>. Su índice es la diferencia de presión normalizada entre Tahití y Darwin: cuando es alto, los alisios son fuertes. Bjerknes (1966) relacionó las dos cosas, y Wyrtki (1975) desarrolló la teoría. Hoy El Niño designa la perturbación de todo el sistema océano–atmósfera del Pacífico ecuatorial, y <strong>La Niña</strong> la fase opuesta, con alisios fuertes y una lengua fría muy marcada.</p>
+
+<p><strong>La retroalimentación de Bjerknes.</strong> El contraste de temperatura entre el oeste cálido y el este frío impulsa la <strong>circulación de Walker</strong> en la atmósfera: aire que sube sobre la piscina cálida del oeste, baja en el este y vuelve por la superficie como alisios. Los alisios, a su vez, mantienen el contraste. Si los alisios se debilitan, el contraste disminuye, lo que los debilita más: es una retroalimentación positiva que puede volver inestable al sistema (Stewart, p. 236).</p>
+
+<p><strong>Cómo se desarrolla un evento</strong> (Stewart, pp. 244–246, siguiendo a Wyrtki):</p>
+<ol>
+<li>En los años previos, alisios fuertes acumulan agua cálida en el oeste y aumentan la pendiente del nivel del mar.</li>
+<li>Cuando los alisios se relajan, o se invierten durante semanas en el oeste en <strong>pulsos de viento del oeste</strong>, se lanza una <strong>onda de Kelvin</strong> hacia el este y una de Rossby hacia el oeste.</li>
+<li>La onda de Kelvin profundiza la termoclina a su paso y lleva agua cálida al este. Unos meses después, frente a Ecuador y Perú, la surgencia trae agua cálida en vez de fría, y la superficie se calienta de 2 a 4 °C.</li>
+<li>El calentamiento reduce el contraste este–oeste y debilita aún más los alisios. La piscina cálida se extiende hacia el este, y con ella se desplazan las lluvias intensas: la principal fuente de calor de la atmósfera tropical se mueve del oeste al Pacífico central.</li>
+<li>Al llegar a la costa de Sudamérica, la onda de Kelvin se divide: una parte se refleja hacia el oeste como onda de Rossby, y otra viaja hacia los polos como onda de Kelvin costera, llevando agua cálida y nivel del mar alto a lo largo de la costa. En 1957 llegó hasta Alaska.</li>
+<li>El evento termina cuando las ondas de Rossby reflejadas en Asia y en Ecuador se encuentran en el Pacífico central, alrededor de un año después del inicio (Picaut et al., 1997, citados por Stewart). La termoclina se vuelve somera, y cualquier refuerzo de los alisios trae agua fría y puede llevar al sistema a La Niña.</li>
+</ol>
+<p>El ciclo no es exacto: El Niño vuelve cada 2 a 7 años, con un promedio cercano a 4, y La Niña tiende a durar más. Al final de un ciclo, el Pacífico tropical ha descargado calor hacia latitudes altas, y solo se recarga con la acumulación lenta de agua cálida en el oeste por los alisios normales; por eso la escala de tiempo de la oscilación la fija esa recarga (Wyrtki, 1985, citado por Stewart).</p>
+
+<p><strong>Cómo se define un evento.</strong> Cada El Niño es distinto, así que no hay una definición única. Trenberth (1997) propuso llamar El Niño a los eventos en que la media móvil de 5 meses de la anomalía de temperatura superficial en la región 5°N–5°S, 120–170°W supera 0.4 °C durante seis meses o más (Stewart, p. 243). La NOAA usa hoy otro índice, el ONI, con la región Niño 3.4 y un umbral de 0.5 °C, como vimos en el curso de análisis de datos.</p>
+
+<p><strong>Teleconexiones.</strong> Como la lluvia tropical es la principal fuente de calor de la atmósfera, su desplazamiento cambia la circulación atmosférica lejos del Pacífico: sequías en Indonesia y el norte de Australia, e <strong>inundaciones en el occidente de Sudamérica tropical</strong> (Stewart, secc. 14.3 y fig. 14.11). Esas correlaciones dan algo de capacidad de predecir el clima con una estación de anticipación.</p>
+
+<p><strong>Observación y pronóstico.</strong> El arreglo TAO, de unos 70 anclajes entre 8°N y 8°S, mide desde 1994 viento, temperatura superficial y de los primeros 500 m, y corrientes en el ecuador; con la altimetría se siguieron casi en tiempo real las ondas de Kelvin del evento de 1997–98 (Stewart, secc. 14.4). Los pronósticos se hacen con modelos acoplados océano–atmósfera y con modelos estadísticos. Stewart (secc. 14.5) advierte que ningún modelo pronosticó el inicio del fuerte evento de 1997–98 y que los dinámicos no fueron claramente mejores que los estadísticos; los pronósticos son útiles con 3 a 6 meses de anticipación, sobre todo después de que el evento empieza.</p>
+
+<h2 id="nino-tumaco">El Niño en el mareógrafo de Tumaco</h2>
+
+<p>Si las ondas de Kelvin llevan nivel del mar alto a lo largo de la costa, un mareógrafo del Pacífico colombiano debería verlo. Para buscarlo hay que quitar la marea —basta con promediar cada mes— y el ciclo anual. Hay un detalle propio de Tumaco: el sismo del 12 de diciembre de 1979 hundió el terreno entre 15 y 30 cm y destruyó el mareógrafo (Herd et al., 1981), y el registro muestra un salto en esa fecha. Por eso aquí se quita la tendencia por separado antes y después del sismo, como en el proyecto del curso de análisis de datos.</p>
+
+<div class="py" data-titulo="anomalías mensuales del nivel del mar en Tumaco"><textarea>
+mes = fechas.astype("datetime64[M]")
+meses = np.unique(mes)
+nm = np.array([np.nanmean(h[mes == x]) if np.isfinite(h[mes == x]).mean() > 0.66 else np.nan for x in meses])
+tm = 1970 + meses.astype(int) / 12 + 1 / 24                    # años decimales
+im = meses.astype(int) % 12
+clim = np.array([np.nanmean(nm[im == k]) for k in range(12)])
+an = nm - clim[im]
+sismo = 1979 + 11.4 / 12
+for tramo in [tm < sismo, tm >= sismo]:                          # tendencia por tramos
+    okt = tramo & np.isfinite(an)
+    p = np.polyfit(tm[okt], an[okt], 1)
+    an[tramo] -= np.polyval(p, tm[tramo])
+suave = np.convolve(np.nan_to_num(an), np.ones(5) / 5, mode="same")
+cuenta = np.convolve(np.isfinite(an).astype(float), np.ones(5) / 5, mode="same")
+suave = np.where(cuenta > 0.99, suave, np.nan)          # solo ventanas con los 5 meses
+
+print(f"desviación estándar de la anomalía mensual: {np.nanstd(an):.1f} cm")
+for a, b in [(1957, 1958), (1965, 1966), (1972, 1973), (1982, 1983), (1997, 1998), (2015, 2016)]:
+    s = (tm >= a + 0.25) & (tm < b + 0.75)
+    if np.isfinite(suave[s]).any():
+        k = np.nanargmax(np.where(s, suave, -np.inf))
+        print(f"El Niño {a}–{b}: máximo de la media móvil de 5 meses {suave[k]:+5.1f} cm en {tm[k]:.2f}")
+    else:
+        print(f"El Niño {a}–{b}: sin datos suficientes")
+# los máximos de todo el registro, separados al menos 2 años
+orden = np.argsort(np.nan_to_num(suave, nan=-1e9))[::-1]; picos = []
+for k in orden:
+    if all(abs(tm[k] - tm[j]) > 2 for j in picos): picos.append(k)
+    if len(picos) == 6: break
+print("los seis máximos del registro: " + " · ".join(f"{tm[k]:.1f} ({suave[k]:+.1f} cm)" for k in picos))
+
+fig, ax = plt.subplots(figsize=(8, 3.4))
+ax.plot(tm, an, lw=0.5, color="0.6", label="anomalía mensual")
+ax.plot(tm, suave, lw=1.3, label="media móvil de 5 meses")
+for a in [1957, 1965, 1972, 1982, 1997, 2015]:
+    ax.axvspan(a + 0.25, a + 1.75, color="C1", alpha=0.15, lw=0)
+ax.axvline(sismo, color="k", lw=0.6, ls=":")
+ax.set(xlabel="año", ylabel="cm", xlim=(1952, 2019)); ax.legend(fontsize=8, loc="upper left")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Las franjas marcan los fuertes El Niño que lista Stewart (fig. 14.7: 1957–58, 1965–66, 1972–73, 1982–83 y 1997–98) más el de 2015–16, que identificamos en el curso de análisis de datos. Los cinco máximos más altos de todo el registro caen dentro de cinco de esas franjas: 1982–83 (27 cm sobre lo normal en la media de 5 meses), 1997–98 (19 cm), 2015–16 (18 cm), 1972–73 (12 cm) y 1965–66 (11 cm). En 1957–58, el máximo es de solo 7 cm, menos que una desviación estándar de la anomalía mensual (7.8 cm). Que el nivel alto llegue con El Niño es lo que se espera del paso de las ondas de Kelvin costeras que siguen a las ecuatoriales; el mareógrafo por sí solo no prueba el mecanismo, pero es coherente con él. El nivel alto coincide con la termoclina profunda y el agua cálida frente a la costa. Ese nivel se suma a las mareas vivas de más de 3 m, y por eso los eventos fuertes agravan las inundaciones en la costa nariñense.</p>
+
+<p class="nota">El análisis supone que el salto de 1979 es el único cambio de referencia del mareógrafo, y quita una tendencia lineal en cada tramo. Los detalles del registro —huecos, calidad y el salto— están en el proyecto del curso de análisis de datos.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Las mareas vivas, de mayor rango semidiurno, ocurren dos veces al mes. ¿Cuándo? (SIO 210, problema 3.6a)</div>
+  <button data-fb="La posición de la Luna respecto al ecuador controla la desigualdad diurna, no las vivas y muertas.">Cuando la Luna está en el plano del ecuador terrestre</button>
+  <button data-ok data-fb="Correcto: en luna nueva y llena, la Tierra, la Luna y el Sol están alineados y las mareas lunar y solar se suman (DPO, secc. 8.6.1).">En luna llena y luna nueva</button>
+  <button data-fb="En los cuartos, el Sol y la Luna forman un ángulo recto y sus mareas se contrarrestan: son las mareas muertas.">En los cuartos creciente y menguante</button>
+  <button data-fb="El perigeo aumenta el rango, pero ocurre una vez al mes, no dos.">En el perigeo lunar</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Cuándo desaparece la desigualdad diurna de la marea lunar? (SIO 210, problema 3.6b)</div>
+  <button data-ok data-fb="Correcto: con la Luna en el plano del ecuador, los dos abultamientos quedan simétricos para cualquier observador y las dos pleamares del día son iguales (DPO, secc. 8.6.1).">Cuando la Luna está en el plano del ecuador terrestre</button>
+  <button data-fb="Fuera del plano del ecuador es justamente cuando hay desigualdad.">Cuando la Luna está fuera del plano del ecuador</button>
+  <button data-fb="La fase de la Luna controla las vivas y muertas, no la desigualdad diurna.">En luna llena y luna nueva</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Durante El Niño, ¿qué pasa con la termoclina frente a Ecuador y Colombia?</div>
+  <button data-fb="Eso ocurre en La Niña, con alisios fuertes y surgencia intensa.">Se vuelve más somera y aflora agua fría</button>
+  <button data-ok data-fb="Correcto: la onda de Kelvin ecuatorial, y luego las costeras, profundizan la termoclina; la surgencia trae agua cálida y el nivel del mar sube (Stewart, p. 244).">Se profundiza, y el nivel del mar sube</button>
+  <button data-fb="Cambia, y mucho: es la causa del calentamiento frente a Sudamérica.">No cambia; solo cambia la temperatura superficial</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · ¿Cuántos datos hacen falta?</span>
+<p>Repite el análisis armónico de Tumaco con los primeros 7, 15, 30 y 90 días del año. ¿Qué pasa con K1 y P1, y con S2 y K2? ¿Cambia el número de forma?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+lista = ["M2", "S2", "N2", "K2", "K1", "O1", "P1", "Q1", "M4", "MS4"]
+for n_dias in [7, 15, 30, 90, 365]:
+    s = (t < n_dias * 24) & ok
+    Xs = [np.ones(s.sum())]
+    for k in lista:
+        Xs += [np.cos(w[k] * t[s]), np.sin(w[k] * t[s])]
+    Xs = np.array(Xs).T
+    cs, *_ = np.linalg.lstsq(Xs, y[s], rcond=None)
+    a = {k: np.hypot(cs[1 + 2*i], cs[2 + 2*i]) for i, k in enumerate(lista)}
+    print(f"{n_dias:3d} días (condición {np.linalg.cond(Xs):9.1f}): "
+          + " · ".join(f"{k} {a[k]:6.1f}" for k in ["M2", "S2", "K2", "K1", "P1", "O1"])
+          + f" · F = {(a['K1'] + a['O1']) / (a['M2'] + a['S2']):.3f}")
+</textarea></div>
+<p>El número de condición de la matriz mide cuánto se parecen sus columnas. Con 7 días es 262: K1 y P1, y S2 y K2, son casi la misma columna, y sus amplitudes salen absurdas (K1 54 cm y P1 68 cm, frente a 11 y 3 cm con un año). Con 15 días la condición baja a 22 y las amplitudes mejoran, aunque S2 sale en 45 cm en lugar de 33. Con 30 días ya se parecen a las de un año. Que funcione con menos de los 182 días del criterio de Rayleigh se debe a que Tumaco tiene muy poco ruido fuera de la marea (el 1 % de la varianza): con datos ruidosos, las constituyentes vecinas se separarían peor. M2 sale bien en todos los casos, porque no tiene vecinas cercanas en la lista, y el número de forma, salvo con 7 días, se mantiene entre 0.08 y 0.09.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La ida y vuelta de las ondas ecuatoriales</span>
+<p>Con \(c = 2.1\) m/s (Stewart), estima cuánto tarda una onda de Kelvin en cruzar 150° de longitud por el ecuador, y cuánto tarda en volver la onda de Rossby ecuatorial más rápida que genera al reflejarse. Compáralo con el «alrededor de un año» que Stewart da para el final de un evento.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+c = 2.1
+X = 150 * np.pi / 180 * Rt
+tK = X / c / 86400
+tR = X / (c / 3) / 86400
+print(f"{X/1e3:.0f} km · Kelvin: {tK:.0f} días · Rossby n = 1 (c/3 = {c/3:.2f} m/s): {tR:.0f} días · total {tK + tR:.0f} días ≈ {(tK + tR)/365.25:.1f} años")
+</textarea></div>
+<p>La onda de Kelvin tarda unos 3 meses, y la de Rossby, tres veces más lenta, unos 9. La ida y vuelta toma alrededor de un año, del orden del que describe Stewart. Es la idea detrás de las teorías del «oscilador retardado»: la memoria del océano está en el tiempo que tardan las ondas en cruzarlo. El cálculo supone ondas libres del primer modo; en la realidad, el viento las fuerza y las modifica por el camino.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Un estuario que se sala</span>
+<p>Un estuario recibe un río de 200 m³/s. En época seca, el agua que sale por la superficie tiene salinidad 30; en época de lluvias, con 1000 m³/s, sale con 20. El agua de mar que entra tiene 34. ¿En cuál de las dos épocas entra más agua de mar?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+Se = 34.0
+for nombre, Rr, Ss in [("seca", 200, 30), ("lluvias", 1000, 20)]:
+    Qs = Rr * Se / (Se - Ss)
+    print(f"época {nombre}: sale {Qs:.0f} m³/s, entran {Qs - Rr:.0f} m³/s de agua de mar ({(Qs - Rr) / Rr:.1f} veces el río)")
+</textarea></div>
+<p>En época seca entran 1500 m³/s de agua de mar, siete veces y media el río; en lluvias, 1430 m³/s, menos de una vez y media. Aunque el río quintuplica su caudal, la entrada de agua de mar casi no cambia, porque el agua sale mucho menos salada. Es lo que dice DPO: más caudal de río baja la salinidad, pero también aumenta la entrada de agua de mar, y el estuario tiende a un estado casi estacionario.</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m12-ondas.html">← 12 · Ondas en el océano</a><a href="proyecto.html">Proyecto final →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-marea canvas');
+  const sS = document.getElementById('mr-s'), sF = document.getElementById('mr-f');
+  const per = { M2: 12.4206, S2: 12.0, K1: 23.9344, O1: 25.8194 };
+  function dibujar() {
+    const rs = +sS.value, F = +sF.value;
+    document.getElementById('mr-s-v').textContent = rs.toFixed(2);
+    document.getElementById('mr-f-v').textContent = F.toFixed(2);
+    const M2 = 1, S2 = rs, diur = F * (M2 + S2), K1 = diur * 0.58, O1 = diur * 0.42;
+    const t = [], y = [];
+    for (let i = 0; i <= 30 * 24 * 4; i++) {
+      const h = i / 4; t.push(h / 24);
+      y.push(M2 * Math.cos(2 * Math.PI * h / per.M2) + S2 * Math.cos(2 * Math.PI * h / per.S2)
+           + K1 * Math.cos(2 * Math.PI * h / per.K1) + O1 * Math.cos(2 * Math.PI * h / per.O1));
+    }
+    const ym = Math.max(...y.map(Math.abs)) * 1.15;
+    Curso.graf(cv, [{ x: t, y: y, color: 0, ancho: 1.2, nombre: 'η / M2' }],
+      { xlim: [0, 30], ylim: [-ym, ym], aspecto: 0.4, xlab: 'días', ylab: 'η / M2' });
+    const tipo = F < 0.25 ? 'semidiurna' : F < 1.5 ? 'mixta, principalmente semidiurna' : F <= 3 ? 'mixta, principalmente diurna' : 'diurna';
+    document.getElementById('mr-lect').textContent =
+      `F = ${F.toFixed(2)}: marea ${tipo} (Defant, en Parker, 2007) · vivas/muertas = ${((1 + rs) / Math.max(1 - rs, 1e-3)).toFixed(1)} en la parte semidiurna`;
+  }
+  [sS, sF].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

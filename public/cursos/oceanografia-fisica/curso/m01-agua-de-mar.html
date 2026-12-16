@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · El agua de mar y TEOS-10 · Introducción a la oceanografía física</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Introducción a la oceanografía física</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">01 · El agua de mar y TEOS-10</div>
+  <ol>
+    <li><a href="#intro">Una sustancia peculiar</a></li>
+    <li><a href="#presion">Presión</a></li>
+    <li><a href="#temperatura">Temperatura y calor</a></li>
+    <li><a href="#potencial">Temperatura potencial y conservativa</a></li>
+    <li><a href="#salinidad">Salinidad</a></li>
+    <li><a href="#densidad">Densidad y ecuación de estado</a></li>
+    <li><a href="#densidadpot">Densidad potencial y neutral</a></li>
+    <li><a href="#lineal">Ecuación de estado lineal y cabbeling</a></li>
+    <li><a href="#practica">Práctica</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 01</span><h1 id="intro">El agua de mar y TEOS-10</h1></div>
+
+<p class="lead">Casi todo lo que hace el océano depende de una sola propiedad: <strong class="c">su densidad</strong>, que decide qué agua queda encima de cuál y, a través de la presión, cómo se mueve. La densidad depende de la temperatura, la salinidad y la presión. Este módulo trata de cómo se miden esas tres variables y de la ecuación de estado que las une, en su versión actual: TEOS-10.</p>
+
+<p>Muchas propiedades del océano vienen del agua misma (DPO, secc. 3.1). La molécula de agua es polar, y eso la hace capaz de disolver muchas sustancias: de ahí que el mar sea salado. Las moléculas forman cadenas, y la energía necesaria para formarlas explica su enorme capacidad calorífica: la mayor de todos los líquidos salvo el amoníaco. Esa capacidad es la razón principal de la importancia del océano en el clima. DPO estima que el océano guarda cerca del 90 % del calentamiento de origen humano. El agua dulce tiene su máxima densidad a unos 4 °C, por encima de su punto de congelación; la sal impide que se formen las cadenas, y para salinidades mayores de 24.7 la máxima densidad ocurre en el punto de congelación (DPO, pp. 29 y 46).</p>
+
+<h2 id="presion">Presión</h2>
+
+<p>La presión del mar se mide en decibares: 1 dbar = 10<sup>4</sup> Pa. El peso del agua de arriba se equilibra con un gradiente de presión vertical: es el <strong>equilibrio hidrostático</strong> (módulo 05). Por eso la presión crece con la profundidad, a razón de un poco menos de 1 dbar por metro, desde cero en la superficie hasta unos 10 000 dbar en lo más profundo (DPO, secc. 3.2).</p>
+
+<p>Dos cifras de DPO (p. 31) anticipan un problema central del curso. Las diferencias horizontales de presión que mueven las corrientes son del orden de 1 dbar en cientos o miles de kilómetros, mientras que la exactitud de un sensor de presión es de unos 3 dbar en el fondo. Por eso las corrientes no se calculan midiendo directamente la presión, sino con el método geostrófico (módulo 06) o con mediciones directas de velocidad.</p>
+
+<div class="py" data-titulo="presión y profundidad con TEOS-10"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import gsw                                    # TEOS-10 (Gibbs SeaWater)
+
+# tabla 3.1 de DPO: profundidad (m) para cada presión (dbar), algoritmos UNESCO (1983)
+dpo = {100: 99, 500: 495, 1000: 990, 2000: 1975, 4000: 3932, 6000: 5872}
+lat = 41.9                                    # estación de la fig. 3.2 de DPO (41°53'N)
+print(" p (dbar) | DPO (m) | TEOS-10 (m) | diferencia p − z")
+for p, z in dpo.items():
+    zt = -gsw.z_from_p(p, lat)
+    print(f"{p:9d} | {z:7d} | {zt:11.1f} | {100 * (p - zt) / p:5.1f} %")
+for la in [0, 45, 90]:
+    print(f"profundidad de 4000 dbar a {la:2d}° de latitud: {-gsw.z_from_p(4000, la):.1f} m")
+</textarea></div>
+
+<p>A la latitud de la estación de DPO, TEOS-10 reproduce su tabla con diferencias de menos de un metro. La profundidad de una misma presión sí depende de la latitud, porque la gravedad aumenta hacia los polos: 4000 dbar están unos 20 m más hondo en el ecuador que en el polo. La diferencia entre decibares y metros crece con la profundidad, del 1 % arriba a cerca del 2 % a 6000 m.</p>
+
+<h2 id="temperatura">Temperatura y calor</h2>
+
+<p>La temperatura del océano va desde el punto de congelación, cerca de −1.7 °C según la salinidad, hasta unos 30 °C en los trópicos: un intervalo mucho menor que el del aire (DPO, secc. 3.3.1). Se reporta en la escala internacional ITS-90. Los termistores de los instrumentos actuales tienen una exactitud de 0.002 °C y una precisión de 0.0005 a 0.001 °C. Los satélites miden la temperatura superficial con una exactitud de 0.5 a 0.8 K.</p>
+
+<p>El contenido de calor por unidad de volumen es (DPO, ec. 3.1)</p>
+
+$$Q = \rho\, c_p\, T,$$
+
+<p>con \(T\) en kelvin y \(c_p\) el calor específico. DPO (p. 33) da un ejemplo que conviene reproducir: ¿qué flujo de calor hace falta para enfriar 1 °C una capa de 100 m en 30 días?</p>
+
+<div class="py" data-titulo="el flujo de calor que enfría una capa"><textarea>
+rho, cp = 1025.0, 3850.0                      # valores típicos de DPO, p. 33
+dT, h, dt = 1.0, 100.0, 30 * 86400
+print(f"flujo necesario: {rho * cp * dT * h / dt:.0f} W/m²")
+</textarea></div>
+
+<p>Son unos 152 W/m², del mismo orden que los flujos de calor entre el océano y la atmósfera (módulo 09). La capa superior del océano guarda en 100 m tanto calor como toda la columna de aire que tiene encima, y responde lentamente.</p>
+
+<h2 id="potencial">Temperatura potencial y conservativa</h2>
+
+<p>El agua de mar es casi incompresible, pero no del todo. Si una parcela baja sin intercambiar calor, se comprime y se calienta; si sube, se expande y se enfría. Esos cambios no tienen nada que ver con fuentes de calor. Para comparar parcelas que están a distinta presión se usa la <strong>temperatura potencial</strong> \(\theta\): la que tendría la parcela si se llevara adiabáticamente, sin cambiar su salinidad, hasta una presión de referencia, normalmente la superficie (DPO, secc. 3.3.3, ec. 3.3). El gradiente adiabático del océano es de 0.1 a 0.2 °C/km, mucho menor que los 9.8 °C/km del aire seco, porque el agua es mucho menos compresible.</p>
+
+<p>TEOS-10 define una variable mejor, la <strong>temperatura conservativa</strong> \(\Theta\) (McDougall y Barker, 2011, secc. 5). El experimento mental es el mismo: llevar la parcela hasta 0 dbar. Pero en lugar de su temperatura se mide su entalpía potencial \(h^0\), y</p>
+
+$$\Theta = \frac{h^0}{c_p^0}, \qquad c_p^0 = 3991.867\,957\,119\,63\ \text{J kg}^{-1}\,\text{K}^{-1}.$$
+
+<p>La ventaja es que \(\Theta\) representa mucho mejor el contenido de calor del agua: se conserva al mezclar dos parcelas, lo que no ocurre exactamente con \(\theta\). La diferencia entre las dos suele ser de menos de 0.1 °C, pero puede llegar a 1.4 °C. Para dar una idea, 0.1 °C es la diferencia típica entre la temperatura in situ y la potencial en 1000 dbar.</p>
+
+<div class="py" data-titulo="temperatura in situ, potencial y conservativa"><textarea>
+SR = gsw.SR_from_SP(35.0)                     # salinidad de referencia para S = 35 (ver la siguiente sección)
+p4 = gsw.p_from_z(-4000, 45)                  # presión a 4000 m (a 45° de latitud)
+# los dos ejemplos de DPO, p. 34
+print(f"parcela de 5 °C en superficie, bajada a 4000 m:  t = {gsw.pt_from_t(SR, 5, 0, p4):.2f} °C   (DPO: 5.45)")
+print(f"parcela de 5 °C a 4000 m, subida a la superficie: θ = {gsw.pt_from_t(SR, 5, p4, 0):.2f} °C   (DPO: 4.56)")
+print(f"(4000 m equivalen a {p4:.0f} dbar)\n")
+for S, th in [(35, 25), (35, 0), (5, 25), (40, 30)]:
+    sa = gsw.SR_from_SP(S)
+    print(f"S = {S:2d}, θ = {th:2d} °C  →  Θ − θ = {gsw.CT_from_pt(sa, th) - th:+.3f} °C")
+</textarea></div>
+
+<p>TEOS-10 da 5.44 y 4.57 °C, a una centésima de los valores de DPO, que usa los algoritmos anteriores (UNESCO, 1983). La temperatura conservativa casi coincide con la potencial en el agua de mar típica, pero se aparta en el agua poco salina y caliente: en estuarios y mares marginales la diferencia importa.</p>
+
+<h2 id="salinidad">Salinidad</h2>
+
+<p>El agua de mar es una solución con casi todos los elementos conocidos. Los iones más abundantes, en porcentaje de la masa disuelta, son cloruro (55.0 %), sodio (30.7 %), sulfato (7.7 %), magnesio (3.6 %), calcio (1.2 %) y potasio (1.1 %) (DPO, secc. 3.4, citando a Millero et al., 2008). Aunque la concentración total cambia de un lugar a otro, las proporciones entre los componentes principales son casi constantes: es la "ley" de las proporciones constantes, que Dittmar (1884) propuso con 77 muestras de la expedición del <em>Challenger</em>. Las diferencias de salinidad se producen solo en la superficie, por evaporación, lluvia y ríos.</p>
+
+<p>La definición de salinidad ha cambiado varias veces (DPO, pp. 35–37):</p>
+<ul>
+  <li><strong>Originalmente</strong>: los gramos de sal en un kilogramo de agua de mar, tras evaporar el agua. Una salinidad media de 35 significa 35 g de sal por kilogramo.</li>
+  <li><strong>Por titulación</strong>, durante casi todo el siglo XX: se mide la clorinidad y se usa \(S = 1.80655 \times\) clorinidad, con una exactitud de ±0.02.</li>
+  <li><strong>Salinidad práctica</strong> \(S_P\) (escala PSS-78): se calcula con la razón entre la conductividad eléctrica de la muestra y la de una solución estándar de cloruro de potasio, a 15 °C. No tiene unidades, aunque a veces se escribe "psu". Su exactitud es de ±0.001 con temperatura bien medida y calibración con agua estándar.</li>
+  <li><strong>Salinidad absoluta</strong> \(S_A\) (TEOS-10, en g/kg): vuelve a la idea original, la masa de sustancias disueltas por masa de agua de mar.</li>
+</ul>
+
+<p>La salinidad absoluta se calcula a partir de la práctica con dos correcciones (DPO, ec. 3.5; McDougall y Barker, ec. 1):</p>
+
+$$S_A = \underbrace{\frac{35.165\,04\ \text{g/kg}}{35}\,S_P}_{S_R} + \delta S_A.$$
+
+<p>El primer término es la <strong>salinidad de referencia</strong> \(S_R\), la mejor estimación de la salinidad absoluta del agua de mar estándar. El segundo, \(\delta S_A\), corrige por las sustancias disueltas que no afectan la conductividad, como la sílice y los nitratos; varía con el lugar y se obtiene de una tabla global. Su valor medio es de 0.0107 g/kg y llega a unos 0.025 g/kg en el Pacífico norte (DPO, p. 37). La regla práctica de TEOS-10 es: <strong>se mide y se archiva la salinidad práctica</strong>, porque es casi la variable medida; <strong>se publica y se calcula con la salinidad absoluta</strong>. Es la misma práctica que con la temperatura: se archiva la in situ y se publica la potencial o la conservativa (McDougall y Barker, secc. 1).</p>
+
+<div class="py" data-titulo="salinidad práctica, de referencia y absoluta"><textarea>
+SP, p = 34.6, 2000.0
+casos = [("Pacífico norte (50°N, 170°W)", -170, 50), ("Atlántico norte (30°N, 30°W)", -30, 30),
+         ("Pacífico de Colombia (2°N, 80°W)", -80, 2), ("Océano Austral (60°S, 0°)", 0, -60)]
+SR = gsw.SR_from_SP(SP)
+print(f"S_P = {SP}  →  S_R = {SR:.4f} g/kg\n")
+for nombre, lon, la in casos:
+    SA = gsw.SA_from_SP(SP, p, lon, la)
+    CT = gsw.CT_from_t(SA, 2.0, p)
+    drho = gsw.rho(SA, CT, p) - gsw.rho(SR, CT, p)
+    print(f"{nombre:34s} δS_A = {SA - SR:.4f} g/kg  →  efecto en la densidad: {drho:.4f} kg/m³")
+</textarea></div>
+
+<p>La corrección es casi seis veces mayor en el Pacífico norte que en el Atlántico norte; depende de la sílice, los nitratos y la alcalinidad disueltos (DPO, p. 37). McDougall y Barker (p. 6) dan 0.027 g/kg para el máximo, equivalente a unos 0.020 kg/m³ de densidad. Parece poco, pero para el cálculo de corrientes importa: ignorar \(\delta S_A\) estima mal el "viento térmico" en más de un 2 % para el 58 % de los datos del océano por debajo de 1000 m (McDougall y Barker, p. 7).</p>
+
+<h2 id="densidad">Densidad y ecuación de estado</h2>
+
+<p>La densidad decide a qué profundidad se estaciona una parcela: la menos densa arriba, la más densa abajo (DPO, secc. 3.5). En el océano abierto va de unos 1021 kg/m³ en la superficie a unos 1070 kg/m³ a 10 000 dbar. Por comodidad se omiten las dos primeras cifras y se usa la anomalía de densidad (DPO, ec. 3.6)</p>
+
+$$\sigma = \rho - 1000\ \text{kg/m}^3.$$
+
+<p>La relación entre la densidad y \((S, T, p)\) es la <strong>ecuación de estado</strong>. Hasta 2010 se usó la EOS-80, un polinomio ajustado a mediciones de laboratorio, con una exactitud de 0.009 kg/m³ (DPO, p. 38). TEOS-10 la reemplaza con un enfoque distinto: todas las propiedades termodinámicas (densidad, entalpía, entropía, punto de congelación, calores latentes) se derivan de una sola <strong>función de Gibbs</strong>, y por eso son consistentes entre sí, lo que no ocurría con la EOS-80 (McDougall y Barker, p. 3). La densidad se calcula con \(\rho(S_A, \Theta, p)\).</p>
+
+<p>La ecuación de estado no es lineal: el efecto de un cambio de temperatura sobre la densidad depende de la temperatura. La tabla 3.2 de DPO lo muestra con la EOS-80; el bloque siguiente la reproduce con TEOS-10 y dibuja el diagrama T–S de su figura 3.1.</p>
+
+<div class="py" data-titulo="no linealidad de la ecuación de estado y el diagrama T–S"><textarea>
+print("cambio de σ (kg/m³) al subir 1 °C la temperatura   |   al subir 0.5 la salinidad")
+print("  T \\ S     0      20      35      40   |     0      20      35      40")
+for T in [30, 20, 10, 0]:
+    dT, dS = [], []
+    for S in [0, 20, 35, 40]:
+        sa = gsw.SR_from_SP(S); sa2 = gsw.SR_from_SP(S + 0.5)
+        dT.append(gsw.sigma0(sa, gsw.CT_from_t(sa, T + 1, 0)) - gsw.sigma0(sa, gsw.CT_from_t(sa, T, 0)))
+        dS.append(gsw.sigma0(sa2, gsw.CT_from_t(sa2, T, 0)) - gsw.sigma0(sa, gsw.CT_from_t(sa, T, 0)))
+    print(f"{T:4d}  " + " ".join(f"{x:6.2f}" for x in dT) + "   | " + " ".join(f"{x:6.2f}" for x in dS))
+
+S = np.linspace(0, 40, 161); T = np.linspace(-2, 32, 137)
+SS, TT = np.meshgrid(S, T)
+SA = gsw.SR_from_SP(SS); CT = gsw.CT_from_t(SA, TT, 0)
+sig = gsw.sigma0(SA, CT)
+tf = gsw.t_freezing(gsw.SR_from_SP(S), 0, 0)
+fig, ax = plt.subplots(figsize=(6.5, 4.6))
+cs = ax.contour(SS, TT, np.where(TT >= tf[None, :], sig, np.nan), levels=np.arange(-4, 31, 2), colors="0.35", linewidths=0.8)
+ax.clabel(cs, fmt="%d", fontsize=7)
+ax.plot(S, tf, "C3", lw=1.5, label="punto de congelación")
+tmax = [T[np.nanargmax(np.where(T >= tf[i], sig[:, i], np.nan))] for i in range(len(S))]
+ax.plot(S, tmax, "C0--", lw=1.5, label="temperatura de máxima densidad")
+ax.set(xlabel="salinidad práctica", ylabel="temperatura (°C)", title="σ en la superficie (kg/m³)")
+ax.legend(fontsize=7, loc="upper left"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Los valores coinciden con la tabla 3.2 de DPO, con diferencias de 0.01 como máximo. En agua dulce a 0 °C, calentar aumenta la densidad (\(\Delta\sigma > 0\)), porque el agua dulce tiene su máxima densidad a unos 4 °C. La lectura es la misma que en DPO (p. 39): a temperaturas altas, la densidad cambia mucho con la temperatura a cualquier salinidad; en agua fría, mucho menos, sobre todo si es poco salina, como en latitudes altas y estuarios. En cambio, el efecto de la salinidad es casi igual en todo el diagrama. Por eso, en la mayor parte del océano la temperatura domina las variaciones de densidad, y la salinidad domina donde el agua es fría o poco salina. En el diagrama, la línea de máxima densidad corta la de congelación cerca de \(S = 25\): por encima de ese valor, el agua llega a su máxima densidad justo al congelarse (DPO, p. 46, da 24.7).</p>
+
+<h2 id="densidadpot">Densidad potencial y neutral</h2>
+
+<p>La densidad aumenta con la presión sobre todo por compresión, y ese efecto no tiene nada que ver con la temperatura y la salinidad de la parcela (DPO, secc. 3.5.2). Para seguir una parcela de un lugar a otro hay que quitarlo. Se usa la <strong>densidad potencial</strong>: la densidad que tendría la parcela si se llevara adiabáticamente a una presión de referencia. Referida a la superficie se escribe \(\sigma_\theta\) o \(\sigma_0\); referida a 1000, 2000, 3000 o 4000 dbar, \(\sigma_1\), \(\sigma_2\), \(\sigma_3\) y \(\sigma_4\).</p>
+
+<p>¿Por qué no basta con una sola referencia? Porque <strong>el agua fría es más compresible que la caliente</strong> (DPO, secc. 3.5.4). Si dos parcelas tienen la misma densidad en la superficie, al hundirlas la fría se comprime más y queda más densa. DPO da un ejemplo real con el agua que sale del Mediterráneo por Gibraltar (13.4 °C, 37.8) y la que llega de los mares nórdicos por el umbral entre Groenlandia e Islandia (unos 1 °C, 34.9), con umbrales de profundidad parecida. El agua del Mediterráneo es más densa en la superficie, pero a 4000 dbar la nórdica es mucho más densa, y por eso es esta la que llega al fondo del Atlántico.</p>
+
+<div class="py" data-titulo="el agua del Mediterráneo frente a la de los mares nórdicos"><textarea>
+parcelas = {"Mediterráneo": (13.4, 37.8), "mares nórdicos": (1.0, 34.9)}    # θ (°C), S (DPO, p. 41)
+print(f"{'':16s} {'σ0':>8s} {'σ2':>8s} {'σ4':>8s}")
+for nombre, (th, S) in parcelas.items():
+    sa = gsw.SR_from_SP(S); ct = gsw.CT_from_pt(sa, th)
+    print(f"{nombre:16s} {gsw.sigma0(sa, ct):8.3f} {gsw.sigma2(sa, ct):8.3f} {gsw.sigma4(sa, ct):8.3f}")
+
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.8), sharey=True)
+S = np.linspace(33, 39, 121); th = np.linspace(-2, 16, 91); SS, TH = np.meshgrid(S, th)
+SA = gsw.SR_from_SP(SS); CT = gsw.CT_from_pt(SA, TH)
+for a, f, nom in [(ax[0], gsw.sigma0, "σ0 (referida a 0 dbar)"), (ax[1], gsw.sigma4, "σ4 (referida a 4000 dbar)")]:
+    cs = a.contour(SS, TH, f(SA, CT), 14, colors="0.4", linewidths=0.8); a.clabel(cs, fmt="%.1f", fontsize=7)
+    for nombre, (t0, s0) in parcelas.items():
+        a.plot(s0, t0, "o", ms=8); a.annotate(nombre, (s0, t0), fontsize=8, xytext=(5, 5), textcoords="offset points")
+    a.set(title=nom, xlabel="salinidad")
+ax[0].set_ylabel("θ (°C)"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Con TEOS-10 se confirma lo que dice DPO: en la superficie el agua del Mediterráneo es medio kilogramo por metro cúbico más densa, y a 4000 dbar es casi 0.7 kg/m³ más liviana. Las isopicnas de \(\sigma_4\) están rotadas respecto a las de \(\sigma_0\): son más planas, porque el agua fría gana más densidad al comprimirse.</p>
+
+<p>Como no existe una sola referencia buena para todo el océano, para seguir el agua a lo largo de grandes distancias se usan aproximaciones. Lynn y Reid (1968) usan una presión de referencia dentro de 500 m de la profundidad de interés. La <strong>densidad neutral</strong> \(\gamma^n\) de Jackett y McDougall (1997) varía la referencia de forma casi continua, y es hoy la aproximación más usada para mapear superficies casi isentrópicas (DPO, p. 43). A diferencia de la densidad potencial, la neutral depende del lugar y no se puede dibujar en un diagrama T–S.</p>
+
+<h2 id="lineal">Ecuación de estado lineal y cabbeling</h2>
+
+<p>En los modelos teóricos se usa a menudo una ecuación de estado lineal (DPO, ec. 3.9):</p>
+
+$$\rho \approx \rho_0\left[1 - \alpha\,(T - T_0) + \beta\,(S - S_0)\right],$$
+
+<p>con el coeficiente de expansión térmica \(\alpha\) y el de contracción halina \(\beta\). (DPO escribe la ecuación sin el factor \(\rho_0\), pero los valores que da corresponden a esta forma.) Según DPO (p. 43), en la superficie y con salinidad 35, \(\alpha\) va de 53×10<sup>−6</sup> K<sup>−1</sup> a 0 °C a 257×10<sup>−6</sup> K<sup>−1</sup> a 20 °C, mientras que \(\beta\) casi no cambia: de 785×10<sup>−6</sup> a 744×10<sup>−6</sup>.</p>
+
+<p>La no linealidad tiene una consecuencia curiosa: si se mezclan dos parcelas de la misma densidad pero distintas temperatura y salinidad, la mezcla queda más densa que las dos. El fenómeno se llama <strong>cabbeling</strong> (Witte, 1902, citado por DPO, p. 44). La mezcla cae sobre una recta en el diagrama T–S, y las isopicnas son curvas cóncavas, así que la recta pasa por agua más densa.</p>
+
+<div class="py" data-titulo="coeficientes α y β, y cabbeling"><textarea>
+sa35 = gsw.SR_from_SP(35)
+for T in [0, 10, 20, 30]:
+    ct = gsw.CT_from_t(sa35, T, 0)
+    print(f"T = {T:2d} °C:  α = {gsw.alpha(sa35, ct, 0) * 1e6:6.1f} × 10⁻⁶ /K    β = {gsw.beta(sa35, ct, 0) * 35.16504 / 35 * 1e6:6.1f} × 10⁻⁶ (por unidad de S_P)")
+
+# cabbeling: dos parcelas con la misma σ0, una caliente y salada, otra fría y dulce
+sa1, ct1 = gsw.SR_from_SP(36.0), 15.0
+sig = gsw.sigma0(sa1, ct1)
+sa2 = gsw.SR_from_SP(34.0)
+ct2 = brentq = None
+from scipy.optimize import brentq
+ct2 = brentq(lambda c: gsw.sigma0(sa2, c) - sig, -2, 15)        # temperatura fría con la misma densidad
+print(f"\nparcela A: S_A = {sa1:.2f}, Θ = {ct1:.2f} °C, σ0 = {sig:.3f}")
+print(f"parcela B: S_A = {sa2:.2f}, Θ = {ct2:.2f} °C, σ0 = {gsw.sigma0(sa2, ct2):.3f}")
+sam, ctm = (sa1 + sa2) / 2, (ct1 + ct2) / 2                     # mezcla a partes iguales (S_A y Θ se conservan)
+print(f"mezcla 50/50: S_A = {sam:.2f}, Θ = {ctm:.2f} °C, σ0 = {gsw.sigma0(sam, ctm):.3f}  →  {gsw.sigma0(sam, ctm) - sig:+.3f} kg/m³")
+</textarea></div>
+
+<p>TEOS-10 reproduce los valores de \(\alpha\) que da DPO; los de \(\beta\) quedan a 1–2 %, porque DPO usa la EOS-80. La mezcla de dos parcelas de igual densidad queda cerca de 0.1 kg/m³ más densa, suficiente para que se hunda. DPO señala que el cabbeling importa sobre todo donde se mezclan aguas muy distintas, como en la formación de agua densa en la Antártida. La mezcla se hace con \(S_A\) y \(\Theta\) porque son las variables que se conservan al mezclar; con \(\theta\) el cálculo sería ligeramente incorrecto.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Un CTD mide 2.0 °C a 4000 dbar. ¿Cómo es su temperatura potencial referida a la superficie?</div>
+  <button data-fb="Al subir, la parcela se expande y se enfría.">Mayor que 2.0 °C</button>
+  <button data-ok data-fb="Correcto: llevada a la superficie, la parcela se expande sin intercambiar calor y se enfría. La temperatura potencial referida a la superficie siempre es menor que la in situ, salvo en la superficie (DPO, p. 34).">Menor que 2.0 °C</button>
+  <button data-fb="Solo son iguales en la superficie.">Igual, porque no cambia su calor</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Qué salinidad debe guardarse en una base de datos nacional según TEOS-10?</div>
+  <button data-ok data-fb="Correcto: la salinidad práctica es casi la variable medida, y se archiva para mantener la continuidad; la absoluta se calcula y se usa en las publicaciones (McDougall y Barker, secc. 1).">La salinidad práctica S_P</button>
+  <button data-fb="La absoluta se calcula a partir de la práctica con una tabla que puede mejorar; por eso no se archiva.">La salinidad absoluta S_A</button>
+  <button data-fb="La de referencia es un paso intermedio del cálculo.">La salinidad de referencia S_R</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Densidad potencial a distintas referencias (SIO 210, problemario 1)</span>
+<p>Usa las parcelas del Mediterráneo y de los mares nórdicos de la última sección, que entran al Atlántico por umbrales de unos 500 m. (a) Calcula su densidad potencial referida a la superficie. (b) Explica por qué las isopicnas de \(\sigma_4\) están rotadas respecto a las de \(\sigma_0\). (c) Referida a 4000 dbar, ¿cuál es más densa? (d) A 500 dbar, ¿su temperatura in situ es mayor o menor que su temperatura potencial referida a la superficie? (e) ¿Su temperatura potencial referida a 4000 dbar es mayor o menor que la referida a la superficie?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+for nombre, (th, S) in parcelas.items():
+    sa = gsw.SR_from_SP(S); ct = gsw.CT_from_pt(sa, th)
+    t500 = gsw.t_from_CT(sa, ct, 500); th4000 = gsw.pt_from_t(sa, th, 0, 4000)
+    print(f"{nombre:15s} σ0 = {gsw.sigma0(sa, ct):.3f}  σ4 = {gsw.sigma4(sa, ct):.3f}  "
+          f"t(500 dbar) = {t500:.3f} °C  θ0 = {th:.3f} °C  θ4000 = {th4000:.3f} °C")
+</textarea></div>
+<p>(a) Unos 28.5 y 28.0 kg/m³: la del Mediterráneo es más densa en superficie. (b) El agua fría es más compresible, así que al llevarla a 4000 dbar gana más densidad que la caliente; las isopicnas de \(\sigma_4\) quedan más planas. (c) A 4000 dbar, la de los mares nórdicos es más densa: el Mediterráneo tiene menor \(\sigma_4\). (d) A 500 dbar la temperatura in situ es mayor que la potencial referida a la superficie, porque al subir la parcela se expande y se enfría. (e) La potencial referida a 4000 dbar es mayor que la referida a la superficie, porque al bajar la parcela se comprime y se calienta. Las respuestas coinciden con la solución de L. Talley (SIO 210, 2019).</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · ¿Dónde se separan Θ y θ?</span>
+<p>McDougall y Barker (p. 10) dicen que la diferencia entre \(\theta\) y \(\Theta\) suele ser de menos de 0.1 °C, pero puede llegar a 1.4 °C. Calcula \(\Theta - \theta\) en una malla de salinidad práctica de 0 a 42 y temperatura potencial de −2 a 35 °C, y ubica dónde está el máximo. ¿En qué ambientes del océano esperas diferencias grandes?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+S = np.linspace(0, 42, 211); th = np.linspace(-2, 35, 186); SS, TH = np.meshgrid(S, th)
+d = gsw.CT_from_pt(gsw.SR_from_SP(SS), TH) - TH
+i = np.unravel_index(np.argmax(d), d.shape); j = np.unravel_index(np.argmin(d), d.shape)
+print(f"máximo de Θ − θ: {d[i]:+.2f} °C, en S_P = {SS[i]:.1f}, θ = {TH[i]:.1f} °C")
+print(f"mínimo de Θ − θ: {d[j]:+.2f} °C, en S_P = {SS[j]:.1f}, θ = {TH[j]:.1f} °C")
+m = (SS > 33) & (SS < 37)
+print(f"entre S_P 33 y 37: Θ − θ va de {d[m].min():+.3f} a {d[m].max():+.3f} °C")
+plt.figure(figsize=(6, 3.6)); cs = plt.contour(SS, TH, d, levels=[-0.3, -0.1, 0, 0.1, 0.5, 1, 1.4], colors="0.3")
+plt.clabel(cs, fmt="%.2f", fontsize=7); plt.xlabel("salinidad práctica"); plt.ylabel("θ (°C)")
+plt.title("Θ − θ (°C)"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>La diferencia más grande aparece en agua caliente y casi dulce, con \(\Theta\) mayor que \(\theta\). En la malla llega a 1.75 °C en la esquina de agua dulce a 35 °C, una combinación extrema que va más allá del valor de 1.4 °C que citan McDougall y Barker. En agua caliente y muy salada la diferencia es negativa, de unas décimas. En el rango de salinidad del océano abierto la diferencia es de pocas centésimas de grado. Donde importa es en estuarios, desembocaduras de ríos y mares poco salinos, como el Báltico o las costas del Pacífico colombiano con mucha lluvia y descarga de ríos.</p>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m00-panorama.html">← 00 · El océano: panorama y escalas</a><a href="m02-estratificacion.html">02 · Estratificación, estabilidad y sonido →</a></div>
+</main>
+</div>
+</body>
+</html>
