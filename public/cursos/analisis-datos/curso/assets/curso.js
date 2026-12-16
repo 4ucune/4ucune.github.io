@@ -194,39 +194,38 @@ def _figuras():
     });
   }
 
-  // ---------- Temario completo en acordeón (barra lateral) ----------
+  // ---------- Diseño de documentación: módulos a la izquierda, "En esta página" a la derecha ----------
   function armarTemario() {
-    const nav = document.querySelector('nav.toc'); const T = window.TEMARIO;
-    if (!nav || !T || !T.modulos) return;
+    const wrap = document.querySelector('.wrap'); const toc = document.querySelector('nav.toc'); const T = window.TEMARIO;
+    if (!wrap || !toc || !T || !T.modulos) return;
     const actual = decodeURIComponent(location.pathname.split('/').pop() || 'index.html');
     const esIndice = !T.modulos.some((m) => m.archivo === actual);
-    const caja = document.createElement('div'); caja.className = 'acordeon';
-    if (esIndice) {
-      const t = document.createElement('div'); t.className = 'acordeon-titulo'; t.textContent = 'Módulos';
-      caja.append(t);
-    }
-    let abierto = null;
-    T.modulos.forEach((m) => {
-      const d = document.createElement('details'); d.className = 'mod';
-      const s = document.createElement('summary'); s.textContent = m.titulo; d.append(s);
-      const esEste = m.archivo === actual;
-      if (esEste) { d.open = true; d.classList.add('actual'); abierto = d; }
-      const ol = document.createElement('ol');
-      m.secciones.forEach(([id, txt]) => {
-        const li = document.createElement('li'); const a = document.createElement('a');
-        a.href = esEste ? '#' + id : m.archivo + '#' + id; a.textContent = txt;
-        li.append(a); ol.append(li);
-      });
-      d.append(ol); caja.append(d);
-      // Clic en un módulo: se va a él (y ese queda desplegado); el módulo actual no se pliega
-      s.addEventListener('click', (e) => { e.preventDefault(); if (!esEste) location.href = m.archivo; });
-    });
-    if (!esIndice) {
-      const tit = nav.querySelector(':scope > .titulo'); if (tit) tit.textContent = T.curso;
-      nav.querySelectorAll(':scope > ol').forEach((e) => e.remove());
-    }
-    nav.append(caja);
-    if (abierto) nav.scrollTop = Math.max(0, abierto.offsetTop - 60);
+    // Izquierda: todos los módulos, con el actual resaltado
+    const izq = document.createElement('nav'); izq.className = 'lista-modulos'; izq.setAttribute('aria-label', 'Módulos del curso');
+    const det = document.createElement('details');
+    const sum = document.createElement('summary'); sum.textContent = 'Módulos del curso'; det.append(sum);
+    const cab = document.createElement('a'); cab.className = 'curso'; cab.href = 'index.html'; cab.textContent = T.curso; det.append(cab);
+    const ol = document.createElement('ol');
+    const item = (href, txt, activo) => {
+      const li = document.createElement('li'); const a = document.createElement('a'); a.href = href; a.textContent = txt;
+      if (activo) { a.className = 'actual'; a.setAttribute('aria-current', 'page'); }
+      li.append(a); ol.append(li);
+    };
+    item('index.html', 'Presentación y temario', esIndice);
+    T.modulos.forEach((m) => item(m.archivo, m.titulo, m.archivo === actual));
+    det.append(ol); izq.append(det); wrap.prepend(izq);
+    // En pantallas pequeñas la lista de módulos se pliega en un menú
+    const ancho = matchMedia('(min-width: 761px)');
+    const ajustar = () => { det.open = ancho.matches; };
+    ajustar(); ancho.addEventListener('change', ajustar);
+    // Derecha: las secciones de esta página
+    [...toc.querySelectorAll(':scope > .volver, :scope > .sub')].forEach((e) => e.parentNode.removeChild(e));
+    let tit = toc.querySelector(':scope > .titulo');
+    if (!tit) { tit = document.createElement('div'); tit.className = 'titulo'; toc.prepend(tit); }
+    tit.textContent = 'En esta página';
+    toc.setAttribute('aria-label', 'En esta página');
+    const act = izq.querySelector('a.actual');
+    if (act) izq.scrollTop = Math.max(0, act.offsetTop - izq.clientHeight / 2);
   }
 
   // ---------- Nota discreta sobre posibles errores ----------
