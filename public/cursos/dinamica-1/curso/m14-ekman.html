@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 · Capas de Ekman · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">14 · Capas de Ekman</div>
+  <ol>
+    <li><a href="#intro">La fricción con rotación</a></li>
+    <li><a href="#fondo">La capa de Ekman del fondo</a></li>
+    <li><a href="#bombeo">Flujo no uniforme y bombeo de Ekman</a></li>
+    <li><a href="#frenado">El frenado por fricción del fondo</a></li>
+    <li><a href="#transporte">El transporte de Ekman no depende de la turbulencia</a></li>
+    <li><a href="#superficie">La capa de Ekman de superficie</a></li>
+    <li><a href="#rotacional">El bombeo por el rotacional del viento</a></li>
+    <li><a href="#real">Las capas de Ekman reales</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 14</span><h1 id="intro">Capas de Ekman</h1></div>
+
+<p class="lead">En el módulo 13 se vio que la fricción solo importa en capas delgadas junto al fondo y la superficie, de espesor \(\sqrt{A_V/f}\). Este módulo resuelve esas capas. El resultado más importante no es el perfil de velocidad, que en el océano real rara vez se parece a la teoría, sino dos consecuencias que no dependen de los detalles de la turbulencia: el transporte de la capa es perpendicular al esfuerzo, y sus convergencias y divergencias producen velocidades verticales que alcanzan todo el interior del océano. Esa velocidad vertical, el bombeo de Ekman, es el camino por el que el viento mueve el océano profundo (Apuntes, secc. 4.2–4.3; C-R, secc. 8.3–8.7; Gill, secc. 9.12).</p>
+
+<h2 id="fondo">La capa de Ekman del fondo</h2>
+<p><strong>Planteamiento.</strong> Un flujo geostrófico uniforme \(U\) en la dirección \(x\), en un océano homogéneo sobre un fondo plano en \(z = 0\). Fuera de la capa límite, el flujo está en balance geostrófico: \(fU = -\rho_0^{-1}\,\partial p/\partial y\) y \(\partial p/\partial x = 0\). Por la hidrostática, ese gradiente de presión es el mismo a todas las profundidades, también dentro de la capa (C-R, p. 225). Con una viscosidad turbulenta vertical \(A_V\) constante y en estado estacionario (Apuntes, ecs. 4.8–4.12; C-R, ecs. 8.13–8.15):</p>
+$$-fv = A_V\frac{d^2u}{dz^2}, \qquad f(u - U) = A_V\frac{d^2v}{dz^2},$$
+<p>con \(u = v = 0\) en el fondo y \(u \to U\), \(v \to 0\) lejos de él.</p>
+<p><strong>Paso 1: una sola ecuación compleja.</strong> Con \(W = u + iv\) (aquí \(W\) no es la velocidad vertical), sumamos la primera ecuación a \(i\) veces la segunda (Apuntes, ecs. 4.14–4.15):</p>
+$$A_V\frac{d^2W}{dz^2} = -fv + if(u - U) = if\,(W - U).$$
+<p><strong>Paso 2: la solución general.</strong> Probamos \(W - U = e^{\lambda z}\): \(A_V\lambda^2 = if\), así que \(\lambda = \pm\sqrt{if/A_V}\). Como \(\sqrt i = e^{i\pi/4} = (1 + i)/\sqrt2\) (Apuntes, p. 107):</p>
+$$\lambda = \pm\sqrt{\frac{f}{A_V}}\,\frac{1 + i}{\sqrt2} = \pm\frac{1 + i}{\delta_E}, \qquad \boxed{\;\delta_E = \sqrt{\frac{2A_V}{f}}\;}$$
+<p>Es el espesor de Ekman (Apuntes, ec. 4.18; C-R, ec. 8.16), del mismo orden que el que daba el análisis de escala del módulo 13, con un factor \(\sqrt2\).</p>
+<p><strong>Paso 3: las condiciones de frontera.</strong> La solución que crece hacia arriba no es aceptable, porque \(W\) debe tender a \(U\). Queda \(W = U + Be^{-(1 + i)z/\delta_E}\), y \(W(0) = 0\) da \(B = -U\). Con \(e^{-iz/\delta_E} = \cos(z/\delta_E) - i\sin(z/\delta_E)\) (Apuntes, ecs. 4.19–4.21; C-R, ec. 8.18):</p>
+$$\boxed{\;u = U\left[1 - e^{-z/\delta_E}\cos\frac{z}{\delta_E}\right], \qquad v = U\,e^{-z/\delta_E}\sin\frac{z}{\delta_E}\;}$$
+<p><strong>Propiedades.</strong></p>
+<ul>
+<li><strong>Giro de 45°.</strong> Cerca del fondo, \(z/\delta_E \ll 1\), \(\cos \approx 1 - \dots\) y \(\sin \approx z/\delta_E\), así que \(u \approx v \approx Uz/\delta_E\): la velocidad está girada 45° a la izquierda del flujo del interior en el hemisferio norte (Apuntes, p. 108; C-R, p. 226).</li>
+<li><strong>El esfuerzo en el fondo</strong> también está girado 45°. Derivando en \(z = 0\): \(\partial u/\partial z = \partial v/\partial z = U/\delta_E\), y (Apuntes, p. 108)
+$$\boldsymbol\tau_b = \rho_0A_V\left(\frac{\partial u}{\partial z}, \frac{\partial v}{\partial z}\right)_{z=0} = \frac{\rho_0A_VU}{\delta_E}(1, 1) = \rho_0U\sqrt{\frac{A_Vf}{2}}\,(1, 1),$$
+proporcional a la velocidad del interior.</li>
+<li><strong>La velocidad supera a la del interior.</strong> \(u\) es máxima donde \(du/dz \propto e^{-z/\delta_E}(\cos + \sin) = 0\), es decir, en \(z = 3\pi\delta_E/4\), y ahí \(u = U(1 + e^{-3\pi/4}/\sqrt2) \approx 1.07U\) (C-R, p. 226).</li>
+<li><strong>Un transporte perpendicular al flujo.</strong> Integrando \(v\) (Apuntes, ec. 4.22; C-R, ec. 8.19):
+$$V = \int_0^\infty U e^{-z/\delta_E}\sin\frac{z}{\delta_E}\,dz = \frac{U\delta_E}{2}.$$</li>
+</ul>
+<p><strong>El balance de fuerzas.</strong> Dentro de la capa equilibran Coriolis, el gradiente de presión y la fricción. Al acercarse al fondo, la fricción reduce la velocidad y con ella la fuerza de Coriolis, pero el gradiente de presión no cambia. Por eso la velocidad gira hacia la dirección en que empuja la presión, hacia las presiones bajas (Apuntes, p. 108 y fig. 34).</p>
+
+<div class="py" data-titulo="la solución de la capa de Ekman del fondo, con SymPy"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+z, U, f, A = sp.symbols('z U f A_V', positive=True)
+d = sp.sqrt(2 * A / f)
+u = U * (1 - sp.exp(-z / d) * sp.cos(z / d))
+v = U * sp.exp(-z / d) * sp.sin(z / d)
+print("residuos:", sp.simplify(-f * v - A * sp.diff(u, z, 2)), sp.simplify(f * (u - U) - A * sp.diff(v, z, 2)))
+print("en el fondo:", u.subs(z, 0), v.subs(z, 0))
+print("cerca del fondo, u/v →", sp.limit(u / v, z, 0), " (45°)")
+zeta = sp.symbols('zeta', positive=True)
+uad = 1 - sp.exp(-zeta) * sp.cos(zeta)
+zm = 3 * sp.pi / 4                                   # donde tan(z/δ) = −1
+print("du/dz en z/δ = 3π/4:", sp.simplify(sp.diff(uad, zeta).subs(zeta, zm)), "; segunda derivada:", sp.N(sp.diff(uad, zeta, 2).subs(zeta, zm), 3))
+print("u/U en el máximo =", sp.simplify(uad.subs(zeta, zm)), "=", sp.N(uad.subs(zeta, zm), 4))
+print("transporte transversal V =", sp.simplify(sp.integrate(v, (z, 0, sp.oo))))
+tb = sp.simplify(A * sp.diff(u, z).subs(z, 0)), sp.simplify(A * sp.diff(v, z).subs(z, 0))
+print("esfuerzo en el fondo / ρ0 =", tb)
+</textarea></div>
+
+<h2 id="bombeo">Flujo no uniforme y bombeo de Ekman</h2>
+<p><strong>Planteamiento.</strong> Ahora el flujo del interior es geostrófico pero varía en la horizontal: \(fv_g = \rho_0^{-1}\,\partial p/\partial x\), \(fu_g = -\rho_0^{-1}\,\partial p/\partial y\). Las ecuaciones de la capa son las mismas con \((u_g, v_g)\) en lugar de \((U, 0)\) (Apuntes, ecs. 4.25–4.27; C-R, ec. 8.20). En forma compleja, \(A_VW'' = if(W - W_g)\) con \(W_g = u_g + iv_g\), y con el mismo razonamiento (Apuntes, ec. 4.29):</p>
+$$W = W_g\left[1 - e^{-(1 + i)z/\delta_E}\right].$$
+<p><strong>Paso 1: el transporte de la capa.</strong> Integramos la desviación respecto al flujo geostrófico:</p>
+$$\int_0^\infty(W - W_g)\,dz = -W_g\int_0^\infty e^{-(1 + i)z/\delta_E}dz = -\frac{W_g\delta_E}{1 + i} = -\frac{\delta_E}{2}(1 - i)(u_g + iv_g).$$
+<p>Separando la parte real y la imaginaria (Apuntes, p. 110; C-R, ec. 8.24):</p>
+$$U_E = -\frac{\delta_E}{2}(u_g + v_g), \qquad V_E = \frac{\delta_E}{2}(u_g - v_g).$$
+<p><strong>Paso 2: su divergencia.</strong> Derivando y reagrupando,</p>
+$$\frac{\partial U_E}{\partial x} + \frac{\partial V_E}{\partial y} = -\frac{\delta_E}{2}\left(\frac{\partial v_g}{\partial x} - \frac{\partial u_g}{\partial y}\right) - \frac{\delta_E}{2}\left(\frac{\partial u_g}{\partial x} + \frac{\partial v_g}{\partial y}\right) = -\frac{\delta_E}{2}\,\zeta_g,$$
+<p>porque el flujo geostrófico con \(f\) constante no tiene divergencia (Apuntes, ecs. 4.32–4.33; C-R, ec. 8.25). La capa converge o diverge si el flujo del interior tiene vorticidad.</p>
+<p><strong>Paso 3: la velocidad vertical.</strong> El fondo es sólido, así que el agua que diverge en la capa solo puede venir del interior, como una velocidad vertical. Integrando la continuidad desde el fondo, donde \(w = 0\), hasta encima de la capa (Apuntes, ec. 4.34; C-R, ec. 8.27):</p>
+$$\boxed{\;w_E = -\int_0^\infty\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right)dz = \frac{\delta_E}{2}\,\zeta_g\;}$$
+<p>Es el bombeo de Ekman. Bajo un flujo ciclónico (\(\zeta_g > 0\) en el hemisferio norte) el agua sube; bajo uno anticiclónico, baja. En el hemisferio sur, con \(\delta_E = \sqrt{2A_V/|f|}\), la regla es la misma en términos de ciclónico y anticiclónico, aunque los sentidos de giro se invierten (C-R, p. 229). Como en el interior geostrófico \(\partial w/\partial z = 0\) (módulo 05), esa velocidad vertical se extiende por toda la columna (C-R, p. 228). Es pequeña porque \(\delta_E\) lo es, pero actúa sobre todo el interior.</p>
+<p>Sobre un fondo inclinado, \(z = b(x, y)\), la velocidad vertical en el interior tiene dos partes: la que impide que el flujo atraviese el fondo, \(u_g\,\partial b/\partial x + v_g\,\partial b/\partial y\), y el mismo bombeo que sobre un fondo plano (C-R, ec. 8.31).</p>
+
+<div class="py" data-titulo="transporte y divergencia de la capa del fondo con un flujo no uniforme, con SymPy"><textarea>
+x, y = sp.symbols('x y', real=True)
+dE = sp.symbols('delta_E', positive=True)
+psi = sp.Function('psi')(x, y)                      # función corriente geostrófica
+ug, vg = -sp.diff(psi, y), sp.diff(psi, x)
+UE = -dE / 2 * (ug + vg)
+VE = dE / 2 * (ug - vg)
+zg = sp.diff(vg, x) - sp.diff(ug, y)
+print("divergencia del transporte + (δ/2) ζ_g =", sp.simplify(sp.diff(UE, x) + sp.diff(VE, y) + dE / 2 * zg))
+
+# comprobación del transporte complejo
+Wg = sp.symbols('W_g'); zz = sp.symbols('z', positive=True)
+print("∫(W − W_g) dz =", sp.expand_complex(sp.simplify(sp.integrate(-Wg * sp.exp(-(1 + sp.I) * zz / dE), (zz, 0, sp.oo)) * 2 / dE).subs(Wg, 1)), "× W_g δ_E/2")
+</textarea></div>
+
+<h2 id="frenado">El frenado por fricción del fondo</h2>
+<p>Un flujo geostrófico que llega hasta el fondo crea una capa de Ekman, y la fricción le quita energía: si nada lo mantiene, el equilibrio geostrófico no dura para siempre (Gill, p. 353). El bombeo permite calcular cuánto dura.</p>
+<p><strong>Planteamiento.</strong> Fluido homogéneo de profundidad \(H\), plano \(f\), tapa rígida, y un flujo cuya escala horizontal es pequeña comparada con el radio de deformación externo, de modo que la superficie apenas se mueve.</p>
+<p><strong>Paso 1: la vorticidad del interior.</strong> En el módulo 05, la ecuación lineal de vorticidad en el plano \(f\) es \(\partial\zeta/\partial t = f\,\partial w/\partial z\). El interior es geostrófico, \(\zeta\) no depende de \(z\), y podemos integrar en toda la columna, desde encima de la capa de Ekman, donde \(w = w_E\), hasta la tapa, donde \(w = 0\):</p>
+$$H\frac{\partial\zeta}{\partial t} = f\,(0 - w_E) = -\frac{f\delta_E}{2}\,\zeta.$$
+<p>La capa del fondo succiona agua del interior bajo un ciclón. Las columnas se acortan y, por la conservación de la vorticidad potencial, pierden vorticidad.</p>
+<p><strong>Paso 2: la solución.</strong> \(\zeta = \zeta_0\,e^{-t/T}\), con</p>
+$$T = \frac{2H}{f\delta_E} = \frac{2H}{f}\sqrt{\frac{f}{2A_V}} = \frac{H}{\sqrt{fA_V/2}}.$$
+<p>Es el tiempo de frenado (spin-down) de Gill (ec. 9.12.6) para escalas pequeñas comparadas con el radio de deformación. Es mucho más corto que el tiempo de difusión por la viscosidad, \(H^2/A_V\): su cociente es \(T/(H^2/A_V) = \sqrt{2A_V/f}/H = \delta_E/H\), muy pequeño. La rotación hace que la fricción del fondo actúe sobre toda la columna a través del bombeo, en lugar de difundirse lentamente desde el fondo. Para escalas grandes comparadas con el radio de deformación, Gill muestra que la superficie se relaja como si la controlara una difusión (ecs. 9.12.8–9.12.9).</p>
+
+<h2 id="transporte">El transporte de Ekman no depende de la turbulencia</h2>
+<p>Las soluciones anteriores dependen de suponer una viscosidad turbulenta constante. El transporte, en cambio, se puede obtener sin especificar los esfuerzos (Apuntes, secc. 4.3).</p>
+<p><strong>Paso 1: separar el flujo.</strong> Las ecuaciones lineales con esfuerzos turbulentos son (Apuntes, ecs. 4.35–4.36)</p>
+$$\frac{\partial u}{\partial t} - fv = -\frac{1}{\rho_0}\frac{\partial p}{\partial x} + \frac{1}{\rho_0}\frac{\partial\tau_x}{\partial z}, \qquad \frac{\partial v}{\partial t} + fu = -\frac{1}{\rho_0}\frac{\partial p}{\partial y} + \frac{1}{\rho_0}\frac{\partial\tau_y}{\partial z}.$$
+<p>Como son lineales, separamos \(\mathbf u = \mathbf u_p + \mathbf u_E\): una parte forzada por el gradiente de presión, presente en casi toda la columna, y otra forzada por los esfuerzos, confinada a la capa donde estos son grandes. La segunda cumple (Apuntes, ecs. 4.37–4.38)</p>
+$$\frac{\partial u_E}{\partial t} - fv_E = \frac{1}{\rho_0}\frac{\partial\tau_x}{\partial z}, \qquad \frac{\partial v_E}{\partial t} + fu_E = \frac{1}{\rho_0}\frac{\partial\tau_y}{\partial z}.$$
+<p><strong>Paso 2: integrar en la capa de superficie.</strong> Desde \(z = -H_s\), donde los esfuerzos ya son despreciables, hasta la superficie, donde el esfuerzo es el del viento, \((\tau_{xs}, \tau_{ys})\). La integral de \(\partial\tau/\partial z\) es la diferencia de los valores en los extremos, \(\tau_s - 0\). Con el transporte \((U_E, V_E) = \int_{-H_s}^0(u_E, v_E)\,dz\) (Apuntes, ecs. 4.39–4.41):</p>
+$$\frac{\partial U_E}{\partial t} - fV_E = \frac{\tau_{xs}}{\rho_0}, \qquad \frac{\partial V_E}{\partial t} + fU_E = \frac{\tau_{ys}}{\rho_0}.$$
+<p><strong>Paso 3: el estado estacionario.</strong> Sin derivadas temporales (Apuntes, ec. 4.45; C-R, ec. 8.34):</p>
+$$\boxed{\;U_E = \frac{\tau_{ys}}{\rho_0f}, \qquad V_E = -\frac{\tau_{xs}}{\rho_0f}\;}$$
+<p>El transporte es perpendicular al viento: a la derecha en el hemisferio norte y a la izquierda en el sur. No depende de la viscosidad ni de la forma de los esfuerzos: no hace falta saber nada de la turbulencia para calcularlo. Lo único que se supuso es que los esfuerzos se anulan en la base de la capa. Para la capa del fondo, el esfuerzo del fondo entra con el signo contrario, y el transporte queda a la izquierda del esfuerzo en el hemisferio norte (Apuntes, ecs. 4.42–4.45).</p>
+<p><strong>Si el viento empieza de pronto.</strong> Con \(Z = U_E + iV_E\) y \(T_s = \tau_{xs} + i\tau_{ys}\), las ecuaciones del paso 2 son \(dZ/dt + ifZ = T_s/\rho_0\). Si el viento empieza en \(t = 0\) y luego es constante, con \(Z(0) = 0\):</p>
+$$Z = \frac{T_s}{i\rho_0f}\left(1 - e^{-ift}\right) = -\frac{iT_s}{\rho_0f}\left(1 - e^{-ift}\right).$$
+<p>El primer término es el transporte estacionario. El segundo gira con la frecuencia inercial: el transporte describe un círculo alrededor del valor estacionario, y su promedio en un periodo inercial es el valor estacionario. Para frecuencias bajas comparadas con \(f\), la derivada temporal pesa poco y el transporte es casi perpendicular al viento (Apuntes, p. 113). En el océano real, la fricción amortigua las oscilaciones.</p>
+<p><strong>Océano y atmósfera juntos.</strong> El esfuerzo en la base de la capa de Ekman de la atmósfera es el mismo que en la superficie del océano, con el signo contrario. Sumando las ecuaciones de las dos capas, con los transportes de masa \(\rho_0\mathbf U_E\) y \(\rho_a\mathbf U_{aE}\), el viento desaparece: si el transporte de masa total es nulo al principio, sigue siéndolo. El transporte de masa del océano es igual y opuesto al de la capa límite atmosférica, aunque el de volumen no lo es, porque las densidades son muy distintas (Apuntes, p. 114).</p>
+
+<div class="py" data-titulo="el transporte de Ekman cuando el viento empieza de pronto"><textarea>
+r0 = 1025.0
+lat = 30.0
+fv = 2 * 7.292e-5 * np.sin(np.radians(lat))
+Ts = 0.1 + 0j                                       # viento hacia el este, 0.1 N/m²
+t = np.linspace(0, 3 * 2 * np.pi / fv, 3000)
+Z_an = -1j * Ts / (r0 * fv) * (1 - np.exp(-1j * fv * t))
+
+# integración numérica de dZ/dt = Ts/ρ0 − i f Z con Runge-Kutta de orden 4
+dt = t[1] - t[0]; Z = np.zeros_like(t, dtype=complex)
+F = lambda Zc: Ts / r0 - 1j * fv * Zc
+for k in range(len(t) - 1):
+    k1 = F(Z[k]); k2 = F(Z[k] + dt / 2 * k1); k3 = F(Z[k] + dt / 2 * k2); k4 = F(Z[k] + dt * k3)
+    Z[k + 1] = Z[k] + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+print(f"f = {fv:.3e} 1/s, periodo inercial = {2 * np.pi / fv / 3600:.1f} h")
+print(f"transporte estacionario: U_E = {(Ts.imag / (r0 * fv)):.3f}, V_E = {(-Ts.real / (r0 * fv)):.3f} m²/s")
+print(f"diferencia máxima numérica − analítica: {np.abs(Z - Z_an).max():.1e} m²/s")
+n1 = np.searchsorted(t, 2 * np.pi / fv)
+print(f"promedio en el primer periodo inercial: U_E = {Z[:n1].real.mean():.3f}, V_E = {Z[:n1].imag.mean():.3f} m²/s")
+kmax = np.argmax(np.abs(Z)); print(f"|Z| máximo = {np.abs(Z).max():.3f} m²/s a t = {t[kmax] / 3600:.1f} h")
+
+fig, ax = plt.subplots(1, 2, figsize=(7.5, 3.6))
+ax[0].plot(t / 3600, Z.real, label='U_E'); ax[0].plot(t / 3600, Z.imag, label='V_E')
+ax[0].set_xlabel('t (h)'); ax[0].set_ylabel('transporte (m²/s)'); ax[0].legend(fontsize=8)
+ax[1].plot(Z.real, Z.imag); ax[1].plot(0, -Ts.real / (r0 * fv), 'o', label='estacionario')
+ax[1].set_aspect('equal'); ax[1].set_xlabel('U_E (m²/s)'); ax[1].set_ylabel('V_E (m²/s)'); ax[1].legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<h2 id="superficie">La capa de Ekman de superficie</h2>
+<p>Fue el primer problema de este tipo que se resolvió. Fridtjof Nansen había notado en sus viajes al Ártico que los témpanos no derivaban en la dirección del viento, sino sistemáticamente desviados a su derecha. Vagn Walfrid Ekman, su alumno, atribuyó la desviación a la rotación de la Tierra y desarrolló la teoría en su tesis doctoral de 1902 y en un artículo de 1905 (C-R, pp. 230–231).</p>
+<p><strong>Planteamiento.</strong> Las mismas ecuaciones que en el fondo, con el eje \(z\) hacia arriba y la superficie en \(z = 0\), pero con otra condición en la superficie: el esfuerzo del viento (Apuntes, ec. 4.48; C-R, ec. 8.32):</p>
+$$A_V\frac{d^2W}{dz^2} = if(W - W_g), \qquad \rho_0A_V\frac{dW}{dz}\Big|_{z=0} = T_s = \tau_{xs} + i\tau_{ys}, \qquad W \to W_g \ \text{hacia abajo}.$$
+<p><strong>Paso 1: la solución que decae hacia abajo.</strong> Con \(z \lt 0\), la exponencial aceptable es \(W - W_g = Ce^{(1 + i)z/\delta_E}\).</p>
+<p><strong>Paso 2: la condición del viento.</strong> \(\rho_0A_VC(1 + i)/\delta_E = T_s\). Con \(A_V = f\delta_E^2/2\) y \(1/(1 + i) = (1 - i)/2\):</p>
+$$C = \frac{T_s\,\delta_E}{\rho_0A_V(1 + i)} = \frac{(1 - i)\,T_s}{\rho_0f\delta_E}.$$
+<p><strong>Paso 3: la corriente en la superficie.</strong> En \(z = 0\), \(W - W_g = C\). Como \(1 - i = \sqrt2\,e^{-i\pi/4}\):</p>
+$$W(0) - W_g = \frac{\sqrt2\,|T_s|}{\rho_0f\delta_E}\,e^{i(\arg T_s - \pi/4)}.$$
+<p>La corriente de superficie está girada 45° a la derecha del viento en el hemisferio norte (Apuntes, p. 117; C-R, p. 232). Su magnitud es inversamente proporcional a \(\delta_E\): si la viscosidad es pequeña, un esfuerzo moderado produce corrientes grandes (C-R, p. 232).</p>
+<p><strong>Paso 4: la espiral.</strong> Al bajar, \(e^{(1 + i)z/\delta_E} = e^{z/\delta_E}e^{iz/\delta_E}\): la magnitud decae como \(e^{z/\delta_E}\) y la dirección gira en sentido horario (anticiclónico) con la profundidad, un radián por cada \(\delta_E\). A \(z = -\pi\delta_E\) la corriente apunta en sentido contrario a la de la superficie, con \(e^{-\pi} \approx 4\,\%\) de su magnitud. Es la espiral de Ekman (Apuntes, ec. 4.50 y fig. 38; C-R, ec. 8.33).</p>
+<p><strong>Paso 5: el transporte.</strong></p>
+$$\int_{-\infty}^0(W - W_g)\,dz = \frac{C\,\delta_E}{1 + i} = \frac{(1 - i)^2T_s}{2\rho_0f} = -\frac{iT_s}{\rho_0f},$$
+<p>que es el resultado general de la sección anterior: 90° a la derecha del viento en el hemisferio norte (C-R, ec. 8.34). Así se explica que los témpanos, que flotan casi por completo bajo el agua, deriven a la derecha del viento (C-R, p. 232).</p>
+
+<div class="demo" id="demo-espiral">
+  <div class="t">La espiral de Ekman de superficie vista desde arriba (hemisferio norte, viento hacia el norte)</div>
+  <canvas width="700" height="380"></canvas>
+  <div class="ctl">
+    <label>A_V (m²/s) <input type="range" id="ek-a" min="-3" max="-1" step="0.05" value="-2"> <span id="ek-a-v"></span></label>
+    <label>latitud (°) <input type="range" id="ek-lat" min="5" max="80" step="1" value="40"> <span id="ek-lat-v"></span></label>
+    <label>τ (N/m²) <input type="range" id="ek-t" min="0.02" max="0.4" step="0.01" value="0.1"> <span id="ek-t-v"></span></label>
+  </div>
+  <div class="lect" id="ek-lect"></div>
+</div>
+
+<div class="py" data-titulo="las espirales de Ekman del fondo y de superficie"><textarea>
+AVv, f40 = 1e-2, 2 * 7.292e-5 * np.sin(np.radians(40))
+dEv = np.sqrt(2 * AVv / f40)
+# superficie: viento hacia el norte (T = iτ)
+tau = 0.1; Tsn = 1j * tau
+zs = np.linspace(0, -12 * dEv, 3000)
+Ws = (1 - 1j) * Tsn / (r0 * f40 * dEv) * np.exp((1 + 1j) * zs / dEv)
+ang = np.degrees(np.angle(Ws[0]) - np.angle(Tsn))
+print(f"δ_E = {dEv:.1f} m;  corriente en la superficie {abs(Ws[0]) * 100:.1f} cm/s, girada {-ang:.1f}° a la derecha del viento")
+trans = np.trapezoid(Ws, zs) * -1                     # integral de −12δ a 0
+print(f"transporte numérico: U_E = {trans.real:.3f}, V_E = {trans.imag:.3f} m²/s;  τ/(ρ0 f) = {tau / (r0 * f40):.3f} m²/s")
+k_pi = np.argmin(np.abs(zs + np.pi * dEv))
+print(f"a z = −πδ: magnitud {abs(Ws[k_pi]) / abs(Ws[0]):.3f} de la superficial, dirección {np.degrees(np.angle(Ws[k_pi]) - np.angle(Ws[0])):.0f}° respecto a ella")
+# fondo: interior U = 0.1 m/s hacia el este
+zb = np.linspace(0, 4 * dEv, 400)
+Wb = 0.1 * (1 - np.exp(-(1 + 1j) * zb / dEv))
+
+fig, ax = plt.subplots(1, 2, figsize=(7.5, 3.8))
+ax[0].plot(Ws[zs > -4 * dEv].real * 100, Ws[zs > -4 * dEv].imag * 100)
+for zq in (0, -dEv, -2 * dEv):
+    k = np.argmin(np.abs(zs - zq)); ax[0].annotate(f'z = {zs[k]:.0f} m', (Ws[k].real * 100, Ws[k].imag * 100), fontsize=7)
+ax[0].arrow(0, 0, 0, abs(Ws[0]) * 100 * 0.8, color='gray', width=0.05); ax[0].text(0.2, abs(Ws[0]) * 80, 'viento', fontsize=7, color='gray')
+ax[0].set_aspect('equal'); ax[0].set_xlabel('u (cm/s)'); ax[0].set_ylabel('v (cm/s)'); ax[0].set_title('superficie', fontsize=9)
+ax[1].plot(Wb.real * 100, Wb.imag * 100); ax[1].set_aspect('equal')
+ax[1].set_xlabel('u (cm/s)'); ax[1].set_ylabel('v (cm/s)'); ax[1].set_title('fondo (interior: 10 cm/s al este)', fontsize=9)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<h2 id="rotacional">El bombeo por el rotacional del viento</h2>
+<p><strong>Paso 1: integrar la continuidad en la capa de superficie.</strong> Desde la base de la capa, donde la velocidad vertical es \(w_E\), hasta la superficie, donde con tapa rígida \(w = 0\) (Apuntes, ec. 4.46; C-R, ec. 8.36):</p>
+$$\int_{-\infty}^0\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right)dz + 0 - w_E = 0 \quad\Longrightarrow\quad w_E = \frac{\partial U_E}{\partial x} + \frac{\partial V_E}{\partial y},$$
+<p>donde se usó que el flujo geostrófico no diverge con \(f\) constante.</p>
+<p><strong>Paso 2: sustituir el transporte estacionario.</strong></p>
+$$\boxed{\;w_E = \frac{\partial}{\partial x}\left(\frac{\tau_{ys}}{\rho_0f}\right) - \frac{\partial}{\partial y}\left(\frac{\tau_{xs}}{\rho_0f}\right) = \frac{1}{\rho_0}\,\hat{\mathbf k}\cdot\nabla\times\left(\frac{\boldsymbol\tau_s}{f}\right)\;}$$
+<p>Lo que bombea es el rotacional del esfuerzo del viento, y tampoco depende de la viscosidad (C-R, p. 233). Si el viento cambia en distancias mucho menores que aquellas en las que cambia \(f\), se puede aproximar por \(\rho_0^{-1}f^{-1}\,\hat{\mathbf k}\cdot\nabla\times\boldsymbol\tau_s\) (Apuntes, ec. 4.47). En el hemisferio norte, un viento que gira en sentido horario (rotacional negativo) hunde el agua, y uno antihorario la hace subir. En el hemisferio sur es al revés (C-R, p. 233).</p>
+<p><strong>Por qué importa.</strong> Los grandes sistemas de vientos, con alisios del este en latitudes bajas y vientos del oeste en latitudes medias, crean convergencias y divergencias del transporte de Ekman. El bombeo desplaza las isopicnas bajo la capa de Ekman, y los gradientes de presión resultantes mueven corrientes geostróficas en el interior (Apuntes, p. 115 y figs. 36–37). Es el mecanismo por el que el viento mueve las corrientes por debajo de la superficie (C-R, p. 233), y el punto de partida del módulo 16.</p>
+<p>Con un esfuerzo zonal idealizado, \(\tau_x = -\tau_0\cos[\pi(\varphi - 15^\circ)/30^\circ]\), que pasa de \(-\tau_0\) (del este) a 15°N a \(+\tau_0\) (del oeste) a 45°N, el rotacional es negativo entre ambas latitudes y el bombeo hunde el agua:</p>
+
+<div class="py" data-titulo="bombeo de Ekman con un viento zonal idealizado"><textarea>
+tau0, Rt = 0.1, 6.371e6
+phi = np.linspace(15, 45, 301)
+yy = np.radians(phi) * Rt
+fp = 2 * 7.292e-5 * np.sin(np.radians(phi))
+taux = -tau0 * np.cos(np.pi * (phi - 15) / 30)
+wE = -np.gradient(taux / fp, yy) / r0                       # w_E = −∂(τx/f)/∂y / ρ0
+wE_aprox = -np.gradient(taux, yy) / (r0 * fp)               # con f fuera de la derivada
+seg_año = 365.25 * 86400
+k30 = np.argmin(np.abs(phi - 30))
+print(f"a 30°N: w_E = {wE[k30] * seg_año:.1f} m/año (aproximación con f constante: {wE_aprox[k30] * seg_año:.1f} m/año)")
+print(f"mínimo de w_E: {wE.min() * seg_año:.1f} m/año a {phi[np.argmin(wE)]:.1f}°N")
+for la in (20, 40):
+    k = np.argmin(np.abs(phi - la)); print(f"a {la}°N: con f(φ) {wE[k] * seg_año:.1f} m/año, con f fuera de la derivada {wE_aprox[k] * seg_año:.1f} m/año")
+VE = -taux / (r0 * fp)
+print(f"transporte meridional de Ekman: {VE[0]:.2f} m²/s a 15°N y {VE[-1]:.2f} m²/s a 45°N (converge hacia el centro)")
+
+fig, ax = plt.subplots(1, 2, figsize=(7.5, 3.6), sharey=True)
+ax[0].plot(taux, phi); ax[0].axvline(0, color='gray', lw=0.5); ax[0].set_xlabel('τx (N/m²)'); ax[0].set_ylabel('latitud (°N)')
+ax[1].plot(wE * seg_año, phi, label='con f(φ)'); ax[1].plot(wE_aprox * seg_año, phi, '--', label='f fuera de la derivada')
+ax[1].axvline(0, color='gray', lw=0.5); ax[1].set_xlabel('w_E (m/año)'); ax[1].legend(fontsize=7)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Unos 40 m por año hacia abajo a 30°N, y hasta 52 m por año cerca de 20°N: velocidades que ningún instrumento mide directamente, pero que, sostenidas durante años sobre una cuenca entera, hunden las isopicnas cientos de metros. En este ejemplo el viento cambia en la misma escala que \(f\), y sacar \(f\) de la derivada no es una buena aproximación: a 20°N daría 29 m por año en lugar de 52, y a 40°N, 16 en lugar de 10. Los dos cálculos solo coinciden a 30°N, donde \(\tau_x = 0\) y se anula el término que sale de derivar \(1/f\), \(-\tau_x\,\partial(1/f)/\partial y\).</p>
+
+<h2 id="real">Las capas de Ekman reales</h2>
+<p>Las espirales de las secciones anteriores rara vez se observan en el océano (Apuntes, p. 118). La turbulencia no es homogénea: es más intensa donde la cizalla es mayor y se reduce cerca de las paredes, donde los remolinos no caben. Además, la estratificación y los gradientes horizontales modifican la capa (C-R, p. 234). Hay casos que sí se parecen a la teoría, como las corrientes medidas bajo un témpano a la deriva a 84.3°N, que Hunkins (1966) comparó con una espiral calculada con una viscosidad turbulenta de \(2.4\times10^{-3}\) m²/s (C-R, fig. 8-9).</p>
+<p>Aun con muchas discrepancias entre modelos y observaciones, dos resultados son bastante generales (C-R, pp. 234–235; Apuntes, p. 119):</p>
+<ol>
+<li>El ángulo entre la corriente junto a la frontera y la del interior (o el esfuerzo del viento) es mucho menor que 45°: entre 5° y 20°.</li>
+<li>El espesor de la capa es \(\delta \approx 0.4\,u_*/f\), con la velocidad de fricción \(u_* = \sqrt{|\tau|/\rho_0}\). El factor 0.4 es empírico.</li>
+</ol>
+<p><strong>De dónde sale la segunda.</strong> En la capa, los remolinos más grandes tienen el tamaño de la capa, \(\delta\), y su velocidad es \(u_*\). La viscosidad turbulenta es entonces \(A_V \sim u_*\delta\) (C-R, ec. 8.38). En la capa de Ekman el número de Ekman es de orden uno:</p>
+$$\frac{A_V}{f\delta^2} \sim 1 \quad\Longrightarrow\quad \frac{u_*\delta}{f\delta^2} = \frac{u_*}{f\delta} \sim 1 \quad\Longrightarrow\quad \delta \sim \frac{u_*}{f}.$$
+<p>El mismo resultado sale al adimensionalizar las ecuaciones con los esfuerzos de Reynolds escalados con \(u_*^2\) y las velocidades con \(u_*\): el balance entre Coriolis y los esfuerzos exige \(f\delta/u_* \sim 1\) (Apuntes, p. 119). La estratificación reduce el espesor de la capa y aumenta el giro de la velocidad con la profundidad (C-R, p. 235).</p>
+<p><strong>Lo que sí se conserva.</strong> Aunque el perfil sea otro, el transporte y el bombeo no dependen de él. Por eso estas soluciones sirven para modelar el interior del océano, que es casi no viscoso, siempre que el bombeo de Ekman sea aproximadamente correcto (Apuntes, p. 118). Verificar el transporte con observaciones es difícil, porque no se puede separar con suficiente precisión el flujo de Ekman del geostrófico (Apuntes, p. 114).</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En el hemisferio norte, bajo un remolino ciclónico que llega hasta el fondo, ¿qué hace el bombeo de la capa de Ekman del fondo?</div>
+  <button data-ok data-fb="Correcto: w_E = (δ_E/2) ζ_g &gt; 0: el agua sube desde la capa hacia el interior, las columnas se acortan y el remolino se frena.">Hace subir agua desde la capa hacia el interior</button>
+  <button data-fb="Bajo un ciclón la capa converge, y el agua sale de ella hacia arriba.">Hunde agua del interior hacia la capa</button>
+  <button data-fb="El bombeo es nulo solo si el flujo del interior no tiene vorticidad.">Nada, porque el flujo es geostrófico</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Si la viscosidad turbulenta en la capa de superficie se duplica, ¿qué pasa con el transporte de Ekman?</div>
+  <button data-fb="El transporte depende solo del esfuerzo del viento y de f.">Se reduce a la mitad</button>
+  <button data-ok data-fb="Correcto: U_E = τ/(ρ0 f) no depende de A_V. Cambian el espesor y la velocidad superficial, no el transporte.">No cambia</button>
+  <button data-fb="Aumenta el espesor de la capa, pero la velocidad disminuye en la misma proporción.">Aumenta en un factor √2</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Cuánto tiempo, aproximadamente, tarda el transporte de Ekman en llegar a su máximo después de que empieza un viento constante?</div>
+  <button data-fb="En un cuarto de periodo inercial el transporte todavía está aumentando.">Un cuarto de periodo inercial</button>
+  <button data-ok data-fb="Correcto: |Z| ∝ |1 − e^{−ift}| es máximo en ft = π, medio periodo inercial, y vale el doble del estacionario.">Medio periodo inercial</button>
+  <button data-fb="Sin fricción el transporte oscila sin llegar a un valor fijo; su máximo se alcanza antes.">Varios días, cuando se estabiliza</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Una capa de Ekman de fondo en la plataforma</span>
+<p>Sobre una plataforma de 50 m de profundidad a 40°N, el flujo del interior es de 20 cm/s y la viscosidad turbulenta es \(10^{-2}\) m²/s. Calcula el espesor de Ekman, el transporte transversal de la capa, el esfuerzo en el fondo y el tiempo de frenado. ¿Cuánto sería el tiempo de frenado en un océano de 4000 m? ¿Y el tiempo de difusión \(H^2/A_V\) en la plataforma?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+A1, U1, H1 = 1e-2, 0.2, 50.0
+f1 = 2 * 7.292e-5 * np.sin(np.radians(40))
+d1 = np.sqrt(2 * A1 / f1)
+print(f"δ_E = {d1:.1f} m;  transporte transversal = {U1 * d1 / 2:.2f} m²/s")
+print(f"esfuerzo en el fondo = {r0 * A1 * U1 / d1 * np.sqrt(2):.3f} Pa (a 45° del flujo)")
+for H_ in (H1, 4000.0):
+    T_ = 2 * H_ / (f1 * d1)
+    print(f"H = {H_:6.0f} m: tiempo de frenado = {T_ / 86400:.2f} días")
+print(f"tiempo de difusión en la plataforma H²/A_V = {H1**2 / A1 / 86400:.1f} días")
+</textarea></div>
+<p>El espesor es de unos 15 m, casi un tercio de la columna. En estas condiciones las capas de superficie y de fondo pueden llegar a tocarse, y la teoría de una capa delgada deja de valer. El tiempo de frenado es de menos de un día en la plataforma y de unos 68 días en el océano profundo; la difusión sola tardaría casi 3 días en la plataforma.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El viento sobre el mar</span>
+<p>A 30°N sopla un viento de 10 m/s hacia el este. Con el coeficiente de arrastre \(C_d = 0.0015\) (C-R, ec. 4.35) y una densidad del aire de 1.2 kg/m³ (Gill, p. 20), calcula el esfuerzo, el transporte de Ekman y su dirección. Con \(A_V = 10^{-2}\) m²/s, ¿cuál sería la corriente de superficie según la teoría? ¿Qué espesor da la fórmula empírica \(0.4u_*/f\)?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+Cd, rho_a, U10 = 0.0015, 1.2, 10.0
+tau2 = rho_a * Cd * U10**2
+f2 = 2 * 7.292e-5 * np.sin(np.radians(30))
+print(f"τ = {tau2:.3f} N/m²;  transporte = τ/(ρ0 f) = {tau2 / (r0 * f2):.2f} m²/s hacia el sur (90° a la derecha)")
+d2 = np.sqrt(2 * 1e-2 / f2)
+print(f"teoría con A_V = 1e-2: δ_E = {d2:.1f} m, corriente de superficie = {np.sqrt(2) * tau2 / (r0 * f2 * d2) * 100:.1f} cm/s hacia el sureste")
+us2 = np.sqrt(tau2 / r0)
+print(f"u* = {us2 * 100:.2f} cm/s;  espesor empírico 0.4 u*/f = {0.4 * us2 / f2:.0f} m")
+</textarea></div>
+<p>El esfuerzo es de 0.18 N/m² y el transporte, de unos 2.4 m²/s hacia el sur. Con la viscosidad constante, la corriente de superficie sería de unos 20 cm/s hacia el sureste, en una capa de unos 17 m. La fórmula empírica da una capa de unos 70 m, mucho más gruesa: el transporte sería el mismo, repartido en más profundidad.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · El tiempo de respuesta al viento</span>
+<p>Con el viento del ejercicio 2, que empieza de pronto, ¿cuánto tarda el transporte en alcanzar su máximo y cuánto vale? ¿Cambia el tiempo si el mismo viento sopla a 60°N?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+for la in (30.0, 60.0):
+    f3 = 2 * 7.292e-5 * np.sin(np.radians(la))
+    print(f"{la:.0f}°N: máximo a t = π/f = {np.pi / f3 / 3600:.1f} h;  |Z| máx = 2τ/(ρ0 f) = {2 * tau2 / (r0 * f3):.2f} m²/s")
+</textarea></div>
+<p>El máximo llega a medio periodo inercial: unas 12 h a 30°N y unas 7 h a 60°N. Vale el doble del transporte estacionario, unos 4.8 m²/s a 30°N y 2.8 m²/s a 60°N. Sin fricción, el transporte sigue oscilando alrededor del valor estacionario.</p>
+</details>
+</div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · El viento en lo alto de un rascacielos (adaptado de C-R, problema 8-3)</span>
+<p>Sobre Nueva York (41°N), con la atmósfera neutra, el viento geostrófico es del oeste, de 12 m/s. Con una viscosidad turbulenta de 10 m²/s y la capa de Ekman del fondo de este módulo, calcula la velocidad y la dirección del viento a 381 m de altura.</p>
+<details><summary>Ver solución</summary>
+<p><strong>La solución.</strong> Con el eje \(x\) en la dirección del viento geostrófico (hacia el este), la capa de fondo da \(u = U[1 - e^{-z/\delta_E}\cos(z/\delta_E)]\) y \(v = U\,e^{-z/\delta_E}\sin(z/\delta_E)\), con \(\delta_E = \sqrt{2A_V/f}\).</p>
+<p><strong>Los números.</strong> \(f = 2\Omega\sin41^\circ \approx 9.57\times10^{-5}\) s\(^{-1}\) y \(\delta_E \approx 457\) m, así que \(z/\delta_E \approx 0.83\). Resulta \(u \approx 8.5\) m/s y \(v \approx 3.9\) m/s: unos 9.3 m/s, girado unos 24° hacia el norte respecto al geostrófico. Es decir, el viento sopla del oeste-suroeste, más débil que arriba y desviado hacia la baja presión, que con viento geostrófico del oeste está al norte. A esa altura la capa de Ekman todavía frena y desvía el viento de forma apreciable.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+f = 2 * 7.2921e-5 * np.sin(np.radians(41)); d = np.sqrt(2 * 10 / f); z = 381.0; U = 12.0
+u = U * (1 - np.exp(-z/d) * np.cos(z/d)); v = U * np.exp(-z/d) * np.sin(z/d)
+print(f"f = {f:.3e} s⁻¹, δ_E = {d:.0f} m, z/δ_E = {z/d:.3f}")
+print(f"u = {u:.2f} m/s, v = {v:.2f} m/s, rapidez = {np.hypot(u, v):.2f} m/s, giro = {np.degrees(np.arctan2(v, u)):.1f}° hacia el norte")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · Residuos en el fondo de un remolino (adaptado de C-R, problema 8-6)</span>
+<p>Se quiere depositar residuos en el fondo del océano, a 3000 m, en el centro de un remolino permanente que gira en sentido antihorario como un sólido rígido, con velocidad angular \(10^{-5}\) s\(^{-1}\). Con un océano homogéneo, flujo estacionario y geostrófico, \(f = 8\times10^{-5}\) s\(^{-1}\) y \(A_V = 10^{-2}\) m²/s, estima la velocidad de surgencia en el centro y cuánto tardarían los residuos en llegar a la superficie.</p>
+<details><summary>Ver solución</summary>
+<p><strong>La vorticidad.</strong> Una rotación de sólido rígido con velocidad angular \(\omega\) tiene velocidad \(v_\theta = \omega r\), y su vorticidad es \(\zeta = (1/r)\,d(rv_\theta)/dr = 2\omega = 2\times10^{-5}\) s\(^{-1}\).</p>
+<p><strong>El bombeo.</strong> La capa de Ekman del fondo bombea \(w_E = (\delta_E/2)\,\zeta_g\) hacia arriba bajo una vorticidad ciclónica. Con \(\delta_E = \sqrt{2A_V/f} \approx 15.8\) m, \(w_E \approx 1.6\times10^{-4}\) m/s, unos 14 m por día.</p>
+<p><strong>El tiempo.</strong> En un fluido homogéneo y geostrófico, el teorema de Taylor-Proudman hace que \(w\) no cambie con la profundidad, así que en este modelo la columna entera sube a esa velocidad: 3000 m en unos \(1.9\times10^7\) s, alrededor de 220 días. El emplazamiento sería una mala elección: el bombeo de Ekman lleva lo que está en el fondo hacia arriba en menos de un año.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+r, w0 = sp.symbols('r omega', positive=True)
+print("ζ =", sp.simplify(sp.diff(r * (w0 * r), r) / r))
+d = np.sqrt(2 * 1e-2 / 8e-5); wE = d / 2 * 2e-5
+print(f"δ_E = {d:.2f} m, w_E = {wE:.3e} m/s = {wE*86400:.1f} m/día, tiempo = {3000/wE/86400:.0f} días")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 3 · El bombeo en el plano beta (adaptado de C-R, problema 8-9)</span>
+<p>Con \(f = f_0 + \beta_0y\), demuestra que la velocidad vertical bajo la capa de Ekman de superficie vale</p>
+$$w(z) = \frac{1}{\rho_0}\left[\frac{\partial}{\partial x}\left(\frac{\tau_y}{f}\right) - \frac{\partial}{\partial y}\left(\frac{\tau_x}{f}\right)\right] - \frac{\beta_0}{f}\int_z^0\bar v\,dz',$$
+<p>donde \(\bar v\) es la velocidad meridional geostrófica del interior.</p>
+<details><summary>Ver solución</summary>
+<p><strong>Paso 1: la base de la capa de Ekman.</strong> El primer término es el bombeo por el rotacional de \(\boldsymbol\tau_s/f\) de este módulo, que ya conserva la variación de \(f\) dentro de la derivada: es la velocidad vertical justo debajo de la capa de superficie.</p>
+<p><strong>Paso 2: la divergencia del flujo geostrófico.</strong> En el interior, \(\bar u = -(1/(\rho_0f))\,\partial_yp\) y \(\bar v = (1/(\rho_0f))\,\partial_xp\). En el plano \(f\) su divergencia es nula, pero ahora \(f\) depende de \(y\):</p>
+$$\frac{\partial\bar u}{\partial x} + \frac{\partial\bar v}{\partial y} = -\frac{\partial_{xy}p}{\rho_0f} + \frac{\partial_{xy}p}{\rho_0f} - \frac{\beta_0}{f}\frac{\partial_xp}{\rho_0f} = -\frac{\beta_0}{f}\,\bar v.$$
+<p><strong>Paso 3: integrar la continuidad.</strong> \(\partial_zw = -(\partial_x\bar u + \partial_y\bar v) = (\beta_0/f)\,\bar v\). Integrando desde \(z\) hasta la base de la capa de Ekman (que, por ser delgada, se toma en \(z = 0\)), \(w(0) - w(z) = (\beta_0/f)\int_z^0\bar v\,dz'\), que es el resultado. Un flujo hacia el polo (\(\bar v \gt 0\)) estira las columnas, y \(w\) aumenta hacia abajo: es el balance de Sverdrup que aparece en el módulo 16.</p>
+<div class="py" data-titulo="problema 3"><textarea>
+x, y, f0, b0, rho = sp.symbols('x y f_0 beta_0 rho_0')
+p = sp.Function('p')(x, y); f = f0 + b0 * y
+ub = -sp.diff(p, y) / (rho * f); vb = sp.diff(p, x) / (rho * f)
+print("div + (β/f) v =", sp.simplify(sp.diff(ub, x) + sp.diff(vb, y) + b0 / f * vb))
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m13-turbulencia.html">← 13 · Turbulencia y viscosidad de remolinos</a><a href="m15-surgencia.html">15 · Surgencia costera →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-espiral canvas');
+  const sa = document.getElementById('ek-a'), sl = document.getElementById('ek-lat'), st = document.getElementById('ek-t');
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function flecha(c, x0, y0, x1, y1, col, w) {
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0), h = Math.min(8, L * 0.4);
+    if (L < 2) return;
+    c.beginPath(); c.moveTo(x1, y1);
+    c.lineTo(x1 - h * Math.cos(a - 0.4), y1 - h * Math.sin(a - 0.4)); c.lineTo(x1 - h * Math.cos(a + 0.4), y1 - h * Math.sin(a + 0.4));
+    c.closePath(); c.fill();
+  }
+  function dibujar() {
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = Math.round(W * 0.54);
+    if (!(W > 0)) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); cv.style.height = Hh + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+    const A = Math.pow(10, +sa.value), lat = +sl.value, tau = +st.value;
+    document.getElementById('ek-a-v').textContent = A.toExponential(1);
+    document.getElementById('ek-lat-v').textContent = lat.toFixed(0);
+    document.getElementById('ek-t-v').textContent = tau.toFixed(2);
+    const f = 2 * 7.292e-5 * Math.sin(lat * Math.PI / 180), d = Math.sqrt(2 * A / f), r0 = 1025;
+    const V0 = Math.SQRT2 * tau / (r0 * f * d);                  // m/s en la superficie
+    const cx = W * 0.42, cy = Hh * 0.55, R = Math.min(W * 0.36, Hh * 0.42);
+    const esc = 0.85 * R / V0;                                   // la corriente superficial ocupa 0.85 R
+    c.font = '12px ' + css('--sans');
+    // ejes
+    c.strokeStyle = css('--muted'); c.lineWidth = 1;
+    c.beginPath(); c.moveTo(cx - R, cy); c.lineTo(cx + R, cy); c.moveTo(cx, cy - R); c.lineTo(cx, cy + R * 0.6); c.stroke();
+    c.fillStyle = css('--muted'); c.fillText('este', cx + R - 26, cy - 6); c.fillText('norte', cx + 6, cy - R + 10);
+    // viento (hacia el norte), dibujado con longitud fija
+    flecha(c, cx - R * 0.85, cy + R * 0.15, cx - R * 0.85, cy - R * 0.35, css('--muted'), 2);
+    c.fillStyle = css('--muted'); c.fillText('viento', cx - R * 0.85 - 20, cy + R * 0.15 + 16);
+    // vectores a varias profundidades: W = (1 − i) iτ/(ρ0 f d) e^{(1+i) z/d}
+    const n = 16;
+    c.strokeStyle = css('--muted'); c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath();
+    for (let k = 0; k <= 160; k++) {
+      const zz = -k * 0.025 * d, mag = V0 * Math.exp(zz / d), ang = Math.PI / 4 + zz / d;
+      const X = cx + mag * Math.cos(ang) * esc, Y = cy - mag * Math.sin(ang) * esc;
+      k ? c.lineTo(X, Y) : c.moveTo(X, Y);
+    }
+    c.stroke(); c.setLineDash([]);
+    for (let k = n; k >= 0; k--) {
+      const zz = -k * 0.25 * d;                                  // de 0 a −4δ
+      const mag = V0 * Math.exp(zz / d), ang = Math.PI / 2 - Math.PI / 4 + zz / d;   // ángulo desde el este
+      const ux = mag * Math.cos(ang), vy = mag * Math.sin(ang);
+      const col = k === 0 ? css('--mal') : css('--link');
+      flecha(c, cx, cy, cx + ux * esc, cy - vy * esc, col, k === 0 ? 2.5 : 1.2);
+    }
+    // transporte (90° a la derecha: hacia el este)
+    const UE = tau / (r0 * f);
+    c.fillStyle = css('--fg');
+    c.fillText('rojo: superficie · azul: cada δ/4 hasta 4δ de profundidad · escala ajustada a la corriente superficial', 10, 18);
+    c.fillText(`transporte de Ekman: ${UE.toFixed(2)} m²/s hacia el este (90° a la derecha)`, 10, Hh - 10);
+    document.getElementById('ek-lect').textContent =
+      `δ_E = √(2A_V/f) = ${d.toFixed(1)} m · corriente superficial = √2 τ/(ρ0 f δ_E) = ${(V0 * 100).toFixed(1)} cm/s, a 45° a la derecha del viento · ` +
+      `a z = −πδ_E: ${(V0 * Math.exp(-Math.PI) * 100).toFixed(2)} cm/s en sentido contrario`;
+  }
+  [sa, sl, st].forEach((s) => s.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

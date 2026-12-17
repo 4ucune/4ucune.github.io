@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Ecuaciones en un sistema en rotación · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">01 · Ecuaciones en un sistema en rotación</div>
+  <ol>
+    <li><a href="#intro">Por qué un sistema que rota</a></li>
+    <li><a href="#derivada">La derivada de un vector</a></li>
+    <li><a href="#coriolis">Coriolis y centrífuga</a></li>
+    <li><a href="#geoide">Gravedad efectiva y geoide</a></li>
+    <li><a href="#libre">Movimiento libre sobre un plano que rota</a></li>
+    <li><a href="#parabola">Una analogía: la partícula en un paraboloide</a></li>
+    <li><a href="#planeta">Sobre un planeta esférico</a></li>
+    <li><a href="#numerico">Del papel a la computadora</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 01</span><h1 id="intro">Ecuaciones en un sistema en rotación</h1></div>
+
+<p class="lead">Las leyes de Newton valen en un sistema inercial, fijo respecto a las estrellas lejanas. Pero observamos el océano desde la Tierra, que gira, y sus fronteras (costas, fondo, montañas submarinas) están quietas respecto a ella. Por eso conviene escribir las ecuaciones en un sistema que rota con el planeta: el costo de añadir dos términos a la aceleración es mucho menor que el de trabajar con fronteras en movimiento y restar siempre la rotación del flujo (C-R, secc. 2.1).</p>
+
+<h2 id="derivada">La derivada de un vector</h2>
+<p>Sea \(\mathbf{A}\) un vector de magnitud constante que gira con velocidad angular \(\boldsymbol{\Omega}\) alrededor de un eje, formando con él un ángulo constante \(\theta\). En un intervalo \(\delta t\) gira un ángulo \(\delta\phi = \Omega\,\delta t\), y su punta describe un arco de radio \(|\mathbf{A}|\sin\theta\). En el límite \(\delta t \to 0\), el cambio tiene magnitud \(|\mathbf{A}|\,\Omega\sin\theta\) y es perpendicular a \(\boldsymbol\Omega\) y a \(\mathbf{A}\); es decir (Apuntes, ec. 1.3):</p>
+$$\left(\frac{d\mathbf{A}}{dt}\right)_I = \boldsymbol\Omega\times\mathbf{A},$$
+<p>donde el subíndice \(I\) indica que la derivada la mide un observador inercial. Para un observador que gira con \(\mathbf{A}\), en cambio, el vector no cambia: \((d\mathbf{A}/dt)_R = 0\).</p>
+<p>Ahora tomemos un vector cualquiera \(\mathbf{B} = B_1\mathbf{i}_1 + B_2\mathbf{i}_2 + B_3\mathbf{i}_3\), escrito con los vectores unitarios de un sistema que rota. El observador que rota ve fijos esos vectores unitarios y solo percibe el cambio de las componentes. El observador inercial ve además girar los vectores unitarios, cada uno según \(d\mathbf{i}_k/dt = \boldsymbol\Omega\times\mathbf{i}_k\). Sumando (Apuntes, ec. 1.5):</p>
+$$\left(\frac{d\mathbf{B}}{dt}\right)_I = \left(\frac{d\mathbf{B}}{dt}\right)_R + \boldsymbol\Omega\times\mathbf{B}.$$
+<p>Esta es la regla central del módulo: <strong>derivar en el sistema inercial equivale a aplicar el operador \(d/dt + \boldsymbol\Omega\times\) en el sistema que rota</strong> (C-R, p. 40).</p>
+<p>Aplicada al vector de posición \(\mathbf{r}\), que es el mismo para los dos observadores, da la relación entre las velocidades (Apuntes, ec. 1.6):</p>
+$$\mathbf{u}_I = \mathbf{u}_R + \boldsymbol\Omega\times\mathbf{r}.$$
+<p>La velocidad absoluta es la relativa más la velocidad de arrastre del sistema que rota. Aplicando la regla otra vez, ahora a \(\mathbf{u}_I\), y sustituyendo la relación anterior, con \(\boldsymbol\Omega\) constante:</p>
+$$\left(\frac{d\mathbf{u}_I}{dt}\right)_I = \left(\frac{d\mathbf{u}_R}{dt}\right)_R + \boldsymbol\Omega\times\mathbf{u}_R + \boldsymbol\Omega\times\mathbf{u}_R + \boldsymbol\Omega\times(\boldsymbol\Omega\times\mathbf{r}) = \left(\frac{d\mathbf{u}_R}{dt}\right)_R + 2\boldsymbol\Omega\times\mathbf{u}_R + \boldsymbol\Omega\times(\boldsymbol\Omega\times\mathbf{r}).$$
+<p>La aceleración absoluta es la aceleración relativa más dos términos: la <strong>aceleración de Coriolis</strong>, \(2\boldsymbol\Omega\times\mathbf{u}\), y la <strong>aceleración centrípeta</strong>, \(\boldsymbol\Omega\times(\boldsymbol\Omega\times\mathbf{r})\). La segunda ley de Newton en el sistema que rota queda (Apuntes, ec. 1.7; C-R, ec. 2.10):</p>
+$$\frac{d\mathbf{u}}{dt} + 2\boldsymbol\Omega\times\mathbf{u} + \boldsymbol\Omega\times(\boldsymbol\Omega\times\mathbf{r}) = \frac{\mathbf{F}}{m},$$
+<p>donde se omitió el subíndice \(R\): desde aquí, toda velocidad y aceleración se mide en el sistema que rota.</p>
+<p class="nota">Cushman-Roisin y Beckers llegan al mismo resultado sin vectores, en dos dimensiones: escriben las coordenadas rotadas como \(x = X\cos\Omega t + Y\sin\Omega t\), \(y = -X\sin\Omega t + Y\cos\Omega t\) y derivan dos veces respecto al tiempo (C-R, ecs. 2.3–2.9). El primer bloque de Python hace esa misma cuenta de forma simbólica.</p>
+
+<div class="py" data-titulo="la aceleración absoluta en dos dimensiones, con SymPy"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+t, W = sp.symbols("t Omega", positive=True)
+x, y = sp.Function("x")(t), sp.Function("y")(t)       # coordenadas en el sistema que rota
+
+# Coordenadas inerciales (inversa de C-R, ec. 2.3)
+X = x * sp.cos(W * t) - y * sp.sin(W * t)
+Y = x * sp.sin(W * t) + y * sp.cos(W * t)
+
+# Aceleración absoluta, proyectada sobre los ejes que rotan (i, j)
+AX, AY = sp.diff(X, t, 2), sp.diff(Y, t, 2)
+A = sp.simplify(AX * sp.cos(W * t) + AY * sp.sin(W * t))
+B = sp.simplify(-AX * sp.sin(W * t) + AY * sp.cos(W * t))
+u, v = sp.diff(x, t), sp.diff(y, t)
+print("A =", sp.expand(A))
+print("B =", sp.expand(B))
+
+# Comparación con C-R, ec. 2.9:  A = du/dt − 2Ωv − Ω²x ,  B = dv/dt + 2Ωu − Ω²y
+print("\n¿Coincide con la ec. 2.9?",
+      sp.simplify(A - (sp.diff(u, t) - 2 * W * v - W**2 * x)) == 0,
+      sp.simplify(B - (sp.diff(v, t) + 2 * W * u - W**2 * y)) == 0)
+</textarea></div>
+
+<h2 id="coriolis">Coriolis y centrífuga</h2>
+<p>Los términos \(2\boldsymbol\Omega\times\mathbf{u}\) y \(\boldsymbol\Omega\times(\boldsymbol\Omega\times\mathbf{r})\) no son fuerzas en el sentido de que algún cuerpo las ejerza: son partes de la aceleración que aparecen al describir el movimiento desde un sistema que rota. Si se pasan al lado derecho de la ecuación, para conservar la forma habitual de la segunda ley, se convierten en las fuerzas (por unidad de masa) de Coriolis y centrífuga (Apuntes, p. 5):</p>
+$$\frac{d\mathbf{u}}{dt} = -2\boldsymbol\Omega\times\mathbf{u} - \boldsymbol\Omega\times(\boldsymbol\Omega\times\mathbf{r}) + \frac{\mathbf{F}}{m}.$$
+<p>Por eso a veces se las llama "fuerzas ficticias", no porque sus efectos sean aparentes, sino porque, estrictamente, no son fuerzas.</p>
+<div class="caja">
+<p><strong>Fuerza de Coriolis</strong>, \(-2\boldsymbol\Omega\times\mathbf{u}\):</p>
+<ul>
+  <li>es proporcional a la velocidad relativa y perpendicular a ella, así que <strong>no realiza trabajo</strong>: cambia la dirección del movimiento, no la rapidez;</li>
+  <li>actúa a la derecha del movimiento en el hemisferio norte, donde el observador está alineado con el vector de rotación, y a la izquierda en el hemisferio sur (Apuntes, p. 7).</li>
+</ul>
+<p><strong>Fuerza centrífuga</strong>, \(-\boldsymbol\Omega\times(\boldsymbol\Omega\times\mathbf{r})\):</p>
+<ul>
+  <li>no depende de la velocidad, solo de la distancia al eje;</li>
+  <li>si \(\mathbf{R}\) es la proyección de \(\mathbf{r}\) sobre un plano perpendicular al eje, vale \(\Omega^2\mathbf{R} = \nabla\!\left(\tfrac12\Omega^2R^2\right)\): <strong>se puede escribir como el gradiente de una función</strong>, igual que la atracción gravitatoria (Apuntes, p. 5).</li>
+</ul>
+</div>
+
+<h2 id="geoide">Gravedad efectiva y geoide</h2>
+<p>Que la fuerza centrífuga sea un gradiente permite sumarla a la atracción gravitatoria \(\mathbf{g}^*\). La resultante se llama <strong>gravedad efectiva</strong>, o simplemente gravedad (Apuntes, p. 6):</p>
+$$\mathbf{g} = \mathbf{g}^* - \boldsymbol\Omega\times(\boldsymbol\Omega\times\mathbf{r}).$$
+<p>La fuerza centrífuga es pequeña frente a la gravitatoria: su valor máximo, en el ecuador, es \(\Omega^2a \approx 3.4\times10^{-2}\) m/s², apenas un 0.35 % de los 9.8 m/s² de la gravedad. (Los Apuntes, p. 6, dan \(3.4\times10^{-3}\) m/s²; el cálculo del siguiente bloque muestra que el valor correcto es diez veces mayor.) Pero no es despreciable para la forma del planeta. Sin rotación, la gravedad mantendría a la Tierra esférica; la fuerza centrífuga la achata hasta alcanzar una figura de equilibrio en la que la gravedad efectiva no tiene componente paralela a la superficie. El radio ecuatorial, de 6378 km, supera ligeramente al polar, de 6357 km (C-R, p. 41). Gracias a ese achatamiento, una partícula en reposo sobre la superficie no tiende a deslizarse hacia el ecuador.</p>
+<p>Las heterogeneidades de las rocas y el magma también desvían la atracción gravitatoria. La superficie perpendicular en cada punto a la gravedad efectiva se llama <strong>geoide</strong>: es la superficie que tendría un océano en reposo, prolongada bajo los continentes. Sobre ella el geopotencial es constante, y es la referencia desde la que se miden las elevaciones del terreno, la altura dinámica del mar y la profundidad del océano (C-R, p. 41). Desde aquí, \(g\) denota la gravedad efectiva y la dirección vertical es la de \(\mathbf{g}\): la fuerza centrífuga desaparece de las ecuaciones.</p>
+<p><strong>Por qué la centrífuga es un gradiente.</strong> Con la identidad \(\mathbf a\times(\mathbf b\times\mathbf c) = \mathbf b(\mathbf a\cdot\mathbf c) - \mathbf c(\mathbf a\cdot\mathbf b)\),</p>
+$$\boldsymbol\Omega\times(\boldsymbol\Omega\times\mathbf r) = \boldsymbol\Omega(\boldsymbol\Omega\cdot\mathbf r) - \Omega^2\mathbf r.$$
+<p>Descomponemos \(\mathbf r\) en una parte paralela al eje, \(\mathbf r_\parallel = (\boldsymbol\Omega\cdot\mathbf r)\boldsymbol\Omega/\Omega^2\), y una perpendicular, \(\mathbf R\). El primer término es \(\Omega^2\mathbf r_\parallel\), así que \(\boldsymbol\Omega\times(\boldsymbol\Omega\times\mathbf r) = \Omega^2\mathbf r_\parallel - \Omega^2(\mathbf r_\parallel + \mathbf R) = -\Omega^2\mathbf R\). La fuerza centrífuga es entonces \(\Omega^2\mathbf R\), que apunta hacia afuera del eje. Con el eje en la dirección \(z\), \(R^2 = x^2 + y^2\) y \(\nabla(\tfrac12\Omega^2R^2) = \Omega^2(x, y, 0) = \Omega^2\mathbf R\).</p>
+<p>En un tanque de laboratorio pasa algo parecido: al girar, el agua se desplaza hacia la periferia hasta que su superficie queda perpendicular a la resultante de la gravedad y la fuerza centrífuga. La gravedad es \(-g\mathbf k = -\nabla(gz)\) y la centrífuga, \(\nabla(\tfrac12\Omega^2r^2)\), así que la fuerza total por unidad de masa es \(-\nabla\Phi\), con \(\Phi = gz - \tfrac12\Omega^2r^2\). Una superficie libre en reposo debe ser perpendicular a esa fuerza, es decir, una superficie de \(\Phi\) constante: \(gz - \tfrac12\Omega^2r^2 = \text{const}\), o \(z = z_0 + \Omega^2r^2/2g\), un paraboloide.</p>
+
+<div class="py" data-titulo="la fuerza centrífuga en la Tierra y en un tanque"><textarea>
+Omega = 2 * np.pi / 86164.1           # día sideral (módulo 00)
+a_ec, a_pol, g = 6378e3, 6357e3, 9.81
+
+print(f"aceleración centrífuga en el ecuador = Ω²a = {Omega**2 * a_ec:.2e} m/s²  ({100 * Omega**2 * a_ec / g:.2f} % de g)")
+print(f"diferencia entre radios ecuatorial y polar = {(a_ec - a_pol) / 1e3:.0f} km  (achatamiento {(a_ec - a_pol) / a_ec:.4f})")
+
+# Tanque de 40 cm de diámetro a 30 rpm (C-R, p. 41): la superficie es z = Ω² r² / 2g
+W_t = 30 * 2 * np.pi / 60              # rad/s
+r = np.linspace(-0.2, 0.2, 201)
+z = W_t**2 * r**2 / (2 * g)
+print(f"\ntanque: Ω = {W_t:.2f} rad/s, desnivel entre el borde y el centro = {100 * z.max():.1f} cm")
+
+fig, ax = plt.subplots(figsize=(6, 2.6))
+ax.fill_between(100 * r, -5, 100 * (z - z.mean()), alpha=0.3)
+ax.plot(100 * r, 100 * (z - z.mean()))
+ax.set_xlabel("r (cm)"); ax.set_ylabel("z (cm)"); ax.set_ylim(-3, 3)
+ax.set_title("Superficie libre en un tanque a 30 rpm (escala vertical real)")
+plt.show()
+</textarea></div>
+
+<h2 id="libre">Movimiento libre sobre un plano que rota</h2>
+<p>Con la fuerza centrífuga incorporada a la gravedad, queda la de Coriolis. Para ver qué produce, consideremos una partícula libre sobre el plano horizontal que se extiende desde el polo norte, sin más fuerza que la gravedad efectiva. Con \(\boldsymbol\Omega = \Omega\mathbf{k}\) y sin términos centrífugos, las ecuaciones son (C-R, ec. 2.11):</p>
+$$\frac{du}{dt} - fv = 0, \qquad \frac{dv}{dt} + fu = 0, \qquad f = 2\Omega,$$
+<p>donde \(f\) es el <strong>parámetro de Coriolis</strong>. Derivando la primera y sustituyendo la segunda, \(d^2u/dt^2 = -f^2u\): un oscilador. La solución general es (C-R, ec. 2.12)</p>
+$$u = V\sin(ft + \phi), \qquad v = V\cos(ft + \phi),$$
+<p>con \(V \ge 0\) y \(\phi\) fijados por las condiciones iniciales. La rapidez \(\sqrt{u^2+v^2} = V\) no cambia, como corresponde a una fuerza que no hace trabajo, pero la dirección sí. Integrando una vez más (C-R, ecs. 2.13–2.14):</p>
+$$x = x_0 - \frac{V}{f}\cos(ft+\phi), \quad y = y_0 + \frac{V}{f}\sin(ft+\phi) \quad\Longrightarrow\quad (x-x_0)^2 + (y-y_0)^2 = \left(\frac{V}{f}\right)^2.$$
+<p>La trayectoria es un <strong>círculo inercial</strong> de radio \(V/|f|\), recorrido en sentido horario si \(f > 0\): la partícula gira en sentido contrario a la rotación del sistema (C-R, p. 43). Este movimiento se llama <strong>oscilación inercial</strong>. Su periodo, el <strong>periodo inercial</strong>, es</p>
+$$T_p = \frac{2\pi}{f} = \frac{\pi}{\Omega},$$
+<p>la mitad del periodo de rotación \(T_a = 2\pi/\Omega\). Por eso la partícula <em>no</em> está simplemente en reposo en el sistema inercial: da dos vueltas a su círculo mientras el plano da una, y el centro del círculo puede estar en cualquier parte (C-R, p. 43). Note que el radio depende de la rapidez inicial, pero la frecuencia \(|f| = 2\Omega\) es una propiedad del medio que rota (C-R, p. 44).</p>
+
+<div class="py" data-titulo="la misma partícula vista desde los dos sistemas"><textarea>
+Om = 1.0                               # un sistema que rota a 1 rad/s (unidades arbitrarias)
+f = 2 * Om
+u0, v0, x0, y0 = 0.0, 1.0, 0.0, 0.0    # impulso inicial hacia +y desde el origen
+
+tt = np.linspace(0, 2 * np.pi / Om, 600)          # una rotación completa del sistema
+# Solución de Apuntes (p. 8) para du/dt = f v, dv/dt = −f u
+xr = v0 / f * (1 - np.cos(f * tt)) + u0 / f * np.sin(f * tt) + x0
+yr = u0 / f * (np.cos(f * tt) - 1) + v0 / f * np.sin(f * tt) + y0
+# Paso al sistema inercial (inversa de C-R, ec. 2.3)
+Xi = xr * np.cos(Om * tt) - yr * np.sin(Om * tt)
+Yi = xr * np.sin(Om * tt) + yr * np.cos(Om * tt)
+
+rapidez = np.hypot(np.gradient(xr, tt), np.gradient(yr, tt))
+print(f"radio inercial V/f = {np.hypot(u0, v0) / f:.3f};  rapidez en el sistema que rota: entre {rapidez.min():.3f} y {rapidez.max():.3f}")
+print(f"radio del círculo observado = {np.ptp(xr) / 2:.3f}")
+
+fig, ax = plt.subplots(1, 2, figsize=(8, 3.8))
+ax[0].plot(xr, yr); ax[0].plot(xr[0], yr[0], "o")
+ax[0].set_title("sistema que rota: círculo inercial\n(dos vueltas por cada rotación)")
+ax[1].plot(Xi, Yi); ax[1].plot(Xi[0], Yi[0], "o")
+ax[1].set_title("sistema inercial: la misma trayectoria")
+for a in ax: a.set_aspect("equal"); a.set_xlabel("x"); a.set_ylabel("y")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>¿Por qué, en el sistema inercial, la trayectoria no es una recta, si la partícula está "libre"? Porque en el plano horizontal que rota la partícula no está libre en el sentido inercial: la gravedad efectiva incluye la fuerza centrífuga, así que el plano que se ve horizontal en el sistema que rota es, en realidad, un paraboloide como el del tanque. La componente de la gravedad a lo largo de esa superficie empuja a la partícula hacia el eje, y es lo que la curva. La siguiente sección hace explícita esa idea.</p>
+
+<h2 id="parabola">Una analogía: la partícula en un paraboloide</h2>
+<p>Consideremos una partícula sobre un paraboloide \(Z = (\Omega^2/2g)(X^2+Y^2)\), visto desde un sistema inercial. Sobre la superficie, la componente de la gravedad a lo largo de ella empuja a la partícula hacia abajo de la pendiente. Si el paraboloide es suficientemente plano, esa componente horizontal es \(-g\,\nabla Z = -g\,(\Omega^2/g)(X, Y) = -\Omega^2(X, Y)\), y las ecuaciones son las de un péndulo bidimensional (C-R, ecs. 2.15–2.16):</p>
+$$\frac{d^2X}{dt^2} = -\Omega^2X, \qquad \frac{d^2Y}{dt^2} = -\Omega^2Y,$$
+<p>con solución \(X = X_0\cos\Omega t + (U_0/\Omega)\sin\Omega t\), \(Y = (V_0/\Omega)\sin\Omega t\) para una partícula lanzada desde \((X_0, 0)\) con velocidad \((U_0, V_0)\) (C-R, ec. 2.17). En general recorre una elipse centrada en el eje.</p>
+<p>Ahora veamos el movimiento desde un sistema que rota con una velocidad angular igual a la frecuencia \(\Omega\) del péndulo. En ese sistema aparece la fuerza centrífuga, \(+\Omega^2(X, Y)\) según la sección anterior, que cancela exactamente, en todo punto, la componente \(-\Omega^2(X, Y)\) de la gravedad a lo largo de la superficie, y solo queda la aceleración de Coriolis: las ecuaciones son las del movimiento libre de la sección anterior (C-R, p. 46). Lo que en el sistema inercial es un péndulo, en el que rota es una oscilación inercial. La fuerza restauradora es la gravedad para un observador y la de Coriolis para el otro (C-R, p. 47).</p>
+
+<div class="demo" id="demo-parab">
+  <div class="t">El péndulo en el paraboloide, desde los dos sistemas</div>
+  <canvas width="700" height="350"></canvas>
+  <div class="ctl">
+    <label>velocidad azimutal inicial V₀/ΩX₀ <input type="range" id="p-v" min="-1" max="1" step="0.05" value="0"> <span id="p-v-v"></span></label>
+    <label>velocidad radial inicial U₀/ΩX₀ <input type="range" id="p-u" min="-1" max="1" step="0.05" value="0"> <span id="p-u-v"></span></label>
+    <label>tiempo (rotaciones) <input type="range" id="p-t" min="0.02" max="1" step="0.01" value="1"> <span id="p-t-v"></span></label>
+  </div>
+  <div class="lect" id="p-lect"></div>
+</div>
+<p>Los cuatro casos de la figura 2-8 de Cushman-Roisin y Beckers se reproducen así: sin velocidad inicial, el péndulo oscila en una recta y en el sistema que rota recorre un círculo que pasa por el origen; con \(V_0 = +\Omega X_0\) la partícula gira con el sistema y se ve quieta (es el reposo en el sistema que rota); con \(V_0 = -\Omega X_0\) gira en sentido contrario y se ve dar vueltas al doble de la frecuencia; con cualquier otra condición, el círculo no está centrado en el origen (C-R, p. 47).</p>
+
+<h2 id="planeta">Sobre un planeta esférico</h2>
+<p>En la Tierra, en una latitud \(\varphi\), la dirección norte-sur no coincide con la vertical local. Con un sistema cartesiano local con \(x\) hacia el este, \(y\) hacia el norte y \(z\) hacia arriba, el vector de rotación tiene componentes en \(y\) y en \(z\) (C-R, ec. 2.19):</p>
+$$\boldsymbol\Omega = \Omega\cos\varphi\,\mathbf{j} + \Omega\sin\varphi\,\mathbf{k},$$
+<p>El producto vectorial con \(\mathbf u = (u, v, w)\) se calcula con el determinante de las componentes:</p>
+$$2\boldsymbol\Omega\times\mathbf u = 2\begin{vmatrix}\mathbf i & \mathbf j & \mathbf k\\ 0 & \Omega\cos\varphi & \Omega\sin\varphi\\ u & v & w\end{vmatrix} = \left(2\Omega\cos\varphi\,w - 2\Omega\sin\varphi\,v\right)\mathbf i + 2\Omega\sin\varphi\,u\,\mathbf j - 2\Omega\cos\varphi\,u\,\mathbf k,$$
+<p>así que la aceleración sin el término centrífugo, \(d\mathbf{u}/dt + 2\boldsymbol\Omega\times\mathbf{u}\), tiene componentes (C-R, ec. 2.20; Apuntes, p. 8)</p>
+$$x:\ \frac{du}{dt} + f_*w - fv, \qquad y:\ \frac{dv}{dt} + fu, \qquad z:\ \frac{dw}{dt} - f_*u,$$
+<p>con el parámetro de Coriolis y el <strong>parámetro de Coriolis recíproco</strong> (C-R, ecs. 2.21–2.22):</p>
+$$f = 2\Omega\sin\varphi, \qquad f_* = 2\Omega\cos\varphi.$$
+<p>\(f/2\) y \(f_*/2\) son las componentes vertical y meridional del vector de rotación. \(f\) es positivo en el hemisferio norte, cero en el ecuador y negativo en el sur; \(f_*\) es positivo en los dos hemisferios y se anula en los polos. El análisis de escala (módulo 03) mostrará que, en general, los términos con \(f\) son importantes y los términos con \(f_*\) se pueden despreciar (C-R, p. 50). Como \(x\), \(y\) y \(z\) siguen las direcciones locales este, norte y arriba, el sistema es curvilíneo y aparecen términos adicionales en la aceleración relativa; el módulo 02 los escribe y explica por qué casi siempre se desprecian.</p>
+<p>Sin términos de \(f_*\) ni fuerzas, el movimiento horizontal obedece las mismas ecuaciones de la sección anterior, ahora con \(f = 2\Omega\sin\varphi\) (C-R, ec. 2.23). El periodo inercial es</p>
+$$T_i = \frac{2\pi}{|f|} = \frac{\pi}{\Omega|\sin\varphi|},$$
+<p>que va de 11 h 58 min en los polos a infinito en el ecuador (C-R, p. 50). El módulo 02 muestra cómo se observan estas oscilaciones en el océano.</p>
+
+<div class="py" data-titulo="el parámetro de Coriolis y el periodo inercial según la latitud"><textarea>
+lat = np.linspace(-90, 90, 361)
+fl = 2 * Omega * np.sin(np.radians(lat))
+fs = 2 * Omega * np.cos(np.radians(lat))
+
+fig, ax = plt.subplots(1, 2, figsize=(8.5, 3.3))
+ax[0].plot(lat, fl * 1e4, label="f"); ax[0].plot(lat, fs * 1e4, "--", label="f* (recíproco)")
+ax[0].axhline(0, color="gray", lw=0.6); ax[0].set_xlabel("latitud (°)"); ax[0].set_ylabel("10⁻⁴ s⁻¹"); ax[0].legend()
+Ti = 2 * np.pi / np.abs(fl[np.abs(lat) >= 5]) / 3600
+ax[1].plot(lat[np.abs(lat) >= 5], Ti, ".", ms=2); ax[1].set_yscale("log")
+ax[1].set_xlabel("latitud (°)"); ax[1].set_ylabel("periodo inercial (h)")
+plt.tight_layout(); plt.show()
+
+for nombre, la in [("polo", 90), ("Báltico (C-R, fig. 2-10)", 57.8), ("30°", 30), ("Tumaco", 1.8)]:
+    T = 2 * np.pi / (2 * Omega * np.sin(np.radians(la))) / 3600
+    print(f"{nombre:26s} φ = {la:5.1f}°   f = {2*Omega*np.sin(np.radians(la)):.2e} 1/s   T_i = {T:6.1f} h  ({T/24:.1f} días)")
+</textarea></div>
+
+<h2 id="numerico">Del papel a la computadora</h2>
+<p>Los términos de Coriolis forman parte de todo modelo numérico del océano, así que vale la pena ver cómo se discretizan las ecuaciones de la oscilación inercial (C-R, secc. 2.6). Con un paso de tiempo \(\Delta t\), el <strong>método de Euler explícito</strong> evalúa todo en el instante \(n\) (C-R, ec. 2.24):</p>
+$$\tilde u^{n+1} = \tilde u^n + f\Delta t\,\tilde v^n, \qquad \tilde v^{n+1} = \tilde v^n - f\Delta t\,\tilde u^n.$$
+<p>Es simple, pero tiene un defecto grave. Elevando al cuadrado las dos ecuaciones y sumándolas, los productos cruzados \(\pm 2f\Delta t\,\tilde u^n\tilde v^n\) se cancelan:</p>
+$$(\tilde u^{n+1})^2 + (\tilde v^{n+1})^2 = (\tilde u^n)^2 + (\tilde v^n)^2 + f^2\Delta t^2\left[(\tilde u^n)^2 + (\tilde v^n)^2\right] = \left(1 + f^2\Delta t^2\right)\left[(\tilde u^n)^2 + (\tilde v^n)^2\right].$$
+<p>Cada paso multiplica la energía por el mismo factor, y al aplicarlo \(n\) veces (C-R, ec. 2.29):</p>
+$$(\tilde u^n)^2 + (\tilde v^n)^2 = \left(1 + f^2\Delta t^2\right)^n\left[(\tilde u^0)^2 + (\tilde v^0)^2\right].$$
+<p>La energía cinética, que debería ser constante, crece sin límite, aunque \(\Delta t\) sea mucho menor que \(1/f\): el esquema es <strong>inestable</strong>. Al desarrollarlo en serie de Taylor se ve por qué: \(\tilde u^{n+1} = \tilde u^n + \Delta t\,\partial_t u + \tfrac12\Delta t^2\,\partial_t^2u + \dots\), y como en la oscilación \(\partial_t^2u = -f^2u\), el esquema resuelve en realidad \(\partial_t u - fv = \tfrac12 f^2\Delta t\,u\): las ecuaciones originales más un término que empuja a \(u\) en su propio sentido, una "antifricción" (C-R, ec. 2.28). Si en cambio se evalúa todo en \(n+1\) (<strong>Euler implícito</strong>), \(\tilde u^{n+1} - f\Delta t\,\tilde v^{n+1} = \tilde u^n\) y \(\tilde v^{n+1} + f\Delta t\,\tilde u^{n+1} = \tilde v^n\); elevando al cuadrado y sumando, ahora el factor \((1 + f^2\Delta t^2)\) multiplica a la energía <em>nueva</em>, así que la energía se divide por él en cada paso: \((1+f^2\Delta t^2)^{-n}\). Es estable, pero demasiado (C-R, ec. 2.31).</p>
+<p>La familia de esquemas que promedia ambos con un peso \(\alpha\), \((1-\alpha)\) en \(n\) y \(\alpha\) en \(n+1\), es decir, \(\tilde u^{n+1} - \alpha f\Delta t\,\tilde v^{n+1} = \tilde u^n + (1-\alpha)f\Delta t\,\tilde v^n\) y su análoga para \(\tilde v\). Elevando al cuadrado y sumando, igual que antes, \((1 + \alpha^2f^2\Delta t^2)\) multiplica a la energía nueva y \((1 + (1-\alpha)^2f^2\Delta t^2)\) a la vieja (C-R, ecs. 2.32–2.33):</p>
+$$(\tilde u^n)^2 + (\tilde v^n)^2 = \left[\frac{1 + (1-\alpha)^2f^2\Delta t^2}{1 + \alpha^2f^2\Delta t^2}\right]^n\left[(\tilde u^0)^2 + (\tilde v^0)^2\right].$$
+<p>El factor vale 1, y la energía se conserva, solo si \(\alpha^2 = (1-\alpha)^2\), es decir \(\alpha = 1/2\): el esquema <strong>semi-implícito</strong> o trapezoidal.</p>
+<p>Ese esquema conserva la amplitud pero no la frecuencia exacta. Para verlo conviene juntar las dos componentes en un número complejo, \(W = u + iv\): las ecuaciones continuas se reducen a \(dW/dt = fv - ifu = -ifW\), cuya solución gira con frecuencia \(f\). El esquema semi-implícito es \(W^{n+1} - W^n = -if\Delta t\,(W^{n+1} + W^n)/2\), o</p>
+$$W^{n+1} = \frac{1 - if\Delta t/2}{1 + if\Delta t/2}\,W^n.$$
+<p>El cociente tiene módulo 1, porque numerador y denominador son conjugados, y su argumento es \(-2\arctan(f\Delta t/2)\). En cada paso la velocidad gira entonces un ángulo \(\tilde f\Delta t = 2\arctan(f\Delta t/2)\) en lugar de \(f\Delta t\). Con la fórmula de la tangente del ángulo doble, \(\tan 2\theta = 2\tan\theta/(1 - \tan^2\theta)\), eso se escribe como (C-R, ec. 2.34)</p>
+$$\tilde f = \frac{1}{\Delta t}\arctan\frac{f\Delta t}{1 - f^2\Delta t^2/4} \approx f\left(1 - \frac{f^2\Delta t^2}{12}\right),$$
+<p>donde la aproximación sale de la serie \(\arctan x = x - x^3/3 + \dots\) aplicada a \(2\arctan(f\Delta t/2)\). La frecuencia numérica es un poco menor que \(f\) y se acerca a ella cuando \(f\Delta t \to 0\).</p>
+
+<div class="py" data-titulo="tres esquemas para la oscilación inercial (C-R, fig. 2-11)"><textarea>
+def integrar(alfa, fdt, periodos=10, u0=1.0, v0=0.0):
+    """Esquema de dos puntos de C-R, ec. 2.32, en variables adimensionales (f = 1)."""
+    n = int(round(periodos * 2 * np.pi / fdt))
+    # [1, −αfΔt; αfΔt, 1] [u, v]^{n+1} = [1, (1−α)fΔt; −(1−α)fΔt, 1] [u, v]^n
+    Mi = np.array([[1, -alfa * fdt], [alfa * fdt, 1]])
+    Me = np.array([[1, (1 - alfa) * fdt], [-(1 - alfa) * fdt, 1]])
+    M = np.linalg.solve(Mi, Me)
+    w = np.empty((n + 1, 2)); w[0] = u0, v0
+    for k in range(n):
+        w[k + 1] = M @ w[k]
+    return w
+
+fig, ax = plt.subplots(1, 2, figsize=(8.5, 4))
+for j, fdt in enumerate([0.05, 0.005]):
+    for alfa, nombre in [(0, "explícito α=0"), (1, "implícito α=1"), (0.5, "semi-implícito α=½")]:
+        w = integrar(alfa, fdt)
+        ax[j].plot(w[:, 0], w[:, 1], lw=0.8, label=nombre)
+        n = len(w) - 1
+        teo = ((1 + (1 - alfa)**2 * fdt**2) / (1 + alfa**2 * fdt**2))**n      # C-R, ec. 2.33
+        print(f"fΔt = {fdt:<6}  {nombre:20s}  energía final/inicial = {np.sum(w[-1]**2):.4f}   (ec. 2.33: {teo:.4f})")
+    ax[j].set_aspect("equal"); ax[j].set_title(f"fΔt = {fdt}, 10 periodos inerciales")
+    ax[j].set_xlabel("u"); ax[j].set_ylabel("v")
+ax[0].legend(fontsize=8, loc="lower left")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>La figura reproduce la figura 2-11 de Cushman-Roisin y Beckers: el esquema explícito se abre en espiral, el implícito se cierra y el semi-implícito recorre el círculo. Al reducir el paso de tiempo diez veces, los tres se acercan a la solución exacta. Esto es lo que garantiza el <strong>teorema de equivalencia de Lax y Richtmyer</strong>: un esquema consistente para una ecuación lineal con un problema de valor inicial bien planteado converge si y solo si es estable (Lax y Richtmyer, 1956, citado por C-R, p. 54). Aun así, para simulaciones largas el crecimiento del esquema explícito es inaceptable, y se prefiere el semi-implícito, que no deja crecer la energía (C-R, p. 56).</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">¿Por qué la fuerza de Coriolis no cambia la rapidez de una partícula?</div>
+  <button data-fb="Es proporcional a la velocidad, pero eso no impide que haga trabajo; lo que importa es su dirección.">Porque es proporcional a la velocidad</button>
+  <button data-ok data-fb="Correcto: −2Ω×u es perpendicular a u, así que su trabajo, u·(−2Ω×u), es cero (Apuntes, p. 7).">Porque siempre es perpendicular a la velocidad, y no hace trabajo</button>
+  <button data-fb="Es pequeña, pero en un periodo inercial da vuelta completa a la velocidad.">Porque es muy pequeña comparada con la gravedad</button>
+</div>
+
+<div class="quiz">
+  <div class="q">En un plano que rota a Ω, ¿cuánto tarda una partícula libre en completar su círculo inercial?</div>
+  <button data-fb="Ese es el periodo de rotación del sistema; la partícula va el doble de rápido.">2π/Ω, lo mismo que una rotación del sistema</button>
+  <button data-ok data-fb="Correcto: la frecuencia es f = 2Ω, así que T = 2π/f = π/Ω (C-R, p. 43).">π/Ω, media rotación del sistema</button>
+  <button data-fb="El periodo no depende de la rapidez inicial; la rapidez solo cambia el radio V/f.">Depende de la rapidez inicial</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Por qué la fuerza centrífuga desaparece de las ecuaciones del océano?</div>
+  <button data-fb="Es pequeña, pero no despreciable: achata al planeta 21 km.">Porque es despreciable frente a la de Coriolis</button>
+  <button data-ok data-fb="Correcto: es un gradiente, se suma a la atracción gravitatoria y la Tierra se achata hasta que la gravedad efectiva es perpendicular al geoide (C-R, secc. 2.2).">Porque se incorpora a la gravedad efectiva, perpendicular al geoide</button>
+  <button data-fb="En el ecuador es máxima, no nula.">Porque se anula en el ecuador, donde la rotación es menor</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Las corrientes del Báltico (C-R, p. 50)</span>
+<p>Gustafson y Kullenberg (1936) midieron corrientes en el mar Báltico, a 57.8°N, y encontraron oscilaciones regulares en sentido horario sobre una deriva media. (a) ¿Qué periodo predice la teoría? (b) Si la amplitud de las oscilaciones es de unos 15 cm/s, ¿qué radio tienen los círculos inerciales?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+la = np.radians(57.8)
+fB = 2 * Omega * np.sin(la)
+print(f"T_i = {2 * np.pi / fB / 3600:.1f} h,  radio = V/f = {0.15 / fB / 1e3:.2f} km")
+</textarea></div>
+<p>(a) Unas 14 h, el periodo observado (C-R, fig. 2-10). (b) Unos 1.2 km. En el hemisferio norte, \(f > 0\) y el giro es horario, como en las observaciones.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La solución de los Apuntes</span>
+<p>Los Apuntes (p. 8) dan la solución del movimiento libre con condiciones iniciales \((x_0, y_0, u_0, v_0)\): \(x = \frac{v_0}{2\Omega}(1 - \cos 2\Omega t) + \frac{u_0}{2\Omega}\sin 2\Omega t + x_0\), y una expresión análoga para \(y\). Verifica con SymPy que cumple las ecuaciones \(\ddot x - 2\Omega\dot y = 0\), \(\ddot y + 2\Omega\dot x = 0\) y las condiciones iniciales.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+x0s, y0s, u0s, v0s = sp.symbols("x0 y0 u0 v0")
+xs = v0s / (2 * W) * (1 - sp.cos(2 * W * t)) + u0s / (2 * W) * sp.sin(2 * W * t) + x0s
+ys = u0s / (2 * W) * (sp.cos(2 * W * t) - 1) + v0s / (2 * W) * sp.sin(2 * W * t) + y0s
+print("ecuación en x:", sp.simplify(sp.diff(xs, t, 2) - 2 * W * sp.diff(ys, t)))
+print("ecuación en y:", sp.simplify(sp.diff(ys, t, 2) + 2 * W * sp.diff(xs, t)))
+print("en t = 0:", [sp.simplify(e.subs(t, 0)) for e in (xs, ys, sp.diff(xs, t), sp.diff(ys, t))])
+</textarea></div>
+<p>Las dos ecuaciones dan cero y en \(t = 0\) se recuperan \(x_0, y_0, u_0, v_0\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · El error de frecuencia del esquema semi-implícito</span>
+<p>(a) Con la función <code>integrar</code>, mide la frecuencia del esquema semi-implícito para \(f\Delta t = 0.1,\ 0.5\) y \(1\), y compárala con la ec. 2.34. (b) ¿Qué paso de tiempo hace falta para que el error de frecuencia sea menor que 0.1 % en latitudes medias, con \(f = 10^{-4}\) s⁻¹?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+for fdt in [0.1, 0.5, 1.0]:
+    w = integrar(0.5, fdt, periodos=20)
+    fase = np.unwrap(np.arctan2(w[:, 0], w[:, 1]))          # u = V sin(f̃t), v = V cos(f̃t)
+    f_med = (fase[-1] - fase[0]) / ((len(w) - 1) * fdt)
+    f_teo = np.arctan(fdt / (1 - fdt**2 / 4)) / fdt          # C-R, ec. 2.34
+    print(f"fΔt = {fdt}:  f̃/f medida = {f_med:.5f}   ec. 2.34 = {f_teo:.5f}   aproximación 1 − (fΔt)²/12 = {1 - fdt**2 / 12:.5f}")
+dt_max = np.sqrt(12 * 1e-3) / 1e-4
+print(f"\nerror < 0.1 %  →  fΔt < {np.sqrt(12e-3):.3f}  →  Δt < {dt_max:.0f} s ≈ {dt_max/60:.0f} min")
+</textarea></div>
+<p>(a) La frecuencia medida coincide con la ec. 2.34: el esquema atrasa la oscilación, un 0.08 % con \(f\Delta t = 0.1\) y un 7 % con \(f\Delta t = 1\). (b) Con la aproximación \(f^2\Delta t^2/12 < 10^{-3}\), \(f\Delta t < 0.11\), es decir \(\Delta t \lesssim 18\) min.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · Un disco en un círculo inercial (adaptado de C-R, problema 2-4)</span>
+<p>En una pista de hockey perfectamente lisa a 43°38'N, ¿a qué velocidad hay que lanzar un disco para que describa un círculo inercial de 26 m de diámetro? ¿Cuánto tarda en cerrarlo?</p>
+<details><summary>Ver solución</summary>
+<p>Del movimiento libre en el plano que rota, el radio del círculo inercial es \(V/|f|\) y el periodo, \(2\pi/|f|\). Despejando, \(V = |f|\,r\). A 43.63°N, \(f = 2\Omega\sin\varphi \approx 1.01\times10^{-4}\) s\(^{-1}\), y con \(r = 13\) m queda \(V \approx 1.3\times10^{-3}\) m/s: poco más de un milímetro por segundo. El círculo tarda unas 17 horas. Cualquier fricción real detiene el disco mucho antes: por eso nunca vemos círculos inerciales en una pista.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+Om = 7.2921e-5
+f = 2 * Om * np.sin(np.radians(43 + 38 / 60))
+print(f"f = {f:.4e} s⁻¹, V = {f*13:.3e} m/s, periodo = {2*np.pi/f/3600:.1f} h")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · La desviación de una bala de cañón (adaptado de C-R, problema 2-3)</span>
+<p>Una bala vuela 25 s a una velocidad horizontal media de 120 m/s. Deduce una fórmula para su desviación lateral, suponiendo \(|f|t \ll 1\), y calcúlala en Londres (51°31'N), Múrmansk (68°52'N) y Nairobi (1°18'S).</p>
+<details><summary>Ver solución</summary>
+<p><strong>Deducción.</strong> Orientamos \(x\) en la dirección del disparo. Las ecuaciones horizontales del movimiento libre son \(du/dt = fv\) y \(dv/dt = -fu\). Si \(|f|t \ll 1\), la velocidad lateral sigue siendo pequeña y \(u \approx V\) todo el vuelo. Entonces \(dv/dt = -fV\), \(v = -fVt\) e integrando otra vez,</p>
+$$y = -\frac{fVt^2}{2}.$$
+<p>En el hemisferio norte (\(f \gt 0\)) la bala se desvía hacia \(y\) negativo, a la derecha del disparo; en el sur, a la izquierda.</p>
+<p><strong>Números.</strong> Con \(t = 25\) s, \(ft\) vale unos \(3\times10^{-3}\), así que la aproximación es buena. La desviación es de unos 4.3 m en Londres, 5.1 m en Múrmansk y apenas 12 cm, hacia la izquierda, en Nairobi.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+t, ff, V = sp.symbols('t f V', positive=True)
+u, v = sp.Function('u'), sp.Function('v')
+sol = sp.dsolve([sp.Eq(u(t).diff(t), ff * v(t)), sp.Eq(v(t).diff(t), -ff * u(t))], [u(t), v(t)], ics={u(0): V, v(0): 0})
+y = sp.integrate(sol[1].rhs, (t, 0, t))
+print("y exacta =", sp.simplify(y), "   desarrollo:", sp.series(y, t, 0, 4).removeO())
+for nombre, lat in [("Londres", 51 + 31/60), ("Múrmansk", 68 + 52/60), ("Nairobi", -(1 + 18/60))]:
+    fv = 2 * Om * np.sin(np.radians(lat))
+    print(f"{nombre:9s}: f = {fv:+.3e} s⁻¹, y = {-fv*120*25**2/2:+.3f} m")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 3 · Una piedra que cae desde un puente (adaptado de C-R, problema 2-5)</span>
+<p>Se deja caer una piedra desde un puente de 300 m de altura a 35°N, sin rozamiento con el aire. ¿Hacia qué punto cardinal se desvía y cuánto?</p>
+<details><summary>Ver solución</summary>
+<p><strong>Deducción.</strong> Aquí importa la componente de la rotación que no es vertical. La ecuación de \(u\) en la esfera es \(du/dt + f_*w - fv = 0\), con \(f_* = 2\Omega\cos\varphi\). La piedra cae con \(w = -gt\); la desviación es tan pequeña que \(v\) es despreciable. Entonces \(du/dt = -f_*w = f_*gt\), y integrando dos veces,</p>
+$$u = \frac{f_*gt^2}{2}, \qquad x = \frac{f_*gt^3}{6}.$$
+<p>\(x \gt 0\): la piedra se desvía hacia el <strong>este</strong>, en ambos hemisferios, porque \(\cos\varphi \gt 0\). La caída dura \(t = \sqrt{2h/g} \approx 7.8\) s, y la desviación es de unos 9 cm.</p>
+<div class="py" data-titulo="problema 3"><textarea>
+g, h = 9.81, 300.0
+tc = np.sqrt(2 * h / g); fs = 2 * Om * np.cos(np.radians(35))
+tt, fss, gg = sp.symbols('t f_* g', positive=True)
+x = sp.integrate(sp.integrate(fss * gg * tt, (tt, 0, tt)), (tt, 0, tt))
+print("x(t) =", x)
+print(f"t = {tc:.2f} s, desviación al este = {fs*g*tc**3/6*100:.1f} cm")
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m00-escalas.html">← 00 · Rotación, estratificación y escalas</a><a href="m02-planos-f-beta.html">02 · Oscilaciones inerciales y planos f y β →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-parab canvas');
+  const sv = document.getElementById('p-v'), su = document.getElementById('p-u'), st = document.getElementById('p-t');
+  function dibujar() {
+    const V0 = +sv.value, U0 = +su.value, frac = +st.value;      // X0 = 1, Ω = 1
+    document.getElementById('p-v-v').textContent = V0.toFixed(2);
+    document.getElementById('p-u-v').textContent = U0.toFixed(2);
+    document.getElementById('p-t-v').textContent = frac.toFixed(2);
+    const N = Math.max(2, Math.round(400 * frac));
+    const X = [], Y = [], x = [], y = [];
+    for (let k = 0; k <= N; k++) {
+      const t = 2 * Math.PI * frac * k / N;
+      const Xa = Math.cos(t) + U0 * Math.sin(t), Ya = V0 * Math.sin(t);      // C-R, ec. 2.17
+      X.push(Xa); Y.push(Ya);
+      x.push(Xa * Math.cos(t) + Ya * Math.sin(t)); y.push(-Xa * Math.sin(t) + Ya * Math.cos(t));   // C-R, ec. 2.3
+    }
+    const desp = 3.2;   // los dos paneles lado a lado
+    const circ = [...Array(121).keys()].map((k) => 2 * Math.PI * k / 120);
+    Curso.graf(cv, [
+      { x: circ.map((a) => 1.6 * Math.cos(a)), y: circ.map((a) => 1.6 * Math.sin(a)), color: 'rgba(128,128,128,.35)', ancho: 1 },
+      { x: circ.map((a) => desp + 1.6 * Math.cos(a)), y: circ.map((a) => 1.6 * Math.sin(a)), color: 'rgba(128,128,128,.35)', ancho: 1 },
+      { x: X, y: Y, color: 0, nombre: 'sistema inercial (izq.)' },
+      { x: x.map((v) => v + desp), y, color: 1, nombre: 'sistema que rota (der.)' },
+      { x: [X[N], x[N] + desp], y: [Y[N], y[N]], color: 3, puntos: 5, soloPuntos: true },
+    ], { xlim: [-1.75, desp + 1.75], ylim: [-1.75, 1.75], aspecto: 0.5, xlab: '', ylab: '' });
+    const r2 = (V0 - 1) ** 2 + U0 ** 2;   // radio del círculo en el sistema que rota (ver texto)
+    let caso = 'el círculo no está centrado en el origen';
+    if (Math.abs(V0 - 1) < 1e-9 && Math.abs(U0) < 1e-9) caso = 'la partícula gira con el sistema: en el sistema que rota está en reposo';
+    else if (Math.abs(V0 + 1) < 1e-9 && Math.abs(U0) < 1e-9) caso = 'gira contra el sistema: se ve un círculo centrado en el origen recorrido a 2Ω';
+    else if (Math.abs(V0) < 1e-9 && Math.abs(U0) < 1e-9) caso = 'oscilación en línea recta: en el sistema que rota, un círculo que pasa por el origen';
+    document.getElementById('p-lect').textContent = `radio del círculo inercial = ${(Math.sqrt(r2) / 2).toFixed(2)} X₀ · ${caso}`;
+  }
+  [sv, su, st].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

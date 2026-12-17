@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 · Surgencia costera · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">15 · Surgencia costera</div>
+  <ol>
+    <li><a href="#intro">El viento a lo largo de una costa</a></li>
+    <li><a href="#modos">El viento excita sobre todo el modo baroclínico</a></li>
+    <li><a href="#local">La solución local de Charney y Yoshida</a></li>
+    <li><a href="#modelo">Un modelo numérico del arranque</a></li>
+    <li><a href="#periodico">Un viento que oscila</a></li>
+    <li><a href="#finita">Surgencia de amplitud finita: el frente</a></li>
+    <li><a href="#variabilidad">Más allá de una costa recta y uniforme</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 15</span><h1 id="intro">Surgencia costera</h1></div>
+
+<p class="lead">Un viento que sopla a lo largo de una costa produce un transporte de Ekman hacia el mar o hacia la costa, y la costa es un obstáculo para ese transporte. Si el transporte se aleja de la costa, falta agua en las capas superiores, la presión baja junto a la costa y sube agua de abajo a reemplazarla: es la surgencia costera. Este módulo resuelve el problema con un modelo de capas, primero lineal y luego con desplazamientos grandes, cuando la interfaz llega a la superficie y forma un frente (C-R, secc. 15.4; Gill, secc. 10.11; Apuntes, secc. 4.4).</p>
+
+<p><strong>El proceso.</strong> En el hemisferio norte, el transporte de Ekman se aleja de la costa si el viento sopla con la costa a su izquierda; en el hemisferio sur, con la costa a su derecha (C-R, p. 446). Lo que se va mar adentro por arriba debe reponerse: sube agua junto a la costa y, por debajo, entra agua hacia la costa. Pero la circulación en el plano perpendicular a la costa no es todo. La presión baja junto a la costa sostiene, por geostrofía, una corriente a lo largo de ella; y el estiramiento de la capa inferior genera vorticidad y una corriente con cizalla. Dicho de otro modo, la interfaz inclinada crea gradientes horizontales de densidad, que requieren un viento térmico (C-R, p. 446).</p>
+<p><strong>Por qué importa.</strong> Los nutrientes están en las aguas profundas, por debajo de donde llega la luz. En las zonas de surgencia el agua profunda sube a la superficie y el fitoplancton tiene a la vez luz y nutrientes (C-R, p. 447). Gill hace la cuenta de por qué la costa es especial: la cantidad de surgencia en una región es proporcional al cambio del flujo de Ekman a través de ella. En la costa, ese flujo pasa de cero a su valor de mar abierto en un radio de deformación interno, unos 30 km; en mar abierto, el mismo cambio ocurre en 1000 a 3000 km. Así que la surgencia costera es de 30 a 100 veces más intensa (Gill, p. 403). Gill cita a Ryther (1969): las regiones de surgencia, alrededor de una milésima de la superficie del océano, producen cerca de la mitad de la pesca mundial. Las principales están en los bordes orientales de los océanos, donde los vientos dominantes soplan hacia el ecuador: Perú, la costa oeste de Estados Unidos y el noroeste y suroeste de África, además de Somalia y Arabia durante el monzón del suroeste (Gill, p. 404).</p>
+<p>La raíz de la surgencia es una divergencia del transporte de Ekman, y la costa no es la única forma de producirla. En el ecuador, los alisios del este llevan el transporte hacia el norte en el hemisferio norte y hacia el sur en el sur, y el agua sube en el ecuador; en el borde del hielo, el viento ejerce esfuerzos distintos sobre el hielo y el agua abierta (C-R, p. 446).</p>
+
+<h2 id="modos">El viento excita sobre todo el modo baroclínico</h2>
+<p><strong>Planteamiento.</strong> Dos capas, lineales y con la aproximación de Boussinesq, como en el módulo 10, con el esfuerzo del viento aplicado solo a la capa de arriba. Integrando el esfuerzo turbulento en la capa 1, que se anula en la interfaz o por encima, el viento aparece como una fuerza \(\boldsymbol\tau_s/(\rho_0H_1)\) en la ecuación de la capa 1 (Apuntes, ecs. 4.52–4.53):</p>
+$$\frac{\partial\mathbf u_1}{\partial t} + f\hat{\mathbf k}\times\mathbf u_1 = -g\nabla\eta + \frac{\boldsymbol\tau_s}{\rho_0H_1}, \qquad \frac{\partial\mathbf u_2}{\partial t} + f\hat{\mathbf k}\times\mathbf u_2 = -g\nabla\eta - g'\nabla\eta_i,$$
+<p>donde \(\eta\) es la superficie y \(\eta_i\) la interfaz, con las continuidades de cada capa (Apuntes, ecs. 4.54–4.57).</p>
+<p><strong>El modo barotrópico.</strong> Con el promedio ponderado \(\tilde{\mathbf u} = (H_1\mathbf u_1 + H_2\mathbf u_2)/H\), y despreciando \(g'\) frente a \(g\), la combinación \([H_1\cdot(\text{capa }1) + H_2\cdot(\text{capa }2)]/H\) da (Apuntes, ecs. 4.58–4.59)</p>
+$$\frac{\partial\tilde{\mathbf u}}{\partial t} + f\hat{\mathbf k}\times\tilde{\mathbf u} = -g\nabla\eta + \frac{\boldsymbol\tau_s}{\rho_0H}.$$
+<p><strong>El modo baroclínico.</strong> Con la diferencia \(\hat{\mathbf u} = \mathbf u_2 - \mathbf u_1\) y la tapa rígida, restar la ecuación de la capa 1 de la de la capa 2 elimina \(\nabla\eta\) y deja (Apuntes, ecs. 4.61–4.64)</p>
+$$\frac{\partial\hat{\mathbf u}}{\partial t} + f\hat{\mathbf k}\times\hat{\mathbf u} = -g'\nabla\eta_i - \frac{\boldsymbol\tau_s}{\rho_0H_1}, \qquad \frac{\partial\eta_i}{\partial t} + \frac{H_1H_2}{H}\,\nabla\cdot\hat{\mathbf u} = 0.$$
+<p><strong>La consecuencia.</strong> El viento entra dividido por \(H\) en el modo barotrópico y por \(H_1\) en el baroclínico. En el océano profundo, \(H \gg H_1\): el viento excita preferentemente el modo baroclínico (Apuntes, p. 121). En esta convención, la velocidad baroclínica es la de abajo menos la de arriba; Gill (secc. 9.10) usa la contraria, lo que cambia el signo del término del viento (Apuntes, p. 121).</p>
+
+<h2 id="local">La solución local de Charney y Yoshida</h2>
+<p><strong>Planteamiento.</strong> Una costa recta en \(x = 0\), el océano en \(x \gt 0\), fondo plano, plano \(f\) con \(f \gt 0\) y nada varía a lo largo de la costa (\(\partial/\partial y = 0\)). Para aislar el modo baroclínico usamos gravedad reducida: una capa superior de espesor \(h = H - a\), donde \(a\) es la subida de la interfaz, sobre una capa infinitamente profunda en reposo (C-R, secc. 15.4.2). En \(t = 0\) empieza a soplar un viento uniforme \(\tau\) en la dirección \(+y\), que deja la costa a su izquierda: el transporte de Ekman se aleja de la costa. Las ecuaciones linealizadas son (C-R, ecs. 15.26–15.28)</p>
+$$\frac{\partial u}{\partial t} - fv = g'\frac{\partial a}{\partial x}, \qquad \frac{\partial v}{\partial t} + fu = \frac{\tau}{\rho_0H}, \qquad \frac{\partial a}{\partial t} = H\frac{\partial u}{\partial x},$$
+<p>con \(u = 0\) en la costa y \(a \to 0\) lejos de ella. El signo de la primera viene de \(-g'\,\partial h/\partial x = +g'\,\partial a/\partial x\), y la tercera, de \(\partial h/\partial t + H\,\partial u/\partial x = 0\).</p>
+<p><strong>Paso 1: buscar una respuesta que crece linealmente.</strong> Lejos de la costa, el viento produce el transporte de Ekman, estacionario. Junto a la costa ese transporte tiene que anularse, y el agua que no llega a salir hace subir la interfaz a ritmo constante. Probamos un flujo transversal estacionario y una interfaz y una corriente a lo largo de la costa que crecen con el tiempo (Apuntes, pp. 122–123; Gill, p. 404):</p>
+$$u = U(x), \qquad a = A(x)\,t, \qquad v = V(x)\,t.$$
+<p><strong>Paso 2: sustituir.</strong> La primera ecuación, con \(\partial u/\partial t = 0\), da \(-fVt = g'A't\), o sea \(V = -(g'/f)A'\): la corriente a lo largo de la costa es geostrófica. La tercera da \(A = HU'\). La segunda queda</p>
+$$-\frac{g'}{f}A' + fU = \frac{\tau}{\rho_0H} \quad\Longrightarrow\quad -\frac{g'H}{f}U'' + fU = \frac{\tau}{\rho_0H} \quad\Longrightarrow\quad U - R^2U'' = \frac{\tau}{\rho_0fH},$$
+<p>con el radio de deformación \(R = \sqrt{g'H}/f = c/f\).</p>
+<p><strong>Paso 3: resolver con las condiciones de frontera.</strong> La solución acotada que se anula en la costa es</p>
+$$\boxed{\;u = \frac{\tau}{\rho_0fH}\left(1 - e^{-x/R}\right), \qquad a = \frac{\tau\,t}{\rho_0fR}\,e^{-x/R}, \qquad v = \frac{\tau\,t}{\rho_0H}\,e^{-x/R}\;}$$
+<p>Para \(v\) se usó \(V = -(g'/f)A' = g'\tau/(\rho_0f^2R^2)\,e^{-x/R}\) y \(f^2R^2 = g'H\). Es la versión de gravedad reducida de la solución de Charney (1955) y Yoshida (1955), citados por Gill (p. 404); la de dos capas está en los Apuntes (ecs. 4.69–4.71) y en Gill (ecs. 10.11.1–10.11.3).</p>
+<p><strong>Interpretación.</strong></p>
+<ul>
+<li><strong>El transporte</strong> \(Hu\) pasa de cero en la costa al transporte de Ekman \(\tau/(\rho_0f)\) en una distancia \(R\).</li>
+<li><strong>La interfaz sube junto a la costa</strong> con velocidad \(w = \partial a/\partial t = \tau/(\rho_0fR)\) en \(x = 0\): el transporte de Ekman dividido por \(R\). Como \(fR = c\), también es \(\tau/(\rho_0c)\).</li>
+<li><strong>Un chorro costero</strong> en la dirección del viento, que en la costa crece como \(\tau t/(\rho_0H)\): ahí \(u = 0\), no hay fuerza de Coriolis y el viento acelera la capa sin oposición. Charney lo llamó chorro costero (Gill, p. 404).</li>
+<li><strong>En dos capas</strong>, la capa inferior lleva el agua hacia la costa y una contracorriente geostrófica en sentido contrario al viento (Apuntes, p. 123; Gill, fig. 10.13). El nivel del mar baja junto a la costa, mucho menos de lo que sube la interfaz (Apuntes, p. 123).</li>
+<li><strong>No puede durar.</strong> \(a\) y \(v\) crecen sin límite. Después de un tiempo, la fricción, la mezcla en la interfaz o los términos no lineales tienen que importar (Apuntes, p. 123). Si nada lo impide, la interfaz llega a la superficie cuando \(a(0) = H\), es decir, en \(t = \rho_0fRH/\tau = \rho_0cH/\tau\).</li>
+</ul>
+<p><strong>Valores típicos.</strong> Para la zona costera, con \(\tau = 0.1\) Pa, \(H_1 = 50\) m, \(H_2 = 150\) m y \(g' = 0.03\) m/s², la solución de dos capas da \(c_1 \approx 1\) m/s, \(R \approx 10\) km con \(f = 10^{-4}\) s⁻¹, y una surgencia de unos 6 m por día en la costa (Apuntes, p. 123). Con \(H_1 = 100\) m y \(H_2 \gg H_1\), Gill obtiene unos 5 m por día, y un chorro que crece unos 0.1 m/s por día (Gill, p. 404); el cálculo de abajo da 4.9 m por día y 0.084 m/s por día.</p>
+
+<div class="py" data-titulo="la solución local de surgencia, con SymPy"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+x, t, tau, r0, f, gp, H = sp.symbols('x t tau rho_0 f g_p H', positive=True)
+R = sp.sqrt(gp * H) / f
+u = tau / (r0 * f * H) * (1 - sp.exp(-x / R))
+a = tau * t / (r0 * f * R) * sp.exp(-x / R)
+v = tau * t / (r0 * H) * sp.exp(-x / R)
+print("residuos:",
+      sp.simplify(sp.diff(u, t) - f * v - gp * sp.diff(a, x)),
+      sp.simplify(sp.diff(v, t) + f * u - tau / (r0 * H)),
+      sp.simplify(sp.diff(a, t) - H * sp.diff(u, x)))
+print("u en la costa:", u.subs(x, 0), "; transporte lejos:", sp.limit(H * u, x, sp.oo))
+print("velocidad de subida en la costa:", sp.simplify(sp.diff(a, t).subs(x, 0)), "; ¿igual a τ/(ρ0 c)?", sp.simplify(sp.diff(a, t).subs(x, 0) - tau / (r0 * sp.sqrt(gp * H))) == 0)
+print("tiempo hasta que a(0) = H:", sp.simplify(sp.solve(sp.Eq(a.subs(x, 0), H), t)[0]))
+
+def dos_capas(tau_, H1, H2, gp_, f_):
+    c1 = np.sqrt(gp_ * H1 * H2 / (H1 + H2))
+    return c1, c1 / f_, c1 * tau_ / (1025 * H1 * gp_)
+c1, a1, w = dos_capas(0.1, 50, 150, 0.03, 1e-4)
+print(f"Apuntes (dos capas): c1 = {c1:.2f} m/s, R = {a1 / 1e3:.1f} km, w = {w * 86400:.1f} m/día")
+c1, a1, w = dos_capas(0.1, 100, 1e6, 0.03, 1e-4)
+print(f"Gill (H2 ≫ H1): c = {c1:.2f} m/s, w = {w * 86400:.1f} m/día, chorro: {0.1 / (1025 * 100) * 86400:.3f} m/s por día")
+</textarea></div>
+
+<h2 id="modelo">Un modelo numérico del arranque</h2>
+<p>La solución local supone la forma de la respuesta. Para comprobarla, resolvemos las tres ecuaciones lineales desde el reposo, con el viento que empieza de golpe, en una malla escalonada de 1 km: \(u\) y \(v\) en las caras de las celdas, \(a\) en los centros, y paredes en \(x = 0\) y en \(x = 1000\) km, lejos de la zona de interés. El tiempo avanza con Runge-Kutta de orden 4.</p>
+
+<div class="py" data-titulo="el arranque de la surgencia desde el reposo"><textarea>
+r0n, gpn, Hn, fn, taun = 1025.0, 0.02, 50.0, 1e-4, 0.1
+cn = np.sqrt(gpn * Hn); Rn = cn / fn
+L, dx = 1000e3, 1e3; N = int(L / dx)
+xf = np.arange(N + 1) * dx; xc = (np.arange(N) + 0.5) * dx
+dt = 300.0; nt = int(5 * 86400 / dt)
+def F(u, v, a):
+    ax = np.zeros_like(u); ax[1:-1] = (a[1:] - a[:-1]) / dx
+    du = fn * v + gpn * ax; du[0] = du[-1] = 0.0
+    dv = -fn * u + taun / (r0n * Hn)
+    da = Hn * (u[1:] - u[:-1]) / dx
+    return du, dv, da
+u_, v_, a_ = np.zeros(N + 1), np.zeros(N + 1), np.zeros(N)
+serie = []
+for n in range(nt):
+    st = (u_, v_, a_)
+    k1 = F(*st)
+    k2 = F(*[q + dt / 2 * k for q, k in zip(st, k1)])
+    k3 = F(*[q + dt / 2 * k for q, k in zip(st, k2)])
+    k4 = F(*[q + dt * k for q, k in zip(st, k3)])
+    u_, v_, a_ = [q + dt / 6 * (p1 + 2 * p2 + 2 * p3 + p4) for q, p1, p2, p3, p4 in zip(st, k1, k2, k3, k4)]
+    serie.append(u_[100])
+T = nt * dt
+a_an = taun * T / (r0n * fn * Rn) * np.exp(-xc / Rn)
+u_an = taun / (r0n * fn * Hn) * (1 - np.exp(-xf / Rn))
+v_an = taun * T / (r0n * Hn) * np.exp(-xf / Rn)
+print(f"R = {Rn / 1e3:.0f} km, c = {cn:.1f} m/s, después de {T / 86400:.0f} días:")
+for X in (0, 10e3, 30e3):
+    i = np.argmin(abs(xf - X)); j = np.argmin(abs(xc - X))
+    print(f"  x = {X / 1e3:3.0f} km: a = {a_[j]:6.2f} m (local {a_an[j]:6.2f});  v = {v_[i]:.3f} m/s (local {v_an[i]:.3f})")
+print(f"  u a 100 km: entre {min(serie[-300:]):.3f} y {max(serie[-300:]):.3f} m/s; transporte de Ekman / H = {taun / (r0n * fn * Hn):.3f} m/s")
+print(f"tiempo hasta que la interfaz llegaría a la superficie: {r0n * Hn * cn / taun / 86400:.1f} días")
+
+fig, ax = plt.subplots(1, 3, figsize=(8, 3.2))
+ax[0].plot(xc / 1e3, -Hn + a_, label='modelo'); ax[0].plot(xc / 1e3, -Hn + a_an, '--', label='local')
+ax[0].set_xlim(0, 60); ax[0].set_xlabel('x (km)'); ax[0].set_ylabel('interfaz (m)'); ax[0].legend(fontsize=7)
+ax[1].plot(xf / 1e3, v_); ax[1].plot(xf / 1e3, v_an, '--'); ax[1].set_xlim(0, 60); ax[1].set_xlabel('x (km)'); ax[1].set_ylabel('v (m/s)')
+ax[2].plot(np.arange(1, nt + 1) * dt / 86400, serie); ax[2].axhline(taun / (r0n * fn * Hn), color='gray', ls='--')
+ax[2].set_xlabel('t (días)'); ax[2].set_ylabel('u a 100 km (m/s)')
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Junto a la costa, la interfaz y el chorro coinciden con la solución local: después de 5 días la interfaz ha subido unos 40 m en la costa y el chorro va a 0.84 m/s. La diferencia está mar adentro: allí la velocidad transversal oscila con la frecuencia inercial alrededor del transporte de Ekman, como en el módulo 14. Esas oscilaciones, que la solución local omite, no se amortiguan en un modelo sin fricción. Con este viento la interfaz llegaría a la superficie en unos 6 días, y la teoría lineal deja de valer bastante antes.</p>
+
+<div class="demo" id="demo-surg">
+  <div class="t">La solución local: interfaz y chorro costero (hemisferio norte, viento con la costa a su izquierda)</div>
+  <canvas width="700" height="360"></canvas>
+  <div class="ctl">
+    <label>τ (Pa) <input type="range" id="sg-t" min="0.02" max="0.3" step="0.01" value="0.1"> <span id="sg-t-v"></span></label>
+    <label>g′ (m/s²) <input type="range" id="sg-g" min="0.005" max="0.05" step="0.001" value="0.02"> <span id="sg-g-v"></span></label>
+    <label>H (m) <input type="range" id="sg-h" min="20" max="150" step="5" value="50"> <span id="sg-h-v"></span></label>
+    <label>latitud (°) <input type="range" id="sg-lat" min="10" max="60" step="1" value="40"> <span id="sg-lat-v"></span></label>
+    <label>días <input type="range" id="sg-d" min="0" max="10" step="0.25" value="3"> <span id="sg-d-v"></span></label>
+  </div>
+  <div class="lect" id="sg-lect"></div>
+</div>
+
+<h2 id="periodico">Un viento que oscila</h2>
+<p>Los vientos fluctúan y la surgencia rara vez es un evento aislado, así que conviene estudiar la respuesta a un viento periódico, \(\tau = \tau_0\sin\omega t\) (C-R, p. 448).</p>
+<p><strong>Paso 1: la forma de la solución.</strong> Por la estructura de las ecuaciones, \(u = u_0(x)\sin\omega t\), \(v = v_0(x)\cos\omega t\) y \(a = a_0(x)\cos\omega t\).</p>
+<p><strong>Paso 2: sustituir.</strong> La segunda ecuación da \(-\omega v_0 + fu_0 = \tau_0/(\rho_0H)\); la tercera, \(-\omega a_0 = Hu_0'\); la primera, \(\omega u_0 - fv_0 = g'a_0'\). Despejando \(v_0\) de la segunda y \(a_0\) de la tercera y sustituyendo en la primera:</p>
+$$\omega u_0 - \frac{f}{\omega}\left(fu_0 - \frac{\tau_0}{\rho_0H}\right) = -\frac{g'H}{\omega}u_0'' \quad\Longrightarrow\quad \frac{g'H}{f^2 - \omega^2}\,u_0'' - u_0 = -\frac{f\tau_0}{\rho_0H(f^2 - \omega^2)}.$$
+<p><strong>Paso 3: resolver.</strong> Con \(u_0(0) = 0\) y \(u_0\) acotada (C-R, ecs. 15.29–15.30):</p>
+$$u = \frac{f\tau_0}{\rho_0H(f^2 - \omega^2)}\left(1 - e^{-x/R_\omega}\right)\sin\omega t, \qquad a = -\frac{fR_\omega\tau_0}{\rho_0g'H\omega}\,e^{-x/R_\omega}\cos\omega t, \qquad R_\omega = \sqrt{\frac{g'H}{f^2 - \omega^2}}.$$
+<p><strong>Interpretación</strong> (C-R, pp. 448–449):</p>
+<ul>
+<li><strong>Frecuencias bajas</strong> (\(\omega \ll f\)), de semanas o meses: \(R_\omega\) es el radio de deformación, la señal queda atrapada junto a la costa y los desplazamientos de la interfaz son grandes, porque el viento sopla más tiempo en una dirección antes de cambiar. Lejos de la costa, el flujo es el transporte de Ekman \(\tau/(\rho_0fH)\) más oscilaciones inerciales pequeñas.</li>
+<li><strong>Frecuencias superinerciales</strong> (\(\omega \gt f\)): \(R_\omega\) es imaginario, la respuesta no decae mar adentro sino que oscila. El viento excita ondas de inercia y gravedad (módulo 07) que se propagan hacia afuera y llenan la cuenca. Según la frecuencia, la energía que el viento le da al océano queda en la costa o se irradia.</li>
+<li><strong>Linealidad.</strong> Hace falta \(|a| \ll H\). Con \(R_\omega \approx \sqrt{g'H}/f\), la condición es \(\tau_0/(\rho_0H\omega) \ll \sqrt{g'H}\) (C-R, ec. 15.32). El lado izquierdo es el impulso del viento en un tiempo \(1/\omega\); la sección siguiente explica por qué debe compararse con \(c = \sqrt{g'H}\).</li>
+</ul>
+
+<div class="py" data-titulo="la respuesta a un viento periódico, con SymPy"><textarea>
+w, t0 = sp.symbols('omega tau_0', positive=True)
+Rw = sp.sqrt(gp * H / (f**2 - w**2))
+up = f * t0 / (r0 * H * (f**2 - w**2)) * (1 - sp.exp(-x / Rw)) * sp.sin(w * t)
+vp = t0 * w / (r0 * H * (f**2 - w**2)) * (1 - f**2 / w**2 * sp.exp(-x / Rw)) * sp.cos(w * t)
+ap = -f * Rw * t0 / (r0 * gp * H * w) * sp.exp(-x / Rw) * sp.cos(w * t)
+print("residuos:",
+      sp.simplify(sp.diff(up, t) - f * vp - gp * sp.diff(ap, x)),
+      sp.simplify(sp.diff(vp, t) + f * up - t0 * sp.sin(w * t) / (r0 * H)),
+      sp.simplify(sp.diff(ap, t) - H * sp.diff(up, x)))
+print("u en la costa:", sp.simplify(up.subs(x, 0)))
+for wf in (0.1, 0.5, 0.9, 1.5):
+    val = np.sqrt(complex(gpn * Hn / (fn**2 - (wf * fn)**2)))
+    print(f"ω/f = {wf}: R_ω = {val / 1e3:.1f} km")
+</textarea></div>
+<p>El residuo de cero confirma la solución. En ella, \(v\) sale de la segunda ecuación, \(v_0 = (fu_0 - \tau_0/\rho_0H)/\omega\), que da \(v = \dfrac{\omega\tau_0}{\rho_0H(f^2 - \omega^2)}\left(1 - \dfrac{f^2}{\omega^2}e^{-x/R_\omega}\right)\cos\omega t\) (C-R, ec. 15.29b). Con \(\omega/f = 1.5\), \(R_\omega\) sale imaginario: la respuesta es una onda que se aleja de la costa.</p>
+
+<h2 id="finita">Surgencia de amplitud finita: el frente</h2>
+<p>Si el viento es fuerte o sopla mucho tiempo, la interfaz llega a la superficie y forma un frente. Si el viento sigue, el frente se aleja de la costa y deja expuesta el agua fría de abajo: es la surgencia completa (Csanady, 1977, citado por C-R, p. 449). La teoría lineal ya no sirve. Los términos no lineales complican el proceso, pero el estado final después de un evento de viento de duración finita se puede calcular con dos leyes de conservación (C-R, secc. 15.4.3; Apuntes, pp. 124–126).</p>
+<p><strong>Las ecuaciones no lineales</strong> de la capa en gravedad reducida, sin variaciones a lo largo de la costa (C-R, ec. 15.25):</p>
+$$\frac{\partial u}{\partial t} + u\frac{\partial u}{\partial x} - fv = -g'\frac{\partial h}{\partial x}, \qquad \frac{\partial v}{\partial t} + u\frac{\partial v}{\partial x} + fu = \frac{\tau}{\rho_0h}, \qquad \frac{\partial h}{\partial t} + \frac{\partial(hu)}{\partial x} = 0.$$
+<p><strong>Primera ley: el impulso del viento.</strong> Con \(d/dt = \partial/\partial t + u\,\partial/\partial x\), y como \(dx/dt = u\) para una partícula, la segunda ecuación es (C-R, ec. 15.33; Apuntes, ec. 4.77)</p>
+$$\frac{d}{dt}(v + fx) = \frac{\tau}{\rho_0h}.$$
+<p>Integrando en el tiempo, siguiendo una partícula, desde el reposo hasta el final del evento: \((v + fx)_{\text{final}} - (v + fx)_{\text{inicial}} = I\), con el impulso \(I = \int\tau/(\rho_0h)\,dt\). Si el evento es breve, \(h \approx H\) y \(I \approx \rho_0^{-1}H^{-1}\int\tau\,dt\) (C-R, ec. 15.35). Una partícula que empezó en reposo en \(x = X\) está al final en \(x\) con velocidad \(v\) tal que (C-R, ec. 15.36)</p>
+$$v + fx - fX = I.$$
+<p>Después del viento, \(v + fx\) se conserva, así que la relación sigue valiendo durante el ajuste.</p>
+<p><strong>Segunda ley: la vorticidad potencial.</strong> Derivando la segunda ecuación respecto a \(x\) y usando la continuidad, como en el módulo 05, se obtiene (Apuntes, ec. 4.75)</p>
+$$\frac{d}{dt}\left(\frac{f + \partial v/\partial x}{h}\right) = \frac{1}{h}\frac{\partial}{\partial x}\left(\frac{\tau}{\rho_0h}\right).$$
+<p>Un viento uniforme sobre una capa de espesor uniforme no inyecta vorticidad: el lado derecho es nulo y la vorticidad potencial se conserva durante el viento y después (C-R, p. 450; Apuntes, p. 124):</p>
+$$\frac{1}{h}\left(f + \frac{\partial v}{\partial x}\right) = \frac{f}{H}.$$
+<p><strong>El estado final.</strong> Cuando se alcanza un estado estacionario, la continuidad exige \(u = 0\), y la primera ecuación se reduce al balance geostrófico \(fv = g'\,\partial h/\partial x\). Sustituyendo \(v\) en la vorticidad potencial:</p>
+$$f + \frac{g'}{f}\frac{\partial^2h}{\partial x^2} = \frac{fh}{H} \quad\Longrightarrow\quad \frac{\partial^2h}{\partial x^2} - \frac{h}{R^2} = -\frac{H}{R^2},$$
+<p>cuya solución acotada mar adentro es (C-R, ecs. 15.38–15.39; Apuntes, ecs. 4.81–4.82)</p>
+$$h = H - Ae^{-x/R}, \qquad v = A\sqrt{\frac{g'}{H}}\,e^{-x/R}.$$
+<p>La amplitud \(A\) depende del impulso, y hay dos casos (C-R, p. 450 y fig. 15-7):</p>
+<ul>
+<li><strong>Caso I, surgencia parcial.</strong> La interfaz no llega a la superficie. La partícula que estaba en la costa sigue ahí (\(X = x = 0\)), así que \(v(0) = I\), lo que da \(A = I\sqrt{H/g'}\). La profundidad en la costa, \(H - A\), debe ser positiva: \(I \lt \sqrt{g'H}\).</li>
+<li><strong>Caso II, surgencia completa.</strong> La partícula que estaba en la costa se ha ido hasta el frente, en \(x = d\), donde \(h = 0\). Eso da \(A = He^{d/R}\), y en el frente \(v(d) = \sqrt{g'H}\). La relación del impulso, con \(X = 0\) y \(x = d\), da
+$$\sqrt{g'H} + fd = I \quad\Longrightarrow\quad \boxed{\;d = \frac{I}{f} - R\;}$$
+que solo es positiva si \(I \gt \sqrt{g'H}\) (C-R, ec. 15.40).</li>
+</ul>
+<p>Los dos casos se complementan: el impulso crítico es la velocidad de las ondas internas largas, \(c = \sqrt{g'H}\). Ahora se entiende la condición de linealidad del viento periódico: el impulso en un tiempo \(1/\omega\) debe ser pequeño comparado con este valor crítico, para quedar lejos del afloramiento (C-R, p. 450).</p>
+<p><strong>Interpretación de \(d = I/f - R\)</strong> (C-R, p. 451 y fig. 15-8). La velocidad de Ekman hacia el mar es la que equilibra el esfuerzo con Coriolis, \(u_{\text{Ek}} = \tau/(\rho_0fh)\). Integrada en el tiempo, desplaza la capa una distancia \(I/f\). Si la capa se moviera como un bloque, el frente quedaría en \(I/f\). Pero ese estado no es de equilibrio: le sigue un ajuste geostrófico que esparce la capa hacia la costa una distancia \(R\), como en el frente del módulo 12.</p>
+
+<div class="py" data-titulo="el estado final después de un evento de viento"><textarea>
+h_, A_ = sp.symbols('h A', positive=True)
+Rg = sp.sqrt(gp * H) / f
+hs = H - A_ * sp.exp(-x / Rg); vs = A_ * sp.sqrt(gp / H) * sp.exp(-x / Rg)
+print("geostrofía f v − g' h_x =", sp.simplify(f * vs - gp * sp.diff(hs, x)))
+print("vorticidad potencial (f + v_x)/h − f/H =", sp.simplify((f + sp.diff(vs, x)) / hs - f / H))
+
+def estado_final(I, gp_=gpn, H_=Hn, f_=fn):
+    c_ = np.sqrt(gp_ * H_); R_ = c_ / f_
+    xx = np.linspace(0, 6 * R_, 600)
+    if I < c_:
+        A = I * np.sqrt(H_ / gp_); h = H_ - A * np.exp(-xx / R_); d = 0.0
+    else:
+        d = I / f_ - R_; A = H_ * np.exp(d / R_)
+        h = np.where(xx >= d, H_ - A * np.exp(-xx / R_), 0.0)
+    return xx, h, d
+fig, ax = plt.subplots(figsize=(7, 3))
+for I in (0.4, 0.8, 1.0, 1.5, 2.0):
+    xx, h, d = estado_final(I)
+    ax.plot(xx / 1e3, -h, label=f'I = {I} m/s' + (f', d = {d / 1e3:.1f} km' if d > 0 else ''))
+    print(f"I = {I:.1f} m/s: " + (f"frente a d = {d / 1e3:.1f} km" if d > 0 else f"sin frente, interfaz a {estado_final(I)[1][0]:.1f} m en la costa"))
+ax.set_xlabel('x (km)'); ax.set_ylabel('profundidad de la interfaz (m)'); ax.legend(fontsize=7); plt.tight_layout(); plt.show()
+print(f"impulso crítico c = {cn:.2f} m/s; con τ = 0.1 Pa equivale a {cn * r0n * Hn / taun / 86400:.1f} días de viento")
+</textarea></div>
+<p>El impulso crítico, \(\tau t/(\rho_0H) = c\), corresponde a un tiempo \(t = \rho_0cH/\tau\): exactamente el tiempo en el que la solución lineal hace llegar la interfaz a la superficie. Las dos teorías coinciden en cuándo se forma el frente.</p>
+
+<h2 id="variabilidad">Más allá de una costa recta y uniforme</h2>
+<p>Hasta aquí la surgencia era uniforme a lo largo de la costa. En realidad, el viento suele estar localizado y la costa no es recta. Una surgencia local manda una señal a lo largo de la costa en forma de onda de Kelvin interna, que en el hemisferio norte se propaga con la costa a su derecha (módulo 08). Esa redistribución reduce la surgencia en la región forzada y la produce en zonas donde no sopla el viento, así que los modelos de surgencia necesitan un tramo largo de costa y las variaciones del viento en el espacio y el tiempo (C-R, p. 452). Gill extiende el tratamiento en las secciones 10.12 y 10.13, con las ondas de plataforma y las ondas atrapadas en la costa.</p>
+<p>El frente de surgencia es además una zona de cizalla intensa y tiende a ser inestable. La capa cálida, comprimida, tiene vorticidad anticiclónica y fluye en la dirección del viento; del otro lado del frente, la capa inferior estirada tiene vorticidad ciclónica y fluye contra el viento. A la inestabilidad de la cizalla horizontal se suma la que libera energía potencial al esparcirse la capa cálida, la inestabilidad baroclínica del módulo 17. Cerca de los cabos se observan chorros de agua fría que atraviesan el frente y terminan en pares de remolinos, y por eso las zonas de surgencia tienen tanta actividad de mesoescala (C-R, p. 452).</p>
+<p>La surgencia suele bastar para cambiar la temperatura de la superficie: una franja fría junto a la costa es su señal. Como el hundimiento no puede calentar la superficie, una sucesión de eventos de surgencia y hundimiento con mezcla tiende a dejar la zona costera más fría en promedio (Gill, pp. 405–408).</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Frente a Perú (hemisferio sur, costa oriental del Pacífico) el viento sopla hacia el norte, paralelo a la costa. ¿Qué produce?</div>
+  <button data-ok data-fb="Correcto: en el hemisferio sur el transporte es a la izquierda del viento; hacia el norte, la izquierda es el oeste, mar adentro. La costa queda a la derecha del viento.">Surgencia: el transporte de Ekman va hacia el oeste, mar adentro</button>
+  <button data-fb="En el hemisferio sur el transporte de Ekman va a la izquierda del viento, no a la derecha.">Hundimiento: el transporte de Ekman va hacia la costa</button>
+  <button data-fb="Un viento paralelo a la costa produce un transporte perpendicular a ella, que la costa bloquea.">Nada, porque el viento es paralelo a la costa</button>
+</div>
+
+<div class="quiz">
+  <div class="q">En la solución lineal, ¿por qué el chorro costero crece justo en la costa como τt/(ρ0H)?</div>
+  <button data-fb="El gradiente de presión es perpendicular a la costa y no actúa en la dirección del chorro.">Porque el gradiente de presión lo acelera</button>
+  <button data-ok data-fb="Correcto: en la costa u = 0, así que no hay fuerza de Coriolis en la dirección del chorro y el viento acelera la capa sin oposición.">Porque en la costa u = 0 y no hay fuerza de Coriolis que se oponga al viento</button>
+  <button data-fb="La solución es lineal y sin fricción; el crecimiento viene de la ecuación de v.">Por los términos no lineales</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Un viento de 0.1 Pa sopla 3 días sobre una capa de 50 m con c = 1 m/s. ¿Se forma un frente?</div>
+  <button data-fb="Calcula el impulso: τt/(ρ0H) = 0.1 × 259200/(1025 × 50) ≈ 0.51 m/s, menor que c.">Sí, porque el viento es fuerte</button>
+  <button data-ok data-fb="Correcto: el impulso es ≈ 0.51 m/s, menor que c = 1 m/s: surgencia parcial, con la interfaz a unos 25 m de la superficie en la costa.">No: el impulso es menor que c</button>
+  <button data-fb="El criterio es el impulso, no el espesor por sí solo.">Depende solo de H</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · El noroeste de África</span>
+<p>Gill (p. 404) describe mediciones a 21°40′N frente al noroeste de África con un viento de unos 10 m/s, \(g' = 0.03\) m/s² y una capa de 100 m. Con \(C_d = 0.0015\) y \(\rho_{\text{aire}} = 1.2\) kg/m³ (módulo 14), calcula el radio de deformación, el transporte de Ekman, la velocidad hacia el mar si ese transporte se reparte en 30 m, el ritmo de surgencia de la solución local (con \(H_2 \gg H_1\)) y el tiempo en el que la interfaz llegaría a la superficie.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+lat1 = 21 + 40 / 60
+f1 = 2 * 7.292e-5 * np.sin(np.radians(lat1))
+tau1 = 1.2 * 0.0015 * 10**2
+g1, H1_ = 0.03, 100.0
+c1_ = np.sqrt(g1 * H1_); R1 = c1_ / f1
+M = tau1 / (1025 * f1)
+print(f"f = {f1:.2e} 1/s, c = {c1_:.2f} m/s, R = {R1 / 1e3:.0f} km")
+print(f"τ = {tau1:.2f} Pa, transporte de Ekman = {M:.2f} m²/s, en 30 m: {M / 30:.2f} m/s")
+print(f"surgencia en la costa = τ/(ρ0 c) = {tau1 / (1025 * c1_) * 86400:.1f} m/día; afloramiento en {1025 * c1_ * H1_ / tau1 / 86400:.1f} días")
+</textarea></div>
+<p>El radio de deformación sale de unos 32 km, como los 30 km que da Gill, y la velocidad hacia el mar en los 30 m superiores, de unos 0.11 m/s, también del orden que él compara con las mediciones. La surgencia en la costa sería de unos 9 m por día y la interfaz afloraría en unos 11 días si el viento se mantuviera sin que otros procesos intervinieran.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · ¿Cuánto se aleja el frente?</span>
+<p>Con \(g' = 0.02\) m/s², \(H = 50\) m y \(f = 10^{-4}\) s⁻¹, un viento de 0.2 Pa sopla durante 5 días. Calcula el impulso, decide si se forma un frente y, si es así, a qué distancia de la costa queda y qué velocidad tiene en él la corriente a lo largo de la costa. ¿Cuánto tendría que durar el viento para que el frente quedara a 20 km?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+I2 = 0.2 * 5 * 86400 / (1025 * Hn)
+print(f"impulso I = {I2:.2f} m/s; c = {cn:.2f} m/s → {'frente' if I2 > cn else 'sin frente'}")
+d2 = I2 / fn - Rn
+print(f"d = I/f − R = {I2 / fn / 1e3:.1f} − {Rn / 1e3:.1f} = {d2 / 1e3:.1f} km; v en el frente = c = {cn:.1f} m/s")
+t20 = (20e3 + Rn) * fn * 1025 * Hn / 0.2
+print(f"para d = 20 km: I = {(20e3 + Rn) * fn:.1f} m/s, es decir {t20 / 86400:.1f} días de viento")
+</textarea></div>
+<p>El impulso es de unos 1.7 m/s, mayor que \(c = 1\) m/s: se forma un frente a unos 7 km de la costa, con una corriente de 1 m/s en él. Para alejarlo 20 km harían falta unos 9 días de ese viento.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Atrapada o irradiada</span>
+<p>Con los valores del ejercicio 2, ¿cuánto vale \(R_\omega\) para vientos con periodos de 10 días, 2 días y 12 horas a 40°N? ¿Cuál de ellos irradia ondas de inercia y gravedad?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+f3 = 2 * 7.292e-5 * np.sin(np.radians(40))
+print(f"f = {f3:.2e} 1/s (periodo inercial {2 * np.pi / f3 / 3600:.1f} h)")
+for Pd in (10, 2, 0.5):
+    om = 2 * np.pi / (Pd * 86400)
+    den = f3**2 - om**2
+    if den > 0:
+        print(f"periodo {Pd} días: ω/f = {om / f3:.2f}, R_ω = {np.sqrt(gpn * Hn / den) / 1e3:.1f} km (atrapada)")
+    else:
+        print(f"periodo {Pd} días: ω/f = {om / f3:.2f} > 1 → onda que se irradia, longitud de onda {2 * np.pi * np.sqrt(gpn * Hn / -den) / 1e3:.0f} km")
+</textarea></div>
+<p>A 40°N el periodo inercial es de unas 18.6 h. Con periodos de 10 y 2 días la respuesta queda atrapada en unos 11 y 12 km. El viento de 12 horas es superinercial y genera ondas que se alejan de la costa, con una longitud de onda de unos 57 km.</p>
+</details>
+</div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · Surgencia en el hemisferio sur, frente a Perú</span>
+<p>Rehaz la solución local de Charney y Yoshida para una costa como la de Perú: costa en \(x = 0\) con el océano al oeste (\(x \lt 0\)) y \(f \lt 0\). ¿En qué dirección debe soplar el viento a lo largo de la costa para producir surgencia? ¿Hacia dónde va el chorro costero?</p>
+<details><summary>Ver solución</summary>
+<p><strong>Las ecuaciones.</strong> Con gravedad reducida, \(h = H - a\) y \(\partial/\partial y = 0\):</p>
+$$\frac{\partial u}{\partial t} - fv = g'\frac{\partial a}{\partial x}, \qquad \frac{\partial v}{\partial t} + fu = \frac{\tau}{\rho_0H}, \qquad \frac{\partial a}{\partial t} = H\frac{\partial u}{\partial x}.$$
+<p><strong>La prueba.</strong> Como en el hemisferio norte, probamos un flujo transversal estacionario y una interfaz y un chorro que crecen con el tiempo, pero ahora la solución debe decaer hacia \(x \to -\infty\): \(u = U_0(1 - e^{x/R})\), \(a = A\,t\,e^{x/R}\), \(v = V\,t\,e^{x/R}\), con \(R = \sqrt{g'H}/|f|\).</p>
+<ul>
+<li>La segunda ecuación: \(Ve^{x/R} + fU_0(1 - e^{x/R}) = \tau/(\rho_0H)\) para todo \(x\) exige \(U_0 = \tau/(\rho_0fH)\) y \(V = fU_0 = \tau/(\rho_0H)\).</li>
+<li>La tercera: \(A = -HU_0/R = -\tau/(\rho_0fR)\).</li>
+<li>La primera: \(-fV = g'A/R\) se cumple porque \(R^2 = g'H/f^2\).</li>
+</ul>
+<p><strong>La interpretación.</strong> Hay surgencia si \(A \gt 0\). Con \(f \lt 0\), eso pide \(\tau \gt 0\): un viento hacia el norte, hacia el ecuador. Entonces \(U_0 \lt 0\), el transporte de Ekman va hacia el oeste, mar adentro, y el chorro \(v\) crece hacia el norte. En el hemisferio sur, la costa queda a la izquierda de un viento hacia el ecuador: es la misma regla del módulo, con izquierda y derecha intercambiadas.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+x, t, gp, H, rho, tau = sp.symbols('x t g_p H rho_0 tau', positive=True)
+f = -sp.Symbol('F', positive=True)          # f < 0
+R = sp.sqrt(gp * H) / (-f)
+U0 = tau / (rho * f * H); A = -tau / (rho * f * R); V = tau / (rho * H)
+u = U0 * (1 - sp.exp(x / R)); a = A * t * sp.exp(x / R); v = V * t * sp.exp(x / R)
+print([sp.simplify(e) for e in (sp.diff(u, t) - f*v - gp*sp.diff(a, x), sp.diff(v, t) + f*u - tau/(rho*H), sp.diff(a, t) - H*sp.diff(u, x))])
+print("signo de A:", sp.sign(sp.simplify(A)), "  signo de U0:", sp.sign(sp.simplify(U0)))
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · Cuánta agua sube</span>
+<p>Con la solución local del módulo, demuestra que el volumen de agua que sube por unidad de longitud de costa no depende de \(R\), y calcula el caudal para un tramo de 1000 km de costa con \(\tau = 0.1\) Pa y \(f = 10^{-4}\) s\(^{-1}\).</p>
+<details><summary>Ver solución</summary>
+<p>La interfaz sube a razón \(\partial a/\partial t = (\tau/(\rho_0fR))\,e^{-x/R}\). El volumen por unidad de tiempo y de longitud de costa es</p>
+$$\int_0^\infty\frac{\partial a}{\partial t}\,dx = \frac{\tau}{\rho_0fR}\cdot R = \frac{\tau}{\rho_0f}:$$
+<p>exactamente el transporte de Ekman que sale mar adentro, como exige la conservación de la masa. El radio de deformación decide en qué franja sube el agua, pero no cuánta. Con los números, \(\tau/(\rho_0f) \approx 0.97\) m²/s, y en 1000 km de costa, cerca de \(10^6\) m³/s, del orden de 1 Sv.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+Rr, ff = sp.symbols('R f', positive=True)
+print("∫ ∂a/∂t dx =", sp.simplify(sp.integrate(tau / (rho * ff * Rr) * sp.exp(-x / Rr), (x, 0, sp.oo))))
+q = 0.1 / (1028 * 1e-4)
+print(f"τ/(ρ0 f) = {q:.3f} m²/s;  en 1000 km: {q*1e6/1e6:.2f} Sv")
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m14-ekman.html">← 14 · Capas de Ekman</a><a href="m16-giros.html">16 · Circulación forzada por el viento →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-surg canvas');
+  const ids = ['sg-t', 'sg-g', 'sg-h', 'sg-lat', 'sg-d'];
+  const el = Object.fromEntries(ids.map((i) => [i, document.getElementById(i)]));
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function dibujar() {
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = Math.round(W * 0.5);
+    if (!(W > 0)) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); cv.style.height = Hh + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+    const tau = +el['sg-t'].value, gp = +el['sg-g'].value, H = +el['sg-h'].value, lat = +el['sg-lat'].value, dias = +el['sg-d'].value;
+    document.getElementById('sg-t-v').textContent = tau.toFixed(2);
+    document.getElementById('sg-g-v').textContent = gp.toFixed(3);
+    document.getElementById('sg-h-v').textContent = H.toFixed(0);
+    document.getElementById('sg-lat-v').textContent = lat.toFixed(0);
+    document.getElementById('sg-d-v').textContent = dias.toFixed(2);
+    const r0 = 1025, f = 2 * 7.292e-5 * Math.sin(lat * Math.PI / 180), cc = Math.sqrt(gp * H), R = cc / f, t = dias * 86400;
+    const a0 = tau * t / (r0 * f * R), v0 = tau * t / (r0 * H), tAfl = r0 * cc * H / tau;
+    const Xmax = 6 * R;
+    const m = { l: 52, r: 16, t: 24, b: 34 }, pw = W - m.l - m.r;
+    const h1 = (Hh - m.t - m.b) * 0.55, y1 = m.t, h2 = (Hh - m.t - m.b) * 0.3, y2 = y1 + h1 + 30;
+    const X = (x) => m.l + (x / Xmax) * pw;
+    const zmax = 2 * H;
+    const Y1 = (z) => y1 + (z / zmax) * h1;           // z positiva hacia abajo
+    c.font = '12px ' + css('--sans');
+    // costa
+    c.fillStyle = css('--muted'); c.fillRect(m.l - 8, y1, 8, h1);
+    // superficie y capa inferior
+    c.strokeStyle = css('--muted'); c.lineWidth = 1;
+    c.beginPath(); c.moveTo(m.l, y1); c.lineTo(m.l + pw, y1); c.stroke();
+    // interfaz
+    c.strokeStyle = css('--link'); c.lineWidth = 2; c.beginPath();
+    for (let k = 0; k <= 300; k++) {
+      const x = Xmax * k / 300; let z = H - a0 * Math.exp(-x / R); z = Math.max(z, 0);
+      const px = X(x), py = Y1(z); k ? c.lineTo(px, py) : c.moveTo(px, py);
+    }
+    c.stroke();
+    c.strokeStyle = css('--muted'); c.setLineDash([4, 4]); c.beginPath(); c.moveTo(m.l, Y1(H)); c.lineTo(m.l + pw, Y1(H)); c.stroke(); c.setLineDash([]);
+    c.fillStyle = css('--fg'); c.fillText('interfaz (inicial a trazos)', m.l + 6, Y1(H) + 16);
+    c.fillStyle = css('--muted'); c.fillText(`${zmax.toFixed(0)} m`, 6, Y1(zmax)); c.fillText('0 m', 18, Y1(0) + 4);
+    // chorro
+    const vmax = Math.max(v0, 0.05);
+    c.strokeStyle = css('--muted'); c.beginPath(); c.moveTo(m.l, y2 + h2); c.lineTo(m.l + pw, y2 + h2); c.stroke();
+    c.strokeStyle = css('--mal'); c.lineWidth = 2; c.beginPath();
+    for (let k = 0; k <= 300; k++) {
+      const x = Xmax * k / 300, vv = v0 * Math.exp(-x / R);
+      const px = X(x), py = y2 + h2 - (vv / vmax) * h2; k ? c.lineTo(px, py) : c.moveTo(px, py);
+    }
+    c.stroke();
+    c.fillStyle = css('--fg'); c.fillText(`chorro v (máx. ${v0.toFixed(2)} m/s)`, m.l + 6, y2 - 4);
+    for (let k = 0; k <= 6; k++) { c.fillStyle = css('--muted'); c.fillText((k * R / 1e3).toFixed(0), X(k * R) - 6, Hh - 12); }
+    c.fillText('km desde la costa (marcas cada R)', m.l + pw - 200, y2 - 4);
+    const aflora = a0 >= H;
+    document.getElementById('sg-lect').textContent =
+      `R = ${(R / 1e3).toFixed(1)} km · surgencia en la costa τ/(ρ0 c) = ${(tau / (r0 * cc) * 86400).toFixed(1)} m/día · ` +
+      `subida de la interfaz: ${a0.toFixed(1)} m · la interfaz llega a la superficie a los ${(tAfl / 86400).toFixed(1)} días` +
+      (aflora ? ' · ya afloró: la solución lineal no vale aquí' : '');
+  }
+  ids.forEach((i) => el[i].addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

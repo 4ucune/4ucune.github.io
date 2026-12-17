@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 · Ajuste geostrófico · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">06 · Ajuste geostrófico</div>
+  <ol>
+    <li><a href="#intro">El problema de Rossby</a></li>
+    <li><a href="#ecuaciones">Ecuaciones y memoria del fluido</a></li>
+    <li><a href="#degenerado">Un equilibrio indeterminado</a></li>
+    <li><a href="#final">El estado final</a></li>
+    <li><a href="#energia">Energía del ajuste</a></li>
+    <li><a href="#transitorio">Los transitorios: ondas de Poincaré</a></li>
+    <li><a href="#numerico">El ajuste en un modelo numérico</a></li>
+    <li><a href="#radio">El radio de deformación</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 06</span><h1 id="intro">Ajuste geostrófico</h1></div>
+
+<p class="lead">En el módulo 04, un escalón en el nivel del mar se deshacía por completo: salían dos frentes de onda y detrás quedaba la superficie plana, con una corriente uniforme \(u = g\eta_0/c\): toda la energía potencial liberada se volvía cinética (Gill, pp. 111–112). Con rotación el resultado es muy distinto. El fluido se ajusta rápido, en un tiempo del orden del periodo de rotación, pero no al reposo, sino a un <strong>equilibrio geostrófico</strong> que conserva energía potencial; y solo una pequeña parte de la energía potencial disponible se convierte en cinética (Gill, p. 190). Rossby estudió este problema en 1938, y por eso se conoce como <strong>problema de ajuste de Rossby</strong> (Gill, p. 189).</p>
+
+<h2 id="ecuaciones">Ecuaciones y memoria del fluido</h2>
+<p>Partimos de las ecuaciones de aguas someras linealizadas alrededor del reposo, con fondo plano a profundidad \(H\) y \(f\) constante (Gill, ecs. 7.2.1–7.2.3; apuntes, ecs. 1.68–1.70):</p>
+$$\frac{\partial u}{\partial t} - fv = -g\frac{\partial\eta}{\partial x}, \qquad \frac{\partial v}{\partial t} + fu = -g\frac{\partial\eta}{\partial y}, \qquad \frac{\partial\eta}{\partial t} + H\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right) = 0.$$
+<p>Sin rotación, la divergencia de las ecuaciones de momento y la continuidad daban la ecuación de onda. Con rotación hacemos lo mismo. La divergencia de las ecuaciones de momento, \(\partial_x\) de la primera más \(\partial_y\) de la segunda, es</p>
+$$\frac{\partial}{\partial t}\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right) - f\zeta = -g\nabla^2\eta,$$
+<p>porque \(-f\,\partial_x v + f\,\partial_y u = -f\zeta\). La derivada temporal de la continuidad es \(\partial_t^2\eta + H\,\partial_t(\partial_x u + \partial_y v) = 0\). Sustituyendo la primera en la segunda aparece un término nuevo con la vorticidad relativa \(\zeta\) (Gill, ec. 7.2.4):</p>
+$$\frac{\partial^2\eta}{\partial t^2} - c^2\nabla^2\eta + fH\zeta = 0, \qquad c^2 = gH.$$
+<p>Para cerrar el problema hace falta una ecuación para \(\zeta\). El rotacional de las ecuaciones de momento, \(\partial_x\) de la segunda menos \(\partial_y\) de la primera, elimina la presión y da \(\partial\zeta/\partial t + f(\partial_x u + \partial_y v) = 0\). La continuidad dice que \(\partial_x u + \partial_y v = -(1/H)\,\partial\eta/\partial t\), así que \(\partial\zeta/\partial t - (f/H)\,\partial\eta/\partial t = 0\). Dividiendo por \(H\), que es constante (Gill, ecs. 7.2.7–7.2.8; apuntes, ec. 1.73):</p>
+$$\frac{\partial}{\partial t}\left(\frac{\zeta}{H} - \frac{f\eta}{H^2}\right) = 0.$$
+<p>Es la versión linealizada de la conservación de vorticidad potencial del módulo 05. Desarrollando \((f+\zeta)/(H+\eta)\) para \(\zeta \ll f\) y \(\eta \ll H\) se obtiene \(f/H + \zeta/H - f\eta/H^2\) más términos no lineales, y la constante \(f/H\) no afecta a la conservación (apuntes, p. 34). La cantidad</p>
+$$Q' = \frac{\zeta}{H} - \frac{f\eta}{H^2}$$
+<p>es la <strong>vorticidad potencial de perturbación</strong>. Como en la versión lineal se desprecia la advección, \(Q'\) no se conserva siguiendo a la parcela, sino <strong>en cada punto</strong>: \(Q'(x,y,t) = Q'(x,y,0)\) para todo tiempo (Gill, ecs. 7.2.9–7.2.10). Gill llama a esta propiedad la <strong>memoria infinita</strong> de un fluido en rotación sin viscosidad, y es lo que permite encontrar el estado final sin calcular los transitorios (Gill, p. 192; apuntes, p. 33).</p>
+<p>De la definición de \(Q'\) y su conservación, \(\zeta = HQ'(x,y,0) + f\eta/H\) en todo instante. Sustituyendo en el término \(fH\zeta\) de la ecuación de \(\eta\), \(fH\zeta = fH^2Q'(x,y,0) + f^2\eta\), y se obtiene una sola ecuación (Gill, ec. 7.2.13; apuntes, ec. 1.75):</p>
+$$\frac{\partial^2\eta}{\partial t^2} - c^2\nabla^2\eta + f^2\eta = -fH^2Q'(x,y,0).$$
+<p>La condición inicial ha quedado dentro de la ecuación como un forzamiento.</p>
+
+<h2 id="degenerado">Un equilibrio indeterminado</h2>
+<p>Si el ajuste lleva a un estado estacionario, en él las ecuaciones de momento se reducen al balance geostrófico (Gill, ec. 7.2.14):</p>
+$$fv = g\frac{\partial\eta}{\partial x}, \qquad fu = -g\frac{\partial\eta}{\partial y}.$$
+<p>Todo campo geostrófico tiene divergencia nula, así que cumple la continuidad estacionaria automáticamente. Por eso <strong>cualquier</strong> distribución \(\eta(x,y)\) da un estado estacionario válido, con función de corriente \(\psi = g\eta/f\) (Gill, ecs. 7.2.15–7.2.18). Las ecuaciones estacionarias son degeneradas: no bastan para decir a qué estado llega el fluido (Gill, p. 193; apuntes, p. 34). La información que falta la da la conservación de \(Q'\). En el estado geostrófico, \(\zeta = \partial_x v - \partial_y u = (g/f)(\partial_x^2\eta + \partial_y^2\eta) = (g/f)\nabla^2\eta\) (Gill, ec. 7.2.19). Para encontrar \(\eta\) basta la ecuación anterior sin derivadas temporales (Gill, ec. 7.2.20; apuntes, ec. 1.76):</p>
+$$-c^2\nabla^2\eta + f^2\eta = -fH^2Q'(x,y,0).$$
+
+<h2 id="final">El estado final</h2>
+<p>Tomamos la misma condición inicial que en el módulo 04: fluido en reposo con un escalón en la superficie, \(\eta(x,0) = -\eta_0\,\mathrm{sgn}(x)\) (Gill, ec. 7.2.11; apuntes, p. 35). La vorticidad potencial inicial es \(Q' = (f\eta_0/H^2)\,\mathrm{sgn}(x)\), y como el problema no depende de \(y\), la ecuación del estado final es (Gill, ec. 7.2.21)</p>
+$$-c^2\frac{d^2\eta}{dx^2} + f^2\eta = -f^2\eta_0\,\mathrm{sgn}(x).$$
+<p>Dividiendo por \(-c^2\) y llamando \(a = c/|f|\), la ecuación es \(\eta'' - \eta/a^2 = (\eta_0/a^2)\,\mathrm{sgn}(x)\). La resolvemos en cada lado por separado:</p>
+<ul>
+<li><strong>Solución particular:</strong> una constante, \(\eta = -\eta_0\,\mathrm{sgn}(x)\), que es el escalón inicial.</li>
+<li><strong>Solución homogénea:</strong> \(e^{\pm x/a}\). Para que \(\eta\) no crezca sin límite, en \(x > 0\) solo sirve \(A\,e^{-x/a}\) y en \(x < 0\) solo \(B\,e^{x/a}\).</li>
+<li><strong>Empalme en \(x = 0\):</strong> la elevación debe ser continua, \(-\eta_0 + A = \eta_0 + B\), y también su derivada, porque de ella depende \(v\) y la ecuación no tiene una fuente concentrada en \(x = 0\): \(-A/a = B/a\). De ahí \(B = -A\) y \(A = \eta_0\).</li>
+</ul>
+<p>La velocidad sale del balance geostrófico, \(v = (g/f)\,d\eta/dx\), y \(u = 0\) porque nada depende de \(y\). La solución es (Gill, ecs. 7.2.22–7.2.24; apuntes, p. 36)</p>
+$$\eta = \eta_0\left(e^{-|x|/a} - 1\right)\mathrm{sgn}(x), \qquad v = -\frac{g\eta_0}{fa}\,e^{-|x|/a}, \qquad u = 0,$$
+<p>donde</p>
+$$\boxed{\;a = \frac{\sqrt{gH}}{|f|}\;}$$
+<p>es el <strong>radio de deformación de Rossby</strong>, nombre que viene del propio Rossby (Gill, p. 194). El escalón no desaparece: se suaviza en una distancia del orden de \(a\), y a lo largo de él queda un chorro geostrófico paralelo a la discontinuidad inicial, con velocidad máxima \(\sqrt{g/H}\,\eta_0\) (Gill, fig. 7.1). El siguiente bloque comprueba la solución con SymPy y calcula la energía.</p>
+
+<div class="py" data-titulo="el estado final, comprobado con SymPy"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+x = sp.symbols('x', real=True)
+f, g, H, eta0, rho = sp.symbols('f g H eta_0 rho', positive=True)
+a = sp.sqrt(g * H) / f                            # radio de deformación (Gill, ec. 7.2.23)
+
+eta_d = eta0 * (sp.exp(-x / a) - 1)              # x > 0   η = η0(e^{-|x|/a} − 1) sgn x  (Gill, ec. 7.2.22)
+eta_i = eta0 * (1 - sp.exp(x / a))               # x < 0
+print("ec. del estado final, x > 0:", sp.simplify(-g * H * sp.diff(eta_d, x, 2) + f**2 * eta_d + f**2 * eta0))
+print("ec. del estado final, x < 0:", sp.simplify(-g * H * sp.diff(eta_i, x, 2) + f**2 * eta_i - f**2 * eta0))
+print("saltos de η y de dη/dx en x = 0:", sp.simplify((eta_d - eta_i).subs(x, 0)), sp.simplify(sp.diff(eta_d - eta_i, x).subs(x, 0)))
+
+v_d = g / f * sp.diff(eta_d, x)                   # velocidad geostrófica
+print("v(0) =", sp.simplify(v_d.subs(x, 0)), "  (Gill: −√(g/H) η0)")
+Q_d = sp.diff(v_d, x) / H - f * eta_d / H**2      # Q' = ζ/H − fη/H²
+print("Q' final para x > 0:", sp.simplify(Q_d), "  (inicial: f η0 / H²)")
+
+# energía por unidad de longitud a lo largo del escalón (Gill, ecs. 7.2.25–7.2.26)
+EP = 2 * sp.integrate(rho * g / 2 * (eta0**2 - eta_d**2), (x, 0, sp.oo))
+EC = 2 * sp.integrate(rho * H / 2 * v_d**2, (x, 0, sp.oo))
+escala = rho * g * eta0**2 * a
+print("EP liberada / (ρ g η0² a) =", sp.simplify(EP / escala))
+print("EC final    / (ρ g η0² a) =", sp.simplify(EC / escala))
+print("EC / EP =", sp.simplify(EC / EP))
+</textarea></div>
+
+<h2 id="energia">Energía del ajuste</h2>
+<p>La energía potencial de perturbación es infinita al principio y sigue siéndolo al final, pero su <strong>cambio</strong> es finito: por unidad de longitud a lo largo del escalón se liberan \(\tfrac32\rho g\eta_0^2a\), y la energía cinética del chorro final es \(\tfrac12\rho g\eta_0^2a\). Solo <strong>un tercio</strong> de la energía potencial liberada termina en la corriente geostrófica (Gill, ecs. 7.2.25–7.2.26; apuntes, pp. 37–38). Las dos cifras salen de integrar en \(x\). La energía potencial por unidad de área es \(\tfrac12\rho g\eta^2\): al principio \(\tfrac12\rho g\eta_0^2\) y al final \(\tfrac12\rho g\eta_0^2(1 - e^{-|x|/a})^2\). La diferencia, integrada en los dos lados, es</p>
+$$\Delta E_p = 2\int_0^\infty \tfrac12\rho g\eta_0^2\left[1 - \left(1 - e^{-x/a}\right)^2\right]dx = \rho g\eta_0^2\int_0^\infty\left(2e^{-x/a} - e^{-2x/a}\right)dx = \rho g\eta_0^2\left(2a - \tfrac a2\right) = \tfrac32\rho g\eta_0^2a.$$
+<p>La energía cinética es \(\int\tfrac12\rho Hv^2\,dx = \tfrac12\rho H\left(\frac{g\eta_0}{fa}\right)^2\cdot 2\cdot\frac a2 = \tfrac12\rho g\eta_0^2a\), usando \(gH/(f^2a^2) = 1\). Sin rotación, en cambio, toda la energía liberada se volvía cinética.</p>
+<p>¿Dónde están los otros dos tercios? Rossby sugirió que las partículas sobrepasan su posición de equilibrio y quedan oscilando inercialmente alrededor de ella. Gill señala que la idea es casi correcta, pero da la impresión equivocada de que en una región finita nunca se alcanza el equilibrio (Gill, p. 195). Lo que ocurre es que la energía se va con ondas, como muestra la sección siguiente.</p>
+<p>Gill resume las lecciones del problema en cinco puntos (Gill, pp. 195–196; apuntes, p. 38):</p>
+<ol>
+<li>Es difícil extraer energía de un fluido en rotación: el equilibrio geostrófico retiene energía potencial.</li>
+<li>El estado final no es el reposo, sino un balance geostrófico.</li>
+<li>Las ecuaciones estacionarias son degeneradas y no bastan para encontrar el estado final.</li>
+<li>La información que falta la da la conservación de la vorticidad potencial.</li>
+<li>La solución contiene una escala, el radio de deformación \(a = c/|f|\). En escalas mucho menores que \(a\) la rotación importa poco; en escalas comparables o mayores, domina.</li>
+</ol>
+
+<h2 id="transitorio">Los transitorios: ondas de Poincaré</h2>
+<p>Para pasar del estado inicial al final hay que sumar a la solución estacionaria una solución de la ecuación homogénea (Gill, ec. 7.3.1)</p>
+$$\frac{\partial^2\eta}{\partial t^2} - c^2\nabla^2\eta + f^2\eta = 0,$$
+<p>conocida en física como ecuación de Klein-Gordon. Tiene soluciones de onda \(\eta \propto e^{i(kx+ly-\omega t)}\): al sustituir, cada derivada temporal se convierte en un factor \(-i\omega\) y cada derivada espacial en \(ik\) o \(il\), y la ecuación da \(-\omega^2 + c^2(k^2 + l^2) + f^2 = 0\). Es la relación de dispersión (Gill, ecs. 7.3.3–7.3.5)</p>
+$$\omega^2 = f^2 + c^2K^2, \qquad K^2 = k^2 + l^2.$$
+<p>Son las <strong>ondas de Poincaré</strong>, aunque fue Kelvin quien las estudió primero, en 1879 (Gill, p. 197). Sus dos límites resumen el papel del radio de deformación (Gill, ecs. 7.3.6–7.3.8):</p>
+<ul>
+<li><strong>Ondas cortas</strong> (\(Ka \gg 1\)): \(\omega \approx Kc\), son ondas de gravedad ordinarias, casi sin efecto de la rotación.</li>
+<li><strong>Ondas largas</strong> (\(Ka \ll 1\)): \(\omega \approx f\). La gravedad casi no actúa y las partículas se mueven por su propia inercia; por eso \(f\) se llama frecuencia inercial.</li>
+</ul>
+<p>La velocidad de grupo, \(c_g = \partial\omega/\partial k\), sale de derivar la relación de dispersión: \(2\omega\,\partial\omega/\partial k = 2c^2k\), así que \(c_g = c^2k/\omega = c\cdot cK/\sqrt{f^2 + c^2K^2}\) para una onda que viaja en \(x\). Crece con el número de onda, desde cero para las ondas más largas hasta un máximo \(c\) para las más cortas. Así, después del escalón salen primero las ondas cortas, a la velocidad \(c\), exactamente como sin rotación; detrás va una <strong>estela</strong> de ondas cada vez más largas y lentas (Gill, pp. 197–199). En un punto fijo, la frecuencia de la oscilación disminuye después del paso del frente y se acerca a \(f\).</p>
+<p>La componente \(u\) tiene solución exacta (Gill, ec. 7.3.14):</p>
+$$u = \frac{g\eta_0}{c}\,J_0\!\left(f\sqrt{t^2 - x^2/c^2}\right) \quad \text{para } |x| < ct, \qquad u = 0 \text{ fuera del frente},$$
+<p>con \(J_0\) la función de Bessel de orden cero. En \(x = 0\), \(u = (g\eta_0/c)J_0(ft)\), y para tiempos largos (Gill, ecs. 7.3.15–7.3.16)</p>
+$$u \approx \frac{g\eta_0}{c}\left(\frac{2}{\pi ft}\right)^{1/2}\sin\!\left(ft + \frac{\pi}{4}\right):$$
+<p>oscilaciones de frecuencia \(f\) que decaen como \(t^{-1/2}\). Decaen porque ninguna onda tiene velocidad de grupo exactamente nula, así que la energía se dispersa, aunque lentamente (Gill, p. 203). Cerca del escalón, el tiempo del ajuste es del orden de \(f^{-1}\) (Gill, p. 201).</p>
+
+<div class="demo" id="demo-ajuste">
+  <div class="t">Ajuste de un escalón con y sin rotación (Gill, figs. 7.1 y 7.3)</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>tiempo f t <input type="range" id="a-t" min="0" max="30" step="0.25" value="6"> <span id="a-t-v"></span></label>
+    <label>variable <select id="a-var"><option value="eta">η / η₀</option><option value="v">v / (g η₀ / c)</option><option value="u">u / (g η₀ / c)</option></select></label>
+    <label><input type="checkbox" id="a-norot"> sin rotación</label>
+  </div>
+  <div class="lect" id="a-lect"></div>
+</div>
+<p>La demostración resuelve numéricamente las ecuaciones lineales, en unidades en las que \(a = 1\), \(c = 1\) y \(f = 1\), con el esquema de la sección siguiente; el escalón inicial está suavizado en una distancia de \(0.1a\) para que la malla lo pueda representar. La línea discontinua es el estado final de Gill. Al quitar la rotación se recupera el resultado del módulo 04: la superficie se aplana detrás de los frentes y no queda ningún chorro.</p>
+
+<h2 id="numerico">El ajuste en un modelo numérico</h2>
+<p>El modelo de diferencias finitas del módulo 04 sirve agregando la rotación. Mantenemos la malla escalonada y el esquema adelante-atrás para la gravedad, y tratamos el término de Coriolis con el esquema semi-implícito del módulo 01, que no cambia la energía cinética. Usamos los números del ejemplo de Gill para una plataforma somera: \(H = 40\) m y \(f = 10^{-4}\) s⁻¹, que dan \(c \approx 20\) m/s y \(a \approx 200\) km (Gill, p. 207). Un escalón perfectamente abrupto no se puede representar en una malla: genera ruido de longitud de onda \(2\Delta x\) que contamina la solución. Por eso lo suavizamos con una tangente hiperbólica de ancho \(0.1a\), 4 celdas, lo que no cambia el resultado a la escala del radio de deformación.</p>
+
+<div class="py" data-titulo="el problema de Rossby en un modelo de aguas someras con rotación"><textarea>
+from scipy.special import j0
+
+g, H, f, eta0 = 9.81, 40.0, 1e-4, 0.1
+c = np.sqrt(g * H); a = c / f
+dx = 5e3
+xc = np.arange(-4000e3 + dx / 2, 4000e3, dx)      # centros (η)
+xf = np.arange(-4000e3 + dx, 4000e3, dx)          # caras interiores (u, v)
+dt = 0.5 * dx / c
+
+def ajuste(T, f=f):
+    eta = -eta0 * np.tanh(xc / (0.1 * a)); u = np.zeros(xf.size); v = np.zeros(xf.size)   # escalón suavizado en 0.1a
+    al = f * dt / 2
+    serie_u0 = []; nt = int(round(T / dt)); ni = int(round(2 * np.pi / f / dt))
+    eta_m = np.zeros(xc.size); v_m = np.zeros(xf.size)          # promedios en el último periodo inercial
+    for n in range(nt):
+        ub = np.concatenate(([0.0], u, [0.0]))      # paredes lejanas
+        eta = eta - dt * H * np.diff(ub) / dx                       # continuidad
+        up = u - dt * g * np.diff(eta) / dx                         # gradiente de presión con η nuevo
+        u, v = ((1 - al**2) * up + 2 * al * v) / (1 + al**2), ((1 - al**2) * v - 2 * al * up) / (1 + al**2)  # Coriolis
+        serie_u0.append(u[np.argmin(np.abs(xf))])
+        if n >= nt - ni:
+            eta_m += eta / ni; v_m += v / ni
+    return eta, u, v, np.array(serie_u0), eta_m, v_m
+
+T = 30 / f
+eta, u, v, su0, eta_m, v_m = ajuste(T)
+eta_g = eta0 * (np.exp(-np.abs(xc) / a) - 1) * np.sign(xc)
+v_g = -g * eta0 / (f * a) * np.exp(-np.abs(xf) / a)
+
+cerca = np.abs(xc) < 3 * a; cercaf = np.abs(xf) < 3 * a
+print(f"c = {c:.1f} m/s, a = {a / 1e3:.0f} km, ft final = {f * T:.0f}")
+print(f"|x| < 3a, instantáneo a ft = 30:        error máx. de η = {np.abs(eta - eta_g)[cerca].max() / eta0:.3f} η0,  de v = {np.abs(v - v_g)[cercaf].max() / (g * eta0 / c):.3f} gη0/c")
+print(f"|x| < 3a, promedio del último periodo:  error máx. de η = {np.abs(eta_m - eta_g)[cerca].max() / eta0:.3f} η0,  de v = {np.abs(v_m - v_g)[cercaf].max() / (g * eta0 / c):.3f} gη0/c")
+print(f"chorro promedio: v mínima = {v_m.min():.4f} m/s   (Gill: −√(g/H) η0 = {-np.sqrt(g / H) * eta0:.4f} m/s)")
+
+tt = dt * np.arange(1, su0.size + 1)
+for t0 in (0, 3, 10):
+    sel = f * tt > t0
+    print(f"u en x = 0 frente a (gη0/c) J0(ft), para ft > {t0:2d}: error máx. = {np.abs(su0 - g * eta0 / c * j0(f * tt))[sel].max() / (g * eta0 / c):.3f} gη0/c")
+
+# energía: cinética final cerca del escalón frente a la potencial liberada (por unidad de longitud y densidad)
+EC = 0.5 * H * (u**2 + v**2)[np.abs(xf) < 5 * a].sum() * dx
+EP = 0.5 * g * (eta0**2 - eta**2)[np.abs(xc) < 5 * a].sum() * dx
+print(f"en |x| < 5a:  EC / EP liberada = {EC / (1.5 * g * eta0**2 * a):.3f} de la EP de Gill;  EC de Gill / EP de Gill = 1/3")
+
+fig, ax = plt.subplots(2, 1, figsize=(6.4, 5.2), sharex=True)
+ax[0].plot(xc / a, eta / eta0, label='modelo, ft = 30'); ax[0].plot(xc / a, eta_m / eta0, lw=1, label='modelo, promedio del último periodo'); ax[0].plot(xc / a, eta_g / eta0, 'k--', lw=1, label='Gill, ec. 7.2.22')
+ax[0].set_ylabel('η / η0'); ax[0].legend(fontsize=8)
+ax[1].plot(xf / a, v / (g * eta0 / c)); ax[1].plot(xf / a, v_m / (g * eta0 / c), lw=1); ax[1].plot(xf / a, v_g / (g * eta0 / c), 'k--', lw=1)
+ax[1].set_ylabel('v / (gη0/c)'); ax[1].set_xlabel('x / a'); ax[1].set_xlim(-8, 8)
+plt.show()
+</textarea></div>
+
+<p>En un instante dado, el campo todavía tiene oscilaciones inerciales que no han terminado de dispersarse, y en la figura se ven como lóbulos de \(v\) positiva. Promediando sobre el último periodo inercial, la elevación cerca del escalón difiere de la solución de Gill en menos del 4 % de \(\eta_0\) y la velocidad del chorro en menos del 7 %; el máximo del chorro coincide con el de Gill en un 1 %. La serie de \(u\) en el centro sigue la función de Bessel con diferencias menores de \(0.005\,g\eta_0/c\) a partir de \(ft = 3\); en los primeros instantes difiere porque el escalón suavizado no produce el impulso instantáneo de la solución exacta. La energía cinética que queda cerca del escalón es el 28 % de la potencial liberada, cerca del tercio de Gill; el resto viaja con los frentes, que a \(ft = 30\) ya están a \(30a\) del origen.</p>
+<p class="nota">Un ajuste de este tipo se observó en el lago Ontario en agosto de 1972: una tormenta hundió la termoclina junto a la costa, creando un escalón, y en los días siguientes se vio la radiación de ondas de Poincaré internas, similar a la de este problema, con reflexiones en la costa (Gill, fig. 7.5, con datos de Simons, 1978).</p>
+
+<h2 id="radio">El radio de deformación</h2>
+<p>El radio de deformación es la escala horizontal a la que la rotación se vuelve tan importante como la gravedad (Gill, p. 205). En el problema de ajuste se ve de dos maneras. Al principio, el cambio de nivel está concentrado en una distancia pequeña, el gradiente de presión es enorme y el fluido se comporta como sin rotación; cuando la perturbación se extiende hasta una distancia comparable con \(a\), Coriolis equilibra al gradiente de presión y el ajuste se detiene. Y en el estado final, \(a\) es la escala del chorro.</p>
+<p>La misma escala reparte la vorticidad potencial y la energía de un flujo geostrófico. Para una perturbación de número de onda \(K\), \(\zeta = (g/f)\nabla^2\eta = -(gK^2/f)\eta\), así que el cociente entre la parte de \(Q'\) debida a la vorticidad y la debida a la elevación es</p>
+$$\frac{|\zeta|/H}{f|\eta|/H^2} = \frac{gHK^2}{f^2} = K^2a^2,$$
+<p>y ese mismo cociente da la relación entre energía cinética y potencial (Gill, ecs. 7.5.1–7.5.2): la velocidad geostrófica tiene magnitud \((g/f)K|\eta|\), así que \(\tfrac12\rho H|\mathbf u|^2 \big/ \tfrac12\rho g\eta^2 = gHK^2/f^2 = K^2a^2\). En escalas grandes (\(Ka \ll 1\)) domina la elevación y la energía es sobre todo potencial: el campo de masa queda fijado por la vorticidad potencial inicial y la velocidad <strong>se ajusta a la masa</strong>. En escalas pequeñas (\(Ka \gg 1\)) ocurre lo contrario: la masa <strong>se ajusta a la velocidad</strong> (Gill, p. 208). El ejercicio 2 lo muestra con un montículo inicial.</p>
+<p>Algunos valores típicos, para \(f = 10^{-4}\) s⁻¹ (Gill, p. 207):</p>
+<ul>
+<li>Océano profundo, \(H\) de 4 a 5 km: \(c \approx 200\) m/s y \(a \approx 2000\) km.</li>
+<li>Plataforma de 40 m: \(c \approx 20\) m/s y \(a \approx 200\) km. En un mar somero como el del Norte, mayor que esa escala, la rotación afecta mucho a mareas y mareas de tormenta.</li>
+<li>Modos baroclínicos: con estratificación, cada modo vertical tiene su propio radio, \(a_n = c_n/|f|\). Para el primer modo, \(c_1\) suele ser de 1 a 3 m/s y \(a_1\) de 10 a 30 km, mayor en latitudes bajas. Es la escala típica de las corrientes de frontera, los frentes y los remolinos (Gill, ec. 7.5.4).</li>
+</ul>
+<p>Como \(f\) disminuye hacia el ecuador, \(a\) crece: a 10° es unas cuatro veces mayor que a 45° (Gill, p. 207). El periodo inercial \(2\pi/f\) también cambia con la latitud: 12 h en los polos, 17 h a 45°, un día a 30° y casi tres días a 10° (Gill, pp. 205–206). En el ecuador el radio de deformación de un plano \(f\) se vuelve infinito, señal de que ahí hace falta otra teoría (Gill, p. 206).</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Después del ajuste de un escalón en el nivel del mar en un fluido en rotación, ¿qué queda?</div>
+  <button data-fb="Ese es el resultado sin rotación (módulo 04).">El fluido en reposo con la superficie plana</button>
+  <button data-ok data-fb="Correcto: el escalón se suaviza en una distancia del orden de a = √(gH)/f y a lo largo de él queda un chorro geostrófico (Gill, fig. 7.1).">Un escalón suavizado y un chorro geostrófico paralelo a él</button>
+  <button data-fb="Las oscilaciones inerciales decaen como t^(−1/2): la energía se dispersa con las ondas de Poincaré.">Oscilaciones inerciales que no decaen</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Qué fracción de la energía potencial liberada termina en el chorro geostrófico final?</div>
+  <button data-fb="Eso ocurre sin rotación.">Toda</button>
+  <button data-ok data-fb="Correcto: se liberan (3/2)ρgη0²a y el chorro tiene (1/2)ρgη0²a; los otros dos tercios se van con las ondas de Poincaré (Gill, ecs. 7.2.25–7.2.26).">Un tercio</button>
+  <button data-fb="La mitad sería el reparto de un frente de onda sin rotación entre energía potencial y cinética.">La mitad</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Por qué no se puede obtener el estado final resolviendo solo las ecuaciones geostróficas?</div>
+  <button data-fb="Sí la cumplen: todo campo geostrófico con f constante tiene divergencia nula.">Porque no cumplen la continuidad</button>
+  <button data-ok data-fb="Correcto: cualquier η(x, y) con su velocidad geostrófica es un estado estacionario; hace falta la conservación de la vorticidad potencial para elegir cuál (Gill, p. 193).">Porque cualquier distribución de η las satisface</button>
+  <button data-fb="Las ecuaciones geostróficas son lineales en este problema.">Porque son no lineales</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Radios de deformación y periodos inerciales</span>
+<p>Calcula el periodo inercial y el radio de deformación barotrópico para \(H = 4000\) m y \(H = 40\) m a 10°, 30°, 45° y 90° de latitud, y el radio baroclínico con \(c_1 = 2\) m/s. Compara con los valores de Gill.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+Om = 7.292e-5
+print(f"{'lat':>4} {'2π/f (h)':>9} {'a, 4000 m':>11} {'a, 40 m':>9} {'a1, c1=2':>9}")
+for lat in (10, 30, 45, 90):
+    fl = 2 * Om * np.sin(np.radians(lat))
+    print(f"{lat:4d} {2 * np.pi / fl / 3600:9.1f} {np.sqrt(9.81 * 4000) / fl / 1e3:9.0f} km {np.sqrt(9.81 * 40) / fl / 1e3:6.0f} km {2 / fl / 1e3:6.0f} km")
+</textarea></div>
+<p>Los periodos inerciales coinciden con los de Gill: 12 h en el polo, unas 17 h a 45°, un día a 30° y casi 3 días a 10°. A 45°, donde \(f \approx 10^{-4}\) s⁻¹, el radio barotrópico es de unos 1900 km sobre 4000 m y de unos 190 km sobre 40 m, y el baroclínico de unos 20 km. A 10° todos son unas cuatro veces mayores.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · ¿Quién se ajusta a quién?</span>
+<p>El fluido parte del reposo con un montículo, \(\eta(x,0) = \eta_0 e^{-x^2/L^2}\). Resuelve numéricamente la ecuación del estado final, \(-a^2\eta'' + \eta = \eta(x,0)\) (la ecuación de Gill dividida entre \(f^2\), con \(Q'\) inicial \(= -f\eta(x,0)/H^2\)), para \(L/a = 0.2\), 1 y 5, y calcula qué fracción de la elevación máxima inicial queda.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+from scipy.sparse import diags
+from scipy.sparse.linalg import spsolve
+
+xa = np.linspace(-30, 30, 6001); h = xa[1] - xa[0]           # x en unidades de a
+A = diags([-np.ones(xa.size - 1) / h**2, (2 / h**2 + 1) * np.ones(xa.size), -np.ones(xa.size - 1) / h**2], [-1, 0, 1], format='csc')
+fig, ax = plt.subplots(figsize=(6.2, 3.4))
+for L in (0.2, 1.0, 5.0):
+    e0 = np.exp(-(xa / L)**2)
+    e = spsolve(A, e0)
+    print(f"L/a = {L:3.1f}:  η final máxima = {e.max():.2f} η0")
+    ax.plot(xa, e, label=f'L/a = {L}')
+ax.set_xlim(-10, 10); ax.set_xlabel('x / a'); ax.set_ylabel('η final / η0'); ax.legend(fontsize=8)
+plt.show()
+</textarea></div>
+<p>Con \(L/a = 5\), el montículo casi no cambia (queda más del 90 % de la elevación): la escala es grande, la masa domina la vorticidad potencial y es la velocidad la que se ajusta a ella. Con \(L/a = 0.2\) queda menos de una quinta parte: casi toda la elevación se va con las ondas y la que queda tiene la escala de \(a\), no la del montículo inicial. Es el reparto de Gill entre escalas mayores y menores que el radio de deformación (Gill, p. 208).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Un chorro en la plataforma</span>
+<p>En una plataforma de 40 m a 45°N se establece, por un viento intenso, un desnivel de 20 cm entre la costa y mar afuera (\(\eta_0 = 0.1\) m). Si el viento cesa y el fluido se ajusta sin fricción, ¿qué ancho y qué velocidad máxima tiene la corriente resultante? ¿Hacia dónde fluye si la costa está al oeste y el nivel es más alto junto a ella?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+f45 = 2 * 7.292e-5 * np.sin(np.radians(45))
+print(f"a = {np.sqrt(9.81 * 40) / f45 / 1e3:.0f} km   v máx = √(g/H) η0 = {np.sqrt(9.81 / 40) * 0.1:.2f} m/s")
+</textarea></div>
+<p>El chorro tiene un ancho del orden de \(a \approx 190\) km y una velocidad máxima de solo unos 5 cm/s. Con el nivel alto en el oeste y \(f > 0\), \(fv = g\,\partial\eta/\partial x < 0\): la corriente va hacia el sur, con la costa (y el nivel alto) a su derecha. En la realidad, la fricción con el fondo y la presencia de la costa modifican este resultado; la costa da lugar a las ondas de Kelvin del módulo 08.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · El ajuste de una franja elevada</span>
+<p>Al principio el fluido está en reposo y la superficie está elevada \(\eta_0\) en una franja \(|x| \lt b\), y plana fuera de ella. Encuentra el estado geostrófico final. ¿Cuánto queda de la elevación en el centro si \(b \ll a\) y si \(b \gg a\)?</p>
+<details><summary>Ver solución</summary>
+<p><strong>La ecuación.</strong> La vorticidad potencial inicial es \(Q' = -f\eta_{\text{ini}}/H^2\), así que el estado final cumple \(-c^2\eta'' + f^2\eta = f^2\eta_{\text{ini}}\), o \(\eta'' - \eta/a^2 = -\eta_{\text{ini}}/a^2\).</p>
+<p><strong>Por tramos.</strong> Dentro de la franja, la solución particular es \(\eta_0\) y, por simetría, la homogénea es \(A\cosh(x/a)\). Fuera, solo sirve la que decae, \(Be^{-|x|/a}\). En \(x = b\), \(\eta\) y \(\eta'\) son continuas: \(\eta_0 + A\cosh(b/a) = Be^{-b/a}\) y \((A/a)\sinh(b/a) = -(B/a)e^{-b/a}\). Sumando las dos, \(\eta_0 + Ae^{b/a} = 0\), es decir \(A = -\eta_0e^{-b/a}\), y entonces \(B = \eta_0\sinh(b/a)\):</p>
+$$\eta = \eta_0\left[1 - e^{-b/a}\cosh\frac{x}{a}\right]\ (|x| \lt b), \qquad \eta = \eta_0\sinh\frac{b}{a}\,e^{-|x|/a}\ (|x| \gt b).$$
+<p><strong>Los límites.</strong> En el centro queda \(\eta(0) = \eta_0(1 - e^{-b/a})\). Si \(b \gg a\), queda casi toda la elevación: la franja es ancha comparada con el radio de deformación y la rotación la retiene, salvo en sus bordes. Si \(b \ll a\), \(\eta(0) \approx \eta_0b/a\): casi toda la elevación se va con las ondas de gravedad, como sin rotación. El radio de deformación decide de nuevo.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+x, a, b, e0 = sp.symbols('x a b eta_0', positive=True)
+dentro = e0 * (1 - sp.exp(-b / a) * sp.cosh(x / a))
+fuera = e0 * sp.sinh(b / a) * sp.exp(-x / a)
+print("ecuación dentro:", sp.simplify(sp.diff(dentro, x, 2) - dentro / a**2 + e0 / a**2))
+print("ecuación fuera:", sp.simplify(sp.diff(fuera, x, 2) - fuera / a**2))
+print("continuidad de η y η' en x = b:", sp.simplify((dentro - fuera).subs(x, b)), sp.simplify(sp.diff(dentro - fuera, x).subs(x, b)))
+for r in [0.1, 1, 10]:
+    print(f"b/a = {r:4}: η(0)/η0 = {1 - np.exp(-r):.3f}")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · Un chorro inicial sin elevación</span>
+<p>Ahora la superficie es plana al principio, pero hay un chorro \(v = V_0\) en \(|x| \lt b\), y \(v = 0\) fuera. Encuentra la velocidad final en el centro del chorro y explica el resultado con la idea de que, a escalas pequeñas, la masa se ajusta a la velocidad.</p>
+<details><summary>Ver solución</summary>
+<p><strong>La vorticidad potencial inicial.</strong> Con \(\eta = 0\), \(Q' = \zeta/H = H^{-1}\,dv/dx\). La velocidad salta de 0 a \(V_0\) en \(x = -b\) y de vuelta en \(x = b\), así que \(Q' = (V_0/H)[\delta(x + b) - \delta(x - b)]\): la vorticidad está concentrada en los bordes.</p>
+<p><strong>La ecuación final</strong> es \(-c^2\eta'' + f^2\eta = -fV_0H[\delta(x + b) - \delta(x - b)]\). Para una sola delta, \(-c^2G'' + f^2G = \delta(x)\), la solución que decae es \(G = e^{-|x|/a}/(2c|f|)\): integrando la ecuación a través de \(x = 0\), el salto de \(G'\), que vale \(-2G(0)/a\), debe ser \(-1/c^2\). Sumando las dos contribuciones (con \(f \gt 0\)),</p>
+$$\eta = -\frac{HV_0}{2c}\left[e^{-|x + b|/a} - e^{-|x - b|/a}\right].$$
+<p><strong>La velocidad.</strong> Con \(v = (g/f)\,d\eta/dx\), en \(x = 0\): \(d\eta/dx = (HV_0/(ca))e^{-b/a}\), y como \(gH/(fca) = c/(fa) = 1\),</p>
+$$v(0) = V_0\,e^{-b/a}.$$
+<p>Un chorro estrecho (\(b \ll a\)) conserva casi toda su velocidad: la superficie se inclina para equilibrarlo, y la masa se ajusta a la velocidad. Uno ancho (\(b \gg a\)) la pierde casi toda: sin una inclinación inicial de la superficie que lo sostenga, se lo llevan las ondas. Es el reparto de la sección sobre el radio de deformación.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+H, V0, c, f = sp.symbols('H V_0 c f', positive=True)
+eta = -H * V0 / (2 * c) * (sp.exp(-sp.Abs(x + b) / a) - sp.exp(-sp.Abs(x - b) / a))
+Gd, Gi = sp.exp(-x / a) / (2 * c * f), sp.exp(x / a) / (2 * c * f)   # G a la derecha y a la izquierda de 0
+salto = (sp.diff(Gd, x) - sp.diff(Gi, x)).subs(x, 0)
+print("salto de G' =", sp.simplify(salto.subs(a, c / f)), " (debe ser −1/c²)")
+deta0 = sp.diff(H * V0 / (2 * c) * (sp.exp((x - b) / a) - sp.exp(-(x + b) / a)), x).subs(x, 0)
+v0 = sp.simplify((sp.Symbol('g') / f * deta0).subs(sp.Symbol('g'), c**2 / H).subs(a, c / f))
+print("v(0) =", v0)
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m05-vorticidad.html">← 05 · Vorticidad potencial y balance geostrófico</a><a href="m07-poincare.html">07 · Ondas de gravedad y de Poincaré →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-ajuste canvas');
+  const st = document.getElementById('a-t'), sv = document.getElementById('a-var'), sn = document.getElementById('a-norot');
+  // Unidades: a = c = f = 1, η en η0, u y v en gη0/c. Dominio ±40, frentes a t ≤ 30.
+  const dx = 0.025, L = 40, N = Math.round(2 * L / dx), dt = 0.5 * dx, paso = 0.25;
+  const xc = Array.from({ length: N }, (_, i) => -L + dx * (i + 0.5));
+  const xf = Array.from({ length: N - 1 }, (_, i) => -L + dx * (i + 1));
+  function correr(fr) {
+    const eta = Float64Array.from(xc, (x) => -Math.tanh(x / 0.1)), u = new Float64Array(N - 1), v = new Float64Array(N - 1);
+    const al = fr * dt / 2, den = 1 + al * al, fotos = [];
+    const guardar = () => fotos.push({ eta: Array.from(eta), u: Array.from(u), v: Array.from(v) });
+    guardar();
+    const nper = Math.round(paso / dt);
+    for (let k = 1; k <= 30 / paso; k++) {
+      for (let n = 0; n < nper; n++) {
+        for (let i = 0; i < N; i++) eta[i] -= dt * ((i < N - 1 ? u[i] : 0) - (i > 0 ? u[i - 1] : 0)) / dx;
+        for (let i = 0; i < N - 1; i++) {
+          const up = u[i] - dt * (eta[i + 1] - eta[i]) / dx;
+          u[i] = ((1 - al * al) * up + 2 * al * v[i]) / den;
+          v[i] = ((1 - al * al) * v[i] - 2 * al * up) / den;
+        }
+      }
+      guardar();
+    }
+    return fotos;
+  }
+  const conRot = correr(1), sinRot = correr(0);
+  const etaG = xc.map((x) => (Math.exp(-Math.abs(x)) - 1) * Math.sign(x)), vG = xf.map((x) => -Math.exp(-Math.abs(x)));
+
+  function dibujar() {
+    const k = Math.round(+st.value / paso), nr = sn.checked, va = sv.value;
+    document.getElementById('a-t-v').textContent = (+st.value).toFixed(2);
+    const F = (nr ? sinRot : conRot)[k];
+    const xs = va === 'eta' ? xc : xf, ys = F[va];
+    const ser = [];
+    if (!nr && va !== 'u') ser.push({ x: xs, y: va === 'eta' ? etaG : vG, color: 'rgba(128,128,128,.8)', ancho: 1, guiones: [5, 4], nombre: 'estado final de Gill' });
+    ser.push({ x: xs, y: ys, color: va === 'eta' ? 0 : va === 'v' ? 1 : 2, nombre: nr ? 'sin rotación' : 'con rotación' });
+    Curso.graf(cv, ser, { xlim: [-12, 12], ylim: [-1.25, 1.25], aspecto: 0.48, xlab: 'x / a' });
+    const i0 = Math.floor(xf.length / 2);
+    document.getElementById('a-lect').textContent = nr
+      ? `sin rotación: frentes en x = ±${(+st.value).toFixed(1)} a; detrás, η = 0 y u = gη₀/c`
+      : `con rotación: frentes en x = ±${(+st.value).toFixed(1)} a · u en x = 0: ${F.u[i0].toFixed(3)} (Gill: J₀(ft) = ${besselJ0(+st.value).toFixed(3)})`;
+  }
+  function besselJ0(z) {                         // serie de potencias hasta z = 12; asintótica con un término de corrección después
+    if (z > 12) return Math.sqrt(2 / (Math.PI * z)) * (Math.cos(z - Math.PI / 4) + Math.sin(z - Math.PI / 4) / (8 * z));
+    let s = 0, t = 1;
+    for (let m = 0; m < 80; m++) { s += t; t *= -(z * z / 4) / ((m + 1) * (m + 1)); }
+    return s;
+  }
+  [st, sv, sn].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

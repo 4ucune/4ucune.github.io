@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Vorticidad potencial y balance geostrófico · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">05 · Vorticidad potencial y balance geostrófico</div>
+  <ol>
+    <li><a href="#intro">Por qué la vorticidad</a></li>
+    <li><a href="#vorticidad">Vorticidad relativa, planetaria y absoluta</a></li>
+    <li><a href="#ecuacion">La ecuación de vorticidad</a></li>
+    <li><a href="#vp">Vorticidad potencial</a></li>
+    <li><a href="#kelvin">Circulación y teorema de Kelvin</a></li>
+    <li><a href="#fondo">Flujo sobre fondo irregular</a></li>
+    <li><a href="#gradiente">Geostrofía y viento del gradiente</a></li>
+    <li><a href="#tapa">Escalas: la tapa rígida</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 05</span><h1 id="intro">Vorticidad potencial y balance geostrófico</h1></div>
+
+<p class="lead">En el módulo anterior vimos que, en el límite geostrófico, la presión se cancela al calcular la divergencia y el flujo queda sin dinámica propia: las ecuaciones dicen cómo está el flujo, pero no cómo cambia. Si en lugar de la divergencia se toma el rotacional de las ecuaciones de aguas someras, la presión también desaparece, pero ahora se conservan los términos de aceleración. El resultado es una ley de conservación, la de la <strong>vorticidad potencial</strong>, que es quizá la herramienta más usada de la dinámica de fluidos geofísicos (C-R, p. 194 y 196).</p>
+
+<h2 id="vorticidad">Vorticidad relativa, planetaria y absoluta</h2>
+<p>La vorticidad es el rotacional de la velocidad, \(\boldsymbol\omega = \nabla\times\mathbf u\), y mide la rotación local de los elementos de fluido: alrededor de cada partícula, el movimiento se puede descomponer en una deformación pura y una rotación pura con velocidad angular \(\boldsymbol\omega/2\) (Gill, ecs. 7.9.2 y 7.9.7). En aguas someras la velocidad horizontal no depende de la profundidad, así que no hay cizalla vertical y la vorticidad es estrictamente vertical. Su componente vertical es la <strong>vorticidad relativa</strong> (C-R, ec. 7.19):</p>
+$$\zeta = \frac{\partial v}{\partial x} - \frac{\partial u}{\partial y}.$$
+<p>La vorticidad medida en un sistema inercial, la <strong>absoluta</strong>, es la suma de la relativa y de la vorticidad que tiene el fluido solo por girar con la Tierra. En un sistema que rota con velocidad angular \(\boldsymbol\Omega\), esa vorticidad es \(2\boldsymbol\Omega\) (apuntes, ec. 1.60); en el plano tangente, su componente vertical es \(f\), la <strong>vorticidad planetaria</strong>. Una parcela en reposo respecto a la Tierra ya tiene vorticidad \(f\) (apuntes, p. 27). La vorticidad absoluta vertical es entonces</p>
+$$\zeta_a = f + \zeta.$$
+<p>El signo se interpreta respecto al de \(f\): la vorticidad <strong>ciclónica</strong> tiene el mismo signo que \(f\), antihoraria vista desde arriba en el hemisferio norte, y la <strong>anticiclónica</strong> el contrario.</p>
+<p>Siguiendo una línea de corriente, con \(s\) la distancia a lo largo de la trayectoria y \(n\) la dirección normal hacia la izquierda, la vorticidad se separa en dos partes (Gill, ec. 7.10.25):</p>
+$$\zeta = -\frac{\partial U}{\partial n} + \frac{U}{R},$$
+<p>una debida a la cizalla y otra a la curvatura de la trayectoria, con radio de curvatura \(R\) positivo cuando la parcela gira a la izquierda. Una corriente recta puede tener vorticidad, por cizalla, y un flujo curvo puede no tenerla, si las dos partes se cancelan. El ejercicio 2 lo muestra.</p>
+
+<h2 id="ecuacion">La ecuación de vorticidad</h2>
+<p>Partimos de las ecuaciones de aguas someras no lineales del módulo 04, con \(f\) que puede depender de la posición (C-R, ec. 7.10; Gill, ec. 7.10.1):</p>
+$$\frac{\partial u}{\partial t} + u\frac{\partial u}{\partial x} + v\frac{\partial u}{\partial y} - fv = -g\frac{\partial \eta}{\partial x}, \qquad \frac{\partial v}{\partial t} + u\frac{\partial v}{\partial x} + v\frac{\partial v}{\partial y} + fu = -g\frac{\partial \eta}{\partial y}.$$
+<p>Restamos la derivada en \(y\) de la primera ecuación a la derivada en \(x\) de la segunda. El gradiente de presión desaparece, porque \(\partial_x\partial_y\eta = \partial_y\partial_x\eta\). Veamos los demás términos por grupos.</p>
+<p><strong>Tendencia.</strong> \(\partial_x(\partial_t v) - \partial_y(\partial_t u) = \partial_t\zeta\).</p>
+<p><strong>Advección.</strong> Desarrollando las derivadas de los productos,</p>
+$$\frac{\partial}{\partial x}\left(u\frac{\partial v}{\partial x} + v\frac{\partial v}{\partial y}\right) - \frac{\partial}{\partial y}\left(u\frac{\partial u}{\partial x} + v\frac{\partial u}{\partial y}\right)
+= u\frac{\partial}{\partial x}\left(\frac{\partial v}{\partial x} - \frac{\partial u}{\partial y}\right) + v\frac{\partial}{\partial y}\left(\frac{\partial v}{\partial x} - \frac{\partial u}{\partial y}\right) + \left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right)\left(\frac{\partial v}{\partial x} - \frac{\partial u}{\partial y}\right),$$
+<p>es decir, \(u\,\partial_x\zeta + v\,\partial_y\zeta + \delta\,\zeta\), con \(\delta = \partial_x u + \partial_y v\) la divergencia horizontal. Para comprobarlo basta con expandir los dos lados: los ocho productos de la izquierda se reagrupan en los de la derecha.</p>
+<p><strong>Coriolis.</strong> Con \(f\) función de \(y\), \(\partial_x(fu) - \partial_y(-fv) = f\,\delta + v\,df/dy\).</p>
+<p>Sumando los tres grupos, y notando que \(v\,df/dy = df/dt\) porque \(f\) no depende ni de \(t\) ni de \(x\),</p>
+$$\underbrace{\frac{\partial\zeta}{\partial t} + u\frac{\partial\zeta}{\partial x} + v\frac{\partial\zeta}{\partial y}}_{d\zeta/dt} + \underbrace{v\frac{df}{dy}}_{df/dt} + \delta\,(\zeta + f) = 0,$$
+<p>que, al juntar \(d\zeta/dt + df/dt\), queda (C-R, ec. 7.18; apuntes, p. 25)</p>
+$$\frac{d}{dt}(f+\zeta) + \left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right)(f+\zeta) = 0, \qquad \frac{d}{dt} = \frac{\partial}{\partial t} + u\frac{\partial}{\partial x} + v\frac{\partial}{\partial y}.$$
+<p>El siguiente bloque repite la cuenta con SymPy, para un \(f(y)\) arbitrario, y comprueba que la diferencia entre el rotacional de las ecuaciones de momento y la ecuación anterior es idénticamente cero.</p>
+
+<div class="py" data-titulo="la ecuación de vorticidad, comprobada con SymPy"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+x, y, t, g = sp.symbols('x y t g')
+u, v, eta = [sp.Function(n)(x, y, t) for n in ('u', 'v', 'eta')]
+f = sp.Function('f')(y)                            # parámetro de Coriolis variable
+
+D = lambda q: sp.diff(q, t) + u * sp.diff(q, x) + v * sp.diff(q, y)   # derivada material
+
+# residuos de las ecuaciones de momento (C-R, ec. 7.10)
+Ru = D(u) - f * v + g * sp.diff(eta, x)
+Rv = D(v) + f * u + g * sp.diff(eta, y)
+rotacional = sp.diff(Rv, x) - sp.diff(Ru, y)
+
+zeta = sp.diff(v, x) - sp.diff(u, y)
+div = sp.diff(u, x) + sp.diff(v, y)
+ec_718 = D(f + zeta) + div * (f + zeta)            # C-R, ec. 7.18
+
+print("rotacional(momento) − ec. 7.18 =", sp.simplify(sp.expand(rotacional - ec_718)))
+</textarea></div>
+
+<p>La ecuación dice que la vorticidad absoluta de una parcela solo cambia si hay divergencia horizontal. Escrita como (Gill, ec. 7.10.7)</p>
+$$\frac{1}{f+\zeta}\frac{d}{dt}(f+\zeta) = -\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right),$$
+<p>muestra que la divergencia (\(\partial_x u + \partial_y v > 0\)) disminuye la magnitud de la vorticidad absoluta: un fluido sin vorticidad relativa inicial que diverge adquiere vorticidad anticiclónica, y uno que converge la adquiere ciclónica (Gill, p. 232). Con este argumento se explicó tempranamente la vorticidad ciclónica de las tormentas, hacia cuyo centro converge el aire (Tracy, 1843, citado por Gill, p. 232).</p>
+
+<h2 id="vp">Vorticidad potencial</h2>
+<p>La divergencia horizontal está ligada al espesor de la columna. Con \(h = H + \eta\) el espesor total, la continuidad de aguas someras del módulo 04, \(\partial_t h + \partial_x(hu) + \partial_y(hv) = 0\), se escribe, desarrollando la divergencia del transporte como \(u\,\partial_xh + v\,\partial_yh + h\,\delta\) (C-R, ec. 7.20; Gill, ec. 7.10.8)</p>
+$$\frac{dh}{dt} + \left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right)h = 0.$$
+<p>Las dos ecuaciones tienen la misma forma. Dividiendo la de vorticidad entre \(f+\zeta\) y la de continuidad entre \(h\),</p>
+$$\frac{1}{f+\zeta}\frac{d(f+\zeta)}{dt} = -\delta, \qquad \frac1h\frac{dh}{dt} = -\delta.$$
+<p>Restando, la divergencia desaparece: \(\frac{d}{dt}\ln(f+\zeta) - \frac{d}{dt}\ln h = \frac{d}{dt}\ln\frac{f+\zeta}{h} = 0\). Si el logaritmo de una cantidad no cambia siguiendo a la parcela, la cantidad tampoco (C-R, ecs. 7.24–7.25; Gill, ecs. 7.10.9–7.10.10; apuntes, ec. 1.57):</p>
+$$\boxed{\;\frac{d}{dt}\left(\frac{f+\zeta}{h}\right) = 0, \qquad q = \frac{f+\zeta}{h}\;}$$
+<p>\(q\) es la <strong>vorticidad potencial</strong> de una capa homogénea, y se conserva siguiendo a cada columna mientras no haya fricción ni forzamiento. Rossby obtuvo la ecuación en 1936 y le dio el nombre en 1940 (Gill, p. 233).</p>
+<p>La consecuencia se puede enunciar en una frase: <strong>estirar una columna le da vorticidad ciclónica; acortarla, anticiclónica</strong> (Gill, p. 233). Si \(h\) aumenta, porque sube el nivel del mar, porque la columna pasa a aguas más profundas o por ambas cosas, \(f+\zeta\) debe aumentar en la misma proporción (apuntes, p. 26).</p>
+
+<div class="demo" id="demo-vp">
+  <div class="t">Una columna que conserva su vorticidad potencial (parte en reposo a 30°N)</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>espesor final h/H₀ <input type="range" id="v-h" min="0.5" max="1.5" step="0.01" value="0.75"> <span id="v-h-v"></span></label>
+    <label>latitud final <input type="range" id="v-lat" min="10" max="50" step="0.5" value="30"> <span id="v-lat-v"></span></label>
+  </div>
+  <div class="lect" id="v-lect"></div>
+</div>
+<p>En la demostración, la columna parte en reposo (\(\zeta = 0\)) a 30°N con espesor \(H_0\). Su volumen \(h\,\delta s\) se conserva, así que al acortarse se ensancha (C-R, ec. 7.21), y su vorticidad potencial también: \(\zeta_1 = f_0\,h_1/H_0 - f_1\). Mover la columna hacia el polo sin cambiar su espesor aumenta \(f\) y le exige vorticidad relativa anticiclónica; para mantener \(\zeta = 0\) tendría que estirarse en proporción a \(f\).</p>
+
+<h2 id="kelvin">Circulación y teorema de Kelvin</h2>
+<p>La conservación de la vorticidad potencial tiene una interpretación geométrica. Consideremos una columna estrecha de sección horizontal \(\delta s\). Su volumen \(h\,\delta s\) se conserva en un fluido incompresible: \(d(h\,\delta s)/dt = 0\), o \((1/\delta s)\,d\delta s/dt = -(1/h)\,dh/dt\). Con la continuidad, el lado derecho es \(\delta\), y la divergencia horizontal ensancha la sección (C-R, ecs. 7.21–7.22):</p>
+$$\frac{d\,\delta s}{dt} = \left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right)\delta s.$$
+<p>Por la regla del producto, \(d[(f+\zeta)\,\delta s]/dt = \delta s\,d(f+\zeta)/dt + (f+\zeta)\,d\delta s/dt = \delta s\,[-\delta(f+\zeta) + (f+\zeta)\,\delta] = 0\), usando la ecuación de vorticidad y la anterior (C-R, ec. 7.23):</p>
+$$\frac{d}{dt}\big[(f+\zeta)\,\delta s\big] = 0.$$
+<p>El producto \((f+\zeta)\,\delta s\) es el flujo de vorticidad absoluta a través de la sección, es decir, la <strong>circulación</strong> absoluta alrededor de la columna. La ecuación anterior es la forma que toma, para flujos bidimensionales en rotación, el teorema de Kelvin: la circulación \(C = \oint \mathbf u\cdot d\mathbf s\) alrededor de un circuito material se conserva en un fluido no viscoso y barotrópico (C-R, p. 195; Gill, p. 230). En un fluido homogéneo, la densidad es trivialmente función solo de la presión y el teorema se aplica (apuntes, p. 26). Por el teorema de Stokes, la circulación es la integral de la vorticidad sobre una superficie que tenga el circuito como borde (Gill, ec. 7.9.17), y por eso la vorticidad se puede leer como circulación por unidad de área.</p>
+<p>Si la columna conserva su volumen y su circulación, conserva también su cociente, \((f+\zeta)/h\), que es la vorticidad potencial: <strong>circulación por unidad de volumen</strong> (C-R, p. 196). La analogía usual es la de una bailarina que gira sobre la punta del pie: con los brazos extendidos gira despacio y, al recogerlos, gira más rápido. Una columna que se estrecha lateralmente debe aumentar su vorticidad para conservar la circulación (C-R, p. 195–196).</p>
+<p class="nota">El teorema de Kelvin vale para la velocidad medida en un sistema inercial, y por eso lo que se conserva es la circulación absoluta, con \(f + \zeta\) y no solo \(\zeta\) (apuntes, p. 27). En un fluido estratificado aparece un término de producción de vorticidad, el vector baroclínico \(\nabla\rho\times\nabla p/\rho^2\), y la ley de conservación se generaliza a la vorticidad potencial de Ertel; la retomaremos en el módulo 12 (apuntes, pp. 28–31).</p>
+
+<h2 id="fondo">Flujo sobre fondo irregular</h2>
+<p>Cuando la rotación domina (\(\mathrm{Ro} \ll 1\)), la vorticidad relativa, del orden de \(U/L\), es despreciable frente a \(f\), y la vorticidad potencial se reduce a (C-R, ec. 7.26)</p>
+$$q \approx \frac{f}{h}.$$
+<p>Esto tiene tres consecuencias directas (C-R, p. 196):</p>
+<ul>
+<li>Con \(f\) constante, cada columna conserva su espesor. Si además la superficie es casi horizontal, el flujo sigue las isóbatas, como ya habíamos visto con las columnas de Taylor.</li>
+<li>Con fondo plano y \(f\) variable, el flujo no puede cruzar los círculos de latitud.</li>
+<li>En general, el flujo sigue las líneas de \(f/h\) constante, que reciben el nombre de <strong>contornos geostróficos</strong>.</li>
+</ul>
+<p>El siguiente bloque calcula los dos ejemplos de la demostración y dibuja los contornos de \(f/h\) sobre un talud continental idealizado en un plano β.</p>
+
+<div class="py" data-titulo="vorticidad adquirida y contornos de f/h"><textarea>
+Om, a = 7.292e-5, 6.371e6
+fz = lambda lat: 2 * Om * np.sin(np.radians(lat))
+
+f0, H0 = fz(30), 4000.0
+print(f"f0 a 30°N = {f0:.3e} s⁻¹")
+print("Columna en reposo a 30°N y 4000 m:")
+for h1 in (3000.0, 5000.0):
+    z = f0 * h1 / H0 - f0
+    print(f"  pasa a {h1:.0f} m:   ζ = {z:+.2e} s⁻¹ = {z / f0:+.2f} f0   (periodo de rotación 4π/|ζ| = {4 * np.pi / abs(z) / 86400:.1f} días)")
+for lat1 in (35.0, 25.0):
+    z = f0 - fz(lat1)
+    print(f"  se mueve a {lat1:.0f}°N sin cambiar de espesor:   ζ = {z:+.2e} s⁻¹ = {z / fz(lat1):+.2f} f")
+
+# Contornos de f/h sobre un talud, en un plano β centrado en 30°N
+beta = 2 * Om * np.cos(np.radians(30)) / a
+xx = np.linspace(0, 400e3, 300)                      # distancia a la costa (m)
+yy = np.linspace(-500e3, 500e3, 300)                 # distancia hacia el norte (m)
+X, Y = np.meshgrid(xx, yy)
+h = 200 + 3800 * (1 + np.tanh((X - 100e3) / 30e3)) / 2
+q = (f0 + beta * Y) / h
+
+fig, ax = plt.subplots(figsize=(6.2, 4.2))
+ax.contour(X / 1e3, Y / 1e3, q, levels=np.quantile(q, np.linspace(0.02, 0.98, 25)), colors='C0', linewidths=0.8)
+ax.contour(X / 1e3, Y / 1e3, h, levels=[500, 1000, 2000, 3000, 3900], colors='0.6', linestyles='--', linewidths=0.8)
+ax.set_xlabel('distancia a la costa (km)'); ax.set_ylabel('y (km)')
+ax.set_title('contornos de f/h (azul) e isóbatas (gris)')
+plt.show()
+
+talud = np.abs(np.gradient(h[0], xx)).max() / h[0][np.abs(np.gradient(h[0], xx)).argmax()]
+print(f"en el talud: |∇h|/h ≈ {talud:.1e} m⁻¹   frente a β/f0 = {beta / f0:.1e} m⁻¹")
+</textarea></div>
+
+<p>Sobre el talud, el gradiente relativo de profundidad, \(|\nabla h|/h\), es unas cien veces mayor que el gradiente relativo de \(f\), \(\beta/f_0\), y los contornos geostróficos coinciden con las isóbatas. Lejos del talud, en la llanura abisal de fondo plano, solo queda la variación de \(f\) y los contornos se vuelven paralelos a los círculos de latitud. Un flujo lento y sin fricción que llega desde el océano abierto a un talud tiene que girar para seguirlo.</p>
+<p>Estas reglas dejan de valer cuando la columna adquiere vorticidad relativa comparable con \(f\), como en el ejemplo de 5000 m, donde \(\zeta = 0.25 f_0\): entonces hay que usar la forma completa \((f+\zeta)/h\). Los módulos 08 y 09 muestran que el gradiente de \(f/h\) es además el que sostiene las ondas de Rossby planetarias y topográficas.</p>
+
+<h2 id="gradiente">Geostrofía y viento del gradiente</h2>
+<p>El balance geostrófico, \(f\,\hat{\mathbf k}\times\mathbf u = -\nabla p/\rho_0\), dice que la velocidad es paralela a las isobaras, con la presión alta a la derecha cuando \(f > 0\), y proporcional a la magnitud del gradiente (apuntes, ecs. 1.77–1.79). Vale cuando los números de Rossby, de Rossby temporal y de Ekman son pequeños (apuntes, p. 38). Si el flujo es estacionario pero la curvatura de las trayectorias no es pequeña, la aceleración centrípeta entra en el balance. En coordenadas naturales, la componente normal de las ecuaciones de aguas someras es (Gill, ec. 7.10.21)</p>
+$$\kappa U^2 + fU = -g\frac{\partial\eta}{\partial n},$$
+<p>con \(\kappa = 1/R\) la curvatura. Es el <strong>viento del gradiente</strong>, que reemplaza a la geostrofía cuando no se cumple \(U/(fR) \ll 1\) (Gill, ecs. 7.10.23 y 7.10.26). Para un remolino circular de radio \(r\), con \(V\) positiva en sentido antihorario, la ecuación anterior se escribe</p>
+$$\frac{V^2}{r} + fV = g\frac{\partial\eta}{\partial r} \equiv fV_g,$$
+<p>donde \(V_g\) es la velocidad geostrófica que corresponde al mismo gradiente de presión. Es una ecuación cuadrática en \(V\): \(V^2 + frV - frV_g = 0\). Sus raíces son \(V = \tfrac{fr}{2}\left(-1 \pm \sqrt{1 + 4V_g/(fr)}\right)\). La física es la del signo \(+\), porque es la única que tiende a la velocidad geostrófica cuando la curvatura es pequeña: con \(\sqrt{1 + \epsilon} \approx 1 + \epsilon/2\), da \(V \approx V_g\). La otra raíz es del orden de \(-fr\) aunque el gradiente de presión sea nulo. La solución física es</p>
+$$V = \frac{fr}{2}\left(-1 + \sqrt{1 + \frac{4V_g}{fr}}\right).$$
+<p>En un ciclón (\(V_g > 0\) en el hemisferio norte) el gradiente de presión apunta hacia el centro, y lo equilibran juntas la fuerza de Coriolis y la centrífuga, que apuntan hacia afuera: basta una velocidad menor que la geostrófica. En un anticiclón el gradiente de presión apunta hacia afuera y la centrífuga lo refuerza, así que la fuerza de Coriolis, que apunta hacia el centro, debe ser mayor: la velocidad supera a la geostrófica. Además, la raíz solo es real si \(V_g/(fr) \ge -1/4\): para un radio dado, un anticiclón en balance del gradiente no puede tener un gradiente de presión arbitrariamente grande.</p>
+
+<div class="py" data-titulo="viento del gradiente frente a geostrofía"><textarea>
+Rog = np.linspace(-0.25, 1.0, 400)                  # número de Rossby geostrófico Vg/(f r)
+V_Vg = np.where(Rog != 0, 0.5 * (-1 + np.sqrt(1 + 4 * Rog)) / np.where(Rog != 0, Rog, 1), 1.0)
+
+fig, ax = plt.subplots(figsize=(6, 3.4))
+ax.plot(Rog, V_Vg, color='C0')
+ax.axhline(1, color='0.6', ls='--', lw=0.8); ax.axvline(0, color='0.6', lw=0.6)
+ax.set_xlabel('Vg / (f r)   (anticiclón < 0 < ciclón)'); ax.set_ylabel('V / Vg')
+ax.set_title('velocidad del gradiente relativa a la geostrófica')
+plt.show()
+
+# Un remolino supuesto: f = 1e-4 s⁻¹, r = 50 km, |Vg| = 0.5 m/s
+f, r = 1e-4, 50e3
+for Vg in (0.5, -0.5):
+    V = f * r / 2 * (-1 + np.sqrt(1 + 4 * Vg / (f * r)))
+    tipo = 'ciclón   ' if Vg > 0 else 'anticiclón'
+    print(f"{tipo}: Vg = {Vg:+.2f} m/s  →  V = {V:+.3f} m/s   (diferencia {100 * (abs(V) / abs(Vg) - 1):+.0f} %)")
+print(f"límite del anticiclón para r = 50 km: |Vg| ≤ f r / 4 = {f * r / 4:.2f} m/s")
+</textarea></div>
+
+<p>Con \(|V_g|/(fr) = 0.1\), la velocidad del gradiente es un 8 % menor que la geostrófica en el ciclón y un 13 % mayor en el anticiclón. Por eso, al estimar corrientes en remolinos intensos y pequeños a partir del campo de presión, la geostrofía puede no bastar.</p>
+
+<h2 id="tapa">Escalas: la tapa rígida</h2>
+<p>Cuando no interesan las ondas rápidas de superficie, el movimiento de la superficie libre se puede despreciar en la continuidad. En un flujo casi geostrófico, la presión dinámica escala como \(\rho_0 fUL\) y, como \(p = \rho_0 g\eta\), la escala de la elevación es \(fUL/g\). Comparando los términos de la continuidad integrada en la vertical, con una escala de tiempo \(1/f\) para la evolución, la tendencia \(\partial\eta/\partial t\) es del orden de \(f\cdot fUL/g\), mientras que cada parte de la divergencia del transporte, como \(\partial_x(hu)\), es del orden de \(HU/L\). Su cociente es (C-R, ec. 7.31)</p>
+$$\frac{f^2L^2}{gH}.$$
+<p>Si es mucho menor que 1, la continuidad se reduce a \(\partial_x(hu) + \partial_y(hv) = 0\): es la <strong>aproximación de tapa rígida</strong> (C-R, ec. 7.32 y fig. 7-7), en la que la superficie no se mueve pero la presión debajo de ella no es uniforme. C-R usa \(\Omega\) como escala de \(f\); aquí usamos \(f\) directamente.</p>
+
+<div class="py" data-titulo="¿cuándo vale la tapa rígida?"><textarea>
+g, f = 9.81, 1e-4
+print(f"{'L (km)':>8} {'H = 4000 m':>12} {'H = 100 m':>11}")
+for L in (10e3, 100e3, 1000e3):
+    print(f"{L / 1e3:8.0f} {f**2 * L**2 / (g * 4000):12.3g} {f**2 * L**2 / (g * 100):11.3g}")
+for H in (4000, 100):
+    print(f"√(gH)/f con H = {H} m: {np.sqrt(g * H) / f / 1e3:.0f} km")
+</textarea></div>
+
+<p>El cociente es \((L/L_R)^2\), con \(L_R = \sqrt{gH}/f\). En el océano profundo \(L_R\) es de unos 2000 km, así que la tapa rígida es buena para remolinos de 100 km, pero no para movimientos de escala de cuenca. En una plataforma de 100 m, \(L_R\) baja a unos 300 km y, a 100 km, el cociente ya llega a 0.1. Esa longitud, el radio de deformación, es el tema del próximo módulo.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Una columna de agua sin vorticidad relativa en el hemisferio norte pasa, sin fricción, de 4000 m a 3000 m de profundidad. ¿Qué vorticidad adquiere?</div>
+  <button data-fb="Al acortarse, la vorticidad absoluta debe disminuir en la misma proporción que el espesor.">Ciclónica</button>
+  <button data-ok data-fb="Correcto: (f + ζ)/h se conserva, así que ζ = f(3000/4000) − f = −0.25 f, anticiclónica (Gill, p. 233).">Anticiclónica, de −0.25 f</button>
+  <button data-fb="Solo sería nula si también cambiara f en la misma proporción.">Ninguna, porque f no cambia</button>
+</div>
+
+<div class="quiz">
+  <div class="q">En un océano de fondo plano y flujo lento sin fricción, ¿cómo deben moverse las columnas de agua?</div>
+  <button data-fb="Con fondo plano, h es constante y lo que restringe el flujo es la variación de f.">Libremente, en cualquier dirección</button>
+  <button data-ok data-fb="Correcto: con q ≈ f/h y h constante, f debe conservarse, así que el flujo no puede cruzar los círculos de latitud (C-R, p. 196).">A lo largo de los círculos de latitud</button>
+  <button data-fb="Las columnas siguen las líneas de f/h constante, que con fondo plano son paralelos.">Hacia el ecuador</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Para el mismo gradiente de presión, ¿cómo es la velocidad del gradiente en un anticiclón respecto a la geostrófica?</div>
+  <button data-fb="Eso ocurre en un ciclón, donde la fuerza centrífuga ayuda al gradiente de presión.">Menor</button>
+  <button data-ok data-fb="Correcto: en el anticiclón la fuerza centrífuga apunta en el mismo sentido que el gradiente de presión, y la fuerza de Coriolis debe compensar ambos (Gill, ec. 7.10.21).">Mayor</button>
+  <button data-fb="Solo son iguales cuando la curvatura es despreciable, U/(fR) ≪ 1.">Igual</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Una fosa</span>
+<p>Una corriente lenta lleva columnas sin vorticidad relativa desde una llanura abisal de 4000 m, a 20°N, hasta una fosa de 6000 m a la misma latitud. Calcula la vorticidad relativa que adquieren, en s⁻¹ y en unidades de \(f\), y el periodo de rotación de la columna, \(4\pi/|\zeta|\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+f20 = fz(20)
+z = f20 * 6000 / 4000 - f20
+print(f"f a 20°N = {f20:.3e} s⁻¹   ζ = {z:+.2e} s⁻¹ = {z / f20:+.2f} f   periodo = {4 * np.pi / z / 86400:.1f} días")
+</textarea></div>
+<p>La columna se estira un 50 %, así que \(f + \zeta\) aumenta un 50 %: \(\zeta = +0.5f \approx 2.5\times10^{-5}\) s⁻¹, ciclónica. Como \(\zeta\) ya no es pequeña frente a \(f\), la aproximación \(q \approx f/h\) no sirve aquí y hay que conservar la forma completa.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Cizalla y curvatura</span>
+<p>Usa la descomposición \(\zeta = -\partial U/\partial n + U/R\) (Gill, ec. 7.10.25) para calcular la vorticidad de dos flujos circulares antihorarios: (a) rotación de sólido rígido, \(U = \omega r\); (b) un vórtice puntual, \(U = \Gamma/(2\pi r)\). Para un giro antihorario, la normal \(n\) apunta hacia el centro, así que \(\partial/\partial n = -\partial/\partial r\) y \(R = r\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+r, w, Gam = sp.symbols('r omega Gamma', positive=True)
+for nombre, U in (('sólido rígido', w * r), ('vórtice puntual', Gam / (2 * sp.pi * r))):
+    cizalla = sp.diff(U, r)          # −∂U/∂n = +∂U/∂r
+    curvatura = U / r
+    print(f"{nombre:16s}: cizalla = {sp.simplify(cizalla)},  curvatura = {sp.simplify(curvatura)},  ζ = {sp.simplify(cizalla + curvatura)}")
+</textarea></div>
+<p>En la rotación de sólido rígido, cizalla y curvatura aportan \(\omega\) cada una y \(\zeta = 2\omega\): la vorticidad es el doble de la velocidad angular, como corresponde a la rotación pura (Gill, p. 227). En el vórtice puntual las dos partes se cancelan y \(\zeta = 0\) fuera del centro: las partículas recorren círculos, pero no giran sobre sí mismas.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Hacia el ecuador</span>
+<p>Una columna sin vorticidad relativa a 30°N, sobre 4000 m de agua, se desplaza hasta 20°N. (a) ¿Qué vorticidad relativa adquiere si el fondo es plano? (b) ¿A qué profundidad tendría que llegar para conservar \(\zeta = 0\)?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+z = fz(30) - fz(20)
+print(f"(a) ζ = {z:+.2e} s⁻¹ = {z / fz(20):+.2f} f(20°N)")
+print(f"(b) h = H0 f(20°N)/f(30°N) = {4000 * fz(20) / fz(30):.0f} m")
+</textarea></div>
+<p>(a) Al ir hacia el ecuador, \(f\) disminuye y, con \(h\) fijo, \(\zeta\) debe compensarlo: \(\zeta = f_{30} - f_{20} > 0\), ciclónica, de casi la mitad del \(f\) local. (b) Para no adquirir vorticidad relativa, la columna tendría que acortarse en la misma proporción que \(f\), hasta unos 2700 m: es decir, seguir un contorno de \(f/h\).</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · Un chorro costero que sube un escalón (adaptado de C-R, problema 7-6)</span>
+<p>Una corriente costera uniforme en la vertical tiene, en 200 m de profundidad, un perfil lineal: \(U_1 = 0.5\) m/s en la costa y cero a \(L_1 = 10\) km mar adentro. Llega a un escalón donde la profundidad pasa a 160 m. Con \(f = 10^{-4}\) s\(^{-1}\) y suponiendo que el perfil sigue siendo lineal y se anula mar adentro, calcula el ancho y la velocidad máxima después del escalón. Repite con 100 m.</p>
+<details><summary>Ver solución</summary>
+<p><strong>Dos conservaciones.</strong> Con \(x\) mar adentro y \(v(x)\) a lo largo de la costa, la vorticidad relativa es \(\zeta = dv/dx = -U/L\), constante en el chorro. (1) La vorticidad potencial se conserva al pasar el escalón: \((f - U_1/L_1)/H_1 = (f - U_2/L_2)/H_2\). (2) El transporte también: \(U_1L_1H_1/2 = U_2L_2H_2/2\).</p>
+<p><strong>Solución.</strong> De (1), \(U_2/L_2 = f - (f - U_1/L_1)H_2/H_1\), y de (2), \(U_2L_2 = U_1L_1H_1/H_2\). Multiplicando y dividiendo se obtienen \(U_2\) y \(L_2\). Con 160 m: \(U_2/L_2 = 6\times10^{-5}\) s\(^{-1}\) y \(U_2L_2 = 6250\) m²/s, así que \(L_2 \approx 10.2\) km y \(U_2 \approx 0.61\) m/s. Con 100 m: \(L_2 \approx 11.5\) km y \(U_2 \approx 0.87\) m/s. Al perder profundidad, las columnas se acortan y ganan vorticidad anticiclónica: la cizalla del chorro aumenta, y como también debe pasar el mismo caudal por menos profundidad, el chorro se acelera.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+U1, L1, H1, f = 0.5, 1e4, 200.0, 1e-4
+for H2 in [160.0, 100.0]:
+    s = f - (f - U1 / L1) * H2 / H1          # U2/L2
+    P = U1 * L1 * H1 / H2                    # U2*L2
+    L2, U2 = np.sqrt(P / s), np.sqrt(P * s)
+    q1, q2 = (f - U1 / L1) / H1, (f - U2 / L2) / H2
+    print(f"H2 = {H2:.0f} m: L2 = {L2/1e3:.1f} km, U2 = {U2:.3f} m/s;  q antes {q1:.3e}, después {q2:.3e}")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · Una corriente de vorticidad potencial uniforme sobre un talud (adaptado de C-R, problema 7-9)</span>
+<p>Una corriente estacionaria de vorticidad potencial uniforme \(q = 5\times10^{-7}\) m\(^{-1}\)s\(^{-1}\) y caudal \(Q = 4\times10^5\) m³/s fluye a lo largo de las isóbatas de un fondo con pendiente \(S = 1\) m/km, \(h = Sx\). Con \(f = 7\times10^{-5}\) s\(^{-1}\), demuestra que el perfil de velocidad es parabólico y calcula el ancho de la corriente y la profundidad donde la velocidad es máxima.</p>
+<details><summary>Ver solución</summary>
+<p><strong>El perfil.</strong> Con \(v(x)\) a lo largo de las isóbatas, \(q = (f + dv/dx)/h\) es constante, así que \(dv/dx = qSx - f\) e integrando</p>
+$$v = \frac{qS}{2}x^2 - fx + C = \frac{qS}{2}(x - x_1)(x - x_2):$$
+<p>una parábola, que se anula en los bordes \(x_1\) y \(x_2\) de la corriente.</p>
+<p><strong>El máximo.</strong> \(|v|\) es máxima donde \(dv/dx = 0\), en \(x_c = f/(qS)\), a una profundidad \(h_c = Sx_c = f/q = 140\) m. Ahí la vorticidad relativa se anula y \(q = f/h\).</p>
+<p><strong>El ancho.</strong> El caudal es \(Q = \int_{x_1}^{x_2}|v|\,Sx\,dx\). Con \(W = x_2 - x_1\) y la parábola simétrica respecto a \(x_c\), \(\int(x - x_1)(x_2 - x)\,dx = W^3/6\) y \(\int(x - x_1)(x_2 - x)\,x\,dx = x_cW^3/6\), así que \(Q = qS^2x_cW^3/12\) y</p>
+$$W = \left(\frac{12Q}{qS^2x_c}\right)^{1/3} = \left(\frac{12Q}{fS}\right)^{1/3} \approx 41\ \text{km}.$$
+<div class="py" data-titulo="problema 2"><textarea>
+x, x1, W, q, S, f = sp.symbols('x x_1 W q S f', positive=True)
+x2 = x1 + W
+v = q * S / 2 * (x - x1) * (x - x2)
+print("¿dv/dx − (qSx − f) es constante cuando x1 + x2 = 2f/(qS)?",
+      sp.simplify((sp.diff(v, x) - (q * S * x - f)).subs(x1, f / (q * S) - W / 2)) == 0)
+Qs = sp.simplify(sp.integrate(-v * S * x, (x, x1, x2)).subs(x1, f / (q * S) - W / 2))
+print("Q =", sp.factor(Qs))
+vals = {q: 5e-7, S: 1e-3, f: 7e-5}
+Wv = (12 * 4e5 / (7e-5 * 1e-3)) ** (1 / 3)
+print(f"profundidad del máximo = {7e-5/5e-7:.0f} m, ancho = {Wv/1e3:.1f} km, Q de comprobación = {float(Qs.subs(vals).subs(W, Wv)):.3e} m³/s")
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m04-aguas-someras.html">← 04 · Aguas someras</a><a href="m06-ajuste.html">06 · Ajuste geostrófico →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-vp canvas');
+  const sh = document.getElementById('v-h'), sl = document.getElementById('v-lat');
+  const Om = 7.292e-5, fz = (lat) => 2 * Om * Math.sin(lat * Math.PI / 180), f0 = fz(30);
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+  function columna(c, cx, base, alto, ancho, zrel, color) {
+    const ry = ancho * 0.18, top = base - alto;
+    c.fillStyle = color; c.globalAlpha = 0.18;
+    c.fillRect(cx - ancho / 2, top, ancho, alto);
+    c.globalAlpha = 1; c.strokeStyle = color; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(cx - ancho / 2, top); c.lineTo(cx - ancho / 2, base); c.moveTo(cx + ancho / 2, top); c.lineTo(cx + ancho / 2, base); c.stroke();
+    c.beginPath(); c.ellipse(cx, base, ancho / 2, ry, 0, 0, Math.PI); c.stroke();
+    c.beginPath(); c.ellipse(cx, top, ancho / 2, ry, 0, 0, 2 * Math.PI); c.stroke();
+    if (Math.abs(zrel) > 0.01) {                  // flecha de giro sobre la tapa, vista desde arriba
+      const ccw = zrel > 0, rx = ancho / 2 + 12, ry2 = ry + 6, y0 = top - 4;
+      const a0 = 0.15 * Math.PI, a1 = a0 + Math.min(1.7, 0.4 + 2.5 * Math.abs(zrel)) * Math.PI;
+      c.strokeStyle = css('--mal'); c.lineWidth = 2;
+      c.beginPath(); c.ellipse(cx, y0, rx, ry2, 0, a0, a1); c.stroke();
+      // en pantalla, ángulo creciente = horario visto desde arriba con y hacia abajo en la elipse inferior → se invierte
+      const aEnd = ccw ? a0 : a1, dir = ccw ? -1 : 1;
+      const px = cx + rx * Math.cos(aEnd), py = y0 + ry2 * Math.sin(aEnd);
+      const tx = -rx * Math.sin(aEnd) * dir, ty = ry2 * Math.cos(aEnd) * dir, n = Math.hypot(tx, ty) || 1;
+      const ux = tx / n, uy = ty / n;
+      c.fillStyle = css('--mal'); c.beginPath();
+      c.moveTo(px + 8 * ux, py + 8 * uy); c.lineTo(px - 4 * uy, py + 4 * ux); c.lineTo(px + 4 * uy, py - 4 * ux); c.fill();
+    }
+  }
+
+  function dibujar() {
+    const hr = +sh.value, lat = +sl.value, f1 = fz(lat);
+    document.getElementById('v-h-v').textContent = hr.toFixed(2);
+    document.getElementById('v-lat-v').textContent = lat.toFixed(1) + '°N';
+    const z1 = f0 * hr - f1;                      // ζ1 = f0 h1/H0 − f1
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = W * 0.46;
+    cv.width = W * dpr; cv.height = Hh * dpr; cv.style.height = Hh + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, W, Hh);
+    const base = Hh - 44, H0px = Hh * 0.48, w0 = W * 0.12, lab = base + w0 * 0.18 + 18;
+    columna(c, W * 0.27, base, H0px, w0, 0, css('--link'));
+    columna(c, W * 0.70, base, H0px * hr, w0 / Math.sqrt(hr), z1 / f1, css('--link'));
+    c.fillStyle = css('--fg'); c.font = '12px ' + css('--sans'); c.textAlign = 'center';
+    c.fillText('inicial: 30°N, h = H₀, ζ = 0', W * 0.27, lab);
+    c.fillText(`final: ${lat.toFixed(1)}°N, h = ${hr.toFixed(2)} H₀`, W * 0.70, lab + (w0 / Math.sqrt(hr) - w0) * 0.18);
+    c.strokeStyle = css('--muted'); c.setLineDash([4, 4]); c.lineWidth = 1;
+    c.beginPath(); c.moveTo(W * 0.40, base - H0px * 0.5); c.lineTo(W * 0.57, base - H0px * 0.5); c.stroke(); c.setLineDash([]);
+    const sentido = Math.abs(z1 / f1) < 0.01 ? 'sin vorticidad relativa' : (z1 > 0 ? 'ciclónica (antihoraria vista desde arriba)' : 'anticiclónica (horaria vista desde arriba)');
+    document.getElementById('v-lect').textContent =
+      `ζ = f₀·h/H₀ − f = ${z1.toExponential(2)} s⁻¹ = ${(z1 / f1).toFixed(2)} f local · ${sentido}`;
+  }
+  [sh, sl].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

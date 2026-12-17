@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 · Ondas de Rossby · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">09 · Ondas de Rossby</div>
+  <ol>
+    <li><a href="#intro">Ondas lentas</a></li>
+    <li><a href="#deduccion">La ecuación de las ondas planetarias</a></li>
+    <li><a href="#dispersion">Relación de dispersión</a></li>
+    <li><a href="#grupo">Velocidad de grupo y energía</a></li>
+    <li><a href="#mecanismo">El mecanismo: vorticidad potencial</a></li>
+    <li><a href="#topograficas">Ondas topográficas</a></li>
+    <li><a href="#oceano">Ondas de Rossby en el océano</a></li>
+    <li><a href="#numerico">Un remolino que se dispersa</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 09</span><h1 id="intro">Ondas de Rossby</h1></div>
+
+<p class="lead">Las ondas de Poincaré y de Kelvin son rápidas. En el módulo 07, la relación de dispersión del plano \(f\) tenía además una raíz \(\omega = 0\): el flujo geostrófico estacionario. ¿Puede ese flujo evolucionar lentamente si se modifica un poco el sistema? Sí: basta una variación débil de \(f\) con la latitud, o una pendiente suave del fondo, para que el flujo geostrófico se convierta en una onda lenta. Son las <strong>ondas de Rossby</strong>, o planetarias, y su pariente, las <strong>ondas topográficas</strong> (C-R, secc. 9.4).</p>
+
+<h2 id="deduccion">La ecuación de las ondas planetarias</h2>
+<p><strong>Planteamiento.</strong> Tomamos las ecuaciones de aguas someras lineales con fondo plano, ahora en el plano β del módulo 02, \(f = f_0 + \beta_0 y\) (C-R, ecs. 9.21a–c):</p>
+$$\text{(a)}\;\; \frac{\partial u}{\partial t} - (f_0 + \beta_0 y)\,v = -g\frac{\partial\eta}{\partial x}, \qquad \text{(b)}\;\; \frac{\partial v}{\partial t} + (f_0 + \beta_0 y)\,u = -g\frac{\partial\eta}{\partial y}, \qquad \text{(c)}\;\; \frac{\partial\eta}{\partial t} + H\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right) = 0.$$
+<p>Estas ecuaciones mezclan términos grandes y pequeños. Los grandes, con \(f_0\), \(g\) y \(H\), forman la dinámica geostrófica del plano \(f\), que es estacionaria. Los pequeños son las derivadas temporales y los términos con \(\beta_0\). Que \(\beta_0 y\) sea pequeño frente a \(f_0\) es la condición del plano β, \(\beta_0L/f_0 \ll 1\); que las derivadas temporales sean pequeñas significa que buscamos movimientos lentos, de frecuencia mucho menor que \(f_0\) (C-R, p. 257). Aunque sean pequeños, son los que deciden cómo evoluciona el flujo.</p>
+
+<p><strong>Paso 1: primera aproximación.</strong> Si nos quedamos solo con los términos grandes, (a) y (b) dan el flujo geostrófico:</p>
+$$u_g = -\frac{g}{f_0}\frac{\partial\eta}{\partial y}, \qquad v_g = \frac{g}{f_0}\frac{\partial\eta}{\partial x}.$$
+<p>Pero su divergencia es nula (módulo 04), así que en (c) daría \(\partial\eta/\partial t = 0\): con esta aproximación nada cambia. Hay que ir un paso más allá.</p>
+
+<p><strong>Paso 2: la corrección ageostrófica.</strong> Despejamos \(v\) de (a) y \(u\) de (b):</p>
+$$v = \frac{1}{f_0 + \beta_0 y}\left(\frac{\partial u}{\partial t} + g\frac{\partial\eta}{\partial x}\right), \qquad u = -\frac{1}{f_0 + \beta_0 y}\left(\frac{\partial v}{\partial t} + g\frac{\partial\eta}{\partial y}\right).$$
+<p>En los términos pequeños basta usar la primera aproximación: dentro de \(\partial u/\partial t\) y \(\partial v/\partial t\) ponemos \(u_g\) y \(v_g\), y desarrollamos \(1/(f_0 + \beta_0 y) \approx (1 - \beta_0 y/f_0)/f_0\). Conservando solo los términos de primer orden en las cantidades pequeñas (C-R, ecs. 9.24–9.25):</p>
+$$u = -\frac{g}{f_0}\frac{\partial\eta}{\partial y} - \frac{g}{f_0^2}\frac{\partial^2\eta}{\partial x\,\partial t} + \frac{\beta_0 g\,y}{f_0^2}\frac{\partial\eta}{\partial y}, \qquad
+v = \frac{g}{f_0}\frac{\partial\eta}{\partial x} - \frac{g}{f_0^2}\frac{\partial^2\eta}{\partial y\,\partial t} - \frac{\beta_0 g\,y}{f_0^2}\frac{\partial\eta}{\partial x}.$$
+<p>El primer término de cada componente es la velocidad geostrófica. Los otros dos son la corrección <strong>ageostrófica</strong>: una parte debida a que la presión cambia en el tiempo, que Gill llama viento isalobárico, y otra debida a que, para un mismo gradiente de presión, la velocidad geostrófica es mayor donde \(f\) es menor (Gill, pp. 501–502).</p>
+
+<p><strong>Paso 3: la divergencia.</strong> Al derivar \(u\) respecto a \(x\) y \(v\) respecto a \(y\), los términos geostróficos se cancelan (\(\mp(g/f_0)\,\partial^2\eta/\partial x\partial y\)), y los términos con \(\beta_0 y\) también, salvo el que aparece al derivar el factor \(y\) de \(v\):</p>
+$$\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} = -\frac{g}{f_0^2}\frac{\partial}{\partial t}\nabla^2\eta - \frac{\beta_0 g}{f_0^2}\frac{\partial\eta}{\partial x}.$$
+<p>La divergencia viene solo de la parte ageostrófica, que es pequeña; pero es justamente lo que hace subir o bajar la superficie.</p>
+
+<p><strong>Paso 4: la ecuación para \(\eta\).</strong> Sustituyendo en (c) y llamando \(a = \sqrt{gH}/f_0\) al radio de deformación (C-R, ec. 9.26):</p>
+$$\boxed{\;\frac{\partial\eta}{\partial t} - a^2\frac{\partial}{\partial t}\nabla^2\eta - \beta_0a^2\frac{\partial\eta}{\partial x} = 0\;}$$
+<p>A diferencia de las ecuaciones originales, esta tiene coeficientes constantes. Se ha <strong>filtrado</strong>: al tratar las derivadas temporales como pequeñas, se eliminaron las dos raíces de alta frecuencia, las ondas de Poincaré, y solo queda la de baja frecuencia (C-R, p. 258). El bloque siguiente repite la cuenta de los pasos 2 a 4 con SymPy.</p>
+
+<div class="py" data-titulo="la ecuación de las ondas planetarias, con SymPy"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+x, y, t = sp.symbols('x y t', real=True)
+g, H, f0, b0 = sp.symbols('g H f_0 beta_0', positive=True)
+eta = sp.Function('eta')(x, y, t)
+
+# Paso 2: velocidades con la corrección ageostrófica (C-R, ecs. 9.24–9.25)
+u = -g / f0 * eta.diff(y) - g / f0**2 * eta.diff(x, t) + b0 * g * y / f0**2 * eta.diff(y)
+v = g / f0 * eta.diff(x) - g / f0**2 * eta.diff(y, t) - b0 * g * y / f0**2 * eta.diff(x)
+
+# ¿Cumplen (a) y (b) hasta primer orden? Marcamos lo pequeño con ε: ∂/∂t → ε, β0 → ε β0
+eps = sp.symbols('epsilon')
+def orden(e):
+    e = e.subs(b0, eps * b0)
+    e = e.replace(lambda q: isinstance(q, sp.Derivative) and t in q.variables,
+                  lambda q: eps**list(q.variables).count(t) * q)
+    return sp.expand(e)
+ua, va = orden(u), orden(v)
+ra = orden(sp.diff(u, t)) - (f0 + eps * b0 * y) * va + g * eta.diff(x)
+rb = orden(sp.diff(v, t)) + (f0 + eps * b0 * y) * ua + g * eta.diff(y)
+for nombre, r in (("(a)", sp.expand(ra)), ("(b)", sp.expand(rb))):
+    print(f"residuo de {nombre}: orden ε⁰ →", sp.simplify(r.coeff(eps, 0)), "  orden ε¹ →", sp.simplify(r.coeff(eps, 1)))
+
+# Pasos 3 y 4: divergencia y ecuación para η
+div = sp.expand(u.diff(x) + v.diff(y))
+a2 = g * H / f0**2
+lap = eta.diff(x, 2) + eta.diff(y, 2)
+print("divergencia − forma del texto:", sp.simplify(div - (-g / f0**2 * lap.diff(t) - b0 * g / f0**2 * eta.diff(x))))
+ec = sp.expand(eta.diff(t) + H * div)
+print("ecuación − (η_t − a²∇²η_t − β0 a² η_x):", sp.simplify(ec - (eta.diff(t) - a2 * lap.diff(t) - b0 * a2 * eta.diff(x))))
+</textarea></div>
+
+<p>Los residuos de (a) y (b) son nulos hasta primer orden: las velocidades del paso 2 son una solución consistente. La divergencia y la ecuación final coinciden con las del texto.</p>
+
+<h2 id="dispersion">Relación de dispersión</h2>
+<p>Para una onda plana, \(\eta = \eta_0 e^{i(kx + ly - \omega t)}\), cada derivada se convierte en un factor: \(\partial/\partial t \to -i\omega\), \(\partial/\partial x \to ik\) y \(\nabla^2 \to -(k^2 + l^2)\). La ecuación da</p>
+$$-i\omega - a^2(-i\omega)\left(-(k^2 + l^2)\right) - \beta_0a^2(ik) = 0 \quad\Longrightarrow\quad -i\omega\left[1 + a^2(k^2 + l^2)\right] = i\beta_0a^2k,$$
+<p>es decir (C-R, ec. 9.27; Gill, ec. 12.3.2)</p>
+$$\boxed{\;\omega = -\frac{\beta_0a^2k}{1 + a^2(k^2 + l^2)} = -\frac{\beta_0k}{k^2 + l^2 + a^{-2}}\;}$$
+<p>Rossby propuso esta teoría para explicar el movimiento sistemático de los sistemas del tiempo de latitudes medias (C-R, p. 258; Rossby et al., 1939, citado por Gill, p. 500). Sin \(\beta_0\), la frecuencia sería nula: el flujo geostrófico estacionario del plano \(f\).</p>
+<ul>
+<li><strong>Propagación hacia el oeste.</strong> La velocidad de fase en \(x\), \(c_x = \omega/k = -\beta_0a^2/[1 + a^2(k^2 + l^2)]\), es siempre negativa: las crestas avanzan hacia el oeste, el noroeste o el suroeste, nunca hacia el este (C-R, ec. 9.30).</li>
+<li><strong>Ondas largas</strong> (\(a^2(k^2 + l^2) \ll 1\)): \(\omega \approx -\beta_0a^2k\). Son no dispersivas y viajan al oeste a \(\beta_0a^2\), la mayor velocidad posible (C-R, ec. 9.31; Gill, ec. 12.3.13). En ellas la vorticidad relativa no cuenta en la vorticidad potencial.</li>
+<li><strong>Ondas cortas</strong> (\(a^2(k^2 + l^2) \gg 1\)): \(\omega \approx -\beta_0k/(k^2 + l^2)\). Son dispersivas, y el término de \(a\), es decir el movimiento de la superficie, deja de importar. Es el caso que estudió Rossby (Gill, ec. 12.3.12).</li>
+<li><strong>Son lentas.</strong> En ambos casos \(|\omega|\) es del orden de \(\beta_0L\) o menor, y como \(\beta_0L \ll f_0\), son subinerciales (C-R, ecs. 9.28–9.29).</li>
+</ul>
+
+<p><strong>Círculos de frecuencia constante.</strong> Multiplicando la relación de dispersión por \(k^2 + l^2 + a^{-2}\) y dividiendo por \(\omega\): \(k^2 + \beta_0k/\omega + l^2 = -a^{-2}\). Completando el cuadrado en \(k\), \(k^2 + \beta_0k/\omega = (k + \beta_0/2\omega)^2 - \beta_0^2/4\omega^2\), y queda (C-R, ec. 9.32; Gill, ec. 12.3.3)</p>
+$$\left(k + \frac{\beta_0}{2\omega}\right)^2 + l^2 = \frac{\beta_0^2}{4\omega^2} - \frac{1}{a^2}.$$
+<p>En el plano de números de onda, las ondas de una misma frecuencia están sobre un círculo centrado en \((-\beta_0/2\omega, 0)\). El radio solo es real si \(\beta_0^2/4\omega^2 \ge 1/a^2\), así que existe una <strong>frecuencia máxima</strong> (C-R, ec. 9.33; Gill, ec. 12.3.16)</p>
+$$|\omega|_{\max} = \frac{\beta_0a}{2},$$
+<p>que se alcanza cuando el círculo se reduce a un punto, \(k = -1/a\), \(l = 0\). Un forzamiento más rápido que eso no puede generar ondas de Rossby.</p>
+
+<div class="demo" id="demo-rossby">
+  <div class="t">Relación de dispersión de las ondas de Rossby en el plano de números de onda</div>
+  <canvas width="700" height="420"></canvas>
+  <div class="ctl">
+    <label>k a <input type="range" id="r-k" min="-3" max="0" step="0.02" value="-0.5"> <span id="r-k-v"></span></label>
+    <label>l a <input type="range" id="r-l" min="-2" max="2" step="0.02" value="0.5"> <span id="r-l-v"></span></label>
+  </div>
+  <div class="lect" id="r-lect"></div>
+</div>
+<p>Los círculos grises son líneas de frecuencia constante, en unidades de \(\beta_0a\). Como \(\omega\) y \(k\) tienen signos opuestos, se dibuja la mitad \(k \lt 0\), con \(\omega > 0\). La flecha azul es el número de onda, que apunta en la dirección de propagación de las crestas, y la roja es la velocidad de grupo, normal al círculo y dirigida hacia su centro. La hipérbola punteada separa las ondas cuya energía va hacia el oeste, cerca del origen, de las que la llevan hacia el este.</p>
+
+<h2 id="grupo">Velocidad de grupo y energía</h2>
+<p>La velocidad de grupo es el gradiente de \(\omega\) en el plano de números de onda (módulo 07). Escribiendo \(\omega = -\beta_0k/D\), con \(D = k^2 + l^2 + a^{-2}\), y derivando con la regla del cociente,</p>
+$$c_{gx} = \frac{\partial\omega}{\partial k} = -\beta_0\frac{D - k\cdot 2k}{D^2} = \beta_0\frac{k^2 - l^2 - a^{-2}}{D^2}, \qquad c_{gy} = \frac{\partial\omega}{\partial l} = -\beta_0k\frac{-2l}{D^2} = \frac{2\beta_0kl}{D^2}$$
+<p>(Gill, ec. 12.3.4). Como el gradiente es perpendicular a las curvas de nivel, la velocidad de grupo es normal a los círculos, y apunta hacia el centro, donde la frecuencia es mayor (C-R, fig. 9-5). De aquí salen tres propiedades:</p>
+<ul>
+<li><strong>Las ondas largas llevan su energía al oeste y las cortas, al este.</strong> \(c_{gx}\) cambia de signo sobre la hipérbola \(k^2 - l^2 = a^{-2}\) (Gill, ec. 12.3.5). Cerca del origen, \(k^2\) es pequeño y \(c_{gx} \lt 0\); para \(|k|\) grande, \(c_{gx} > 0\): aunque las crestas siempre vayan al oeste, la energía de las ondas cortas viaja al este (C-R, p. 259).</li>
+<li><strong>Fase y grupo opuestos en la dirección norte-sur.</strong> Como \(k \lt 0\) cuando \(\omega > 0\), \(c_{gy} = 2\beta_0kl/D^2\) tiene el signo contrario a \(l\): una onda cuyas crestas avanzan hacia el norte lleva su energía hacia el sur, y viceversa (Gill, p. 501).</li>
+<li><strong>En la frecuencia máxima la velocidad de grupo es nula</strong>, porque el círculo es un punto.</li>
+</ul>
+<p><strong>Reparto de energía.</strong> El flujo es, a primer orden, geostrófico, con velocidad de magnitud \((g/f_0)\sqrt{k^2 + l^2}\,|\eta|\). La energía cinética media es \(\tfrac12\rho_0H\overline{|\mathbf u_g|^2} = \tfrac14\rho_0H(g/f_0)^2(k^2 + l^2)\eta_0^2\) y la potencial, \(\tfrac14\rho_0g\eta_0^2\). Su cociente es (Gill, ecs. 12.3.7–12.3.9)</p>
+$$\frac{E_c}{E_p} = \frac{gH(k^2 + l^2)}{f_0^2} = (k^2 + l^2)\,a^2.$$
+<p>Las ondas largas guardan casi toda su energía en forma potencial, en la deformación de la superficie; las cortas, en forma cinética. Es la misma regla que el módulo 06 encontró para cualquier flujo geostrófico.</p>
+
+<h2 id="mecanismo">El mecanismo: vorticidad potencial</h2>
+<p>La conservación de la vorticidad potencial del módulo 05 explica por qué las ondas van al oeste. En el plano β, con la superficie libre y sin pendiente del fondo, desarrollamos \(q = (f_0 + \beta_0y + \zeta)/(H + \eta)\) para \(\beta_0y,\ \zeta \ll f_0\) y \(\eta \ll H\), con \(1/(H + \eta) \approx (1 - \eta/H)/H\) (C-R, ec. 9.47; apuntes, ec. 2.101):</p>
+$$q \approx \frac{1}{H}\left(f_0 + \beta_0y + \zeta - \frac{f_0\eta}{H}\right).$$
+<p>El término \(\beta_0y\) es un gradiente de vorticidad potencial del fondo: más alta hacia el norte. Las partículas que una perturbación desplaza hacia el norte, en las crestas, encuentran un \(f\) mayor y, para conservar \(q\), adquieren vorticidad relativa negativa: giran en sentido horario. Las que van al sur, en los valles, giran en sentido antihorario. Entre una cresta y el valle siguiente quedan partículas que todavía no se han movido; están entre dos remolinos que giran en sentidos opuestos, y estos las arrastran: hacia el sur entre una cresta y el valle que tiene al oeste, hacia el norte entre un valle y la cresta que tiene al oeste. Los desplazamientos hacia el sur forman nuevos valles y los desplazamientos hacia el norte, nuevas crestas, todos al oeste de los anteriores. El patrón entero se corre hacia el oeste (C-R, p. 265 y fig. 9-7).</p>
+<p>Con la misma expansión se ve que la vorticidad potencial de perturbación tiene dos partes, \(\zeta\) y \(-f_0\eta/H\). En las ondas largas domina la segunda y en las cortas la primera, igual que el reparto de energía.</p>
+
+<h2 id="topograficas">Ondas topográficas</h2>
+<p>Una pendiente suave del fondo hace lo mismo que la variación de \(f\). Volvemos al plano \(f\) y tomamos un fondo que se hace más profundo en la dirección \(y\), \(H = H_0 + \alpha_0y\), con \(\alpha_0L/H_0 \ll 1\) (C-R, ecs. 9.34–9.35; apuntes, ecs. 2.84–2.86).</p>
+<p><strong>La continuidad cambia.</strong> Con el espesor \(h = H_0 + \alpha_0y + \eta\), la continuidad \(\partial_th + \partial_x(hu) + \partial_y(hv) = 0\) linealizada contiene un término nuevo, porque \(\partial_y(Hv) = H\,\partial_yv + \alpha_0v\). Despreciando \(\alpha_0y\) frente a \(H_0\) (C-R, ec. 9.37c; apuntes, ec. 2.89):</p>
+$$\frac{\partial\eta}{\partial t} + H_0\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right) + \alpha_0v = 0.$$
+<p>Ahora \(f\) es constante, así que la corrección ageostrófica tiene solo la parte isalobárica, \(u = u_g - (g/f^2)\,\partial^2_{xt}\eta\), \(v = v_g - (g/f^2)\,\partial^2_{yt}\eta\) (C-R, ecs. 9.38a–b). La divergencia es \(-(g/f^2)\,\partial_t\nabla^2\eta\), y en el término \(\alpha_0v\), que ya es pequeño, basta la parte geostrófica, \(v_g = (g/f)\,\partial_x\eta\). Queda (C-R, ec. 9.39; apuntes, ec. 2.94)</p>
+$$\frac{\partial\eta}{\partial t} - a^2\frac{\partial}{\partial t}\nabla^2\eta + \frac{\alpha_0g}{f}\frac{\partial\eta}{\partial x} = 0, \qquad a = \frac{\sqrt{gH_0}}{f}.$$
+<p>Es la ecuación de las ondas planetarias con \(-\beta_0a^2\) reemplazado por \(\alpha_0g/f\). Por tanto, con el mismo cálculo de antes (C-R, ec. 9.41; apuntes, ec. 2.96),</p>
+$$\omega = \frac{\alpha_0g}{f}\,\frac{k}{1 + a^2(k^2 + l^2)}.$$
+<p>La velocidad de fase a lo largo de las isóbatas, \(c_x = \omega/k\), tiene el signo de \(\alpha_0f\): en el hemisferio norte, las ondas topográficas avanzan con el agua <strong>somera a su derecha</strong>, y en el sur, a su izquierda. La analogía con las ondas planetarias es "somero ↔ norte" y "profundo ↔ sur" (C-R, p. 262; apuntes, p. 73). En la expansión de la vorticidad potencial se ve por qué: con fondo inclinado, el término \(-f_0\alpha_0y/H_0\) juega el papel de \(\beta_0y\), porque una columna que va hacia aguas someras se acorta y adquiere vorticidad anticiclónica, igual que una que va hacia el norte (C-R, ec. 9.47 y p. 265; apuntes, ec. 2.100). Por eso en los tanques de laboratorio se usa un fondo inclinado para imitar el efecto β, siempre que el fluido sea homogéneo, la pendiente suave y el movimiento lento (C-R, p. 265).</p>
+<p>El ejemplo de C-R es la plataforma de Florida occidental, en el golfo de México: la profundidad crece hasta 200 m en 200 km (\(\alpha_0 = 10^{-3}\)), a 27°N, con \(H_0 = 100\) m. El ejercicio 2 reproduce sus números (C-R, p. 263).</p>
+
+<h2 id="oceano">Ondas de Rossby en el océano</h2>
+<p>En un océano estratificado, cada modo vertical tiene su propia velocidad \(c_n\) y su radio de deformación \(a_n = c_n/f\) (módulos 06 y 11), y la teoría anterior se aplica a cada modo cambiando \(\sqrt{gH}\) por \(c_n\). Para el primer modo baroclínico, \(a\) es de unos 30 km, así que casi cualquier perturbación de mayor escala se comporta como onda larga. Su velocidad hacia el oeste, con \(\beta_0 = 2\Omega\cos\varphi_0/R\) y \(f_0 = 2\Omega\sin\varphi_0\), es (Gill, ec. 12.3.13)</p>
+$$\frac{\omega}{k} = -\beta_0a^2 = -\frac{\beta_0c^2}{f_0^2} = -\frac{c^2\cos\varphi_0}{2\Omega R\sin^2\varphi_0},$$
+<p>con \(R\) el radio terrestre. Depende fuertemente de la latitud: con \(c = 2.5\) m/s es de unos 2 cm/s a 30° y crece mucho hacia el ecuador (Gill, fig. 12.3). La frecuencia máxima, \(\beta_0a/2 = (c/2R)\cot\varphi_0\), también disminuye con la latitud; para \(c = 2.5\) m/s, las ondas de periodo anual solo existen hasta unos 45° (Gill, p. 506).</p>
+<p>Las ondas barotrópicas, en cambio, tienen \(a \approx 2000\) km, mayor que la escala típica del viento, de unos 1000 km, así que el océano las ve como ondas cortas (Gill, p. 504). Gill reúne varias observaciones (p. 506): ondas anuales de primer modo baroclínico en el Pacífico norte entre 32° y 40°, con números de onda inversos del orden de 100 km (Kang y Magaard, 1980); variabilidad del experimento MODE explicada por ondas barotrópicas y baroclínicas de periodos de 4 a 11 meses y longitudes de onda de 170 a 300 km (McWilliams y Flierl, 1976); y una onda barotrópica en el Atlántico norte occidental de 340 km de longitud de onda, 2 meses de periodo, 6 cm/s de velocidad de fase y 12 cm/s de velocidad de las partículas (Price y Rossby, 1981). Con amplitudes así, la velocidad de las partículas supera a la de fase y los efectos no lineales suelen ser importantes.</p>
+
+<div class="py" data-titulo="velocidad de las ondas largas baroclínicas según la latitud"><textarea>
+Om, Rt, cb = 7.292e-5, 6.371e6, 2.5                 # c del primer modo baroclínico (Gill, fig. 12.3)
+lat = np.linspace(5, 60, 200)
+f_l = 2 * Om * np.sin(np.radians(lat)); b_l = 2 * Om * np.cos(np.radians(lat)) / Rt
+c_largas = b_l * cb**2 / f_l**2                       # Gill, ec. 12.3.13
+for L in (10, 20, 30, 40, 50):
+    fl = 2 * Om * np.sin(np.radians(L)); bl = 2 * Om * np.cos(np.radians(L)) / Rt
+    print(f"{L:2d}°: a = {cb / fl / 1e3:5.0f} km, velocidad al oeste = {100 * bl * cb**2 / fl**2:6.2f} cm/s, "
+          f"cruza 5000 km en {5000e3 / (bl * cb**2 / fl**2) / 86400 / 365.25:5.1f} años")
+w_anual = 2 * np.pi / (365.25 * 86400)
+print(f"latitud máxima para ondas anuales: {np.degrees(np.arctan(cb / (2 * Rt) / w_anual)):.1f}°   (Gill: 45°)")
+
+fig, ax = plt.subplots(figsize=(6, 3.4))
+ax.semilogx(100 * c_largas, lat); ax.axvline(10, color='0.6', ls='--', lw=0.8)
+ax.set_xlabel('velocidad hacia el oeste (cm/s)'); ax.set_ylabel('latitud (°)')
+ax.set_title('Ondas de Rossby largas, primer modo baroclínico (c = 2.5 m/s)')
+plt.show()
+</textarea></div>
+
+<p>A 10° la onda larga cruza 5000 km en unos ocho meses; a 40°, en más de una década. Por eso, cuando el viento cambia sobre una cuenca, el ajuste del océano a ese cambio es mucho más lento en latitudes medias que cerca del ecuador.</p>
+
+<h2 id="numerico">Un remolino que se dispersa</h2>
+<p>La ecuación de las ondas planetarias es lineal y de coeficientes constantes, así que en un dominio periódico se puede resolver exactamente con la transformada de Fourier: cada componente \(\hat\eta(k, l)\) solo cambia de fase, \(\hat\eta(t) = \hat\eta(0)\,e^{-i\omega(k,l)t}\). Partimos de un remolino gaussiano de radio \(r_0\) en un océano con el primer modo baroclínico a 30°N (\(a \approx 34\) km) y seguimos su evolución durante 300 días. El remolino contiene todas las longitudes de onda; si es grande comparado con \(a\), casi todas son ondas largas, no dispersivas, y el remolino se traslada al oeste sin deformarse mucho. Si es pequeño, sus componentes viajan a velocidades distintas y se dispersa.</p>
+
+<div class="py" data-titulo="evolución exacta de un remolino en el plano β"><textarea>
+Om = 7.292e-5; lat0 = 30
+f0n = 2 * Om * np.sin(np.radians(lat0)); b0n = 2 * Om * np.cos(np.radians(lat0)) / 6.371e6
+an = 2.5 / f0n
+Ld, N = 4000e3, 512
+xs = (np.arange(N) - N / 2) * Ld / N
+X, Y = np.meshgrid(xs, xs, indexing='ij')
+kk = 2 * np.pi * np.fft.fftfreq(N, Ld / N)
+K, Lw = np.meshgrid(kk, kk, indexing='ij')
+om = -b0n * K / (K**2 + Lw**2 + an**-2)                 # relación de dispersión
+
+dias = 300
+fig, axs = plt.subplots(1, 2, figsize=(7.6, 3.3), sharey=True)
+for ax, r0 in zip(axs, (150e3, 20e3)):
+    e0 = np.exp(-(X**2 + Y**2) / r0**2)
+    et = np.real(np.fft.ifft2(np.fft.fft2(e0) * np.exp(-1j * om * dias * 86400)))
+    xc = (et.clip(0) * X).sum() / et.clip(0).sum()
+    print(f"r0 = {r0 / 1e3:.0f} km (r0/a = {r0 / an:.1f}): máximo {et.max():.2f} η0, centro de masa en x = {xc / 1e3:.0f} km "
+          f"(onda larga: {-b0n * an**2 * dias * 86400 / 1e3:.0f} km)")
+    ax.contourf(xs / 1e3, xs / 1e3, et.T, levels=np.linspace(-0.3, 1, 14), cmap='RdBu_r')
+    ax.contour(xs / 1e3, xs / 1e3, e0.T, levels=[0.5], colors='k', linewidths=0.7)
+    ax.set_xlim(-1200, 400); ax.set_ylim(-500, 500); ax.set_xlabel('x, hacia el este (km)')
+    ax.set_title(f'r0 = {r0 / 1e3:.0f} km, tras {dias} días', fontsize=9)
+axs[0].set_ylabel('y, hacia el norte (km)')
+plt.show()
+</textarea></div>
+
+<p>El remolino grande, de 150 km, recorre hacia el oeste unos 550 km en 300 días, el 90 % de lo que recorrería una onda larga, y conserva el 84 % de su amplitud. El de 20 km, menor que el radio de deformación, se deshace: su máximo cae al 22 % y su centro de masa avanza apenas 220 km, porque sus componentes cortas llevan energía hacia el este y las largas hacia el oeste, y queda una estela de ondas. Este cálculo es lineal. En el océano, las velocidades de las partículas en estas ondas pueden ser tan grandes como su velocidad de fase, así que los efectos no lineales, que aquí no aparecen, suelen ser importantes (Gill, p. 506).</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Una onda de Rossby tiene crestas que avanzan hacia el noroeste. ¿Hacia dónde va su energía en la dirección norte-sur?</div>
+  <button data-fb="En las ondas de Rossby, la fase y el grupo tienen sentidos opuestos en la dirección norte-sur.">Hacia el norte</button>
+  <button data-ok data-fb="Correcto: c_gy = 2β0kl/D² tiene el signo contrario a l cuando k < 0 (Gill, p. 501).">Hacia el sur</button>
+  <button data-fb="c_gy solo se anula si l = 0, y aquí las crestas tienen componente hacia el norte.">No se mueve en esa dirección</button>
+</div>
+
+<div class="quiz">
+  <div class="q">En el hemisferio norte, una onda topográfica viaja a lo largo de un talud continental. ¿Qué lado queda a su derecha?</div>
+  <button data-ok data-fb="Correcto: c_x tiene el signo de α0 f, así que el agua somera queda a la derecha en el hemisferio norte (C-R, p. 262).">El agua somera</button>
+  <button data-fb="Es al revés: la analogía es somero ↔ norte, y las ondas de Rossby tienen el norte a su derecha.">El agua profunda</button>
+  <button data-fb="El sentido depende de f y de la pendiente, no de la latitud por sí sola.">Depende de la latitud</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Por qué en un remolino oceánico grande (mucho mayor que el radio de deformación) la energía es sobre todo potencial?</div>
+  <button data-fb="La velocidad no es nula: es geostrófica. Lo que importa es la proporción.">Porque la velocidad es nula</button>
+  <button data-ok data-fb="Correcto: E_c/E_p = (k² + l²)a², que es pequeño para escalas mayores que a.">Porque E_c/E_p = (k² + l²)a² es pequeño</button>
+  <button data-fb="La fricción no entra en este cálculo.">Porque la fricción disipa la energía cinética</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · La frecuencia máxima y la velocidad de grupo nula</span>
+<p>(a) Demuestra que la frecuencia de las ondas de Rossby con \(l = 0\) es máxima en \(k = -1/a\) y que ahí vale \(\beta_0a/2\). (b) Comprueba que en ese punto \(c_{gx} = 0\). (c) Calcula el periodo mínimo de una onda barotrópica (\(H = 4000\) m) y de una del primer modo baroclínico (\(c = 2.5\) m/s) a 30°N.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+k, a_s, b_s = sp.symbols('k a beta_0', real=True)
+w_k = -b_s * a_s**2 * k / (1 + a_s**2 * k**2)
+kmax = sp.solve(sp.diff(w_k, k), k)
+print("extremos en k =", kmax, " ω =", [sp.simplify(w_k.subs(k, q)) for q in kmax])
+D = k**2 + a_s**-2
+cgx = b_s * (k**2 - a_s**-2) / D**2
+print("c_gx en k = −1/a:", sp.simplify(cgx.subs(k, -1 / a_s)))
+for nombre, cc in (("barotrópica", np.sqrt(9.81 * 4000)), ("1.er baroclínico", 2.5)):
+    aa_ = cc / f0n
+    print(f"{nombre}: a = {aa_ / 1e3:.0f} km, ω_max = {b0n * aa_ / 2:.2e} s⁻¹, periodo mínimo = {2 * np.pi / (b0n * aa_ / 2) / 86400:.1f} días")
+</textarea></div>
+<p>(a) Al derivar respecto a \(k\), el numerador se anula en \(k^2 = a^{-2}\); con \(k = -1/a\), \(\omega = \beta_0a/2\). (b) \(c_{gx} \propto k^2 - a^{-2}\), que es cero ahí: en la frecuencia máxima la energía no se mueve. (c) La barotrópica puede tener periodos de apenas unos 3 días (\(a \approx 2700\) km); la baroclínica, de no menos de unos 7 meses (214 días).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La plataforma de Florida occidental (C-R, p. 263)</span>
+<p>Con \(\alpha_0 = 10^{-3}\), \(H_0 = 100\) m y 27°N, calcula el radio de deformación y la frecuencia máxima de las ondas topográficas. Después, para una onda de 150 km de longitud a lo largo de las isóbatas (\(l = 0\)), calcula su frecuencia, su periodo y su velocidad. ¿Tiene sentido físico la frecuencia máxima?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+al0, H0f = 1e-3, 100.0
+ff = 2 * 7.292e-5 * np.sin(np.radians(27))
+af = np.sqrt(9.81 * H0f) / ff
+wmax = al0 * 9.81 / (2 * ff * af)                     # C-R, ec. 9.45
+kx = 2 * np.pi / 150e3
+wf = al0 * 9.81 / ff * kx / (1 + af**2 * kx**2)       # C-R, ec. 9.41
+print(f"f = {ff:.2e} s⁻¹, a = {af / 1e3:.0f} km, ω_max = {wmax:.1e} s⁻¹ (periodo {2 * np.pi / wmax / 60:.0f} min)")
+print(f"λ = 150 km: ω = {wf:.1e} s⁻¹, periodo = {2 * np.pi / wf / 86400:.1f} días, c_x = {wf / kx:.2f} m/s")
+</textarea></div>
+<p>\(a \approx 470\) km y \(\omega_{\max} \approx 1.6\times10^{-4}\) s⁻¹, un periodo de unas 11 h. Es mayor que \(f\), así que viola la hipótesis de movimiento subinercial y no tiene sentido: la teoría solo vale para frecuencias mucho menores. La onda de 150 km sí cumple: \(\omega \approx 1.6\times10^{-5}\) s⁻¹, unos 4.6 días de periodo, y viaja a unos 0.38 m/s con la costa, que es el lado somero, a su derecha (C-R, p. 263).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · ¿Cuánto tarda el océano en enterarse?</span>
+<p>Un cambio del viento sobre el Pacífico norte genera, en la costa este, una onda de Rossby larga del primer modo baroclínico (\(c = 2.5\) m/s). Usa la fórmula de Gill para estimar cuánto tarda en cruzar 8000 km a 15°N, 25°N y 35°N.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+for L in (15, 25, 35):
+    fl = 2 * 7.292e-5 * np.sin(np.radians(L)); bl = 2 * 7.292e-5 * np.cos(np.radians(L)) / 6.371e6
+    cl = bl * 2.5**2 / fl**2
+    print(f"{L}°N: {100 * cl:.1f} cm/s → {8000e3 / cl / 86400 / 365.25:.1f} años")
+</textarea></div>
+<p>Unos dos años y medio a 15°N, unos siete a 25°N y unos quince a 35°N. La respuesta del océano a un cambio del viento, que llega con estas ondas, es mucho más lenta en latitudes medias; es una de las razones por las que el océano tiene "memoria" de varios años.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · Ondas de Rossby anuales (adaptado de C-R, problema 9-5)</span>
+<p>Una onda planetaria forzada por el ciclo anual tiene \(\omega = 2\pi/(1\ \text{año})\). Con \(\beta_0 = 2\times10^{-11}\) m\(^{-1}\)s\(^{-1}\) y un radio de deformación de 1000 km, y con \(l = 0\), ¿qué longitudes de onda zonales son posibles?</p>
+<details><summary>Ver solución</summary>
+<p><strong>Despejar \(k\).</strong> De la relación de dispersión con \(l = 0\), \(|\omega| = \beta_0|k|/(k^2 + a^{-2})\). Para ondas hacia el oeste (\(k \gt 0\), \(\omega \lt 0\)), con \(\sigma = |\omega|\): \(\sigma k^2 - \beta_0k + \sigma/a^2 = 0\), así que</p>
+$$k = \frac{\beta_0 \pm\sqrt{\beta_0^2 - 4\sigma^2/a^2}}{2\sigma}.$$
+<p>Hay solución real si \(\sigma \leq \beta_0a/2\), la frecuencia máxima del módulo. Aquí \(\beta_0a/2 = 10^{-5}\) s\(^{-1}\), cincuenta veces más que \(\sigma = 2\times10^{-7}\) s\(^{-1}\), así que hay dos raíces muy separadas.</p>
+<p><strong>Los números.</strong> La raíz grande es \(k \approx \beta_0/\sigma\), con longitud de onda de unos 63 km: una onda corta, que lleva la energía hacia el este. La pequeña es \(k \approx \sigma/(\beta_0a^2)\), con una longitud de onda de unos 630 000 km, mucho mayor que cualquier océano: en la práctica, una onda larga que lleva la energía hacia el oeste. Una forzante anual puede excitar cualquier onda zonal más larga que unos 63 km.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+beta, a = 2e-11, 1e6
+s = 2 * np.pi / (365.25 * 86400)
+disc = np.sqrt(beta**2 - 4 * s**2 / a**2)
+for kk in [(beta + disc) / (2 * s), (beta - disc) / (2 * s)]:
+    print(f"k = {kk:.3e} m⁻¹, λ = {2*np.pi/kk/1e3:,.0f} km, ω de comprobación = {beta*kk/(kk**2 + a**-2):.4e} (σ = {s:.4e})")
+print(f"frecuencia máxima β a/2 = {beta*a/2:.1e} s⁻¹")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · Ondas topográficas en un canal (adaptado de C-R, problema 9-13)</span>
+<p>Las ondas topográficas de este módulo cumplen \(\partial_t\eta - a^2\partial_t\nabla^2\eta + (\alpha_0g/f)\,\partial_x\eta = 0\). Ahora el talud está en un canal con paredes en \(y = 0\) y \(y = L\). ¿Qué condición imponen las paredes? Deduce la relación de dispersión y la frecuencia máxima de cada modo.</p>
+<details><summary>Ver solución</summary>
+<p><strong>La condición.</strong> En estas ondas la velocidad es casi geostrófica, \(v = (g/f)\,\partial_x\eta\). En las paredes \(v = 0\), así que \(\eta\) no cambia a lo largo de ellas; para una onda que viaja en \(x\), eso exige \(\eta = 0\) en \(y = 0\) y en \(y = L\).</p>
+<p><strong>La dispersión.</strong> Con \(\eta = \sin(n\pi y/L)\,e^{i(kx - \omega t)}\), \(\nabla^2\eta = -(k^2 + n^2\pi^2/L^2)\eta\), y sustituyendo,</p>
+$$\omega = \frac{\alpha_0g}{f}\,\frac{k}{1 + a^2\left(k^2 + n^2\pi^2/L^2\right)}.$$
+<p>Es la relación de este módulo con \(l\) cuantizado: \(l = n\pi/L\).</p>
+<p><strong>La frecuencia máxima.</strong> Derivando respecto a \(k\), el máximo está en \(k^2 = a^{-2} + n^2\pi^2/L^2 \equiv \kappa_n^2\), y vale \(\omega_{\max} = \alpha_0g/(2fa^2\kappa_n)\). Las paredes aumentan \(\kappa_n\) y bajan la frecuencia máxima: cuanto más estrecho el canal y más alto el modo, más lentas son las ondas.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+x, y, t, k, w, a_, L, A = sp.symbols('x y t k omega a L A', positive=True)
+n = sp.symbols('n', integer=True, positive=True)
+eta = sp.sin(n * sp.pi * y / L) * sp.exp(sp.I * (k * x - w * t))
+ec = sp.diff(eta, t) - a_**2 * sp.diff(sp.diff(eta, x, 2) + sp.diff(eta, y, 2), t) + A * sp.diff(eta, x)
+wk = sp.solve(sp.simplify(ec / eta), w)[0]
+print("ω =", sp.simplify(wk))
+kmax = sp.solve(sp.diff(wk, k), k)
+print("k del máximo:", kmax, "  ω máx =", sp.simplify(wk.subs(k, kmax[0])))
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m08-kelvin.html">← 08 · Ondas de Kelvin</a><a href="m10-capas.html">10 · Modelos de capas →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-rossby canvas');
+  const sk = document.getElementById('r-k'), sl = document.getElementById('r-l');
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function flecha(c, x0, y0, x1, y1, col) {
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    const an = Math.atan2(y1 - y0, x1 - x0), L = 9;
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - L * Math.cos(an - 0.4), y1 - L * Math.sin(an - 0.4));
+    c.lineTo(x1 - L * Math.cos(an + 0.4), y1 - L * Math.sin(an + 0.4)); c.closePath(); c.fill();
+  }
+  function dibujar() {
+    const K = +sk.value, Lw = +sl.value;
+    document.getElementById('r-k-v').textContent = K.toFixed(2);
+    document.getElementById('r-l-v').textContent = Lw.toFixed(2);
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = Math.round(W * 0.6);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); cv.style.height = Hh + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+    const m = 34, x0 = -3.2, x1 = 0.6, y0 = -2.1, y1 = 2.1;
+    const sc = Math.min((W - 2 * m) / (x1 - x0), (Hh - 2 * m) / (y1 - y0));
+    if (!(sc > 0)) return;
+    const X = (k) => m + (k - x0) * sc, Y = (l) => Hh / 2 - l * sc;
+    c.font = '11px ' + css('--sans'); c.fillStyle = css('--muted'); c.strokeStyle = css('--muted'); c.lineWidth = 1;
+    c.beginPath(); c.moveTo(X(x0), Y(0)); c.lineTo(X(x1), Y(0)); c.moveTo(X(0), Y(y0)); c.lineTo(X(0), Y(y1)); c.stroke();
+    c.fillText('k a', X(x1) - 18, Y(0) - 6); c.fillText('l a', X(0) + 5, Y(y1) + 12);
+    for (let t = -3; t <= 0; t++) c.fillText(String(t), X(t) - 4, Y(0) + 14);
+    // círculos de ω constante (unidades de β a): centro (−1/(2w), 0), radio sqrt(1/(4w²) − 1)
+    c.strokeStyle = css('--muted'); c.globalAlpha = 0.55;
+    [0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.49].forEach((w) => {
+      const cx = -1 / (2 * w), r = Math.sqrt(1 / (4 * w * w) - 1);
+      c.beginPath(); c.arc(X(cx), Y(0), r * sc, 0, 2 * Math.PI); c.stroke();
+    });
+    c.globalAlpha = 1;
+    // hipérbola k² − l² = 1 (rama k < 0)
+    c.setLineDash([3, 3]); c.beginPath();
+    for (let l = y0; l <= y1; l += 0.02) { const k = -Math.sqrt(1 + l * l); if (l === y0) c.moveTo(X(k), Y(l)); else c.lineTo(X(k), Y(l)); }
+    c.stroke(); c.setLineDash([]);
+    const D = K * K + Lw * Lw + 1, w = -K / D;
+    const cgx = (K * K - Lw * Lw - 1) / (D * D), cgy = 2 * K * Lw / (D * D);
+    flecha(c, X(0), Y(0), X(K), Y(Lw), css('--link'));
+    const s = 1.6;
+    if (Math.hypot(cgx, cgy) > 1e-4) flecha(c, X(K), Y(Lw), X(K + s * cgx), Y(Lw + s * cgy), css('--mal'));
+    c.fillStyle = css('--fg'); c.beginPath(); c.arc(X(K), Y(Lw), 3.5, 0, 2 * Math.PI); c.fill();
+    const Kh = Math.hypot(K, Lw);
+    document.getElementById('r-lect').textContent = Kh < 1e-6 ? 'número de onda nulo' :
+      `ω = ${w.toFixed(3)} β a · c_x = ω/k = ${(w / K).toFixed(3)} β a² · c_g = (${cgx.toFixed(3)}, ${cgy.toFixed(3)}) β a² · energía hacia el ${cgx < 0 ? 'oeste' : 'este'}${Math.abs(cgy) > 1e-3 ? (cgy > 0 ? ' y el norte' : ' y el sur') : ''}`;
+  }
+  [sk, sl].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

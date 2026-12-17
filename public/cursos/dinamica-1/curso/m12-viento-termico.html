@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 · Viento térmico, energía y vorticidad potencial · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+<script src="assets/datos/p19c_seccion.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">12 · Viento térmico, energía y vorticidad potencial</div>
+  <ol>
+    <li><a href="#intro">Densidad que cambia en la horizontal</a></li>
+    <li><a href="#termico">La relación del viento térmico</a></li>
+    <li><a href="#vorticidad">El viento térmico como balance de vorticidad</a></li>
+    <li><a href="#margules">Frentes: la relación de Margules</a></li>
+    <li><a href="#dinamico">El método dinámico con datos reales</a></li>
+    <li><a href="#frente">Ajuste geostrófico de un frente</a></li>
+    <li><a href="#energia">Energía del ajuste y energía potencial disponible</a></li>
+    <li><a href="#ertel">La vorticidad potencial de Ertel</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 12</span><h1 id="intro">Viento térmico, energía y vorticidad potencial</h1></div>
+
+<p class="lead">En los módulos 10 y 11 la estratificación era horizontalmente uniforme: la densidad solo dependía de \(z\) y las ondas eran perturbaciones pequeñas sobre ese estado. En el océano real las superficies de igual densidad se inclinan, y un fluido con rotación puede mantener esa inclinación sin que se aplane. Este módulo deduce la relación que lo permite, el viento térmico, y estudia cómo se llega a ese equilibrio, cuánta energía se libera en el camino y qué cantidad se conserva durante el proceso: la vorticidad potencial de un fluido estratificado (C-R, secc. 15.1–15.3; Gill, secc. 7.7, 7.8 y 7.11).</p>
+
+<h2 id="termico">La relación del viento térmico</h2>
+<p><strong>Planteamiento.</strong> Un flujo estacionario, geostrófico e hidrostático, con la aproximación de Boussinesq (C-R, ecs. 15.1–15.2):</p>
+$$-fv = -\frac{1}{\rho_0}\frac{\partial p}{\partial x}, \qquad fu = -\frac{1}{\rho_0}\frac{\partial p}{\partial y}, \qquad \frac{\partial p}{\partial z} = -\rho g.$$
+<p><strong>Paso 1: derivar la geostrofía respecto a \(z\).</strong> Como \(f\) y \(\rho_0\) son constantes,</p>
+$$f\frac{\partial v}{\partial z} = \frac{1}{\rho_0}\frac{\partial^2 p}{\partial z\,\partial x}, \qquad f\frac{\partial u}{\partial z} = -\frac{1}{\rho_0}\frac{\partial^2 p}{\partial z\,\partial y}.$$
+<p><strong>Paso 2: cambiar el orden de las derivadas y usar la hidrostática.</strong> Las derivadas cruzadas conmutan, así que \(\partial^2p/\partial z\,\partial x = \partial(\partial p/\partial z)/\partial x = -g\,\partial\rho/\partial x\). Lo mismo en \(y\). El resultado es la relación del viento térmico (C-R, ecs. 15.3–15.4):</p>
+$$\boxed{\;f\frac{\partial v}{\partial z} = -\frac{g}{\rho_0}\frac{\partial\rho}{\partial x}, \qquad f\frac{\partial u}{\partial z} = \frac{g}{\rho_0}\frac{\partial\rho}{\partial y}\;}$$
+<p><strong>Qué dice.</strong> No determina la velocidad, solo su cambio con la profundidad. Si la densidad varía en la horizontal, la velocidad tiene que cambiar con la profundidad, y no puede anularse en toda la columna salvo, quizás, en niveles aislados. La rotación mantiene el fluido lejos del reposo sin aporte continuo de energía: las superficies de densidad inclinadas no tienden a aplanarse (C-R, p. 438). El nombre viene de la meteorología, donde la densidad se expresa con la temperatura; en oceanografía se usa igual para cualquier corriente con cizalla vertical en equilibrio geostrófico con un gradiente horizontal de densidad (C-R, p. 438).</p>
+
+<p><strong>Con temperatura y salinidad.</strong> Con la ecuación de estado lineal \(\rho = \rho_0[1 - \alpha(T - T_0) + \beta(S - S_0)]\), los gradientes son \(\partial\rho/\partial x = \rho_0(-\alpha\,\partial T/\partial x + \beta\,\partial S/\partial x)\). Sustituyendo (Gill, ec. 7.7.11):</p>
+$$f\frac{\partial v}{\partial z} = g\alpha\frac{\partial T}{\partial x} - g\beta\frac{\partial S}{\partial x}, \qquad f\frac{\partial u}{\partial z} = -g\alpha\frac{\partial T}{\partial y} + g\beta\frac{\partial S}{\partial y}.$$
+<p>Si la salinidad cambia poco y la temperatura disminuye hacia el polo, las corrientes se vuelven más hacia el oeste con la profundidad. Una consecuencia es que los centros de los giros subtropicales, que son anticiclónicos, se desplazan hacia el polo al bajar (Gill, p. 219).</p>
+
+<p><strong>Con la pendiente de las isopicnas.</strong> Sea \(s_x = (\partial z/\partial x)_\rho\) la pendiente de una superficie de densidad constante. Sobre ella, \(d\rho = \frac{\partial\rho}{\partial x}dx + \frac{\partial\rho}{\partial z}dz = 0\), así que</p>
+$$s_x = -\frac{\partial\rho/\partial x}{\partial\rho/\partial z} \quad\Longrightarrow\quad \frac{\partial\rho}{\partial x} = -s_x\frac{\partial\rho}{\partial z} = s_x\frac{\rho_0N^2}{g},$$
+<p>usando \(N^2 = -(g/\rho_0)\,\partial\rho/\partial z\) (módulo 11). Al sustituir en el viento térmico, con el mismo razonamiento en \(y\):</p>
+$$\frac{\partial v}{\partial z} = -\frac{N^2}{f}\,s_x, \qquad \frac{\partial u}{\partial z} = \frac{N^2}{f}\,s_y.$$
+<p>Una pendiente de una parte en mil, con \(N = 5\times10^{-3}\ \mathrm{s^{-1}}\) y \(f = 10^{-4}\ \mathrm{s^{-1}}\), da una cizalla de \(2.5\times10^{-4}\ \mathrm{s^{-1}}\): 25 cm/s en 1000 m. Inclinaciones que no se ven a simple vista en una sección sostienen corrientes importantes.</p>
+
+<p><strong>La regla del aire frío a la izquierda.</strong> Sea \(\mathbf u_T = \mathbf u_1 - \mathbf u_2\) la diferencia entre la velocidad de un nivel superior y la de uno inferior. Por el viento térmico, \(\mathbf u_T\) es paralela a las isotermas, con el agua (o el aire) fría a la izquierda en el hemisferio norte, mirando en la dirección de \(\mathbf u_T\). En meteorología eso tiene una consecuencia práctica: si el viento cerca del suelo sopla de lo frío a lo cálido, el viento gira en sentido ciclónico con la altura, y la rotación ciclónica con la altura indica advección de aire frío (Gill, p. 217 y fig. 7.10).</p>
+
+<div class="py" data-titulo="el viento térmico y su forma con la pendiente de las isopicnas, con SymPy"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+x, y, z, t = sp.symbols('x y z t', real=True)
+f, g, rho0 = sp.symbols('f g rho_0', positive=True)
+p = sp.Function('p')(x, y, z)
+rho = sp.Function('rho')(x, y, z)
+
+# geostrofía: f v = (1/ρ0) ∂p/∂x,  f u = −(1/ρ0) ∂p/∂y
+v = sp.diff(p, x) / (rho0 * f)
+u = -sp.diff(p, y) / (rho0 * f)
+pz = -g * rho                                  # hidrostática: ∂p/∂z = −ρ g
+cambio = {sp.Derivative(p, x, z): sp.diff(pz, x), sp.Derivative(p, z, x): sp.diff(pz, x),
+          sp.Derivative(p, y, z): sp.diff(pz, y), sp.Derivative(p, z, y): sp.diff(pz, y)}
+fvz = sp.simplify(f * sp.diff(v, z).subs(cambio))
+fuz = sp.simplify(f * sp.diff(u, z).subs(cambio))
+print("f ∂v/∂z =", fvz, "    f ∂u/∂z =", fuz)
+
+# forma con la pendiente: ρ_x = −s_x ρ_z  y  N² = −(g/ρ0) ρ_z
+sx, N2, rz = sp.symbols('s_x N2 rho_z', real=True)
+dvdz = (-g / (rho0 * f)) * (-sx * rz)
+print("∂v/∂z =", sp.simplify(dvdz.subs(rz, -rho0 * N2 / g)))
+
+# ejemplo numérico
+print(f"pendiente 1e-3, N = 5e-3, f = 1e-4: cizalla = {(5e-3)**2 * 1e-3 / 1e-4:.1e} 1/s")
+</textarea></div>
+
+<h2 id="vorticidad">El viento térmico como balance de vorticidad</h2>
+<p>Gill (secc. 7.11) explica de dónde sale la tendencia de un fluido estratificado a aplanar sus isopicnas: el gradiente de presión genera vorticidad cuando las superficies de densidad no son paralelas a las de presión.</p>
+<p><strong>Paso 1: el rotacional del término de presión.</strong> En la ecuación de momento sin rotación, \(D\mathbf u/Dt = -\rho^{-1}\nabla p - \nabla\Phi\) (Gill, ec. 7.11.1). Al tomar el rotacional, el término del geopotencial desaparece porque el rotacional de un gradiente es cero. Para el de presión, con la identidad \(\nabla\times(a\nabla p) = \nabla a\times\nabla p\):</p>
+$$\nabla\times\left(-\frac{1}{\rho}\nabla p\right) = -\nabla\!\left(\frac{1}{\rho}\right)\times\nabla p = \frac{1}{\rho^2}\,\nabla\rho\times\nabla p.$$
+<p>Ese término es nulo si \(\nabla\rho\) y \(\nabla p\) son paralelos, y distinto de cero cuando las superficies de densidad están inclinadas respecto a las de presión. Gill lo llama vector de baroclinicidad, \(\mathbf B = \nabla\rho\times\nabla p/\rho^2\) (ec. 7.11.6 y fig. 7.15).</p>
+<p><strong>Paso 2: el ejemplo de Marsigli.</strong> Un fluido en reposo con densidad \(\rho = \rho_r - Gx\), más pesado a la izquierda. La presión hidrostática es \(p = -g(\rho_r - Gx)z\). Entonces \(\nabla\rho = (-G, 0, 0)\) y \(\nabla p = (gGz,\ 0,\ -g(\rho_r - Gx))\), y la componente \(y\) del producto vectorial es</p>
+$$(\nabla\rho\times\nabla p)_y = \frac{\partial\rho}{\partial z}\frac{\partial p}{\partial x} - \frac{\partial\rho}{\partial x}\frac{\partial p}{\partial z} = 0 - (-G)\left[-g(\rho_r - Gx)\right] = -gG(\rho_r - Gx) \lt 0.$$
+<p>Con \(x\) a la derecha y \(z\) hacia arriba, el eje \(y\) entra en la página, así que \(\mathbf B\) sale de ella: se genera una circulación en sentido antihorario vista desde el lector. El fluido pesado se desliza hacia la derecha por abajo y el ligero hacia la izquierda por arriba (Gill, fig. 7.15).</p>
+<p><strong>Paso 3: con rotación.</strong> Tomamos las ecuaciones lineales con rotación y Boussinesq en el plano \(x\)–\(z\), donde \(\rho'\) es la perturbación de densidad:</p>
+$$\frac{\partial u}{\partial t} - fv = -\frac{1}{\rho_0}\frac{\partial p}{\partial x}, \qquad \frac{\partial v}{\partial t} + fu = 0, \qquad \frac{\partial w}{\partial t} = -\frac{1}{\rho_0}\frac{\partial p}{\partial z} - \frac{g\rho'}{\rho_0}.$$
+<p>La componente \(y\) de la vorticidad es \(\eta = \partial u/\partial z - \partial w/\partial x\). Derivamos la primera ecuación respecto a \(z\) y le restamos la tercera derivada respecto a \(x\). Los términos de presión se cancelan porque las derivadas cruzadas conmutan, y queda</p>
+$$\frac{\partial\eta}{\partial t} - f\frac{\partial v}{\partial z} = \frac{g}{\rho_0}\frac{\partial\rho'}{\partial x}.$$
+<p>El término de la derecha es la generación baroclínica del paso 2, y \(-f\,\partial v/\partial z\) es la inclinación de la vorticidad planetaria por la cizalla de \(v\). En el estado estacionario, \(\partial\eta/\partial t = 0\) y se recupera \(f\,\partial v/\partial z = -(g/\rho_0)\,\partial\rho'/\partial x\): el viento térmico. Es decir, la corriente con cizalla no es un efecto secundario: es la que equilibra la tendencia de las isopicnas a desplomarse.</p>
+
+<div class="py" data-titulo="la generación baroclínica y el balance del viento térmico, con SymPy"><textarea>
+G, rr = sp.symbols('G rho_r', positive=True)
+rho_m = rr - G * x
+p_m = -g * rho_m * z                           # reposo hidrostático
+grad = lambda F: sp.Matrix([sp.diff(F, x), sp.diff(F, y), sp.diff(F, z)])
+B = grad(rho_m).cross(grad(p_m)) / rho_m**2
+print("vector de baroclinicidad en el ejemplo de Marsigli:", sp.simplify(B.T))
+
+U, V, W, P, Rp = [sp.Function(n)(x, z, t) for n in ('u', 'v', 'w', 'p', 'rho1')]
+mx = sp.diff(U, t) - f * V + sp.diff(P, x) / rho0          # = 0
+mz = sp.diff(W, t) + sp.diff(P, z) / rho0 + g * Rp / rho0  # = 0
+eta_eq = sp.simplify(sp.diff(mx, z) - sp.diff(mz, x))
+print("∂z(momento x) − ∂x(momento z) =", eta_eq, "= 0")
+</textarea></div>
+
+<h2 id="margules">Frentes: la relación de Margules</h2>
+<p>Cuando la densidad cambia bruscamente, como en un frente, conviene el modelo de dos capas: densidad \(\rho_1\) arriba y \(\rho_2 > \rho_1\) abajo, separadas por una superficie \(z = h(x, y)\) (Gill, secc. 7.7; C-R, fig. 15-2).</p>
+<p><strong>Paso 1: la presión adicional bajo la interfase.</strong> A una profundidad \(z \lt h\), la columna sobre el punto tiene agua densa entre \(z\) y \(h\). Comparada con una columna toda de densidad \(\rho_1\), la presión aumenta en (Gill, ec. 7.7.12)</p>
+$$p_2 - p_1 = (\rho_2 - \rho_1)\,g\,(h - z).$$
+<p><strong>Paso 2: la geostrofía de esa presión.</strong> Restando la geostrofía de las dos capas, solo queda el gradiente de esta presión adicional, que depende de \(x\) a través de \(h\):</p>
+$$f(v_2 - v_1) = \frac{1}{\rho_2}\frac{\partial(p_2 - p_1)}{\partial x} = \frac{(\rho_2 - \rho_1)g}{\rho_2}\frac{\partial h}{\partial x}.$$
+<p>Con la gravedad reducida \(g' = (\rho_2 - \rho_1)g/\rho_2\), se obtiene la relación de Margules (Gill, ecs. 7.7.13–7.7.14):</p>
+$$\boxed{\;f(v_2 - v_1) = g'\frac{\partial h}{\partial x}, \qquad f(u_2 - u_1) = -g'\frac{\partial h}{\partial y}\;}$$
+<p>La diferencia de velocidad entre las capas sigue las curvas de nivel de la interfase y vale \(g'/f\) por la pendiente. C-R la escribe en forma discreta como \(v_1 - v_2 = -(g/\rho_0f)(\rho_2 - \rho_1)\,\Delta z/\Delta x\) (ec. 15.5), que es el viento térmico con \(\partial\rho/\partial x\) reemplazado por el salto de densidad a través de la interfase inclinada. Se atribuye a Margules (1906), aunque Helmholtz (1888) había obtenido antes una forma más general para flujos zonales (Gill, p. 219; C-R, p. 438). Si la superficie de discontinuidad es la superficie libre, \(\rho_1 = 0\), \(g' = g\) y se recupera la geostrofía de una sola capa (Gill, p. 219).</p>
+<p>En el módulo 10, la parte baroclínica de las ondas de dos capas tenía la misma combinación: la diferencia de velocidad entre capas acompañada por la inclinación de la interfase, con \(g'\) en lugar de \(g\).</p>
+
+<h2 id="dinamico">El método dinámico con datos reales</h2>
+<p>El viento térmico es la base del cálculo de corrientes a partir de temperatura y salinidad, que se miden mucho más que las corrientes. Como solo da la cizalla, hace falta conocer la velocidad en algún nivel. En oceanografía se suele suponer que la velocidad es despreciable a gran profundidad, por ejemplo a 2000 m, e integrar el viento térmico hacia arriba (C-R, p. 439). Ese nivel de no movimiento es una hipótesis: no tiene por qué existir, porque las dos componentes de la velocidad tendrían que anularse en el mismo nivel (Gill, p. 216). Y todo el método descansa en que la geostrofía se cumpla estrictamente (C-R, p. 439).</p>
+<p>En la práctica se calcula de otra forma equivalente: se integra la hidrostática para obtener la altura dinámica de cada superficie de presión y luego se aplica la geostrofía. Gill presenta ese camino, que se remonta a Ferrel, y también el de derivar la geostrofía e integrar la cizalla, que es el seguido en este módulo (Gill, pp. 215–217).</p>
+<p><strong>Comprobación.</strong> Con las estaciones 337 y 339 de la sección WOCE P19C (85.8°W, 15.1°S y 14.0°S, a 128 km una de otra), comparamos los dos caminos. La sección es meridional, así que la velocidad que se obtiene es la zonal \(u\), perpendicular a ella. (a) Altura dinámica con TEOS-10 referida a 2000 dbar y \(u = -(1/f)\,\Delta D/\Delta y\). (b) La cizalla \(\partial u/\partial z = (g/\rho_0f)\,\partial\rho/\partial y\), con el gradiente de densidad entre las dos estaciones a la misma presión, integrada desde 2000 dbar hacia arriba con la regla del trapecio. También comprobamos la forma con la pendiente de las isopicnas y calculamos el cociente \((\partial u/\partial z)^2/N^2\), que se usará en la última sección.</p>
+
+<div class="py" data-titulo="viento térmico y altura dinámica entre dos estaciones de P19C"><textarea>
+import gsw
+from js import P19C
+
+est = P19C.to_py()["estaciones"]
+def preparar(e):
+    pr = np.array(e["p"]); T = np.array(e["t"]); S = np.array(e["sp"])
+    SA = gsw.SA_from_SP(S, pr, e["lon"], e["lat"])
+    return pr, SA, gsw.CT_from_t(SA, T, pr)
+
+ea, eb = est[0], est[2]                         # estaciones 337 (sur) y 339 (norte)
+pp = np.arange(10, 2001, 10.0)
+pa, SAa, CTa = preparar(ea); pb, SAb, CTb = preparar(eb)
+SA1, CT1 = np.interp(pp, pa, SAa), np.interp(pp, pa, CTa)
+SA2, CT2 = np.interp(pp, pb, SAb), np.interp(pp, pb, CTb)
+latm = 0.5 * (ea["lat"] + eb["lat"]); fm = gsw.f(latm)
+dy = gsw.distance([ea["lon"], eb["lon"]], [ea["lat"], eb["lat"]])[0]
+print(f"estaciones {ea['est']} y {eb['est']}: latitud media {latm:.2f}°, separación {dy / 1e3:.0f} km, f = {fm:.2e} 1/s")
+
+# (a) altura dinámica referida a 2000 dbar
+D1 = gsw.geo_strf_dyn_height(SA1, CT1, pp, p_ref=2000)
+D2 = gsw.geo_strf_dyn_height(SA2, CT2, pp, p_ref=2000)
+uA = -(D2 - D1) / (fm * dy)
+
+# (b) viento térmico integrado desde 2000 dbar hacia arriba
+g0, r0 = 9.81, 1025.0
+zz = gsw.z_from_p(pp, latm)
+dudz = g0 / (r0 * fm) * (gsw.rho(SA2, CT2, pp) - gsw.rho(SA1, CT1, pp)) / dy
+uB = np.zeros_like(pp)
+for k in range(len(pp) - 2, -1, -1):
+    uB[k] = uB[k + 1] + 0.5 * (dudz[k] + dudz[k + 1]) * (zz[k] - zz[k + 1])
+print(f"u a 10 dbar: altura dinámica {uA[0] * 100:.1f} cm/s, viento térmico {uB[0] * 100:.1f} cm/s;"
+      f" diferencia máxima en la columna {np.abs(uA - uB).max() * 100:.2f} cm/s")
+
+# forma con la pendiente de las isopicnas (densidad potencial)
+s1, s2 = gsw.sigma0(SA1, CT1), gsw.sigma0(SA2, CT2)
+dsdz = np.gradient(0.5 * (s1 + s2), zz)
+pend = -((s2 - s1) / dy) / dsdz
+N2m = -g0 / r0 * dsdz
+for P_ in (100, 200, 500):
+    k = int(P_ / 10) - 1
+    print(f"{P_} dbar: ∂u/∂z = {dudz[k]:.2e} 1/s;  N² s/f = {N2m[k] * pend[k] / fm:.2e} 1/s;  pendiente {pend[k]:.1e}")
+m_ = pp >= 100
+inv_ri = dudz[m_]**2 / N2m[m_]
+print(f"(∂u/∂z)²/N² entre 100 y 2000 dbar: mediana {np.median(inv_ri):.1e}, máximo {inv_ri.max():.3f}")
+
+fig, ax = plt.subplots(1, 2, figsize=(7.5, 4), sharey=True)
+ax[0].plot(uA * 100, -pp, label='altura dinámica (TEOS-10)')
+ax[0].plot(uB * 100, -pp, '--', label='viento térmico integrado')
+ax[0].axvline(0, color='gray', lw=0.5); ax[0].set_xlabel('u (cm/s)'); ax[0].set_ylabel('−p (dbar)')
+ax[0].legend(fontsize=7)
+ax[1].plot(s1, -pp, label=f'est. {ea["est"]}'); ax[1].plot(s2, -pp, label=f'est. {eb["est"]}')
+ax[1].set_xlabel('σ₀ (kg/m³)'); ax[1].legend(fontsize=7)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Los dos caminos dan prácticamente lo mismo: una corriente hacia el oeste de unos 11 cm/s en la superficie relativa a 2000 dbar, con diferencias menores que 0.05 cm/s en toda la columna. La pequeña diferencia viene de las aproximaciones del camino (b): densidad de referencia \(\rho_0\) constante y gravedad constante. La forma con la pendiente reproduce la cizalla con un error de pocos por ciento, y las pendientes de las isopicnas son de \(10^{-4}\), invisibles en una gráfica a escala.</p>
+
+<h2 id="frente">Ajuste geostrófico de un frente</h2>
+<p>El viento térmico describe el equilibrio, pero no cómo se llega a él. En el módulo 06 se estudió el ajuste de una sola capa. Aquí se resuelve el de un frente con afloramiento, donde la interfase llega a la superficie (C-R, secc. 15.2).</p>
+<p><strong>Planteamiento.</strong> Un océano muy profundo se calienta de pronto en la mitad \(x \lt 0\) y se forma ahí una capa ligera de espesor \(H\), sobre agua más densa que no se mueve. En el otro lado no hay capa ligera. Sin rotación, el agua ligera se derramaría sobre el lado frío hasta cubrirlo todo con una capa cada vez más delgada (C-R, pp. 439–440). Con el modelo de gravedad reducida del módulo 10, sin variaciones en \(y\) pero con velocidad \(v\), las ecuaciones son (C-R, ecs. 15.6a–c):</p>
+$$\frac{\partial u}{\partial t} + u\frac{\partial u}{\partial x} - fv = -g'\frac{\partial h}{\partial x}, \qquad \frac{\partial v}{\partial t} + u\frac{\partial v}{\partial x} + fu = 0, \qquad \frac{\partial h}{\partial t} + \frac{\partial(hu)}{\partial x} = 0,$$
+<p>con \(u = v = 0\) al inicio, \(h = H\) para \(x \lt 0\) y \(h = 0\) para \(x > 0\).</p>
+
+<p><strong>Paso 1: se conserva la vorticidad potencial.</strong> El problema no lineal no tiene solución analítica completa, pero sí una cantidad conservada (C-R, ec. 15.7). Escribimos \(D/Dt = \partial/\partial t + u\,\partial/\partial x\). Derivando la ecuación de \(v\) respecto a \(x\):</p>
+$$\frac{\partial}{\partial t}\frac{\partial v}{\partial x} + u\frac{\partial^2v}{\partial x^2} + \frac{\partial u}{\partial x}\frac{\partial v}{\partial x} + f\frac{\partial u}{\partial x} = 0 \quad\Longrightarrow\quad \frac{D}{Dt}\left(f + \frac{\partial v}{\partial x}\right) = -\frac{\partial u}{\partial x}\left(f + \frac{\partial v}{\partial x}\right),$$
+<p>y la continuidad dice \(Dh/Dt = -h\,\partial u/\partial x\). Por la regla del cociente,</p>
+$$\frac{D}{Dt}\left(\frac{f + \partial v/\partial x}{h}\right) = \frac{1}{h^2}\left[-h\frac{\partial u}{\partial x}\left(f + \frac{\partial v}{\partial x}\right) + \left(f + \frac{\partial v}{\partial x}\right)h\frac{\partial u}{\partial x}\right] = 0.$$
+<p>Al principio todas las partículas tienen \(v = 0\) y \(h = H\), es decir, la misma vorticidad potencial \(f/H\). Por eso la conservan siempre (C-R, ec. 15.8):</p>
+$$\frac{f + \partial v/\partial x}{h} = \frac{f}{H}.$$
+<p><strong>Paso 2: el estado final es geostrófico.</strong> Cuando el ajuste termina, las derivadas temporales se anulan. La continuidad exige \(hu\) constante, y como \(h = 0\) en el frente, \(u = 0\) en todas partes. La ecuación de \(u\) queda como el balance geostrófico (C-R, ec. 15.9):</p>
+$$fv = g'\frac{dh}{dx}.$$
+<p><strong>Paso 3: una ecuación para \(h\).</strong> Sustituimos \(\partial v/\partial x = (g'/f)\,h''\) en la vorticidad potencial: \(f + (g'/f)h'' = fh/H\). Multiplicando por \(f/g'\) y definiendo el radio de deformación \(R = \sqrt{g'H}/f\) (C-R, ec. 15.12):</p>
+$$h'' - \frac{h}{R^2} = -\frac{H}{R^2}.$$
+<p>Es lineal aunque el problema original no lo era: la vorticidad potencial lleva la información del estado inicial al final sin resolver la evolución intermedia (C-R, p. 441).</p>
+<p><strong>Paso 4: resolverla.</strong> La solución general es \(h = H + Ae^{x/R} + Be^{-x/R}\). Lejos a la izquierda la capa debe volver a \(H\), así que \(B = 0\). Si el frente queda en \(x = d\), donde \(h = 0\), entonces \(A = -He^{-d/R}\). Con la geostrofía se obtiene \(v\) (C-R, ecs. 15.10–15.11):</p>
+$$\boxed{\;h = H\left(1 - e^{(x - d)/R}\right), \qquad v = \frac{g'}{f}\frac{dh}{dx} = -\sqrt{g'H}\;e^{(x - d)/R}\;}$$
+<p><strong>Paso 5: la posición del frente.</strong> Falta \(d\), que sale de la conservación del volumen: el agua ligera que falta a la izquierda de \(x = 0\) es la que hay a la derecha (C-R, ec. 15.13):</p>
+$$\int_{-\infty}^{0}(H - h)\,dx = \int_0^d h\,dx \quad\Longrightarrow\quad HRe^{-d/R} = Hd - HR\left(1 - e^{-d/R}\right).$$
+<p>Los términos con \(e^{-d/R}\) se cancelan y queda \(d = R\) (C-R, ec. 15.14). El agua ligera avanza exactamente un radio de deformación, y eso justifica el nombre. Como \(R\) tiene \(f\) en el denominador, el derrame es finito solo porque la Tierra rota: los frentes y las corrientes que los acompañan tienen la escala del radio de deformación (C-R, p. 442).</p>
+<p>¿Por qué se impone la conservación del volumen y no la de la energía? Porque la energía puede irse muy lejos con las ondas sin que el agua se desplace, mientras que la masa solo se mueve si la transporta el flujo (C-R, nota 2, p. 441).</p>
+
+<div class="demo" id="demo-frente">
+  <div class="t">Estado final del ajuste de un frente</div>
+  <canvas width="700" height="360"></canvas>
+  <div class="ctl">
+    <label>Δρ (kg/m³) <input type="range" id="fr-dr" min="0.2" max="5" step="0.1" value="1"> <span id="fr-dr-v"></span></label>
+    <label>H (m) <input type="range" id="fr-h" min="10" max="300" step="5" value="100"> <span id="fr-h-v"></span></label>
+    <label>latitud (°) <input type="range" id="fr-lat" min="5" max="80" step="1" value="40"> <span id="fr-lat-v"></span></label>
+  </div>
+  <div class="lect" id="fr-lect"></div>
+</div>
+
+<h2 id="energia">Energía del ajuste y energía potencial disponible</h2>
+<p><strong>El balance de energía del frente.</strong> El sistema no tiene fricción, así que la energía total se conserva. Comparamos el estado inicial con el final, por unidad de longitud a lo largo del frente (C-R, secc. 15.3). La energía potencial de una capa de gravedad reducida es \(\frac12\rho_0g'h^2\) por unidad de área (C-R, ec. 15.15), y la cinética, \(\frac12\rho_0hv^2\).</p>
+<p><strong>Paso 1: la energía potencial liberada.</strong> Ambas integrales son infinitas, pero su diferencia no. Integramos desde \(x = -L\), con \(L\) grande, y llamamos \(s = (x - R)/R\):</p>
+$$\int_{-L}^{R}h^2dx = H^2\int_{-L}^{R}\left(1 - 2e^{s} + e^{2s}\right)dx \approx H^2\left(L + R - 2R + \tfrac{R}{2}\right) = H^2\left(L - \tfrac{R}{2}\right),$$
+<p>porque \(\int_{-\infty}^{R}e^{s}dx = R\) y \(\int_{-\infty}^{R}e^{2s}dx = R/2\). Al inicio, \(\int_{-L}^{0}H^2dx = H^2L\). La diferencia es (C-R, ec. 15.18)</p>
+$$\Delta EP = \frac{\rho_0g'}{2}\left[H^2L - H^2\left(L - \tfrac{R}{2}\right)\right] = \frac14\rho_0g'H^2R.$$
+<p><strong>Paso 2: la energía cinética creada.</strong> Con \(v^2 = g'He^{2s}\) y \(h = H(1 - e^{s})\):</p>
+$$EC = \frac{\rho_0}{2}\int_{-\infty}^{R}hv^2dx = \frac{\rho_0g'H^2}{2}\int_{-\infty}^{R}\left(e^{2s} - e^{3s}\right)dx = \frac{\rho_0g'H^2}{2}\left(\frac{R}{2} - \frac{R}{3}\right) = \frac{1}{12}\rho_0g'H^2R.$$
+<p><strong>Paso 3: dónde está el resto.</strong> Solo un tercio de la energía potencial liberada termina como energía cinética de la corriente (C-R, ec. 15.19). Los otros dos tercios se los llevan las ondas de gravedad internas que se generan durante el ajuste y se propagan lejos, donde en la realidad se disipan. La proporción cambia de un caso a otro, pero suele estar entre 1/4 y 1/2 (C-R, p. 444). En el ajuste de una sola capa del módulo 06 el cociente era el mismo, un tercio.</p>
+
+<p><strong>El estado ajustado tiene la energía mínima.</strong> C-R (pp. 444–445) muestra además que, entre todos los estados con la misma vorticidad potencial, el geostrófico es el de menor energía. Se busca el mínimo de la energía con la restricción \(f + \partial v/\partial x = fh/H\), con un multiplicador de Lagrange \(\lambda(x)\):</p>
+$$F = \int\left[\frac{g'h^2}{2} + \frac{h(u^2 + v^2)}{2} - \lambda\left(f + \frac{\partial v}{\partial x} - \frac{fh}{H}\right)\right]dx.$$
+<p>Variando respecto a cada incógnita, e integrando por partes el término con \(\partial v/\partial x\) (C-R, ecs. 15.24a–d):</p>
+$$\delta h:\ g'h + \tfrac12(u^2 + v^2) + \frac{f\lambda}{H} = 0, \qquad \delta u:\ hu = 0, \qquad \delta v:\ hv + \frac{\partial\lambda}{\partial x} = 0.$$
+<p>La segunda da \(u = 0\). La tercera da \(\partial\lambda/\partial x = -hv\). Derivando la primera respecto a \(x\) y sustituyendo, con \(u = 0\):</p>
+$$g'\frac{\partial h}{\partial x} + v\frac{\partial v}{\partial x} - \frac{fhv}{H} = 0 \quad\Longrightarrow\quad g'\frac{\partial h}{\partial x} + v\left(\frac{\partial v}{\partial x} - \frac{fh}{H}\right) = 0.$$
+<p>Por la restricción, el paréntesis vale \(-f\), y queda \(g'\,\partial h/\partial x - fv = 0\): el balance geostrófico. Esto ayuda a entender por qué los flujos geofísicos suelen estar cerca del equilibrio geostrófico (C-R, p. 445).</p>
+
+<p><strong>Energía potencial disponible.</strong> No toda la energía potencial de un fluido puede convertirse en movimiento: un fluido en reposo con las isopicnas horizontales también tiene energía potencial, pero no puede liberarla. Margules (1903) propuso medir solo la diferencia entre la energía potencial del estado actual y la mínima que se alcanzaría redistribuyendo la masa sin mezclarla, que es la del estado en reposo con las isopicnas horizontales. Esa diferencia es la energía potencial disponible. Lorenz (1955) la desarrolló para estudiar la circulación general de la atmósfera (Gill, p. 220).</p>
+<p><strong>El ejemplo de Marsigli (Gill, secc. 7.8).</strong> Un recipiente de ancho \(L\) y profundidad \(H\), con fluido de densidad \(\rho_2\) en la mitad izquierda y \(\rho_1 \lt \rho_2\) en la derecha, separados por una pared. Tomando el fondo como nivel de referencia, la energía potencial de una columna de densidad \(\rho\) es \(\int_0^H\rho gz\,dz = \frac12\rho gH^2\). El promedio por unidad de área es</p>
+$$EP_{\text{inicial}} = \frac12\left(\frac12\rho_1gH^2 + \frac12\rho_2gH^2\right) = \frac14(\rho_1 + \rho_2)gH^2.$$
+<p>En el estado de mínima energía, el fluido pesado ocupa la mitad inferior en todo el ancho, con espesor \(H/2\):</p>
+$$EP_{\text{final}} = \int_0^{H/2}\rho_2gz\,dz + \int_{H/2}^{H}\rho_1gz\,dz = \frac{\rho_2gH^2}{8} + \frac{3\rho_1gH^2}{8}.$$
+<p>La diferencia es la energía potencial disponible por unidad de área (Gill, ec. 7.8.10):</p>
+$$A = \frac{gH^2}{8}\left(2\rho_1 + 2\rho_2 - \rho_2 - 3\rho_1\right) = \frac18(\rho_2 - \rho_1)gH^2.$$
+<p>Si toda se convirtiera en energía cinética, \(\frac12\bar\rho H\overline{u^2} = A\) con \(\bar\rho = (\rho_1 + \rho_2)/2\), y la velocidad cuadrática media sería \(\overline{u^2} = \frac12(\rho_2 - \rho_1)gH/(\rho_1 + \rho_2)\) (Gill, ec. 7.8.11). Sin rotación la conversión puede ser completa (Gill, p. 220).</p>
+<p><strong>La rotación impide liberarla.</strong> El ajuste del frente lo muestra con números. Si la capa ligera ocupa un depósito de ancho \(L \gg R\), sin rotación se extendería sin límite hasta un espesor nulo y liberaría toda su energía potencial, \(\frac12\rho_0g'H^2L\). Con rotación solo libera \(\frac14\rho_0g'H^2R\): una fracción \(R/(2L)\), que es pequeña si el depósito es mucho más ancho que el radio de deformación. Gill llega a la misma conclusión con el ajuste de Rossby del módulo 06: el estado geostrófico conserva casi toda la energía potencial disponible del inicial. Pero advierte que el resultado depende de la condición inicial. Un flujo zonal puede ajustarse liberando poca energía, y aun así las pequeñas irregularidades que crecen sobre él pueden extraer mucha más; esa energía se manifiesta en los ciclones y anticiclones (Gill, p. 220). Ese crecimiento, la inestabilidad baroclínica, se estudia en el módulo 17. Para la atmósfera, la energía potencial disponible media se estima en \(4.5\times10^6\ \mathrm{J/m^2}\), unas diez veces la energía cinética media (Gill, p. 221).</p>
+
+<div class="py" data-titulo="el ajuste del frente y la energía potencial disponible, con SymPy"><textarea>
+X = sp.symbols('x', real=True)
+H, gp, f0, d, Lr = sp.symbols('H gp f d L', positive=True)
+R = sp.sqrt(gp * H) / f0
+h = H * (1 - sp.exp((X - d) / R))
+vf = gp / f0 * sp.diff(h, X)                         # geostrofía
+print("residuo de h'' − h/R² + H/R²:", sp.simplify(sp.diff(h, X, 2) - h / R**2 + H / R**2))
+print("vorticidad potencial (f + v_x)/h:", sp.simplify((f0 + sp.diff(vf, X)) / h))
+print("v =", sp.simplify(vf))
+
+falta = sp.integrate(H - h, (X, -sp.oo, 0))
+sobra = sp.integrate(h, (X, 0, d))
+print("posición del frente:", sp.solve(sp.Eq(sp.simplify(falta), sp.simplify(sobra)), d), "  R =", R)
+
+hR = h.subs(d, R); vR = vf.subs(d, R)
+EPi = gp / 2 * sp.integrate(H**2, (X, -Lr, 0))
+EPf = gp / 2 * sp.integrate(sp.expand(hR**2), (X, -Lr, R))
+dEP = sp.limit(sp.simplify(EPi - EPf), Lr, sp.oo)
+EC = sp.integrate(sp.simplify(hR * vR**2 / 2), (X, -sp.oo, R))
+print("ΔEP/ρ0 =", sp.simplify(dEP), "   EC/ρ0 =", sp.simplify(EC), "   EC/ΔEP =", sp.simplify(EC / dEP))
+
+# Marsigli: energía potencial disponible por unidad de área
+r1, r2, gg, Hm, zm = sp.symbols('rho_1 rho_2 g H z', positive=True)
+EP_ini = sp.Rational(1, 2) * (sp.integrate(r1 * gg * zm, (zm, 0, Hm)) + sp.integrate(r2 * gg * zm, (zm, 0, Hm)))
+EP_fin = sp.integrate(r2 * gg * zm, (zm, 0, Hm / 2)) + sp.integrate(r1 * gg * zm, (zm, Hm / 2, Hm))
+print("energía potencial disponible de Marsigli:", sp.factor(sp.simplify(EP_ini - EP_fin)))
+</textarea></div>
+
+<h2 id="ertel">La vorticidad potencial de Ertel</h2>
+<p>En aguas someras, la vorticidad potencial \((f + \zeta)/h\) se conserva (módulo 05). En un fluido estratificado continuo no hay un espesor \(h\) evidente, y la vorticidad tiene tres componentes. La cantidad conservada que la generaliza es la vorticidad potencial de Ertel (1942), y Gill la deduce a partir de la interpretación de Helmholtz de la vorticidad (secc. 7.11).</p>
+<p><strong>Paso 1: lo que cambia y lo que no en la ecuación de vorticidad.</strong> Sin estratificación, la vorticidad dividida entre la densidad, \(\boldsymbol\zeta/\rho\), cambia como un elemento material de línea alineado con ella: si el elemento se estira, la vorticidad crece en proporción (Helmholtz). Con estratificación, la ecuación de vorticidad tiene además el término \(\mathbf B/\rho\) de la sección anterior (Gill, ec. 7.11.6). Ese término solo afecta a la componente de la vorticidad paralela a \(\mathbf B\).</p>
+<p><strong>Paso 2: elegir la componente que no se afecta.</strong> Supongamos que la densidad depende solo de la presión y de una variable \(\theta\) que cada partícula conserva: la temperatura potencial en un fluido de composición uniforme, o, en el océano, una densidad potencial. Entonces \(\nabla\rho = \rho_p\nabla p + \rho_\theta\nabla\theta\) y</p>
+$$\mathbf B = \frac{\nabla\rho\times\nabla p}{\rho^2} = \frac{\rho_\theta}{\rho^2}\,\nabla\theta\times\nabla p,$$
+<p>porque \(\nabla p\times\nabla p = 0\). \(\mathbf B\) es perpendicular a \(\nabla\theta\), así que la componente de la vorticidad en la dirección de \(\nabla\theta\) sigue la regla de Helmholtz sin alteración (Gill, p. 239).</p>
+<p><strong>Paso 3: un elemento entre dos superficies de \(\theta\).</strong> Tomamos un elemento material que cruza dos superficies vecinas, \(\theta\) y \(\theta + \delta\theta\), en la dirección de \(\nabla\theta\), y llamamos \(\delta n\) a su longitud. Por el paso 2, la componente \(\zeta_n/\rho\) de la vorticidad en esa dirección cambia en proporción a \(\delta n\): \((\zeta_n/\rho)/\delta n\) se conserva. Y como cada partícula conserva su \(\theta\), las dos superficies siguen siendo las mismas, y \(\delta\theta\) también se conserva. El producto se conserva, y como \(\delta\theta/\delta n = |\nabla\theta|\) (Gill, ecs. 7.11.11–7.11.13):</p>
+$$Q = \frac{\zeta_n}{\rho}\frac{\delta\theta}{\delta n} = \frac{1}{\rho}\,\boldsymbol\zeta\cdot\nabla\theta, \qquad \frac{DQ}{Dt} = 0.$$
+<p><strong>Paso 4: en el sistema que rota.</strong> La vorticidad absoluta es \(\boldsymbol\zeta + 2\boldsymbol\Omega\) (Gill, ec. 7.11.16), así que la vorticidad potencial de Ertel es (Gill, ec. 7.11.17)</p>
+$$\boxed{\;Q = \frac{1}{\rho}\left(\boldsymbol\zeta + 2\boldsymbol\Omega\right)\cdot\nabla\theta\;}$$
+<p>Ertel mostró que \(\theta\) puede reemplazarse por cualquier función de \(p\) y \(\rho\) que se conserve en el movimiento (Gill, p. 240).</p>
+
+<p><strong>La forma de gran escala en el océano.</strong> Tomamos como variable conservada la densidad potencial \(\sigma\), que aumenta hacia abajo, y cambiamos el signo para que \(Q\) sea positiva en el hemisferio norte: \(Q = -\rho_0^{-1}(\boldsymbol\zeta + 2\boldsymbol\Omega)\cdot\nabla\sigma\). Separemos la parte vertical de la horizontal. En el plano \(f\), con vorticidad horizontal \((-\partial v/\partial z,\ \partial u/\partial z)\) en la aproximación hidrostática,</p>
+$$Q = -\frac{1}{\rho_0}\left[(f + \zeta)\frac{\partial\sigma}{\partial z} - \frac{\partial v}{\partial z}\frac{\partial\sigma}{\partial x} + \frac{\partial u}{\partial z}\frac{\partial\sigma}{\partial y}\right].$$
+<p>¿Pesan los términos horizontales? Su cociente con el vertical, usando el viento térmico y \(\partial\sigma/\partial y = -s_y\,\partial\sigma/\partial z\), es</p>
+$$\left|\frac{(\partial u/\partial z)(\partial\sigma/\partial y)}{f\,\partial\sigma/\partial z}\right| = \frac{|\partial u/\partial z|\,|s_y|}{|f|} = \frac{N^2s_y^2}{f^2} = \frac{(\partial u/\partial z)^2}{N^2},$$
+<p>donde el último paso usa \(\partial u/\partial z = N^2s_y/f\). Ese cociente es el inverso del número de Richardson. En las estaciones 337 y 339 vale como mucho 0.017 entre 100 y 2000 dbar, y su mediana es \(10^{-4}\). Para las corrientes de gran escala basta la parte vertical:</p>
+$$Q \approx (f + \zeta)\frac{N^2}{g} \approx \frac{fN^2}{g}.$$
+<p><strong>La relación con las capas.</strong> Entre dos isopicnas vecinas, \(\sigma\) y \(\sigma + \delta\sigma\), el espesor es \(\delta h = \delta\sigma/|\partial\sigma/\partial z|\). Entonces \((f + \zeta)/\delta h = (f + \zeta)|\partial\sigma/\partial z|/\delta\sigma\), que es \(Q\) multiplicada por la constante \(\rho_0/\delta\sigma\). La vorticidad potencial de aguas someras del módulo 05 es la de Ertel aplicada a una capa delgada entre dos isopicnas.</p>
+<p>En una estación hidrográfica, \(fN^2/g\) es grande en la picnoclina, donde las isopicnas están apretadas, y muy pequeña en el océano profundo, donde están separadas.</p>
+
+<p>Con niveles cada 10 dbar, \(N^2\) calculado entre niveles vecinos es muy ruidoso en el océano profundo; por eso se promedia en ventanas de 100 dbar antes de dibujarlo.</p>
+<div class="py" data-titulo="la vorticidad potencial de gran escala en P19C"><textarea>
+fig, ax = plt.subplots(figsize=(6, 4.5))
+for i in (0, 10, 20, 26):
+    e = est[i]
+    pr, SA, CT = preparar(e)
+    N2s, pm = gsw.Nsquared(SA, CT, pr, lat=e["lat"])
+    N2s = np.convolve(N2s, np.ones(11) / 11, mode='same')   # promedio móvil de 100 dbar
+    q = np.abs(gsw.f(e["lat"])) * np.maximum(N2s, 1e-12) / g0
+    q, pm = q[5:-5], pm[5:-5]                                # sin los extremos del promedio
+    ax.semilogx(q, -pm, label=f'est. {e["est"]}, {e["lat"]:.1f}°')
+    k = np.argmax(q)
+    print(f"est. {e['est']} ({e['lat']:.1f}°): |f|N²/g máx {q[k]:.1e} 1/(m s) a {pm[k]:.0f} dbar;"
+          f"  a 1000 dbar {np.interp(1000, pm, q):.1e};  a 2500 dbar {np.interp(2500, pm, q):.1e}")
+ax.set_xlabel('|f| N²/g  (1/(m s))'); ax.set_ylabel('−p (dbar)'); ax.legend(fontsize=7)
+ax.set_xlim(1e-14, 1e-8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>En las cuatro estaciones el máximo está entre 55 y 85 dbar, en la picnoclina, y es entre 20 y 90 veces mayor que el valor a 1000 dbar. Al acercarse al ecuador, \(|f|\) disminuye y la vorticidad potencial baja en toda la columna: a 2.3°S es unas ocho veces menor a 1000 dbar que a 15°S.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En una sección del hemisferio sur, las isopicnas suben hacia el norte. Si en el fondo la velocidad es nula, ¿hacia dónde va la corriente en la superficie?</div>
+  <button data-fb="Con s_y > 0 y f &lt; 0, ∂u/∂z = N² s_y / f es negativa: u disminuye hacia arriba.">Hacia el este</button>
+  <button data-ok data-fb="Correcto: ∂u/∂z = N² s_y/f &lt; 0 con f &lt; 0, así que u se vuelve negativa (hacia el oeste) al subir. Es lo que se ve entre las estaciones 337 y 339.">Hacia el oeste</button>
+  <button data-fb="El viento térmico solo da la cizalla, pero con u = 0 en el fondo la cizalla determina el sentido.">No se puede saber</button>
+</div>
+
+<div class="quiz">
+  <div class="q">En el ajuste del frente, ¿qué cantidad fija la posición final del frente?</div>
+  <button data-fb="La energía no se conserva en la región del frente: las ondas se llevan dos tercios.">La conservación de la energía</button>
+  <button data-ok data-fb="Correcto: la vorticidad potencial da la forma de h, y la conservación del volumen da d = R.">La conservación del volumen de agua ligera</button>
+  <button data-fb="La vorticidad potencial da la ecuación de h, pero deja libre la posición d.">Solo la vorticidad potencial</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Por qué en la vorticidad potencial de Ertel se usa la componente de la vorticidad en la dirección de ∇θ?</div>
+  <button data-fb="La componente vertical no es especial en la deducción; lo es la dirección de ∇θ.">Porque es la componente vertical</button>
+  <button data-ok data-fb="Correcto: si ρ = ρ(p, θ), el vector de baroclinicidad es perpendicular a ∇θ y no altera esa componente.">Porque el término baroclínico no la modifica</button>
+  <button data-fb="La vorticidad en la dirección de ∇θ también cambia, pero solo por estiramiento, como en un fluido homogéneo.">Porque es constante</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Cizalla a partir de un gradiente de temperatura</span>
+<p>A 30°N, en agua de 20 °C y salinidad 35, la temperatura disminuye 1 °C cada 100 km hacia el norte y la salinidad no cambia en la horizontal. Usa la forma del viento térmico con temperatura y el coeficiente de expansión térmica de TEOS-10 a 100 dbar. ¿Cuánto cambia la velocidad zonal en 500 m? ¿Hacia dónde se vuelve la corriente al bajar?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+SA_e = gsw.SA_from_SP(35.0, 100.0, -40.0, 30.0)
+CT_e = gsw.CT_from_t(SA_e, 20.0, 100.0)
+alfa = gsw.alpha(SA_e, CT_e, 100.0)
+f30 = gsw.f(30.0)
+dTdy = -1.0 / 100e3
+dudz_e = -g0 * alfa * dTdy / f30          # f ∂u/∂z = −g α ∂T/∂y
+print(f"α = {alfa:.2e} 1/K,  f = {f30:.2e} 1/s,  ∂u/∂z = {dudz_e:.2e} 1/s")
+print(f"cambio de u en 500 m: {dudz_e * 500 * 100:.1f} cm/s (u aumenta hacia arriba)")
+</textarea></div>
+<p>\(\partial u/\partial z\) es positiva: \(u\) crece hacia arriba, o, al bajar, la corriente se vuelve más hacia el oeste, como dice Gill para una temperatura que disminuye hacia el polo. El cambio es de unos 17 cm/s en 500 m.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El mismo frente a dos latitudes</span>
+<p>Una capa de agua ligera de 10 m de espesor, 2 kg/m³ menos densa que el agua de abajo (densidad de referencia 1025 kg/m³), se ajusta como en la sección del frente. Calcula el radio de deformación, el avance del frente y la velocidad máxima a 2°N y a 40°N. ¿Qué cambia y qué no?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+gpe = 9.81 * 2.0 / 1025.0
+He = 10.0
+c_e = np.sqrt(gpe * He)
+for la in (2.0, 40.0):
+    fe = gsw.f(la)
+    print(f"{la:4.0f}°N: g' = {gpe:.4f} m/s², R = d = {c_e / fe / 1e3:.1f} km, v máx = {c_e:.2f} m/s")
+</textarea></div>
+<p>La velocidad máxima, \(\sqrt{g'H} \approx 0.44\) m/s, no depende de la latitud. El avance del frente sí: unos 86 km a 2°N y menos de 5 km a 40°N. Cerca del ecuador la rotación apenas frena el derrame.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · ¿Cuánta energía libera la rotación?</span>
+<p>Una capa ligera de 50 m de espesor y \(\Delta\rho = 1\) kg/m³ ocupa un depósito de 100 km de ancho a 40°N. Calcula, por metro de frente, la energía potencial que se liberaría sin rotación, la que se libera con rotación, la energía cinética de la corriente final y la que se llevan las ondas.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+gp3 = 9.81 * 1.0 / 1025.0
+H3, L3 = 50.0, 100e3
+R3 = np.sqrt(gp3 * H3) / gsw.f(40.0)
+sin_rot = 0.5 * r0 * gp3 * H3**2 * L3
+con_rot = 0.25 * r0 * gp3 * H3**2 * R3
+ec3 = con_rot / 3
+print(f"R = {R3 / 1e3:.1f} km")
+print(f"sin rotación: {sin_rot:.2e} J/m;  con rotación: {con_rot:.2e} J/m  ({100 * con_rot / sin_rot:.1f} %)")
+print(f"energía cinética final: {ec3:.2e} J/m;  se la llevan las ondas: {con_rot - ec3:.2e} J/m")
+</textarea></div>
+<p>Con rotación se libera menos del 4 % de lo que se liberaría sin ella, y de eso solo un tercio queda en la corriente. La fracción es \(R/(2L)\), con un radio de deformación de unos 7 km.</p>
+</details>
+</div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · La Corriente del Golfo en dos capas (adaptado de C-R, problema 15-2)</span>
+<p>Una sección de la Corriente del Golfo a 38°N se aproxima con una capa cálida de densidad 1025 kg/m³ y espesor \(h(y) = H - \Delta H\tanh(y/L)\) sobre una capa fría de 1029 kg/m³ en reposo, con \(H = 500\) m, \(\Delta H = 300\) m y \(L = 60\) km. Con la capa superior en balance geostrófico, encuentra la velocidad en la superficie, su máximo y dónde está. Compara \(L\) con el radio de deformación.</p>
+<details><summary>Ver solución</summary>
+<p><strong>La velocidad.</strong> Con la capa inferior en reposo, la superficie y la interfaz se compensan (problema 2 del módulo 10), y la capa superior siente el gradiente de presión de gravedad reducida: \(fu = -g'\,dh/dy\). Derivando \(h\),</p>
+$$u = \frac{g'\Delta H}{fL}\,\mathrm{sech}^2\frac{y}{L}.$$
+<p>Es un chorro hacia el este (con \(y\) hacia el norte), máximo en \(y = 0\), donde la capa cálida se adelgaza más rápido.</p>
+<p><strong>Los números.</strong> \(g' = 9.81\times4/1029 \approx 0.038\) m/s², \(f \approx 9.0\times10^{-5}\) s\(^{-1}\), y \(u_{\max} \approx 2.1\) m/s. El radio de deformación con la profundidad media de la capa, \(\sqrt{g'H}/f\), es de unos 49 km: el ancho del chorro es del orden del radio de deformación, como se espera de un frente en equilibrio geostrófico.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+y, gp, dH, f, L = sp.symbols('y g_p Delta_H f L', positive=True)
+h = 500 - dH * sp.tanh(y / L)
+u = -gp / f * sp.diff(h, y)
+print("u(y) =", sp.simplify(u))
+gpv = 9.81 * 4 / 1029; fv = 2 * 7.2921e-5 * np.sin(np.radians(38))
+print(f"g' = {gpv:.4f} m/s², f = {fv:.3e} s⁻¹, u máx = {gpv*300/(fv*6e4):.2f} m/s, R = {np.sqrt(gpv*500)/fv/1e3:.0f} km")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · El intercambio por el estrecho de Gibraltar (adaptado de C-R, problema 15-4)</span>
+<p>En su parte más estrecha, el estrecho mide 11 km de ancho y 650 m de profundidad. El agua atlántica entra arriba y la mediterránea sale abajo, con una diferencia relativa de densidad de 0.2 %. La interfaz baja de 175 m junto a la costa española (norte) a 225 m junto a la africana (sur). Con \(f = 8.5\times10^{-5}\) s\(^{-1}\), una sección rectangular y transportes iguales y opuestos en las dos capas, deduce la relación de Margules para dos capas y estima el transporte.</p>
+<details><summary>Ver solución</summary>
+<p><strong>Margules.</strong> Con la interfaz en \(z = -h_1(y)\), la presión en la capa superior es \(p_1 = \rho_1g(\eta - z)\) y en la inferior \(p_2 = \rho_1g(\eta + h_1) + \rho_2g(-h_1 - z)\). El balance geostrófico en cada capa, \(fu_i = -\rho_0^{-1}\,\partial_yp_i\), da \(u_1 = -(g/f)\,\partial_y\eta\) y \(u_2 = u_1 + (g'/f)\,\partial_yh_1\). Restando,</p>
+$$u_1 - u_2 = -\frac{g'}{f}\frac{\partial h_1}{\partial y}.$$
+<p>Es la versión discreta del viento térmico: la diferencia de velocidad entre las capas la fija la pendiente de la interfaz.</p>
+<p><strong>Los números.</strong> \(\partial_yh_1 = -50\) m/11 km, \(g' = 0.002\,g\), y \(u_1 - u_2 \approx 1.05\) m/s: la capa superior va hacia el este (hacia el Mediterráneo) relativa a la inferior, con la interfaz más profunda a su derecha. Con espesores medios \(h_1 = 200\) m y \(h_2 = 450\) m, transportes opuestos exigen \(u_1h_1 = -u_2h_2\), así que \(u_1 = (u_1 - u_2)\,h_2/(h_1 + h_2) \approx 0.73\) m/s, y el transporte es \(u_1h_1W \approx 1.6\times10^6\) m³/s, unos 1.6 Sv en cada sentido.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+z, g, r1, r2, r0 = sp.symbols('z g rho_1 rho_2 rho_0', positive=True)
+eta, h1 = sp.Function('eta')(y), sp.Function('h_1')(y)
+p2 = r1 * g * (eta + h1) + r2 * g * (-h1 - z)
+u1 = -g / f * sp.diff(eta, y)
+u2 = -sp.diff(p2, y) / (r0 * f)
+print("u1 − u2 =", sp.simplify((u1 - u2).subs(r1, r0)), "  (con ρ2 − ρ0 = Δρ)")
+du = 0.002 * 9.81 * (50 / 11e3) / 8.5e-5
+U1 = du * 450 / 650
+print(f"u1 − u2 = {du:.3f} m/s, u1 = {U1:.3f} m/s, transporte = {U1*200*11e3/1e6:.2f} Sv")
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m11-estratificacion.html">← 11 · Estratificación continua y ondas internas</a><a href="m13-turbulencia.html">13 · Turbulencia y viscosidad de remolinos →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-frente canvas');
+  const sd = document.getElementById('fr-dr'), sh = document.getElementById('fr-h'), sl = document.getElementById('fr-lat');
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function dibujar() {
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = Math.round(W * 0.5);
+    if (!(W > 0)) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); cv.style.height = Hh + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+    const dr = +sd.value, H = +sh.value, lat = +sl.value;
+    document.getElementById('fr-dr-v').textContent = dr.toFixed(1);
+    document.getElementById('fr-h-v').textContent = H.toFixed(0);
+    document.getElementById('fr-lat-v').textContent = lat.toFixed(0);
+    const gp = 9.81 * dr / 1025, f = 2 * 7.292e-5 * Math.sin(lat * Math.PI / 180);
+    const cg = Math.sqrt(gp * H), R = cg / f;                  // m
+    const escalas = [5, 10, 20, 50, 100, 200, 500, 1000];       // km a la derecha del origen
+    let xd = escalas.find((e) => e * 1e3 >= 1.5 * R) || 1000;
+    const xi = -2 * xd;                                          // km a la izquierda
+    const m = 46, x0 = m, x1 = W - 14;
+    const sx = (km) => x0 + (km - xi) / (xd - xi) * (x1 - x0);
+    // panel superior: espesor
+    const t1 = 22, b1 = Math.round(Hh * 0.52), t2 = b1 + 30, b2 = Hh - 26;
+    const sy1 = (h) => t1 + h / (1.15 * H) * (b1 - t1);
+    c.font = '12px ' + css('--sans');
+    c.strokeStyle = css('--muted'); c.lineWidth = 1;
+    c.beginPath(); c.moveTo(x0, t1); c.lineTo(x1, t1); c.stroke();
+    c.fillStyle = css('--muted'); c.fillText('superficie', x1 - 62, t1 - 6);
+    // estado inicial (escalón)
+    c.setLineDash([5, 4]); c.beginPath(); c.moveTo(x0, sy1(H)); c.lineTo(sx(0), sy1(H)); c.lineTo(sx(0), t1); c.stroke(); c.setLineDash([]);
+    // estado final
+    c.beginPath(); c.moveTo(x0, t1);
+    for (let i = 0; i <= 300; i++) {
+      const km = xi + (R / 1e3 - xi) * i / 300;
+      const h = H * (1 - Math.exp((km * 1e3 - R) / R));
+      c.lineTo(sx(km), sy1(Math.max(h, 0)));
+    }
+    c.lineTo(sx(R / 1e3), t1); c.closePath();
+    c.globalAlpha = 0.25; c.fillStyle = css('--link'); c.fill(); c.globalAlpha = 1;
+    c.strokeStyle = css('--link'); c.lineWidth = 2; c.stroke(); c.lineWidth = 1;
+    c.fillStyle = css('--fg'); c.fillText('agua ligera', x0 + 6, t1 + 16);
+    c.fillStyle = css('--muted'); c.fillText('h (inicial: guiones)', x0 + 6, sy1(H) + 16);
+    c.fillText(`${H} m`, 4, sy1(H) + 4);
+    // panel inferior: velocidad
+    const vmax = cg;
+    const sy2 = (v) => t2 + (-v) / (1.15 * vmax) * (b2 - t2);
+    c.strokeStyle = css('--muted'); c.beginPath(); c.moveTo(x0, sy2(0)); c.lineTo(x1, sy2(0)); c.stroke();
+    c.strokeStyle = css('--mal'); c.lineWidth = 2; c.beginPath();
+    for (let i = 0; i <= 300; i++) {
+      const km = xi + (R / 1e3 - xi) * i / 300;
+      const v = -cg * Math.exp((km * 1e3 - R) / R);
+      if (i === 0) c.moveTo(sx(km), sy2(v)); else c.lineTo(sx(km), sy2(v));
+    }
+    c.stroke(); c.lineWidth = 1;
+    c.fillStyle = css('--muted');
+    c.fillText('v (negativa: hacia −y)', x0 + 6, t2 + 12);
+    c.fillText(`−${vmax.toFixed(2)} m/s`, 2, sy2(-vmax) + 4);
+    // eje x
+    c.fillStyle = css('--muted');
+    for (const km of [xi, xi / 2, 0, xd / 2, xd]) {
+      const X = sx(km); c.fillText(`${km} km`, Math.min(X - 14, x1 - 46), Hh - 8);
+      c.beginPath(); c.moveTo(X, b2); c.lineTo(X, b2 + 4); c.stroke();
+    }
+    c.strokeStyle = css('--fg'); c.setLineDash([2, 3]); c.beginPath(); c.moveTo(sx(R / 1e3), t1); c.lineTo(sx(R / 1e3), b2); c.stroke(); c.setLineDash([]);
+    c.fillStyle = css('--fg'); c.fillText('frente: x = R', Math.min(sx(R / 1e3) + 4, x1 - 80), b1 + 18);
+    document.getElementById('fr-lect').textContent =
+      `g' = ${gp.toFixed(4)} m/s² · R = d = ${(R / 1e3).toFixed(1)} km · v máx = √(g'H) = ${cg.toFixed(2)} m/s · ` +
+      `ΔEP = ρ0g'H²R/4 = ${(1025 * gp * H * H * R / 4).toExponential(2)} J/m · EC = ΔEP/3`;
+  }
+  [sd, sh, sl].forEach((s) => s.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

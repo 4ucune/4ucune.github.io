@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>00 · Rotación, estratificación y escalas · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">00 · Rotación, estratificación y escalas</div>
+  <ol>
+    <li><a href="#intro">Dos ingredientes</a></li>
+    <li><a href="#escalas">Escalas de movimiento</a></li>
+    <li><a href="#rotacion">¿Cuándo importa la rotación?</a></li>
+    <li><a href="#estratificacion">¿Cuándo importa la estratificación?</a></li>
+    <li><a href="#natural">Una escala natural de longitud</a></li>
+    <li><a href="#fenomenos">Océano y atmósfera</a></li>
+    <li><a href="#numeros">Números adimensionales</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 00</span><h1 id="intro">Rotación, estratificación y escalas</h1></div>
+
+<p class="lead">La dinámica de fluidos geofísicos usa las mismas leyes que la mecánica de fluidos de la ingeniería. Lo que la distingue son dos ingredientes: <strong class="c">la rotación del planeta y la estratificación del fluido</strong> (C-R, secc. 1.3). Casi todo lo que estudia este curso, desde el balance geostrófico hasta las ondas de Rossby, es una consecuencia de uno de ellos o de los dos juntos. Este módulo responde una pregunta previa: ¿a partir de qué tamaño y de qué lentitud un movimiento empieza a sentirlos?</p>
+
+<p>La rotación introduce en las ecuaciones, vistas desde la Tierra, dos aceleraciones que se pueden interpretar como fuerzas: la de Coriolis y la centrífuga. Aunque la centrífuga es la más intuitiva, la asociada a la rotación del planeta no juega ningún papel en los flujos geofísicos; la de Coriolis, en cambio, es decisiva (C-R, secc. 1.3; el módulo 01 explica por qué). Uno de sus efectos más sorprendentes es que le da al fluido una cierta <strong>rigidez vertical</strong>: en un fluido homogéneo que rota rápido, las partículas de una misma vertical se mueven juntas y la columna conserva su alineación. G. I. Taylor llegó a ese resultado con argumentos matemáticos y, sin creerlo, lo comprobó en el laboratorio: una gota de tinta en un tanque que rota se convierte, en pocas vueltas, en cortinas verticales, las <em>cortinas de Taylor</em> (C-R, pp. 5–7). El océano no rota tan rápido ni es tan homogéneo como para mostrar esa rigidez perfecta, pero la tendencia existe: en el Atlántico norte occidental se han observado corrientes que se extienden 4000 m en la vertical sin cambios importantes de magnitud ni de dirección (Schmitz, 1980, citado por C-R, p. 6).</p>
+
+<p>La estratificación aparece porque los fluidos naturales tienen densidades distintas: aire cálido y frío, agua dulce y salada. La gravedad tiende a bajar lo pesado y subir lo liviano, y en equilibrio el fluido queda en capas horizontales. Cuando el movimiento perturba ese equilibrio, la gravedad trata de restaurarlo y aparecen ondas internas. Un ejemplo célebre son las <em>aguas muertas</em>: los barcos que navegaban sobre una capa delgada de agua dulce encima de agua salada sentían una resistencia enorme sin que se viera ninguna ola. Fridtjof Nansen lo documentó en el <em>Fram</em>, y V. W. Ekman mostró en el laboratorio que el barco generaba ondas internas en la interfaz, invisibles en la superficie, que se llevaban su energía (Ekman, 1904, citado por C-R, p. 7).</p>
+
+<h2 id="escalas">Escalas de movimiento</h2>
+<p>Para saber si un proceso importa en una situación dada, la dinámica de fluidos geofísicos usa <strong>escalas de movimiento</strong>: cantidades con dimensiones que indican el orden de magnitud de las variables. No son valores precisos, sino estimaciones. Las principales son una longitud \(L\), una velocidad \(U\) y un tiempo \(T\); para la estratificación se añaden la densidad media \(\rho_0\), el rango de variación de densidad \(\Delta\rho\) y la altura \(H\) en la que ocurre esa variación (C-R, secc. 1.4).</p>
+<p>Cushman-Roisin y Beckers dan tres ejemplos. En las aguas muertas, \(L\) es la eslora del barco, \(U\) su velocidad y \(T = L/U\); la densidad es \(\rho_0 = 1025\) kg/m³, la diferencia entre capas \(\Delta\rho = 1\) kg/m³ y el espesor de la capa superior \(H = 5\) m. Para el huracán Frances (2004), de unos 830 km de diámetro: \(L = 800\) km, \(U = 60\) m/s y \(T = 2\times10^5\) s, porque su trayectoria cambia apreciablemente en unos dos días. Para la Gran Mancha Roja de Júpiter, \(L = 10\,000\) km y \(U = 100\) m/s, pero el tiempo es ambiguo: puede ser \(L/U = 10^5\) s o el tiempo que tarda el vórtice en desplazarse una distancia igual a su tamaño, \(10^7\) s. La elección depende de qué proceso se quiera estudiar (C-R, pp. 7–10).</p>
+<p class="nota">Elegir escalas es más un arte que una ciencia (C-R, p. 10). Los errores pequeños no importan, porque las escalas solo orientan; una escala muy equivocada suele producir contradicciones evidentes más adelante en el análisis.</p>
+
+<h2 id="rotacion">¿Cuándo importa la rotación?</h2>
+<p>La velocidad angular de la Tierra combina dos giros: uno diario sobre sí misma y uno anual alrededor del Sol. Por eso su valor corresponde al <strong>día sideral</strong>, el tiempo entre dos pasos de una estrella lejana por la misma posición en el cielo, de 23 h 56 min 4.1 s (C-R, ec. 1.1):</p>
+$$\Omega = \frac{2\pi}{24\ \text{h}} + \frac{2\pi}{365.24\ \text{días}} = \frac{2\pi}{1\ \text{día sideral}} = 7.2921\times10^{-5}\ \text{s}^{-1}.$$
+<p>Si un movimiento evoluciona en un tiempo comparable o mayor que una rotación, el fluido la siente. El primer criterio compara el periodo de rotación con la escala de tiempo del movimiento (C-R, ec. 1.2):</p>
+$$\omega = \frac{\text{tiempo de una revolución}}{\text{escala de tiempo del movimiento}} = \frac{2\pi}{\Omega T}.$$
+<p>Si \(\omega \lesssim 1\), la rotación importa: en la Tierra, para movimientos de más de un día. Pero un movimiento rápido y muy extenso también puede sentirla. El segundo criterio, por lo general más útil, compara el periodo de rotación con el tiempo que tarda una partícula en recorrer la distancia \(L\) a la velocidad \(U\) (C-R, ec. 1.3):</p>
+$$\epsilon = \frac{2\pi/\Omega}{L/U} = \frac{2\pi U}{\Omega L}.$$
+<p>Si \(\epsilon \lesssim 1\), la rotación importa. Despejando, la condición es \(U \lesssim \Omega L/2\pi\): cuanto más grande es el movimiento, más rápido puede ir y seguir sintiendo la rotación.</p>
+
+<div class="py" data-titulo="la velocidad angular de la Tierra y la tabla 1.1 de Cushman-Roisin"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+dia_sideral = 23 * 3600 + 56 * 60 + 4.1                  # s
+Omega = 2 * np.pi / dia_sideral
+print(f"Ω con el día sideral     = {Omega:.4e} 1/s")
+print(f"Ω con 24 h + 1 vuelta/año = {2*np.pi/86400 + 2*np.pi/(365.24*86400):.4e} 1/s")
+print(f"Ω con el día solar (24 h) = {2*np.pi/86400:.4e} 1/s  (error de {100*(1 - 86164.1/86400):.2f} %)")
+
+# Velocidad máxima para la que la rotación importa: ε = 2πU/(ΩL) ≤ 1  →  U ≤ ΩL/2π
+print("\n      L        U máxima (ε ≤ 1)")
+for L in [1, 10, 100, 1e3, 1e4, 1e5, 1e6, 6.371e6]:
+    U = Omega * L / (2 * np.pi)
+    txt = f"{U*1e3:.3f} mm/s" if U < 0.01 else (f"{U*100:.1f} cm/s" if U < 1 else f"{U:.0f} m/s")
+    print(f"{L:>11,.0f} m   {txt}")
+</textarea></div>
+
+<p>El resultado reproduce la tabla 1.1 de Cushman-Roisin y Beckers. En la ingeniería la desigualdad casi nunca se cumple: el agua que pasa a 5 m/s por una turbina de 1 m da \(\epsilon \sim 4\times10^5\), y el aire sobre el ala de 5 m de un avión a 100 m/s, \(\epsilon \sim 2\times10^6\). Incluso vaciar una bañera queda fuera de la dinámica de fluidos geofísicos. En cambio, una corriente oceánica de 10 cm/s que serpentea a lo largo de 10 km, o un viento de 10 m/s en un anticiclón de 1000 km, sí cumplen \(\epsilon \lesssim 1\): <strong>en los flujos geofísicos, la rotación suele importar</strong> (C-R, p. 11).</p>
+
+<h2 id="estratificacion">¿Cuándo importa la estratificación?</h2>
+<p>La importancia de la estratificación se mide comparando energías. Perturbar la estratificación consiste, en el caso típico, en subir una partícula de densidad \(\rho_0 + \Delta\rho\) una altura \(H\) y, para conservar el volumen, bajar otra de densidad \(\rho_0\) la misma altura. La energía potencial por unidad de volumen aumenta en</p>
+$$(\rho_0 + \Delta\rho)\,gH - \rho_0\,gH = \Delta\rho\,gH,$$
+<p>mientras que la energía cinética disponible es \(\tfrac12\rho_0U^2\). El cociente (C-R, ec. 1.4)</p>
+$$\sigma = \frac{\tfrac12\rho_0 U^2}{\Delta\rho\,gH}$$
+<p>se interpreta así (C-R, pp. 12–13):</p>
+<ul>
+  <li>\(\sigma \sim 1\): perturbar la estratificación consume buena parte de la energía cinética y modifica el flujo. La estratificación importa.</li>
+  <li>\(\sigma \ll 1\): no hay energía cinética suficiente para perturbar la estratificación, y esta <strong>restringe fuertemente</strong> el flujo.</li>
+  <li>\(\sigma \gg 1\): la energía potencial cambia a muy bajo costo y la estratificación apenas afecta el movimiento.</li>
+</ul>
+<p>Es decir, \(\sigma\) es para la estratificación lo que \(\epsilon\) es para la rotación: la estratificación no se puede ignorar cuando \(\sigma \lesssim 1\).</p>
+
+<h2 id="natural">Una escala natural de longitud</h2>
+<p>El caso más interesante es aquel en que la rotación y la estratificación importan a la vez sin que ninguna domine: \(\epsilon \sim 1\) y \(\sigma \sim 1\). Sin los factores \(2\pi\) y \(\tfrac12\), que son secundarios en un análisis de escala, eso da (C-R, ec. 1.5)</p>
+$$U \sim \Omega L \qquad\text{y}\qquad U \sim \sqrt{\frac{\Delta\rho}{\rho_0}\,gH}.$$
+<p>Eliminando \(U\) aparece una longitud fundamental (C-R, ec. 1.6):</p>
+$$L \sim \frac{1}{\Omega}\sqrt{\frac{\Delta\rho}{\rho_0}\,gH}.$$
+<p>En un fluido con densidad media \(\rho_0\) y variación \(\Delta\rho\) en una altura \(H\), sobre un planeta que rota con \(\Omega\) y tiene gravedad \(g\), esa es la escala en la que preferentemente ocurren los movimientos. Esta misma combinación reaparecerá en el curso con otro nombre, el <strong>radio de deformación</strong>, cuando se estudien el ajuste geostrófico y los modelos de capas.</p>
+
+<div class="py" data-titulo="la escala natural en el océano y en la atmósfera"><textarea>
+g = 9.81
+
+def escala_natural(rho0, drho, H):
+    U = np.sqrt(drho / rho0 * g * H)        # C-R, ec. 1.5
+    L = U / Omega                            # C-R, ec. 1.6
+    return L, U
+
+for nombre, rho0, drho, H in [("atmósfera", 1.2, 0.03, 5000),
+                              ("océano",    1028, 2.0, 1000)]:
+    L, U = escala_natural(rho0, drho, H)
+    print(f"{nombre:10s}  ρ0 = {rho0:6g}  Δρ = {drho:4g}  H = {H:5d} m  →  L ≈ {L/1e3:4.0f} km,  U ≈ {U:4.1f} m/s")
+
+# ¿Cómo cambia L en el océano con la diferencia de densidad y el espesor de la capa?
+drho = np.linspace(0.2, 5, 100)
+fig, ax = plt.subplots()
+for H in [100, 500, 1000, 4000]:
+    ax.plot(drho, escala_natural(1028, drho, H)[0] / 1e3, label=f"H = {H} m")
+ax.set_xlabel("Δρ (kg/m³)"); ax.set_ylabel("L (km)")
+ax.set_title("Escala natural de longitud en el océano")
+ax.legend()
+plt.show()
+</textarea></div>
+
+<p>Con valores típicos de la Tierra, Cushman-Roisin y Beckers obtienen unos 500 km y 30 m/s en la atmósfera, y unos 60 km y 4 m/s en el océano. Son estimaciones gruesas, pero reconocibles: el tamaño y la velocidad de los sistemas del tiempo atmosférico, y el ancho y la velocidad de las grandes corrientes de la parte superior del océano (C-R, p. 13). <strong>Los movimientos del océano son mucho más pequeños que los de la atmósfera</strong> porque su estratificación relativa, \(\Delta\rho/\rho_0\), es mucho menor.</p>
+
+<h2 id="fenomenos">Océano y atmósfera</h2>
+<p>La tabla 1.2 de Cushman-Roisin y Beckers resume las escalas de los fenómenos oceánicos que estudia la dinámica de fluidos geofísicos. La regla general es que los movimientos del océano son más lentos y algo más confinados que los de la atmósfera, y evolucionan más despacio (C-R, secc. 1.7). La figura sitúa cada fenómeno en el plano de longitud y velocidad, junto con la recta en que \(U/\Omega L = 1\).</p>
+
+<div class="py" data-titulo="los fenómenos oceánicos de la tabla 1.2 en el plano L–U"><textarea>
+# Tabla 1.2 de C-R (parte oceánica): rangos de L (m) y U (m/s); "escala de cuenca" ≈ 1000–10 000 km
+oceano = {
+    "microturbulencia":    ((0.01, 1),    (0.01, 0.1)),
+    "ondas internas":      ((1e3, 2e4),   (0.05, 0.5)),
+    "mareas":              ((1e6, 1e7),   (1, 100)),
+    "surgencia costera":   ((1e3, 1e4),   (0.1, 1)),
+    "frentes":             ((1e3, 2e4),   (0.5, 5)),
+    "remolinos":           ((5e3, 1e5),   (0.1, 1)),
+    "corrientes mayores":  ((5e4, 5e5),   (0.5, 2)),
+    "giros de gran escala":((1e6, 1e7),   (0.01, 0.1)),
+}
+fig, ax = plt.subplots(figsize=(7.2, 4.6))
+for k, (nombre, ((L0, L1), (U0, U1))) in enumerate(oceano.items()):
+    ax.add_patch(plt.Rectangle((L0, U0), L1 - L0, U1 - U0, alpha=0.25, color=f"C{k % 5}"))
+    ax.text(np.sqrt(L0 * L1), np.sqrt(U0 * U1), nombre, ha="center", va="center", fontsize=8)
+Ls = np.logspace(-2, 7.5, 50)
+ax.plot(Ls, Omega * Ls, "k--", lw=1, label="U = ΩL  (Ro = 1)")
+ax.plot(Ls, Omega * Ls / (2 * np.pi), "k:", lw=1, label="U = ΩL/2π  (ε = 1)")
+ax.set_xscale("log"); ax.set_yscale("log")
+ax.set_xlim(1e-2, 3e7); ax.set_ylim(1e-3, 300)
+ax.set_xlabel("L (m)"); ax.set_ylabel("U (m/s)")
+ax.set_title("Debajo de las rectas, la rotación importa")
+ax.legend(loc="upper left")
+plt.show()
+
+for nombre, ((L0, L1), (U0, U1)) in oceano.items():
+    L, U = np.sqrt(L0 * L1), np.sqrt(U0 * U1)          # valor central (media geométrica)
+    print(f"{nombre:22s}  Ro = U/ΩL ≈ {U / (Omega * L):9.2g}")
+</textarea></div>
+
+<p>Para las mareas y los giros, que la tabla describe como de "escala de cuenca", aquí se tomó un rango de 1000 a 10&nbsp;000 km. Los giros, las mareas, las corrientes mayores y los remolinos quedan por debajo de la recta \(\mathrm{Ro} = 1\): en ellos la rotación domina. Las ondas internas y la surgencia costera quedan cerca de la recta. Los frentes, estrechos y rápidos, quedan por encima en el centro de su rango, aunque los más anchos y lentos de la tabla caen por debajo. Solo la microturbulencia queda muy lejos.</p>
+
+<div class="demo" id="demo-escalas">
+  <div class="t">¿Siente la rotación este movimiento?</div>
+  <canvas width="700" height="380"></canvas>
+  <div class="ctl">
+    <label>L <input type="range" id="k-L" min="-1" max="7" step="0.05" value="4"> <span id="k-L-v"></span></label>
+    <label>U <input type="range" id="k-U" min="-3" max="2" step="0.05" value="-1"> <span id="k-U-v"></span></label>
+  </div>
+  <div class="lect" id="k-lect"></div>
+</div>
+
+<p>Además de las escalas, el océano y la atmósfera difieren en cómo se fuerzan. La atmósfera es, a grandes rasgos, una máquina térmica: la radiación solar calienta los continentes y el océano, que calientan el aire desde abajo, y la convección resultante mueve los vientos. El océano, en cambio, tiene varios forzamientos: las fuerzas periódicas de la Luna y el Sol, que generan las mareas; el esfuerzo del viento, que mueve la mayoría de las corrientes; y los flujos de calor, evaporación y precipitación, que modifican las corrientes del viento o producen otras. También hay diferencias de geometría: muchos procesos oceánicos se deben a las fronteras laterales, continentes e islas, que casi no existen en la atmósfera (C-R, secc. 1.7).</p>
+<p class="nota">Un detalle de lenguaje que confunde a menudo: los meteorólogos nombran los vientos por la dirección de donde vienen (un viento "del este" sopla hacia el oeste), mientras que los oceanógrafos nombran las corrientes por la dirección hacia donde van (una corriente "hacia el oeste"). Para los movimientos verticales ambos usan "hacia arriba" y "hacia abajo" (C-R, p. 16).</p>
+
+<h2 id="numeros">Números adimensionales</h2>
+<p>Los criterios anteriores son una versión intuitiva de un procedimiento más sistemático, que el módulo 03 desarrolla: escribir las ecuaciones de movimiento, estimar el tamaño de cada término con las escalas y dividir todos por el término de Coriolis, que es central en la dinámica de fluidos geofísicos. Los cocientes resultantes son números adimensionales con nombre propio (C-R, secc. 4.5):</p>
+<table>
+  <tr><th>Número</th><th>Definición</th><th>Compara</th></tr>
+  <tr><td>Rossby temporal</td><td>\(\mathrm{Ro}_T = \dfrac{1}{\Omega T}\)</td><td>la variación local de la velocidad con Coriolis (ec. 4.23)</td></tr>
+  <tr><td>Rossby</td><td>\(\mathrm{Ro} = \dfrac{U}{\Omega L}\)</td><td>la advección con Coriolis (ec. 4.24)</td></tr>
+  <tr><td>Ekman</td><td>\(\mathrm{Ek} = \dfrac{\nu_E}{\Omega H^2}\)</td><td>la fricción vertical con Coriolis (ec. 4.25)</td></tr>
+  <tr><td>Richardson</td><td>\(\mathrm{Ri} = \dfrac{\Delta\rho\,gH}{\rho_0U^2}\)</td><td>la estratificación con la energía cinética (ec. 4.27)</td></tr>
+</table>
+<p>\(\mathrm{Ro}_T\) y \(\mathrm{Ro}\) son, salvo el factor \(2\pi\), los cocientes \(\omega\) y \(\epsilon\) de antes, y en la dinámica de fluidos geofísicos son de orden uno o menores. Gill (1982, ec. 12.2.27) define el número de Rossby con el parámetro de Coriolis de la latitud de interés, \(\mathrm{Ro} = v_0/f_0L\), y señala que también se le llama número de Kibel', por quien lo introdujo en 1940. Las dos definiciones difieren en un factor \(2\sin\varphi\), que es de orden uno lejos del ecuador. Por su parte, \(\mathrm{Ri}\) es \(1/2\sigma\): puede ser mucho menor, del orden o mucho mayor que uno, según que la estratificación sea despreciable, importante o dominante (C-R, p. 101).</p>
+<p>En \(\mathrm{Ek}\), \(\nu_E\) es una viscosidad turbulenta vertical, mucho mayor que la molecular (módulo 13). El número de Ekman es pequeño: con \(\nu_E = 10^{-2}\) m²/s y \(H = 100\) m, \(\mathrm{Ek} = 1.4\times10^{-2}\); en un experimento de laboratorio con agua (\(\nu = 10^{-6}\) m²/s), \(\Omega = 4\) s⁻¹ y \(H = 20\) cm, es aún menor, \(6\times10^{-6}\). Aun así, la fricción no se puede eliminar, porque crea una capa límite muy importante, la capa de Ekman (módulo 14; C-R, p. 100).</p>
+<p>¿Y el número de Reynolds, que en la mecánica de fluidos clásica compara la inercia con la fricción? En la dinámica de fluidos geofísicos cada fuerza se compara con Coriolis, y el Reynolds resulta una combinación de los números anteriores y de la razón de aspecto \(H/L\) (C-R, ec. 4.26):</p>
+$$\mathrm{Re} = \frac{UL}{\nu_E} = \frac{U}{\Omega L}\cdot\frac{\Omega H^2}{\nu_E}\cdot\frac{L^2}{H^2} = \frac{\mathrm{Ro}}{\mathrm{Ek}}\left(\frac{L}{H}\right)^2.$$
+<p>Como \(\mathrm{Ro}\) es de orden uno o algo menor, y tanto \(\mathrm{Ek}\) como \(H/L\) son mucho menores que uno, <strong>el número de Reynolds de los flujos geofísicos es enorme</strong>, incluso con la viscosidad turbulenta en lugar de la molecular.</p>
+
+<div class="py" data-titulo="Rossby, Ekman y Reynolds de una corriente oceánica"><textarea>
+def numeros(U, L, H, nuE, T=None):
+    Ro = U / (Omega * L)
+    Ek = nuE / (Omega * H**2)
+    Re = U * L / nuE
+    return Ro, Ek, Re
+
+U, L, H, nuE = 1.0, 1e5, 1000, 1e-2          # una corriente de 1 m/s, 100 km de ancho, 1000 m de espesor
+Ro, Ek, Re = numeros(U, L, H, nuE)
+print(f"Ro = {Ro:.3f}   Ek = {Ek:.2e}   Re = UL/ν = {Re:.2e}")
+print(f"Ro/Ek · (L/H)² = {Ro / Ek * (L / H)**2:.2e}   (C-R, ec. 4.26: debe coincidir con Re)")
+
+# Los dos ejemplos de Ekman de C-R, p. 100
+print(f"\nEk océano (ν_E = 1e-2, H = 100 m)      = {1e-2 / (7.3e-5 * 100**2):.2e}")
+print(f"Ek laboratorio (ν = 1e-6, Ω = 4, H = 0.2) = {1e-6 / (4 * 0.2**2):.1e}")
+</textarea></div>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Una corriente oceánica de 10 cm/s serpentea a lo largo de unos 10 km. ¿Importa la rotación de la Tierra?</div>
+  <button data-fb="Con U = 0.1 m/s y L = 10 km, ε = 2πU/ΩL ≈ 0.9, que no es mucho mayor que uno.">No, porque su velocidad es pequeña</button>
+  <button data-ok data-fb="Correcto: ε = 2π(0.1)/(7.29×10⁻⁵ × 10⁴) ≈ 0.86 ≲ 1. Es uno de los ejemplos de C-R (p. 11).">Sí, porque ε = 2πU/ΩL es del orden de uno</button>
+  <button data-fb="La rotación importa en cualquier latitud; lo que decide es el tamaño y la lentitud del movimiento.">Solo si está en latitudes altas</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Para un flujo con σ = ½ρ₀U²/(ΔρgH) ≪ 1, ¿qué papel juega la estratificación?</div>
+  <button data-fb="Es al revés: con σ ≫ 1 la estratificación apenas afecta el flujo.">Ninguno: el flujo la ignora</button>
+  <button data-ok data-fb="Correcto: no hay energía cinética suficiente para perturbarla, así que la estratificación restringe fuertemente el movimiento (C-R, p. 12).">Domina: restringe fuertemente el movimiento</button>
+  <button data-fb="σ ≪ 1 significa poca energía cinética frente a la potencial necesaria para mezclar.">Hace que el flujo se mezcle con facilidad</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Un meteorólogo reporta "viento del oeste" y un oceanógrafo "corriente hacia el oeste". ¿Van en la misma dirección?</div>
+  <button data-fb="El viento se nombra por su origen y la corriente por su destino.">Sí, los dos van hacia el oeste</button>
+  <button data-ok data-fb="Correcto: el viento del oeste sopla hacia el este; la corriente hacia el oeste va hacia el oeste (C-R, p. 16).">No: el viento va hacia el este y la corriente hacia el oeste</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · La bañera y el remolino del desagüe (C-R, p. 11)</span>
+<p>Una bañera de 1 m se vacía con velocidades del orden de 1 cm/s en unos 1000 s. Calcula \(\omega\) y \(\epsilon\). ¿Puede la rotación de la Tierra decidir hacia qué lado gira el remolino del desagüe?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+L, U, T = 1.0, 0.01, 1000.0
+w = 2 * np.pi / (Omega * T)
+e = 2 * np.pi * U / (Omega * L)
+print(f"ω = {w:.0f}   ε = {e:.0f}")
+</textarea></div>
+<p>\(\omega \approx 90\) y \(\epsilon \approx 900\), ambos mucho mayores que uno: la rotación de la Tierra es irrelevante frente a cualquier asimetría de la bañera o a la rotación que tenga el agua al empezar. Vaciar una bañera no cae dentro de la dinámica de fluidos geofísicos (C-R, p. 11).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Ingeniería frente a geofísica (C-R, p. 11)</span>
+<p>Calcula \(\epsilon\) para (a) agua que pasa a 5 m/s por una turbina de 1 m de diámetro, (b) aire sobre el ala de 5 m de un avión a 100 m/s y (c) un viento de 10 m/s en un anticiclón de 1000 km.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+for nombre, U, L in [("turbina", 5, 1), ("ala de avión", 100, 5), ("anticiclón", 10, 1e6)]:
+    print(f"{nombre:12s}  ε = {2 * np.pi * U / (Omega * L):.2g}")
+</textarea></div>
+<p>(a) \(\epsilon \approx 4\times10^5\) y (b) \(\approx 2\times10^6\): la rotación es irrelevante. (c) \(\epsilon \approx 0.9\): la rotación importa.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Una termoclina y su estratificación</span>
+<p>Una corriente de 10 cm/s fluye en una capa de 1000 m con \(\Delta\rho = 2\) kg/m³ y \(\rho_0 = 1028\) kg/m³. (a) Calcula \(\sigma\) y \(\mathrm{Ri}\). (b) ¿Qué velocidad haría falta para que \(\sigma = 1\)? (c) Calcula la escala natural de longitud con estos valores.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+rho0, drho, H, U = 1028, 2.0, 1000, 0.1
+sigma = 0.5 * rho0 * U**2 / (drho * g * H)
+Ri = drho * g * H / (rho0 * U**2)
+U1 = np.sqrt(2 * drho * g * H / rho0)
+print(f"σ = {sigma:.1e}   Ri = {Ri:.0f}   (Ri = 1/2σ: {1/(2*sigma):.0f})")
+print(f"U para σ = 1: {U1:.1f} m/s")
+print(f"escala natural: L ≈ {escala_natural(rho0, drho, H)[0]/1e3:.0f} km")
+</textarea></div>
+<p>(a) \(\sigma \approx 2.6\times10^{-4}\) y \(\mathrm{Ri} \approx 1900\): la estratificación domina. (b) Harían falta unos 6 m/s, mucho más que cualquier corriente oceánica de gran escala. (c) Unos 60 km, el valor de C-R para el océano.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 4 · El número de Reynolds de una corriente de frontera</span>
+<p>Para una corriente de 1 m/s, 100 km de ancho y 1000 m de espesor, con \(\nu_E = 10^{-2}\) m²/s, calcula \(\mathrm{Re}\) de dos maneras: directamente y con \(\mathrm{Ro}\), \(\mathrm{Ek}\) y \(L/H\). ¿Cuánto valdría con la viscosidad molecular del agua, \(10^{-6}\) m²/s?</p>
+<details><summary>Ver solución</summary>
+<p>El tercer bloque del módulo da \(\mathrm{Re} = 10^7\) por los dos caminos (\(\mathrm{Ro} \approx 0.14\), \(\mathrm{Ek} \approx 1.4\times10^{-4}\), \((L/H)^2 = 10^4\)). Con la viscosidad molecular, \(\mathrm{Re} = UL/\nu = 10^{11}\): cuatro órdenes de magnitud más. Por eso en el océano la fricción molecular nunca es la que importa a gran escala, y hace falta una viscosidad turbulenta (módulo 13).</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · La Gran Mancha Roja de Júpiter (adaptado de C-R, problema 1-4)</span>
+<p>La Gran Mancha Roja está centrada a 22°S, abarca unos 12° de latitud y tiene vientos de unos 100 m/s. El radio ecuatorial de Júpiter es 71 400 km y su velocidad de rotación, \(1.763\times10^{-4}\) s\(^{-1}\). Con el parámetro \(\epsilon = 2\pi U/(\Omega L)\) de este módulo, y también con el número de Rossby \(U/(|f|L)\), decide si la rotación del planeta influye en la mancha.</p>
+<details><summary>Ver solución</summary>
+<p><strong>La escala de longitud.</strong> Un grado de latitud mide \(R\pi/180\), así que 12° son \(L = 12\pi R/180 \approx 1.5\times10^7\) m.</p>
+<p><strong>El parámetro de rotación.</strong> \(\epsilon = 2\pi U/(\Omega L) = 2\pi\cdot100/(1.763\times10^{-4}\cdot1.5\times10^{7}) \approx 0.24\). Es menor que 1: una partícula tarda más en recorrer la mancha que lo que tarda el planeta en dar una vuelta, y la rotación importa.</p>
+<p><strong>El número de Rossby.</strong> A 22°S, \(|f| = 2\Omega\sin 22^\circ \approx 1.3\times10^{-4}\) s\(^{-1}\), y \(Ro = U/(|f|L) \approx 0.05\). Las dos medidas dicen lo mismo, porque \(\epsilon = 4\pi|\sin\varphi|\,Ro\): la mancha es un remolino casi geostrófico, a pesar de sus vientos de 360 km/h.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+R, Om, U = 71.4e6, 1.763e-4, 100.0
+L = 12 * np.pi / 180 * R
+eps = 2 * np.pi * U / (Om * L)
+f = 2 * Om * np.sin(np.radians(22))
+print(f"L = {L:.3e} m, ε = {eps:.3f}, f = {f:.3e} s⁻¹, Ro = {U/(f*L):.4f}")
+print("¿ε = 4π sinφ Ro?", np.isclose(eps, 4 * np.pi * np.sin(np.radians(22)) * U / (f * L)))
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · La brisa marina (adaptado de C-R, problema 1-3)</span>
+<p>La brisa marina sopla del mar hacia la tierra de día y se invierte de noche: su escala de tiempo es un día. Usa el parámetro temporal \(\omega = 2\pi/(\Omega T)\) para decidir si un modelo de brisa debe incluir la rotación de la Tierra. ¿Por qué el resultado no depende de la latitud a la que se calcule \(\omega\), aunque sí dependa de ella el efecto de la rotación?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(T = 24\) h y \(\Omega = 2\pi/(1\ \text{día sideral})\), \(\omega = 2\pi/(\Omega T) = (1\ \text{día sideral})/(24\ \text{h}) \approx 0.997\). Es de orden uno: la brisa cambia en el mismo tiempo en que la Tierra da una vuelta, así que la rotación no se puede despreciar, y el modelo debe incluirla.</p>
+<p>\(\omega\) compara escalas de tiempo y no mira la latitud. La parte de la rotación que actúa sobre movimientos horizontales es \(f = 2\Omega\sin\varphi\), que se anula en el ecuador. Por eso el criterio es necesario pero no suficiente: cerca del ecuador, con \(|f|T/(2\pi) = 2\sin\varphi/\omega\) pequeño, la brisa sentiría poco la rotación aunque \(\omega \approx 1\).</p>
+<div class="py" data-titulo="problema 2"><textarea>
+Om = 7.2921e-5
+omega = 2 * np.pi / (Om * 24 * 3600)
+print(f"ω = {omega:.4f}")
+for lat in [5, 20, 45]:
+    print(f"lat {lat:2d}°: |f|·T/2π = {2*Om*np.sin(np.radians(lat))*86400/(2*np.pi):.3f}")
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="index.html">← Temario</a><a href="m01-rotacion.html">01 · Ecuaciones en un sistema en rotación →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-escalas canvas');
+  const sL = document.getElementById('k-L'), sU = document.getElementById('k-U');
+  const Om = 7.2921e-5;
+  // Tabla 1.2 de C-R (océano): [nombre, L0, L1, U0, U1]
+  const F = [['microturbulencia', 0.01, 1, 0.01, 0.1], ['ondas internas', 1e3, 2e4, 0.05, 0.5], ['mareas', 1e6, 1e7, 1, 100],
+    ['surgencia costera', 1e3, 1e4, 0.1, 1], ['frentes', 1e3, 2e4, 0.5, 5], ['remolinos', 5e3, 1e5, 0.1, 1],
+    ['corrientes mayores', 5e4, 5e5, 0.5, 2], ['giros de gran escala', 1e6, 1e7, 0.01, 0.1]];
+  const fmtL = (L) => L >= 1e3 ? (L / 1e3).toPrecision(2) + ' km' : L.toPrecision(2) + ' m';
+  const fmtU = (U) => U >= 1 ? U.toPrecision(2) + ' m/s' : (U * 100).toPrecision(2) + ' cm/s';
+  function dibujar() {
+    const L = 10 ** +sL.value, U = 10 ** +sU.value;
+    document.getElementById('k-L-v').textContent = fmtL(L);
+    document.getElementById('k-U-v').textContent = fmtU(U);
+    const xs = [0.1, 1e7];
+    const series = F.map(([, a, b, c, d], k) => ({ x: [a, b, b, a, a], y: [c, c, d, d, c], color: k % 5, ancho: 1 }));
+    series.push({ x: xs, y: xs.map((x) => Om * x), color: 4, ancho: 1.5, guiones: [5, 4], nombre: 'Ro = 1' });
+    series.push({ x: [L], y: [U], color: 1, puntos: 7, soloPuntos: true, nombre: 'tu movimiento' });
+    const textos = [{ x: 1, y: 0.13, t: 'microturbulencia' }, { x: 1.3e3, y: 0.035, t: 'ondas internas' }, { x: 3e2, y: 0.4, t: 'surgencia' },
+      { x: 3e3, y: 6.8, t: 'frentes' }, { x: 2.2e5, y: 0.07, t: 'remolinos' }, { x: 1.6e5, y: 2.8, t: 'corrientes mayores' },
+      { x: 3.2e6, y: 0.0065, t: 'giros' }, { x: 3.2e6, y: 10, t: 'mareas' }];
+    Curso.graf(cv, series, { logx: true, logy: true, xlim: [0.1, 1e7], ylim: [1e-3, 100], aspecto: 0.54, xlab: 'L (m)', ylab: 'U (m/s)', textos });
+    const Ro = U / (Om * L), eps = 2 * Math.PI * Ro;
+    const dentro = F.filter(([, a, b, c, d]) => L >= a && L <= b && U >= c && U <= d).map((f) => f[0]);
+    const veredicto = eps <= 1 ? 'la rotación importa' : (eps < 10 ? 'la rotación empieza a importar' : 'la rotación es irrelevante');
+    document.getElementById('k-lect').textContent =
+      `Ro = U/ΩL = ${Ro.toPrecision(2)} · ε = 2πU/ΩL = ${eps.toPrecision(2)} → ${veredicto}` +
+      (dentro.length ? ` · dentro del rango de: ${dentro.join(', ')}` : '');
+  }
+  [sL, sU].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

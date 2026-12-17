@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 · Estratificación continua y ondas internas · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+<script src="assets/datos/p19c_seccion.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">11 · Estratificación continua y ondas internas</div>
+  <ol>
+    <li><a href="#intro">De las capas al continuo</a></li>
+    <li><a href="#estabilidad">Estabilidad estática y frecuencia de flotabilidad</a></li>
+    <li><a href="#ondas">Ondas internas</a></li>
+    <li><a href="#propiedades">Propiedades de las ondas internas</a></li>
+    <li><a href="#rotacion">Ondas internas con rotación</a></li>
+    <li><a href="#modos">Modos normales verticales</a></li>
+    <li><a href="#nconstante">Modos con N constante</a></li>
+    <li><a href="#horizontal">La parte horizontal y la energía</a></li>
+    <li><a href="#datos">Los modos de una estación real</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 11</span><h1 id="intro">Estratificación continua y ondas internas</h1></div>
+
+<p class="lead">En el módulo 10, al dividir el océano en cada vez más capas, aparecían cada vez más modos, y con muchas capas sus velocidades se acercaban a \(NH/(m\pi)\). Este módulo trata el límite continuo directamente. Primero, la estabilidad de una parcela desplazada, que define la frecuencia de flotabilidad \(N\). Después, las ondas internas, que existen en el interior de un fluido estratificado y tienen propiedades muy distintas de las de superficie. Por último, los modos normales verticales, que separan la estructura vertical del movimiento de su parte horizontal (C-R, caps. 11 y 13; Gill, caps. 6 y 8; Apuntes, secc. 3.3).</p>
+
+<h2 id="estabilidad">Estabilidad estática y frecuencia de flotabilidad</h2>
+<p><strong>Planteamiento.</strong> Un fluido en reposo tiene densidad \(\bar\rho(z)\). Tomamos una parcela de volumen \(V\) a la altura \(z\) y la desplazamos verticalmente a \(z + h\). Si el fluido es incompresible, la parcela conserva su densidad \(\bar\rho(z)\) (C-R, secc. 11.2).</p>
+<p><strong>Paso 1: la fuerza.</strong> En la nueva posición, la parcela siente su peso, \(g\bar\rho(z)V\), hacia abajo, y el empuje de Arquímedes, el peso del fluido que desplaza, \(g\bar\rho(z + h)V\), hacia arriba. Por la segunda ley de Newton,</p>
+$$\bar\rho(z)V\,\frac{d^2h}{dt^2} = g\left[\bar\rho(z + h) - \bar\rho(z)\right]V$$
+<p>(C-R, ec. 11.1).</p>
+<p><strong>Paso 2: aproximar.</strong> Las variaciones de densidad son pequeñas frente a la densidad media, así que a la izquierda se reemplaza \(\bar\rho(z)\) por \(\rho_0\) (Boussinesq, módulo 03). A la derecha se desarrolla en serie de Taylor, \(\bar\rho(z + h) - \bar\rho(z) \approx (d\bar\rho/dz)\,h\). Dividiendo por \(\rho_0V\):</p>
+$$\frac{d^2h}{dt^2} - \frac{g}{\rho_0}\frac{d\bar\rho}{dz}\,h = 0.$$
+<p><strong>Paso 3: dos casos.</strong> Si la densidad disminuye hacia arriba, \(d\bar\rho/dz \lt 0\), definimos</p>
+$$N^2 = -\frac{g}{\rho_0}\frac{d\bar\rho}{dz} > 0, \qquad \frac{d^2h}{dt^2} + N^2h = 0,$$
+<p>y la parcela oscila con frecuencia \(N\) alrededor de su nivel: al subir queda más pesada que su entorno, cae, se pasa por inercia y vuelve. \(N\) es la <strong>frecuencia de flotabilidad</strong> o de Brunt-Väisälä (C-R, ec. 11.3). Si la densidad aumenta hacia arriba, el coeficiente es negativo y la solución crece exponencialmente: la parcela sigue alejándose y el fluido se vuelca. Si un enfriamiento en la superficie mantiene ese estado, el fluido queda en agitación permanente: es la <strong>convección</strong> (C-R, p. 321).</p>
+<p>En un fluido compresible, como el agua de mar a grandes presiones, parte del cambio de densidad con la profundidad se debe a la compresión, que no produce fuerza de flotabilidad. Por eso en el océano \(N^2\) se calcula con la densidad potencial, o directamente con la ecuación de estado TEOS-10 (C-R, secc. 11.3; módulo 03 del curso de introducción). En la estación de la sección P19C que se usa al final de este módulo, \(N\) llega a \(2.8\times10^{-2}\) s⁻¹ en la termoclina, a unos 35 m, y baja a \(4.5\times10^{-4}\) s⁻¹ por debajo de 3000 m: periodos de flotabilidad de unos 4 minutos y de unas 4 horas.</p>
+
+<h2 id="ondas">Ondas internas</h2>
+<p><strong>Planteamiento.</strong> Pequeñas perturbaciones de un fluido estratificado con \(N\) constante, sin rotación, sin fricción y en un dominio ilimitado. Hay una diferencia importante con todo lo anterior: no se usa la aproximación hidrostática, porque la aceleración vertical, que es la que hace oscilar a la parcela del apartado anterior, puede ser importante. Con Boussinesq y la densidad descompuesta como \(\rho_0 + \bar\rho(z) + \rho'\), las ecuaciones linealizadas son (C-R, ecs. 13.2a–e)</p>
+$$\frac{\partial u}{\partial t} = -\frac{1}{\rho_0}\frac{\partial p}{\partial x}, \quad \frac{\partial v}{\partial t} = -\frac{1}{\rho_0}\frac{\partial p}{\partial y}, \quad \frac{\partial w}{\partial t} = -\frac{1}{\rho_0}\frac{\partial p}{\partial z} - \frac{g\rho'}{\rho_0},$$
+$$\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} + \frac{\partial w}{\partial z} = 0, \qquad \frac{\partial\rho'}{\partial t} - \frac{\rho_0N^2}{g}\,w = 0.$$
+<p>La última dice que la densidad en un punto cambia porque el movimiento vertical trae agua de otro nivel: \(\partial\rho'/\partial t + w\,d\bar\rho/dz = 0\), con \(d\bar\rho/dz = -\rho_0N^2/g\).</p>
+
+<p><strong>Paso 1: la divergencia horizontal.</strong> Derivamos la primera respecto a \(x\), la segunda respecto a \(y\) y sumamos. Con la continuidad, \(\partial u/\partial x + \partial v/\partial y = -\partial w/\partial z\):</p>
+$$\frac{\partial^2 w}{\partial z\,\partial t} = \frac{1}{\rho_0}\nabla_h^2 p,$$
+<p>donde \(\nabla_h^2\) es el laplaciano horizontal.</p>
+<p><strong>Paso 2: la ecuación vertical.</strong> Derivamos la ecuación de \(w\) respecto al tiempo y reemplazamos \(\partial\rho'/\partial t\) con la ecuación de la densidad:</p>
+$$\frac{\partial^2 w}{\partial t^2} = -\frac{1}{\rho_0}\frac{\partial^2 p}{\partial z\,\partial t} - N^2w.$$
+<p>Es la oscilación de la parcela, \(\ddot h + N^2h = 0\), más el efecto de la presión que ejercen las parcelas vecinas.</p>
+<p><strong>Paso 3: eliminar la presión.</strong> Aplicamos \(\nabla_h^2\) a la ecuación del paso 2 y usamos el paso 1, derivado respecto a \(z\) y a \(t\), para reemplazar \(\nabla_h^2\,\partial^2 p/\partial z\partial t\):</p>
+$$\frac{\partial^2}{\partial t^2}\nabla_h^2 w = -\frac{\partial^2}{\partial t^2}\frac{\partial^2 w}{\partial z^2} - N^2\nabla_h^2 w \quad\Longrightarrow\quad \frac{\partial^2}{\partial t^2}\nabla^2 w + N^2\nabla_h^2 w = 0$$
+<p>(Gill, ec. 6.4.10 con Boussinesq). Aquí \(\nabla^2\) es el laplaciano en tres dimensiones.</p>
+<p><strong>Paso 4: la relación de dispersión.</strong> Con \(w = w_0\,e^{i(kx + ly + mz - \omega t)}\), cada derivada se convierte en un factor: \(\partial^2/\partial t^2 \to -\omega^2\), \(\nabla^2 \to -(k^2 + l^2 + m^2)\), \(\nabla_h^2 \to -(k^2 + l^2)\). Queda</p>
+$$\omega^2 = N^2\,\frac{k^2 + l^2}{k^2 + l^2 + m^2} = N^2\cos^2\theta,$$
+<p>donde \(\theta\) es el ángulo del vector número de onda con la horizontal (C-R, ecs. 13.4 y 13.6).</p>
+
+<h2 id="propiedades">Propiedades de las ondas internas</h2>
+<ul>
+<li><strong>Nunca superan a \(N\).</strong> El numerador es menor que el denominador, así que \(\omega \le N\). El límite viene de la aceleración vertical: sin ella, el denominador sería solo \(m^2\). Si se agita un fluido estratificado más rápido que \(N\), las parcelas no alcanzan a oscilar y la perturbación se queda como turbulencia local (C-R, p. 369). Con flotadores en el océano, D'Asaro y Lien (2000) encontraron que las fluctuaciones con \(\omega/N\) entre 0.2 y 1 corresponden a ondas internas, y las de \(\omega/N\) mayor que 1, a turbulencia (citados por C-R, p. 369).</li>
+<li><strong>La frecuencia depende de la dirección, no de la longitud de onda.</strong> Todas las ondas cuyo número de onda forma el mismo ángulo con la horizontal tienen la misma frecuencia. Si la frecuencia la impone algo externo, como la marea, todas las ondas se propagan con la misma inclinación, más empinada cuanto menor es la frecuencia (C-R, p. 369).</li>
+<li><strong>Son transversales.</strong> La continuidad, \(ku + lv + mw = 0\), dice que la velocidad es perpendicular al número de onda: las partículas se mueven a lo largo de las líneas de cresta, no en la dirección en que estas avanzan (C-R, p. 370).</li>
+<li><strong>La energía viaja perpendicular a la fase.</strong> En el plano \(x\)–\(z\), \(\omega = Nk/\sqrt{k^2 + m^2}\) para \(k > 0\). Derivando,</li>
+</ul>
+$$c_{gx} = \frac{\partial\omega}{\partial k} = \frac{N}{\sqrt{k^2+m^2}} - \frac{Nk^2}{(k^2+m^2)^{3/2}} = \frac{Nm^2}{(k^2+m^2)^{3/2}}, \qquad c_{gz} = \frac{\partial\omega}{\partial m} = -\frac{Nkm}{(k^2+m^2)^{3/2}}$$
+<p>(C-R, ecs. 13.9–13.10). El producto escalar con el número de onda es \(c_{gx}k + c_{gz}m = N(m^2k - km^2)/(k^2+m^2)^{3/2} = 0\): la velocidad de grupo es perpendicular a \(\mathbf{k}\), paralela a las crestas. Además, la fase y la energía van en el mismo sentido horizontal y en sentidos verticales opuestos: si las crestas bajan, la energía sube. Es lo contrario de lo que pasa con las ondas de superficie, en las que fase y energía viajan en la misma dirección.</p>
+<p>Mowbray y Rarity (1967) lo mostraron en el laboratorio con un cilindro que vibraba a frecuencia fija en un fluido estratificado: la energía sale en cuatro haces en forma de cruz, inclinados según la frecuencia, y las líneas de fase se mueven perpendicularmente a los haces, hacia el plano horizontal del cilindro (Gill, pp. 137–138).</p>
+
+<div class="demo" id="demo-cruz">
+  <div class="t">Ondas internas desde una fuente que oscila a frecuencia fija</div>
+  <canvas width="700" height="380"></canvas>
+  <div class="ctl">
+    <label>ω/N <input type="range" id="z-w" min="0.1" max="0.95" step="0.01" value="0.5"> <span id="z-w-v"></span></label>
+    <label><input type="checkbox" id="z-anim" checked> animar</label>
+  </div>
+  <div class="lect" id="z-lect"></div>
+</div>
+<p>Esquema de los cuatro haces (no es una solución completa): dentro de cada haz se dibuja la velocidad vertical de una onda plana cuyo número de onda es perpendicular al haz, con el sentido que da la teoría. La energía sale del centro a lo largo de los haces, que forman con la horizontal un ángulo cuyo seno es \(\omega/N\); las crestas avanzan perpendicularmente al haz y hacia el plano horizontal de la fuente. Con \(\omega\) pequeña los haces son casi horizontales; cerca de \(N\), casi verticales.</p>
+
+<h2 id="rotacion">Ondas internas con rotación</h2>
+<p>Con la rotación, las ecuaciones horizontales recuperan el término de Coriolis. Se procede como en el apartado anterior, pero ahora la divergencia horizontal \(\delta = \partial u/\partial x + \partial v/\partial y\) y la vorticidad vertical \(\zeta\) quedan acopladas (Gill, secc. 8.4):</p>
+<p><strong>Paso 1.</strong> La divergencia y el rotor de las ecuaciones horizontales dan \(\partial\delta/\partial t - f\zeta = -\nabla_h^2p/\rho_0\) y \(\partial\zeta/\partial t + f\delta = 0\). Derivando la primera en el tiempo y usando la segunda, \((\partial^2/\partial t^2 + f^2)\,\delta = -(\partial/\partial t)\nabla_h^2p/\rho_0\). Con \(\delta = -\partial w/\partial z\),</p>
+$$\left(\frac{\partial^2}{\partial t^2} + f^2\right)\frac{\partial w}{\partial z} = \frac{1}{\rho_0}\frac{\partial}{\partial t}\nabla_h^2 p$$
+<p>(Gill, ec. 8.4.8). Esta ecuación relaciona el movimiento horizontal con la presión y contiene \(f\) pero no \(N\).</p>
+<p><strong>Paso 2.</strong> La ecuación vertical del apartado anterior, \((\partial^2/\partial t^2 + N^2)\,w = -(1/\rho_0)\,\partial^2p/\partial z\partial t\), no cambia (Gill, ec. 8.4.9); contiene \(N\) pero no \(f\).</p>
+<p><strong>Paso 3.</strong> Aplicando \(\nabla_h^2\) a la del paso 2 y sustituyendo la del paso 1 derivada respecto a \(z\):</p>
+$$\left(\frac{\partial^2}{\partial t^2} + N^2\right)\nabla_h^2 w + \left(\frac{\partial^2}{\partial t^2} + f^2\right)\frac{\partial^2 w}{\partial z^2} = 0,$$
+<p>y con la onda plana,</p>
+$$\omega^2 = \frac{f^2m^2 + N^2(k^2 + l^2)}{k^2 + l^2 + m^2} = f^2\sin^2\theta + N^2\cos^2\theta$$
+<p>(Gill, ecs. 8.4.13 y 8.4.15). La frecuencia queda entre \(f\) y \(N\). Para un número de onda vertical (\(\theta = 90°\)), \(\omega = f\): son oscilaciones inerciales. En el océano \(N/f\) es del orden de 100, y la rotación solo cambia apreciablemente la frecuencia cuando la escala horizontal es mucho mayor que la vertical (Gill, p. 259).</p>
+<p><strong>El límite hidrostático.</strong> Si \(k^2 + l^2 \ll m^2\), el denominador se reduce a \(m^2\) y</p>
+$$\omega^2 \approx f^2 + \frac{N^2}{m^2}\,(k^2 + l^2).$$
+<p>Es la relación de dispersión de las ondas de Poincaré del módulo 07 con \(c = N/m\) en el lugar de \(\sqrt{gH}\). En un océano de profundidad \(H\), con tapa rígida, el modo \(n\) tiene \(m = n\pi/H\), y \(c = NH/(n\pi)\): las velocidades del final del módulo 10. Para la inclinación de la trayectoria de la energía, Gill (ec. 8.4.19) da la razón entre la escala vertical y la horizontal, \(\alpha = \sqrt{(k^2+l^2)}/m\):</p>
+$$\alpha^2 = \frac{\omega^2 - f^2}{N^2 - \omega^2},$$
+<p>que se obtiene despejando de la relación de dispersión. Como la energía viaja perpendicular al número de onda, \(\alpha\) es también la pendiente de los haces respecto a la horizontal.</p>
+
+<div class="py" data-titulo="la relación de dispersión de las ondas internas, con SymPy"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+k, l, m = sp.symbols('k l m', real=True)
+w, f, N, g = sp.symbols('omega f N g', positive=True)
+I = sp.I
+# incógnitas (u, v, w, p, ρ') con ρ0 = 1 y una onda plana e^{i(kx+ly+mz−ωt)}
+M = sp.Matrix([
+    [-I*w,  -f,    0,     I*k,  0],      # ∂u/∂t − f v = −∂p/∂x
+    [  f,  -I*w,   0,     I*l,  0],      # ∂v/∂t + f u = −∂p/∂y
+    [  0,    0,   -I*w,   I*m,  g],      # ∂w/∂t = −∂p/∂z − g ρ'
+    [ I*k,  I*l,   I*m,   0,    0],      # continuidad
+    [  0,    0,  -N**2/g, 0,  -I*w]])    # ∂ρ'/∂t − (N²/g) w = 0
+w2 = sp.symbols('w2', positive=True)
+sol = sp.solve(sp.factor(M.det()).subs(w, sp.sqrt(w2)), w2)
+print("raíces no nulas de ω²:", [sp.simplify(s) for s in sol if s != 0])
+om2 = (f**2 * m**2 + N**2 * (k**2 + l**2)) / (k**2 + l**2 + m**2)
+print("¿coincide con Gill 8.4.13?", any(sp.simplify(s - om2) == 0 for s in sol))
+print("sin rotación:", sp.simplify(om2.subs(f, 0)))
+print("límite hidrostático (k, l ≪ m):", sp.series(om2.subs({k: sp.Symbol('eps') * k, l: sp.Symbol('eps') * l}), sp.Symbol('eps'), 0, 3).removeO())
+
+# velocidad de grupo sin rotación en el plano x–z y su producto escalar con k
+kk, mm = sp.symbols('k m', positive=True)
+omx = N * kk / sp.sqrt(kk**2 + mm**2)
+cg = sp.Matrix([sp.diff(omx, kk), sp.diff(omx, mm)])
+print("c_g =", sp.simplify(cg.T), "   c_g · k =", sp.simplify(cg[0] * kk + cg[1] * mm))
+</textarea></div>
+
+<h2 id="modos">Modos normales verticales</h2>
+<p>En el océano real, \(N\) cambia con la profundidad y el fondo y la superficie limitan el movimiento. Para las escalas horizontales grandes se vuelve a la aproximación hidrostática y se buscan soluciones que separen la dependencia vertical de la horizontal y temporal (Apuntes, secc. 3.3; Gill, secc. 6.11).</p>
+<p><strong>Planteamiento.</strong> Ecuaciones lineales, hidrostáticas, con fondo plano en \(z = -H\) (Apuntes, ecs. 3.60–3.64):</p>
+$$\frac{\partial u}{\partial t} - fv = -\frac{1}{\rho_0}\frac{\partial p}{\partial x}, \quad \frac{\partial v}{\partial t} + fu = -\frac{1}{\rho_0}\frac{\partial p}{\partial y}, \quad \frac{\partial p}{\partial z} = -g\rho',$$
+$$\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} + \frac{\partial w}{\partial z} = 0, \qquad \frac{\partial\rho'}{\partial t} - \frac{\rho_0N^2}{g}\,w = 0,$$
+<p>con \(w = 0\) en el fondo y, en la superficie, \(w = \partial\eta/\partial t\) y \(p = \rho_0g\eta\), que juntas dan \(w = (1/\rho_0g)\,\partial p/\partial t\) en \(z = 0\).</p>
+
+<p><strong>Paso 1: separar variables.</strong> Proponemos \(p = \rho_0\tilde p(x,y,t)\,\hat p(z)\), \((u, v) = (\tilde u, \tilde v)\,\hat p(z)\) y \(w = \tilde w(x,y,t)\,\hat h(z)\): la presión y las velocidades horizontales comparten la estructura vertical \(\hat p\), y la velocidad vertical tiene la suya, \(\hat h\). (Las notas incluyen un factor \(1/g\) en las velocidades; aquí se omite y la normalización es equivalente.)</p>
+<p><strong>Paso 2: la continuidad da una constante de separación.</strong> Sustituyendo,</p>
+$$\hat p\left(\frac{\partial\tilde u}{\partial x} + \frac{\partial\tilde v}{\partial y}\right) = -\tilde w\,\frac{d\hat h}{dz} \quad\Longrightarrow\quad -\frac{1}{\tilde w}\left(\frac{\partial\tilde u}{\partial x} + \frac{\partial\tilde v}{\partial y}\right) = \frac{1}{\hat p}\frac{d\hat h}{dz}.$$
+<p>El lado izquierdo no depende de \(z\) y el derecho solo depende de \(z\): ambos son una constante, que llamamos \(1/c^2\) (Apuntes, ec. 3.75):</p>
+$$\frac{d\hat h}{dz} = \frac{\hat p}{c^2}.$$
+<p><strong>Paso 3: la hidrostática y la densidad.</strong> De la ecuación de la densidad, \(\rho' = (\rho_0N^2/g)\int w\,dt\), así que \(\rho'\) tiene la estructura vertical \(N^2\hat h\). La hidrostática, \(\partial p/\partial z = -g\rho'\), exige entonces que las partes verticales coincidan:</p>
+$$\frac{d\hat p}{dz} = -N^2\hat h$$
+<p>(Apuntes, ec. 3.76), absorbiendo la parte horizontal en la definición de \(\tilde p\) y \(\tilde w\), con \(\tilde w = \partial\tilde p/\partial t\) (Apuntes, p. 100).</p>
+<p><strong>Paso 4: una ecuación para \(\hat h\).</strong> Derivando el paso 2, \(d^2\hat h/dz^2 = (1/c^2)\,d\hat p/dz = -(N^2/c^2)\,\hat h\):</p>
+$$\frac{d^2\hat h}{dz^2} + \frac{N^2(z)}{c^2}\,\hat h = 0, \qquad \hat h(-H) = 0, \qquad \frac{d\hat h}{dz} - \frac{g}{c^2}\,\hat h = 0 \;\text{ en } z = 0$$
+<p>(Apuntes, ecs. 3.81–3.83). La condición en la superficie sale de \(w = (1/\rho_0g)\,\partial p/\partial t\): con la separación, \(\hat h(0) = \hat p(0)/g\), y por el paso 2, \(\hat p(0) = c^2\,d\hat h/dz\). Es un <strong>problema de Sturm-Liouville</strong>: solo tiene soluciones no nulas para ciertos valores de \(c^2\), los <strong>autovalores</strong>. Si \(N^2 > 0\), hay infinitos, \(c_0 > c_1 > c_2 > \dots\), cada uno con su <strong>modo</strong> \(\hat h_n(z)\) (Apuntes, p. 94).</p>
+
+<p><strong>Paso 5: ortogonalidad.</strong> Tomamos dos soluciones, \(\hat h_m\) con \(c_m\) y \(\hat h_n\) con \(c_n\). Multiplicamos la ecuación de \(\hat h_m\) por \(\hat h_n\), la de \(\hat h_n\) por \(\hat h_m\) y restamos:</p>
+$$\frac{d}{dz}\left(\hat h_n\frac{d\hat h_m}{dz} - \hat h_m\frac{d\hat h_n}{dz}\right) = N^2\hat h_m\hat h_n\left(\frac{1}{c_n^2} - \frac{1}{c_m^2}\right).$$
+<p>Integrando de \(-H\) a 0, el lado izquierdo se evalúa en los extremos: en el fondo es cero y en la superficie, con la condición de borde, vale \(g\hat h_m(0)\hat h_n(0)(1/c_m^2 - 1/c_n^2)\). Reordenando,</p>
+$$\left(\frac{1}{c_n^2} - \frac{1}{c_m^2}\right)\left[\int_{-H}^{0}N^2\hat h_m\hat h_n\,dz + g\,\hat h_m(0)\,\hat h_n(0)\right] = 0.$$
+<p>Si \(c_m \ne c_n\), el corchete es nulo: los modos son ortogonales con ese peso (Apuntes, ec. 3.98). Con tapa rígida desaparece el término de superficie, y para las \(\hat p_n\) la ortogonalidad es simplemente \(\int\hat p_m\hat p_n\,dz = 0\) (Apuntes, ec. 3.99). Gracias a ella, cualquier perfil razonable de velocidad o de presión se puede escribir como una suma de modos, y cada modo evoluciona por separado.</p>
+
+<h2 id="nconstante">Modos con N constante</h2>
+<p>Con \(N\) constante, la solución general es \(\hat h = A\cos(Nz/c) + B\sin(Nz/c)\) (Apuntes, ec. 3.100).</p>
+<p><strong>Con superficie libre.</strong> La condición del fondo da \(A\cos(NH/c) = B\sin(NH/c)\) y la de superficie, \(BN/c = gA/c^2\), es decir, \(A = NcB/g\). Juntándolas, \(\tan(NH/c) = Nc/g\). Con \(\beta = NH/c\) y \(a^2 = N^2H/g\),</p>
+$$\tan\beta = \frac{a^2}{\beta}$$
+<p>(Apuntes, ec. 3.101): los autovalores son las intersecciones de las curvas \(\tan\beta\) y \(a^2/\beta\). En el océano, \(a^2\) es muy pequeño (0.01 para \(N = 5\times10^{-3}\) s⁻¹ y \(H = 4000\) m). La raíz más pequeña cumple \(\tan\beta \approx \beta\), así que \(\beta^2 \approx a^2\) y \(c_0 \approx NH/a = \sqrt{gH}\): el modo barotrópico. Las demás están justo por encima de \(\beta = n\pi\).</p>
+<p><strong>Con tapa rígida.</strong> Para los modos baroclínicos, la superficie apenas se mueve y se puede poner \(\hat h(0) = 0\), que da \(A = 0\). La condición del fondo exige \(\sin(NH/c) = 0\):</p>
+$$c_n = \frac{NH}{n\pi}, \qquad \hat h_n = \sin\frac{n\pi z}{H}, \qquad \hat p_n = \cos\frac{n\pi z}{H}, \qquad n = 1, 2, \dots$$
+<p>(Apuntes, p. 98). La velocidad vertical del modo \(n\) tiene \(n - 1\) ceros interiores y la horizontal, \(n\); ese número creciente de ceros es propio de los problemas de Sturm-Liouville y no depende de la forma de \(N^2\) (Apuntes, p. 99). El cálculo siguiente compara las raíces exactas con las aproximadas, con los valores de las notas (que usan \(g = 9.8\) m/s²).</p>
+
+<div class="py" data-titulo="modos con N constante: superficie libre y tapa rígida"><textarea>
+from scipy.optimize import brentq
+g9, Nc, Hc = 9.8, 5e-3, 4000.0
+a2 = Nc**2 * Hc / g9
+F = lambda b: np.tan(b) - a2 / b
+print(f"a² = N²H/g = {a2:.4f}")
+b0 = brentq(F, 1e-6, 1.5)
+print(f"n = 0: exacto {Nc * Hc / b0:7.2f} m/s,  √(gH) = {np.sqrt(g9 * Hc):7.2f} m/s")
+for n in (1, 2, 3):
+    bn = brentq(F, n * np.pi + 1e-9, n * np.pi + np.pi / 2 - 1e-6)
+    print(f"n = {n}: exacto {Nc * Hc / bn:7.2f} m/s,  NH/(nπ) = {Nc * Hc / (n * np.pi):7.2f} m/s")
+
+zc = np.linspace(-Hc, 0, 401)
+fig, ax = plt.subplots(1, 3, figsize=(7.5, 3.4), gridspec_kw={'width_ratios': [1.4, 1, 1]})
+bb = np.linspace(0.02, 10, 2000)
+tb = np.tan(bb); tb[np.abs(tb) > 3] = np.nan
+ax[0].plot(bb, tb, label='tan β'); ax[0].plot(bb, a2 / bb * 20, label='20 · a²/β')
+ax[0].plot(bb, a2 / bb, label='a²/β'); ax[0].set_ylim(-1, 1.5); ax[0].set_xlabel('β = NH/c')
+ax[0].legend(fontsize=7); ax[0].axhline(0, color='gray', lw=0.5)
+for n in (1, 2, 3):
+    ax[1].plot(np.sin(n * np.pi * zc / Hc), zc, label=f'n = {n}')
+    ax[2].plot(np.cos(n * np.pi * zc / Hc), zc, label=f'n = {n}')
+ax[1].set_xlabel('ĥ (velocidad vertical)'); ax[2].set_xlabel('p̂ (velocidad horizontal)')
+ax[1].set_ylabel('z (m)'); ax[2].legend(fontsize=7)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Las raíces coinciden con la tabla de las notas: 198.33, 6.36, 3.18 y 2.12 m/s, frente a 197.99, 6.37, 3.18 y 2.12 m/s con las aproximaciones (Apuntes, tabla 1). Tratar el modo barotrópico como si el océano fuera homogéneo y los baroclínicos con tapa rígida cuesta menos del 0.2 %. En la gráfica de la izquierda, la curva \(a^2/\beta\) está tan pegada al eje que corta a \(\tan\beta\) casi en sus ceros, \(\beta = n\pi\); la curva multiplicada por 20 muestra el mismo efecto exagerado.</p>
+
+<h2 id="horizontal">La parte horizontal y la energía</h2>
+<p><strong>Las ecuaciones de cada modo.</strong> Sustituimos las expansiones en modos en las ecuaciones de momento. Como no tienen derivadas en \(z\), se puede factorizar \(\hat p_n\), y por la ortogonalidad cada término se anula por separado:</p>
+$$\frac{\partial\tilde u_n}{\partial t} - f\tilde v_n = -\frac{\partial\tilde p_n}{\partial x}, \qquad \frac{\partial\tilde v_n}{\partial t} + f\tilde u_n = -\frac{\partial\tilde p_n}{\partial y}.$$
+<p>En la continuidad, \(\tilde w_n\,d\hat h_n/dz = \tilde w_n\hat p_n/c_n^2\) con \(\tilde w_n = \partial\tilde p_n/\partial t\), y de nuevo cada término se anula por separado:</p>
+$$\frac{\partial\tilde p_n}{\partial t} + c_n^2\left(\frac{\partial\tilde u_n}{\partial x} + \frac{\partial\tilde v_n}{\partial y}\right) = 0$$
+<p>(Apuntes, ecs. 3.105–3.108). Son, otra vez, las ecuaciones del océano homogéneo con \(\tilde p_n\) en el papel de \(g\eta\) y \(c_n^2\) en el de \(gH\): un océano estratificado es una superposición de infinitos "océanos de aguas someras" independientes, cada uno con su velocidad \(c_n\), su radio de deformación \(c_n/|f|\) y sus ondas de Poincaré, de Kelvin y de Rossby. La profundidad \(c_n^2/g\) se llama <strong>profundidad equivalente</strong> del modo (Gill, ec. 6.2.16; C-R, p. 373).</p>
+
+<p><strong>La energía.</strong> Multiplicamos las ecuaciones de momento por \(u\) y \(v\), la hidrostática por \(w/\rho_0\) y la de la densidad por \(g^2\rho'/(\rho_0^2N^2)\), y sumamos (Apuntes, p. 100). Los términos \(-g\rho'w/\rho_0\) de la hidrostática y \(+g\rho'w/\rho_0\) de la densidad se cancelan, los de Coriolis también (\(-fuv + fvu = 0\)), y con la continuidad la presión forma una divergencia:</p>
+$$\frac{\partial}{\partial t}\left[\frac12\left(u^2 + v^2\right) + \frac{g^2\rho'^2}{2\rho_0^2N^2}\right] = -\frac{1}{\rho_0}\nabla\cdot(p\,\mathbf{u})$$
+<p>(Apuntes, ec. 3.109). El primer término es la energía cinética por unidad de masa; la contribución de \(w\) se desprecia con la aproximación hidrostática. El segundo es la energía potencial disponible: como el desplazamiento de las isopicnas es \(\zeta_\rho = g\rho'/(\rho_0N^2)\), vale \(\tfrac12N^2\zeta_\rho^2\), que es el límite continuo del término \(\tfrac12g'\xi^2\) de cada interfase en el modelo de capas (Apuntes, pp. 101–102). La derecha es el flujo de energía, \(p\,\mathbf{u}\), que la transporta de un lugar a otro.</p>
+
+<h2 id="datos">Los modos de una estación real</h2>
+<p>Usamos la estación 337 de la sección WOCE P19C, a 15.1°S y 85.8°W, con 4719 m de profundidad, medida el 22 de marzo de 1993 (archivo CCHDO). Con TEOS-10 se calcula \(N^2\); los pocos valores negativos, debidos al ruido en la capa de mezcla y en el fondo, se reemplazan por un mínimo pequeño. El problema de autovalores con tapa rígida se discretiza con diferencias finitas cada 10 m: la segunda derivada se convierte en una matriz tridiagonal y queda un problema generalizado de autovalores, \(-D_2\hat h = (1/c^2)\,N^2\hat h\).</p>
+
+<div class="py" data-titulo="los modos verticales de la estación 337 de P19C"><textarea>
+import gsw
+from js import P19C
+from scipy.linalg import eigh
+
+e = P19C.to_py()["estaciones"][0]
+p_ = np.array(e["p"]); T_ = np.array(e["t"]); SP_ = np.array(e["sp"])
+lat_, lon_ = e["lat"], e["lon"]
+SA_ = gsw.SA_from_SP(SP_, p_, lon_, lat_); CT_ = gsw.CT_from_t(SA_, T_, p_)
+N2_, pm_ = gsw.Nsquared(SA_, CT_, p_, lat=lat_)
+zm_ = gsw.z_from_p(pm_, lat_)
+Hst = -gsw.z_from_p(p_[-1], lat_)
+print(f"estación {e['est']}: {lat_:.2f}°, {lon_:.2f}°, H = {Hst:.0f} m;  N² ≤ 0 en {np.sum(N2_ <= 0)} de {len(N2_)} niveles")
+iN = np.argmax(N2_)
+Nprof = np.sqrt(np.mean(N2_[zm_ < -3000]))
+print(f"N máx = {np.sqrt(N2_[iN]):.2e} s⁻¹ a {-zm_[iN]:.0f} m (periodo {2 * np.pi / np.sqrt(N2_[iN]) / 60:.1f} min);"
+      f"  N medio bajo 3000 m = {Nprof:.2e} s⁻¹ (periodo {2 * np.pi / Nprof / 3600:.1f} h)")
+
+dz_ = 10.0
+zz = -np.arange(0, Hst + dz_ / 2, dz_)
+N2u = np.maximum(np.interp(-zz, -zm_, N2_), 1e-9)
+n_ = len(zz) - 2                                   # puntos interiores: ĥ = 0 arriba y abajo
+D2 = (np.diag(-2.0 * np.ones(n_)) + np.diag(np.ones(n_ - 1), 1) + np.diag(np.ones(n_ - 1), -1)) / dz_**2
+lam, V_ = eigh(-D2, np.diag(N2u[1:-1]))             # −D2 ĥ = (1/c²) N² ĥ
+cn = 1 / np.sqrt(lam[:4])
+f_st = gsw.f(lat_)
+for j in range(4):
+    print(f"modo {j + 1}: c = {cn[j]:.2f} m/s,  radio de deformación = {cn[j] / abs(f_st) / 1e3:.0f} km")
+hm = V_[:, :3]
+Gm = hm.T @ np.diag(N2u[1:-1]) @ hm * dz_
+print("ortogonalidad ∫N² ĥm ĥn dz (normalizada):\n", np.round(Gm / np.sqrt(np.outer(np.diag(Gm), np.diag(Gm))), 6))
+
+zint = zz[1:-1]
+fig, ax = plt.subplots(1, 3, figsize=(7.5, 4), sharey=True)
+ax[0].semilogx(np.sqrt(N2u), zz); ax[0].set_xlabel('N (s⁻¹)'); ax[0].set_ylabel('z (m)')
+for j in range(3):
+    h = hm[:, j] / np.abs(hm[:, j]).max()
+    ph = np.gradient(hm[:, j], dz_); ph /= np.abs(ph).max()    # p̂ = c² dĥ/dz
+    ax[1].plot(h, zint, label=f'modo {j + 1}'); ax[2].plot(ph, zint, label=f'modo {j + 1}')
+ax[1].set_xlabel('ĥ (velocidad vertical)'); ax[2].set_xlabel('p̂ (velocidad horizontal)')
+ax[2].legend(fontsize=7)
+for a_ in ax[1:]: a_.axvline(0, color='gray', lw=0.5)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El primer modo baroclínico viaja a 2.6 m/s, dentro de los 2 a 3 m/s que Gill da como típicos (p. 122) y cerca de los 2.5 m/s usados en el módulo 09. A 15°S su radio de deformación es de unos 68 km. Los modos son ortogonales con el peso \(N^2\) a la precisión de la máquina. A diferencia del caso con \(N\) constante, la estratificación concentrada arriba aplasta los modos hacia la superficie: la velocidad horizontal del primer modo es intensa en los primeros cientos de metros, cambia de signo hacia los 1400 m y en el fondo vale, con signo contrario, una quinta parte de su valor en la superficie; la velocidad vertical tiene su máximo justo ahí, a unos 1400 m, muy por encima de la mitad de la columna (unos 2400 m). Los picos hacia la izquierda en el perfil de \(N\) son los niveles en que \(N^2\) salió negativo y se reemplazó por el mínimo. Por eso, en el océano, una corriente superficial intensa suele ir acompañada de una contracorriente profunda débil.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Una onda interna tiene su número de onda inclinado 60° respecto a la horizontal. Sin rotación, ¿cuál es su frecuencia?</div>
+  <button data-ok data-fb="Correcto: ω = N cos θ = N cos 60° = N/2, sin importar la longitud de onda.">N/2</button>
+  <button data-fb="Esa sería la frecuencia con un ángulo de 30°: ω = N cos θ.">N√3/2</button>
+  <button data-fb="La frecuencia de las ondas internas no depende de la longitud de onda, solo del ángulo.">Depende de la longitud de onda</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Las crestas de una onda interna avanzan hacia arriba y hacia la derecha. ¿Hacia dónde va la energía?</div>
+  <button data-fb="En las ondas internas la componente vertical de la fase y la de la energía tienen sentidos opuestos.">Hacia arriba y a la derecha</button>
+  <button data-ok data-fb="Correcto: c_g es perpendicular a k, con el mismo sentido horizontal y el vertical opuesto (C-R, p. 371).">Hacia abajo y a la derecha</button>
+  <button data-fb="La componente horizontal de la energía tiene el mismo sentido que la de la fase.">Hacia abajo y a la izquierda</button>
+</div>
+
+<div class="quiz">
+  <div class="q">En el modo normal 3 con tapa rígida, ¿cuántas veces cambia de signo la velocidad horizontal entre el fondo y la superficie?</div>
+  <button data-fb="Dos ceros corresponden a la velocidad vertical del modo 3, que tiene n − 1 ceros interiores.">Dos</button>
+  <button data-ok data-fb="Correcto: p̂3 = cos(3πz/H) tiene 3 ceros en −H &lt; z &lt; 0.">Tres</button>
+  <button data-fb="Cuatro serían del modo 4.">Cuatro</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · ¿Qué ondas internas caben en el fondo?</span>
+<p>En la estación 337, el periodo inercial y el periodo de flotabilidad del océano profundo limitan las frecuencias posibles de las ondas internas. ¿Puede existir a 3500 m una onda interna con el periodo de la marea semidiurna lunar, 12.42 h? ¿Y una con periodo de 2 días?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+T_in = 2 * np.pi / abs(f_st) / 3600
+T_N = 2 * np.pi / Nprof / 3600
+print(f"periodo inercial a {lat_:.1f}°: {T_in:.1f} h;  periodo de flotabilidad bajo 3000 m: {T_N:.1f} h")
+for Tp in (12.42, 48.0):
+    print(f"periodo {Tp:5.2f} h: {'sí' if T_N < Tp < T_in else 'no'} está entre los dos límites")
+</textarea></div>
+<p>Las ondas internas deben tener una frecuencia entre \(f\) y \(N\), es decir, un periodo entre el de flotabilidad (unas 3.9 h en el fondo) y el inercial (unas 46 h a 15°S). La marea semidiurna, de 12.42 h, cabe: puede generar ondas internas de marea al pasar sobre el relieve del fondo. Una perturbación de 2 días tiene un periodo mayor que el inercial a esa latitud y no puede propagarse como onda interna.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La inclinación de una onda interna de marea</span>
+<p>Con la frecuencia de la marea M₂ (periodo 12.42 h), la latitud de la estación 337 y el \(N\) medio por debajo de 3000 m, calcula la pendiente de los haces de energía con la fórmula de Gill (ec. 8.4.19). ¿Qué distancia horizontal recorre la energía al bajar 4000 m, si \(N\) fuera uniforme?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+wM2 = 2 * np.pi / (12.4206 * 3600)
+alfa = np.sqrt((wM2**2 - f_st**2) / (Nprof**2 - wM2**2))
+print(f"ω_M2 = {wM2:.3e} s⁻¹,  |f| = {abs(f_st):.3e} s⁻¹,  N = {Nprof:.3e} s⁻¹")
+print(f"pendiente de los haces α = {alfa:.3f}  ({np.degrees(np.arctan(alfa)):.1f}° sobre la horizontal)")
+print(f"distancia horizontal para bajar 4000 m: {4000 / alfa / 1e3:.1f} km")
+</textarea></div>
+<p>La pendiente es de unos 0.32, es decir, unos 18° sobre la horizontal, y la energía recorre unos 13 km en horizontal al bajar 4000 m. En la termoclina, donde \(N\) es decenas de veces mayor, la pendiente sería mucho menor y los haces casi horizontales: por eso la energía de las ondas internas de marea puede viajar lejos en horizontal mientras se refleja entre la superficie y el fondo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Una onda de Kelvin interna</span>
+<p>Usa la velocidad del primer modo baroclínico de la estación 337 para calcular cuánto tarda una onda de Kelvin interna en recorrer 1000 km a lo largo de una costa, y a qué distancia de la costa su amplitud cae a \(1/e\). Compáralo con una onda de Kelvin barotrópica en un océano de la misma profundidad.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+c_bt = np.sqrt(9.81 * Hst)
+for nombre, cc in (("barotrópica", c_bt), ("interna, modo 1", cn[0])):
+    print(f"{nombre:16s}: c = {cc:6.2f} m/s, 1000 km en {1e6 / cc / 3600:7.1f} h ({1e6 / cc / 86400:5.1f} días),"
+          f" decae en {cc / abs(f_st) / 1e3:6.0f} km")
+</textarea></div>
+<p>La onda interna tarda unos 4.4 días en recorrer 1000 km y queda atrapada en unos 68 km junto a la costa. La barotrópica tarda menos de 1.5 h y su escala de decaimiento, unos 5600 km, es tan grande que a esa latitud no queda atrapada en la práctica. Las dos cumplen las mismas ecuaciones del módulo 08; solo cambia \(c\).</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · Las ondas internas de un fiordo (adaptado de C-R, problema 13-10)</span>
+<p>El fiordo de Skjomen, en el norte de Noruega (unos 68°N), mide 25 km de largo, tiene unos 110 m de profundidad y \(N \approx 2\times10^{-3}\) s\(^{-1}\). Calcula las dos frecuencias más bajas de las ondas internas con longitud de onda igual a la del fiordo, primero sin rotación y después con ella. ¿Qué cambia?</p>
+<details><summary>Ver solución</summary>
+<p><strong>Los modos.</strong> Con fondo y tapa planos, los modos verticales son \(\sin(n\pi z/H)\), así que \(m = n\pi/H\). Con \(k = 2\pi/L\), la relación de dispersión es \(\omega^2 = (f^2m^2 + N^2k^2)/(k^2 + m^2)\).</p>
+<p><strong>Sin rotación</strong> (\(f = 0\)): \(\omega = Nk/\sqrt{k^2 + m^2} \approx Nk/m\), porque \(k \ll m\). Para \(n = 1\), \(\omega \approx 1.8\times10^{-5}\) s\(^{-1}\), un periodo de unos 4 días; para \(n = 2\), la mitad de la frecuencia, unos 8 días.</p>
+<p><strong>Con rotación.</strong> A 68°N, \(f \approx 1.35\times10^{-4}\) s\(^{-1}\), siete veces mayor que esas frecuencias. Como \(k \ll m\), \(\omega^2 \approx f^2 + N^2k^2/m^2\), y las dos frecuencias quedan apenas por encima de \(f\): periodos de 12.8 y 12.9 h, casi iguales al periodo inercial de 12.9 h. Ninguna onda interna puede oscilar más despacio que la frecuencia inercial, y en un fiordo de alta latitud las ondas largas están dominadas por la rotación. Sin rotación el cálculo da un resultado imposible.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+L, H, N = 25e3, 110.0, 2e-3
+k = 2 * np.pi / L; f = 2 * 7.2921e-5 * np.sin(np.radians(68))
+for n in [1, 2]:
+    m = n * np.pi / H
+    w0 = N * k / np.sqrt(k**2 + m**2)
+    wf = np.sqrt((f**2 * m**2 + N**2 * k**2) / (k**2 + m**2))
+    print(f"n = {n}: sin rotación ω = {w0:.2e} s⁻¹ ({2*np.pi/w0/86400:.1f} días); con rotación ω = {wf:.3e} s⁻¹ ({2*np.pi/wf/3600:.1f} h)")
+print(f"f = {f:.3e} s⁻¹, periodo inercial = {2*np.pi/f/3600:.1f} h")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · La energía de una onda interna (adaptado de C-R, problema 13-6)</span>
+<p>Para una onda interna plana sin rotación en el plano \((x, z)\), con \(w = W\cos(kx + mz - \omega t)\), calcula los campos de \(u\) y de \(\rho'\) y demuestra que, en promedio sobre un periodo, la energía cinética y la potencial son iguales.</p>
+<details><summary>Ver solución</summary>
+<p><strong>Los campos.</strong> La continuidad, \(\partial_xu + \partial_zw = 0\), da \(u = -(m/k)W\cos\theta\), con \(\theta = kx + mz - \omega t\). La ecuación de la densidad, \(\partial_t\rho' = (\rho_0N^2/g)\,w\), da \(\rho' = -(\rho_0N^2/(g\omega))W\sin\theta\).</p>
+<p><strong>Las energías.</strong> Con la energía potencial \(g^2\rho'^2/(2\rho_0^2N^2)\) de este módulo, y promediando \(\cos^2\) y \(\sin^2\), que valen 1/2:</p>
+$$\overline{E_c} = \frac{W^2}{4}\left(1 + \frac{m^2}{k^2}\right), \qquad \overline{E_p} = \frac{W^2}{4}\frac{N^2}{\omega^2}.$$
+<p>Con la relación de dispersión, \(N^2/\omega^2 = (k^2 + m^2)/k^2 = 1 + m^2/k^2\): son iguales. Es la misma equipartición que en las ondas de gravedad de superficie; la rotación la rompe a favor de la energía cinética, como en las ondas de Poincaré.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+x, z, t, k, m, W, N, r0, g = sp.symbols('x z t k m W N rho_0 g', positive=True)
+w = sp.sqrt(N**2 * k**2 / (k**2 + m**2))
+th = k * x + m * z - w * t
+ww = W * sp.cos(th); uu = -m / k * W * sp.cos(th); rp = -r0 * N**2 / (g * w) * W * sp.sin(th)
+print("continuidad:", sp.simplify(sp.diff(uu, x) + sp.diff(ww, z)), "  densidad:", sp.simplify(sp.diff(rp, t) - r0 * N**2 / g * ww))
+T = 2 * sp.pi / w
+Ec = sp.integrate((uu**2 + ww**2) / 2, (t, 0, T)) / T
+Ep = sp.integrate(g**2 * rp**2 / (2 * r0**2 * N**2), (t, 0, T)) / T
+print("Ec − Ep promedio =", sp.simplify(Ec - Ep))
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 3 · Una onda interna es solución no lineal (adaptado de C-R, problema 13-7)</span>
+<p>Demuestra que una sola onda interna plana que cumple la relación de dispersión resuelve también las ecuaciones no lineales. ¿Qué pasa si hay dos ondas?</p>
+<details><summary>Ver solución</summary>
+<p>Las ecuaciones no lineales difieren de las lineales en los términos de advección, \((\mathbf u\cdot\nabla)\,\mathbf u\) y \(\mathbf u\cdot\nabla\rho'\). En una onda plana, todos los campos son funciones de la fase \(\theta = \mathbf K\cdot\mathbf x - \omega t\), así que \(\nabla F(\theta) = \mathbf K\,F'(\theta)\) y \(\mathbf u\cdot\nabla F = (\mathbf u\cdot\mathbf K)\,F'\). Pero la continuidad, \(\nabla\cdot\mathbf u = (\mathbf K\cdot\hat{\mathbf u})\,(\dots)' = 0\), exige que la velocidad sea perpendicular al vector de onda: \(\mathbf u\cdot\mathbf K = 0\). Todos los términos no lineales se anulan y la onda lineal es solución exacta, de cualquier amplitud.</p>
+<p>Con dos ondas de vectores \(\mathbf K_1\) y \(\mathbf K_2\), la velocidad de una no es perpendicular al vector de onda de la otra en general: \(\mathbf u_1\cdot\mathbf K_2 \neq 0\). Aparecen productos de las dos ondas, con fases \(\theta_1 \pm \theta_2\), que transfieren energía entre ellas y a otras ondas: es la interacción entre ondas.</p>
+<div class="py" data-titulo="problema 3"><textarea>
+th1 = k * x + m * z - w * t
+u1, w1 = -m / k * W * sp.cos(th1), W * sp.cos(th1)
+print("u·∇u (una onda):", sp.simplify(u1 * sp.diff(u1, x) + w1 * sp.diff(u1, z)))
+k2, m2 = sp.symbols('k_2 m_2', positive=True)
+w2 = sp.sqrt(N**2 * k2**2 / (k2**2 + m2**2)); th2 = k2 * x + m2 * z - w2 * t
+u2 = -m2 / k2 * W * sp.cos(th2)
+adv = (u1 + u2) * sp.diff(u1 + u2, x) + (w1 + W * sp.cos(th2)) * sp.diff(u1 + u2, z)
+print("u·∇u (dos ondas), en un punto:", sp.N(adv.subs({x: 0.3, z: 0.1, t: 0, k: 1, m: 2, k2: 2, m2: 1, W: 1, N: 1})))
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m10-capas.html">← 10 · Modelos de capas</a><a href="m12-viento-termico.html">12 · Viento térmico, energía y vorticidad potencial →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-cruz canvas');
+  const sw = document.getElementById('z-w'), sa = document.getElementById('z-anim');
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const hex = (s) => { const t = document.createElement('canvas').getContext('2d'); t.fillStyle = s; const v = t.fillStyle;
+    if (v[0] === '#') return [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16)];
+    const m = v.match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [128, 128, 128]; };
+  let fase = 0, ultimo = 0, img = null, W = 0, Hh = 0, dpr = 1;
+  function preparar() {
+    dpr = window.devicePixelRatio || 1; W = cv.clientWidth; Hh = Math.round(W * 0.54);
+    if (!(W > 0)) return false;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); cv.style.height = Hh + 'px';
+    return true;
+  }
+  function dibujar() {
+    if (!W && !preparar()) return;
+    const r = +sw.value;
+    document.getElementById('z-w-v').textContent = r.toFixed(2);
+    const c = cv.getContext('2d');
+    const beta = Math.asin(r);                       // ángulo de los haces con la horizontal
+    const bx = Math.cos(beta), bz = Math.sin(beta);
+    const s = 3, nx = Math.ceil(W / s), nz = Math.ceil(Hh / s);
+    const off = document.createElement('canvas'); off.width = nx; off.height = nz;
+    const oc = off.getContext('2d'), im = oc.createImageData(nx, nz);
+    const bg = hex(css('--bg') || '#ffffff'), cp = hex(css('--link')), cm = hex(css('--mal'));
+    const anchoHaz = Hh * 0.15, lam = Hh * 0.045, kk = 2 * Math.PI / lam;
+    for (let j = 0; j < nz; j++) {
+      const z = (Hh / 2 - (j + 0.5) * s);           // z hacia arriba, origen en el centro
+      for (let i = 0; i < nx; i++) {
+        const x = (i + 0.5) * s - W / 2;
+        const sx = x >= 0 ? 1 : -1, sz = z >= 0 ? 1 : -1;
+        const ex = sx * bx, ez = sz * bz;            // dirección del haz (energía hacia afuera)
+        const along = x * ex + z * ez, d = Math.abs(-x * ez + z * ex);
+        let val = 0;
+        if (along > 0 && d < anchoHaz) {
+          const kx = sx * bz, kz = -sz * bx;          // k ⟂ haz: mismo sentido horizontal, vertical opuesto
+          const env = Math.exp(-Math.pow(d / (anchoHaz * 0.55), 2)) * Math.min(1, along / (Hh * 0.08));
+          val = env * Math.cos(kk * (x * kx + z * kz) - fase);
+        }
+        const col = val >= 0 ? cp : cm, a = Math.min(1, Math.abs(val));
+        const q = 4 * (j * nx + i);
+        im.data[q] = bg[0] + (col[0] - bg[0]) * a; im.data[q + 1] = bg[1] + (col[1] - bg[1]) * a;
+        im.data[q + 2] = bg[2] + (col[2] - bg[2]) * a; im.data[q + 3] = 255;
+      }
+    }
+    oc.putImageData(im, 0, 0);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.imageSmoothingEnabled = true;
+    c.clearRect(0, 0, W, Hh); c.drawImage(off, 0, 0, W, Hh);
+    c.fillStyle = css('--fg'); c.beginPath(); c.arc(W / 2, Hh / 2, 5, 0, 2 * Math.PI); c.fill();
+    c.strokeStyle = css('--muted'); c.setLineDash([4, 4]); c.beginPath(); c.moveTo(0, Hh / 2); c.lineTo(W, Hh / 2); c.stroke(); c.setLineDash([]);
+    c.font = '12px ' + css('--sans'); c.fillStyle = css('--muted');
+    c.fillText('fuente', W / 2 + 8, Hh / 2 - 8);
+    const gdeg = beta * 180 / Math.PI, th = Math.acos(r) * 180 / Math.PI;
+    document.getElementById('z-lect').textContent =
+      `haces a ${gdeg.toFixed(1)}° de la horizontal · número de onda a ${th.toFixed(1)}° de la horizontal (ω = N cos θ) · pendiente de los haces ${Math.tan(beta).toFixed(2)}`;
+  }
+  function bucle(t) {
+    if (sa.checked && cv.offsetParent !== null) { fase += (t - ultimo) / 1000 * 2.5; dibujar(); }
+    ultimo = t; requestAnimationFrame(bucle);
+  }
+  sw.addEventListener('input', dibujar);
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', () => { preparar(); dibujar(); });
+  preparar(); dibujar(); requestAnimationFrame(bucle);
+});
+</script>
+</body>
+</html>

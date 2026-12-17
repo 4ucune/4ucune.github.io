@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · Ondas de gravedad y de Poincaré · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">07 · Ondas de gravedad y de Poincaré</div>
+  <ol>
+    <li><a href="#intro">Ondas en un fluido homogéneo</a></li>
+    <li><a href="#gravedad">Ondas de gravedad sin rotación</a></li>
+    <li><a href="#grupo">Fase y grupo</a></li>
+    <li><a href="#limites">Aguas profundas y someras</a></li>
+    <li><a href="#poincare">Ondas de Poincaré</a></li>
+    <li><a href="#polarizacion">Velocidad y trayectorias</a></li>
+    <li><a href="#energia">Velocidad de grupo y energía</a></li>
+    <li><a href="#reflexion">Reflexión en una pared</a></li>
+    <li><a href="#numerico">Dispersión en el modelo numérico</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 07</span><h1 id="intro">Ondas de gravedad y de Poincaré</h1></div>
+
+<p class="lead">En el módulo anterior, el ajuste geostrófico se hacía radiando ondas. Aquí estudiamos esas ondas por separado. Primero las ondas de gravedad superficiales sin rotación, sin la aproximación hidrostática, para ver cuándo vale la teoría de aguas someras. Después, las ondas largas con rotación, las de <strong>Poincaré</strong> o de inercia-gravedad, cuyo límite de baja frecuencia son las oscilaciones inerciales del módulo 02. Las ideas de este módulo (relación de dispersión, velocidad de fase y de grupo, polarización y reparto de energía) se usan en todos los módulos de ondas que siguen.</p>
+
+<p>Una onda es lineal si la velocidad de las partículas es mucho menor que la velocidad de fase, \(U \ll c\): la información viaja mucho más rápido que el agua (apuntes, ec. 2.10; C-R, ec. 9.3). Con esa condición se desprecian los términos advectivos, y en la continuidad de aguas someras también los productos de perturbaciones, lo que exige amplitudes pequeñas, \(\eta \ll H\) (C-R, ecs. 9.5–9.6).</p>
+
+<h2 id="gravedad">Ondas de gravedad sin rotación</h2>
+<p>Consideremos un fluido homogéneo, incompresible, sin rotación ni viscosidad, con fondo plano en \(z = -H\) y superficie libre en \(z = \eta\). Sin aproximación hidrostática, la presión de perturbación \(p\) puede depender de \(z\). Las ecuaciones linealizadas son \(\partial\mathbf u/\partial t = -\nabla p/\rho_0\) y \(\nabla\cdot\mathbf u = 0\), y su combinación da la ecuación de Laplace (apuntes, ecs. 2.11 y 2.16): tomando la divergencia de la primera, \(\partial(\nabla\cdot\mathbf u)/\partial t = -\nabla^2p/\rho_0\), y el lado izquierdo es nulo por la segunda.</p>
+$$\nabla^2 p = 0.$$
+<p>El carácter ondulatorio entra por las condiciones de frontera (apuntes, ecs. 2.12–2.18):</p>
+<ul>
+<li>en el fondo, \(w = 0\), es decir, \(\partial p/\partial z = 0\) en \(z = -H\);</li>
+<li>en la superficie, la condición cinemática linealizada, \(w = \partial\eta/\partial t\), y la dinámica, \(p = \rho_0 g\eta\), ambas evaluadas en \(z = 0\). Para combinarlas, derivamos la cinemática respecto a \(t\) y usamos la componente vertical del momento, \(\partial w/\partial t = -(1/\rho_0)\,\partial p/\partial z\), y la dinámica, \(\eta = p/(\rho_0g)\): \(-(1/\rho_0)\,\partial p/\partial z = \partial^2\eta/\partial t^2 = (1/\rho_0g)\,\partial^2p/\partial t^2\), es decir, \(\partial p/\partial z + g^{-1}\partial^2p/\partial t^2 = 0\) en \(z = 0\).</li>
+</ul>
+<p>Para una onda plana \(p = F(z)\cos(kx + ly - \omega t)\), con \(K = (k^2+l^2)^{1/2}\), la ecuación de Laplace se reduce a \(F'' - K^2F = 0\), porque cada derivada horizontal segunda aporta \(-k^2\) o \(-l^2\). Sus soluciones son \(\cosh K(z+H)\) y \(\sinh K(z+H)\); la condición del fondo, \(F'(-H) = 0\), deja solo la primera. La condición de superficie, con \(\partial^2p/\partial t^2 = -\omega^2p\), exige \(F'(0) = (\omega^2/g)F(0)\), es decir \(K\sinh KH = (\omega^2/g)\cosh KH\). Esa es la <strong>relación de dispersión</strong> (apuntes, ecs. 2.24–2.25):</p>
+$$\boxed{\;\omega^2 = gK\tanh(KH)\;}$$
+<p>El siguiente bloque sustituye la solución en la ecuación y en las condiciones de frontera con SymPy, y comprueba que solo se cumplen todas si \(\omega\) satisface esa relación.</p>
+
+<div class="py" data-titulo="relación de dispersión de las ondas de gravedad, con SymPy"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+x, y, z, t = sp.symbols('x y z t', real=True)
+k, l, w, g, H = sp.symbols('k l omega g H', positive=True)
+K = sp.sqrt(k**2 + l**2)
+p = sp.cosh(K * (z + H)) / sp.cosh(K * H) * sp.exp(sp.I * (k * x + l * y - w * t))   # apuntes, ecs. 2.21 y 2.24
+
+lap = sp.diff(p, x, 2) + sp.diff(p, y, 2) + sp.diff(p, z, 2)
+print("Laplace:", sp.simplify(lap))
+print("fondo, ∂p/∂z en z = −H:", sp.simplify(sp.diff(p, z).subs(z, -H)))
+sup = sp.simplify((sp.diff(p, z) + sp.diff(p, t, 2) / g).subs(z, 0) / sp.exp(sp.I * (k * x + l * y - w * t)))
+print("superficie, (∂p/∂z + p_tt/g) en z = 0:", sup)
+print("se anula si ω² =", sp.solve(sp.Eq(sup, 0), w**2) or sp.simplify(sp.solve(sup, w)[0]**2))
+</textarea></div>
+
+<p>Los campos de velocidad se obtienen de la ecuación de momento. Para propagación en \(x\), la presión que vale \(\rho_0g\eta\) en la superficie es \(p = \rho_0g\eta_0\,\frac{\cosh k(z+H)}{\cosh kH}\cos(kx - \omega t)\). Integrando en el tiempo \(\partial u/\partial t = -(1/\rho_0)\,\partial p/\partial x\) y \(\partial w/\partial t = -(1/\rho_0)\,\partial p/\partial z\) (apuntes, ecs. 2.27–2.28):</p>
+$$u = \frac{gk\eta_0}{\omega}\frac{\cosh k(z+H)}{\cosh kH}\cos(kx-\omega t), \qquad w = \frac{gk\eta_0}{\omega}\frac{\sinh k(z+H)}{\cosh kH}\sin(kx-\omega t).$$
+<p>Integrando en el tiempo la posición de una partícula, las trayectorias resultan <strong>elipses</strong>, con semiejes horizontal y vertical proporcionales a \(\cosh k(z+H)\) y \(\sinh k(z+H)\) (apuntes, ecs. 2.34–2.36). En el fondo la elipse se aplana hasta un segmento horizontal, porque \(w = 0\).</p>
+
+<h2 id="grupo">Fase y grupo</h2>
+<p>La <strong>velocidad de fase</strong> \(c = \omega/K\) es la rapidez con que avanzan las crestas, perpendicularmente a ellas. Sus proyecciones \(\omega/k\) y \(\omega/l\) no son componentes de un vector: crecen cuando la onda se propaga casi perpendicular al eje (apuntes, p. 47). Para las ondas de gravedad (apuntes, ec. 2.29),</p>
+$$c = \sqrt{\frac{g}{K}\tanh(KH)}.$$
+<p>Como \(c\) depende de \(K\), las ondas son <strong>dispersivas</strong>: las más largas viajan más rápido. Por eso, al alejarse de la tormenta que las generó, las olas se separan por longitudes de onda y el mar de leva se ve casi sinusoidal (apuntes, p. 49).</p>
+<p>Sumando dos ondas de números de onda y frecuencias cercanas, \(k\pm\delta k\) y \(\omega\pm\delta\omega\), y usando \(\cos(A + B) + \cos(A - B) = 2\cos A\cos B\) con \(A = kx - \omega t\) y \(B = \delta k\,x - \delta\omega\,t\), se obtiene (apuntes, ec. 2.30)</p>
+$$2\cos(\delta k\,x - \delta\omega\,t)\cos(kx - \omega t):$$
+<p>una portadora que viaja a \(\omega/k\), modulada por una envolvente que viaja a \(\delta\omega/\delta k\). En el límite continuo, la envolvente, y con ella la energía, se mueve a la <strong>velocidad de grupo</strong> (apuntes, ecs. 2.31 y 2.33)</p>
+$$\mathbf c_g = \nabla_{\mathbf k}\,\omega = \left(\frac{\partial\omega}{\partial k}, \frac{\partial\omega}{\partial l}\right),$$
+<p>que sí es un vector. Para las ondas de gravedad, derivando \(\omega^2 = gK\tanh KH\) respecto a \(K\): \(2\omega c_g = g\tanh KH + gKH\,\mathrm{sech}^2KH\). Dividiendo por \(2\omega\) y usando \(\omega = cK\) y \(2\sinh x\cosh x = \sinh 2x\) (apuntes, ec. 2.32):</p>
+$$c_g = \frac{c}{2}\left(1 + \frac{2KH}{\sinh 2KH}\right), \qquad \frac{c}{2} \le c_g \le c.$$
+<p>Las crestas atraviesan el grupo y desaparecen al llegar a su frente, porque ahí la amplitud se anula (apuntes, p. 51).</p>
+
+<h2 id="limites">Aguas profundas y someras</h2>
+<ul>
+<li><strong>Aguas profundas</strong> (\(KH \gg 1\)): \(\omega^2 = gK\), \(c = \sqrt{g/K}\) y \(c_g = c/2\). La velocidad decae como \(e^{Kz}\) desde la superficie y las órbitas son círculos. La condición de linealidad \(U \ll c\) equivale a \(\eta_0K \ll 1\): la pendiente de la onda debe ser pequeña (apuntes, pp. 53–54).</li>
+<li><strong>Aguas someras</strong> (\(KH \ll 1\)): \(\omega^2 = gHK^2\) y \(c = c_g = \sqrt{gH}\), sin dispersión. La presión es hidrostática, \(p = \rho_0g\eta\), \(u\) no depende de \(z\) y \(w\) crece linealmente desde el fondo, con \(w/u \sim KH \ll 1\). Son las ondas de las ecuaciones de aguas someras del módulo 04 (apuntes, ec. 2.37 y p. 55).</li>
+</ul>
+
+<div class="py" data-titulo="velocidad de fase y de grupo de las ondas de gravedad"><textarea>
+lam_H = np.logspace(-1, 2.5, 400)                    # longitud de onda / profundidad
+KH = 2 * np.pi / lam_H
+c = np.sqrt(np.tanh(KH) / KH)                        # c / √(gH)
+cg = c / 2 * (1 + 2 * KH / np.sinh(2 * KH))
+
+fig, ax = plt.subplots(figsize=(6.2, 3.5))
+ax.semilogx(lam_H, c, label='c / √(gH)'); ax.semilogx(lam_H, cg, label='c_g / √(gH)')
+ax.semilogx(lam_H, np.sqrt(lam_H / (2 * np.pi)), 'k:', lw=1, label='aguas profundas, √(g/K)')
+ax.set_ylim(0, 1.1); ax.set_xlabel('λ / H'); ax.legend(fontsize=8)
+plt.show()
+
+# ¿Desde qué λ/H la velocidad de aguas someras √(gH) se equivoca en menos de un 5 %?
+err = 1 / c - 1
+print(f"√(gH) sobrestima c en menos de un 5 % para λ > {lam_H[err < 0.05].min():.1f} H")
+print(f"en λ = 2H: c_g / c = {np.interp(2, lam_H, cg / c):.3f}   (límite profundo: 0.5)")
+</textarea></div>
+
+<p>La aproximación de aguas someras se equivoca en menos de un 5 % cuando la longitud de onda supera unas 11 profundidades (apuntes, p. 56). Las olas de viento no cumplen esa condición en el océano abierto, mientras que las mareas y los tsunamis, con longitudes de onda de cientos de kilómetros, sí la cumplen.</p>
+
+<h2 id="poincare">Ondas de Poincaré</h2>
+<p>Volvemos a las ecuaciones de aguas someras lineales, ahora con rotación, \(f\) constante y fondo plano (C-R, ecs. 9.4–9.5; apuntes, ecs. 2.38–2.40), las mismas del módulo 06. Para una onda plana \((u, v, \eta) = (u_0, v_0, \eta_0)\,e^{i(kx+ly-\omega t)}\) el sistema se vuelve algebraico: cada \(\partial/\partial t\) se convierte en \(-i\omega\), \(\partial/\partial x\) en \(ik\) y \(\partial/\partial y\) en \(il\):</p>
+$$\begin{pmatrix} -i\omega & -f & igk\\ f & -i\omega & igl\\ iHk & iHl & -i\omega \end{pmatrix}\begin{pmatrix} u_0\\ v_0\\ \eta_0\end{pmatrix} = 0.$$
+<p>Solo tiene solución no trivial si su determinante es nulo. Desarrollándolo por la primera fila y simplificando (C-R, ecs. 9.14–9.16):</p>
+$$\omega\left[\omega^2 - f^2 - gH(k^2 + l^2)\right] = 0.$$
+
+<div class="py" data-titulo="el determinante del sistema, con SymPy"><textarea>
+f_ = sp.symbols('f', positive=True)
+M = sp.Matrix([[-sp.I * w, -f_, sp.I * k * g],
+               [f_, -sp.I * w, sp.I * l * g],
+               [sp.I * H * k, sp.I * H * l, -sp.I * w]])            # (u0, v0, η0)
+print("det =", sp.factor(sp.expand(M.det())))
+print("raíces en ω:", sp.solve(M.det(), w))
+</textarea></div>
+
+<p>La raíz \(\omega = 0\) es el flujo geostrófico estacionario: los flujos geostróficos se pueden ver como ondas detenidas de cualquier longitud (C-R, p. 254). Las otras dos raíces son las <strong>ondas de Poincaré</strong>, con (C-R, ec. 9.17; Gill, ec. 7.3.4; apuntes, ecs. 2.42–2.45)</p>
+$$\boxed{\;\omega^2 = f^2 + gHK^2 = f^2\left(1 + a^2K^2\right)\;}, \qquad a = \frac{\sqrt{gH}}{f}.$$
+<p>Su frecuencia es siempre mayor que \(f\): son <strong>superinerciales</strong>. En el límite de ondas cortas respecto al radio de deformación (\(Ka \gg 1\)) se recuperan las ondas de gravedad de aguas someras, \(\omega \approx K\sqrt{gH}\), demasiado rápidas para sentir la rotación; en el de ondas largas (\(Ka \ll 1\)), \(\omega \to f\) y todas las partículas describen a la vez oscilaciones inerciales (C-R, p. 255). Por esta mezcla de comportamientos se llaman también ondas de <strong>inercia-gravedad</strong>. Son dispersivas, como se ve en la velocidad de fase (apuntes, ec. 2.45):</p>
+$$c = \sqrt{gH}\left(1 + \frac{1}{a^2K^2}\right)^{1/2}.$$
+<p>Para \(f = 10^{-4}\) s⁻¹, el radio de deformación es de unos 440 km sobre una plataforma de 200 m y de unos 2000 km sobre 4000 m (apuntes, p. 58).</p>
+
+<div class="demo" id="demo-poincare">
+  <div class="t">Relación de dispersión y polarización de una onda de Poincaré</div>
+  <canvas id="p-disp" width="700" height="280"></canvas>
+  <canvas id="p-hodo" width="700" height="280"></canvas>
+  <div class="ctl">
+    <label>K a <input type="range" id="p-k" min="0.05" max="4" step="0.01" value="1.73"> <span id="p-k-v"></span></label>
+  </div>
+  <div class="lect" id="p-lect"></div>
+</div>
+<p>Arriba, la relación de dispersión en unidades de \(f\) y de \(a\), con la recta de las ondas sin rotación. Abajo, la elipse que describe el vector velocidad en un punto fijo, para una onda que viaja en \(x\), normalizada por \(\omega\eta_0/(HK)\), y el sentido en que la recorre en el hemisferio norte. El valor inicial, \(Ka = \sqrt3\), corresponde a la marea semidiurna a 30° de latitud, donde \(\omega \approx 2f\).</p>
+
+<h2 id="polarizacion">Velocidad y trayectorias</h2>
+<p>Con el eje \(x\) en la dirección de propagación (\(l = 0\)), la segunda fila del sistema da \(v_0 = -i(f/\omega)\,u_0\), y sustituyendo en la primera, \(u_0(\omega^2 - f^2)/\omega = gk\eta_0\). Como \(\omega^2 - f^2 = gHk^2\), \(u_0 = \omega\eta_0/(Hk)\) y \(v_0 = -if\eta_0/(Hk)\). Tomando la parte real, con \(\mathrm{Re}(-ie^{i\theta}) = \sin\theta\) (apuntes, ecs. 2.50–2.51 y p. 59):</p>
+$$u = \frac{\omega\eta_0}{Hk}\cos(kx-\omega t), \qquad v = \frac{f\eta_0}{Hk}\sin(kx-\omega t).$$
+<p>El vector velocidad describe una elipse con el eje mayor en la dirección de propagación y razón de ejes \(f/\omega < 1\). En un punto fijo, el ángulo del vector cumple \(\tan\theta = (f/\omega)\tan(kx_0 - \omega t)\), que disminuye con el tiempo: el vector gira en sentido horario en el hemisferio norte, y en ambos hemisferios en sentido <strong>anticiclónico</strong> (apuntes, pp. 59–60). Las trayectorias de las partículas son elipses con la misma razón de ejes, recorridas también en sentido anticiclónico. Para ondas cortas (\(\omega \gg f\)) la elipse se aplana a un segmento, como en una onda sin rotación; para \(\omega \to f\) se vuelve un círculo de radio \(U_0/f\): las oscilaciones inerciales del módulo 02 (apuntes, pp. 64–66).</p>
+
+<h2 id="energia">Velocidad de grupo y energía</h2>
+<p>Como \(\omega\) depende solo de \(K\), la velocidad de grupo apunta en la dirección del número de onda. Derivando \(\omega^2 = f^2 + gH(k^2 + l^2)\), \(2\omega\,\partial\omega/\partial k = 2gHk\), y lo mismo con \(l\); el cociente con \(c = \omega/K\) usa \(\omega^2 = f^2(1 + a^2K^2)\) (apuntes, ec. 2.52; Gill, ec. 7.3.8):</p>
+$$\mathbf c_g = \frac{gH}{\omega}(k, l), \qquad \frac{c_g}{c} = \frac{a^2K^2}{1 + a^2K^2} < 1.$$
+<p>Las ondas largas transportan la energía lentamente, y por eso las oscilaciones casi inerciales quedan rezagadas en el ajuste del módulo 06. Para la marea semidiurna a 30°, \(\omega = 2f\), de modo que \(aK = \sqrt3\), la longitud de onda es unas 3.6 veces el radio de deformación y \(c_g/c = 3/4\) (apuntes, p. 61).</p>
+<p>La ecuación de energía es la misma que sin rotación, porque la fuerza de Coriolis es perpendicular a la velocidad y no hace trabajo (apuntes, p. 61). Pero el reparto entre energía cinética y potencial, promediado sobre una longitud de onda, ya no es equitativo. Con las velocidades anteriores, y como el promedio de \(\cos^2\) y de \(\sin^2\) es \(1/2\), \(\overline{E_c} = \tfrac14\rho_0H(\eta_0/Hk)^2(\omega^2 + f^2)\) y \(\overline{E_p} = \tfrac14\rho_0g\eta_0^2\). Su cociente es \((\omega^2 + f^2)/(gHk^2)\), y \(gHk^2 = \omega^2 - f^2\) (apuntes, ec. 2.53):</p>
+$$\frac{E_c}{E_p} = \frac{\omega^2 + f^2}{\omega^2 - f^2} = 1 + \frac{2}{a^2K^2} > 1.$$
+<p>Las ondas cortas recuperan la equipartición; las largas tienen casi toda su energía en forma cinética. Por eso los movimientos cercanos a la frecuencia inercial se detectan mucho mejor con correntómetros que con mediciones del nivel del mar (apuntes, p. 62).</p>
+
+<h2 id="reflexion">Reflexión en una pared</h2>
+<p>Una onda de Poincaré que incide sobre una pared en \(x = 0\) con número de onda \((-k, l)\) se refleja con \((k, l)\), la misma frecuencia y un coeficiente de reflexión de módulo uno, pero con un cambio de fase (apuntes, pp. 63–64). Para una onda plana con número de onda \((k, l)\), las dos primeras filas del sistema dan \(u_0 = g(\omega k + ifl)\,\eta_0/(\omega^2 - f^2)\). Sumando la onda incidente, \((-k, l)\) con amplitud 1, y la reflejada, \((k, l)\) con amplitud \(R\), la condición \(u = 0\) en \(x = 0\) exige \((-\omega k + ifl) + R(\omega k + ifl) = 0\):</p>
+$$R = \frac{\omega k - ifl}{\omega k + ifl} = e^{2i\phi}, \qquad \tan\phi = -\frac{fl}{\omega k}.$$
+<p>La suma de la onda incidente y la reflejada es \(2\eta_0\cos(kx + \phi)\,e^{i(ly - \omega t + \phi)}\): crestas perpendiculares a la pared que avanzan a lo largo de ella, y una estructura estacionaria en la dirección normal. Sin rotación, \(\phi = 0\) y las líneas nodales están en \(kx = \pi/2, 3\pi/2, \ldots\) Con rotación se desplazan, y el desplazamiento cambia de signo según la onda avance en un sentido u otro a lo largo de la pared: una asimetría que no existe sin rotación (apuntes, p. 64). El ejercicio 2 calcula un caso.</p>
+
+<h2 id="numerico">Dispersión en el modelo numérico</h2>
+<p>El modelo del módulo 06 debería reproducir esta relación de dispersión. El bloque siguiente inicia el modelo, en un dominio periódico, con una onda estacionaria, mide su periodo contando los cruces por cero de \(\eta\) en un punto y lo compara con \(2\pi/\omega\), para longitudes de onda de \(0.5a\) a \(20a\). Hay un detalle que viene del módulo 06: si se parte de \(\eta = \eta_0\cos kx\) con el fluido en reposo, la vorticidad potencial inicial no es nula y parte de la elevación se queda como flujo geostrófico estacionario, que no oscila. Para excitar solo la onda hay que darle a la condición inicial la velocidad de la onda estacionaria de Poincaré, \(v = (f\eta_0/kH)\sin kx\), con la que \(Q' = 0\) (Gill, ec. 7.3.12).</p>
+
+<div class="py" data-titulo="periodo de las ondas de Poincaré en el modelo"><textarea>
+def periodo_modelo(lam, a=1.0, c=1.0, nx=200, ciclos=6):
+    f = c / a; dx = lam / nx; dt = 0.25 * dx / c; al = f * dt / 2
+    kk = 2 * np.pi / lam
+    xc = (np.arange(nx) + 0.5) * dx
+    xf = xc + dx / 2                                               # u y v en las caras derechas, dominio periódico
+    eta = np.cos(kk * xc); u = np.zeros(nx); v = f / kk * np.sin(kk * xf)   # onda estacionaria pura (Gill, ec. 7.3.12), H = 1
+    om = np.sqrt(f**2 + c**2 * kk**2)
+    n_tot = int(ciclos * 2 * np.pi / om / dt)
+    serie = np.empty(n_tot)
+    for n in range(n_tot):
+        eta = eta - dt * c**2 * (u - np.roll(u, 1)) / dx              # H = c²/g con g = 1
+        up = u - dt * (np.roll(eta, -1) - eta) / dx
+        u, v = ((1 - al**2) * up + 2 * al * v) / (1 + al**2), ((1 - al**2) * v - 2 * al * up) / (1 + al**2)
+        serie[n] = eta[0]
+    s = np.sign(serie); cruces = np.where(s[1:] != s[:-1])[0]
+    tc = (cruces + 0.5) * dt
+    return 2 * np.mean(np.diff(tc)), 2 * np.pi / om
+
+print(f"{'λ/a':>6} {'Ka':>6} {'T modelo':>9} {'T teoría':>9} {'error':>7}")
+for lam in (0.5, 1, 2, 5, 20):
+    Tm, Tt = periodo_modelo(lam)
+    print(f"{lam:6.1f} {2 * np.pi / lam:6.2f} {Tm:9.4f} {Tt:9.4f} {100 * (Tm / Tt - 1):6.2f} %")
+</textarea></div>
+
+<p>Con 200 puntos por longitud de onda, el periodo del modelo coincide con la teoría en menos de un 0.03 % en todo el intervalo, desde ondas casi sin rotación hasta casi inerciales. Con mallas más gruesas aparece la dispersión numérica, que el módulo 04 ya mencionó.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">¿Qué frecuencias puede tener una onda de Poincaré?</div>
+  <button data-fb="Esas son frecuencias subinerciales, que las ondas de Poincaré no alcanzan.">Cualquiera menor que f</button>
+  <button data-ok data-fb="Correcto: ω² = f² + gHK² ≥ f², así que son superinerciales; tienden a f para ondas mucho más largas que el radio de deformación (C-R, p. 255).">Solo mayores que f</button>
+  <button data-fb="La rotación impone una frecuencia mínima, f.">Cualquiera, como las ondas sin rotación</button>
+</div>
+
+<div class="quiz">
+  <div class="q">En una onda de Poincaré casi inercial (ω apenas mayor que f), ¿cómo se reparte la energía?</div>
+  <button data-fb="Eso ocurre en el límite de ondas cortas.">Mitad cinética y mitad potencial</button>
+  <button data-ok data-fb="Correcto: Ec/Ep = (ω² + f²)/(ω² − f²) crece sin límite cuando ω → f (apuntes, ec. 2.53).">Casi toda es cinética</button>
+  <button data-fb="Al contrario: la elevación de la superficie casi desaparece.">Casi toda es potencial</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿A qué velocidad avanza un paquete de olas en aguas profundas, respecto a sus crestas?</div>
+  <button data-fb="Eso solo ocurre en aguas someras, donde las ondas no son dispersivas.">A la misma velocidad</button>
+  <button data-ok data-fb="Correcto: en aguas profundas c_g = c/2, y las crestas atraviesan el grupo y desaparecen en su frente (apuntes, p. 54).">A la mitad</button>
+  <button data-fb="En las ondas de gravedad, c/2 ≤ c_g ≤ c.">Al doble</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Olas, mareas y tsunamis</span>
+<p>Usando la relación de dispersión completa, calcula la longitud de onda, la velocidad de fase y la de grupo, y di si se comportan como ondas de aguas profundas, someras o intermedias: (a) mar de leva de 12 s de periodo sobre 4000 m; (b) la misma ola al llegar a 20 m; (c) un tsunami de 20 min de periodo sobre 4000 m.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+from scipy.optimize import brentq
+def onda(T, H, g=9.81):
+    om = 2 * np.pi / T
+    K = brentq(lambda K: om**2 - g * K * np.tanh(K * H), 1e-9, 10)
+    c = om / K; cg = c / 2 * (1 + 2 * K * H / np.sinh(2 * K * H))
+    return 2 * np.pi / K, c, cg, K * H
+for nombre, T, H in (('(a) leva, 4000 m', 12, 4000), ('(b) leva, 20 m', 12, 20), ('(c) tsunami, 4000 m', 1200, 4000)):
+    lam, c, cg, KH = onda(T, H)
+    print(f"{nombre:20s} λ = {lam / 1e3:7.2f} km  c = {c:6.1f} m/s  cg = {cg:6.1f} m/s  KH = {KH:6.3f}  λ/H = {lam / H:7.1f}")
+</textarea></div>
+<p>(a) Con \(KH \gg 1\), es una onda de aguas profundas: \(\lambda \approx 225\) m y \(c_g \approx c/2\). (b) Sobre 20 m, la longitud de onda se acorta a unos 150 m, \(KH \approx 0.8\) y \(\lambda/H \approx 8\): es una onda intermedia, con \(c_g\) ya cerca de \(c\) pero todavía con dispersión. (c) El tsunami tiene una longitud de onda de unos 240 km, unas 60 profundidades: es una onda larga, con \(c \approx c_g \approx \sqrt{gH} \approx 198\) m/s.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Reflexión de la marea</span>
+<p>Una onda de Poincaré de frecuencia \(\omega = 2f\) incide sobre una pared con su número de onda a 45° de la normal, primero con \(l > 0\) y después con \(l < 0\). Calcula el desfase \(\phi\) y la posición de la primera línea nodal, \(kx_1 = \pi/2 - \phi\), y compárala con la de una onda sin rotación.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+f = 1.0; om = 2 * f
+K = np.sqrt(om**2 - f**2)                         # en unidades con gH = 1
+for signo in (+1, -1):
+    k = K * np.cos(np.pi / 4); l = signo * K * np.sin(np.pi / 4)
+    phi = np.arctan2(-f * l, om * k)               # tan φ = −f l / (ω k)
+    R = (om * k - 1j * f * l) / (om * k + 1j * f * l)
+    print(f"l {'>' if signo > 0 else '<'} 0:  |R| = {abs(R):.3f}  φ = {np.degrees(phi):+6.1f}°   k x1 = {np.degrees(np.pi / 2 - phi):6.1f}°   (sin rotación: 90°)")
+</textarea></div>
+<p>La reflexión es total, \(|R| = 1\), pero la primera línea nodal se aleja de la pared cuando la onda avanza con \(l > 0\) (\(kx_1 \approx 117°\)) y se acerca cuando avanza con \(l < 0\) (\(kx_1 \approx 63°\)). Sin rotación estaría en 90° en ambos casos.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · La elipse de corriente de una marea</span>
+<p>Una onda de Poincaré semidiurna (\(\omega = 1.405\times10^{-4}\) s⁻¹) con amplitud de 0.5 m se propaga sobre 4000 m de agua a 30°N. Calcula su longitud de onda, los semiejes de la elipse de corriente y el sentido de giro.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+g, H, eta0 = 9.81, 4000.0, 0.5
+f30 = 2 * 7.292e-5 * np.sin(np.radians(30)); om = 1.405e-4
+K = np.sqrt((om**2 - f30**2) / (g * H))
+print(f"f = {f30:.3e} s⁻¹, ω/f = {om / f30:.2f}, λ = {2 * np.pi / K / 1e3:.0f} km, a = {np.sqrt(g * H) / f30 / 1e3:.0f} km")
+print(f"semieje mayor ωη0/(HK) = {100 * om * eta0 / (H * K):.2f} cm/s   semieje menor fη0/(HK) = {100 * f30 * eta0 / (H * K):.2f} cm/s")
+</textarea></div>
+<p>A 30°N, \(\omega/f \approx 1.93\) y la longitud de onda es de unos 10 000 km, casi cuatro veces el radio de deformación, de unos 2700 km, como en el ejemplo de los apuntes. La corriente es muy débil en el océano profundo: unos 3 cm/s en la dirección de propagación y 1.5 cm/s en la perpendicular, y el vector gira en sentido horario, anticiclónico.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · Ondas en un canal (adaptado de C-R, problema 9-4)</span>
+<p>Un canal de fondo plano, profundidad \(H\) y \(f\) constante tiene paredes en \(y = 0\) y \(y = L\). Busca ondas con \(v \neq 0\) que viajan a lo largo del canal y deduce su relación de dispersión. ¿Qué otras ondas puede tener el canal?</p>
+<details><summary>Ver solución</summary>
+<p><strong>La ecuación para \(v\).</strong> Para ondas con \(\omega \neq 0\), cada variable de las ecuaciones lineales cumple la ecuación de Klein-Gordon de este módulo, \(\partial_t^2v - c^2\nabla^2v + f^2v = 0\). Con \(v = V(y)e^{i(kx - \omega t)}\) queda \(V'' + (\omega^2 - f^2 - c^2k^2)V/c^2 = 0\).</p>
+<p><strong>Las paredes.</strong> El agua no las atraviesa: \(V(0) = V(L) = 0\). Las únicas soluciones son \(V = \sin(n\pi y/L)\), con \(n = 1, 2, \dots\), y la ecuación exige</p>
+$$\omega^2 = f^2 + c^2\left(k^2 + \frac{n^2\pi^2}{L^2}\right).$$
+<p>Son ondas de Poincaré con el número de onda transversal cuantizado. Todas tienen \(|\omega| \gt \sqrt{f^2 + c^2\pi^2/L^2}\): hay una frecuencia de corte mayor que \(f\). Sus campos \(u\) y \(\eta\) salen de la ecuación de \(u\) y de la continuidad, y el bloque comprueba que con ellos se cumple también la ecuación de \(v\).</p>
+<p><strong>Las otras ondas.</strong> Con \(v = 0\) en todo el canal, las paredes no imponen nada y aparecen las ondas de Kelvin del módulo 08: una pegada a cada pared, que viajan en sentidos opuestos, con \(\omega = \pm ck\) y sin frecuencia de corte.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+y, k, w, f, g, H, L = sp.symbols('y k omega f g H L', positive=True)
+n = sp.symbols('n', integer=True, positive=True)
+V = sp.sin(n * sp.pi * y / L)
+U, E = sp.symbols('U E')
+# ecuación de u y continuidad, con amplitudes U(y), E(y) y factor e^{i(kx−ωt)}
+sol = sp.solve([-sp.I * w * U - f * V + sp.I * k * g * E,
+                -sp.I * w * E + H * (sp.I * k * U + sp.diff(V, y))], [U, E], dict=True)[0]
+resto = -sp.I * w * V + f * sol[U] + g * sp.diff(sol[E], y)     # ecuación de v
+w2 = f**2 + g * H * (k**2 + n**2 * sp.pi**2 / L**2)
+print("¿la ecuación de v se cumple con ω² = f² + c²(k² + n²π²/L²)?",
+      sp.simplify(resto.subs(w, sp.sqrt(w2))) == 0)
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · Una vuelta al mundo (adaptado de C-R, problema 9-9)</span>
+<p>Sin continentes y con una profundidad media de 3800 m, ¿cuánto tardaría una onda larga de gravedad en dar la vuelta a la Tierra por el ecuador? Compáralo con el periodo de la marea semidiurna lunar, 12.42 h.</p>
+<details><summary>Ver solución</summary>
+<p>Una onda larga viaja a \(c = \sqrt{gH} \approx 193\) m/s, unos 700 km/h. La circunferencia ecuatorial mide unos 40 000 km, y la vuelta dura \(2\pi R/c \approx 58\) h: más de cuatro periodos de la marea semidiurna. El océano no puede propagar una onda libre alrededor del planeta en el tiempo que tarda la marea en repetirse, y esto anticipa que la respuesta del océano a la marea no puede ser simplemente una protuberancia que sigue a la Luna.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+c = np.sqrt(9.81 * 3800); R = 6.378e6
+T = 2 * np.pi * R / c
+print(f"c = {c:.0f} m/s, vuelta = {T/3600:.1f} h = {T/3600/12.42:.1f} periodos de M2")
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m06-ajuste.html">← 06 · Ajuste geostrófico</a><a href="m08-kelvin.html">08 · Ondas de Kelvin →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const c1 = document.getElementById('p-disp'), c2 = document.getElementById('p-hodo');
+  const sk = document.getElementById('p-k');
+  function dibujar() {
+    const Ka = +sk.value, om = Math.sqrt(1 + Ka * Ka);
+    document.getElementById('p-k-v').textContent = Ka.toFixed(2);
+    const ks = [], ws = [], wg = [];
+    for (let i = 0; i <= 200; i++) { const k = 4 * i / 200; ks.push(k); ws.push(Math.sqrt(1 + k * k)); wg.push(k); }
+    Curso.graf(c1, [
+      { x: ks, y: wg, color: 'rgba(128,128,128,.8)', ancho: 1, guiones: [5, 4], nombre: 'sin rotación, ω = K√(gH)' },
+      { x: ks, y: ks.map(() => 1), color: 'rgba(128,128,128,.6)', ancho: 1, guiones: [2, 3], nombre: 'ω = f' },
+      { x: ks, y: ws, color: 0, nombre: 'Poincaré' },
+      { x: [Ka], y: [om], color: 3, soloPuntos: true, puntos: 5 },
+    ], { xlim: [0, 4], ylim: [0, 4.2], aspecto: 0.4, xlab: 'K a', ylab: 'ω / f' });
+    const th = [], ux = [], vy = [];
+    for (let i = 0; i <= 200; i++) { const p = 2 * Math.PI * i / 200; ux.push(Math.cos(p)); vy.push(-(1 / om) * Math.sin(p)); }
+    // flecha: con p = ωt, u = cos p y v = −(f/ω) sin p, así que el vector gira hacia v negativa (horario)
+    const ax = [], ay = [];
+    for (let i = 0; i <= 20; i++) { const p = 0.7 * i / 20; ax.push(Math.cos(p)); ay.push(-(1 / om) * Math.sin(p)); }
+    const pe = 0.7, ex = Math.cos(pe), ey = -(1 / om) * Math.sin(pe);
+    let dx = -Math.sin(pe), dy = -(1 / om) * Math.cos(pe); const dn = Math.hypot(dx, dy); dx /= dn; dy /= dn;
+    const cabeza = (s) => { const ca = Math.cos(s * 0.5), sa = Math.sin(s * 0.5); return [ex - 0.15 * (dx * ca - dy * sa), ey - 0.15 * (dy * ca + dx * sa)]; };
+    const h1 = cabeza(1), h2 = cabeza(-1);
+    Curso.graf(c2, [
+      { x: ux, y: vy, color: 1, nombre: 'velocidad (u, v)' },
+      { x: ax, y: ay, color: 3, ancho: 3 },
+      { x: [h1[0], ex, h2[0]], y: [h1[1], ey, h2[1]], color: 3, ancho: 3 },
+      { x: [0, 1], y: [0, 0], color: 'rgba(128,128,128,.7)', ancho: 1, guiones: [3, 3] },
+    ], { xlim: [-1.6, 1.6], ylim: [-1.1, 1.1], aspecto: 0.4, xlab: 'u / (ωη₀/HK)', ylab: 'v',
+         textos: [{ x: 1.3, y: 0.15, t: 'propagación →' }, { x: 0, y: -0.95, t: 'gira en sentido horario (anticiclónico)' }] });
+    const ratio = (Ka * Ka) / (1 + Ka * Ka);
+    document.getElementById('p-lect').textContent =
+      `ω/f = ${om.toFixed(2)} · ejes de la elipse f/ω = ${(1 / om).toFixed(2)} · c_g/c = ${ratio.toFixed(2)} · Ec/Ep = ${(1 + 2 / (Ka * Ka)).toFixed(2)} · λ = ${(2 * Math.PI / Ka).toFixed(1)} a`;
+  }
+  sk.addEventListener('input', dibujar);
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

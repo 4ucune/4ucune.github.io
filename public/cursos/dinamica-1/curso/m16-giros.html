@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 · Circulación forzada por el viento · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">16 · Circulación forzada por el viento</div>
+  <ol>
+    <li><a href="#intro">Los giros oceánicos</a></li>
+    <li><a href="#vorticidad">La ecuación de vorticidad integrada en la columna</a></li>
+    <li><a href="#sverdrup">El balance de Sverdrup</a></li>
+    <li><a href="#oeste">Por qué la corriente de retorno está en el oeste</a></li>
+    <li><a href="#stommel">El modelo de Stommel</a></li>
+    <li><a href="#munk">El modelo de Munk</a></li>
+    <li><a href="#alcance">Lo que estos modelos explican y lo que no</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 16</span><h1 id="intro">Circulación forzada por el viento</h1></div>
+
+<p class="lead">Los giros subtropicales, anticiclónicos y extendidos hasta unos 45° de latitud, y los subpolares, ciclónicos y más allá, son quizá el rasgo más visible de la circulación oceánica; y todos son más intensos en el oeste: la Corriente del Golfo, el Kuroshio, la Corriente de Brasil (Vallis, p. 731). Este módulo explica esa estructura con tres modelos que reunieron entre 1947 y 1951 lo visto en el curso: el balance de Sverdrup (1947), que relaciona el transporte con el rotacional del viento; el modelo de Stommel (1948), que explica la intensificación en el oeste con el efecto beta; y el de Munk (1950), que usa una viscosidad lateral y calculó la circulación del Pacífico (Stewart, p. 183; Vallis, cap. 19; C-R, secc. 20.2–20.3).</p>
+
+<h2 id="vorticidad">La ecuación de vorticidad integrada en la columna</h2>
+<p><strong>Planteamiento.</strong> Para la circulación de gran escala usamos las ecuaciones planetario-geostróficas: las de Boussinesq sin los términos de advección en la ecuación de momento horizontal, porque el número de Rossby es pequeño, y con la hidrostática en la vertical. Al momento horizontal le agregamos la divergencia vertical del esfuerzo turbulento, \(\boldsymbol\tau\), que solo importa cerca de la superficie y del fondo (Vallis, ecs. 19.1–19.2):</p>
+$$f\hat{\mathbf k}\times\mathbf u = -\frac{1}{\rho_0}\nabla p + \frac{1}{\rho_0}\frac{\partial\boldsymbol\tau}{\partial z}, \qquad f = f_0 + \beta y.$$
+<p><strong>Paso 1: eliminar la presión.</strong> En componentes, \(-fv = -\rho_0^{-1}p_x + \rho_0^{-1}\partial_z\tau^x\) y \(fu = -\rho_0^{-1}p_y + \rho_0^{-1}\partial_z\tau^y\). Derivamos la segunda respecto a \(x\), la primera respecto a \(y\), y restamos. Como \(f\) solo depende de \(y\), \(\partial_y(fv) = fv_y + \beta v\):</p>
+$$f\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right) + \beta v = \frac{1}{\rho_0}\frac{\partial}{\partial z}\left(\frac{\partial\tau^y}{\partial x} - \frac{\partial\tau^x}{\partial y}\right).$$
+<p><strong>Paso 2: usar la continuidad.</strong> \(u_x + v_y = -w_z\), así que (C-R, ec. 20.7–20.8, sin esfuerzos)</p>
+$$\beta v = f\frac{\partial w}{\partial z} + \frac{1}{\rho_0}\frac{\partial}{\partial z}\,\mathrm{rot}\,\boldsymbol\tau, \qquad \mathrm{rot}\,\boldsymbol\tau \equiv \frac{\partial\tau^y}{\partial x} - \frac{\partial\tau^x}{\partial y}.$$
+<p>Donde no hay esfuerzos, es la <strong>relación de Sverdrup</strong>, \(\beta v = f\,\partial w/\partial z\). Su significado físico: una columna que se estira (\(\partial w/\partial z \gt 0\)) o se comprime necesita cambiar su vorticidad para conservar la vorticidad potencial. En la gran escala la vorticidad relativa es despreciable, y la única forma de cambiarla es moverse en latitud para que cambie \(f\): una columna comprimida se mueve hacia el ecuador (C-R, p. 616 y fig. 20-4). Es la vorticidad potencial \(f/h\) del módulo 05 aplicada a movimientos lentos.</p>
+<p><strong>Paso 3: integrar en toda la columna.</strong> Desde el fondo plano, \(z = -H\), hasta la superficie con tapa rígida. La velocidad vertical es nula en ambos extremos, así que el término \(f\,\partial w/\partial z\) se integra a cero, y el esfuerzo queda evaluado en los extremos: el del viento arriba y el del fondo abajo. Con el transporte \(V = \int_{-H}^0v\,dz\) (Vallis, ecs. 19.3–19.4):</p>
+$$\boxed{\;\beta V = \frac{1}{\rho_0}\left(\mathrm{rot}\,\boldsymbol\tau_s - \mathrm{rot}\,\boldsymbol\tau_b\right)\;}$$
+<p>Lo notable es que la densidad desapareció: la integral vertical elimina la termodinámica, y el transporte depende solo de los esfuerzos. Para lograrlo se supuso un fondo plano; si no, aparece un término de velocidad vertical en el fondo, \(\mathbf u_b\cdot\nabla h_b\), y su omisión es probablemente la aproximación más restrictiva del modelo (Vallis, p. 734).</p>
+<p><strong>Paso 4: una función corriente.</strong> Con tapa rígida y fondo plano, el transporte integrado no tiene divergencia, y existe una función corriente del transporte, \(U = -\partial\psi/\partial y\), \(V = \partial\psi/\partial x\) (Vallis, p. 734). Las líneas de \(\psi\) constante son las del transporte, y la diferencia de \(\psi\) entre dos líneas es el transporte entre ellas, en m³/s (Stewart, pp. 188–189).</p>
+
+<div class="py" data-titulo="la relación de Sverdrup a partir de la geostrofía, con SymPy"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+x, y, z = sp.symbols('x y z', real=True)
+f0, beta, r0 = sp.symbols('f_0 beta rho_0', positive=True)
+p = sp.Function('p')(x, y, z)
+tx, ty = sp.Function('tau_x')(x, y, z), sp.Function('tau_y')(x, y, z)
+f = f0 + beta * y
+u = (-sp.diff(p, y) + sp.diff(ty, z)) / (r0 * f)      # de f u = −p_y/ρ0 + τ^y_z/ρ0
+v = (sp.diff(p, x) - sp.diff(tx, z)) / (r0 * f)       # de −f v = −p_x/ρ0 + τ^x_z/ρ0
+div = sp.diff(u, x) + sp.diff(v, y)
+rot_z = sp.diff(sp.diff(ty, x) - sp.diff(tx, y), z) / r0
+print("f·div + β v − ∂z(rot τ)/ρ0 =", sp.simplify(f * div + beta * v - rot_z))
+</textarea></div>
+
+<h2 id="sverdrup">El balance de Sverdrup</h2>
+<p><strong>En el interior la fricción del fondo es pequeña</strong> y queda un balance entre el efecto beta y el rotacional del viento (Vallis, ec. 19.20; C-R, ec. 20.11c; Stewart, ec. 11.6):</p>
+$$\boxed{\;\beta V = \frac{1}{\rho_0}\,\mathrm{rot}\,\boldsymbol\tau_s\;}$$
+<p>Es el <strong>transporte de Sverdrup</strong>. Sorprende que el transporte meridional integrado no dependa de la forma ni del tamaño de la cuenca, ni de la distribución del viento en otros lugares: solo del rotacional local del viento (C-R, p. 617).</p>
+<p><strong>Otra forma de verlo, con el bombeo de Ekman.</strong> Integramos la relación de Sverdrup entre el fondo, donde \(w \approx 0\), y la base de la capa de Ekman, donde \(w = w_E = \rho_0^{-1}\mathrm{rot}(\boldsymbol\tau/f)\) (módulo 14). El transporte geostrófico es \(V_g = (f/\beta)\,w_E\). Le sumamos el transporte de Ekman, \(V_E = -\tau^x/(\rho_0f)\):</p>
+$$V_g + V_E = \frac{f}{\beta\rho_0}\left[\frac{\partial}{\partial x}\left(\frac{\tau^y}{f}\right) - \frac{\partial}{\partial y}\left(\frac{\tau^x}{f}\right)\right] - \frac{\tau^x}{\rho_0f} = \frac{1}{\beta\rho_0}\,\mathrm{rot}\,\boldsymbol\tau,$$
+<p>porque \(-\dfrac{f}{\beta}\,\tau^x\dfrac{\partial}{\partial y}\dfrac{1}{f} = \dfrac{\tau^x}{f}\) cancela el término de Ekman (C-R, ecs. 20.10–20.11). En los giros subtropicales, el bombeo hacia abajo comprime las columnas, y el transporte geostrófico va hacia el ecuador.</p>
+<p><strong>El transporte zonal.</strong> Con la continuidad integrada, \(\partial U/\partial x + \partial V/\partial y = 0\), o integrando \(\psi\) en \(x\) (Vallis, ec. 19.25; C-R, ec. 20.13):</p>
+$$\psi(x, y) = \frac{1}{\beta\rho_0}\int_{x_E}^x\mathrm{rot}\,\boldsymbol\tau_s\,dx'.$$
+<p>Solo hay una constante de integración para elegir. Se puede anular el flujo a través de la costa este o a través de la oeste, pero no de las dos: la teoría falla en un lado de la cuenca, y ahí tiene que haber una capa límite (C-R, p. 618; Stewart, p. 186).</p>
+<p><strong>¿Se cumple?</strong> Sverdrup lo comprobó en el Pacífico tropical oriental, comparando transportes calculados con vientos medios y con datos hidrográficos de 1928, 1929 y 1939; la teoría incluso predecía corrientes contra el viento (Stewart, pp. 185–186 y fig. 11.2). El apoyo observacional en general es mixto: las discrepancias vienen sobre todo de los remolinos, con términos no lineales grandes, y de las velocidades verticales que induce la topografía del fondo (Vallis, p. 737). Wunsch (1996), citado por Stewart (p. 187), concluyó que la información no bastaba para probar la teoría, y aun así señaló que es tan central que casi todas las discusiones la suponen válida. Las mediciones de Yu y McPhaden (1999) muestran que el Pacífico ecuatorial está en balance de Sverdrup (Stewart, p. 187).</p>
+
+<p>Con el viento idealizado del módulo 14, \(\tau^x = -\tau_0\cos(\pi y/L)\) entre \(y = 0\) y \(y = L\), el rotacional es \(-(\pi\tau_0/L)\sin(\pi y/L)\), negativo en todo el giro, y la solución que se anula en la costa este, \(x = L_x\), es</p>
+$$\psi = \frac{\pi\tau_0}{\rho_0\beta L}\,(L_x - x)\sin\frac{\pi y}{L}.$$
+
+<div class="py" data-titulo="el transporte de Sverdrup en un giro subtropical idealizado"><textarea>
+tau0, rho, Lx, Ly = 0.1, 1025.0, 5000e3, 3000e3
+lat0 = 30.0
+Om, Rt = 7.292e-5, 6.371e6
+bet = 2 * Om * np.cos(np.radians(lat0)) / Rt
+X, Y = np.meshgrid(np.linspace(0, Lx, 201), np.linspace(0, Ly, 151))
+psi_s = np.pi * tau0 / (rho * bet * Ly) * (Lx - X) * np.sin(np.pi * Y / Ly)
+print(f"β a {lat0:.0f}° = {bet:.2e} 1/(m s)")
+print(f"transporte meridional por metro en el centro: V = rot τ/(ρ0 β) = {-np.pi * tau0 / Ly / (rho * bet):.2f} m²/s")
+print(f"ψ máximo (costa oeste, centro del giro) = {psi_s.max() / 1e6:.1f} Sv")
+fig, ax = plt.subplots(figsize=(6, 3.4))
+cs = ax.contourf(X / 1e3, Y / 1e3, psi_s / 1e6, 12, cmap='Reds')
+plt.colorbar(cs, label='ψ (Sv)'); ax.set_xlabel('x (km)'); ax.set_ylabel('y (km)')
+ax.set_title('Sverdrup: flujo hacia el sur en todo el interior; falta el retorno', fontsize=9)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Unos 26 Sv cruzan el giro hacia el sur, a razón de unos 5 m²/s por metro de ancho en el centro, y no hay por dónde regresar: en la costa oeste \(\psi \ne 0\), es decir, el agua atraviesa la pared. Eso es lo que resuelve una capa límite.</p>
+
+<h2 id="oeste">Por qué la corriente de retorno está en el oeste</h2>
+<p>El flujo de Sverdrup hacia el ecuador debe regresar hacia el polo en algún lado, pero un flujo hacia el polo viola el balance de Sverdrup bajo un viento de rotacional negativo. Así que el retorno debe ocurrir en una escala más corta, como una corriente estrecha junto a una de las costas (C-R, p. 623). Hay dos formas de decidir en cuál.</p>
+<p><strong>Con la vorticidad potencial</strong> (C-R, pp. 623–624 y fig. 20-7). En la corriente de retorno, estrecha y rápida, la vorticidad relativa ya importa, y es \(\zeta \approx \partial v/\partial x\):</p>
+<ul>
+<li>Si la corriente hacia el norte estuviera en el <strong>este</strong>, \(v\) crecería desde el interior hacia la costa: \(\partial v/\partial x \gt 0\), vorticidad positiva.</li>
+<li>Si está en el <strong>oeste</strong>, \(v\) decrece desde la costa hacia el interior: \(\partial v/\partial x \lt 0\), vorticidad negativa.</li>
+</ul>
+<p>Al ir hacia el norte, \(f\) aumenta. Para conservar \((f + \zeta)/h\), \(\zeta\) debe disminuir, de casi cero en el interior a un valor negativo. Solo la corriente occidental lo logra.</p>
+<p><strong>Con el balance de vorticidad del giro</strong> (Vallis, p. 738; Stewart, p. 190). El viento le da al giro vorticidad negativa (un torque horario). Para que haya un estado estacionario, la fricción debe aportar vorticidad positiva. Si el interior gira en sentido horario y la capa límite está en el oeste, la fricción en esa capa se opone al giro y aporta vorticidad positiva; en una capa oriental, el interior tendría que girar al revés. El argumento no depende del signo del viento ni del de \(f\), sino del signo de \(\beta\), es decir, del sentido de rotación de la Tierra (Vallis, p. 741).</p>
+
+<h2 id="stommel">El modelo de Stommel</h2>
+<p><strong>Planteamiento.</strong> Stommel (1948) parametrizó el esfuerzo del fondo como un arrastre lineal, \(\boldsymbol\tau_b/\rho_0 = r\,\mathbf U\), proporcional al transporte (Stewart, ec. 11.16; Vallis, p. 734). Con \(\mathrm{rot}(r\mathbf U) = r\nabla^2\psi\), la ecuación de vorticidad integrada queda (Vallis, ec. 19.6)</p>
+$$r\nabla^2\psi + \beta\frac{\partial\psi}{\partial x} = \frac{1}{\rho_0}\,\mathrm{rot}\,\boldsymbol\tau_s.$$
+<p><strong>De dónde sale \(r\).</strong> Si el arrastre lo produce una capa de Ekman de fondo, el bombeo del módulo 14 da \(H\,\partial\zeta/\partial t = -(f\delta_E/2)\,\zeta\). Es un arrastre lineal sobre la vorticidad con \(r = f\delta_E/(2H)\), y \(1/r\) es el tiempo de frenado del módulo 14 (Vallis, ecs. 19.15–19.18, obtiene la misma forma integrando entre dos capas de Ekman).</p>
+<p><strong>Las escalas.</strong> Adimensionalizamos con el tamaño de la cuenca, \(x = L\hat x\), \(y = L\hat y\), y una escala de \(\psi\) tal que el balance de Sverdrup sea de orden uno. La ecuación queda (Vallis, ec. 19.22)</p>
+$$\epsilon_S\nabla^2\psi + \frac{\partial\psi}{\partial x} = \mathrm{rot}\,\tau, \qquad \epsilon_S = \frac{r}{\beta L} \ll 1.$$
+<p><strong>Paso 1: el interior.</strong> Con \(\epsilon_S\) pequeño, el interior cumple Sverdrup. Para el viento \(\tau = -\cos\pi y\) (con la escala de \(\psi\) elegida para absorber los factores \(\pi\)), la solución que se anula en la costa este es \(\psi_I = (1 - x)\sin\pi y\) (Vallis, ec. 19.34).</p>
+<p><strong>Paso 2: la capa límite.</strong> Junto a una pared, \(\psi = \psi_I + \phi\), donde la corrección \(\phi\) varía rápido en \(x\). Con una coordenada estirada \(\xi = x/\delta\) y \(\delta\) pequeña, las derivadas en \(x\) dominan a las de \(y\), y restando el balance de Sverdrup (Vallis, ecs. 19.29–19.31):</p>
+$$\frac{\epsilon_S}{\delta^2}\frac{\partial^2\phi}{\partial\xi^2} + \frac{1}{\delta}\frac{\partial\phi}{\partial\xi} = 0.$$
+<p>El balance no trivial exige \(\delta = \epsilon_S\), y queda \(\phi_{\xi\xi} + \phi_\xi = 0\), con solución \(\phi = A(y) + B(y)e^{-\xi}\).</p>
+<p><strong>Paso 3: elegir la pared.</strong> La exponencial decae hacia \(\xi\) positivo, es decir, hacia el este. Si la capa estuviera en la costa este, con \(\xi = (x - 1)/\delta \lt 0\) en el interior, la corrección crecería exponencialmente hacia el interior, contra la hipótesis. La capa tiene que estar en el oeste. Las matemáticas confirman el argumento físico (Vallis, p. 739).</p>
+<p><strong>Paso 4: la solución compuesta.</strong> \(A = 0\) para que la corrección no llegue al interior, y \(\psi(0, y) = 0\) da \(B = -\sin\pi y\) (Vallis, ecs. 19.38–19.39):</p>
+$$\boxed{\;\psi = \left(1 - x - e^{-x/\epsilon_S}\right)\sin\pi y, \qquad \delta_S = \frac{r}{\beta}\;}$$
+<p>La escala dimensional de la capa es \(\delta_S = \epsilon_SL = r/\beta\), donde el arrastre equilibra al efecto beta. En la capa, todo el transporte de Sverdrup del interior regresa hacia el norte: en \(y = 1/2\), el transporte de la corriente es \(\psi\) en su borde exterior, \(\approx 1\), igual al que cruza el interior (Vallis, p. 741). Stommel también calculó los casos sin rotación y con \(f\) constante: ambos dan una circulación simétrica, sin corriente occidental (Stewart, p. 189 y fig. 11.5).</p>
+
+<div class="py" data-titulo="el modelo de Stommel: solución numérica y de capa límite"><textarea>
+from scipy.sparse import diags, kron, identity
+from scipy.sparse.linalg import spsolve
+
+def stommel(eps, n=121, con_beta=True):
+    h = 1.0 / (n - 1)
+    xs = np.linspace(0, 1, n); ys = np.linspace(0, 1, n)
+    m = n - 2                                           # puntos interiores; ψ = 0 en las paredes
+    D2 = diags([1, -2, 1], [-1, 0, 1], shape=(m, m)) / h**2
+    D1 = diags([-1, 1], [-1, 1], shape=(m, m)) / (2 * h)
+    I = identity(m)
+    A = eps * (kron(I, D2) + kron(D2, I))               # ∇²: x es el índice rápido
+    if con_beta:
+        A = A + kron(I, D1)
+    Xi, Yi = np.meshgrid(xs[1:-1], ys[1:-1])
+    rhs = (-np.sin(np.pi * Yi)).ravel()                 # rot τ con τ = −cos(πy)/π
+    psi = np.zeros((n, n)); psi[1:-1, 1:-1] = spsolve(A.tocsc(), rhs).reshape(m, m)
+    return xs, ys, psi
+
+for eps in (0.01, 0.04):
+    xs, ys, ps = stommel(eps, n=201)
+    Xg, Yg = np.meshgrid(xs, ys)
+    pc = (1 - Xg - np.exp(-Xg / eps)) * np.sin(np.pi * Yg)
+    print(f"ε_S = {eps}: ψ máximo numérico = {ps.max():.3f}, compuesto = {pc.max():.3f}, diferencia máxima {np.abs(ps - pc).max():.3f};  ε π² = {eps * np.pi**2:.2f}")
+j = len(ys) // 2
+v_num = np.gradient(ps[j], xs)
+print(f"ε = {eps}, y = 1/2: v en la pared = {v_num[0]:.1f}; v se vuelve negativa (borde de la corriente) en x = {xs[np.argmax(v_num < 0)]:.3f};  ε ln(1/ε) = {eps * np.log(1 / eps):.3f}")
+
+_, _, ps0 = stommel(eps, n=201, con_beta=False)
+fig, ax = plt.subplots(1, 3, figsize=(9, 3))
+ax[0].contour(xs, ys, ps0, 10); ax[0].set_title('sin efecto beta', fontsize=9)
+ax[1].contour(xs, ys, ps, 10); ax[1].set_title(f'Stommel, ε = {eps}', fontsize=9)
+ax[2].plot(xs, v_num, label='numérico'); ax[2].plot(xs, np.gradient(pc[j], xs), '--', label='capa límite')
+ax[2].set_xlabel('x'); ax[2].set_ylabel('v = ∂ψ/∂x en y = 1/2'); ax[2].legend(fontsize=7)
+for a in ax[:2]: a.set_aspect('equal'); a.set_xlabel('x'); a.set_ylabel('y')
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>La solución de capa límite es la de orden dominante: desprecia el término \(\epsilon_S\,\partial^2\psi/\partial y^2\), que en el interior es del orden de \(\epsilon_S\pi^2\psi\). Con \(\epsilon_S = 0.01\) se aleja de la solución numérica unas 0.04; con \(\epsilon_S = 0.04\), \(\epsilon_S\pi^2 \approx 0.4\), y la diferencia llega a 0.14, aunque la forma del giro es la misma. En la pared, \(v = (1 - \epsilon_S)/\epsilon_S\) en la solución compuesta: el modelo de Stommel no frena el flujo paralelo a la costa. La corriente termina donde \(e^{-x/\epsilon_S}/\epsilon_S = 1\), en \(x = \epsilon_S\ln(1/\epsilon_S)\). Sin efecto beta, la ecuación es \(\nabla^2\psi\) proporcional al rotacional, y el giro es simétrico, como en el primer caso de Stommel. El cálculo usa \(\mathrm{rot}\,\tau = -\sin\pi y\), la versión de Vallis en la que la escala de \(\psi\) absorbe los factores \(\pi\).</p>
+
+<h2 id="munk">El modelo de Munk</h2>
+<p>Munk (1950) usó en lugar del arrastre del fondo una viscosidad turbulenta lateral \(A_H\), con el argumento de que la circulación forzada por el viento no llega al fondo y un arrastre de Ekman no es apropiado (Vallis, p. 740; Stewart, p. 190). La viscosidad lateral en la ecuación de momento, \(A_H\nabla^2\mathbf u\), aporta \(A_H\nabla^2\zeta = A_H\nabla^4\psi\) a la ecuación de vorticidad (Vallis, ec. 19.42; Stewart, ec. 11.18):</p>
+$$\beta\frac{\partial\psi}{\partial x} = \frac{1}{\rho_0}\,\mathrm{rot}\,\boldsymbol\tau_s + A_H\nabla^4\psi.$$
+<p>Esta forma de la fricción es difícil de justificar, porque supone una difusión turbulenta de la vorticidad relativa que no tiene buen fundamento (Vallis, p. 740).</p>
+<p><strong>Paso 1: las condiciones de frontera.</strong> La ecuación es de cuarto orden y necesita dos condiciones por pared: \(\psi = 0\) (no hay flujo a través) y otra. Puede ser de no deslizamiento, \(\partial\psi/\partial n = 0\), o de deslizamiento libre, vorticidad nula. Como \(A_H\) es una viscosidad turbulenta y no molecular, no hay una razón definitiva para elegir una; Munk y Vallis usan la de no deslizamiento (Vallis, pp. 741–742; Stewart, ec. 11.20).</p>
+<p><strong>Paso 2: la escala de la capa.</strong> Junto a la pared oeste, el término viscoso, de orden \(A_H\psi/\delta^4\), equilibra al efecto beta, de orden \(\beta\psi/\delta\) (Vallis, ec. 19.43):</p>
+$$\delta_M = \left(\frac{A_H}{\beta}\right)^{1/3}.$$
+<p><strong>Paso 3: la ecuación de la capa.</strong> Con \(\xi = x/\delta_M\), a orden dominante, \(\phi_{\xi\xi\xi\xi} = \phi_\xi\) (Vallis, ec. 19.47). Con \(\phi = e^{\lambda\xi}\): \(\lambda^4 = \lambda\), es decir, \(\lambda = 0\), \(\lambda = 1\) o \(\lambda^3 = 1\) con \(\lambda\) complejo: \(\lambda = -\tfrac12 \pm i\tfrac{\sqrt3}{2}\). Para que la corrección no crezca hacia el interior quedan solo las dos raíces con parte real negativa:</p>
+$$\phi = e^{-\xi/2}\left[C_1\cos\frac{\sqrt3\,\xi}{2} + C_2\sin\frac{\sqrt3\,\xi}{2}\right].$$
+<p><strong>Paso 4: las constantes.</strong> Con \(\psi_I = (1 - x)\sin\pi y\): \(\psi(0) = 0\) da \(C_1 = -\sin\pi y\); y \(\partial\psi/\partial x = 0\) en \(x = 0\), con \(\partial\psi_I/\partial x = -\sin\pi y\) y \(\partial\phi/\partial x = (C_2\sqrt3/2 - C_1/2)/\delta\), da \(C_2 = -\sin\pi y\,(1 - 2\epsilon_M)/\sqrt3\), con \(\epsilon_M = \delta_M/L\). Agregando una capa oriental débil que anula la velocidad tangencial en la costa este, la solución es (Vallis, ec. 19.49)</p>
+$$\psi = \sin\pi y\left\{1 - x - e^{-x/2\epsilon_M}\left[\cos\frac{\sqrt3\,x}{2\epsilon_M} + \frac{1 - 2\epsilon_M}{\sqrt3}\sin\frac{\sqrt3\,x}{2\epsilon_M}\right] + \epsilon_Me^{(x - 1)/\epsilon_M}\right\}.$$
+<p><strong>Diferencias con Stommel.</strong> La corriente occidental de Munk tiene una contracorriente: \(v\) cambia de signo a cierta distancia de la costa, por las oscilaciones del coseno y el seno. La capa oriental, del mismo espesor que la occidental, es dinámicamente secundaria: solo existe para frenar el flujo paralelo a la costa, mientras que la occidental existe para que no haya flujo a través de la pared, lo que cambia cualitativamente el patrón (Vallis, p. 743).</p>
+
+<div class="py" data-titulo="la capa límite de Munk, con SymPy y una comprobación numérica"><textarea>
+lam = sp.symbols('lambda')
+print("raíces de λ⁴ = λ:", sp.solve(sp.Eq(lam**4, lam), lam))
+xx, e = sp.symbols('x epsilon', positive=True)
+psiM = 1 - xx - sp.exp(-xx / (2 * e)) * (sp.cos(sp.sqrt(3) * xx / (2 * e)) + (1 - 2 * e) / sp.sqrt(3) * sp.sin(sp.sqrt(3) * xx / (2 * e))) + e * sp.exp((xx - 1) / e)
+print("x = 0: ψ =", sp.simplify(psiM.subs(xx, 0)), "; ∂ψ/∂x =", sp.simplify(sp.diff(psiM, xx).subs(xx, 0)))
+print("x = 1: ψ =", sp.simplify(psiM.subs(xx, 1)), "; ∂ψ/∂x =", sp.simplify(sp.diff(psiM, xx).subs(xx, 1)))
+
+# comprobación: −ε³ ψ'''' + ψ' = −1 en 0 ≤ x ≤ 1 (dependencia en y fuera, sin derivadas en y)
+epsM = 0.04
+N = 2001; xg = np.linspace(0, 1, N); hx = xg[1] - xg[0]
+Amat = np.zeros((N, N)); b = -np.ones(N)
+for i in range(2, N - 2):
+    Amat[i, i - 2:i + 3] += -epsM**3 * np.array([1, -4, 6, -4, 1]) / hx**4
+    Amat[i, i - 1] += -1 / (2 * hx); Amat[i, i + 1] += 1 / (2 * hx)
+Amat[0, 0] = 1; b[0] = 0; Amat[-1, -1] = 1; b[-1] = 0                     # ψ = 0
+Amat[1, 0:3] = [-3, 4, -1]; b[1] = 0; Amat[-2, -3:] = [1, -4, 3]; b[-2] = 0 # ψ' = 0
+psi_num = np.linalg.solve(Amat, b)
+psi_bl = np.array([float(psiM.subs({xx: q, e: epsM})) for q in xg[::40]])
+print(f"ε_M = {epsM}: diferencia máxima numérica − capa límite = {np.abs(psi_num[::40] - psi_bl).max():.4f}")
+vM = np.gradient(psi_num, xg)
+i0 = np.argmax(vM[5:] < 0) + 5
+print(f"v cambia de signo en x = {xg[i0]:.3f} = {xg[i0] / epsM:.2f} δ_M;  v mínima más allá = {vM[i0:i0 + 300].min():.2f} (máximo {vM.max():.2f}; interior −1)")
+fig, ax = plt.subplots(figsize=(6, 3))
+ax.plot(xg, vM, label='Munk (numérico)'); ax.plot(xg, np.gradient(1 - xg - np.exp(-xg / epsM), xg), '--', label='Stommel, mismo ε')
+ax.set_xlim(0, 0.4); ax.axhline(0, color='gray', lw=0.5); ax.set_xlabel('x'); ax.set_ylabel('v (adimensional)'); ax.legend(fontsize=7)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>La solución compuesta cumple las dos condiciones en la costa oeste y la de no deslizamiento en la este; en la este, \(\psi = \epsilon_M\) en lugar de cero, un error del orden de \(\epsilon_M\) que la aproximación de capa límite tolera. La solución numérica de la ecuación en \(x\) se aparta de ella menos de 0.05, del orden de \(\epsilon_M\). La corriente de Munk cambia de signo a unas 3.4 escalas \(\delta_M\) de la costa; más allá, el flujo hacia el sur llega a ser unas tres veces el del interior antes de amortiguarse hacia el flujo de Sverdrup.</p>
+
+<div class="demo" id="demo-giro">
+  <div class="t">Giros de Stommel y de Munk (soluciones de capa límite, viento τ = −cos πy)</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>ε = δ/L <input type="range" id="gi-e" min="0.01" max="0.2" step="0.005" value="0.04"> <span id="gi-e-v"></span></label>
+    <label>modelo <select id="gi-m"><option value="s">Stommel</option><option value="m">Munk</option></select></label>
+  </div>
+  <div class="lect" id="gi-lect"></div>
+</div>
+
+<h2 id="alcance">Lo que estos modelos explican y lo que no</h2>
+<p><strong>Los números.</strong> Para el arrastre de Stommel, Vallis propone \(1/r = 20\) días y obtiene una capa de unos 60 km, similar al ancho de la Corriente del Golfo (Vallis, p. 741). Munk usó \(A_H = 5\times10^3\) m²/s y obtuvo una corriente occidental de unos 225 km de ancho, con una forma parecida a la de la Corriente del Golfo y el Kuroshio (Stewart, p. 192).</p>
+<p><strong>El transporte de la corriente occidental no depende de la fricción</strong>: es el transporte de Sverdrup integrado a lo ancho de la cuenca, así que depende del ancho de la cuenca, del rotacional del viento y de \(\beta\) (Stewart, p. 192). Con los vientos de su época, Munk calculó 36 Sv para la Corriente del Golfo y 39 Sv para el Kuroshio, alrededor de la mitad de los valores medidos entonces; Leetmaa y Bunker (1978), con mejores estimaciones del esfuerzo, obtuvieron 32 Sv para la Corriente del Golfo (Stewart, p. 192). Calculado para el Atlántico Norte con el viento observado y la geometría real, pero con fondo plano, el modelo de Stommel y Munk reproduce los patrones de gran escala, aunque la Corriente del Golfo sale demasiado difusa y se separa de la costa un poco al norte de lo observado (Vallis, fig. 19.8).</p>
+<p><strong>Ninguno es una descripción exacta del océano</strong>, pero que dos fricciones tan distintas den soluciones tan parecidas es un argumento fuerte de que la forma cualitativa no depende de los detalles de la fricción (Vallis, p. 743).</p>
+<p><strong>Lo que queda fuera</strong> (C-R, p. 625):</p>
+<ul>
+<li>La inercia es importante en la corriente occidental, donde el número de Rossby llega a uno: la corriente se separa de la costa, penetra en el interior y forma meandros.</li>
+<li>La estratificación desacopla el flujo en la vertical y lo hace responder menos a la fricción del fondo.</li>
+<li>Las inestabilidades barotrópica y baroclínica (módulo 17) generan remolinos, y los remolinos mezclan momento en la horizontal: la fricción lateral puede superar a la vertical.</li>
+<li>La corriente occidental lleva agua cálida a latitudes altas, lo que produce flujos de calor hacia la atmósfera que distorsionan la circulación.</li>
+</ul>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En el hemisferio sur, ¿en qué costa está la corriente de retorno de un giro subtropical?</div>
+  <button data-ok data-fb="Correcto: la intensificación occidental depende del signo de β, que es positivo en los dos hemisferios. Por eso la Corriente de Brasil y la de Agulhas están en el oeste.">También en el oeste</button>
+  <button data-fb="El argumento depende del signo de β, no del de f; β es positivo en ambos hemisferios.">En el este, porque f cambia de signo</button>
+  <button data-fb="Sin efecto beta el giro sería simétrico; con β siempre hay una corriente occidental.">En ninguna: el giro es simétrico</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Si la viscosidad lateral del modelo de Munk se multiplica por 8, ¿qué le pasa a la corriente occidental?</div>
+  <button data-fb="Su transporte lo fija el balance de Sverdrup en el interior, no la viscosidad.">Su transporte se reduce a la mitad</button>
+  <button data-ok data-fb="Correcto: δ_M = (A_H/β)^{1/3}, así que el ancho se duplica; el transporte no cambia y la velocidad máxima se reduce a la mitad.">Se duplica su ancho y su transporte no cambia</button>
+  <button data-fb="El ancho escala con la raíz cúbica de A_H.">Su ancho se multiplica por 8</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Transporte de Sverdrup en el Atlántico Norte</span>
+<p>Entre 20°N y 40°N, el esfuerzo zonal pasa de \(-0.08\) a \(+0.08\) N/m² con la forma \(\tau^x = -\tau_0\cos[\pi(\varphi - 20^\circ)/20^\circ]\). La cuenca mide 6000 km de ancho. Calcula, a 30°N, el rotacional, el transporte de Sverdrup por metro y el transporte total hacia el sur a lo ancho de la cuenca. ¿Cuánto debería llevar la corriente occidental?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+t0e, W = 0.08, 6000e3
+dy = 20 * np.pi / 180 * Rt                            # 20° de latitud en metros
+b30 = 2 * Om * np.cos(np.radians(30)) / Rt
+rot30 = -np.pi * t0e / dy                             # −∂τx/∂y en el centro (sin = 1)
+Vm = rot30 / (rho * b30)
+print(f"L = {dy / 1e3:.0f} km, β = {b30:.2e}; rot τ = {rot30:.2e} N/m³")
+print(f"V = {Vm:.2f} m²/s;  total a lo ancho = {Vm * W / 1e6:.1f} Sv hacia el sur → la corriente occidental lleva ≈ {-Vm * W / 1e6:.0f} Sv al norte")
+</textarea></div>
+<p>El rotacional es de unos \(-1.1\times10^{-7}\) N/m³ y el transporte de Sverdrup, de unos \(-5.6\) m²/s por metro: en 6000 km, unos 33 Sv hacia el sur, que la corriente occidental debe devolver al norte. Es del orden de los 32 a 36 Sv que calcularon Munk y Leetmaa y Bunker (Stewart, p. 192).</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Los anchos de Stommel y de Munk</span>
+<p>A 35°N, calcula la escala de la capa de Stommel con \(1/r = 20\) días y la de Munk con \(A_H = 5\times10^3\) m²/s. ¿A qué distancia de la costa cambia de signo la corriente de Munk? Compara con los 60 km de Vallis y los 225 km de Munk que cita Stewart. ¿Qué \(r\) correspondería a una capa de Ekman de fondo con \(A_V = 10^{-2}\) m²/s en un océano de 4000 m?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+b35 = 2 * Om * np.cos(np.radians(35)) / Rt
+f35 = 2 * Om * np.sin(np.radians(35))
+r20 = 1 / (20 * 86400)
+dS = r20 / b35; dM = (5e3 / b35)**(1 / 3)
+print(f"β = {b35:.2e}: δ_S = r/β = {dS / 1e3:.0f} km;  δ_M = (A_H/β)^(1/3) = {dM / 1e3:.0f} km")
+print(f"la corriente de Munk cambia de signo a ≈ {xg[i0] / epsM * dM / 1e3:.0f} km de la costa")
+dE = np.sqrt(2 * 1e-2 / f35); rE = f35 * dE / (2 * 4000)
+print(f"Ekman de fondo: δ_E = {dE:.1f} m, r = f δ_E/(2H) = {rE:.2e} 1/s → 1/r = {1 / rE / 86400:.0f} días, δ_S = {rE / b35 / 1e3:.0f} km")
+</textarea></div>
+<p>Con estos valores, la escala de Stommel sale de unos 30 km y la de Munk de unos 64 km. Son distancias de decaimiento, no anchos de la corriente: la de Munk cambia de signo a unas 3.4 escalas, unos 215 km de la costa, cerca de los 225 km que cita Stewart; la escala de Stommel es la mitad de los 60 km que da Vallis para el mismo \(r\). Una capa de Ekman de fondo con \(A_V = 10^{-2}\) m²/s da \(1/r\) de unos 70 días y una escala de Stommel de solo unos 9 km.</p>
+</details>
+</div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · El Pacífico Norte y el Atlántico Norte (adaptado de C-R, problema 20-3)</span>
+<p>El Pacífico Norte es más o menos el doble de ancho que el Atlántico Norte, y los vientos sobre ambos son igual de fuertes. Compara su transporte de Sverdrup acumulado sobre todo el ancho de la cuenca, con un rotacional del viento de \(10^{-7}\) N/m³ a 30°N y anchos de 5000 y 10 000 km.</p>
+<details><summary>Ver solución</summary>
+<p>El balance de Sverdrup da el transporte meridional por unidad de ancho, \(V = \mathrm{rot}\,\boldsymbol\tau_s/(\rho_0\beta)\). Si el rotacional no cambia con la longitud, el transporte total es \(V\) por el ancho \(L_x\): <strong>es proporcional al ancho de la cuenca</strong>. Con \(\beta \approx 1.98\times10^{-11}\) m⁻¹s⁻¹ a 30°N, \(V \approx 4.9\) m²/s, unos 25 Sv en el Atlántico y unos 49 Sv en el Pacífico. Todo ese transporte vuelve por la corriente de frontera oeste, así que, con el mismo viento, la corriente de retorno del Pacífico transporta el doble.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+b = 2 * 7.2921e-5 * np.cos(np.radians(30)) / 6.371e6
+V = 1e-7 / (1028 * b)
+print(f"β = {b:.3e} m⁻¹s⁻¹, V = {V:.2f} m²/s")
+for nombre, Lx in [("Atlántico", 5e6), ("Pacífico", 1e7)]:
+    print(f"{nombre}: {V*Lx/1e6:.1f} Sv")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · Con los vientos al revés (adaptado de C-R, problema 20-4)</span>
+<p>Demuestra que la intensificación en el oeste se mantendría aunque los vientos se invirtieran, es decir, con bombeo de Ekman hacia arriba y transporte de Sverdrup hacia el polo en latitudes medias.</p>
+<details><summary>Ver solución</summary>
+<p>En la forma adimensional de Stommel, \(\epsilon_S\nabla^2\psi + \partial_x\psi = \mathrm{rot}\,\tau\). Cerca de una pared meridional, \(\psi\) cambia rápido en \(x\) y \(\partial_{xx}\) domina sobre \(\partial_{yy}\); la capa límite cumple la ecuación homogénea \(\epsilon_S\psi_{xx} + \psi_x = 0\), cuyas soluciones son</p>
+$$\psi = C_1 + C_2\,e^{-x/\epsilon_S}.$$
+<p>La exponencial decae al alejarse de la pared en la dirección \(+x\), es decir, hacia el este. Una capa límite que corrija el flujo de Sverdrup solo puede existir pegada a la pared <strong>oeste</strong>: junto a la pared este, la exponencial crecería sin límite hacia el interior. Nada de esto depende del forzamiento: el signo de \(\mathrm{rot}\,\tau\) solo cambia el signo de \(\psi\) en el interior y el sentido de la corriente de frontera, que en este caso iría hacia el ecuador para devolver el transporte que el interior lleva hacia el polo. La asimetría la pone \(\beta\), a través del término \(\partial_x\psi\), y no el viento.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+x, eps = sp.symbols('x epsilon_S', positive=True)
+psi = sp.Function('psi')
+print(sp.dsolve(eps * psi(x).diff(x, 2) + psi(x).diff(x), psi(x)))
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m15-surgencia.html">← 15 · Surgencia costera</a><a href="m17-cuasigeostrofia.html">17 · Cuasigeostrofía e inestabilidad baroclínica →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-giro canvas');
+  const se = document.getElementById('gi-e'), sm = document.getElementById('gi-m');
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function psi(x, y, e, munk) {
+    const s = Math.sin(Math.PI * y);
+    if (!munk) return (1 - x - Math.exp(-x / e)) * s;
+    const q = Math.sqrt(3) * x / (2 * e);
+    return s * (1 - x - Math.exp(-x / (2 * e)) * (Math.cos(q) + (1 - 2 * e) / Math.sqrt(3) * Math.sin(q)) + e * Math.exp((x - 1) / e));
+  }
+  function dibujar() {
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = Math.round(W * 0.48);
+    if (!(W > 0)) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); cv.style.height = Hh + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+    const e = +se.value, munk = sm.value === 'm';
+    document.getElementById('gi-e-v').textContent = e.toFixed(3);
+    c.font = '12px ' + css('--sans');
+    const S = Hh - 40, x0 = 30, y0 = 20, n = 90, dc = S / n;
+    // mapa de ψ: celdas con opacidad proporcional a |ψ|
+    let pmax = 0;
+    const P = [];
+    for (let j = 0; j < n; j++) { P.push([]); for (let i = 0; i < n; i++) { const v = psi((i + 0.5) / n, (j + 0.5) / n, e, munk); P[j].push(v); pmax = Math.max(pmax, Math.abs(v)); } }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const v = P[j][i]; c.globalAlpha = Math.min(1, Math.abs(v) / pmax) * 0.85;
+      c.fillStyle = v >= 0 ? css('--mal') : css('--link');
+      c.fillRect(x0 + i * dc, y0 + S - (j + 1) * dc, dc + 0.5, dc + 0.5);
+    }
+    c.globalAlpha = 1; c.strokeStyle = css('--muted'); c.strokeRect(x0, y0, S, S);
+    c.fillStyle = css('--fg'); c.fillText('ψ (rojo: giro horario)', x0, y0 - 6);
+    c.fillStyle = css('--muted'); c.fillText('oeste', x0, y0 + S + 14); c.fillText('este', x0 + S - 24, y0 + S + 14);
+    // perfil de v en y = 1/2
+    const px0 = x0 + S + 50, pw = W - px0 - 14, ny = 400;
+    const vs = []; let vmax = 0, vmin = 0;
+    for (let k = 0; k <= ny; k++) { const x = k / ny, hh = 1e-4; const v = (psi(Math.min(1, x + hh), 0.5, e, munk) - psi(Math.max(0, x - hh), 0.5, e, munk)) / (Math.min(1, x + hh) - Math.max(0, x - hh)); vs.push(v); vmax = Math.max(vmax, v); vmin = Math.min(vmin, v); }
+    const Yv = (v) => y0 + S * (vmax - v) / (vmax - vmin);
+    c.strokeStyle = css('--muted'); c.lineWidth = 1; c.beginPath(); c.moveTo(px0, Yv(0)); c.lineTo(px0 + pw, Yv(0)); c.stroke();
+    c.strokeStyle = css('--link'); c.lineWidth = 2; c.beginPath();
+    vs.forEach((v, k) => { const X = px0 + pw * k / ny, Y = Yv(v); k ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.stroke();
+    c.fillStyle = css('--fg'); c.fillText('v = ∂ψ/∂x en y = 1/2', px0, y0 - 6);
+    c.fillStyle = css('--muted'); c.fillText('x = 0', px0, y0 + S + 14); c.fillText('x = 1', px0 + pw - 30, y0 + S + 14);
+    c.fillText(`máx ${vmax.toFixed(1)}`, px0 + pw - 60, Yv(vmax) + 12);
+    document.getElementById('gi-lect').textContent =
+      `${munk ? 'Munk' : 'Stommel'} · ε = ${e.toFixed(3)} · velocidad máxima de la corriente occidental ≈ ${vmax.toFixed(1)} veces la del interior (que va al sur con v = −1) · ` +
+      `el transporte de la corriente no depende de ε` +
+      (munk ? ` · contracorriente mínima ${vmin.toFixed(2)}` : '');
+  }
+  se.addEventListener('input', dibujar); sm.addEventListener('change', dibujar);
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

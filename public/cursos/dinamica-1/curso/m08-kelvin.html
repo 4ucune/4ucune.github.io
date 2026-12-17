@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 · Ondas de Kelvin · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">08 · Ondas de Kelvin</div>
+  <ol>
+    <li><a href="#intro">Una onda que necesita una costa</a></li>
+    <li><a href="#solucion">La solución de Kelvin</a></li>
+    <li><a href="#propiedades">Propiedades</a></li>
+    <li><a href="#energia">Energía y amplificación</a></li>
+    <li><a href="#canal">Dos ondas en un canal: puntos anfidrómicos</a></li>
+    <li><a href="#mareas">Mareas</a></li>
+    <li><a href="#tormenta">Mareas de tormenta</a></li>
+    <li><a href="#numerico">Una onda de Kelvin en un modelo bidimensional</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 08</span><h1 id="intro">Ondas de Kelvin</h1></div>
+
+<p class="lead">Las ondas de Poincaré del módulo anterior existen en un océano sin fronteras. Una costa permite otro tipo de onda: una onda larga de gravedad, no dispersiva, atrapada contra la costa por la rotación, con su amplitud máxima en la costa. Kelvin la describió en 1879 y lleva su nombre (Gill, p. 378). A diferencia de las ondas de Poincaré, puede tener cualquier frecuencia, menor o mayor que \(f\) (apuntes, p. 66). Las mareas en las cuencas grandes y las mareas de tormenta que recorren las costas tienen en buena parte este carácter.</p>
+
+<h2 id="solucion">La solución de Kelvin</h2>
+<p><strong>Planteamiento.</strong> Partimos de las ecuaciones de aguas someras linealizadas del módulo 04, en un plano \(f\) y con fondo plano de profundidad \(H\) (apuntes, ecs. 2.69–2.71):</p>
+$$\frac{\partial u}{\partial t} - fv = -g\frac{\partial\eta}{\partial x}, \qquad \frac{\partial v}{\partial t} + fu = -g\frac{\partial\eta}{\partial y}, \qquad \frac{\partial\eta}{\partial t} + H\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right) = 0.$$
+<p>La costa es la recta \(y = 0\) y el océano ocupa \(y > 0\). La única condición de frontera es que no haya flujo a través de la costa: \(v = 0\) en \(y = 0\). En el módulo 07 vimos que las ondas de Poincaré no pueden cumplirla solas: al reflejarse en una pared hace falta combinar una onda incidente con una reflejada. La pregunta es si existe una onda que la cumpla por sí misma.</p>
+
+<p><strong>Paso 1: probar con \(v = 0\) en todo el dominio.</strong> Lo más simple es buscar una solución en la que \(v\) sea nula no solo en la costa sino en todas partes; así la condición de frontera se cumple automáticamente (Gill, p. 378; C-R, p. 251). Al poner \(v = 0\), las tres ecuaciones se reducen a (Gill, ecs. 10.4.1–10.4.3; apuntes, ecs. 2.72–2.74)</p>
+$$\text{(a)}\;\; \frac{\partial u}{\partial t} = -g\frac{\partial\eta}{\partial x}, \qquad \text{(b)}\;\; fu = -g\frac{\partial\eta}{\partial y}, \qquad \text{(c)}\;\; \frac{\partial\eta}{\partial t} + H\frac{\partial u}{\partial x} = 0.$$
+<p>Son tres ecuaciones para dos incógnitas, \(u\) y \(\eta\), así que no está garantizado que haya solución: hay que comprobar que (a), (b) y (c) son compatibles.</p>
+
+<p><strong>Paso 2: la ecuación de onda.</strong> Las ecuaciones (a) y (c) no contienen a \(f\). Derivamos (c) respecto a \(t\) y sustituimos \(\partial u/\partial t\) con (a):</p>
+$$\frac{\partial^2\eta}{\partial t^2} = -H\frac{\partial}{\partial x}\frac{\partial u}{\partial t} = gH\frac{\partial^2\eta}{\partial x^2}
+\qquad\Longrightarrow\qquad \frac{\partial^2\eta}{\partial t^2} = c^2\frac{\partial^2\eta}{\partial x^2}, \quad c = \sqrt{gH}.$$
+<p>Es la ecuación de onda en una dimensión, la misma de una onda larga de gravedad sin rotación, con \(y\) como parámetro. Su solución general, la de d'Alembert, es la suma de una forma que viaja hacia \(+x\) y otra que viaja hacia \(-x\), ambas a velocidad \(c\) y sin deformarse:</p>
+$$\eta = F(x - ct,\,y) + G(x + ct,\,y).$$
+<p>En cada plano vertical paralelo a la costa, el movimiento es exactamente el de una onda de gravedad ordinaria (Gill, p. 378).</p>
+
+<p><strong>Paso 3: la velocidad.</strong> Para la onda que viaja hacia \(+x\), \(\partial F/\partial t = -c\,\partial F/\partial x\). Sustituyendo en (c), \(H\,\partial u/\partial x = c\,\partial F/\partial x\), y al integrar en \(x\) (sin corriente donde no hay onda)</p>
+$$u = \frac{c}{H}F = \sqrt{\frac gH}\,F.$$
+<p>Para la onda que viaja hacia \(-x\), el mismo razonamiento da \(u = -\sqrt{g/H}\,G\): la corriente va en el sentido de propagación bajo las crestas y en sentido contrario bajo los valles.</p>
+
+<p><strong>Paso 4: la estructura normal a la costa.</strong> Falta la ecuación (b), que es un balance geostrófico entre la corriente paralela a la costa y la pendiente de la superficie normal a ella. Para la onda \(F\):</p>
+$$f\sqrt{\frac gH}\,F = -g\frac{\partial F}{\partial y} \quad\Longrightarrow\quad \frac{\partial F}{\partial y} = -\frac{f}{\sqrt{gH}}\,F = -\frac{F}{a}, \qquad a = \frac{c}{f}.$$
+<p>Es una ecuación diferencial ordinaria en \(y\), cuya solución es \(F = F_0(x - ct)\,e^{-y/a}\). Para la onda \(G\), el cambio de signo de \(u\) da \(\partial G/\partial y = +G/a\), es decir \(G \propto e^{+y/a}\): crece exponencialmente mar adentro. En un océano abierto no es aceptable, así que se descarta. Con \(f > 0\) queda (Gill, ecs. 10.4.6–10.4.9; C-R, ec. 9.13)</p>
+$$\boxed{\;\eta = F_0(x - ct)\,e^{-y/a}, \qquad u = \sqrt{\frac gH}\,\eta, \qquad v = 0, \qquad a = \frac{\sqrt{gH}}{|f|}\;}$$
+<p>y, para una forma sinusoidal \(F_0 = \eta_0\cos(kx - \omega t)\), la relación de dispersión es \(\omega = ck\). Como observó Kelvin, la velocidad de propagación es la misma que sin rotación, y la influencia de la rotación se limita al factor \(e^{-y/a}\) (Gill, p. 379). Con \(f < 0\), en el hemisferio sur, la onda aceptable es la que viaja hacia \(-x\). El bloque siguiente comprueba con SymPy las tres ecuaciones originales para una forma \(G\) arbitraria.</p>
+
+<div class="py" data-titulo="la onda de Kelvin, comprobada con SymPy"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+x, y, t = sp.symbols('x y t', real=True)
+g, H, f = sp.symbols('g H f', positive=True)
+c = sp.sqrt(g * H); a = c / f
+G = sp.Function('G')                               # forma arbitraria de la onda
+
+def residuos(eta, u, v=0):
+    return [sp.simplify(sp.diff(u, t) - f * v + g * sp.diff(eta, x)),
+            sp.simplify(sp.diff(v, t) + f * u + g * sp.diff(eta, y)),
+            sp.simplify(sp.diff(eta, t) + H * (sp.diff(u, x) + sp.diff(v, y)))]
+
+eta = sp.exp(-y / a) * G(x - c * t)               # Gill, ec. 10.4.7
+print("hacia +x, decae con y:   ", residuos(eta, sp.sqrt(g / H) * eta))
+eta2 = sp.exp(-y / a) * G(x + c * t)
+print("hacia −x, decae con y:   ", residuos(eta2, -sp.sqrt(g / H) * eta2))
+eta3 = sp.exp(+y / a) * G(x + c * t)
+print("hacia −x, crece con y:   ", residuos(eta3, -sp.sqrt(g / H) * eta3))
+</textarea></div>
+
+<p>La onda que viaja hacia \(+x\) y decae mar adentro cumple las tres ecuaciones con cualquier forma \(G\). La que viaja hacia \(-x\) solo las cumple si crece exponencialmente mar adentro, lo que no es físico en un océano abierto.</p>
+
+<h2 id="propiedades">Propiedades</h2>
+<ul>
+<li><strong>Sentido de propagación.</strong> En el hemisferio norte, un observador que viaja con la onda tiene la costa a su <strong>derecha</strong>; en el sur, a su izquierda. Dicho de otro modo, la onda recorre una cuenca en sentido ciclónico: hacia el ecuador por las costas occidentales y hacia el polo por las orientales (Gill, p. 379).</li>
+<li><strong>Sin dispersión.</strong> \(\omega = ck\) para cualquier \(k\): una señal de cualquier forma viaja sin deformarse (C-R, p. 253). Y, como no hay frecuencia mínima, existe tanto por debajo como por encima de \(f\) (apuntes, p. 68).</li>
+<li><strong>Atrapamiento.</strong> La escala de decaimiento es \(a\): unos 2000 km en el océano profundo, unos 200 km en aguas costeras y mares someros, y unos 30 km para las ondas de Kelvin baroclínicas, importantes en la surgencia costera (Gill, p. 379). Para la onda barotrópica en el océano profundo, la plataforma continental es como una pared vertical (apuntes, p. 68).</li>
+<li><strong>Corriente.</strong> \(u\) va en el sentido de propagación bajo las crestas y en sentido contrario bajo los valles, como en una onda de gravedad; y está en balance geostrófico con la pendiente de la superficie normal a la costa (apuntes, pp. 68–69; C-R, fig. 9-1).</li>
+<li><strong>Sin rotación.</strong> Si \(f \to 0\), \(a\) crece sin límite y la onda se vuelve una onda de gravedad con crestas perpendiculares a la costa (C-R, p. 253).</li>
+</ul>
+<p>En la relación de dispersión del módulo anterior, la onda de Kelvin es una recta que atraviesa la banda de frecuencias subinerciales, donde no hay ondas de Poincaré (C-R, fig. 9-3).</p>
+
+<h2 id="energia">Energía y amplificación</h2>
+<p><strong>Equipartición.</strong> En el módulo 04 vimos que, en aguas someras, la energía por unidad de área es \(\tfrac12\rho_0 H(u^2 + v^2)\) de cinética más \(\tfrac12\rho_0 g\eta^2\) de potencial, y que su flujo es \(\rho_0 gH\,\eta\,\mathbf u\). Con \(u = \sqrt{g/H}\,\eta\) y \(v = 0\), en cada punto</p>
+$$\tfrac12\rho_0 H u^2 = \tfrac12\rho_0 H\,\frac gH\,\eta^2 = \tfrac12\rho_0 g\eta^2 :$$
+<p>la energía cinética es igual a la potencial en cada instante y lugar, como en una onda de gravedad sin rotación, y no solo en promedio. Las ondas de Poincaré, en cambio, tienen más energía cinética que potencial (Gill, p. 379; apuntes, p. 69).</p>
+
+<p><strong>Energía integrada.</strong> Para la onda sinusoidal \(\eta = \eta_0 e^{-y/a}\cos\theta\), con \(\theta = kx - \omega t\), hacen falta dos integrales: el promedio de \(\cos^2\theta\) sobre una longitud de onda es \(1/2\), y \(\int_0^\infty e^{-2y/a}\,dy = a/2\). La energía potencial por unidad de longitud de costa es entonces</p>
+$$\overline{E_p} = \int_0^\infty \tfrac12\rho_0 g\,\eta_0^2\,e^{-2y/a}\,\overline{\cos^2\theta}\,dy = \tfrac12\rho_0 g\eta_0^2\cdot\tfrac12\cdot\tfrac a2 = \tfrac18\rho_0 g\eta_0^2 a,$$
+<p>la cinética vale lo mismo, y la total es \(\overline E = \tfrac14\rho_0 g\eta_0^2 a\) (Gill, ec. 10.4.11).</p>
+
+<p><strong>Flujo de energía.</strong> El flujo a lo largo de la costa es \(\rho_0 gH\,u\eta = \rho_0 gH\sqrt{g/H}\,\eta^2 = \rho_0 g c\,\eta^2\). Con las mismas dos integrales,</p>
+$$\overline{F} = \rho_0 g c\,\eta_0^2\cdot\tfrac12\cdot\tfrac a2 = \tfrac14\rho_0 g c a\,\eta_0^2 = \frac{\rho_0 g^2H\eta_0^2}{4|f|},$$
+<p>donde se usó \(ca = c^2/|f| = gH/|f|\) (Gill, ec. 10.4.12). Se cumple \(\overline F = c\,\overline E\): la energía viaja a la velocidad de la onda, como corresponde a una onda no dispersiva, cuya velocidad de grupo es igual a la de fase.</p>
+
+<p><strong>Amplificación.</strong> Si la onda pasa por una región donde \(H\) o \(f\) cambian lentamente comparados con su longitud de onda y no hay pérdidas ni reflexiones, el flujo de energía se conserva. Entonces \(H\eta_0^2/|f|\) es constante, y</p>
+$$\eta_0 \propto \left(\frac{|f|}{H}\right)^{1/2}.$$
+<p>La amplitud crece al entrar en aguas someras y al avanzar hacia el polo (Gill, p. 380; apuntes, p. 69). Gill da como ejemplo la componente de Kelvin de la marea que entra al mar del Norte y baja por su costa occidental hacia el sur, donde el agua es aún más somera.</p>
+
+<div class="py" data-titulo="energía y flujo de energía de una onda de Kelvin"><textarea>
+rho, eta0, k, w = sp.symbols('rho_0 eta_0 k omega', positive=True)
+fase = sp.symbols('theta', real=True)
+eta_k = eta0 * sp.exp(-y / a) * sp.cos(fase)
+u_k = sp.sqrt(g / H) * eta_k
+prom = lambda q: sp.integrate(q, (fase, 0, 2 * sp.pi)) / (2 * sp.pi)     # promedio sobre una longitud de onda
+
+Ec = sp.integrate(prom(rho * H * u_k**2 / 2), (y, 0, sp.oo))
+Ep = sp.integrate(prom(rho * g * eta_k**2 / 2), (y, 0, sp.oo))
+F = sp.integrate(prom(rho * g * H * u_k * eta_k), (y, 0, sp.oo))
+print("Ec =", sp.simplify(Ec), "   Ep =", sp.simplify(Ep))
+print("E total / (ρ g η0² a) =", sp.simplify((Ec + Ep) / (rho * g * eta0**2 * a)))
+print("flujo F =", sp.simplify(F), "   F / (c · E) =", sp.simplify(F / (c * (Ec + Ep))))
+
+# Flujo constante ⇒ η0 ∝ (f/H)^(1/2): de 4000 m a 40 m a la misma latitud
+print(f"amplificación al pasar de 4000 m a 40 m: × {np.sqrt(4000 / 40):.0f}")
+</textarea></div>
+
+<p>El flujo de energía es la energía por unidad de longitud de costa multiplicada por \(c\), como corresponde a una onda no dispersiva. Pasar de 4000 m a 40 m multiplica la amplitud por 10, si no hay pérdidas ni reflexiones.</p>
+
+<h2 id="canal">Dos ondas en un canal: puntos anfidrómicos</h2>
+<p>En un canal de ancho \(L\), entre paredes en \(y = 0\) e \(y = L\), caben dos ondas de Kelvin. Una viaja hacia \(+x\) apoyada en la pared de \(y = 0\), como la que acabamos de deducir. La otra viaja hacia \(-x\) apoyada en la pared de \(y = L\): para ella el océano está en \(y < L\), y repitiendo el paso 4 con la distancia a esa pared, \(L - y\), su amplitud decae como \(e^{-(L-y)/a}\). Las dos cumplen \(v = 0\) en todo el canal, así que su suma también es solución (apuntes, pp. 69–70, con la costa en \(y\) en lugar de \(x\)).</p>
+
+<p><strong>La suma.</strong> En notación compleja, con amplitud unidad y la misma frecuencia,</p>
+$$\eta\,e^{i\omega t} = e^{-y/a}\,e^{ikx} + e^{-(L-y)/a}\,e^{-ikx}.$$
+<p>Para hacer visible la simetría respecto al centro del canal, sacamos el factor común \(e^{-L/2a}\) y llamamos \(Y = (y - L/2)/a\) a la distancia al centro en radios de deformación. Como \(e^{-y/a} = e^{-L/2a}\,e^{-Y}\) y \(e^{-(L-y)/a} = e^{-L/2a}\,e^{Y}\),</p>
+$$\eta\,e^{i\omega t} = e^{-L/2a}\left[e^{-(Y - ikx)} + e^{(Y - ikx)}\right] = 2e^{-L/2a}\cosh(Y - ikx).$$
+
+<p><strong>La amplitud.</strong> Para un argumento complejo, \(\cosh(A - iB) = \cosh A\cos B - i\sinh A\sin B\), y su módulo al cuadrado es</p>
+$$|\cosh(A - iB)|^2 = \cosh^2\!A\cos^2\!B + \sinh^2\!A\sin^2\!B = \sinh^2\!A + \cos^2\!B = \tfrac12\left(\cosh 2A + \cos 2B\right),$$
+<p>usando \(\cosh^2 A = 1 + \sinh^2 A\) y las fórmulas del ángulo doble. Por tanto</p>
+$$|\eta| = \sqrt2\,e^{-L/2a}\left[\cosh\frac{2(y - L/2)}{a} + \cos 2kx\right]^{1/2}.$$
+
+<p><strong>Puntos anfidrómicos.</strong> Como \(\cosh 2Y \ge 1\) y \(\cos 2kx \ge -1\), la amplitud solo se anula si se cumplen las dos igualdades a la vez: \(Y = 0\), el centro del canal, y \(2kx = \pi, 3\pi, \dots\), es decir, puntos separados \(\pi/k\), media longitud de onda. A diferencia de una onda estacionaria sin rotación, que tiene <strong>líneas</strong> nodales, aquí solo hay <strong>puntos</strong> nodales. Alrededor de cada uno, la fase gira una vuelta completa por periodo: son los <strong>puntos anfidrómicos</strong>. Los apuntes escriben el factor de la amplitud como \(e^{-L/a}\); el desarrollo da \(\sqrt2\,e^{-L/2a}\), y el bloque siguiente lo verifica.</p>
+
+<p><strong>Si la onda que vuelve es más débil.</strong> Con una amplitud \(r < 1\) para la segunda onda, la suma se anula donde las dos amplitudes son iguales y las fases opuestas. La igualdad de amplitudes, \(e^{-y/a} = r\,e^{-(L-y)/a}\), da</p>
+$$y_A = \frac L2 + \frac a2\ln\frac1r,$$
+<p>más cerca de la pared por la que viaja la onda débil. Si \(y_A > L\), el punto anfidrómico queda fuera del canal: es un anfidromo <em>degenerado</em>, y la fase avanza sin dar una vuelta completa.</p>
+
+<div class="py" data-titulo="la suma de dos ondas de Kelvin en un canal"><textarea>
+yy, xx, L_, kk, aa = sp.symbols('y x L k a', positive=True)
+suma = sp.exp(-yy / aa) * sp.exp(sp.I * kk * xx) + sp.exp((yy - L_) / aa) * sp.exp(-sp.I * kk * xx)
+forma = 2 * sp.exp(-L_ / (2 * aa)) * sp.cosh((yy - L_ / 2) / aa - sp.I * kk * xx)
+print("suma − forma de cosh:", sp.simplify(sp.expand((suma - forma).rewrite(sp.exp))))
+
+# amplitud numérica frente a √2 e^{-L/2a} [cosh(2(y−L/2)/a) + cos 2kx]^{1/2}
+vals = {yy: 0.3, xx: 0.7, L_: 2.0, kk: 1.3, aa: 1.0}
+num = abs(complex(suma.subs(vals)))
+form = float((sp.sqrt(2) * sp.exp(-L_ / (2 * aa)) * sp.sqrt(sp.cosh(2 * (yy - L_ / 2) / aa) + sp.cos(2 * kk * xx))).subs(vals))
+print(f"|η| numérica = {num:.6f}   fórmula = {form:.6f}")
+</textarea></div>
+
+<div class="demo" id="demo-anfi">
+  <div class="t">Mapa cotidal de dos ondas de Kelvin en un canal</div>
+  <canvas width="700" height="300"></canvas>
+  <div class="ctl">
+    <label>ancho del canal L/a <input type="range" id="k-L" min="0.3" max="4" step="0.05" value="2"> <span id="k-L-v"></span></label>
+    <label>amplitud de la onda reflejada <input type="range" id="k-r" min="0" max="1" step="0.05" value="1"> <span id="k-r-v"></span></label>
+  </div>
+  <div class="lect" id="k-lect"></div>
+</div>
+<p>El sombreado es la amplitud de la marea y las líneas son líneas cotidales, de igual fase, cada 30°. La onda que viaja hacia la derecha se apoya en la costa inferior y la que vuelve, en la superior. Si las dos tienen la misma amplitud, los puntos anfidrómicos están en el centro del canal. Si la onda que vuelve es más débil, por ejemplo por fricción, los puntos se desplazan hacia la costa por la que ella viaja, y la amplitud es mayor en la costa por la que viaja la onda más fuerte.</p>
+
+<h2 id="mareas">Mareas</h2>
+<p>El canal de la Mancha es el ejemplo clásico. La marea del Atlántico Norte entra por el oeste y avanza hacia el este con la costa francesa a su derecha, y por eso las mareas son claramente mayores en Francia que en Inglaterra, a pocas decenas de kilómetros (C-R, p. 254 y fig. 9-2; Gill, fig. 10.5). Kelvin ya lo atribuyó al factor \(e^{-y/a}\), combinado con la fricción: la marea del canal se puede representar como una onda fuerte que viaja de oeste a este más una más débil que vuelve de este a oeste (Gill, p. 381). Es la situación de la demostración con la onda reflejada más débil.</p>
+<p>Taylor (1921) resolvió el problema de una onda de Kelvin que llega al extremo cerrado de un golfo ancho, para un canal parecido al mar del Norte: 460 km de ancho y 73 m de profundidad, con \(c = 27\) m/s y \(a = 230\) km. Lejos del extremo, la marea es casi la suma de dos ondas de Kelvin iguales que suben y bajan por el canal; la onda entra por la costa derecha, rodea el extremo y vuelve por la costa opuesta (Gill, pp. 382–383 y fig. 10.6).</p>
+<p>A escala de cuenca, el Atlántico Norte es lo bastante angosto como para que la aproximación de canal estrecho sea marginalmente válida, mientras que en el Pacífico las ondas de Kelvin son un elemento principal de la marea (Gill, p. 372). Frente a California, la componente de Kelvin domina la marea semidiurna, según Munk et al. (1970), citado por Gill (pp. 393–394).</p>
+
+<h2 id="tormenta">Mareas de tormenta</h2>
+<p><strong>Planteamiento.</strong> Un viento que sopla paralelo a la costa, en la dirección \(+x\), ejerce un esfuerzo \(X_s\) sobre la superficie. Si el agua es somera y está bien mezclada, ese esfuerzo se reparte en toda la columna y actúa como una fuerza por unidad de masa \(X_s/(\rho_0 H)\) en la ecuación de \(u\) (Gill, secc. 9.9). Las ecuaciones lineales, sin variaciones a lo largo de la costa (\(\partial/\partial x = 0\)), son</p>
+$$\text{(a)}\;\; \frac{\partial u}{\partial t} - fv = \frac{X_s}{\rho_0 H}, \qquad \text{(b)}\;\; \frac{\partial v}{\partial t} + fu = -g\frac{\partial\eta}{\partial y}, \qquad \text{(c)}\;\; \frac{\partial\eta}{\partial t} + H\frac{\partial v}{\partial y} = 0,$$
+<p>con \(v = 0\) en la costa, \(y = 0\), y el viento empezando a soplar en \(t = 0\) sobre un océano en reposo.</p>
+
+<p><strong>Lejos de la costa.</strong> Si \(\eta\) no varía con \(y\), la solución que no crece con el tiempo tiene \(\partial u/\partial t = 0\), y (a) da \(v_\infty = -X_s/(\rho_0 fH)\): el transporte \(Hv_\infty = -X_s/(\rho_0 f)\) va a la derecha del viento, el transporte de Ekman que se deduce en el módulo 14. Con el viento en \(+x\), ese transporte va hacia \(-y\), es decir, hacia la costa, que queda a la derecha del viento.</p>
+
+<p><strong>Cerca de la costa.</strong> Ese transporte no puede atravesar la costa. Buscamos una solución en la que \(v\) sea estacionaria y \(u\) y \(\eta\) crezcan linealmente con el tiempo: \(v = V(y)\), \(u = U(y)\,t\), \(\eta = N(y)\,t\) (Gill, secc. 10.9). Sustituyendo:</p>
+<ul>
+<li>(a): \(U - fV = X_s/(\rho_0 H)\).</li>
+<li>(b), que solo tiene términos proporcionales a \(t\): \(fU = -g\,dN/dy\). La corriente \(u\) está en balance geostrófico con la pendiente.</li>
+<li>(c): \(N = -H\,dV/dy\). El nivel sube donde el transporte converge.</li>
+</ul>
+<p>Eliminando \(U\) y \(N\): de (b) y (c), \(fU = gH\,d^2V/dy^2\); sustituyendo en (a) multiplicada por \(f\),</p>
+$$gH\frac{d^2V}{dy^2} - f^2V = \frac{fX_s}{\rho_0 H} \quad\Longrightarrow\quad \frac{d^2V}{dy^2} - \frac{V}{a^2} = \frac{X_s}{\rho_0 fH a^2}.$$
+<p>La solución particular es \(V = v_\infty\) y la homogénea es \(e^{\pm y/a}\); descartamos la que crece y fijamos la constante con \(V(0) = 0\):</p>
+$$v = -\frac{X_s}{\rho_0 fH}\left(1 - e^{-y/a}\right), \qquad \eta = \frac{X_s}{\rho_0 c}\,e^{-y/a}\,t, \qquad u = \frac{X_s}{\rho_0 H}\,e^{-y/a}\,t,$$
+<p>donde \(\eta\) y \(u\) salen de (c) y (a), usando \(fa = c\) (Gill, ecs. 10.9.5–10.9.8). El transporte de Ekman se frena en una franja de ancho \(a\) junto a la costa; allí el agua se acumula y el nivel sube a ritmo constante, y con él crece una corriente geostrófica en el sentido del viento. El efecto es mayor en aguas someras, donde \(c\) es pequeña: con un esfuerzo de 2 N/m², típico de tormentas fuertes, el nivel sube 1 m cada 3 h sobre 50 m de agua (Gill, p. 397). La vorticidad potencial de perturbación se mantiene nula durante todo el proceso (Gill, ec. 10.9.9).</p>
+
+<div class="py" data-titulo="la solución local de la marea de tormenta, comprobada"><textarea>
+Xs, r0 = sp.symbols('X_s rho_0', positive=True)
+v_s = -Xs / (r0 * f * H) * (1 - sp.exp(-y / a))
+eta_s = Xs / (r0 * c) * sp.exp(-y / a) * t
+u_s = Xs / (r0 * H) * sp.exp(-y / a) * t
+print("(a):", sp.simplify(sp.diff(u_s, t) - f * v_s - Xs / (r0 * H)))
+print("(b):", sp.simplify(sp.diff(v_s, t) + f * u_s + g * sp.diff(eta_s, y)))
+print("(c):", sp.simplify(sp.diff(eta_s, t) + H * sp.diff(v_s, y)))
+print("v en la costa:", v_s.subs(y, 0), "   v lejos:", sp.limit(v_s, y, sp.oo))
+</textarea></div>
+<p>Cuando el viento varía a lo largo de la costa en escalas mayores que \(a\), la sobreelevación no se queda donde se formó: viaja a lo largo de la costa como una onda de Kelvin forzada (Gill, secc. 10.10). Una tormenta frente a la costa noreste de Gran Bretaña puede generar una onda de Kelvin que recorre el mar del Norte en sentido antihorario y llega a la costa oeste de Noruega: unos 2200 km sobre unos 40 m de agua, en unas 31 horas (C-R, pp. 253–254). En la tormenta de enero de 1953, que causó unas 2000 muertes, la sobreelevación recorrió así el mar del Norte y alcanzó unos 3 m en IJmuiden (Gill, p. 394 y fig. 10.10).</p>
+
+<h2 id="numerico">Una onda de Kelvin en un modelo bidimensional</h2>
+<p>Para resolver una onda de Kelvin hace falta un modelo en dos dimensiones. Usamos la malla C de Arakawa: \(\eta\) en el centro de cada celda, \(u\) en las caras este y oeste y \(v\) en las caras norte y sur. Con ella, la divergencia y el gradiente de presión se calculan con diferencias centradas sobre una sola celda, y en la costa basta con fijar \(v = 0\) en la cara correspondiente. El término de Coriolis necesita la otra componente en un punto donde no está definida, y se obtiene promediando los cuatro valores vecinos (C-R, secc. 9.7 y ec. 9.62). En el tiempo usamos adelante-atrás: primero \(\eta\), después \(u\) con el \(\eta\) nuevo y, por último, \(v\) con el \(u\) nuevo. El canal mide 4000 km a lo largo, con fronteras periódicas, y 2000 km de ancho, unos 10 radios de deformación. La condición inicial es una onda de Kelvin exacta con forma gaussiana a lo largo de la costa.</p>
+<p>Con índices \(i\) a lo largo de la costa y \(j\) normal a ella, la misma separación \(\Delta\) en ambas direcciones y el superíndice \(n\) para el paso de tiempo, las ecuaciones discretas son</p>
+$$\eta^{n+1}_{i,j} = \eta^n_{i,j} - \frac{H\Delta t}{\Delta}\left(u^n_{i+\frac12,j} - u^n_{i-\frac12,j} + v^n_{i,j+\frac12} - v^n_{i,j-\frac12}\right),$$
+$$u^{n+1}_{i+\frac12,j} = u^n_{i+\frac12,j} + \Delta t\left(f\,\overline{v}^{\,n}_{i+\frac12,j} - g\,\frac{\eta^{n+1}_{i+1,j} - \eta^{n+1}_{i,j}}{\Delta}\right),$$
+$$v^{n+1}_{i,j+\frac12} = v^n_{i,j+\frac12} + \Delta t\left(-f\,\overline{u}^{\,n+1}_{i,j+\frac12} - g\,\frac{\eta^{n+1}_{i,j+1} - \eta^{n+1}_{i,j}}{\Delta}\right),$$
+<p>donde la barra indica el promedio de los cuatro valores vecinos. En la costa, \(v_{i,\frac12} = 0\) siempre. El paso de tiempo cumple la condición CFL bidimensional, \(c\,\Delta t/\Delta \le 1/\sqrt2\); usamos la mitad de ese límite.</p>
+
+<div class="py" data-titulo="una onda de Kelvin en la malla C"><textarea>
+g_, H_, f_ = 9.81, 40.0, 1e-4
+c_ = np.sqrt(g_ * H_); a_ = c_ / f_
+Lx, Ly, d = 4000e3, 2000e3, 10e3
+nx, ny = int(Lx / d), int(Ly / d)
+xc = (np.arange(nx) + 0.5) * d; yc = (np.arange(ny) + 0.5) * d
+dt = 0.5 * d / c_ / np.sqrt(2)
+
+X, Y = np.meshgrid(xc, yc, indexing='ij')                  # η[i, j] en los centros
+x0, s0 = 1000e3, 200e3
+eta = np.exp(-((X - x0) / s0)**2) * np.exp(-Y / a_)        # η0 = 1 m
+Xu = X + d / 2                                             # u[i, j] en la cara este de la celda (i, j)
+u = np.sqrt(g_ / H_) * np.exp(-((Xu - x0) / s0)**2) * np.exp(-Y / a_)
+v = np.zeros((nx, ny + 1))                                 # v[i, j] en la cara sur; j = 0 y j = ny son paredes
+
+def promedio_v_en_u(v):        # 4 valores de v alrededor de cada punto u (C-R, ec. 9.62)
+    vc = 0.5 * (v[:, :-1] + v[:, 1:])                      # v en los centros
+    return 0.5 * (vc + np.roll(vc, -1, axis=0))
+def promedio_u_en_v(u):
+    uc = 0.5 * (u + np.roll(u, 1, axis=0))                 # u en los centros
+    uv = np.zeros((nx, ny + 1)); uv[:, 1:-1] = 0.5 * (uc[:, :-1] + uc[:, 1:])
+    return uv
+
+T = 1500e3 / c_                                            # tiempo para recorrer 1500 km
+for n in range(int(T / dt)):
+    div = (u - np.roll(u, 1, axis=0)) / d + (v[:, 1:] - v[:, :-1]) / d
+    eta = eta - dt * H_ * div
+    u = u + dt * (f_ * promedio_v_en_u(v) - g_ * (np.roll(eta, -1, axis=0) - eta) / d)
+    v[:, 1:-1] = v[:, 1:-1] + dt * (-f_ * promedio_u_en_v(u)[:, 1:-1] - g_ * (eta[:, 1:] - eta[:, :-1]) / d)
+t_fin = int(T / dt) * dt
+
+costa = eta[:, 0]
+x_max = xc[np.argmax(costa)]
+print(f"c = {c_:.1f} m/s, a = {a_ / 1e3:.0f} km, t = {t_fin / 3600:.1f} h")
+print(f"máximo en la costa: inicial x = {x0 / 1e3:.0f} km → final x = {x_max / 1e3:.0f} km  (teoría: {(x0 + c_ * t_fin) / 1e3:.0f} km)")
+print(f"amplitud máxima en la costa: {costa.max():.3f} m  (inicial {np.exp(-(d / 2) / a_):.3f} m en la primera fila)")
+perfil = eta[np.argmax(costa), :]
+print(f"decaimiento mar adentro: η(y = a)/η(costa) = {np.interp(a_, yc, perfil) / perfil[0]:.3f}  (teoría e^-1 = {np.exp(-1):.3f})")
+print(f"|v| máxima = {np.abs(v).max():.2e} m/s  frente a u máxima = {u.max():.3f} m/s")
+
+fig, ax = plt.subplots(figsize=(6.6, 3.4))
+im = ax.pcolormesh(xc / 1e3, yc / 1e3, eta.T, cmap='RdBu_r', vmin=-1, vmax=1, shading='auto')
+ax.set_ylim(0, 800); ax.set_xlabel('x, a lo largo de la costa (km)'); ax.set_ylabel('y (km)')
+ax.set_title(f'η a t = {t_fin / 3600:.0f} h; la costa está en y = 0')
+fig.colorbar(im, ax=ax, label='η (m)')
+plt.show()
+</textarea></div>
+
+<p>El pulso avanza a lo largo de la costa a la velocidad \(c\), en el sentido en que la costa queda a su derecha, conserva su forma y su decaimiento mar adentro, y la velocidad normal a la costa sigue siendo prácticamente nula. El ejercicio 3 parte, en cambio, de un montículo que no tiene la estructura de Kelvin.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En el hemisferio sur, una onda de Kelvin que viaja a lo largo de una costa occidental de un océano (costa a su este, océano al oeste), ¿hacia dónde se propaga?</div>
+  <button data-fb="En el hemisferio sur la onda tiene la costa a su izquierda.">Hacia el polo sur</button>
+  <button data-ok data-fb="Correcto: con la costa a su izquierda y el océano al oeste, la onda viaja hacia el norte, hacia el ecuador. En ambos hemisferios recorre las costas occidentales hacia el ecuador (Gill, p. 379).">Hacia el ecuador</button>
+  <button data-fb="Las ondas de Kelvin solo se propagan a lo largo de la costa.">Mar adentro</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Por qué la marea es mayor en la costa francesa que en la inglesa en el canal de la Mancha?</div>
+  <button data-fb="El factor que explica la diferencia es la rotación, no la profundidad local.">Porque el agua es más somera en Francia</button>
+  <button data-ok data-fb="Correcto: la marea entra por el oeste como una onda de Kelvin con la costa francesa a su derecha, y su amplitud decae hacia la costa inglesa como e^(−y/a) (C-R, p. 254).">Porque la onda de Kelvin que entra desde el Atlántico tiene la costa francesa a su derecha</button>
+  <button data-fb="Ambas costas reciben la misma marea del Atlántico.">Porque la marea entra por el mar del Norte</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Cómo se reparte la energía de una onda de Kelvin entre cinética y potencial?</div>
+  <button data-fb="Eso vale para las ondas de Poincaré largas, no para las de Kelvin.">Casi toda cinética</button>
+  <button data-ok data-fb="Correcto: en cada plano paralelo a la costa es una onda de gravedad ordinaria, con equipartición (Gill, p. 379).">Por igual</button>
+  <button data-fb="La corriente de una onda de Kelvin no es despreciable: u = √(g/H) η.">Casi toda potencial</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · El mar del Norte</span>
+<p>Con los datos de C-R (unos 2200 km de recorrido sobre unos 40 m), calcula el tiempo de viaje de una onda de Kelvin barotrópica y su escala de atrapamiento a 56°N. ¿Por qué la onda queda pegada a la costa en un mar de unos 500 km de ancho?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+c40 = np.sqrt(9.81 * 40); f56 = 2 * 7.292e-5 * np.sin(np.radians(56))
+print(f"c = {c40:.1f} m/s, tiempo = {2200e3 / c40 / 3600:.0f} h, a = {c40 / f56 / 1e3:.0f} km")
+</textarea></div>
+<p>Con \(c \approx 20\) m/s, la onda tarda unas 31 h, como dice C-R. A 56°N, \(a \approx 160\) km, unas tres veces menos que el ancho del mar: la amplitud cae a un tercio a unos 160 km de la costa, así que la onda recorre el mar del Norte apoyada en sus costas, en sentido antihorario.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Una tormenta sobre la plataforma</span>
+<p>Un viento con esfuerzo de 2 N/m² sopla paralelo a la costa, con la costa a su derecha, sobre una plataforma de 50 m a 53°N. Usa la solución local de Gill para calcular cuánto sube el nivel en la costa en 6 h y qué corriente se genera. ¿En qué franja se nota?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+rho0, Xs, Hs = 1025.0, 2.0, 50.0
+cs = np.sqrt(9.81 * Hs); fs = 2 * 7.292e-5 * np.sin(np.radians(53))
+tt = 6 * 3600
+print(f"c = {cs:.1f} m/s, a = {cs / fs / 1e3:.0f} km")
+print(f"η en la costa = {Xs / (rho0 * cs) * tt:.2f} m,  u = {Xs / (rho0 * Hs) * tt:.2f} m/s  (en 6 h)")
+print(f"ritmo: {Xs / (rho0 * cs) * 3 * 3600:.2f} m cada 3 h")
+</textarea></div>
+<p>El nivel sube a unos 0.3 m por hora: casi 2 m en 6 h, con una corriente a lo largo de la costa de unos 0.8 m/s, ambos dentro de unos 190 km de la costa. Es lo que indica Gill, 1 m cada 3 h, y del orden de las sobreelevaciones de 1953. La solución lineal crece sin límite; en la realidad la fricción de fondo, que no incluye, limita la corriente y la sobreelevación.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Un montículo en la costa</span>
+<p>Repite el modelo con una condición inicial en reposo: un montículo gaussiano de 200 km de radio centrado en la costa, \(\eta = e^{-[(x-x_0)^2 + y^2]/s_0^2}\), \(u = v = 0\). ¿Qué parte viaja como onda de Kelvin y qué queda en el sitio?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+eta = np.exp(-(((X - x0)**2 + Y**2) / s0**2)); u = np.zeros((nx, ny)); v = np.zeros((nx, ny + 1))
+for n in range(int(T / dt)):
+    div = (u - np.roll(u, 1, axis=0)) / d + (v[:, 1:] - v[:, :-1]) / d
+    eta = eta - dt * H_ * div
+    u = u + dt * (f_ * promedio_v_en_u(v) - g_ * (np.roll(eta, -1, axis=0) - eta) / d)
+    v[:, 1:-1] = v[:, 1:-1] + dt * (-f_ * promedio_u_en_v(u)[:, 1:-1] - g_ * (eta[:, 1:] - eta[:, :-1]) / d)
+costa = eta[:, 0]
+print(f"en la costa: máximo {costa.max():.3f} m en x = {xc[np.argmax(costa)] / 1e3:.0f} km")
+cerca = np.abs(xc - x0) < 300e3
+jr = np.unravel_index(eta[cerca].argmax(), eta[cerca].shape)
+print(f"remolino junto a x0: máximo {eta[cerca].max():.3f} m a {yc[jr[1]] / 1e3:.0f} km de la costa; en la costa, {eta[np.argmin(np.abs(xc - x0)), 0]:.3f} m")
+print(f"en la costa, más de 400 km aguas arriba (x < x0): |η| máx = {np.abs(costa[xc < x0 - 400e3]).max():.3f} m")
+fig, ax = plt.subplots(figsize=(6.6, 2.8))
+ax.plot(xc / 1e3, costa); ax.axvline(x0 / 1e3, color='0.6', ls='--', lw=0.8)
+ax.set_xlabel('x (km)'); ax.set_ylabel('η en la costa (m)'); plt.show()
+</textarea></div>
+<p>Una parte del montículo viaja hacia \(+x\) como onda de Kelvin, con la costa a su derecha, y llega unos 1500 km más allá con algo más de medio metro. Otra parte se queda en su sitio: un remolino de unos 0.13 m centrado a unos 135 km de la costa, en balance geostrófico. Es el resultado del ajuste del módulo 06: el montículo inicial tiene vorticidad potencial distinta de la del reposo, y esa anomalía no puede alejarse en un plano \(f\) con fondo plano. Junto a la costa, el nivel en \(x_0\) queda casi en cero, porque la corriente del remolino allí debe ser paralela a la pared. Aguas arriba, hacia \(-x\), la señal en la costa es inferior a 2 cm: no hay onda de Kelvin en ese sentido, y lo poco que se ve son ondas de Poincaré que se alejan mar adentro.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · Kelvin en el hemisferio sur (adaptado de C-R, problema 9-1)</span>
+<p>Demuestra que en el hemisferio sur las ondas de Kelvin viajan con la costa a su izquierda.</p>
+<details><summary>Ver solución</summary>
+<p>Tomamos la costa en \(y = 0\) y el mar en \(y \gt 0\). Con \(v = 0\), las ecuaciones son \(u_t = -g\eta_x\), \(fu = -g\eta_y\) y \(\eta_t + Hu_x = 0\). Una onda \(\eta = G(y)F(x - ct)\), con \(c = \pm\sqrt{gH}\), da por la primera \(u = (g/c)\eta\). La segunda queda \(G' = -(f/c)G\), así que</p>
+$$\eta = F(x - ct)\,e^{-fy/c}.$$
+<p>Para que decaiga mar adentro hace falta \(f/c \gt 0\). En el hemisferio norte (\(f \gt 0\)) debe ser \(c \gt 0\): la onda va hacia \(+x\), y mirando hacia \(+x\) el mar (\(y \gt 0\)) queda a la izquierda y la costa a la derecha. En el sur (\(f \lt 0\)) debe ser \(c \lt 0\): la onda va hacia \(-x\), y mirando en esa dirección la costa queda a la izquierda. La escala de decaimiento es en ambos casos \(|c/f| = a\).</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+x, y, t, g, H, f, c = sp.symbols('x y t g H f c', real=True)
+F = sp.Function('F')
+eta = F(x - c * t) * sp.exp(-f * y / c)
+u = g / c * eta
+print("u_t + g η_x =", sp.simplify(sp.diff(u, t) + g * sp.diff(eta, x)))
+print("f u + g η_y =", sp.simplify(f * u + g * sp.diff(eta, y)))
+print("η_t + H u_x =", sp.simplify((sp.diff(eta, t) + H * sp.diff(u, x)).subs(H, c**2 / g)))
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · La vuelta al mar Amarillo (adaptado de C-R, problema 9-2)</span>
+<p>El mar Amarillo, entre China y Corea (latitud media 37°N), tiene una profundidad media de 50 m y un perímetro costero de 2600 km. ¿Cuánto tarda una onda de Kelvin en recorrer su costa? ¿Cuánto se extiende mar adentro?</p>
+<details><summary>Ver solución</summary>
+<p>La onda viaja a \(c = \sqrt{gH} \approx 22\) m/s, así que tarda \(2600\ \text{km}/c \approx 33\) h en dar la vuelta, en sentido antihorario (con la costa a la derecha). Su escala transversal es \(a = c/f\): a 37°N, \(f \approx 8.8\times10^{-5}\) s\(^{-1}\) y \(a \approx 250\) km, comparable con el ancho del mar. Por eso en un mar así la onda de Kelvin no queda confinada a una franja estrecha, y las de las dos costas interfieren.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+cc = np.sqrt(9.81 * 50); ff = 2 * 7.2921e-5 * np.sin(np.radians(37))
+print(f"c = {cc:.1f} m/s, vuelta = {2.6e6/cc/3600:.1f} h, a = {cc/ff/1e3:.0f} km")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 3 · La energía de una onda de Kelvin</span>
+<p>Demuestra que en una onda de Kelvin la energía cinética y la potencial son iguales en cada punto, y compáralo con las ondas de Poincaré del módulo 07.</p>
+<details><summary>Ver solución</summary>
+<p>En la onda, \(u = (g/c)\eta\) y \(v = 0\). La energía cinética por unidad de área es \(\tfrac12\rho_0Hu^2 = \tfrac12\rho_0Hg^2\eta^2/c^2 = \tfrac12\rho_0g\eta^2\), porque \(c^2 = gH\): es exactamente la energía potencial, en cada punto y en cada instante. Es la equipartición de una onda de gravedad sin rotación. La rotación no la altera porque la velocidad es paralela a la costa y la fuerza de Coriolis solo la equilibra el gradiente transversal de la superficie, sin oscilación inercial. En las ondas de Poincaré, en cambio, la rotación añade energía cinética y la cinética supera a la potencial (módulo 07).</p>
+<div class="py" data-titulo="problema 3"><textarea>
+r0 = sp.symbols('rho_0', positive=True)
+Ec = sp.Rational(1, 2) * r0 * H * u**2; Ep = sp.Rational(1, 2) * r0 * g * eta**2
+print("Ec − Ep =", sp.simplify((Ec - Ep).subs(H, c**2 / g)))
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m07-poincare.html">← 07 · Ondas de gravedad y de Poincaré</a><a href="m09-rossby.html">09 · Ondas de Rossby →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-anfi canvas');
+  const sL = document.getElementById('k-L'), sr = document.getElementById('k-r');
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function dibujar() {
+    const L = +sL.value, r = +sr.value;
+    document.getElementById('k-L-v').textContent = L.toFixed(2);
+    document.getElementById('k-r-v').textContent = r.toFixed(2);
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = Math.round(W * 0.43);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); cv.style.height = Hh + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const m = 28, pw = W - 2 * m, ph = Hh - 2 * m;
+    // x en longitudes de onda (0–2), y en unidades de a (0–L); k = 2π
+    const img = c.createImageData(Math.round(pw * dpr), Math.round(ph * dpr));
+    const nX = img.width, nY = img.height, k = 2 * Math.PI;
+    const oscuro = document.documentElement.getAttribute('data-tema') === 'oscuro' || matchMedia('(prefers-color-scheme: dark)').matches && !document.documentElement.getAttribute('data-tema');
+    let amax = 0; const A = new Float32Array(nX * nY), P = new Float32Array(nX * nY);
+    for (let j = 0; j < nY; j++) {
+      const y = L * (1 - (j + 0.5) / nY);
+      const e1 = Math.exp(-y), e2 = r * Math.exp(y - L);
+      for (let i = 0; i < nX; i++) {
+        const x = 2 * (i + 0.5) / nX;
+        const re = e1 * Math.cos(k * x) + e2 * Math.cos(k * x), im = e1 * Math.sin(k * x) - e2 * Math.sin(k * x);
+        const amp = Math.hypot(re, im); A[j * nX + i] = amp; P[j * nX + i] = Math.atan2(im, re); if (amp > amax) amax = amp;
+      }
+    }
+    const paso = Math.PI / 6;                                  // líneas cotidales cada 30°
+    const cruza = (p1, p2) => { let dd = p2 - p1; if (dd > Math.PI) dd -= 2 * Math.PI; if (dd < -Math.PI) dd += 2 * Math.PI;
+      return Math.floor(p1 / paso) !== Math.floor((p1 + dd) / paso); };
+    const base = oscuro ? [35, 43, 54] : [255, 255, 255], col = oscuro ? [143, 203, 224] : [31, 95, 122];
+    const lin = oscuro ? [235, 235, 235] : [30, 30, 30];
+    for (let j = 0; j < nY; j++) for (let i = 0; i < nX; i++) {
+      const q = j * nX + i, s = A[q] / amax, al = 0.08 + 0.75 * s;
+      let rgb = base.map((b, t) => Math.round(b * (1 - al) + col[t] * al));
+      const linea = A[q] > 0.01 * amax && ((i + 1 < nX && cruza(P[q], P[q + 1])) || (j + 1 < nY && cruza(P[q], P[q + nX])));
+      if (linea) rgb = lin;
+      img.data[4 * q] = rgb[0]; img.data[4 * q + 1] = rgb[1]; img.data[4 * q + 2] = rgb[2]; img.data[4 * q + 3] = 255;
+    }
+    c.clearRect(0, 0, W, Hh);
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.putImageData(img, Math.round(m * dpr), Math.round(m * dpr)); c.restore();
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.strokeStyle = css('--fg'); c.lineWidth = 3;
+    c.beginPath(); c.moveTo(m, m); c.lineTo(m + pw, m); c.moveTo(m, m + ph); c.lineTo(m + pw, m + ph); c.stroke();
+    c.fillStyle = css('--fg'); c.font = '11px ' + css('--sans'); c.textAlign = 'left';
+    c.fillText('costa (y = L) · onda que vuelve ←', m, m - 8);
+    c.fillText('costa (y = 0) · onda incidente →', m, m + ph + 18);
+    c.textAlign = 'right'; c.fillText('dos longitudes de onda', m + pw, m + ph + 18);
+    const yAnfi = r > 0 ? (L / 2 + 0.5 * Math.log(1 / r)) : Infinity;
+    document.getElementById('k-lect').textContent = r === 0
+      ? 'solo la onda incidente: no hay puntos anfidrómicos, la fase avanza uniforme y la amplitud decae como e^(−y/a)'
+      : (yAnfi <= L ? `puntos anfidrómicos a y = ${yAnfi.toFixed(2)} a (${(100 * yAnfi / L).toFixed(0)} % del ancho), cada media longitud de onda`
+                    : 'los puntos anfidrómicos quedan fuera del canal (degenerados): la fase avanza sin dar la vuelta completa');
+  }
+  [sL, sr].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

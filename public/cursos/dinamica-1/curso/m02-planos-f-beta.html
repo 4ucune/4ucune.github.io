@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · Oscilaciones inerciales y planos f y β · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">02 · Oscilaciones inerciales y planos f y β</div>
+  <ol>
+    <li><a href="#intro">Del planeta a un plano</a></li>
+    <li><a href="#esfericas">Ecuaciones en coordenadas esféricas</a></li>
+    <li><a href="#tangente">El plano tangente</a></li>
+    <li><a href="#planof">Plano f y plano β</a></li>
+    <li><a href="#capa">Oscilaciones inerciales en la capa de mezcla</a></li>
+    <li><a href="#cambio">Cuando el viento cambia</a></li>
+    <li><a href="#observacion">Observarlas</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 02</span><h1 id="intro">Oscilaciones inerciales y planos f y β</h1></div>
+
+<p class="lead">El módulo 01 dejó la aceleración en un sistema cartesiano local, con \(x\) al este, \(y\) al norte y \(z\) hacia arriba. Pero un sistema cartesiano no puede seguir la curvatura de la Tierra. Este módulo escribe las ecuaciones completas en coordenadas esféricas, muestra cuándo se pueden reemplazar por las de un plano tangente y cómo conservar en ese plano el efecto más importante de la esfericidad: la variación del parámetro de Coriolis con la latitud. Después vuelve a las oscilaciones inerciales para ver cómo las genera el viento en el océano real.</p>
+
+<h2 id="esfericas">Ecuaciones en coordenadas esféricas</h2>
+<p>En forma vectorial, la segunda ley de Newton por unidad de masa en un sistema fijo a la Tierra es (Apuntes, ec. 1.8)</p>
+$$\frac{D\mathbf{u}}{Dt} + 2\boldsymbol\Omega\times\mathbf{u} = -\frac{1}{\rho}\nabla p + \mathbf{g} + \mathbf{F},$$
+<p>donde \(\mathbf{g}\) es la gravedad efectiva (módulo 01) y \(\mathbf{F}\) agrupa las demás fuerzas: fricción, potencial de marea. La aceleración \(D\mathbf{u}/Dt\) se mide siguiendo a la partícula de fluido, así que incluye los términos de advección (C-R, ec. 3.3):</p>
+$$\frac{D}{Dt} = \frac{\partial}{\partial t} + u\frac{\partial}{\partial x} + v\frac{\partial}{\partial y} + w\frac{\partial}{\partial z},$$
+<p>la <strong>derivada material</strong>. En coordenadas esféricas, con la longitud \(\lambda\) positiva al este, la latitud \(\varphi\) positiva al norte y la coordenada radial \(r\) en la dirección opuesta a la gravedad, las componentes de la ecuación de movimiento son (Apuntes, ecs. 1.9–1.11):</p>
+$$\frac{Du}{Dt} - \frac{uv\tan\varphi}{r} + \frac{wu}{r} - fv + f_*w = -\frac{1}{\rho\,r\cos\varphi}\frac{\partial p}{\partial\lambda} + F_\lambda,$$
+$$\frac{Dv}{Dt} + \frac{u^2\tan\varphi}{r} + \frac{wv}{r} + fu = -\frac{1}{\rho\,r}\frac{\partial p}{\partial\varphi} + F_\varphi,$$
+$$\frac{Dw}{Dt} - \frac{u^2+v^2}{r} - f_*u = -\frac{1}{\rho}\frac{\partial p}{\partial r} - g + F_r,$$
+<p>con la derivada material</p>
+$$\frac{D}{Dt} = \frac{\partial}{\partial t} + \frac{u}{r\cos\varphi}\frac{\partial}{\partial\lambda} + \frac{v}{r}\frac{\partial}{\partial\varphi} + w\frac{\partial}{\partial r},$$
+<p>y \(f = 2\Omega\sin\varphi\), \(f_* = 2\Omega\cos\varphi\). Junto con la conservación de masa y las ecuaciones de estado, energía y sal (módulo 03), estas son las <strong>ecuaciones primitivas</strong>. Los términos nuevos, como \(uv\tan\varphi/r\) o \(u^2\tan\varphi/r\), son <strong>términos de curvatura</strong>: aparecen porque los vectores unitarios locales (este, norte, arriba) cambian de dirección cuando la partícula se mueve sobre la esfera. Los factores \(r\cos\varphi\) y \(r\) de las derivadas se llaman <strong>factores métricos</strong>, porque convierten ángulos de longitud y latitud en distancias (Apuntes, p. 10).</p>
+<p><strong>De dónde salen los términos de curvatura.</strong> La velocidad es \(\mathbf u = u\,\mathbf i + v\,\mathbf j + w\,\mathbf k\), con \(\mathbf i\), \(\mathbf j\), \(\mathbf k\) los vectores unitarios al este, al norte y hacia arriba en la posición de la partícula. Al derivar siguiendo a la partícula hay que derivar también los vectores unitarios, porque cambian de dirección cuando ella se mueve:</p>
+$$\frac{D\mathbf u}{Dt} = \frac{Du}{Dt}\mathbf i + \frac{Dv}{Dt}\mathbf j + \frac{Dw}{Dt}\mathbf k + u\frac{D\mathbf i}{Dt} + v\frac{D\mathbf j}{Dt} + w\frac{D\mathbf k}{Dt}.$$
+<p>En un sistema cartesiano fijo al centro de la Tierra, con el eje \(Z\) en el eje de rotación, los vectores unitarios locales son</p>
+$$\mathbf i = (-\sin\lambda,\ \cos\lambda,\ 0), \quad \mathbf j = (-\sin\varphi\cos\lambda,\ -\sin\varphi\sin\lambda,\ \cos\varphi), \quad \mathbf k = (\cos\varphi\cos\lambda,\ \cos\varphi\sin\lambda,\ \sin\varphi).$$
+<p>Solo dependen de \(\lambda\) y \(\varphi\), que cambian a los ritmos \(D\lambda/Dt = u/(r\cos\varphi)\) y \(D\varphi/Dt = v/r\): una velocidad \(u\) hacia el este recorre un círculo de latitud de radio \(r\cos\varphi\), y \(v\) recorre un meridiano de radio \(r\). Con la regla de la cadena, \(D\mathbf i/Dt = (\partial\mathbf i/\partial\lambda)\,D\lambda/Dt + (\partial\mathbf i/\partial\varphi)\,D\varphi/Dt\), y lo mismo para \(\mathbf j\) y \(\mathbf k\). El resultado, que el bloque siguiente comprueba, es</p>
+$$\frac{D\mathbf i}{Dt} = \frac{u}{r\cos\varphi}\left(\sin\varphi\,\mathbf j - \cos\varphi\,\mathbf k\right), \qquad \frac{D\mathbf j}{Dt} = -\frac{u\tan\varphi}{r}\,\mathbf i - \frac vr\,\mathbf k, \qquad \frac{D\mathbf k}{Dt} = \frac ur\,\mathbf i + \frac vr\,\mathbf j.$$
+<p>Sustituyendo y agrupando por componentes,</p>
+$$\frac{D\mathbf u}{Dt} = \left(\frac{Du}{Dt} - \frac{uv\tan\varphi}{r} + \frac{uw}{r}\right)\mathbf i + \left(\frac{Dv}{Dt} + \frac{u^2\tan\varphi}{r} + \frac{vw}{r}\right)\mathbf j + \left(\frac{Dw}{Dt} - \frac{u^2 + v^2}{r}\right)\mathbf k,$$
+<p>que son exactamente los términos de curvatura de las ecuaciones anteriores. Los términos de Coriolis son los del módulo 01, y el gradiente de presión en esféricas, \(\nabla p = \frac{1}{r\cos\varphi}\frac{\partial p}{\partial\lambda}\mathbf i + \frac1r\frac{\partial p}{\partial\varphi}\mathbf j + \frac{\partial p}{\partial r}\mathbf k\), lleva los mismos factores métricos que la derivada material.</p>
+
+<div class="py" data-titulo="las derivadas de los vectores unitarios sobre la esfera"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+lam, phi, r, u, v = sp.symbols('lambda varphi r u v', real=True)
+i_ = sp.Matrix([-sp.sin(lam), sp.cos(lam), 0])
+j_ = sp.Matrix([-sp.sin(phi) * sp.cos(lam), -sp.sin(phi) * sp.sin(lam), sp.cos(phi)])
+k_ = sp.Matrix([sp.cos(phi) * sp.cos(lam), sp.cos(phi) * sp.sin(lam), sp.sin(phi)])
+dlam, dphi = u / (r * sp.cos(phi)), v / r                     # ritmos de cambio de λ y φ
+
+D = lambda e: sp.diff(e, lam) * dlam + sp.diff(e, phi) * dphi
+comp = lambda e: [sp.simplify(e.dot(b)) for b in (i_, j_, k_)]  # componentes (este, norte, arriba)
+print("Di/Dt =", comp(D(i_)))
+print("Dj/Dt =", comp(D(j_)))
+print("Dk/Dt =", comp(D(k_)))
+</textarea></div>
+
+<p class="nota">La coordenada radial no es exactamente la dirección al centro de la Tierra, sino la perpendicular a las superficies geopotenciales, que son aproximadamente elipsoidales (Apuntes, p. 10). Se usan coordenadas esféricas porque el achatamiento es pequeño (módulo 01).</p>
+
+<h2 id="tangente">El plano tangente</h2>
+<p>El océano tiene una profundidad \(H\) de unos 5 km como máximo, y los movimientos de interés tienen escalas horizontales \(L\) de 10 a 1000 km, mucho menores que el radio terrestre \(R\): \(H \ll L \ll R\) (Apuntes, p. 10). Para comparar un término de curvatura con uno de advección, con una escala de velocidad \(U\) (Apuntes, p. 10):</p>
+$$\frac{uv\tan\varphi/r}{\dfrac{u}{r\cos\varphi}\dfrac{\partial u}{\partial\lambda}} \sim \frac{U^2/R}{U^2/L} = \frac{L}{R} \ll 1.$$
+<p>La estimación falla cerca de los polos, donde \(\tan\varphi\) crece sin límite. Lejos de ellos, se pueden despreciar los términos de curvatura y reemplazar la esfera por un <strong>plano tangente</strong> a la latitud \(\varphi_0\), con las coordenadas cartesianas (Apuntes, p. 10)</p>
+$$x \approx (\lambda - \lambda_0)\,R\cos\varphi_0, \qquad y \approx R(\varphi - \varphi_0), \qquad z = r - R.$$
+<p>Cushman-Roisin y Beckers fijan el límite práctico en dominios de no más de unos 1000 km, y comparan el error con el que se comete al dibujar la superficie curva de la Tierra en un mapa plano (C-R, p. 72). En el plano tangente, sin fuerzas adicionales, las ecuaciones quedan (Apuntes, ecs. 1.12–1.13; C-R, ec. 3.2)</p>
+$$\frac{Du}{Dt} - fv + f_*w = -\frac{1}{\rho}\frac{\partial p}{\partial x}, \qquad \frac{Dv}{Dt} + fu = -\frac{1}{\rho}\frac{\partial p}{\partial y}, \qquad \frac{Dw}{Dt} - f_*u = -\frac{1}{\rho}\frac{\partial p}{\partial z} - g.$$
+
+<div class="py" data-titulo="¿cuánto mide el error de la curvatura?"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+R = 6371e3
+Omega = 2 * np.pi / 86164.1
+
+# Cociente término de curvatura / advección ≈ L/R (Apuntes, p. 10)
+for L in [10e3, 100e3, 1000e3, 3000e3]:
+    print(f"L = {L/1e3:6.0f} km   L/R = {L/R:.3f}")
+
+# Distancia real sobre la esfera frente a la del plano tangente, a lo largo de un paralelo
+lat0 = np.radians(30)
+dlon = np.radians(np.linspace(0, 30, 200))
+lat_borde = np.radians(40)                  # 10° al norte de la latitud de referencia
+x_plano = dlon * R * np.cos(lat0)           # el plano usa cos φ0 en todo el dominio
+x_real = dlon * R * np.cos(lat_borde)       # el paralelo de 40° es más corto
+print(f"\nA 10° al norte de φ0 = 30°, el plano sobrestima las distancias este-oeste en "
+      f"{100 * (np.cos(lat0) / np.cos(lat_borde) - 1):.0f} %")
+</textarea></div>
+
+<h2 id="planof">Plano f y plano β</h2>
+<p>La aproximación más simple toma \(f\) y \(f_*\) constantes, con sus valores en \(\varphi_0\): es el <strong>plano f</strong> (Apuntes, p. 11). Pero en los movimientos que abarcan varios grados de latitud, como los sistemas de alta y baja presión del tiempo atmosférico o los meandros de la Corriente del Golfo, hay que considerar la variación del parámetro de Coriolis (C-R, p. 256). Con \(\varphi = \varphi_0 + y/a\), donde \(a = 6371\) km es el radio terrestre, y desarrollando en serie de Taylor (C-R, ecs. 9.18–9.19; Apuntes, ec. 1.14):</p>
+$$f = 2\Omega\sin\varphi_0 + 2\frac{\Omega}{a}\cos\varphi_0\,y + \dots \approx f_0 + \beta_0\,y,$$
+$$f_0 = 2\Omega\sin\varphi_0, \qquad \beta_0 = \frac{2\Omega\cos\varphi_0}{a}.$$
+<p>Es el <strong>plano β</strong>. En latitudes medias, \(f_0 \approx 8\times10^{-5}\) s⁻¹ y \(\beta_0 \approx 2\times10^{-11}\) m⁻¹s⁻¹ (C-R, p. 257). La aproximación es válida mientras el término \(\beta_0y\) sea pequeño frente a \(f_0\). Para un movimiento de escala meridional \(L\), eso exige que el <strong>número planetario</strong> sea pequeño (C-R, ec. 9.20):</p>
+$$\beta = \frac{\beta_0 L}{f_0} \ll 1.$$
+<p>Las justificaciones rigurosas del plano β están en Veronis (1963, 1981), Pedlosky (1987) y Verkley (1990), citados por C-R, p. 257. Por qué un término tan pequeño importa se verá en el módulo 09: es el responsable de las ondas de Rossby, que hacen evolucionar lentamente los flujos geostróficos. Sobre el plano f, en cambio, esos flujos serían estacionarios (C-R, p. 258).</p>
+
+<div class="py" data-titulo="f, β y el error del plano β"><textarea>
+for la in [5, 15, 30, 45, 60]:
+    p = np.radians(la)
+    f0, b0 = 2 * Omega * np.sin(p), 2 * Omega * np.cos(p) / R
+    print(f"φ0 = {la:2d}°   f0 = {f0:.2e} 1/s   β0 = {b0:.2e} 1/(m s)   β0·(500 km)/f0 = {b0 * 500e3 / f0:.2f}")
+
+# f exacto y aproximaciones alrededor de 30°N, sobre ±2000 km
+la0 = np.radians(30); f0, b0 = 2 * Omega * np.sin(la0), 2 * Omega * np.cos(la0) / R
+y = np.linspace(-2000e3, 2000e3, 300)
+f_exacto = 2 * Omega * np.sin(la0 + y / R)
+fig, ax = plt.subplots(1, 2, figsize=(8.5, 3.4))
+ax[0].plot(y / 1e3, f_exacto * 1e4, label="2Ω sin φ")
+ax[0].plot(y / 1e3, (f0 + b0 * y) * 1e4, "--", label="plano β")
+ax[0].plot(y / 1e3, np.full_like(y, f0) * 1e4, ":", label="plano f")
+ax[0].set_xlabel("y (km)"); ax[0].set_ylabel("f (10⁻⁴ 1/s)"); ax[0].legend(fontsize=8)
+ax[1].plot(y / 1e3, 100 * (f0 + b0 * y - f_exacto) / f_exacto, label="plano β")
+ax[1].plot(y / 1e3, 100 * (f0 - f_exacto) / f_exacto, ":", label="plano f")
+ax[1].set_xlabel("y (km)"); ax[1].set_ylabel("error relativo (%)"); ax[1].legend(fontsize=8)
+plt.tight_layout(); plt.show()
+for d in [250e3, 500e3, 1000e3, 2000e3]:
+    e = abs(f0 + b0 * d - 2 * Omega * np.sin(la0 + d / R)) / (2 * Omega * np.sin(la0 + d / R))
+    print(f"a {d/1e3:4.0f} km de φ0: error del plano β = {100 * e:.2f} %   (del plano f: {100 * abs(f0 / (2*Omega*np.sin(la0 + d/R)) - 1):.1f} %)")
+</textarea></div>
+<p>El error del plano β crece con el cuadrado de la distancia, porque desprecia el término de segundo orden de la serie de Taylor, mientras que el del plano f crece linealmente. A 30°N, el error del plano β es de 0.3 % a 500 km de la latitud de referencia y de 1 % a 1000 km, mientras que el del plano f ya es de 12 % a 500 km. Más allá de unos 1000 km el número planetario deja de ser pequeño y conviene volver a la esfera. Cerca del ecuador, \(f_0 \to 0\) y la condición \(\beta_0L/f_0 \ll 1\) no se cumple: la dinámica ecuatorial necesita su propia versión del plano β, que no se trata en este curso (C-R, cap. 21).</p>
+
+<h2 id="capa">Oscilaciones inerciales en la capa de mezcla</h2>
+<p>El módulo 01 mostró que una partícula libre en un sistema que rota describe círculos inerciales. ¿Ocurre eso en el océano? Las oscilaciones inerciales puras son raras, porque casi siempre hay gradientes de presión y otras fuerzas, pero aparecen con frecuencia en las mediciones de corrientes (C-R, p. 50). La causa más común es el viento.</p>
+<p>Gill (1982, secc. 9.2) separa la velocidad en una parte impulsada por el gradiente de presión y otra impulsada por el esfuerzo del viento, confinada a la capa superficial. Integrando esta última sobre la capa se obtiene el <strong>transporte de Ekman</strong> \((U_E, V_E)\), que obedece (Gill, ec. 9.2.7)</p>
+$$\rho\left(\frac{\partial U_E}{\partial t} - fV_E\right) = X_s, \qquad \rho\left(\frac{\partial V_E}{\partial t} + fU_E\right) = Y_s,$$
+<p>donde \((X_s, Y_s)\) es el esfuerzo del viento en la superficie. El módulo 14 deduce con detalle la estructura de esta capa; aquí basta su versión integrada. Sumando la primera ecuación más \(i\) veces la segunda, con \(\mathcal{U} = U_E + iV_E\), el sistema se reduce a una ecuación compleja (Gill, ec. 9.3.1):</p>
+$$\frac{\partial\mathcal{U}}{\partial t} + if\,\mathcal{U} = \frac{X_s + iY_s}{\rho}.$$
+<p>Supongamos que el mar está en reposo y que en \(t = 0\) empieza a soplar un viento del oeste (hacia el este) con esfuerzo constante \(X_s\). La ecuación es lineal con coeficientes constantes, así que su solución es la suma de una solución particular y la general de la homogénea. La particular es estacionaria: con \(\partial\mathcal U/\partial t = 0\), \(\mathcal U = X_s/(i\rho f) = -iX_s/(\rho f)\). La homogénea, \(\partial\mathcal U/\partial t = -if\,\mathcal U\), tiene solución \(C\,e^{-ift}\), un vector que gira con frecuencia \(f\). La condición inicial \(\mathcal U(0) = 0\) fija \(C = iX_s/(\rho f)\), y queda (Gill, ec. 9.3.2)</p>
+$$U_E + iV_E = -\frac{iX_s}{\rho f}\left(1 - e^{-ift}\right).$$
+<p>Al principio el transporte sigue la dirección del viento, pero la fuerza de Coriolis lo desvía. El resultado es la suma de un transporte estacionario perpendicular al viento, \(-iX_s/\rho f\), hacia la derecha en el hemisferio norte, más una <strong>oscilación inercial anticiclónica de la misma amplitud</strong>. Una partícula que se mueve con la velocidad media de la capa describe una cicloide (Gill, p. 323 y fig. 9.2a).</p>
+<p>Si las corrientes son casi uniformes en la capa de mezcla, de espesor \(H_{mix}\), su velocidad es el transporte dividido por el espesor (Gill, p. 324). Las observaciones indican que eso ocurre sobre todo con mezcla intensa por el viento (Halpern, 1974, 1980, citado por Gill, p. 324).</p>
+
+<div class="py" data-titulo="la cicloide de Gill (fig. 9.2a)"><textarea>
+rho, Xs, Hmix = 1025.0, 0.1, 50.0          # esfuerzo típico de latitudes medias: 0.1 N/m² (Gill, p. 322)
+lat = 45.0
+f = 2 * Omega * np.sin(np.radians(lat))
+Ti = 2 * np.pi / f
+
+t = np.linspace(0, 4 * Ti, 2000)
+UE = -1j * Xs / (rho * f) * (1 - np.exp(-1j * f * t))          # Gill, ec. 9.3.2  (m²/s)
+vel = UE / Hmix                                                  # corriente media de la capa (m/s)
+pos = np.concatenate([[0], np.cumsum(0.5 * (vel[1:] + vel[:-1]) * np.diff(t))])   # diagrama de vector progresivo
+
+print(f"φ = {lat}°, periodo inercial = {Ti/3600:.1f} h")
+print(f"transporte de Ekman estacionario = Xs/ρf = {Xs / (rho * f):.2f} m²/s;  corriente media = {Xs / (rho * f * Hmix) * 100:.1f} cm/s")
+print(f"amplitud de la oscilación inercial = {Xs / (rho * f * Hmix) * 100:.1f} cm/s  (igual a la parte estacionaria)")
+
+fig, ax = plt.subplots(1, 2, figsize=(8.5, 3.8))
+ax[0].plot(pos.real / 1e3, pos.imag / 1e3)
+marcas = np.arange(0, len(t), len(t) // 16)                      # cada cuarto de periodo inercial
+ax[0].plot(pos.real[marcas] / 1e3, pos.imag[marcas] / 1e3, ".", ms=6)
+ax[0].set_aspect("equal"); ax[0].set_xlabel("x (km)"); ax[0].set_ylabel("y (km)")
+ax[0].set_title("vector progresivo: viento del oeste")
+ax[1].plot(vel.real * 100, vel.imag * 100); ax[1].plot(0, 0, "o", ms=4)
+ax[1].set_aspect("equal"); ax[1].set_xlabel("u (cm/s)"); ax[1].set_ylabel("v (cm/s)")
+ax[1].set_title("hodógrafa: círculo que pasa por el origen")
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<h2 id="cambio">Cuando el viento cambia</h2>
+<p>Las oscilaciones inerciales de la capa de mezcla suelen crecer cuando pasa una tormenta y luego decaen poco a poco. Pero a veces ocurre lo contrario: una tormenta elimina muy rápido las oscilaciones que ya existían. La ecuación compleja lo explica. Si en \(t_0\) el transporte vale \(U_0 + iV_0\) y el esfuerzo cambia de golpe a \(X_s + iY_s\), la solución es (Gill, ec. 9.3.5)</p>
+$$U_E + iV_E = -\frac{i(X_s + iY_s)}{\rho f} + \left\{U_0 + iV_0 + \frac{i(X_s + iY_s)}{\rho f}\right\}e^{-if(t - t_0)}.$$
+<p>Se obtiene igual que antes: la solución particular con el nuevo esfuerzo más una oscilación \(C\,e^{-if(t-t_0)}\), con \(C\) fijada por la condición \(\mathcal U(t_0) = U_0 + iV_0\). El primer término es el nuevo transporte estacionario; el factor entre llaves es la amplitud de la nueva oscilación. Geométricamente, en la hodógrafa la nueva oscilación es un círculo centrado en el nuevo punto estacionario que pasa por el estado del transporte en el instante del cambio. Si el cambio llega cuando el transporte está justo en el nuevo punto estacionario, la oscilación desaparece; si llega cuando está lejos, la amplitud crece (Gill, p. 323, fig. 9.2b–c).</p>
+
+<div class="demo" id="demo-viento">
+  <div class="t">El viento cambia: ¿crece o muere la oscilación inercial?</div>
+  <canvas width="700" height="380"></canvas>
+  <div class="ctl">
+    <label>momento del cambio (periodos inerciales) <input type="range" id="w-t" min="0.25" max="2" step="0.05" value="0.75"> <span id="w-t-v"></span></label>
+    <label>nueva dirección del viento (hacia, °) <input type="range" id="w-d" min="0" max="355" step="5" value="135"> <span id="w-d-v"></span></label>
+    <label>nueva intensidad / inicial <input type="range" id="w-s" min="0" max="2" step="0.05" value="1.4"> <span id="w-s-v"></span></label>
+  </div>
+  <div class="lect" id="w-lect"></div>
+</div>
+<p>Con los valores iniciales de la demostración, el viento del oeste empieza en \(t = 0\) y, a 3/4 de periodo inercial, gira para soplar desde el noroeste (hacia el sureste, 135° medido desde el norte) con \(\sqrt2 \approx 1.4\) veces la intensidad: la oscilación desaparece. Si el mismo cambio llega a 5/4 de periodo, medio periodo más tarde, la amplitud se duplica. Son los dos casos de la figura 9.2c de Gill. La dirección se mide en sentido horario desde el norte, hacia donde va el viento.</p>
+
+<p>En el océano las oscilaciones no duran para siempre. Pollard y Millard (1970) reprodujeron las corrientes observadas en la capa de mezcla añadiendo a las ecuaciones un término de decaimiento empírico, la <strong>fricción de Rayleigh</strong> (Gill, ec. 9.3.6):</p>
+$$\frac{\partial U_E}{\partial t} - fV_E = -rU_E + \frac{X_s}{\rho}, \qquad \frac{\partial V_E}{\partial t} + fU_E = -rV_E + \frac{Y_s}{\rho},$$
+<p>con \(r^{-1} = 4\) días, unos 5 periodos inerciales en su caso. Con ese modelo, el viento medido en una boya reproduce bien las corrientes observadas a 12 m, incluso el detalle de que las oscilaciones más grandes aparecieron cuando el viento giraba rápido y se redujeron durante los vientos más intensos y persistentes (Gill, p. 325 y fig. 9.3). Una explicación física de la pérdida de energía es la radiación de ondas internas desde la base de la capa de mezcla, que da un \(r^{-1}\) de 3 a 4 días (Bell, 1978, citado por Gill, p. 325). Gill señala que Airy (1845) ya la usaba en su teoría de las mareas en canales, antes que Rayleigh.</p>
+
+<div class="py" data-titulo="el modelo de capa con fricción de Rayleigh, paso a paso"><textarea>
+def capa(t, tau_x, tau_y, f, r=0.0, rho=1025.0):
+    """Integra Gill, ec. 9.3.6, con el esquema semi-implícito del módulo 01.
+    tau_x, tau_y: esfuerzo (N/m²) en cada instante de t. Devuelve U_E + i V_E (m²/s)."""
+    dt = t[1] - t[0]
+    Z = np.zeros(len(t), complex)
+    a = 1 + 0.5 * dt * (r + 1j * f)              # (1 + ½Δt(r + if)) Z^{n+1} = (1 − ½Δt(r + if)) Z^n + Δt F
+    b = 1 - 0.5 * dt * (r + 1j * f)
+    F = (tau_x + 1j * tau_y) / rho
+    for n in range(len(t) - 1):
+        Z[n + 1] = (b * Z[n] + dt * 0.5 * (F[n] + F[n + 1])) / a
+    return Z
+
+t = np.arange(0, 12 * Ti, Ti / 200)
+tau_x = np.full_like(t, 0.1); tau_y = np.zeros_like(t)          # el viento ya sopla en t = 0
+Z0 = capa(t, tau_x, tau_y, f)
+Zr = capa(t, tau_x, tau_y, f, r=1 / (4 * 86400))
+exacta = -1j * 0.1 / (rho * f) * (1 - np.exp(-1j * f * t))
+print(f"error máximo del esquema frente a Gill 9.3.2: {np.max(np.abs(Z0 - exacta)) / np.max(np.abs(exacta)):.1e} (relativo)")
+
+fig, ax = plt.subplots(figsize=(7.5, 3))
+ax.plot(t / Ti, Z0.real / Hmix * 100, lw=0.9, label="sin fricción")
+ax.plot(t / Ti, Zr.real / Hmix * 100, lw=1.4, label="r⁻¹ = 4 días")
+ax.set_xlabel("tiempo (periodos inerciales)"); ax.set_ylabel("u media de la capa (cm/s)")
+ax.legend(); plt.show()
+print(f"a 45°N, r⁻¹ = 4 días equivale a {4 * 86400 / Ti:.1f} periodos inerciales")
+</textarea></div>
+<p>Con fricción, la oscilación se amortigua y el transporte tiende al valor estacionario: el balance entre el esfuerzo del viento, la fuerza de Coriolis y la fricción. Sin fricción, la oscilación nunca se apaga.</p>
+
+<h2 id="observacion">Observarlas</h2>
+<p>Las oscilaciones inerciales se observan comúnmente en los correntómetros instalados en la capa de mezcla, sobre todo en verano y otoño, cuando la capa es delgada y las corrientes asociadas al transporte de Ekman son mayores (Gill, pp. 323–324). Un registro clásico es el de Gustafson y Kullenberg (1936) en el mar Báltico: sumando las velocidades medidas en un punto fijo para formar un <strong>diagrama de vector progresivo</strong>, encontraron una deriva media con oscilaciones horarias muy regulares de unas 14 h, el periodo inercial a esa latitud (C-R, p. 50 y fig. 2-10). Un diagrama de vector progresivo suma las velocidades medidas en un punto; si las velocidades son débiles o uniformes, aproxima la trayectoria de una partícula que partiera de ese punto (C-R, fig. 2-10).</p>
+<p>Para reconocerlas en un registro hay tres pistas: el periodo, \(2\pi/f\), que solo depende de la latitud; el sentido de giro, horario en el hemisferio norte y antihorario en el sur; y la polarización circular, porque \(u\) y \(v\) tienen la misma amplitud y un desfase de un cuarto de periodo. Un espectro rotatorio, que separa las componentes que giran en sentido horario y antihorario, las aísla con claridad, como se vio en el curso de análisis de datos.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">¿Para qué movimientos se puede usar el plano f en lugar del plano β?</div>
+  <button data-fb="El tamaño importa, pero en relación con f0/β0, no con el radio terrestre directamente.">Para cualquier movimiento menor de 1000 km</button>
+  <button data-ok data-fb="Correcto: si β0L/f0 ≪ 1, la variación de f en el dominio es despreciable (C-R, ec. 9.20). Pero aun así puede importar para la evolución lenta, como se verá con las ondas de Rossby.">Para movimientos en los que β0L/f0 es muy pequeño</button>
+  <button data-fb="Cerca del ecuador f0 → 0 y ninguna de las dos aproximaciones sirve en su forma de latitudes medias.">Para movimientos cerca del ecuador</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Un viento del oeste empieza a soplar sobre un océano en reposo en el hemisferio norte. ¿Hacia dónde apunta, en promedio, el transporte en la capa superficial después de varios periodos inerciales?</div>
+  <button data-fb="Esa es la dirección inicial; la fuerza de Coriolis lo desvía.">Hacia el este, con el viento</button>
+  <button data-ok data-fb="Correcto: la parte estacionaria es −iXs/ρf, es decir, hacia el sur, a la derecha del viento (Gill, ec. 9.3.2).">Hacia el sur, a la derecha del viento</button>
+  <button data-fb="Hacia la izquierda sería en el hemisferio sur.">Hacia el norte, a la izquierda del viento</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Por qué una tormenta puede eliminar las oscilaciones inerciales que ya existían?</div>
+  <button data-fb="La fricción las amortigua, pero en días, no de golpe.">Porque aumenta mucho la fricción</button>
+  <button data-ok data-fb="Correcto: la amplitud nueva es la distancia, en la hodógrafa, entre el transporte en ese instante y el nuevo transporte estacionario (Gill, ec. 9.3.5).">Porque, si el cambio de viento llega en la fase adecuada, el transporte coincide con el nuevo estado estacionario</button>
+  <button data-fb="El periodo inercial solo depende de la latitud.">Porque cambia el periodo inercial</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · El número planetario de una corriente</span>
+<p>Calcula \(\beta_0L/f_0\) para (a) un remolino de 100 km a 30°N, (b) el giro subtropical del Atlántico norte, de unos 3000 km, centrado en 30°N, y (c) un remolino de 100 km a 3°N. ¿En cuáles sirve el plano β?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+for nombre, la, L in [("remolino a 30°N", 30, 100e3), ("giro subtropical", 30, 3000e3), ("remolino a 3°N", 3, 100e3)]:
+    p = np.radians(la)
+    print(f"{nombre:18s}  β0 L / f0 = {2 * Omega * np.cos(p) / R * L / (2 * Omega * np.sin(p)):.2f}")
+</textarea></div>
+<p>\(\beta_0L/f_0 = L/(a\tan\varphi_0)\). (a) 0.03: sirve de sobra, y para muchos fines basta el plano f. (b) 0.82: el número planetario no es pequeño; para el giro completo hacen falta coordenadas esféricas, aunque el plano β sigue dando una idea cualitativa útil. (c) 0.30: cerca del ecuador, el desarrollo alrededor de \(f_0\) se degrada.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La misma tormenta a dos latitudes</span>
+<p>Con la función <code>capa</code>, simula un viento hacia el norte de 0.2 N/m² que sopla durante 12 h sobre una capa de mezcla de 30 m, (a) a 45°N y (b) a 5°N, con \(r^{-1} = 4\) días. Compara la amplitud de las oscilaciones que quedan después de la tormenta y explica la diferencia.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+for la in [45, 5]:
+    fl = 2 * Omega * np.sin(np.radians(la)); Til = 2 * np.pi / fl
+    tt = np.arange(0, 6 * Til, 600.0)
+    ty = np.where(tt < 12 * 3600, 0.2, 0.0)
+    Z = capa(tt, np.zeros_like(tt), ty, fl, r=1 / (4 * 86400))
+    despues = tt > 12 * 3600
+    amp = np.abs(Z[despues][:int(Til / 600)]).max() / 30
+    print(f"φ = {la:2d}°  T_i = {Til / 3600:6.1f} h  amplitud tras la tormenta ≈ {100 * amp:5.1f} cm/s")
+</textarea></div>
+<p>A 45°N, 12 h son unos dos tercios del periodo inercial (17 h): la fuerza de Coriolis alcanza a girar el transporte mientras sopla el viento, y al terminar queda una oscilación de unos 10 cm/s. A 5°N el periodo inercial es de unos 6 días, así que durante 12 h el viento simplemente acelera el agua en su dirección, casi sin desviarla, y la corriente resultante es casi tres veces mayor. Al cesar el viento, esa corriente gira lentamente como una oscilación inercial de casi 6 días de periodo, más largo que el tiempo de decaimiento de 4 días: la fricción la amortigua antes de que complete una vuelta.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Anular la oscilación</span>
+<p>Un viento del oeste de esfuerzo \(X_s\) empieza en \(t = 0\). Usa la ec. 9.3.5 de Gill para demostrar que, si a los 3/4 de periodo inercial el esfuerzo pasa a \(X_s(1 - i)\), es decir, \(\sqrt2X_s\) hacia el sureste, la oscilación desaparece; y que si el mismo cambio ocurre a 5/4 de periodo, la amplitud se duplica.</p>
+<details><summary>Ver solución</summary>
+<p>Con \(\theta = ft\) y unidades de \(X_s/\rho f\), antes del cambio \(\mathcal{U} = -i(1 - e^{-i\theta})\). En \(\theta = 3\pi/2\), \(e^{-i3\pi/2} = i\) y \(\mathcal{U}_0 = -i(1 - i) = -1 - i\). El nuevo estado estacionario es \(-i(1 - i) = -1 - i\): coinciden, y el factor entre llaves de la ec. 9.3.5 es cero. En \(\theta = 5\pi/2\), \(e^{-i5\pi/2} = -i\) y \(\mathcal{U}_0 = -i(1 + i) = 1 - i\); la distancia al nuevo estado estacionario es \(|1 - i - (-1 - i)| = 2\), el doble del radio original, que era 1. La demostración permite comprobarlo moviendo el momento del cambio.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · ¿Hasta dónde vale el plano β?</span>
+<p>Desarrolla \(f = 2\Omega\sin\varphi\) hasta el término cuadrático en \(y = a(\varphi - \varphi_0)\). Demuestra que el cociente entre el término cuadrático y el término \(\beta_0y\) es \(\tfrac12(y/a)\tan\varphi_0\), y calcula hasta qué distancia del centro el error es menor que un 10 % del término \(\beta_0y\) a 20° y a 45° de latitud.</p>
+<details><summary>Ver solución</summary>
+<p>Con \(\varphi = \varphi_0 + y/a\), la serie de Taylor es</p>
+$$f = 2\Omega\sin\varphi_0 + 2\Omega\cos\varphi_0\,\frac{y}{a} - \Omega\sin\varphi_0\,\frac{y^2}{a^2} + \cdots = f_0 + \beta_0y - \frac{f_0}{2}\frac{y^2}{a^2} + \cdots$$
+<p>El cociente entre el tercer término y el segundo es \(\dfrac{f_0y^2/(2a^2)}{\beta_0y} = \dfrac{2\Omega\sin\varphi_0\,y^2/(2a^2)}{2\Omega\cos\varphi_0\,y/a} = \tfrac12\dfrac{y}{a}\tan\varphi_0\). Para que sea menor que 0.1 hace falta \(|y| \lt 0.2a/\tan\varphi_0\): unos 3500 km a 20° y unos 1270 km a 45°. A latitudes altas, donde \(\tan\varphi_0\) crece, el plano β se vuelve más estrecho.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+y, a, Om, p0 = sp.symbols('y a Omega varphi_0', positive=True)
+serie = sp.series(2 * Om * sp.sin(p0 + y / a), y, 0, 3).removeO()
+print("f ≈", sp.expand(serie))
+t2 = serie.coeff(y, 2) * y**2; t1 = serie.coeff(y, 1) * y
+print("cociente =", sp.simplify(-t2 / t1))
+for lat in [20, 45]:
+    print(f"{lat}°: |y| < {0.2*6371/np.tan(np.radians(lat)):.0f} km")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · Un viento que gira a la frecuencia inercial</span>
+<p>El transporte de la capa de mezcla cumple \(d\mathcal U/dt + if\,\mathcal U = T(t)/\rho\), con \(\mathcal U = U_E + iV_E\). Un viento de magnitud constante gira en el tiempo, \(T = T_0e^{-i\omega t}\). (a) Con \(\mathcal U(0) = 0\), resuelve la ecuación. (b) Demuestra que para \(\omega \to f\) el transporte crece linealmente con el tiempo. ¿En qué sentido gira ese viento en el hemisferio norte? (c) Con fricción lineal, \(d\mathcal U/dt + (r + if)\,\mathcal U = T/\rho\), ¿hasta dónde crece?</p>
+<details><summary>Ver solución</summary>
+<p>(a) Probamos una solución particular \(\mathcal U_p = Ae^{-i\omega t}\): \(-i\omega A + ifA = T_0/\rho\), así que \(A = T_0/[i\rho(f - \omega)]\). La homogénea es \(Ce^{-ift}\), y \(\mathcal U(0) = 0\) da \(C = -A\):</p>
+$$\mathcal U = \frac{T_0}{i\rho(f - \omega)}\left(e^{-i\omega t} - e^{-ift}\right).$$
+<p>(b) Cuando \(\omega \to f\), numerador y denominador se anulan. Con la regla de L'Hôpital en \(\omega\): \(\frac{d}{d\omega}(e^{-i\omega t} - e^{-ift}) = -it\,e^{-i\omega t}\) y \(\frac{d}{d\omega}[i\rho(f - \omega)] = -i\rho\), así que \(\mathcal U \to (T_0/\rho)\,t\,e^{-ift}\): <strong>resonancia</strong>. Con \(f \gt 0\), \(e^{-ift}\) gira en sentido horario: un viento que gira en sentido horario a la frecuencia inercial empuja siempre a favor de la oscilación y la hace crecer sin límite.</p>
+<p>(c) Con fricción, la solución particular resonante es \(\mathcal U_p = T_0e^{-ift}/(\rho r)\): el transporte deja de crecer cuando la fricción, \(r|\mathcal U|\), iguala al forzamiento, en \(|\mathcal U| = T_0/(\rho r)\).</p>
+<div class="py" data-titulo="problema 2"><textarea>
+t, f, w, T0, rho, r = sp.symbols('t f omega T_0 rho r', positive=True)
+U = T0 / (sp.I * rho * (f - w)) * (sp.exp(-sp.I * w * t) - sp.exp(-sp.I * f * t))
+print("¿cumple la ecuación?", sp.simplify(sp.diff(U, t) + sp.I * f * U - T0 / rho * sp.exp(-sp.I * w * t)) == 0, "  U(0) =", U.subs(t, 0))
+print("límite ω → f:", sp.simplify(sp.limit(U, w, f)))
+Up = T0 * sp.exp(-sp.I * f * t) / (rho * r)
+print("¿particular con fricción?", sp.simplify(sp.diff(Up, t) + (r + sp.I * f) * Up - T0 / rho * sp.exp(-sp.I * f * t)) == 0)
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m01-rotacion.html">← 01 · Ecuaciones en un sistema en rotación</a><a href="m03-boussinesq.html">03 · Boussinesq, hidrostática y análisis de escala →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-viento canvas');
+  const st = document.getElementById('w-t'), sd = document.getElementById('w-d'), ss = document.getElementById('w-s');
+  // Unidades: tiempo en 1/f, transporte en Xs/ρf. Hemisferio norte (f > 0). Viento inicial hacia el este.
+  const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+  const ex = (th) => [Math.cos(th), -Math.sin(th)];               // e^{-iθ}
+  function dibujar() {
+    const t1 = 2 * Math.PI * (+st.value), dir = (+sd.value) * Math.PI / 180, s = +ss.value;
+    document.getElementById('w-t-v').textContent = (+st.value).toFixed(2);
+    document.getElementById('w-d-v').textContent = sd.value + '°';
+    document.getElementById('w-s-v').textContent = s.toFixed(2);
+    const S = [s * Math.sin(dir), s * Math.cos(dir)];              // dirección "hacia", desde el norte, horaria
+    const B = [S[1], -S[0]];                                         // −iS: nuevo estado estacionario
+    const Z = (th) => {
+      if (th <= t1) { const e = ex(th); return [-e[1], -(1 - e[0])]; }   // −i(1 − e^{−iθ}), Gill 9.3.2
+      const e1 = ex(t1), Z0 = [-e1[1], -(1 - e1[0])];               // −i(1 − e^{−iθ1})
+      const A = [Z0[0] - B[0], Z0[1] - B[1]];
+      const r = mul(A, ex(th - t1));
+      return [B[0] + r[0], B[1] + r[1]];
+    };
+    const N = 900, Tf = 2 * Math.PI * 4, px = [0], py = [0], hx = [], hy = [];
+    for (let k = 0; k <= N; k++) {
+      const th = Tf * k / N, z = Z(th);
+      hx.push(z[0]); hy.push(z[1]);
+      if (k) { px.push(px[k - 1] + z[0] * Tf / N); py.push(py[k - 1] + z[1] * Tf / N); }
+    }
+    const k1 = Math.round(t1 / Tf * N);
+    Curso.graf(cv, [
+      { x: px, y: py, color: 0, nombre: 'trayectoria' },
+      { x: [px[k1]], y: [py[k1]], color: 3, puntos: 5, soloPuntos: true, nombre: 'cambio de viento' },
+    ], { aspecto: 0.54, xlab: 'x (unidades de Xs/ρf²)', ylab: 'y' });
+    const e1 = ex(t1), Z0 = [-e1[1], -(1 - e1[0])];
+    const amp = Math.hypot(Z0[0] - B[0], Z0[1] - B[1]);
+    document.getElementById('w-lect').textContent =
+      `amplitud de la oscilación: antes = 1.00 · después = ${amp.toFixed(2)} (en unidades de Xs/ρf)` +
+      (amp < 0.05 ? ' → la oscilación prácticamente desaparece' : amp > 1.5 ? ' → la oscilación crece' : '');
+  }
+  [st, sd, ss].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

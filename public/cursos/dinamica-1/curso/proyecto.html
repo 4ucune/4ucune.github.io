@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto final · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del proyecto">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">Proyecto final</div>
+  <ol>
+    <li><a href="#intro">El encargo</a></li>
+    <li><a href="#modelo">1 · El modelo</a></li>
+    <li><a href="#ajuste">2 · El ajuste de un montículo</a></li>
+    <li><a href="#poincare">3 · Las ondas que se van</a></li>
+    <li><a href="#kelvin">4 · La costa y las ondas de Kelvin</a></li>
+    <li><a href="#beta">5 · El plano beta</a></li>
+    <li><a href="#informe">6 · El informe</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Proyecto final</span><h1 id="intro">Un océano numérico de capa y media</h1></div>
+
+<p class="lead">En este proyecto vas a construir un modelo numérico de gravedad reducida en una cuenca cerrada y a usarlo como laboratorio para comprobar, uno por uno, los resultados teóricos del curso: el ajuste geostrófico (módulo 06), las ondas de Poincaré (07), las de Kelvin (08) y las de Rossby (09 y 17). Cada experimento tiene una predicción que deduciste en clase; el trabajo consiste en medirla en el modelo, decidir si coincide y explicar por qué no coincide cuando no lo hace.</p>
+
+<p><strong>El sistema.</strong> Una capa superior activa de espesor medio \(H = 450\) m sobre una capa profunda en reposo, con gravedad reducida \(g' = 0.02\) m/s² (módulo 10). Es el modelo más sencillo de la termoclina. Su velocidad de las ondas largas es \(c = \sqrt{g'H} = 3\) m/s. Situamos la cuenca, de 3000 × 3000 km, en torno a 20°N, donde \(f_0 = 5.0\times10^{-5}\) s\(^{-1}\): el radio de deformación es \(R = c/f_0 \approx 60\) km. Con \(\beta = 2.15\times10^{-11}\) (m s)\(^{-1}\), la velocidad máxima de las ondas de Rossby largas es \(\beta R^2 \approx 7.8\) cm/s, unos 6.7 km por día (C-R, ec. 9.31).</p>
+
+<h2 id="modelo">1 · El modelo</h2>
+<p><strong>Las ecuaciones.</strong> Linealizamos las ecuaciones de gravedad reducida alrededor del reposo, con \(\eta\) el desplazamiento de la interfase hacia abajo, que equivale a un aumento del espesor de la capa (módulo 10):</p>
+$$\frac{\partial\eta}{\partial t} + H\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right) = 0, \qquad \frac{\partial u}{\partial t} - fv = -g'\frac{\partial\eta}{\partial x}, \qquad \frac{\partial v}{\partial t} + fu = -g'\frac{\partial\eta}{\partial y},$$
+<p>con \(f = f_0 + \beta(y - y_0)\) y \(y_0\) el centro de la cuenca. Son las ecuaciones de aguas someras lineales del módulo 04, con \(g'\) en lugar de \(g\).</p>
+<p><strong>La discretización.</strong> Usamos la malla C de Arakawa, como en el módulo 08: \(\eta\) en el centro de cada celda, \(u\) en las caras este y oeste y \(v\) en las caras norte y sur. La divergencia y el gradiente de presión son diferencias centradas sobre una celda, y el término de Coriolis usa el promedio de los cuatro valores vecinos de la otra componente (C-R, secc. 9.7). En las paredes, la velocidad normal es cero: \(u = 0\) en las caras oeste y este de la cuenca y \(v = 0\) en las caras sur y norte. En el tiempo usamos el esquema adelante-atrás: primero \(\eta\), después \(u\) con el \(\eta\) nuevo y, por último, \(v\) con el \(u\) nuevo.</p>
+<p><strong>El paso de tiempo.</strong> Las ondas de gravedad recorren una celda en \(\Delta x/c\). En una dimensión, el esquema es estable si \(c\,\Delta t/\Delta x \le 1\) (C-R, p. 269; módulo 04). En dos dimensiones la información viaja también en diagonal y el límite es más estricto; usamos un margen amplio, \(\Delta t = 0.5\,\Delta x/(c\sqrt2)\), y en el informe buscarás el límite real con el propio modelo.</p>
+<p><strong>Dos comprobaciones.</strong> El esquema conserva exactamente la masa: la suma de \(\eta\) solo cambia por los flujos en las caras, y en las paredes esos flujos son nulos. La energía, \(E = \tfrac12\int(g'\eta^2 + H|\mathbf u|^2)\,dA\), se conserva solo aproximadamente: con este esquema, sus variaciones deben ser pequeñas. Medimos las dos.</p>
+
+<div class="py" data-titulo="el modelo de capa y media en la malla C"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+Om, Rt = 7.292e-5, 6.371e6
+gp, H, lat0 = 0.02, 450.0, 20.0
+f0 = 2 * Om * np.sin(np.radians(lat0)); bet = 2 * Om * np.cos(np.radians(lat0)) / Rt
+c = np.sqrt(gp * H); R = c / f0
+print(f"c = {c:.2f} m/s, f0 = {f0:.2e} 1/s, R = {R / 1e3:.1f} km, β = {bet:.2e} 1/(m s), βR² = {bet * R**2 * 100:.1f} cm/s = {bet * R**2 * 86.4:.1f} km/día")
+
+def modelo(eta0, d, dias, beta=False, estaciones=(), cada=0, fdt=0.5):
+    """Gravedad reducida lineal en una cuenca cerrada. Devuelve el estado final,
+    las series de η en las estaciones (índices i, j) y fotos cada `cada` pasos."""
+    nx, ny = eta0.shape
+    dt = fdt * d / (c * np.sqrt(2))
+    yu = (np.arange(ny) + 0.5) * d; yv = np.arange(ny + 1) * d; y0 = ny * d / 2
+    b = bet if beta else 0.0
+    fu = f0 + b * (yu - y0); fv = f0 + b * (yv - y0)
+    eta = eta0.astype(float).copy(); u = np.zeros((nx + 1, ny)); v = np.zeros((nx, ny + 1))
+    nt = int(dias * 86400 / dt)
+    serie = np.zeros((nt, len(estaciones))); fotos, tfotos = [], []
+    ii = [e[0] for e in estaciones]; jj = [e[1] for e in estaciones]
+    for it in range(nt):
+        eta -= dt * H * ((u[1:] - u[:-1]) + (v[:, 1:] - v[:, :-1])) / d
+        vc = 0.5 * (v[:, 1:] + v[:, :-1])                       # v en los centros
+        u[1:-1] += dt * (fu[None, :] * 0.5 * (vc[1:] + vc[:-1]) - gp * (eta[1:] - eta[:-1]) / d)
+        uc = 0.5 * (u[1:] + u[:-1])                             # u en los centros
+        v[:, 1:-1] += dt * (-fv[None, 1:-1] * 0.5 * (uc[:, 1:] + uc[:, :-1]) - gp * (eta[:, 1:] - eta[:, :-1]) / d)
+        if estaciones: serie[it] = eta[ii, jj]
+        if cada and it % cada == 0: fotos.append(eta.copy()); tfotos.append(it * dt / 86400)
+    return dict(eta=eta, u=u, v=v, dt=dt, t=np.arange(1, nt + 1) * dt / 86400, serie=serie, fotos=fotos, tfotos=np.array(tfotos))
+
+def energia(eta, u, v, d):
+    return 0.5 * (gp * np.sum(eta**2) + H * (np.sum(u**2) + np.sum(v**2))) * d**2
+
+def malla(n, d):
+    x = (np.arange(n) + 0.5) * d
+    return np.meshgrid(x, x, indexing='ij')
+
+# prueba: un montículo gaussiano de radio R en el centro, 10 días
+n, d = 150, 20e3
+X, Y = malla(n, d); xc = n * d / 2
+e0 = np.exp(-((X - xc)**2 + (Y - xc)**2) / R**2)
+r = modelo(e0, d, 10)
+print(f"Δx = {d / 1e3:.0f} km = R/{R / d:.1f}; Δt = {r['dt']:.0f} s; {len(r['t'])} pasos")
+print(f"masa final / inicial = {np.sum(r['eta']) / np.sum(e0):.12f}")
+print(f"energía final / inicial = {energia(r['eta'], r['u'], r['v'], d) / energia(e0, 0 * r['u'], 0 * r['v'], d):.4f}")
+</textarea></div>
+<p>La masa se conserva hasta la última cifra, como debe ser. La energía cambia en un 1 % en diez días: el esquema adelante-atrás no la conserva exactamente, pero el error es pequeño frente a los efectos que vamos a medir.</p>
+
+<p><strong>Para el informe.</strong> El argumento <code>fdt</code> fija \(\Delta t\) como fracción de \(\Delta x/(c\sqrt2)\). Auméntalo poco a poco hasta que el modelo se vuelva inestable y compara el valor que encuentres con \(\Delta x/c\) y \(\Delta x/(c\sqrt2)\). ¿Cómo cambia el error de energía al reducir \(\Delta t\) a la mitad?</p>
+
+<h2 id="ajuste">2 · El ajuste de un montículo</h2>
+<p><strong>La predicción.</strong> En el plano \(f\), la vorticidad potencial lineal se conserva en cada punto. Tomando el rotacional de las ecuaciones de momento, \(\partial_t\zeta + f_0\nabla\cdot\mathbf u = 0\); de la continuidad, \(\nabla\cdot\mathbf u = -H^{-1}\partial_t\eta\). Juntando las dos (módulos 05 y 06),</p>
+$$\frac{\partial}{\partial t}\left(\zeta - \frac{f_0}{H}\eta\right) = 0.$$
+<p>Al principio el fluido está en reposo, así que \(\zeta - f_0\eta/H = -f_0\eta_0/H\) para siempre. El estado final es geostrófico: \(u = -(g'/f_0)\partial_y\eta\), \(v = (g'/f_0)\partial_x\eta\), y su vorticidad es \(\zeta = (g'/f_0)\nabla^2\eta\). Sustituyendo y multiplicando por \(H/f_0\), con \(R^2 = g'H/f_0^2\):</p>
+$$R^2\nabla^2\eta - \eta = -\eta_0.$$
+<p>Es la inversión de vorticidad potencial del módulo 17. En el espacio de Fourier, \(\nabla^2 \to -K^2\), y la solución es \(\hat\eta = \hat\eta_0/(1 + K^2R^2)\): las escalas mucho mayores que \(R\) se conservan y las más pequeñas se aplanan. Para un montículo de radio \(R\), el estado final debe tener en el centro alrededor de un tercio de la altura inicial.</p>
+<p><strong>Cómo medirlo.</strong> Las ondas que el montículo emite tardan unos días en llegar a las paredes y volver: a 3 m/s, recorren los 1500 km hasta la pared en unos 6 días. Además, dejan atrás oscilaciones casi inerciales, que se mueven muy despacio porque su velocidad de grupo es casi nula (módulo 07). Por eso promediamos el campo entre los días 3 y 5.5, más de un periodo inercial (\(2\pi/f_0 \approx 35\) h), antes de que vuelvan las reflexiones. Usamos celdas de 10 km para resolver bien \(R\).</p>
+
+<div class="py" data-titulo="el estado ajustado frente a la inversión de vorticidad potencial"><textarea>
+n2, d2 = 300, 10e3
+X2, Y2 = malla(n2, d2); xc2 = n2 * d2 / 2
+e02 = np.exp(-((X2 - xc2)**2 + (Y2 - xc2)**2) / R**2)
+r2 = modelo(e02, d2, 6, cada=5)
+prom = np.mean([e for e, t in zip(r2['fotos'], r2['tfotos']) if 3 <= t <= 5.5], axis=0)
+k2 = 2 * np.pi * np.fft.fftfreq(n2, d2); KX, KY = np.meshgrid(k2, k2, indexing='ij'); K2 = KX**2 + KY**2
+eg = np.real(np.fft.ifft2(np.fft.fft2(e02) / (1 + K2 * R**2)))
+i2 = n2 // 2
+print(f"centro: modelo (días 3–5.5) = {prom[i2, i2]:.4f}; teoría = {eg[i2, i2]:.4f}; diferencia = {100 * (prom[i2, i2] / eg[i2, i2] - 1):.1f} %")
+# energías del estado geostrófico teórico
+gx = np.real(np.fft.ifft2(1j * KX * np.fft.fft2(eg))); gy = np.real(np.fft.ifft2(1j * KY * np.fft.fft2(eg)))
+EP0 = 0.5 * gp * np.sum(e02**2)
+EPf = 0.5 * gp * np.sum(eg**2); ECf = 0.5 * H * (gp / f0)**2 * np.sum(gx**2 + gy**2)
+print(f"estado final: energía potencial = {EPf / EP0:.3f}, cinética = {ECf / EP0:.3f}, total = {(EPf + ECf) / EP0:.3f} de la inicial")
+print(f"→ las ondas se llevan el {100 * (1 - (EPf + ECf) / EP0):.0f} % de la energía")
+print(f"de la energía potencial liberada, {100 * ECf / (EP0 - EPf):.0f} % queda como energía cinética del remolino")
+xs = (np.arange(n2) + 0.5) * d2 - xc2
+fig, ax = plt.subplots(figsize=(6, 3.3))
+ax.plot(xs / R, e02[:, i2], ':', label='inicial')
+ax.plot(xs / R, prom[:, i2], label='modelo, días 3–5.5')
+ax.plot(xs / R, eg[:, i2], '--', label='teoría: η̂0/(1+K²R²)')
+ax.set_xlim(-6, 6); ax.set_xlabel('x / R'); ax.set_ylabel('η'); ax.legend(fontsize=8)
+ax.set_title('ajuste geostrófico de un montículo gaussiano de radio R', fontsize=9)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>El modelo y la teoría coinciden: en el centro, el modelo queda menos de un 1 % por debajo de la predicción, de alrededor de un tercio de la altura inicial. El estado final se queda con un 46 % de la energía inicial, 27 % potencial y 19 % cinética: el resto, más de la mitad, se lo llevan las ondas. De la energía potencial liberada, solo un 26 % queda en el remolino. En el escalón del módulo 06 esa proporción era un tercio (Gill, ecs. 7.2.25–7.2.26): depende de la forma inicial, pero en los dos casos la mayor parte de lo liberado se va en ondas.</p>
+<p><strong>Para el informe.</strong> Repite el experimento con montículos de radio \(R/2\) y \(4R\). ¿Cómo cambian la altura final en el centro y la fracción de energía que se pierde? Explícalo con el factor \(1/(1 + K^2R^2)\) y con el número de Burger del módulo 17.</p>
+
+<h2 id="poincare">3 · Las ondas que se van</h2>
+<p><strong>La predicción.</strong> En el plano \(f\), las únicas ondas del modelo lineal lejos de las paredes son las de Poincaré, con \(\omega^2 = f_0^2 + c^2K^2\) (módulo 07). No hay ninguna onda con frecuencia entre 0 y \(f_0\): el estado geostrófico tiene frecuencia cero, y las ondas, \(\omega \ge f_0\). Las ondas de Kelvin sí pueden tener frecuencias menores que \(f_0\), pero están atrapadas a menos de unos \(R\) de las paredes (módulo 08).</p>
+<p><strong>Cómo medirlo.</strong> Registramos \(\eta\) durante 60 días en una estación a 300 km al este del montículo, lejos de las paredes, y calculamos su espectro con una ventana de Hann.</p>
+
+<div class="py" data-titulo="espectro de η en una estación del interior"><textarea>
+ic = n // 2
+r3 = modelo(e0, d, 60, estaciones=[(ic + 15, ic)])
+s3 = r3['serie'][:, 0] - r3['serie'][:, 0].mean()
+fr = np.fft.rfftfreq(len(s3), r3['dt']); P3 = np.abs(np.fft.rfft(s3 * np.hanning(len(s3))))**2
+w3 = 2 * np.pi * fr / f0
+ondas = w3 > 0.05
+print(f"frecuencia del pico = {w3[ondas][P3[ondas].argmax()]:.2f} f0")
+print(f"fracción de la potencia entre 0.05 f0 y 0.9 f0: {P3[ondas & (w3 < 0.9)].sum() / P3[ondas].sum():.1e}")
+kR = np.sqrt(w3[ondas][P3[ondas].argmax()]**2 - 1)
+print(f"según ω² = f0² + c²K², el pico corresponde a K R = {kR:.2f}, una longitud de onda de {2 * np.pi / kR * R / 1e3:.0f} km")
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.2))
+ax[0].plot(r3['t'], s3); ax[0].set_xlabel('días'); ax[0].set_ylabel('η en la estación'); ax[0].set_xlim(0, 20)
+ax[1].semilogy(w3, P3); ax[1].axvline(1, color='C3', ls='--', label='f0')
+ax[1].set_xlim(0, 4); ax[1].set_ylim(P3.max() * 1e-12, P3.max() * 3)
+ax[1].set_xlabel('ω / f0'); ax[1].set_ylabel('potencia'); ax[1].legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>El espectro está vacío entre 0 y \(f_0\): la potencia en esa banda es unos \(2\times10^{-9}\) de la potencia total de las ondas. Toda la energía que pasa por la estación está por encima de \(f_0\), con el pico alrededor de \(1.5f_0\). Por la relación de dispersión, ese pico corresponde a \(KR \approx 1.1\): las ondas dominantes tienen la escala del montículo que las generó.</p>
+<p><strong>Para el informe.</strong> Pon la estación a 30 km de una pared. ¿Aparece potencia por debajo de \(f_0\)? ¿Qué tipo de onda la explica?</p>
+
+<h2 id="kelvin">4 · La costa y las ondas de Kelvin</h2>
+<p><strong>La predicción.</strong> Una perturbación junto a una costa genera ondas de Kelvin que viajan con la costa a la derecha en el hemisferio norte, a la velocidad \(c\) sin dispersarse, y cuya amplitud decae hacia mar adentro como \(e^{-y/R}\) (módulo 08). En la costa sur de la cuenca, "con la costa a la derecha" significa hacia el este. En la cuenca cerrada, la señal debe recorrer las paredes en sentido antihorario.</p>
+<p><strong>Cómo medirlo.</strong> Ponemos el montículo contra la pared sur, en el centro, y registramos \(\eta\) en estaciones sobre la costa, al este y al oeste, durante 8 días.</p>
+
+<div class="py" data-titulo="ondas de Kelvin en la pared sur"><textarea>
+e0k = np.exp(-((X - xc)**2 + Y**2) / R**2)
+dist = [-500e3, -300e3, 300e3, 500e3, 800e3]
+est = [(int((xc + dx_) / d), 0) for dx_ in dist]
+est_perfil = [(int((xc + 500e3) / d), j) for j in range(12)]
+r4 = modelo(e0k, d, 8, estaciones=est + est_perfil)
+lleg = []
+for k, dx_ in enumerate(dist):
+    s = r4['serie'][:, k]; kk = np.argmax(np.abs(s))
+    lleg.append(r4['t'][kk])
+    print(f"estación a {dx_ / 1e3:+5.0f} km: amplitud máxima = {np.abs(s).max():.3f}, a los {r4['t'][kk]:.2f} días")
+cm = (800e3 - 300e3) / ((lleg[4] - lleg[2]) * 86400)
+print(f"velocidad medida entre +300 y +800 km = {cm:.2f} m/s; teoría c = {c:.2f} m/s")
+sp_ = r4['serie'][:, len(dist):]; kmax = np.argmax(np.abs(sp_[:, 0]))
+perfil = sp_[kmax] / sp_[kmax, 0]
+yy = (np.arange(12) + 0.5) * d
+print("perfil hacia mar adentro (modelo):  ", np.round(perfil[:6], 3))
+print("exp(−(y − y_costa)/R) (teoría):     ", np.round(np.exp(-(yy[:6] - yy[0]) / R), 3))
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.3))
+for k, dx_ in enumerate(dist): ax[0].plot(r4['t'], r4['serie'][:, k], label=f'{dx_ / 1e3:+.0f} km')
+ax[0].set_xlabel('días'); ax[0].set_ylabel('η en la costa'); ax[0].legend(fontsize=7)
+ax[1].plot(yy / R, perfil, 'o', label='modelo'); ax[1].plot(yy / R, np.exp(-(yy - yy[0]) / R), label='exp(−y/R)')
+ax[1].set_xlabel('distancia a la costa / R'); ax[1].set_ylabel('η / η costa'); ax[1].legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>La asimetría es la que predice la teoría: en las estaciones del este, la señal llega con una amplitud de 0.44 a 0.45 y casi sin cambiar de forma; en las del oeste, la amplitud es de solo 0.02 a 0.05, de las ondas de Poincaré que salen del montículo en todas direcciones. Entre las estaciones de +300 y +800 km, la señal viaja a unos 2.95 m/s, a menos de un 2 % de \(c\). El perfil hacia mar adentro sigue a \(e^{-y/R}\): en las seis celdas más cercanas a la costa, la diferencia es menor que 0.01.</p>
+<p><strong>Para el informe.</strong> Sigue la señal más días. ¿Cuándo llega a la esquina sureste y qué pasa al doblarla? Calcula cuánto debería tardar en dar la vuelta completa a la cuenca y compruébalo.</p>
+
+<h2 id="beta">5 · El plano beta</h2>
+<p><strong>La predicción.</strong> Con \(\beta\), el estado geostrófico ya no es estacionario: la vorticidad potencial \(\zeta + \beta y - f_0\eta/H\) se conserva siguiendo el flujo, y el remolino ajustado se descompone en ondas de Rossby (módulos 09 y 17). Todas ellas propagan su fase hacia el oeste, con una velocidad zonal que no supera \(\beta R^2\), alcanzada solo por las ondas mucho más largas que \(R\) (C-R, ec. 9.31). Un remolino de tamaño parecido a \(R\) debe, por tanto, desplazarse hacia el oeste más despacio que \(\beta R^2\), y dispersarse mientras lo hace.</p>
+<p><strong>Cómo medirlo.</strong> Activamos \(\beta\), soltamos montículos de radio \(R\) y \(2R\) en el centro de la cuenca y seguimos durante 120 días el centroide de la región donde \(\eta\) supera la mitad de su máximo.</p>
+
+<div class="py" data-titulo="un remolino que deriva hacia el oeste"><textarea>
+fig, ax = plt.subplots(1, 3, figsize=(11, 3.4))
+for Lm, col in [(1.0, 'C0'), (2.0, 'C1')]:
+    e0b = np.exp(-((X - xc)**2 + (Y - xc)**2) / (Lm * R)**2)
+    r5 = modelo(e0b, d, 120, beta=True, cada=40)
+    cx, cy, mx = [], [], []
+    for e in r5['fotos']:
+        w = np.where(e > 0.5 * e.max(), e, 0.0)
+        cx.append((w * X).sum() / w.sum()); cy.append((w * Y).sum() / w.sum()); mx.append(e.max())
+    cx, cy, t5 = np.array(cx), np.array(cy), r5['tfotos']
+    m = (t5 > 10) & (t5 < 100)
+    vx = np.polyfit(t5[m], cx[m], 1)[0] / 1e3; vy = np.polyfit(t5[m], cy[m], 1)[0] / 1e3
+    print(f"radio {Lm:.0f}R: deriva zonal = {vx:+.2f} km/día, meridional = {vy:+.2f} km/día; máximo final = {mx[-1]:.3f}")
+    ax[0].plot(t5, (cx - xc) / 1e3, color=col, label=f'radio {Lm:.0f}R')
+    if Lm == 2.0:
+        for j, k in enumerate([len(r5['fotos']) // 2, -1]):
+            ax[j + 1].contourf((X - xc) / 1e3, (Y - xc) / 1e3, r5['fotos'][k], 16, cmap='RdBu_r', vmin=-0.4, vmax=0.4)
+            ax[j + 1].set_title(f'radio 2R, día {t5[k]:.0f}', fontsize=9); ax[j + 1].set_xlabel('x (km)')
+print(f"cota βR² = {bet * R**2 * 86.4:.2f} km/día")
+ax[0].plot(t5, -bet * R**2 * 86.4 * t5, 'k--', label='−βR² t')
+ax[0].set_xlabel('días'); ax[0].set_ylabel('desplazamiento del centroide (km)'); ax[0].legend(fontsize=7)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Los dos remolinos se desplazan hacia el oeste, a unos 4.4 km/día el de radio \(R\) y 4.7 km/día el de radio \(2R\), por debajo de la cota \(\beta R^2 \approx 6.7\) km/día, y casi nada en la dirección meridional. El más grande va un poco más rápido, como corresponde a que sus componentes de Fourier son más largas. Mientras derivan, pierden amplitud y dejan detrás un tren de ondas de Rossby.</p>
+<p><strong>Para el informe.</strong> Con dinámica no lineal, los remolinos aislados en el plano beta también derivan en la dirección meridional: los ciclones hacia el polo y los anticiclones hacia el ecuador (C-R, p. 570). ¿Por qué este modelo no lo reproduce? Pista: revisa qué términos eliminamos al linealizar. ¿Qué pasa cuando el remolino llega a la pared oeste?</p>
+
+<h2 id="informe">6 · El informe</h2>
+<p>Te propongo esta estructura, en no más de seis páginas:</p>
+<ol>
+<li><strong>Introducción.</strong> Qué es un modelo de capa y media, qué representa en el océano y qué predicciones vas a comprobar.</li>
+<li><strong>El modelo.</strong> Las ecuaciones, la malla C, el esquema temporal, el criterio de estabilidad y las pruebas de conservación de masa y energía.</li>
+<li><strong>Resultados.</strong> Un apartado por experimento: la predicción teórica, cómo la mediste, el número que obtuviste y la figura que lo muestra.</li>
+<li><strong>Discusión.</strong> Dónde coinciden modelo y teoría y por qué, y dónde no: resolución, oscilaciones inerciales residuales, reflexiones en las paredes, linealización.</li>
+<li><strong>Conclusiones.</strong> Tres a cinco frases.</li>
+</ol>
+
+<p><strong>Para ir más allá</strong> (no es obligatorio):</p>
+<ul>
+<li>Añade los términos no lineales de advección y de continuidad, y repite el experimento del plano beta: compara la deriva de un anticiclón y de un ciclón de la misma amplitud.</li>
+<li>Añade un esfuerzo del viento \(\tau^x = -\tau_0\cos(\pi y/L)\) y una fricción lineal \(-ru\), \(-rv\), e integra varios años: ¿aparece el giro de Stommel del módulo 16? Mide cuánto tarda en establecerse y compáralo con el tiempo que tarda una onda de Rossby larga en cruzar la cuenca.</li>
+<li>Pasa a dos capas activas (módulo 10) con una cizalla entre ellas y busca la inestabilidad baroclínica del módulo 17.</li>
+</ul>
+
+<div class="pie-mod"><a href="m18-inestabilidades.html">← 18 · Inestabilidad barotrópica e inercial</a><a href="index.html">Temario →</a></div>
+</main>
+</div>
+</body>
+</html>

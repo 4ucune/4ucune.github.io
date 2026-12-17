@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 · Turbulencia y viscosidad de remolinos · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">13 · Turbulencia y viscosidad de remolinos</div>
+  <ol>
+    <li><a href="#intro">Por qué hace falta la turbulencia</a></li>
+    <li><a href="#cascada">La cascada de energía y el número de Reynolds</a></li>
+    <li><a href="#reynolds">La descomposición de Reynolds</a></li>
+    <li><a href="#viscosidad">La viscosidad turbulenta</a></li>
+    <li><a href="#pared">El perfil logarítmico junto a una pared</a></li>
+    <li><a href="#ekman">El número de Ekman y las capas límite</a></li>
+    <li><a href="#estratificada">Turbulencia en un fluido estratificado</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 13</span><h1 id="intro">Turbulencia y viscosidad de remolinos</h1></div>
+
+<p class="lead">Hasta ahora casi todos los módulos despreciaron la fricción. Sin embargo, algo tiene que frenar las corrientes y transmitir al océano el esfuerzo del viento. La viscosidad molecular, en última instancia, disipa la energía, pero actúa en escalas de milímetros. Su efecto directo sobre los flujos grandes es despreciable: con la viscosidad molecular, el número de Ekman es del orden de \(10^{-4}\) ya en una escala de unos 10 m (Apuntes, p. 102). La conexión entre la escala grande y la disipación la hace la turbulencia, que pasa la energía a escalas cada vez más pequeñas. Este módulo deduce cómo aparecen los efectos de la turbulencia en las ecuaciones promediadas, cómo se representan con una viscosidad turbulenta y qué espesor tienen las capas donde la fricción importa (Apuntes, secc. 4.1; C-R, secc. 4.1–4.2, 5.1, 8.1–8.2 y 14.1–14.2).</p>
+
+<h2 id="cascada">La cascada de energía y el número de Reynolds</h2>
+<p><strong>El número de Reynolds.</strong> Compara la advección con la fricción viscosa: \(\mathrm{Re} = UL/\nu\) (C-R, p. 124). En el módulo 00 se vio que en los flujos geofísicos es enorme, aun cambiando la viscosidad molecular por una turbulenta. Con \(\mathrm{Re}\) grande, el flujo es turbulento.</p>
+<p><strong>La idea de Kolmogorov (1941).</strong> Los movimientos turbulentos abarcan desde una escala grande, donde se inyecta la energía, hasta una pequeña, donde la viscosidad la disipa. Los remolinos de cada tamaño pasan energía a los más pequeños: es la cascada de energía. Si la turbulencia es estadísticamente estacionaria, la tasa de transferencia \(\varepsilon\) (energía por unidad de masa y de tiempo, con dimensiones \(\mathrm{L^2T^{-3}}\)) es la misma en todas las escalas, igual a la que se inyecta arriba y a la que se disipa abajo (C-R, secc. 5.1.1).</p>
+<p><strong>Paso 1: la velocidad de los remolinos de tamaño \(d\).</strong> Kolmogorov supuso que esa velocidad, \(\tilde u\), solo depende de \(d\) y de \(\varepsilon\). Buscamos \(\tilde u = A\,\varepsilon^a d^b\) con \(A\) adimensional. Las dimensiones deben cumplir \(\mathrm{LT^{-1}} = \mathrm{L^{2a}T^{-3a}L^b}\). Del tiempo, \(-1 = -3a\), así que \(a = 1/3\). De la longitud, \(1 = 2a + b\), así que \(b = 1/3\) (C-R, ec. 5.2):</p>
+$$\tilde u(d) = A\,(\varepsilon d)^{1/3}.$$
+<p>Los remolinos más grandes son los más rápidos y tienen casi toda la energía cinética (C-R, p. 124).</p>
+<p><strong>Paso 2: la escala más pequeña.</strong> Es la que siente la viscosidad, así que depende de \(\varepsilon\) y de \(\nu\) (\(\mathrm{L^2T^{-1}}\)). Con \(d_{\min} = \nu^a\varepsilon^b\): del tiempo, \(0 = -a - 3b\); de la longitud, \(1 = 2a + 2b\). Resolviendo, \(a = 3/4\) y \(b = -1/4\) (C-R, ec. 5.4):</p>
+$$d_{\min} \sim \nu^{3/4}\varepsilon^{-1/4},$$
+<p>la escala de Kolmogorov, que suele ser de unos milímetros o menos. A esa escala el número de Reynolds de los remolinos es de orden uno: \(\tilde u\,d_{\min}/\nu = A\,\varepsilon^{1/3}d_{\min}^{4/3}/\nu = A\,\varepsilon^{1/3}\nu\,\varepsilon^{-1/3}/\nu = A\).</p>
+<p><strong>Paso 3: el rango de escalas.</strong> Los remolinos más grandes miden lo que el sistema, \(L\), y tienen velocidad \(U = A(\varepsilon L)^{1/3}\), de modo que \(\varepsilon \sim U^3/L\). Sustituyendo (C-R, ec. 5.6):</p>
+$$\frac{L}{d_{\min}} \sim \frac{L\,\varepsilon^{1/4}}{\nu^{3/4}} = \frac{L\,(U^3/L)^{1/4}}{\nu^{3/4}} = \left(\frac{UL}{\nu}\right)^{3/4} = \mathrm{Re}^{3/4}.$$
+<p>Cuanto mayor es el número de Reynolds, más amplio es el rango de remolinos (C-R, p. 124). Por eso los modelos numéricos, con resolución limitada, no pueden resolver más que los remolinos más grandes, y el efecto de los demás hay que representarlo de otra forma (C-R, p. 93).</p>
+
+<h2 id="reynolds">La descomposición de Reynolds</h2>
+<p>Siguiendo a Reynolds (1894), cada variable se separa en una parte media y una fluctuación (C-R, ec. 4.1; Apuntes, ec. 4.1):</p>
+$$u = \bar u + u', \qquad \overline{u'} = 0.$$
+<p>La media es un promedio temporal sobre un intervalo largo comparado con las fluctuaciones turbulentas y corto comparado con la evolución del flujo que interesa. Se supone que ese intervalo existe (C-R, p. 91; Apuntes, p. 102).</p>
+<p><strong>Paso 1: la media de un producto.</strong> Para dos variables,</p>
+$$\overline{uv} = \overline{(\bar u + u')(\bar v + v')} = \bar u\bar v + \bar u\,\overline{v'} + \bar v\,\overline{u'} + \overline{u'v'} = \bar u\bar v + \overline{u'v'},$$
+<p>porque \(\bar u\) es constante dentro del promedio y \(\overline{u'} = \overline{v'} = 0\) (C-R, ec. 4.2). La media de un producto no es el producto de las medias: queda la correlación \(\overline{u'v'}\), que no tiene por qué anularse.</p>
+<p><strong>Paso 2: la continuidad.</strong> Promediando \(\nabla\cdot\mathbf u = 0\) y usando que el promedio conmuta con las derivadas, \(\nabla\cdot\bar{\mathbf u} = 0\). Restando esto de la ecuación original, \(\nabla\cdot\mathbf u' = 0\): la continuidad se cumple por separado para la media y para la fluctuación (Apuntes, p. 103).</p>
+<p><strong>Paso 3: escribir la advección como divergencia.</strong> Con \(\nabla\cdot\mathbf u = 0\),</p>
+$$u\frac{\partial u}{\partial x} + v\frac{\partial u}{\partial y} + w\frac{\partial u}{\partial z} = \frac{\partial(uu)}{\partial x} + \frac{\partial(vu)}{\partial y} + \frac{\partial(wu)}{\partial z} - u\,\nabla\cdot\mathbf u = \frac{\partial(uu)}{\partial x} + \frac{\partial(vu)}{\partial y} + \frac{\partial(wu)}{\partial z}.$$
+<p><strong>Paso 4: promediar la ecuación de momento en \(x\).</strong> Los términos lineales (\(\partial u/\partial t\), \(fv\), el gradiente de presión) simplemente cambian cada variable por su media. En los cuadráticos se aplica el paso 1, y luego se vuelve a la forma advectiva con \(\nabla\cdot\bar{\mathbf u} = 0\). Pasando las correlaciones a la derecha (Apuntes, ec. 4.2; C-R, ec. 4.4):</p>
+$$\frac{\partial\bar u}{\partial t} + \bar u\frac{\partial\bar u}{\partial x} + \bar v\frac{\partial\bar u}{\partial y} + \bar w\frac{\partial\bar u}{\partial z} - f\bar v = -\frac{1}{\rho_0}\frac{\partial\bar p}{\partial x} - \frac{\partial\overline{u'u'}}{\partial x} - \frac{\partial\overline{v'u'}}{\partial y} - \frac{\partial\overline{w'u'}}{\partial z}.$$
+<p>La ecuación de la media es igual a la original, salvo por los tres últimos términos. \(\overline{u'u'}\), \(\overline{v'u'}\) y \(\overline{w'u'}\) son flujos medios de momento \(x\) a través de superficies de \(x\), \(y\) y \(z\) constantes. Multiplicados por \(-\rho_0\), son los esfuerzos de Reynolds (Apuntes, ec. 4.3; C-R, p. 92):</p>
+$$\tau_{xx} = -\rho_0\overline{u'u'}, \qquad \tau_{yx} = -\rho_0\overline{u'v'}, \qquad \tau_{zx} = -\rho_0\overline{u'w'}.$$
+<p>Forman un tensor simétrico (\(\tau_{yx} = \tau_{xy}\)). Se suman a los esfuerzos viscosos como si fueran fricción, pero no tienen la misma forma: el flujo medio turbulento se comporta como un fluido no newtoniano (C-R, p. 92).</p>
+<p><strong>Por qué frenan el flujo.</strong> En un flujo con \(\partial\bar u/\partial z > 0\), una partícula que sube (\(w' > 0\)) lleva consigo, en promedio, un momento menor que el del nivel al que llega, donde \(\bar u\) es mayor: produce una fluctuación \(u' \lt 0\). Una que baja produce \(u' > 0\). Por eso \(\overline{u'w'} \lt 0\): la turbulencia transporta momento hacia abajo, del flujo rápido al lento. Si lejos de la capa el flujo es uniforme y ahí \(\overline{u'w'} = 0\), entonces \(-\partial\overline{u'w'}/\partial z \lt 0\) en la capa, y ese término tiende a frenar el flujo (Apuntes, p. 103 y fig. 33).</p>
+
+<p>El bloque siguiente comprueba la regla del paso 1 con una señal sintética y simula el argumento anterior con partículas: cada partícula se desplaza verticalmente una distancia aleatoria \(\zeta\) y conserva la velocidad de su nivel de origen. Si el perfil medio es \(\bar u = Sz\), la fluctuación que produce es \(u' = -S\zeta\), y si su velocidad vertical es proporcional al desplazamiento, \(w' = \zeta/\tau\), entonces \(\overline{u'w'} = -S\,\overline{\zeta^2}/\tau\): proporcional a la cizalla y de signo contrario. Es un modelo de juguete, pero muestra de dónde sale la idea de una viscosidad turbulenta, \(\overline{\zeta^2}/\tau\), con dimensiones de longitud al cuadrado sobre tiempo.</p>
+
+<div class="py" data-titulo="la media de un producto y un modelo de juguete del transporte turbulento de momento"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+rng = np.random.default_rng(1)
+n = 200_000
+up = rng.normal(0, 0.05, n)
+wp = -0.4 * up + rng.normal(0, 0.02, n)          # fluctuaciones correlacionadas
+u = 0.30 + up; w = 0.0 + wp
+print(f"media de u·w = {np.mean(u * w):.5f};  ū·w̄ + media de u'w' = {np.mean(u) * np.mean(w) + np.mean((u - u.mean()) * (w - w.mean())):.5f}")
+print(f"ū·w̄ solo = {np.mean(u) * np.mean(w):.5f}  (la correlación no es despreciable)")
+
+# modelo de juguete: partículas que suben o bajan y conservan su velocidad de origen
+S = 0.01                     # cizalla del perfil medio (1/s)
+tau = 60.0                   # tiempo del desplazamiento (s)
+for sig in (0.5, 1.0, 2.0):  # desviación típica del desplazamiento vertical (m)
+    zeta = rng.normal(0, sig, n)
+    u_p = -S * zeta          # llega a z + ζ con la velocidad de z
+    w_p = zeta / tau
+    uw = np.mean(u_p * w_p)
+    print(f"σ_ζ = {sig:3.1f} m:  media de u'w' = {uw:.3e} m²/s²;  −media(u'w')/S = {-uw / S:.4f} m²/s;  σ²/τ = {sig**2 / tau:.4f} m²/s")
+</textarea></div>
+
+<h2 id="viscosidad">La viscosidad turbulenta</h2>
+<p>El problema difícil de la turbulencia es expresar los esfuerzos de Reynolds en función del flujo medio, para tener un sistema cerrado de ecuaciones (Apuntes, p. 104). La forma más sencilla, propuesta por Boussinesq, es tratarlos como una viscosidad mucho mayor que la molecular (C-R, p. 93). En el océano las escalas horizontales y verticales son muy distintas, así que se usan dos coeficientes: \(A_H\) para la horizontal y \(A_V\) para la vertical. Una forma que conserva la simetría del tensor es (Apuntes, ec. 4.4)</p>
+$$\frac{\tau_{xx}}{\rho_0} = 2A_H\frac{\partial u}{\partial x}, \qquad \frac{\tau_{yx}}{\rho_0} = A_H\left(\frac{\partial v}{\partial x} + \frac{\partial u}{\partial y}\right), \qquad \frac{\tau_{zx}}{\rho_0} = A_V\frac{\partial u}{\partial z} + A_H\frac{\partial w}{\partial x},$$
+<p>y las análogas para las componentes \(y\). (Desde aquí se omiten las barras: todas las variables son medias.)</p>
+<p><strong>Paso 1: la divergencia de los esfuerzos.</strong> Con \(A_H\) y \(A_V\) constantes, la fuerza por unidad de masa en \(x\) es</p>
+$$\frac{1}{\rho_0}\left(\frac{\partial\tau_{xx}}{\partial x} + \frac{\partial\tau_{yx}}{\partial y} + \frac{\partial\tau_{zx}}{\partial z}\right) = 2A_H\frac{\partial^2u}{\partial x^2} + A_H\left(\frac{\partial^2v}{\partial x\,\partial y} + \frac{\partial^2u}{\partial y^2}\right) + A_V\frac{\partial^2u}{\partial z^2} + A_H\frac{\partial^2w}{\partial x\,\partial z}.$$
+<p><strong>Paso 2: usar la continuidad.</strong> Agrupamos los términos con \(A_H\): \(A_H(u_{xx} + u_{yy}) + A_H\,\partial(u_x + v_y + w_z)/\partial x\). El último paréntesis es \(\nabla\cdot\mathbf u = 0\). Queda (Apuntes, ecs. 4.5–4.6)</p>
+$$\boxed{\;\frac{Du}{Dt} - fv = -\frac{1}{\rho_0}\frac{\partial p}{\partial x} + A_H\left(\frac{\partial^2u}{\partial x^2} + \frac{\partial^2u}{\partial y^2}\right) + A_V\frac{\partial^2u}{\partial z^2}\;}$$
+<p>y lo mismo para \(v\) con \(+fu\). En la ecuación vertical, los términos de fricción son despreciables frente a los del balance hidrostático (Apuntes, p. 104). Que el término con \(\partial w/\partial x\) de \(\tau_{zx}\) lleve \(A_H\) y no \(A_V\) es lo que permite simplificar la divergencia con la continuidad.</p>
+<p><strong>Lo que no dice.</strong> La forma se parece a la de la viscosidad molecular, pero no da ningún modo de calcular \(A_H\) y \(A_V\). No son propiedades del fluido sino del flujo, y pueden cambiar de un lugar a otro (Apuntes, p. 105; C-R, p. 222). Las estimaciones para el océano son muy amplias: \(A_V\) entre \(10^{-4}\) y 0.1 m²/s, y \(A_H\) entre 10 y \(10^4\) m²/s (Pedlosky, secc. 4.2, citado por los Apuntes, p. 105). \(A_H\) es mucho mayor porque los remolinos y las celdas de los modelos son mucho más largos en la horizontal (C-R, p. 93). Aun así, esta representación permite introducir la fricción y el forzamiento en modelos analíticos y obtener un comportamiento cualitativamente correcto (Apuntes, p. 105).</p>
+<p>En los modelos numéricos se usan formas que dependen del flujo. La más conocida para la horizontal es la de Smagorinsky (1964), que hace \(A_H\) proporcional al área de la celda por la magnitud de las deformaciones horizontales del flujo (C-R, ec. 4.10). Para el calor y la sal, la difusividad turbulenta vertical suele tomarse distinta de la viscosidad vertical, porque la turbulencia afecta de forma diferente a cada variable (C-R, p. 94).</p>
+
+<div class="py" data-titulo="la divergencia de los esfuerzos turbulentos, con SymPy"><textarea>
+x, y, z = sp.symbols('x y z', real=True)
+AH, AV = sp.symbols('A_H A_V', positive=True)
+uu, vv, ww = [sp.Function(n)(x, y, z) for n in ('u', 'v', 'w')]
+txx = 2 * AH * sp.diff(uu, x)
+tyx = AH * (sp.diff(vv, x) + sp.diff(uu, y))
+tzx = AV * sp.diff(uu, z) + AH * sp.diff(ww, x)
+div = sp.diff(txx, x) + sp.diff(tyx, y) + sp.diff(tzx, z)
+lap = AH * (sp.diff(uu, x, 2) + sp.diff(uu, y, 2)) + AV * sp.diff(uu, z, 2)
+cont = sp.diff(uu, x) + sp.diff(vv, y) + sp.diff(ww, z)
+print("divergencia − laplaciano anisótropo =", sp.simplify(div - lap - AH * sp.diff(cont, x)), "(después de restar A_H ∂(∇·u)/∂x)")
+</textarea></div>
+
+<h2 id="pared">El perfil logarítmico junto a una pared</h2>
+<p>Cerca del fondo, la fricción frena el flujo y crea una cizalla vertical. En una capa turbulenta sin rotación junto a una pared lisa, los experimentos indican que la velocidad solo depende del esfuerzo en el fondo \(\tau_b\), de la viscosidad \(\nu\), de la densidad \(\rho_0\) y de la altura \(z\) (C-R, secc. 8.1).</p>
+<p><strong>Paso 1: análisis dimensional.</strong> \(\tau_b/\rho_0\) tiene dimensiones de velocidad al cuadrado, y se define la velocidad de fricción (C-R, ec. 8.1)</p>
+$$u_* = \sqrt{\tau_b/\rho_0}.$$
+<p>Con \(u_*\), \(\nu\) y \(z\) solo se puede formar un número adimensional, \(u_*z/\nu\). Así que \(u/u_* = F(u_*z/\nu)\) (C-R, ec. 8.2).</p>
+<p><strong>Paso 2: lo que dicen los experimentos.</strong> Al graficar \(u/u_*\) contra \(\ln(u_*z/\nu)\), los datos de muchos experimentos caen sobre una misma curva, que es una recta entre \(u_*z/\nu \approx 10\) y \(10^3\). Con las constantes medidas (C-R, ec. 8.4, con datos de Pope, 2000):</p>
+$$\frac{u(z)}{u_*} = \frac{1}{K}\ln\frac{u_*z}{\nu} + 5.2, \qquad K = 0.41\ \ (\text{constante de von Kármán}).$$
+<p><strong>Paso 3: la subcapa viscosa.</strong> Muy cerca de la pared, el esfuerzo es solo viscoso y uniforme: \(\nu\,du/dz = u_*^2\), así que \(u = u_*^2z/\nu\). Igualando este perfil lineal con el logarítmico se obtiene \(u_*z/\nu \approx 11\): la subcapa viscosa tiene un espesor \(\delta \approx 11\nu/u_*\) (C-R, ec. 8.5). En el océano, \(\nu \approx 10^{-6}\) m²/s y \(u_*\) rara vez baja de 1 mm/s, así que \(\delta\) casi nunca pasa de un centímetro, menos que la altura de las rugosidades del fondo (C-R, p. 221).</p>
+<p><strong>Paso 4: pared rugosa.</strong> Cuando las rugosidades sobresalen de la subcapa viscosa, el perfil deja de depender de \(\nu\) y depende de una altura de rugosidad \(z_0\) (C-R, ec. 8.6):</p>
+$$u(z) = \frac{u_*}{K}\ln\frac{z}{z_0}.$$
+<p>\(z_0\) no es la altura media de las rugosidades, sino una fracción pequeña de ella, alrededor de un décimo (Garratt, 1992, citado por C-R, p. 221).</p>
+<p><strong>Paso 5: la viscosidad turbulenta que implica.</strong> Por analogía con la ley de Newton, \(\tau = \rho_0E\,du/dz\) (C-R, ec. 8.7). Cerca del fondo no hay otras fuerzas importantes, así que el esfuerzo es uniforme e igual a \(\rho_0u_*^2\). Con \(du/dz = u_*/(Kz)\), del perfil logarítmico (C-R, ec. 8.8):</p>
+$$\rho_0u_*^2 = \rho_0E\,\frac{u_*}{Kz} \quad\Longrightarrow\quad E = Ku_*z.$$
+<p>La viscosidad turbulenta crece con la distancia a la pared: es el producto de la velocidad de fricción por una longitud de mezcla \(l_m = Kz\) (C-R, ecs. 8.9–8.10). Esto confirma que no es una propiedad del fluido.</p>
+
+<div class="demo" id="demo-log">
+  <div class="t">Perfil logarítmico sobre un fondo rugoso</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>u* (cm/s) <input type="range" id="lg-u" min="0.3" max="5" step="0.1" value="1.5"> <span id="lg-u-v"></span></label>
+    <label>z₀ (mm) <input type="range" id="lg-z" min="-2" max="1.5" step="0.05" value="0"> <span id="lg-z-v"></span></label>
+    <label><input type="checkbox" id="lg-log" checked> eje z logarítmico</label>
+  </div>
+  <div class="lect" id="lg-lect"></div>
+</div>
+
+<h2 id="ekman">El número de Ekman y las capas límite</h2>
+<p><strong>El número de Ekman.</strong> Compara la fricción vertical con el término de Coriolis. Con escalas \(U\) para la velocidad y \(H\) para la profundidad (Apuntes, p. 105; C-R, ec. 8.11):</p>
+$$\frac{A_V\,\partial^2u/\partial z^2}{fv} \sim \frac{A_VU/H^2}{fU} = \frac{A_V}{fH^2} = E_V.$$
+<p>Con \(A_V = 10^{-2}\) m²/s, \(f = 10^{-4}\) s\(^{-1}\) y \(H = 1000\) m, \(E_V = 10^{-4}\): la fricción es despreciable en casi todo el océano (Apuntes, p. 106; C-R, p. 223).</p>
+<p><strong>Lo que se pierde al despreciarla.</strong> Los términos de fricción son los únicos con segundas derivadas. Si se eliminan, el orden de las ecuaciones baja y no se pueden imponer todas las condiciones de frontera: hay que renunciar a que la velocidad se anule en el fondo (Apuntes, p. 106; C-R, p. 223). Desde Prandtl se sabe qué pasa entonces: lejos de las paredes, en el interior, la fricción es despreciable; junto a ellas hay una capa delgada, la capa límite, donde la fricción lleva la velocidad del interior a cero.</p>
+<p><strong>El espesor de la capa límite.</strong> Dentro de ella la fricción tiene que pesar tanto como Coriolis, es decir, el número de Ekman calculado con su espesor \(\delta\) debe ser de orden uno (Apuntes, p. 106; C-R, ec. 8.12):</p>
+$$\frac{A_V}{f\delta^2} \sim 1 \quad\Longrightarrow\quad \delta \sim \sqrt{\frac{A_V}{f}}.$$
+<p>Con los valores anteriores, unos 10 m. En el océano y la atmósfera, estas capas límite sobre superficies casi horizontales se llaman capas de Ekman (Apuntes, p. 106).</p>
+<p><strong>Comprobación numérica.</strong> En el módulo 14 se resuelve la capa de Ekman del fondo. Antes, comprobamos la escala con un experimento numérico. Un flujo geostrófico uniforme \(U\) en \(x\) sobre un fondo plano satisface \(-fv = A_V\,u_{zz}\) y \(f(u - U) = A_V\,v_{zz}\) (Apuntes, ecs. 4.11–4.12). Con la variable compleja \(W = u + iv\), las dos ecuaciones son una sola:</p>
+$$A_V\frac{d^2W}{dz^2} = if\,(W - U), \qquad W(0) = 0, \quad W \to U \ \text{lejos del fondo}.$$
+<p>(Multiplicando la segunda por \(i\) y sumándola a la primera: \(A_V(u_{zz} + iv_{zz}) = -fv + if(u - U) = if(u + iv - U)\).) La resolvemos con diferencias finitas para varios \(A_V\), medimos a qué altura la desviación \(|W - U|\) baja a \(U/e\) y vemos cómo cambia esa altura con \(A_V\).</p>
+
+<div class="py" data-titulo="el espesor de una capa límite con rotación, por diferencias finitas"><textarea>
+def capa_fondo(AVv, f=1e-4, U=0.1, n=2000):
+    Zt = 30 * np.sqrt(AVv / f)                         # dominio mucho más alto que la capa
+    zg = np.linspace(0, Zt, n); dz = zg[1] - zg[0]
+    m = n - 2
+    M = (np.diag(-2 * np.ones(m)) + np.diag(np.ones(m - 1), 1) + np.diag(np.ones(m - 1), -1)) * AVv / dz**2
+    M = M - 1j * f * np.eye(m)
+    b = -1j * f * U * np.ones(m)
+    b[-1] -= AVv / dz**2 * U                            # W = U arriba
+    Wi = np.linalg.solve(M, b)                         # W = 0 abajo
+    W = np.concatenate([[0], Wi, [U]])
+    return zg, W
+
+f_ = 1e-4; U_ = 0.1
+res = []
+for AVv in (1e-4, 1e-3, 1e-2, 1e-1):
+    zg, W = capa_fondo(AVv, f_, U_)
+    dev = np.abs(W - U_)
+    d = np.interp(U_ / np.e, dev[::-1], zg[::-1])
+    res.append((AVv, d))
+    print(f"A_V = {AVv:7.0e} m²/s:  altura donde |W − U| = U/e: {d:7.2f} m;  √(A_V/f) = {np.sqrt(AVv / f_):6.2f} m;  cociente {d / np.sqrt(AVv / f_):.3f}")
+a_, d_ = np.array(res).T
+print(f"pendiente de log(δ) contra log(A_V): {np.polyfit(np.log(a_), np.log(d_), 1)[0]:.3f}")
+
+zg, W = capa_fondo(1e-2, f_, U_)
+fig, ax = plt.subplots(1, 2, figsize=(7.5, 3.8))
+ax[0].plot(W.real / U_, zg, label='u/U'); ax[0].plot(W.imag / U_, zg, label='v/U')
+ax[0].set_ylim(0, 60); ax[0].set_xlabel('velocidad / U'); ax[0].set_ylabel('z sobre el fondo (m)'); ax[0].legend(fontsize=8)
+ax[0].set_title('A_V = 10⁻² m²/s, f = 10⁻⁴ s⁻¹', fontsize=9)
+ax[1].loglog(a_, d_, 'o-'); ax[1].set_xlabel('A_V (m²/s)'); ax[1].set_ylabel('espesor (m)')
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>El espesor sigue exactamente \(\sqrt{A_V}\): la pendiente en escala logarítmica es 1/2, como predice el análisis de escala. El factor numérico, \(\sqrt2\), sale de la solución analítica del módulo 14. La figura muestra además algo que el análisis de escala no dice: dentro de la capa aparece una velocidad \(v\) perpendicular al flujo del interior.</p>
+
+<h2 id="estratificada">Turbulencia en un fluido estratificado</h2>
+<p>En un fluido homogéneo, mezclar solo requiere vencer la fricción. En uno estratificado, además hay que subir agua densa y bajar agua ligera, lo que exige trabajo contra la flotabilidad (C-R, secc. 14.1).</p>
+<p><strong>Paso 1: la energía potencial que cuesta mezclar.</strong> Dos capas de espesor \(H/2\), con \(\rho_2\) abajo y \(\rho_1\) arriba, se mezclan hasta una sola capa de densidad media \(\bar\rho = (\rho_1 + \rho_2)/2\). Con el fondo como referencia (C-R, ec. 14.1):</p>
+$$\Delta EP = \int_0^H\bar\rho gz\,dz - \left[\int_0^{H/2}\rho_2gz\,dz + \int_{H/2}^{H}\rho_1gz\,dz\right] = \frac12\bar\rho gH^2 - \frac{\rho_2gH^2}{8} - \frac{3\rho_1gH^2}{8} = \frac18(\rho_2 - \rho_1)gH^2.$$
+<p>Es la misma energía que liberaba el experimento de Marsigli del módulo 12, recorrido al revés.</p>
+<p><strong>Paso 2: la energía cinética que libera.</strong> Si las capas tienen velocidades \(U_1\) y \(U_2\), sin fuerzas externas el momento se conserva y la velocidad final es la media, \(\bar U = (U_1 + U_2)/2\). La energía cinética que se pierde es (C-R, ec. 14.2)</p>
+$$\Delta EC = \frac{\rho_0}{2}\left(U_1^2 + U_2^2\right)\frac{H}{2} - \frac{\rho_0}{2}\bar U^2H = \frac18\rho_0(U_1 - U_2)^2H.$$
+<p><strong>Paso 3: el criterio.</strong> La mezcla completa solo es posible si la energía cinética liberada supera a la potencial requerida (C-R, ec. 14.3):</p>
+$$\frac{(\rho_2 - \rho_1)gH}{\rho_0(U_1 - U_2)^2} \lt 1.$$
+<p><strong>El número de Richardson.</strong> Un análisis de estabilidad lineal de un flujo con cizalla \(\bar u(z)\) y estratificación \(N^2(z)\) da un resultado más preciso. Con</p>
+$$\mathrm{Ri} = \frac{N^2}{(d\bar u/dz)^2},$$
+<p>si \(\mathrm{Ri} > 1/4\) en todo el dominio, el flujo es estable (C-R, ecs. 14.17–14.18; Miles, 1961). Es una condición suficiente para la estabilidad: \(\mathrm{Ri} \lt 1/4\) en algún lugar es necesario para la inestabilidad, aunque no la garantiza. Aun así, los datos de la atmósfera, el océano y el laboratorio indican que, en la práctica, es un buen indicador de inestabilidad (C-R, p. 401). Para perfiles lineales de velocidad y densidad en un espesor \(H\), el criterio se escribe como el del paso 3 con 1/4 en lugar de 1 (C-R, ec. 14.19). El parecido no es casual: el número de Richardson es, en el fondo, el cociente entre la barrera de energía potencial que tiene que vencer la mezcla y la energía cinética que la cizalla puede entregar (C-R, p. 401).</p>
+<p>En el módulo 12, la cizalla geostrófica entre dos estaciones de P19C daba \((\partial u/\partial z)^2/N^2\) de 0.017 como máximo, es decir, \(\mathrm{Ri} > 60\). Esa cizalla de gran escala está muy lejos del umbral de 1/4.</p>
+
+<div class="py" data-titulo="la energía de la mezcla de dos capas, con SymPy"><textarea>
+r1, r2, g, H, zz = sp.symbols('rho_1 rho_2 g H z', positive=True)
+U1, U2, r0 = sp.symbols('U_1 U_2 rho_0', real=True)
+rm = (r1 + r2) / 2
+EP_ini = sp.integrate(r2 * g * zz, (zz, 0, H / 2)) + sp.integrate(r1 * g * zz, (zz, H / 2, H))
+EP_fin = sp.integrate(rm * g * zz, (zz, 0, H))
+print("energía potencial ganada:", sp.factor(sp.simplify(EP_fin - EP_ini)))
+EC_ini = r0 / 2 * (U1**2 + U2**2) * H / 2
+EC_fin = r0 / 2 * ((U1 + U2) / 2)**2 * H
+print("energía cinética perdida:", sp.factor(sp.simplify(EC_ini - EC_fin)))
+</textarea></div>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En una capa límite con ∂ū/∂z &gt; 0, ¿qué signo tiene la correlación media u′w′?</div>
+  <button data-fb="Una partícula que sube llega con menos momento que el del nivel al que llega: u′ &lt; 0 cuando w′ &gt; 0.">Positivo</button>
+  <button data-ok data-fb="Correcto: la turbulencia lleva momento del flujo rápido al lento, y la correlación es negativa (Apuntes, p. 103).">Negativo</button>
+  <button data-fb="La media de cada fluctuación es cero, pero la de su producto no tiene por qué serlo.">Cero, porque las fluctuaciones tienen media nula</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Si la viscosidad turbulenta vertical se multiplica por 4, ¿cómo cambia el espesor de la capa de Ekman?</div>
+  <button data-fb="El espesor no es proporcional a A_V, sino a su raíz.">Se multiplica por 4</button>
+  <button data-ok data-fb="Correcto: δ ∼ √(A_V/f), así que se duplica.">Se duplica</button>
+  <button data-fb="El espesor crece con A_V: más fricción extiende la capa.">Se reduce a la mitad</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Un flujo estratificado con cizalla tiene Ri = 0.1 en una capa delgada y Ri &gt; 1 en el resto. ¿Qué se puede afirmar?</div>
+  <button data-fb="El criterio de Richardson no garantiza la inestabilidad: Ri &lt; 1/4 es necesario, no suficiente.">Que es inestable con certeza</button>
+  <button data-fb="Para asegurar la estabilidad, Ri debe superar 1/4 en todo el dominio.">Que es estable</button>
+  <button data-ok data-fb="Correcto: puede ser inestable, y en la práctica Ri &lt; 1/4 suele indicar inestabilidad (C-R, p. 401).">Que puede ser inestable</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Las escalas de la turbulencia</span>
+<p>Supón una tasa de disipación \(\varepsilon = 10^{-8}\) W/kg y \(\nu = 1.0\times10^{-6}\) m²/s. Calcula la escala de Kolmogorov. Si los remolinos más grandes miden 10 m, ¿qué velocidad tienen (toma \(A = 1\)), cuál es su número de Reynolds y cuántas veces mayores son que los más pequeños?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+eps, nu, L = 1e-8, 1.0e-6, 10.0
+dmin = nu**0.75 * eps**-0.25
+Ug = (eps * L)**(1 / 3)
+Re_ = Ug * L / nu
+print(f"escala de Kolmogorov: {dmin * 1e3:.1f} mm")
+print(f"velocidad de los remolinos de {L:.0f} m: {Ug * 100:.2f} cm/s;  Re = {Re_:.2e}")
+print(f"L/d_min = {L / dmin:.2e};  Re^(3/4) = {Re_**0.75:.2e}")
+</textarea></div>
+<p>La escala de Kolmogorov es de unos 3 mm. Los remolinos de 10 m giran a unos 5 mm/s, con un número de Reynolds de casi \(5\times10^4\), y son unas 3000 veces mayores que los más pequeños, lo mismo que \(\mathrm{Re}^{3/4}\).</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Velocidad de fricción a partir de dos correntómetros</span>
+<p>Dos correntómetros, a 1 m y a 4 m sobre un fondo rugoso, miden 30 y 40 cm/s en la misma dirección. Suponiendo un perfil logarítmico, calcula \(u_*\), \(z_0\), el esfuerzo en el fondo (\(\rho_0 = 1025\) kg/m³), el espesor de la subcapa viscosa y la viscosidad turbulenta a 1 m.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+K = 0.41
+z1, z2, u1, u2 = 1.0, 4.0, 0.30, 0.40
+us = K * (u2 - u1) / np.log(z2 / z1)           # u2 − u1 = (u*/K) ln(z2/z1)
+z0 = z1 * np.exp(-K * u1 / us)                  # u1 = (u*/K) ln(z1/z0)
+print(f"u* = {us * 100:.2f} cm/s;  z0 = {z0 * 1e3:.2f} mm")
+print(f"esfuerzo en el fondo = {1025 * us**2:.2f} Pa")
+print(f"subcapa viscosa: 11ν/u* = {11 * 1e-6 / us * 1e3:.2f} mm")
+print(f"viscosidad turbulenta a 1 m: K u* z = {K * us * 1.0:.4f} m²/s")
+</textarea></div>
+<p>Restando los dos perfiles se elimina \(z_0\): \(u_2 - u_1 = (u_*/K)\ln(z_2/z_1)\), de donde \(u_* \approx 3.0\) cm/s. El esfuerzo es de unos 0.9 Pa, la subcapa viscosa mide menos de medio milímetro (muy por debajo de cualquier rugosidad), \(z_0\) es de unos 16 mm y la viscosidad turbulenta a 1 m es de 0.012 m²/s, dentro del rango citado para \(A_V\).</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · ¿Cuánta cizalla hace falta para mezclar?</span>
+<p>Dos capas de 10 m cada una difieren en 1 kg/m³ (\(\rho_0 = 1025\) kg/m³). ¿Qué diferencia de velocidad mínima hace falta para que la mezcla completa sea posible según el criterio de energía? ¿Y para que se cumpla la condición necesaria de inestabilidad si los perfiles fueran lineales en los 20 m?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+dr, Hm, rho0 = 1.0, 20.0, 1025.0
+b = dr * 9.81 * Hm / rho0
+print(f"criterio de energía (C-R 14.3):  ΔU > {np.sqrt(b):.2f} m/s")
+print(f"perfiles lineales, Ri < 1/4 (C-R 14.19):  ΔU > {np.sqrt(4 * b):.2f} m/s")
+</textarea></div>
+<p>Hacen falta unos 0.44 m/s para que la mezcla completa sea energéticamente posible, y el doble, unos 0.88 m/s, para que perfiles lineales alcancen \(\mathrm{Ri} \lt 1/4\). La segunda cifra es mayor porque con perfiles lineales el criterio usa 1/4 en lugar de 1.</p>
+</details>
+</div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · El número de Reynolds de la escala de Kolmogorov (adaptado de C-R, problema 5-7)</span>
+<p>Con la escala de Kolmogorov \(\eta_K = (\nu^3/\epsilon)^{1/4}\) y la velocidad de los remolinos de ese tamaño, \(u_K = (\nu\epsilon)^{1/4}\), demuestra que su número de Reynolds vale exactamente 1. ¿De dónde sale \(u_K\)?</p>
+<details><summary>Ver solución</summary>
+<p><strong>De dónde sale \(u_K\).</strong> En la cascada, la tasa de transferencia de energía \(\epsilon\) es la misma en todas las escalas: un remolino de tamaño \(\ell\) y velocidad \(u_\ell\) entrega su energía en un tiempo \(\ell/u_\ell\), así que \(\epsilon \sim u_\ell^3/\ell\). En la escala más pequeña la viscosidad disipa directamente, \(\epsilon \sim \nu u_K^2/\eta_K^2\). Eliminando \(\eta_K\) entre las dos, con \(\ell = \eta_K\): \(u_K^3/\eta_K = \nu u_K^2/\eta_K^2\), es decir \(u_K\eta_K = \nu\). Llevándolo a la primera se obtienen \(\eta_K\) y \(u_K\).</p>
+<p><strong>El número de Reynolds.</strong> \(Re_K = u_K\eta_K/\nu = (\nu\epsilon)^{1/4}(\nu^3/\epsilon)^{1/4}/\nu = (\nu^4)^{1/4}/\nu = 1\). En la escala de Kolmogorov, la inercia y la viscosidad son igual de importantes: por eso es ahí donde termina la cascada.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+nu, eps, u, l = sp.symbols('nu epsilon u ell', positive=True)
+sol = sp.solve([sp.Eq(eps, u**3 / l), sp.Eq(eps, nu * u**2 / l**2)], [u, l], dict=True)[0]
+print("u_K =", sol[u], "  η_K =", sol[l], "  Re_K =", sp.simplify(sol[u] * sol[l] / nu))
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · Borrar una diferencia de salinidad (adaptado de C-R, problema 5-5)</span>
+<p>En un océano de 1000 m de profundidad, sin flujo de sal por la superficie ni por el fondo, una variación vertical de salinidad se reduce solo por difusión. Deduce cuánto tarda en reducirse a la mitad la variación de mayor escala, con difusividad molecular (\(10^{-9}\) m²/s) y con una turbulenta típica del océano profundo (\(10^{-4}\) m²/s).</p>
+<details><summary>Ver solución</summary>
+<p><strong>Los modos.</strong> La ecuación es \(\partial_tS = \kappa\,\partial_z^2S\), con \(\partial_zS = 0\) en \(z = 0\) y \(z = -H\). Separando variables, \(S = \bar S + \sum_nA_n\cos(n\pi z/H)\,e^{-\kappa n^2\pi^2t/H^2}\): cada coseno cumple las condiciones de flujo nulo y decae con su propio tiempo.</p>
+<p><strong>El de mayor escala</strong> (\(n = 1\)) es el más lento: se reduce a la mitad cuando \(\kappa\pi^2t/H^2 = \ln2\), es decir en \(t = H^2\ln2/(\pi^2\kappa)\). Con difusividad molecular, unos 2.2 millones de años; con la turbulenta, unos 22 años. La difusión molecular no puede mezclar el océano: lo que lo mezcla es la turbulencia, cien mil veces más eficaz.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+z, t, k, H = sp.symbols('z t kappa H', positive=True)
+S = sp.cos(sp.pi * z / H) * sp.exp(-k * sp.pi**2 * t / H**2)
+print("ecuación:", sp.simplify(sp.diff(S, t) - k * sp.diff(S, z, 2)), "  flujo en 0 y −H:", sp.diff(S, z).subs(z, 0), sp.simplify(sp.diff(S, z).subs(z, -H)))
+for kv in [1e-9, 1e-4]:
+    tt = 1000**2 * np.log(2) / (np.pi**2 * kv)
+    print(f"κ = {kv:.0e} m²/s: t = {tt/3.156e7:,.0f} años")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 3 · Richardson y Froude (adaptado de C-R, problema 14-3)</span>
+<p>Un flujo con estratificación uniforme \(N\) tiene una velocidad que crece linealmente de 0 en el fondo a \(U\) a una altura \(H\). Escribe su número de Richardson en función del número de Froude \(Fr = U/(NH)\) y demuestra que solo puede ser inestable si \(Fr \gt 2\).</p>
+<details><summary>Ver solución</summary>
+<p>La cizalla es uniforme, \(du/dz = U/H\), así que \(Ri = N^2/(du/dz)^2 = N^2H^2/U^2 = 1/Fr^2\). El criterio de Miles y Howard de este módulo dice que la inestabilidad necesita \(Ri \lt 1/4\) en algún lugar. Aquí \(Ri\) es el mismo en todo el flujo, así que hace falta \(1/Fr^2 \lt 1/4\), es decir \(Fr \gt 2\). El número de Froude compara la velocidad del flujo con la de las ondas internas, \(NH\): la cizalla solo vence a la estratificación cuando el flujo va al menos al doble de rápido que esas ondas.</p>
+<div class="py" data-titulo="problema 3"><textarea>
+U, N, Hh, Fr = sp.symbols('U N H Fr', positive=True)
+Ri = N**2 / (U / Hh)**2
+print("Ri =", sp.simplify(Ri.subs(U, Fr * N * Hh)), "  Ri < 1/4 ⇔ Fr >", sp.solve(sp.Eq(1 / Fr**2, sp.Rational(1, 4)), Fr))
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m12-viento-termico.html">← 12 · Viento térmico, energía y vorticidad potencial</a><a href="m14-ekman.html">14 · Capas de Ekman →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-log canvas');
+  const su = document.getElementById('lg-u'), sz = document.getElementById('lg-z'), sl = document.getElementById('lg-log');
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const K = 0.41, ZT = 10;                                   // m
+  function dibujar() {
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = Math.round(W * 0.48);
+    if (!(W > 0)) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); cv.style.height = Hh + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+    const us = +su.value / 100, z0 = Math.pow(10, +sz.value) / 1000, lg = sl.checked;
+    document.getElementById('lg-u-v').textContent = (us * 100).toFixed(1);
+    document.getElementById('lg-z-v').textContent = (z0 * 1000).toFixed(z0 < 1e-3 ? 2 : 1);
+    const uT = us / K * Math.log(ZT / z0), umax = 1.0;      // eje fijo de 0 a 1 m/s
+    const m = 50, x0 = m, x1 = W - 20, y0 = Hh - 36, y1 = 16;
+    const zmin = Math.max(z0, 1e-4);
+    const sx = (u) => x0 + Math.min(u, umax) / umax * (x1 - x0);
+    const sy = lg ? (z) => y0 - (Math.log10(z) - Math.log10(1e-4)) / (Math.log10(ZT) - Math.log10(1e-4)) * (y0 - y1)
+                  : (z) => y0 - z / ZT * (y0 - y1);
+    c.font = '12px ' + css('--sans'); c.strokeStyle = css('--muted'); c.fillStyle = css('--muted');
+    c.beginPath(); c.moveTo(x0, y1); c.lineTo(x0, y0); c.lineTo(x1, y0); c.stroke();
+    for (const u of [0, 0.25, 0.5, 0.75, 1]) { c.fillText(u.toFixed(2), sx(u) - 12, y0 + 16); }
+    c.fillText('u (m/s)', x1 - 44, y0 + 28);
+    const ticks = lg ? [1e-4, 1e-3, 1e-2, 0.1, 1, 10] : [0, 2, 4, 6, 8, 10];
+    for (const z of ticks) { const Y = sy(Math.max(z, 1e-9)); if (Y >= y1 - 1 && Y <= y0 + 1) c.fillText(z >= 1 || z === 0 ? z.toString() : z.toExponential(0), 4, Y + 4); }
+    c.fillText('z (m)', x0 + 8, y1 + 4);
+    // fondo rugoso: z0 y altura de las rugosidades ~10 z0
+    const yr = sy(Math.min(10 * z0, ZT));
+    c.globalAlpha = 0.18; c.fillStyle = css('--muted'); c.fillRect(x0, yr, x1 - x0, y0 - yr); c.globalAlpha = 1;
+    c.fillStyle = css('--muted'); if (lg) c.fillText('rugosidades (~10 z₀)', x1 - 140, Math.max(yr - 4, y1 + 12));
+    // perfil
+    c.strokeStyle = css('--link'); c.lineWidth = 2; c.beginPath();
+    for (let i = 0; i <= 400; i++) {
+      const z = lg ? Math.pow(10, Math.log10(zmin) + (Math.log10(ZT) - Math.log10(zmin)) * i / 400) : zmin + (ZT - zmin) * i / 400;
+      const u = us / K * Math.log(z / z0);
+      if (i === 0) c.moveTo(sx(Math.max(u, 0)), sy(z)); else c.lineTo(sx(Math.max(u, 0)), sy(z));
+    }
+    c.stroke(); c.lineWidth = 1;
+    document.getElementById('lg-lect').textContent =
+      `u a 1 m = ${(us / K * Math.log(1 / z0) * 100).toFixed(1)} cm/s · u a 10 m = ${(uT * 100).toFixed(1)} cm/s · ` +
+      `esfuerzo en el fondo ρ₀u*² = ${(1025 * us * us).toFixed(2)} Pa · E = K u* z a 1 m = ${(K * us).toFixed(4)} m²/s · subcapa viscosa 11ν/u* = ${(11e-6 / us * 1000).toFixed(2)} mm`;
+  }
+  [su, sz, sl].forEach((s) => s.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

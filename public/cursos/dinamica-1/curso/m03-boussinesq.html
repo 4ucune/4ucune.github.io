@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Boussinesq, hidrostática y análisis de escala · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">03 · Boussinesq, hidrostática y análisis de escala</div>
+  <ol>
+    <li><a href="#intro">Siete variables, siete ecuaciones</a></li>
+    <li><a href="#masa">Conservación de masa</a></li>
+    <li><a href="#momento">Momento y esfuerzo viscoso</a></li>
+    <li><a href="#estado">Estado, energía y sal</a></li>
+    <li><a href="#boussinesq">La aproximación de Boussinesq</a></li>
+    <li><a href="#escala">Análisis de escala</a></li>
+    <li><a href="#hidrostatica">La aproximación hidrostática</a></li>
+    <li><a href="#resumen">Las ecuaciones primitivas</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 03</span><h1 id="intro">Boussinesq, hidrostática y análisis de escala</h1></div>
+
+<p class="lead">Para describir el agua de mar hacen falta siete variables: las tres componentes de la velocidad \((u, v, w)\), la presión \(p\), la densidad \(\rho\), la temperatura \(T\) y la salinidad \(S\). Para ellas hay siete ecuaciones: continuidad, tres de momento, la de estado, la de energía y la de sal (C-R, secc. 3.6). Este módulo las escribe y las simplifica con dos aproximaciones que sostienen casi toda la dinámica de fluidos geofísicos: la de Boussinesq, porque la densidad del mar varía poco, y la hidrostática, porque el océano es mucho más ancho que profundo.</p>
+
+<h2 id="masa">Conservación de masa</h2>
+<p>Un desequilibrio entre lo que entra y lo que sale de un volumen en las tres direcciones debe producir una compresión o una expansión local del fluido. Para escribirlo, tomamos una caja pequeña fija en el espacio, de lados \(\delta x\), \(\delta y\), \(\delta z\), que contiene una masa \(\rho\,\delta x\,\delta y\,\delta z\). Por la cara de la izquierda, de área \(\delta y\,\delta z\), entra en cada segundo la masa \(\rho u\,\delta y\,\delta z\) evaluada en \(x\); por la de la derecha sale la misma cantidad evaluada en \(x + \delta x\). La entrada neta en la dirección \(x\) es entonces</p>
+$$\left[(\rho u)_x - (\rho u)_{x+\delta x}\right]\delta y\,\delta z \approx -\frac{\partial(\rho u)}{\partial x}\,\delta x\,\delta y\,\delta z,$$
+<p>y lo mismo en \(y\) y en \(z\). Como la masa no se crea ni se destruye, la suma de las tres entradas netas es igual al ritmo de cambio de la masa de la caja, \(\partial\rho/\partial t\;\delta x\,\delta y\,\delta z\). Dividiendo por el volumen de la caja (C-R, ec. 3.1):</p>
+$$\frac{\partial\rho}{\partial t} + \frac{\partial}{\partial x}(\rho u) + \frac{\partial}{\partial y}(\rho v) + \frac{\partial}{\partial z}(\rho w) = 0.$$
+<p>Es la <strong>ecuación de continuidad</strong>. Cushman-Roisin y Beckers señalan que Leonardo da Vinci ya había escrito una versión simplificada para un río que se angosta (Sturm, 2001), pero que la forma diferencial tridimensional se debe probablemente a Euler (C-R, p. 71).</p>
+
+<h2 id="momento">Momento y esfuerzo viscoso</h2>
+<p>Por unidad de volumen, la segunda ley de Newton se escribe con la densidad en lugar de la masa. Añadiendo los términos de rotación del módulo 01, en el plano tangente (C-R, ec. 3.2):</p>
+$$\rho\left(\frac{du}{dt} + f_*w - fv\right) = -\frac{\partial p}{\partial x} + \frac{\partial\tau_{xx}}{\partial x} + \frac{\partial\tau_{xy}}{\partial y} + \frac{\partial\tau_{xz}}{\partial z},$$
+$$\rho\left(\frac{dv}{dt} + fu\right) = -\frac{\partial p}{\partial y} + \frac{\partial\tau_{xy}}{\partial x} + \frac{\partial\tau_{yy}}{\partial y} + \frac{\partial\tau_{yz}}{\partial z},$$
+$$\rho\left(\frac{dw}{dt} - f_*u\right) = -\frac{\partial p}{\partial z} - \rho g + \frac{\partial\tau_{xz}}{\partial x} + \frac{\partial\tau_{yz}}{\partial y} + \frac{\partial\tau_{zz}}{\partial z},$$
+<p>donde \(d/dt\) es la derivada material y los \(\tau\) son los esfuerzos normales y tangenciales debidos a la fricción. La fuerza de presión es menos el gradiente de presión, la gravedad efectiva actúa solo en la vertical, y la fuerza viscosa por unidad de volumen es la divergencia de un tensor de esfuerzos.</p>
+<p>Para un <strong>fluido newtoniano</strong>, cuyos esfuerzos viscosos son proporcionales a los gradientes de velocidad, y con la continuidad simplificada que se deduce más abajo, el tensor de esfuerzos es simétrico y vale (C-R, ec. 3.18)</p>
+$$\tau_{xx} = 2\mu\frac{\partial u}{\partial x},\qquad \tau_{xy} = \mu\left(\frac{\partial u}{\partial y} + \frac{\partial v}{\partial x}\right),\qquad \tau_{xz} = \mu\left(\frac{\partial u}{\partial z} + \frac{\partial w}{\partial x}\right),$$
+$$\tau_{yy} = 2\mu\frac{\partial v}{\partial y},\qquad \tau_{yz} = \mu\left(\frac{\partial v}{\partial z} + \frac{\partial w}{\partial y}\right),\qquad \tau_{zz} = 2\mu\frac{\partial w}{\partial z},$$
+<p>donde \(\mu\) es la <strong>viscosidad dinámica</strong>. Los términos diagonales son esfuerzos normales; los demás, tangenciales o de corte. Al tomar la divergencia del tensor y usar la continuidad, la fuerza viscosa se reduce a \(\mu\nabla^2\mathbf{u}\). Por ejemplo, en la ecuación de \(u\), con \(\mu\) constante:</p>
+$$\frac{\partial\tau_{xx}}{\partial x} + \frac{\partial\tau_{xy}}{\partial y} + \frac{\partial\tau_{xz}}{\partial z} = \mu\left(2\frac{\partial^2u}{\partial x^2} + \frac{\partial^2u}{\partial y^2} + \frac{\partial^2v}{\partial x\,\partial y} + \frac{\partial^2u}{\partial z^2} + \frac{\partial^2w}{\partial x\,\partial z}\right) = \mu\nabla^2u + \mu\frac{\partial}{\partial x}\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} + \frac{\partial w}{\partial z}\right),$$
+<p>y el último paréntesis es nulo por la continuidad simplificada. Lo mismo ocurre en las otras dos componentes. Dividida por la densidad de referencia queda \(\nu\nabla^2\mathbf{u}\), con la <strong>viscosidad cinemática</strong> \(\nu = \mu/\rho_0\), de unos \(10^{-6}\) m²/s para el agua (C-R, p. 100).</p>
+
+<div class="py" data-titulo="la fuerza viscosa de un fluido newtoniano, con SymPy"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+x, y, z, mu = sp.symbols("x y z mu")
+u, v, w = [sp.Function(n)(x, y, z) for n in "uvw"]
+X = (x, y, z); U = (u, v, w)
+
+# Tensor de esfuerzos de C-R, ec. 3.18: τ_ij = μ (∂u_i/∂x_j + ∂u_j/∂x_i)
+tau = sp.Matrix(3, 3, lambda i, j: mu * (sp.diff(U[i], X[j]) + sp.diff(U[j], X[i])))
+print("¿es simétrico?", tau == tau.T)
+
+# Fuerza viscosa en x: ∂τ_xx/∂x + ∂τ_xy/∂y + ∂τ_xz/∂z
+Fx = sum(sp.diff(tau[0, j], X[j]) for j in range(3))
+div = sum(sp.diff(U[k], X[k]) for k in range(3))
+lap_u = sum(sp.diff(u, X[k], 2) for k in range(3))
+# Fx = μ∇²u + μ ∂(∇·u)/∂x  →  con ∇·u = 0 queda μ∇²u
+print("Fx − μ∇²u − μ ∂(∇·u)/∂x =", sp.simplify(Fx - mu * lap_u - mu * sp.diff(div, x)))
+</textarea></div>
+
+<h2 id="estado">Estado, energía y sal</h2>
+<p>La <strong>ecuación de estado</strong> relaciona la densidad con la temperatura, la salinidad y la presión. La del agua de mar es complicada, pero para la mayoría de las aplicaciones de este curso se puede suponer independiente de la presión y lineal en temperatura y salinidad (C-R, ec. 3.4):</p>
+$$\rho = \rho_0\left[1 - \alpha(T - T_0) + \beta(S - S_0)\right],$$
+<p>con valores típicos \(\rho_0 = 1028\) kg/m³, \(T_0 = 10\) °C, \(S_0 = 35\), un coeficiente de expansión térmica \(\alpha = 1.7\times10^{-4}\) K⁻¹ y un coeficiente de contracción salina \(\beta = 7.6\times10^{-4}\) (C-R, p. 73). Cushman-Roisin y Beckers advierten que el nombre de este último es poco apropiado, porque la sal no aumenta la densidad contrayendo el agua sino añadiéndole masa.</p>
+<p>La <strong>ecuación de energía</strong> sale de la primera ley de la termodinámica. Para el agua, casi incompresible, el término de trabajo de compresión se puede despreciar y queda una ecuación de advección y difusión para la temperatura; la sal obedece una ecuación de la misma forma (C-R, ecs. 3.14 y 3.23):</p>
+$$\frac{dT}{dt} = \kappa_T\nabla^2T, \qquad \frac{dS}{dt} = \kappa_S\nabla^2S.$$
+<p>Las difusividades moleculares de calor y de sal son distintas, y esa diferencia produce fenómenos de pequeña escala como los dedos de sal (Turner, 1973, citado por C-R, p. 79). Pero a escalas mayores de un metro o algo así domina la turbulencia, y los remolinos mezclan calor y sal al mismo ritmo, con una <strong>difusividad turbulenta</strong> mucho mayor que la molecular, a menudo \(\kappa = 10^{-2}\) m²/s. Con \(\kappa_T = \kappa_S = \kappa\) y la ecuación de estado lineal, las dos ecuaciones se combinan en una sola para la densidad. Derivando la ecuación de estado siguiendo a la parcela, y usando que es lineal,</p>
+$$\frac{d\rho'}{dt} = \rho_0\left(-\alpha\frac{dT}{dt} + \beta\frac{dS}{dt}\right) = \rho_0\kappa\left(-\alpha\nabla^2T + \beta\nabla^2S\right) = \kappa\nabla^2\left[\rho_0\left(-\alpha(T - T_0) + \beta(S - S_0)\right)\right],$$
+<p>y el corchete es \(\rho'\) (C-R, ec. 3.24):</p>
+$$\frac{d\rho'}{dt} = \kappa\nabla^2\rho',$$
+<p>donde \(\rho' = \rho - \rho_0\). No hay que confundirla con la conservación de masa: expresa que la densidad de una parcela cambia solo por mezcla (C-R, p. 79).</p>
+
+<h2 id="boussinesq">La aproximación de Boussinesq</h2>
+<p>La temperatura y la salinidad medias del océano son 4 °C y 34.7, que corresponden a una densidad de 1028 kg/m³ en la superficie. Dentro de una cuenca, la densidad rara vez varía más de 3 kg/m³, y aun en un estuario, donde el agua dulce del río se convierte en agua de mar, la variación relativa es menor del 3 % (C-R, p. 77). Por eso se escribe (C-R, ec. 3.16)</p>
+$$\rho = \rho_0 + \rho'(x, y, z, t), \qquad |\rho'| \ll \rho_0.$$
+<p><strong>Continuidad.</strong> Desarrollando la ecuación de continuidad con esta descomposición aparecen tres grupos de términos (C-R, p. 77):</p>
+$$\underbrace{\rho_0\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} + \frac{\partial w}{\partial z}\right)}_{\text{(1)}} + \underbrace{\rho'\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} + \frac{\partial w}{\partial z}\right)}_{\text{(2)}} + \underbrace{\frac{\partial\rho'}{\partial t} + u\frac{\partial\rho'}{\partial x} + v\frac{\partial\rho'}{\partial y} + w\frac{\partial\rho'}{\partial z}}_{\text{(3)}} = 0.$$
+<p>En los flujos geofísicos, las variaciones relativas de la densidad no son mayores que las de la velocidad, así que el grupo (3) es del orden del (2) o menor; y el (2) es mucho menor que el (1) porque \(|\rho'| \ll \rho_0\). Queda (C-R, ec. 3.17)</p>
+$$\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} + \frac{\partial w}{\partial z} = 0.$$
+<p>La conservación de masa se convierte en <strong>conservación de volumen</strong>. Una consecuencia escondida es que se eliminan las ondas de sonido, que necesitan la compresibilidad para propagarse (C-R, p. 77). Esto no significa que la densidad de cada parcela se conserve: en un fluido estratificado con mezcla no se conserva, y el agua, estrictamente, no es incompresible (Apuntes, p. 11).</p>
+<p><strong>Momento horizontal.</strong> La densidad aparece solo como factor del lado izquierdo, donde \(\rho_0\) domina, así que se reemplaza \(\rho\) por \(\rho_0\) (C-R, ecs. 3.19–3.20):</p>
+$$\frac{du}{dt} + f_*w - fv = -\frac{1}{\rho_0}\frac{\partial p}{\partial x} + \nu\nabla^2u, \qquad \frac{dv}{dt} + fu = -\frac{1}{\rho_0}\frac{\partial p}{\partial y} + \nu\nabla^2v.$$
+<p><strong>Momento vertical.</strong> Aquí \(\rho\) aparece también multiplicando a \(g\), y ese término no se puede despreciar: es el peso del fluido. Se separa la presión en una parte hidrostática de referencia, que solo depende de \(z\) y equilibra el peso de \(\rho_0\), y una perturbación (C-R, ec. 3.21):</p>
+$$p = p_0(z) + p'(x, y, z, t), \qquad p_0(z) = P_0 - \rho_0gz.$$
+<p>Como \(dp_0/dz = -\rho_0g\), esos dos términos se cancelan y queda (C-R, ec. 3.22)</p>
+$$\frac{dw}{dt} - f_*u = -\frac{1}{\rho_0}\frac{\partial p'}{\partial z} - \frac{g\rho'}{\rho_0} + \nu\nabla^2w.$$
+<p>El término \(g\rho'/\rho_0\) es el responsable de las <strong>fuerzas de flotación</strong>, un ingrediente esencial de la dinámica de fluidos geofísicos (C-R, p. 78). En resumen, la <strong>aproximación de Boussinesq</strong> consiste en despreciar las variaciones de la densidad en todas las ecuaciones de movimiento, excepto donde multiplican a la gravedad (Apuntes, p. 13). Desde aquí se omiten las primas: \(\rho\) y \(p\) denotan las perturbaciones. A la perturbación de presión se le llama a veces <strong>presión dinámica</strong>, porque suele ser la que mueve el flujo (C-R, pp. 79–80).</p>
+
+<div class="py" data-titulo="¿cuánto varía la densidad del mar?"><textarea>
+rho0, T0, S0, alfa, beta = 1028.0, 10.0, 35.0, 1.7e-4, 7.6e-4      # C-R, ec. 3.4 y p. 73
+
+def rho_lineal(T, S):
+    return rho0 * (1 - alfa * (T - T0) + beta * (S - S0))
+
+casos = {"agua profunda (4 °C, 34.7)": (4, 34.7),
+         "superficie tropical (28 °C, 34)": (28, 34),
+         "pluma de un río (28 °C, 20)": (28, 20),
+         "agua dulce del río (28 °C, 0)": (28, 0)}
+for nombre, (T, S) in casos.items():
+    r = rho_lineal(T, S)
+    print(f"{nombre:34s} ρ = {r:7.1f} kg/m³   (ρ − ρ0)/ρ0 = {100 * (r - rho0) / rho0:+.2f} %")
+
+# Diagrama T–S con isopicnas de la ecuación lineal
+TT, SS = np.meshgrid(np.linspace(0, 30, 121), np.linspace(30, 37, 121))
+fig, ax = plt.subplots(figsize=(6, 3.8))
+cs = ax.contour(SS, TT, rho_lineal(TT, SS) - 1000, levels=np.arange(20, 33, 1), colors="gray", linewidths=0.8)
+ax.clabel(cs, fmt="%d", fontsize=8)
+ax.set_xlabel("S"); ax.set_ylabel("T (°C)"); ax.set_title("σ = ρ − 1000 con la ecuación de estado lineal")
+plt.show()
+</textarea></div>
+<p>Incluso el agua completamente dulce difiere del agua profunda en menos del 3 %: la aproximación de Boussinesq es excelente en el océano. Note que la ecuación lineal da isopicnas rectas; la real, que el módulo no usa, las curva.</p>
+
+<h2 id="escala">Análisis de escala</h2>
+<p>Para simplificar más hay que comparar el tamaño de los términos. A cada variable se le asigna una escala, una constante con sus mismas dimensiones y un valor representativo (C-R, secc. 4.3). Los valores típicos del océano de la tabla 4.1 de Cushman-Roisin y Beckers son \(L = 10\) km, \(H = 100\) m, \(T = 1\) día \(\approx 9\times10^4\) s y \(U = 0.1\) m/s. Esos valores cumplen los criterios del módulo 00, \(\Omega T \gtrsim 1\) y \(U \lesssim \Omega L\), y la característica geométrica esencial de los flujos geofísicos: son mucho más anchos que profundos,</p>
+$$H \ll L.$$
+<p><strong>Velocidad vertical.</strong> Los tres términos de la continuidad son del orden de \(U/L\), \(U/L\) y \(W/H\). Si \(W/H\) fuera mucho mayor que \(U/L\), la continuidad diría \(\partial w/\partial z = 0\): \(w\) sería constante en la vertical, y como en algún lugar hay un fondo, tendría que ser cero. Así que \(W/H\) no puede superar a \(U/L\) (C-R, p. 96):</p>
+$$W \lesssim \frac{H}{L}\,U \ll U.$$
+<p>Los flujos geofísicos de gran escala son <strong>someros y casi bidimensionales</strong>. Con la tabla 4.1, \(W \lesssim 10^{-3}\) m/s, un milímetro por segundo (Apuntes, p. 13).</p>
+<p><strong>Momento horizontal.</strong> Los términos de la ecuación en \(x\) escalan como (C-R, p. 96)</p>
+$$\frac{U}{T},\quad \frac{U^2}{L},\quad \frac{U^2}{L},\quad \frac{WU}{H},\quad \Omega W,\quad \Omega U,\quad \frac{P}{\rho_0L},\quad \frac{\nu_h U}{L^2},\quad \frac{\nu_E U}{H^2},$$
+<p>donde se distinguió una viscosidad turbulenta horizontal \(\nu_h\) de una vertical \(\nu_E\), porque los remolinos y las mallas de los modelos son mucho más grandes en la horizontal (el módulo 13 las estudia; C-R, secc. 4.2). El término de \(f_*\), del orden de \(\Omega W\), es siempre mucho menor que el de Coriolis, \(\Omega U\), y se desprecia. Esto puede fallar cerca del ecuador, donde \(f \to 0\) y \(f_*\) es máximo (C-R, p. 96, nota 1). Como la rotación es esencial, se espera que el gradiente de presión, que impulsa el flujo, sea del orden del término de Coriolis (C-R, ec. 4.16):</p>
+$$\frac{P}{\rho_0L} \sim \Omega U \quad\Longrightarrow\quad P \sim \rho_0\Omega LU.$$
+
+<h2 id="hidrostatica">La aproximación hidrostática</h2>
+<p>En la ecuación vertical, los términos escalan como (C-R, p. 97)</p>
+$$\frac{W}{T},\quad \frac{UW}{L},\quad \frac{UW}{L},\quad \frac{W^2}{H},\quad \Omega U,\quad \frac{P}{\rho_0H},\quad \frac{g\Delta\rho}{\rho_0},\quad \frac{\nu_hW}{L^2},\quad \frac{\nu_EW}{H^2}.$$
+<p>Los cuatro primeros son mucho menores que \(\Omega U\), por los criterios anteriores. Pero ese quinto término, el de \(f_*\), es a su vez pequeño frente al gradiente vertical de presión:</p>
+$$\frac{\Omega U}{P/\rho_0H} \sim \frac{\Omega U H}{\Omega U L} = \frac{H}{L} \ll 1.$$
+<p>Los términos de fricción también son pequeños. Solo quedan dos, y la ecuación vertical se reduce al <strong>balance hidrostático</strong> (C-R, ec. 4.19; Apuntes, ec. 1.22):</p>
+$$0 = -\frac{1}{\rho_0}\frac{\partial p}{\partial z} - \frac{g\rho}{\rho_0}.$$
+<p>Hay que subrayar dos cosas. Primero, el balance hidrostático <strong>no implica reposo</strong>: \(p\) y \(\rho\) son precisamente las perturbaciones que produce el movimiento (Apuntes, p. 15). Segundo, la razón de fondo es la disparidad geométrica \(H \ll L\). Cuando no existe, como en las plumas de convección o en las ondas internas cortas, la aproximación deja de valer y el balance vertical incluye la aceleración, el gradiente de presión y la flotación (C-R, p. 98). Según Nebeker (1995), el mérito del balance hidrostático en los flujos geofísicos corresponde a Alexis Clairaut (citado por C-R, p. 98).</p>
+
+<div class="demo" id="demo-hidro">
+  <div class="t">¿Es hidrostático este movimiento?</div>
+  <canvas width="700" height="330"></canvas>
+  <div class="ctl">
+    <label>L <input type="range" id="h-L" min="1" max="6" step="0.05" value="4"> <span id="h-L-v"></span></label>
+    <label>H <input type="range" id="h-H" min="0" max="3.7" step="0.05" value="2"> <span id="h-H-v"></span></label>
+    <label>U <input type="range" id="h-U" min="-3" max="0.5" step="0.05" value="-1"> <span id="h-U-v"></span></label>
+    <label>T <input type="range" id="h-T" min="1" max="7" step="0.05" value="4.95"> <span id="h-T-v"></span></label>
+  </div>
+  <div class="lect" id="h-lect"></div>
+</div>
+<p>La demostración estima los términos de la ecuación vertical con \(W = UH/L\), \(P = \rho_0\Omega LU\) y \(\Delta\rho\) tal que la flotación equilibre la presión. Con los valores de la tabla 4.1, los términos que se desprecian son al menos cien veces menores que los dos que se conservan. Si se hace \(H\) comparable a \(L\), la aceleración vertical y el término de \(f_*\) dejan de ser despreciables.</p>
+
+<div class="py" data-titulo="el tamaño de cada término con las escalas de la tabla 4.1"><textarea>
+Om = 7.29e-5
+L, H, T, U = 1e4, 1e2, 9e4, 0.1                 # C-R, tabla 4.1 (océano)
+nuE = 1e-2                                      # viscosidad turbulenta vertical típica (C-R, p. 100)
+W = U * H / L
+P = rho0 * Om * L * U                           # C-R, ec. 4.16
+
+x_terminos = {"∂u/∂t": U / T, "u∂u/∂x": U**2 / L, "w∂u/∂z": W * U / H, "f* w": Om * W,
+              "f v": Om * U, "(1/ρ0)∂p/∂x": P / (rho0 * L), "ν_E ∂²u/∂z²": nuE * U / H**2}
+z_terminos = {"∂w/∂t": W / T, "u∂w/∂x": U * W / L, "w∂w/∂z": W**2 / H, "f* u": Om * U,
+              "(1/ρ0)∂p/∂z": P / (rho0 * H), "gρ/ρ0": P / (rho0 * H), "ν_E ∂²w/∂z²": nuE * W / H**2}
+
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.6))
+for a, d, titulo in [(ax[0], x_terminos, "ecuación en x"), (ax[1], z_terminos, "ecuación en z")]:
+    a.barh(list(d.keys()), list(d.values()))
+    a.set_xscale("log"); a.set_xlabel("m/s²"); a.set_title(titulo); a.invert_yaxis()
+plt.tight_layout(); plt.show()
+
+print(f"W = UH/L = {W:.0e} m/s   P = ρ0ΩLU = {P:.0f} Pa  (equivale a {P / (rho0 * 9.81) * 1000:.1f} mm de agua)")
+print(f"presión dinámica / presión hidrostática de la columna = P/(ρ0 g H) = {P / (rho0 * 9.81 * H):.1e}")
+print(f"f* u / [(1/ρ0)∂p/∂z] = H/L = {H / L:.0e}")
+</textarea></div>
+<p>La presión dinámica es diminuta frente a la del peso del agua: equivale a unos pocos milímetros de columna de agua sobre una presión hidrostática de 100 m. Por eso la mayor parte de la presión del océano está en reposo hidrostático, y la parte que mueve el flujo es una pequeña perturbación, también hidrostática (C-R, pp. 97–98).</p>
+
+<h2 id="resumen">Las ecuaciones primitivas</h2>
+<p>Con la aproximación de Boussinesq, el análisis de escala y la hidrostática, las ecuaciones que gobiernan los flujos geofísicos quedan (C-R, ec. 4.21):</p>
+$$\frac{du}{dt} - fv = -\frac{1}{\rho_0}\frac{\partial p}{\partial x} + \mathcal{F}_x, \qquad \frac{dv}{dt} + fu = -\frac{1}{\rho_0}\frac{\partial p}{\partial y} + \mathcal{F}_y,$$
+$$0 = -\frac{\partial p}{\partial z} - g\rho, \qquad \frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} + \frac{\partial w}{\partial z} = 0, \qquad \frac{d\rho}{dt} = \mathcal{D}(\rho),$$
+<p>donde \(\mathcal{F}\) y \(\mathcal{D}\) agrupan la fricción y la difusión turbulentas, que el módulo 13 trata en detalle, y \(f\) puede ser constante (plano f) o \(f_0 + \beta_0y\) (plano β). Son cinco ecuaciones para cinco variables, \(u, v, w, p\) y \(\rho\): un sistema cerrado, la piedra angular de la dinámica de fluidos geofísicos, conocido como <strong>ecuaciones primitivas</strong> (C-R, p. 98). Los módulos siguientes las simplifican más para un fluido homogéneo (aguas someras) y luego vuelven a la estratificación.</p>
+<p>Comparando los términos que quedan con el de Coriolis aparecen los números adimensionales del módulo 00: Rossby temporal y advectivo, Ekman y, de la ecuación hidrostática, Richardson (C-R, secc. 4.5).</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En la aproximación de Boussinesq, ¿dónde se conservan las variaciones de densidad?</div>
+  <button data-fb="En la continuidad se eliminan: queda ∇·u = 0.">En la ecuación de continuidad</button>
+  <button data-ok data-fb="Correcto: solo donde multiplican a la gravedad, porque dan la flotación (Apuntes, p. 13; C-R, p. 78). Además, la ecuación de energía se convierte en una ecuación para la densidad.">Solo en el término que multiplica a la gravedad</button>
+  <button data-fb="Del lado izquierdo, ρ se reemplaza por ρ0.">En el término de aceleración de las tres ecuaciones de momento</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Qué implica el balance hidrostático para un fluido en movimiento?</div>
+  <button data-fb="Es un error frecuente: el balance hidrostático no implica reposo.">Que el fluido está en reposo</button>
+  <button data-ok data-fb="Correcto: la presión en cada punto es el peso de la columna de encima, aunque el fluido se mueva horizontalmente (Apuntes, p. 15).">Que la aceleración vertical es despreciable frente al gradiente de presión y la flotación</button>
+  <button data-fb="La velocidad vertical es pequeña, pero no cero; la continuidad la determina.">Que la velocidad vertical es cero</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Qué ondas elimina la condición ∇·u = 0?</div>
+  <button data-fb="Las ondas de gravedad sobreviven: no dependen de la compresibilidad.">Las ondas de gravedad superficiales</button>
+  <button data-ok data-fb="Correcto: las ondas de sonido necesitan la compresibilidad para propagarse (C-R, p. 77).">Las ondas de sonido</button>
+  <button data-fb="Las ondas internas dependen de la estratificación, que la aproximación conserva.">Las ondas internas</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · La presión de una corriente</span>
+<p>Con \(P \sim \rho_0\Omega LU\), estima el desnivel del mar, \(P/\rho_0g\), asociado a (a) la corriente de la tabla 4.1 (\(U = 0.1\) m/s, \(L = 10\) km) y (b) una corriente de frontera intensa, con \(U = 1\) m/s y \(L = 100\) km. ¿Por qué hace falta un altímetro con precisión de centímetros para ver la circulación oceánica desde el espacio?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+for nombre, U_, L_ in [("tabla 4.1", 0.1, 1e4), ("corriente de frontera", 1.0, 1e5)]:
+    print(f"{nombre:22s}  P/ρ0g = ΩLU/g = {Om * L_ * U_ / 9.81 * 100:6.2f} cm")
+</textarea></div>
+<p>(a) Unos 7 mm y (b) unos 74 cm. Las corrientes de frontera producen desniveles de decenas de centímetros, pero la mayor parte del océano se mueve con desniveles de milímetros a pocos centímetros: hace falta una precisión de ese orden para detectarlos.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Una pluma de convección</span>
+<p>Supón una pluma de convección con \(L = H = 1\) km y velocidades verticales de 5 cm/s. Estima el cociente entre la aceleración advectiva vertical, \(W^2/H\), y el término \(f_*u\), con \(U = W\). ¿Es válido el balance hidrostático? Compara con la tabla 4.1.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+Wp, Hp, Lp = 0.05, 1e3, 1e3
+print(f"aspecto H/L = {Hp / Lp:.0f};  W²/H = {Wp**2 / Hp:.1e} m/s²;  Ω W = {Om * Wp:.1e} m/s²")
+print(f"en la tabla 4.1, H/L = {H / L:.0e} y W²/H = {W**2 / H:.0e} m/s²")
+</textarea></div>
+<p>Con \(H/L = 1\), ya no se puede argumentar que los términos verticales son pequeños frente a los horizontales: la aceleración vertical es del mismo orden que los demás términos que quedan, y el problema no es hidrostático (C-R, p. 98). En la tabla 4.1, en cambio, el aspecto es \(10^{-2}\), la aceleración advectiva vertical es unas 250 veces menor que en la pluma y, sobre todo, es unas 700 veces menor que \(\Omega U\), que a su vez es cien veces menor que el gradiente vertical de presión.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Del tensor a la fuerza</span>
+<p>Usa el resultado del primer bloque de Python para escribir la fuerza viscosa en \(z\) y verifica que, si \(\nabla\cdot\mathbf{u} \ne 0\), aparece un término adicional. ¿Por qué ese término es despreciable en el océano?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+Fz = sum(sp.diff(tau[2, j], X[j]) for j in range(3))
+print(sp.simplify(Fz - mu * sum(sp.diff(w, X[k], 2) for k in range(3))))
+</textarea></div>
+<p>El resto es \(\mu\,\partial(\nabla\cdot\mathbf{u})/\partial z\), proporcional a la divergencia. Con la aproximación de Boussinesq, la continuidad da \(\nabla\cdot\mathbf{u} = 0\) y el término desaparece.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · Un océano en reposo (adaptado de C-R, problema 3-5)</span>
+<p>Con las ecuaciones de Boussinesq y sin difusión, demuestra que en un océano en reposo la densidad solo puede depender de la profundidad.</p>
+<details><summary>Ver solución</summary>
+<p>En reposo \(\mathbf u = 0\) y no hay variaciones temporales. Las ecuaciones horizontales de momento se reducen a \(0 = -\rho_0^{-1}\,\partial p/\partial x\) y \(0 = -\rho_0^{-1}\,\partial p/\partial y\): no queda ninguna fuerza que equilibre un gradiente horizontal de presión, porque el término de Coriolis también se anula. Entonces \(p = p(z)\). La ecuación vertical es la hidrostática, \(\partial p/\partial z = -\rho g\), así que \(\rho = -g^{-1}\,dp/dz\) solo puede depender de \(z\). La ecuación de la densidad sin difusión, \(\partial\rho/\partial t = 0\), confirma que ese perfil no cambia. Un gradiente horizontal de densidad no puede existir en reposo: pone el fluido en movimiento, como en el ajuste geostrófico del módulo 06.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+x, y, z, g, r0 = sp.symbols('x y z g rho_0', positive=True)
+p = sp.Function('p')(z)
+rho = -sp.diff(p, z) / g
+print("ρ =", rho, "  ∂ρ/∂x =", sp.diff(rho, x), "  ∂ρ/∂y =", sp.diff(rho, y))
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · Un tanque que gira (adaptado de C-R, problema 3-3)</span>
+<p>Un tanque cilíndrico de 30 cm de diámetro se llena en reposo con 20 cm de agua y se hace girar a 30 rpm. Cuando el agua gira como un sólido, ¿cuánto más alta está en el borde que en el centro? ¿Cómo se compara con la profundidad en el centro?</p>
+<details><summary>Ver solución</summary>
+<p><strong>La forma de la superficie.</strong> En el sistema que gira, el agua está en reposo. La ecuación radial equilibra la fuerza centrífuga con el gradiente de presión, \(\rho^{-1}\,\partial p/\partial r = \Omega^2r\), y la vertical es la hidrostática, \(\rho^{-1}\,\partial p/\partial z = -g\). En la superficie la presión es constante: \(dp = (\rho\Omega^2r)\,dr - \rho g\,dz = 0\), así que \(dz/dr = \Omega^2r/g\) y</p>
+$$z_s = h_0 + \frac{\Omega^2r^2}{2g}.$$
+<p>Es el paraboloide del módulo 01. La diferencia entre el borde y el centro es \(\Omega^2R^2/(2g)\).</p>
+<p><strong>La profundidad en el centro.</strong> El volumen no cambia: \(\int_0^R z_s\,2\pi r\,dr = \pi R^2H_0\). La integral vale \(\pi R^2[h_0 + \Omega^2R^2/(4g)]\), así que \(h_0 = H_0 - \Omega^2R^2/(4g)\).</p>
+<p><strong>Números.</strong> Con \(\Omega = 30\) rpm \(= \pi\) rad/s y \(R = 0.15\) m, la diferencia es de 1.13 cm y la profundidad en el centro, 19.43 cm: la superficie se curva menos de un 6 % de la profundidad.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+r, R, Om, h0, H0 = sp.symbols('r R Omega h_0 H_0', positive=True)
+zs = h0 + Om**2 * r**2 / (2 * g)
+h0s = sp.solve(sp.Eq(sp.integrate(zs * 2 * sp.pi * r, (r, 0, R)), sp.pi * R**2 * H0), h0)[0]
+print("h0 =", h0s)
+vals = {Om: sp.pi, R: 0.15, H0: 0.20, g: 9.81}
+d = float((Om**2 * R**2 / (2 * g)).subs(vals)); c = float(h0s.subs(vals))
+print(f"borde − centro = {d*100:.2f} cm, centro = {c*100:.2f} cm, cociente = {d/c:.3f}")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 3 · Coriolis no hace trabajo (adaptado de C-R, problema 4-7)</span>
+<p>Multiplica cada ecuación de momento por su componente de velocidad y suma. Demuestra que los términos de Coriolis, incluidos los de \(f_* = 2\Omega\cos\varphi\), se cancelan. ¿Qué pasa con la energía si alguien quita \(f_*w\) de la ecuación de \(u\) por ser \(w\) pequeña, pero conserva \(f_*u\) en la de \(w\)?</p>
+<details><summary>Ver solución</summary>
+<p>Los términos de Coriolis son \(+f_*w - fv\) en la ecuación de \(u\), \(+fu\) en la de \(v\) y \(-f_*u\) en la de \(w\). Al multiplicar por \(u\), \(v\) y \(w\) y sumar: \(u(f_*w - fv) + v(fu) + w(-f_*u) = f_*uw - fuv + fuv - f_*uw = 0\). Es lo esperado: la fuerza de Coriolis es \(-2\boldsymbol\Omega\times\mathbf u\), perpendicular a la velocidad, y no hace trabajo.</p>
+<p>Si se quita \(f_*w\) de una ecuación y se conserva \(f_*u\) en la otra, sobrevive \(-f_*uw\): un término que crea o destruye energía sin ninguna causa física. Los dos términos de \(f_*\) deben conservarse juntos o quitarse juntos; esto último es lo que hace la aproximación tradicional, y por eso conserva la energía.</p>
+<div class="py" data-titulo="problema 3"><textarea>
+u, v, w, f, fs = sp.symbols('u v w f f_*')
+completo = u * (fs * w - f * v) + v * (f * u) + w * (-fs * u)
+incompleto = u * (-f * v) + v * (f * u) + w * (-fs * u)
+print("completo:", sp.simplify(completo), "   incompleto:", sp.simplify(incompleto))
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m02-planos-f-beta.html">← 02 · Oscilaciones inerciales y planos f y β</a><a href="m04-aguas-someras.html">04 · Aguas someras →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-hidro canvas');
+  const s = ['L', 'H', 'U', 'T'].map((k) => document.getElementById('h-' + k));
+  const Om = 7.29e-5;
+  const fmt = (v, u) => (v >= 1e3 && u === 'm' ? (v / 1e3).toPrecision(2) + ' km' : v.toPrecision(2) + ' ' + u);
+  function dibujar() {
+    const [L, H, U, T] = s.map((e) => 10 ** +e.value);
+    document.getElementById('h-L-v').textContent = fmt(L, 'm');
+    document.getElementById('h-H-v').textContent = fmt(H, 'm');
+    document.getElementById('h-U-v').textContent = fmt(U, 'm/s');
+    document.getElementById('h-T-v').textContent = T >= 86400 ? (T / 86400).toPrecision(2) + ' días' : T >= 3600 ? (T / 3600).toPrecision(2) + ' h' : T.toPrecision(2) + ' s';
+    const W = U * Math.min(H / L, 1), P = Om * L * U;                 // P/ρ0
+    const t = [['∂w/∂t', W / T], ['u ∂w/∂x', U * W / L], ['w ∂w/∂z', W * W / H], ['f* u', Om * U], ['(1/ρ0) ∂p/∂z', P / H], ['g ρ/ρ0', P / H]];
+    const xs = t.map((_, i) => i + 1);
+    Curso.graf(cv, [{ x: xs, y: t.map((e) => e[1]), barras: true, color: 0, anchoBarra: 0.6 }],
+      { logy: true, xlim: [0.4, 6.6], ylim: [1e-14, 1], aspecto: 0.47, ylab: 'm/s²', xlab: '1 ∂w/∂t · 2 u∂w/∂x · 3 w∂w/∂z · 4 f*u · 5 ∂p/∂z · 6 flotación' });
+    const mayor = Math.max(t[0][1], t[1][1], t[2][1], t[3][1]);
+    const r = mayor / (P / H);
+    document.getElementById('h-lect').textContent =
+      `H/L = ${(H / L).toPrecision(2)} · W = ${W.toPrecision(2)} m/s · el mayor término despreciado vale ${r.toPrecision(2)} veces el gradiente de presión → ` +
+      (r < 0.02 ? 'hidrostático' : r < 0.3 ? 'casi hidrostático' : 'no hidrostático');
+  }
+  s.forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

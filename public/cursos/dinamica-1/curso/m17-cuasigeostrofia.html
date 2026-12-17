@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 · Cuasigeostrofía e inestabilidad baroclínica · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">17 · Cuasigeostrofía e inestabilidad baroclínica</div>
+  <ol>
+    <li><a href="#intro">Por qué una teoría cuasigeostrófica</a></li>
+    <li><a href="#unacapa">Cuasigeostrofía en aguas someras</a></li>
+    <li><a href="#inversion">La vorticidad potencial y su inversión</a></li>
+    <li><a href="#continua">Estratificación continua y dos capas</a></li>
+    <li><a href="#ondas">Ondas de Rossby en un fluido estratificado</a></li>
+    <li><a href="#mecanismo">Inestabilidad baroclínica: el mecanismo</a></li>
+    <li><a href="#phillips">El problema de Phillips</a></li>
+    <li><a href="#beta">El efecto beta y la cizalla mínima</a></li>
+    <li><a href="#eady">El problema de Eady</a></li>
+    <li><a href="#simulacion">Una simulación de dos capas</a></li>
+    <li><a href="#oceano">Escalas en el océano y en la atmósfera</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 17</span><h1 id="intro">Cuasigeostrofía e inestabilidad baroclínica</h1></div>
+
+<p class="lead">En casi todo el océano y la atmósfera, a escalas de más de un día, el número de Rossby está entre 0.2 y 0.01: el flujo está cerca del balance geostrófico (C-R, p. 487). Pero el balance geostrófico por sí solo no dice cómo evoluciona el flujo, porque es diagnóstico: no tiene derivadas en el tiempo (módulo 05). La teoría cuasigeostrófica, que se remonta a Charney (1948), conserva la sencillez del balance y añade justo lo necesario para predecir la evolución: una sola ecuación para una sola variable, la vorticidad potencial (C-R, secc. 16.1). Con ella estudiaremos las ondas de Rossby en un fluido estratificado y la inestabilidad baroclínica, que explica los remolinos del océano y las borrascas de latitudes medias.</p>
+
+<p><strong>Los supuestos.</strong> El flujo es cuasigeostrófico cuando son pequeños a la vez el número de Rossby, \(Ro = U/(f_0L)\), el número de Rossby temporal, \(1/(f_0T)\), y el número de Ekman. Además se pide que el efecto beta sea una corrección, \(|\beta y| \ll f_0\), y que las superficies de densidad se desplacen poco respecto a su posición de reposo (C-R, secc. 16.2; Vallis, p. 180). Si se excluyen las ondas rápidas, el Rossby temporal no supera al Rossby, y basta con exigir \(Ro \ll 1\) con velocidades pequeñas (C-R, p. 488). Los movimientos casi geostróficos con velocidades grandes en escalas grandes, llamados geostróficos frontales, no entran en esta teoría (C-R, p. 488).</p>
+
+<h2 id="unacapa">Cuasigeostrofía en aguas someras</h2>
+<p><strong>Planteamiento.</strong> Partimos de las ecuaciones de aguas someras de una capa sobre fondo plano (módulo 04), con \(f = f_0 + \beta y\) y espesor \(h = H + \eta\):</p>
+$$\frac{D\mathbf u}{Dt} + f\hat{\mathbf k}\times\mathbf u = -g\nabla\eta, \qquad \frac{\partial\eta}{\partial t} + \nabla\cdot\big[(H + \eta)\mathbf u\big] = 0.$$
+<p>Escribimos cada variable como una serie en potencias del número de Rossby, \(\mathbf u = \mathbf u_0 + Ro\,\mathbf u_1 + \cdots\), y suponemos \(\eta/H \sim Ro\) y \(\beta L/f_0 \sim Ro\) (Vallis, pp. 180–181).</p>
+
+<p><strong>Paso 1: orden cero.</strong> Los términos más grandes son el de Coriolis con \(f_0\) y el de presión:</p>
+$$f_0\hat{\mathbf k}\times\mathbf u_0 = -g\nabla\eta_0 \quad\Longrightarrow\quad \mathbf u_0 = \frac{g}{f_0}\,\hat{\mathbf k}\times\nabla\eta_0.$$
+<p>Es el balance geostrófico. Con la función de corriente \(\psi = g\eta/f_0\) queda \(u_0 = -\partial_y\psi\), \(v_0 = \partial_x\psi\), y por eso \(\nabla\cdot\mathbf u_0 = 0\): el flujo geostrófico no diverge. A este orden no hay ecuación de evolución: cualquier \(\eta_0\) está en balance.</p>
+
+<p><strong>Paso 2: la vorticidad al orden siguiente.</strong> Al orden \(Ro\), la ecuación de momento contiene la aceleración del flujo geostrófico, el Coriolis de la corrección \(\mathbf u_1\) y el término beta:</p>
+$$\frac{\partial\mathbf u_0}{\partial t} + (\mathbf u_0\cdot\nabla)\mathbf u_0 + f_0\hat{\mathbf k}\times\mathbf u_1 + \beta y\,\hat{\mathbf k}\times\mathbf u_0 = -g\nabla\eta_1.$$
+<p>Tomamos el rotacional, \(\hat{\mathbf k}\cdot\nabla\times\), que elimina el gradiente de presión. Para el término de Coriolis usamos \(\hat{\mathbf k}\cdot\nabla\times(a\,\hat{\mathbf k}\times\mathbf u) = \nabla\cdot(a\mathbf u) = a\nabla\cdot\mathbf u + \mathbf u\cdot\nabla a\). Como \(\nabla\cdot\mathbf u_0 = 0\), el rotacional de la advección es \(\mathbf u_0\cdot\nabla\zeta_0\), y el término beta da \(\beta v_0\). Queda (Vallis, ec. 5.60):</p>
+$$\frac{\partial\zeta_0}{\partial t} + \mathbf u_0\cdot\nabla(\zeta_0 + \beta y) = -f_0\nabla\cdot\mathbf u_1.$$
+<p>La vorticidad relativa cambia por la advección y por el estiramiento, que solo lo produce la parte ageostrófica del flujo.</p>
+
+<p><strong>Paso 3: la masa al mismo orden.</strong> En la continuidad, \(\nabla\cdot(\eta\mathbf u_0) = \mathbf u_0\cdot\nabla\eta\), porque \(\mathbf u_0\) no diverge, y el término \(H\nabla\cdot\mathbf u\) solo aporta a través de \(\mathbf u_1\) (Vallis, ec. 5.58):</p>
+$$\frac{\partial\eta_0}{\partial t} + \mathbf u_0\cdot\nabla\eta_0 + H\nabla\cdot\mathbf u_1 = 0.$$
+
+<p><strong>Paso 4: eliminar la divergencia.</strong> Despejamos \(\nabla\cdot\mathbf u_1\) de la masa y lo sustituimos en la vorticidad. Con \(D_g/Dt = \partial_t + \mathbf u_0\cdot\nabla\) (Vallis, ec. 5.62):</p>
+$$\frac{D_g}{Dt}\left(\zeta_0 + \beta y - \frac{f_0}{H}\eta_0\right) = 0.$$
+<p><strong>Paso 5: todo en función de \(\psi\).</strong> Con \(\zeta_0 = \nabla^2\psi\) y \(\eta_0 = f_0\psi/g\), el término de estiramiento es \(f_0^2\psi/(gH) = \psi/L_d^2\), con el radio de deformación \(L_d = \sqrt{gH}/f_0\) (módulo 06). Resulta la <strong>ecuación cuasigeostrófica de una capa</strong> (Vallis, ec. 5.66):</p>
+$$\boxed{\;\frac{\partial q}{\partial t} + J(\psi, q) = 0, \qquad q = \nabla^2\psi + \beta y - \frac{\psi}{L_d^2}\;}$$
+<p>donde \(J(a, b) = a_xb_y - a_yb_x\) es el jacobiano, que escribe la advección geostrófica: \(\mathbf u_0\cdot\nabla q = J(\psi, q)\).</p>
+
+<p><strong>Otra deducción, con la vorticidad potencial de aguas someras.</strong> La cantidad \((\zeta + f)/h\) se conserva (módulo 05). Desarrollamos para \(\zeta \ll f_0\), \(\beta y \ll f_0\) y \(\eta \ll H\), y conservamos los términos de primer orden (Vallis, ecs. 5.70–5.72):</p>
+$$\frac{f_0 + \beta y + \zeta}{H + \eta} = \frac{f_0}{H}\left(1 + \frac{\beta y}{f_0} + \frac{\zeta}{f_0}\right)\left(1 - \frac{\eta}{H} + \cdots\right) \approx \frac{1}{H}\left(f_0 + \beta y + \zeta - \frac{f_0\eta}{H}\right).$$
+<p>El término constante \(f_0/H\) no cambia al advectarse, así que conservar \((\zeta + f)/h\) equivale, a este orden, a conservar \(\zeta + \beta y - f_0\eta/H\), que es la misma \(q\). El primer bloque de Python verifica este desarrollo.</p>
+
+<p><strong>La escala temporal es advectiva.</strong> Para que los dos términos de la ecuación sean del mismo orden, \(Q/T \sim UQ/L\), es decir, \(T \sim L/U\). Como \(Ro = U/(f_0L) \ll 1\), resulta \(f_0T \gg 1\), lo que confirma a posteriori el supuesto de evolución lenta (C-R, ecs. 16.25–16.26).</p>
+
+<h2 id="inversion">La vorticidad potencial y su inversión</h2>
+<p><strong>Toda la dinámica está en \(q\).</strong> La ecuación dice que \(q\) se conserva siguiendo el flujo geostrófico. Si conocemos \(q\) en un instante, obtenemos \(\psi\) resolviendo la ecuación elíptica \(\nabla^2\psi - \psi/L_d^2 = q - \beta y\): es la <strong>inversión de la vorticidad potencial</strong>. Con \(\psi\) tenemos la velocidad, y con ella avanzamos \(q\) en el tiempo. Una sola variable describe el flujo.</p>
+<p><strong>Los dos límites</strong> (Vallis, p. 183; C-R, secc. 16.3). Para una perturbación de escala \(L\), el término de vorticidad relativa es de orden \(\psi/L^2\) y el de estiramiento, \(\psi/L_d^2\). Su cociente es el número de Burger, \(Bu = L_d^2/L^2\) (C-R, ec. 16.21):</p>
+<ul>
+<li><strong>\(L \ll L_d\)</strong>: domina la vorticidad relativa. La superficie libre casi no se mueve y el flujo se comporta como un fluido bidimensional incompresible.</li>
+<li><strong>\(L \gg L_d\)</strong>: domina el estiramiento, \(q \approx \beta y - \psi/L_d^2\). Sin \(\beta\), la ecuación se vuelve \(\partial_t\psi + J(\psi, \psi) = \partial_t\psi = 0\): el flujo casi no evoluciona. Con \(\beta\) aparecen las ondas de Rossby largas, que no dispersan.</li>
+</ul>
+<p>La dinámica más rica ocurre cuando \(L \sim L_d\), donde los dos términos pesan lo mismo (C-R, p. 493).</p>
+
+<div class="py" data-titulo="desarrollo de (ζ+f)/h e inversión de una anomalía de vorticidad potencial"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+f0, b, y, z, H, eta, eps = sp.symbols('f_0 beta y zeta H eta epsilon', positive=True)
+expr = (f0 + eps * b * y + eps * z) / (H + eps * eta)
+serie = sp.series(expr, eps, 0, 2).removeO().subs(eps, 1)
+print("(ζ+f)/h a primer orden =", sp.simplify(serie - f0 / H), "+ f0/H")
+print("¿igual a (βy + ζ − f0 η/H)/H?", sp.simplify(serie - f0 / H - (b * y + z - f0 * eta / H) / H) == 0)
+
+# inversión espectral de q' = ∇²ψ − ψ/Ld² para manchas gaussianas de distinto tamaño
+n, Ldom, Ld = 256, 40.0, 1.0
+x = (np.arange(n) - n / 2) * Ldom / n
+X, Y = np.meshgrid(x, x)
+kk = 2 * np.pi * np.fft.fftfreq(n, Ldom / n)
+KX, KY = np.meshgrid(kk, kk)
+K2 = KX**2 + KY**2
+fig, ax = plt.subplots(figsize=(6, 3.2))
+for L in [0.25, 1.0, 4.0]:
+    q = np.exp(-(X**2 + Y**2) / L**2)
+    psi = np.real(np.fft.ifft2(-np.fft.fft2(q) / (K2 + 1 / Ld**2)))
+    zeta = np.real(np.fft.ifft2(-K2 * np.fft.fft2(psi)))
+    frac = np.sum(zeta**2) / (np.sum(zeta**2) + np.sum((psi / Ld**2)**2))
+    print(f"L/Ld = {L:4.2f}: parte de q en vorticidad relativa (en varianza) = {frac:.2f}")
+    ax.plot(x, psi[n // 2] / abs(psi).max(), label=f'L/Ld = {L}')
+ax.set_xlim(-8, 8); ax.set_xlabel('x / Ld'); ax.set_ylabel('ψ normalizada'); ax.legend(fontsize=8)
+ax.set_title('ψ de una anomalía de q: se extiende hasta unas Ld si L es pequeña', fontsize=9)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Para una mancha pequeña, de un cuarto de \(L_d\), casi toda la vorticidad potencial está en la vorticidad relativa y la \(\psi\) que induce se extiende varias veces más allá de la mancha, hasta distancias del orden de \(L_d\). Para una mancha cuatro veces mayor que \(L_d\), casi toda está en el estiramiento y \(\psi\) tiene la misma forma que \(q\): la inversión es local. El radio de deformación es la distancia hasta la que llega la influencia de una anomalía de vorticidad potencial.</p>
+
+<h2 id="continua">Estratificación continua y dos capas</h2>
+<p><strong>Planteamiento.</strong> Ahora el fluido es de Boussinesq, con una estratificación de fondo \(N^2(z)\) y perturbaciones de densidad pequeñas (C-R, ecs. 16.4–16.5). La flotabilidad es \(b = -g\rho'/\rho_0\) y la presión de la perturbación, \(p = \rho_0f_0\psi\). La hidrostática, \(\partial p/\partial z = \rho_0 b\), da</p>
+$$b = f_0\frac{\partial\psi}{\partial z}.$$
+
+<p><strong>Paso 1: la vorticidad.</strong> Con el mismo razonamiento que en una capa, pero con la continuidad tridimensional \(\nabla\cdot\mathbf u_1 = -\partial w/\partial z\), la vorticidad geostrófica cambia por advección, por el efecto beta y por estiramiento vertical (Vallis, recuadro p. 193; C-R, ec. 16.12):</p>
+$$\frac{D_g}{Dt}(\zeta + \beta y) = f_0\frac{\partial w}{\partial z}.$$
+
+<p><strong>Paso 2: la flotabilidad.</strong> La densidad total se conserva. La perturbación cambia por la advección geostrófica horizontal y por la advección vertical del fondo estratificado; la advección vertical de la perturbación es más pequeña y se desprecia (C-R, ec. 16.13):</p>
+$$\frac{D_g b}{Dt} + N^2w = 0 \quad\Longrightarrow\quad w = -\frac{1}{N^2}\frac{D_g}{Dt}\left(f_0\frac{\partial\psi}{\partial z}\right).$$
+<p>La velocidad vertical es la que sube o baja las superficies de densidad cuando la flotabilidad de una parcela cambia.</p>
+
+<p><strong>Paso 3: eliminar \(w\).</strong> Sustituimos \(w\) en la vorticidad:</p>
+$$f_0\frac{\partial w}{\partial z} = -\frac{\partial}{\partial z}\left[\frac{f_0^2}{N^2}\left(\frac{\partial}{\partial t} + J(\psi, \cdot)\right)\frac{\partial\psi}{\partial z}\right].$$
+<p>La derivada en \(z\) atraviesa el operador de advección gracias a una identidad: aun con \(N\) dependiente de \(z\),</p>
+$$\frac{\partial}{\partial z}\left[\frac{f_0^2}{N^2}J\!\left(\psi, \frac{\partial\psi}{\partial z}\right)\right] = J\!\left(\psi, \frac{\partial}{\partial z}\left[\frac{f_0^2}{N^2}\frac{\partial\psi}{\partial z}\right]\right),$$
+<p>porque al derivar el jacobiano aparece \(J(\psi_z, \psi_z) = 0\). El segundo bloque de Python comprueba la identidad. Juntando todo se obtiene la <strong>ecuación cuasigeostrófica con estratificación continua</strong> (C-R, ecs. 16.15–16.17; Vallis, ec. 5.118):</p>
+$$\boxed{\;\frac{\partial q}{\partial t} + J(\psi, q) = 0, \qquad q = \nabla^2\psi + \frac{\partial}{\partial z}\left(\frac{f_0^2}{N^2}\frac{\partial\psi}{\partial z}\right) + \beta y\;}$$
+<p>El término central es el estiramiento: mide cómo cambia en la vertical el desplazamiento de las superficies de densidad, es decir, el espesor entre ellas (C-R, p. 493). En las tapas planas, donde \(w = 0\), la ecuación de flotabilidad se convierte en la condición de frontera \(D_g(\partial\psi/\partial z)/Dt = 0\) (Vallis, p. 191).</p>
+<p><strong>Las escalas.</strong> Con altura \(H\), el cociente entre la vorticidad relativa y el estiramiento es \(N^2H^2/(f_0^2L^2)\), y la escala natural es el radio de deformación interno \(L_d = NH/f_0\) (C-R, ecs. 16.21–16.22). Vallis (p. 190) da para él unos 100 km en el océano superior, unos 30 km en latitudes altas y unos 1000 km en la atmósfera.</p>
+<p><strong>La energía.</strong> Multiplicando la ecuación por \(\psi\) e integrando con tapas rígidas se conserva (C-R, ec. 16.27)</p>
+$$\frac{d}{dt}\int\left[\frac{\rho_0}{2}|\nabla\psi|^2 + \frac{\rho_0}{2}\frac{f_0^2}{N^2}\left(\frac{\partial\psi}{\partial z}\right)^2\right]dV = 0.$$
+<p>El primer término es la energía cinética. El segundo es la energía potencial disponible: con \(\rho' = \rho_0N^2a/g\) para un desplazamiento vertical \(a\) (C-R, ec. 16.31) y \(b = f_0\psi_z\), la energía \(\tfrac12\rho_0N^2a^2\) se escribe como \(\tfrac12\rho_0(f_0^2/N^2)\psi_z^2\) (C-R, ecs. 16.30–16.32; módulo 12). El cociente entre las dos energías es otra vez el número de Burger (C-R, ec. 16.34).</p>
+
+<p><strong>El modelo de dos capas.</strong> Para dos capas de igual espesor \(H/2\), con tapa rígida y fondo plano, discretizamos la derivada vertical con un valor de \(\psi\) en el centro de cada capa. Las condiciones \(w = 0\) arriba y abajo equivalen a \(\partial\psi/\partial z = 0\), que se imponen con valores ficticios \(\psi_0 = \psi_1\) y \(\psi_3 = \psi_2\). Las diferencias finitas dan (C-R, p. 529)</p>
+$$\frac{\partial^2\psi}{\partial z^2}\bigg|_1 \approx \frac{\psi_0 - 2\psi_1 + \psi_2}{(H/2)^2} = \frac{4(\psi_2 - \psi_1)}{H^2}, \qquad \frac{\partial^2\psi}{\partial z^2}\bigg|_2 \approx \frac{4(\psi_1 - \psi_2)}{H^2}.$$
+<p>La estratificación discretizada es \(N^2 \approx (g/\rho_0)(\rho_2 - \rho_1)/(H/2) = 2g'/H\). Con el radio de deformación baroclínico \(R = \sqrt{g'H}/(2f_0)\) (C-R, ec. 17.34), el coeficiente vale \(4f_0^2/(N^2H^2) = 1/(2R^2)\), y las vorticidades potenciales de cada capa son (C-R, ec. 17.36)</p>
+$$q_1 = \nabla^2\psi_1 + \frac{\psi_2 - \psi_1}{2R^2} + \beta y, \qquad q_2 = \nabla^2\psi_2 - \frac{\psi_2 - \psi_1}{2R^2} + \beta y,$$
+<p>cada una conservada por el flujo geostrófico de su capa. Es la versión cuasigeostrófica del modelo de dos capas del módulo 10; para espesores distintos, el coeficiente de la capa \(i\) es \(f_0^2/(g'H_i)\) (Vallis, ec. 5.85). La interfase se desplaza \(a = f_0(\psi_2 - \psi_1)/g'\) (C-R, ec. 17.38).</p>
+
+<h2 id="ondas">Ondas de Rossby en un fluido estratificado</h2>
+<p><strong>Linealizamos</strong> la ecuación continua alrededor del reposo, con \(N\) constante (C-R, ec. 16.35):</p>
+$$\frac{\partial}{\partial t}\left(\nabla^2\psi + \frac{f_0^2}{N^2}\frac{\partial^2\psi}{\partial z^2}\right) + \beta\frac{\partial\psi}{\partial x} = 0.$$
+<p><strong>Separamos variables</strong>, \(\psi = \Psi(z)\cos(k_xx + k_yy - \omega t)\). Sustituyendo,</p>
+$$\omega\left(-k^2\Psi + \frac{f_0^2}{N^2}\Psi''\right) + \beta k_x\Psi = 0, \qquad k^2 = k_x^2 + k_y^2.$$
+<p><strong>Las condiciones verticales.</strong> Con fondo plano y tapa rígida, \(w = 0\) en \(z = 0\) y \(z = H\); por la ecuación de flotabilidad linealizada, \(\partial_t\Psi' = 0\), es decir, \(\Psi' = 0\) en ambas tapas. Las soluciones son \(\Psi = \cos(n\pi z/H)\), con \(n = 0, 1, 2, \ldots\): los mismos modos normales del módulo 11. Con \(\Psi'' = -(n\pi/H)^2\Psi\), la relación de dispersión de cada modo es</p>
+$$\omega_n = -\frac{\beta k_x}{k^2 + 1/R_n^2}, \qquad R_n = \frac{NH}{n\pi f_0}.$$
+<p>El modo \(n = 0\), uniforme en la vertical, es la onda de Rossby barotrópica. Con tapa rígida su \(1/R_0^2\) vale cero; con superficie libre vale \(f_0^2/(gH)\), y su relación de dispersión es la de un fluido homogéneo (C-R, ecs. 16.46–16.47; módulo 09). Los modos \(n \ge 1\) son baroclínicos: cambian de signo \(n\) veces en la vertical y sienten radios de deformación internos mucho más cortos (C-R, ecs. 16.48–16.52). C-R (p. 501) añade que, según las observaciones, el modo barotrópico y los primeros baroclínicos llevan en general del 80 al 90 % de la energía en el océano.</p>
+<p><strong>La velocidad de fase zonal</strong> es siempre hacia el oeste y no supera, en valor absoluto, la de las ondas más largas (C-R, ecs. 16.50–16.51):</p>
+$$-\beta R_n^2 \lt c_n = \frac{\omega_n}{k_x} \lt 0.$$
+<p><strong>El mecanismo</strong> (C-R, pp. 501–503). En una onda baroclínica, el flujo meridional geostrófico no tiene velocidad vertical, así que por sí solo no mueve las superficies de densidad. Pero sobre el plano beta, ese flujo converge donde va hacia el norte y diverge donde va hacia el sur. La convergencia se alivia con flujo ageostrófico zonal y vertical, y la velocidad vertical genera anomalías frías y cálidas un cuarto de longitud de onda al oeste de las existentes: el patrón se traslada hacia el oeste.</p>
+
+<div class="py" data-titulo="velocidades de las ondas de Rossby largas en cada modo"><textarea>
+Om, Rt, g = 7.292e-5, 6.371e6, 9.81
+lat, N, Hp = 30.0, 2e-3, 3000.0
+f = 2 * Om * np.sin(np.radians(lat)); bet = 2 * Om * np.cos(np.radians(lat)) / Rt
+print(f"a {lat:.0f}°: f = {f:.2e} 1/s, β = {bet:.2e} 1/(m s); N = {N}, H = {Hp:.0f} m")
+for nm in range(4):
+    Rn = np.sqrt(g * Hp) / f if nm == 0 else N * Hp / (nm * np.pi * f)
+    c = bet * Rn**2
+    dias = 5000e3 / c / 86400
+    print(f"modo {nm}: R = {Rn / 1e3:7.1f} km, c larga = {c:9.4f} m/s, cruza 5000 km en {dias:8.1f} días ({dias / 365.25:5.1f} años)")
+</textarea></div>
+<p>Con la estratificación del ejemplo de C-R (\(N = 2\times10^{-3}\) s\(^{-1}\), \(H = 3000\) m), a 30° el primer modo baroclínico tiene un radio de unos 26 km y una velocidad máxima de 1.4 cm/s: tarda unos 12 años en cruzar 5000 km. La onda barotrópica, en cambio, cruza en menos de un día. Esa diferencia de escalas es la que separa el ajuste barotrópico, rápido, del baroclínico, lento.</p>
+
+<h2 id="mecanismo">Inestabilidad baroclínica: el mecanismo</h2>
+<p><strong>El estado básico.</strong> Un flujo en balance de viento térmico (módulo 12) tiene superficies de densidad inclinadas: la densidad disminuye hacia arriba, porque el fluido es estable, y aumenta hacia el polo. Sin rotación, el gradiente horizontal de presión que implica no tendría nada que lo equilibrara; con rotación lo equilibra Coriolis y el estado es estacionario (Vallis, p. 348). Pero no es el estado de mínima energía: si las superficies de densidad se aplanaran, el centro de gravedad bajaría (C-R, p. 524).</p>
+<p><strong>Por qué no se aplanan solas.</strong> Aplanar las superficies requiere estirar y comprimir columnas, y eso cambia la vorticidad potencial. La fricción podría hacerlo, pero es lenta. Hay un camino más rápido: estirar y comprimir columnas conservando la vorticidad potencial si se genera vorticidad relativa. Las columnas estiradas giran ciclónicamente y las comprimidas, anticiclónicamente; los remolinos que se forman pueden reforzar la perturbación inicial (C-R, p. 524).</p>
+
+<p><strong>El intercambio de parcelas</strong> (Vallis, secc. 9.4.1). Sea la densidad del estado básico \(\rho = \rho_0 + \rho_yy + \rho_zz\), con \(\rho_z \lt 0\) (estable) y \(\rho_y > 0\) (más densa hacia el polo). Intercambiamos dos parcelas: la A, en \((y_1, z_1)\), y la B, en \((y_2 = y_1 + \Delta y,\ z_2 = z_1 + \Delta z)\). La energía potencial \(\int\rho gz\,dV\) cambia, por unidad de volumen de cada parcela, en</p>
+$$\Delta PE = g\rho_A(z_2 - z_1) + g\rho_B(z_1 - z_2) = g(\rho_A - \rho_B)\,\Delta z = -g(\rho_y\Delta y + \rho_z\Delta z)\,\Delta z.$$
+<p>Llamamos \(s = -\rho_y/\rho_z > 0\) a la pendiente de las isopicnas y \(\phi = \Delta z/\Delta y\) a la pendiente del intercambio. Sacando \(-\rho_z = |\rho_z|\) y \(\Delta y^2\):</p>
+$$\Delta PE = g|\rho_z|\,\Delta y^2\,\phi\,(\phi - s).$$
+<ul>
+<li>Si \(\phi\) es negativa o mayor que \(s\), la energía potencial aumenta: un desplazamiento vertical puro, por ejemplo, es estable.</li>
+<li>Si \(0 \lt \phi \lt s\), es decir, si el intercambio ocurre en una cuña entre la horizontal y las isopicnas, la energía potencial <strong>disminuye</strong>: esa energía puede pasar a la perturbación.</li>
+<li>La liberación es máxima para \(\phi = s/2\), a media pendiente de las isopicnas (Vallis, ec. 9.61).</li>
+</ul>
+<p>Como las isopicnas son muy poco inclinadas, las trayectorias que liberan energía son casi horizontales. Este argumento es solo energético: no dice si la dinámica permite esos movimientos (Vallis, p. 349). Para eso hace falta la teoría lineal.</p>
+
+<p><strong>La imagen con vorticidad, en dos capas</strong> (C-R, secc. 17.3). Una parcela de la capa superior que se desplaza hacia aguas más someras, donde la interfase está más alta, se comprime y adquiere vorticidad anticiclónica. Como la interfase es flexible, se deforma y transmite parte de la compresión a la capa inferior. Los desplazamientos de cada capa, por sí solos, solo generan una onda que se propaga. Pero si los patrones de las dos capas están desfasados de la manera adecuada, los remolinos inducidos por uno aumentan los desplazamientos del otro, y la perturbación crece. Hace falta además una longitud de onda del orden del radio de deformación: si es mucho mayor, el estiramiento domina y las capas tienden a moverse en fase; si es mucho menor, las capas se desacoplan y no hay suficiente energía potencial disponible (C-R, p. 526).</p>
+
+<h2 id="phillips">El problema de Phillips</h2>
+<p><strong>Planteamiento</strong> (Phillips, 1954; C-R, secc. 17.4; Vallis, secc. 9.6). Dos capas de igual espesor \(H/2\), sin fricción, sobre un fondo plano y bajo una tapa rígida. El flujo básico es uniforme en cada capa: \(U_1\) arriba y \(U_2\) abajo. Su función de corriente es \(\bar\psi_i = -U_iy\), y su vorticidad potencial (C-R, ec. 17.39),</p>
+$$\bar q_1 = \left(\beta + \frac{U_1 - U_2}{2R^2}\right)y, \qquad \bar q_2 = \left(\beta - \frac{U_1 - U_2}{2R^2}\right)y.$$
+<p>Aunque la cizalla es uniforme, hay un gradiente de vorticidad potencial en cada capa. El término de cizalla viene de la inclinación de la interfase: es la versión discreta del gradiente de temperatura en las fronteras (Vallis, p. 358). Elegimos un sistema que se mueve con la velocidad media \((U_1 + U_2)/2\), en el que \(U_1 = U_s\) y \(U_2 = -U_s\), con \(U_s = (U_1 - U_2)/2\): el sistema es invariante de Galileo y esto no cambia la estabilidad (Vallis, p. 358).</p>
+
+<p><strong>Paso 1: linealizar.</strong> Escribimos \(\psi_i = \bar\psi_i + \psi_i'\). Linealizando \(\partial_tq_i + J(\psi_i, q_i) = 0\), los términos que sobreviven son la advección de la perturbación por el flujo básico y la advección del gradiente básico por la perturbación (C-R, ec. 17.40):</p>
+$$\left(\frac{\partial}{\partial t} + U_i\frac{\partial}{\partial x}\right)q_i' + \frac{\partial\bar q_i}{\partial y}\frac{\partial\psi_i'}{\partial x} = 0, \qquad q_1' = \nabla^2\psi_1' + \frac{\psi_2' - \psi_1'}{2R^2},\quad q_2' = \nabla^2\psi_2' - \frac{\psi_2' - \psi_1'}{2R^2}.$$
+
+<p><strong>Paso 2: modos normales.</strong> Los coeficientes no dependen de \(x\), \(y\) ni \(t\), así que probamos \(\psi_i' = \mathrm{Re}\,\{\hat\psi_i\,e^{ik_x(x - ct)}\}\), por ahora con \(k_y = 0\). Si la velocidad de fase \(c\) tiene parte imaginaria positiva, la perturbación crece con tasa \(\sigma = k_x\,\mathrm{Im}\,c\). Con \(\partial_t \to -ik_xc\), \(\partial_x \to ik_x\) y \(\nabla^2 \to -k^2\), y dividiendo entre \(ik_x\):</p>
+$$(U_s - c)\left[-k^2\hat\psi_1 + \frac{\hat\psi_2 - \hat\psi_1}{2R^2}\right] + \left(\beta + \frac{U_s}{R^2}\right)\hat\psi_1 = 0,$$
+$$(-U_s - c)\left[-k^2\hat\psi_2 - \frac{\hat\psi_2 - \hat\psi_1}{2R^2}\right] + \left(\beta - \frac{U_s}{R^2}\right)\hat\psi_2 = 0.$$
+
+<p><strong>Paso 3: el determinante.</strong> Es un sistema lineal homogéneo en \(\hat\psi_1\) y \(\hat\psi_2\): solo hay soluciones no nulas si su determinante se anula, y eso da una ecuación cuadrática en \(c\) (C-R, ecs. 17.45–17.46). En el plano \(f\) (\(\beta = 0\)), el cuarto bloque de Python la resuelve:</p>
+$$c^2 = U_s^2\,\frac{k^2R^2 - 1}{k^2R^2 + 1}.$$
+<p>(C-R, ec. 17.55; Vallis, ec. 9.117.) Hay dos casos:</p>
+<ul>
+<li><strong>\(kR > 1\)</strong>: \(c\) es real y las dos ondas son neutras. Las perturbaciones más cortas que \(2\pi R\) son estables (C-R, ec. 17.54).</li>
+<li><strong>\(kR \lt 1\)</strong>: \(c = \pm i\,U_s\sqrt{(1 - k^2R^2)/(1 + k^2R^2)}\). Una de las dos raíces crece con</li>
+</ul>
+$$\sigma = kU_s\sqrt{\frac{1 - k^2R^2}{1 + k^2R^2}}.$$
+<p>No hay umbral: cualquier cizalla es inestable para ondas suficientemente largas, aunque las muy largas crecen lentamente (Vallis, p. 360).</p>
+
+<p><strong>Paso 4: la onda que más crece.</strong> Con \(\varepsilon = k^2R^2\), maximizamos \(\sigma^2R^2/U_s^2 = \varepsilon(1 - \varepsilon)/(1 + \varepsilon)\). Al derivar,</p>
+$$\frac{(1 - 2\varepsilon)(1 + \varepsilon) - \varepsilon(1 - \varepsilon)}{(1 + \varepsilon)^2} = \frac{1 - 2\varepsilon - \varepsilon^2}{(1 + \varepsilon)^2} = 0 \quad\Longrightarrow\quad \varepsilon = \sqrt2 - 1.$$
+<p>Así \(kR = (\sqrt2 - 1)^{1/2} = 0.644\), con longitud de onda \(2\pi R/0.644 = 9.76\,R\) (C-R, p. 534). Sustituyendo, \(1 - \varepsilon = 2 - \sqrt2\) y \(1 + \varepsilon = \sqrt2\), así que \(\varepsilon(1 - \varepsilon)/(1 + \varepsilon) = (\sqrt2 - 1)^2\) y</p>
+$$\boxed{\;\sigma_{\max} = (\sqrt2 - 1)\frac{U_s}{R} = 0.414\,\frac{U_1 - U_2}{2R}\;}$$
+<p>(C-R, ec. 17.64.) Vallis (p. 360) da el máximo en \(0.634\,k_d\), con \(k_d = 2.82/L_d\), que en esta notación es \(1/R\); el valor exacto es \(0.644\), como en C-R. La diferencia es pequeña.</p>
+
+<p><strong>La estructura vertical.</strong> Con las variables barotrópica \(A = (\hat\psi_1 + \hat\psi_2)/2\) y baroclínica \(B = (\hat\psi_1 - \hat\psi_2)/2\), C-R obtiene \(B/A = iF\), con \(F = \sqrt{(1 - \varepsilon)/(1 + \varepsilon)}\) (C-R, ec. 17.57). Entonces</p>
+$$\frac{\hat\psi_1}{\hat\psi_2} = \frac{A + B}{A - B} = \frac{1 + iF}{1 - iF} = e^{2i\arctan F}.$$
+<p>Para la onda que más crece, \(F = (\sqrt2 - 1)^{1/2} = 0.644\) y el desfase es \(2\arctan 0.644 = 65.5^\circ\), entre un quinto y un sexto de longitud de onda (C-R, ec. 17.63). Con \(\psi \propto e^{i(kx - \omega t)}\), el máximo de \(\psi_1\) está en \(kx = -65.5^\circ\): las crestas de presión de arriba van atrasadas, contra el flujo superior, respecto a las de abajo. Es la inclinación hacia el oeste con la altura que caracteriza a las perturbaciones baroclínicas que crecen.</p>
+
+<p><strong>El transporte de calor</strong> (C-R, secc. 17.5; Vallis, p. 364). En el modelo de dos capas, la temperatura es proporcional a \(\psi_1 - \psi_2\), y la advecta la velocidad meridional media de la columna. Para una onda que crece, esa velocidad está en fase con la temperatura; para una neutra, en cuadratura. Por eso las ondas que crecen llevan calor hacia el polo, las que decaen lo llevan hacia el ecuador y las neutras no transportan calor (Vallis, ec. 9.132). C-R (ec. 17.71) obtiene que el flujo es proporcional a \(\mathrm{Im}(c)\): no es nulo solo si la onda es inestable. En la atmósfera, las borrascas que genera esta inestabilidad son el principal agente del transporte de calor hacia el polo; en el océano, en cambio, lo llevan sobre todo las corrientes de frontera occidental, y los remolinos baroclínicos, activos en las extensiones de la Corriente del Golfo y el Kuroshio, transportan poco calor neto entre latitudes (C-R, p. 537).</p>
+
+<div class="py" data-titulo="la relación de dispersión de Phillips, con SymPy"><textarea>
+import sympy as sp
+c, k, R, Us, b = sp.symbols('c k R U_s beta', real=True)
+p1, p2 = sp.symbols('psi1 psi2')
+F = 1 / (2 * R**2)
+e1 = (Us - c) * (-k**2 * p1 + F * (p2 - p1)) + (b + 2 * Us * F) * p1
+e2 = (-Us - c) * (-k**2 * p2 - F * (p2 - p1)) + (b - 2 * Us * F) * p2
+M = sp.Matrix([[sp.diff(e1, p1), sp.diff(e1, p2)], [sp.diff(e2, p1), sp.diff(e2, p2)]])
+det = sp.expand(M.det())
+print("plano f: c =", [sp.simplify(s) for s in sp.solve(det.subs(b, 0), c)])
+eps = sp.symbols('epsilon', positive=True)
+g2 = eps * (1 - eps) / (1 + eps)
+em = sp.solve(sp.diff(g2, eps), eps)[0]
+print("máximo en ε = k²R² =", em, "→ kR =", sp.N(sp.sqrt(em), 5), ", λ/R =", sp.N(2 * sp.pi / sp.sqrt(em), 5))
+print("σ_max R/U_s =", sp.nsimplify(sp.sqrt(g2.subs(eps, em))), "=", sp.N(sp.sqrt(g2.subs(eps, em)), 5))
+Fm = sp.sqrt((1 - em) / (1 + em))
+print("desfase ψ1/ψ2 =", sp.N(sp.deg(2 * sp.atan(Fm)), 4), "grados")
+disc = sp.factor(sp.discriminant(det, c))
+print("discriminante en c (con β):", disc)
+# identidad de la sección de estratificación continua
+x, y, zz = sp.symbols('x y z'); N2 = sp.Function('N2')(zz); f0 = sp.symbols('f_0')
+ps = sp.Function('psi')(x, y, zz)
+J = lambda a, bb: sp.diff(a, x) * sp.diff(bb, y) - sp.diff(a, y) * sp.diff(bb, x)
+izq = sp.diff(f0**2 / N2 * J(ps, sp.diff(ps, zz)), zz)
+der = J(ps, sp.diff(f0**2 / N2 * sp.diff(ps, zz), zz))
+print("∂z[(f0²/N²) J(ψ,ψz)] − J(ψ, ∂z(f0²/N² ψz)) =", sp.simplify(izq - der))
+</textarea></div>
+
+<h2 id="beta">El efecto beta y la cizalla mínima</h2>
+<p><strong>El discriminante.</strong> Con \(\beta \ne 0\), la cuadrática en \(c\) tiene raíces complejas, es decir, hay inestabilidad, cuando su discriminante es negativo. El bloque anterior lo calcula: es proporcional a \(\beta^2 - 4U_s^2k^4(1 - k^4R^4)\). La condición de inestabilidad es, entonces (C-R, ec. 17.48; Vallis, ec. 9.118),</p>
+$$k^4R^4(1 - k^4R^4) > \frac{\beta^2R^4}{4U_s^2}.$$
+<p><strong>La cizalla mínima.</strong> El lado izquierdo es una función de \(x = k^4R^4\) de la forma \(x(1 - x)\), con máximo \(1/4\) en \(x = 1/2\), es decir, en \(kR = 2^{-1/4} = 0.841\). Si el lado derecho supera \(1/4\), ninguna onda es inestable. Hay inestabilidad solo si \(\beta^2R^4/(4U_s^2) \lt 1/4\), o sea (C-R, ec. 17.49; Vallis, ec. 9.121)</p>
+$$\boxed{\;U_1 - U_2 > 2\beta R^2\;}$$
+<p>La cizalla desestabiliza y el efecto beta estabiliza (C-R, p. 532). Justo en el umbral, la onda que se vuelve inestable tiene \(kR = 0.841\) y longitud de onda \(7.47\,R\) (C-R, ec. 17.52).</p>
+<p><strong>La interpretación con la vorticidad potencial.</strong> Con \(U_1 - U_2 = 2U_s\), los gradientes básicos son \(\partial_y\bar q_1 = \beta + U_s/R^2\) y \(\partial_y\bar q_2 = \beta - U_s/R^2\). La condición \(U_1 - U_2 > 2\beta R^2\) es exactamente la condición para que \(\partial_y\bar q_2\) se vuelva negativo: el gradiente de vorticidad potencial cambia de signo entre las capas (Vallis, p. 362). Es un caso de la condición necesaria de Charney, Stern y Pedlosky: para que haya inestabilidad, el gradiente de vorticidad potencial, incluyendo los gradientes de temperatura en las fronteras, tiene que cambiar de signo en algún lugar del dominio (Vallis, secc. 9.4.3).</p>
+<p><strong>Un corte de ondas largas.</strong> Con \(\beta\), las ondas muy largas también se estabilizan: para \(kR \ll 1\) la condición se reduce a \(k^2 > \beta/(2U_s)\) (Vallis, ec. 9.126). Las ondas inestables quedan aproximadamente en la banda \(\sqrt{\beta/(2U_s)} \lt k \lt 1/R\).</p>
+
+<div class="demo" id="demo-phillips">
+  <div class="t">Tasa de crecimiento en el modelo de Phillips</div>
+  <canvas height="300"></canvas>
+  <div class="ctl">
+    <label>β̂ = βR²/U<sub>s</sub> <input type="range" id="ph-b" min="0" max="1.5" step="0.01" value="0"> <span id="ph-b-v">0.00</span></label>
+  </div>
+  <div class="lect" id="ph-lect"></div>
+</div>
+<p>Con \(\hat\beta = 0\) la curva es la del plano \(f\): todas las ondas con \(kR \lt 1\) crecen, y la más rápida está en \(kR = 0.64\). Al aumentar \(\hat\beta\) se cierra la banda por el lado de las ondas largas y la tasa máxima baja. En \(\hat\beta = 1\), que corresponde a \(U_1 - U_2 = 2\beta R^2\), la inestabilidad desaparece.</p>
+
+<div class="py" data-titulo="tasas de crecimiento con y sin β"><textarea>
+def ramas(khat, bhat):
+    # raíces c de la cuadrática de Phillips, adimensional: R = 1, U_s = 1
+    Fh = 0.5
+    def dete(cc):
+        a11 = (1 - cc) * (-khat**2 - Fh) + (bhat + 1)
+        a12 = (1 - cc) * Fh
+        a21 = (-1 - cc) * Fh
+        a22 = (-1 - cc) * (-khat**2 - Fh) + (bhat - 1)
+        return a11 * a22 - a12 * a21
+    d0, d1, dm = dete(0), dete(1), dete(-1)
+    A2 = (d1 + dm) / 2 - d0; A1 = (d1 - dm) / 2
+    return np.roots([A2, A1, d0])
+kh = np.linspace(0.01, 1.2, 600)
+fig, ax = plt.subplots(figsize=(6, 3.4))
+for bh in [0.0, 0.5, 0.9, 1.1]:
+    sg = np.array([kq * max(np.imag(ramas(kq, bh))) for kq in kh])
+    i = sg.argmax()
+    banda = kh[sg > 1e-6]
+    txt = f"[{banda.min():.2f}, {banda.max():.2f}]" if banda.size else "ninguna"
+    print(f"β̂ = {bh:.1f}: σ_max R/U_s = {sg[i]:.3f} en kR = {kh[i]:.3f}; banda inestable kR en {txt}")
+    ax.plot(kh, sg, label=f'β̂ = {bh}')
+ax.set_xlabel('k R'); ax.set_ylabel('σ R / U_s'); ax.legend(fontsize=8)
+ax.set_title('Phillips: β cierra la banda por las ondas largas', fontsize=9)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Sin \(\beta\), el máximo es \(0.414\) en \(kR = 0.644\) y la banda llega hasta \(kR = 1\). Con \(\hat\beta = 0.5\) el máximo baja a 0.335, en \(kR = 0.73\), y la banda empieza en \(kR = 0.51\), como anticipa la aproximación \(k^2R^2 > \hat\beta/2\); con \(\hat\beta = 0.9\) baja a 0.155 y la banda se reduce a \(0.73 \lt kR \lt 0.92\), alrededor de \(kR = 0.82\). El corte de ondas cortas casi no se mueve. Con \(\hat\beta = 1.1\), por encima del umbral, no hay ninguna onda inestable.</p>
+
+<h2 id="eady">El problema de Eady</h2>
+<p><strong>Planteamiento</strong> (Eady, 1949; Vallis, secc. 9.5). Ahora la estratificación es continua. Los supuestos son: plano \(f\) (\(\beta = 0\)); \(N\) constante; un flujo básico con cizalla uniforme, \(U(z) = \Lambda z = U_0z/H\); y dos tapas rígidas y planas en \(z = 0\) y \(z = H\) (Vallis, p. 352). Con \(\bar\psi = -\Lambda zy\), la vorticidad potencial básica es</p>
+$$\bar q = \frac{\partial^2\bar\psi}{\partial y^2} + \frac{f_0^2}{N^2}\frac{\partial^2\bar\psi}{\partial z^2} = 0,$$
+<p>porque \(\bar\psi\) es lineal en \(y\) y en \(z\) (Vallis, ec. 9.74). En el interior no hay gradiente de vorticidad potencial: la inestabilidad tiene que venir de las fronteras, donde sí hay un gradiente de temperatura. En el lenguaje de la condición de Charney, Stern y Pedlosky, el gradiente de flotabilidad \(\partial_y\bar b = -f_0\Lambda\) tiene el mismo signo en las dos tapas (Vallis, secc. 9.4.3).</p>
+
+<p><strong>Paso 1: el interior.</strong> La vorticidad potencial de la perturbación se conserva siguiendo el flujo básico, \((\partial_t + U\partial_x)q' = 0\), con \(q' = \nabla^2\psi' + (f_0^2/N^2)\psi'_{zz}\) (Vallis, ec. 9.75). Probamos \(\psi' = \mathrm{Re}\,\{\Phi(z)\sin(ly)\,e^{ik(x - ct)}\}\), que se anula en las paredes de un canal de ancho \(L\) si \(l = m\pi/L\) (Vallis, ec. 9.77). Si \(U \ne c\) en el interior, debe ser \(q' = 0\):</p>
+$$\frac{f_0^2}{N^2}\Phi'' - (k^2 + l^2)\Phi = 0.$$
+<p>Con \(z\) en unidades de \(H\) y \(\mu = L_d\sqrt{k^2 + l^2}\), donde \(L_d = NH/f_0\), queda \(\Phi'' = \mu^2\Phi\), con solución (Vallis, ecs. 9.81–9.82)</p>
+$$\Phi = A\cosh\mu z + B\sinh\mu z.$$
+<p>El número de onda adimensional \(\mu\) fija la estructura vertical: si \(\mu\) es grande, la perturbación queda atrapada cerca de cada tapa.</p>
+
+<p><strong>Paso 2: las fronteras.</strong> En las tapas, \(w = 0\), y la ecuación de flotabilidad con \(b = f_0\psi_z\) queda \((\partial_t + U\partial_x)\psi'_z + v'\,\partial_y\bar b/f_0 = 0\). Como \(\partial_y\bar b/f_0 = \partial_z\partial_y\bar\psi = -\Lambda\) y \(v' = \psi'_x\), al sustituir la forma de onda y dividir entre \(ik\) resulta (Vallis, ec. 9.80)</p>
+$$(U - c)\,\Phi' - \Lambda\Phi = 0 \quad\text{en } z = 0 \ (U = 0) \text{ y en } z = H \ (U = U_0).$$
+
+<p><strong>Paso 3: el determinante.</strong> Sustituyendo \(\Phi\) en las dos condiciones se obtienen dos ecuaciones lineales homogéneas en \(A\) y \(B\) (Vallis, ec. 9.83). Igualando a cero su determinante y resolviendo la cuadrática en \(c\) (Vallis, ecs. 9.84–9.85):</p>
+$$\boxed{\;c = \frac{U_0}{2} \pm \frac{U_0}{\mu}\left[\left(\frac{\mu}{2} - \coth\frac{\mu}{2}\right)\left(\frac{\mu}{2} - \tanh\frac{\mu}{2}\right)\right]^{1/2}\;}$$
+<p>El bloque de Python de esta sección obtiene el determinante con SymPy y comprueba que sus raíces coinciden con esta fórmula.</p>
+
+<p><strong>Paso 4: cuándo hay inestabilidad.</strong> Como \(\mu/2 > \tanh(\mu/2)\) para todo \(\mu > 0\), el segundo factor de la raíz es siempre positivo. La raíz es imaginaria, y hay una onda que crece, solo si el primer factor es negativo (Vallis, ec. 9.86):</p>
+$$\frac{\mu}{2} \lt \coth\frac{\mu}{2} \quad\Longleftrightarrow\quad \mu \lt \mu_c = 2.399.$$
+<p>Las ondas más cortas que \(2\pi L_d/2.4 \approx 2.6\,L_d\) son estables. La parte real de \(c\) es \(U_0/2\) para todas las ondas inestables: viajan con la velocidad del flujo a media altura (Vallis, p. 354).</p>
+
+<p><strong>Paso 5: la onda que más crece.</strong> La tasa es \(\sigma = k\,\mathrm{Im}\,c\). Para un \(k\) dado crece más la onda con el menor \(l\), así que en un canal ancho tomamos \(l \approx 0\) y \(\mu = kL_d\). Numéricamente, el máximo está en \(\mu = 1.61\), con (Vallis, ecs. 9.89–9.91)</p>
+$$\sigma_{\max} = 0.31\,\frac{U_0}{L_d} = 0.31\,\frac{f_0\Lambda}{N}, \qquad \lambda_{\max} = \frac{2\pi L_d}{1.61} \approx 3.9\,L_d.$$
+<p>Es la <strong>tasa de crecimiento de Eady</strong>: proporcional a la cizalla por el cociente \(f_0/N\). Para la atmósfera, con \(H = 10\) km, \(U_0 = 10\) m/s, \(N = 10^{-2}\) s\(^{-1}\) y \(f_0 = 10^{-4}\) s\(^{-1}\), Vallis obtiene \(L_d \approx 1000\) km, una onda más inestable de unos 4000 km y un crecimiento de unos 0.26 por día. Para la termoclina, con \(H = 1\) km, \(U_0 = 0.1\) m/s y la misma \(N\), obtiene \(L_d \approx 100\) km, unos 400 km y unos 0.026 por día, y advierte que en el océano el resultado es solo cualitativo porque la estratificación no es uniforme (Vallis, ecs. 9.94–9.101).</p>
+
+<p><strong>Comparación con dos capas.</strong> El modelo de Phillips tiene gradiente de vorticidad potencial en cada capa y \(\partial_z\psi = 0\) en las tapas; el de Eady no tiene gradiente en el interior pero sí gradiente de temperatura en las tapas. Las dos formulaciones son físicamente equivalentes: en la de capas, el gradiente de temperatura de las fronteras queda absorbido en la vorticidad potencial de las capas vecinas (Vallis, p. 358). Para comparar a igual cizalla, en dos capas se toma \(\Lambda = (U_1 - U_2)/(H/2)\) (Vallis, p. 361), y \(1/R = 2\sqrt2/L_d\) (tabla de escalas de la portada). El corte de ondas cortas está en \(2.4/L_d\) en Eady y en \(2.83/L_d\) en dos capas, y el máximo, en \(1.61/L_d\) y \(1.82/L_d\). Al aumentar el número de niveles de un modelo, la tasa converge a la de Eady (Vallis, fig. 9.13). La inestabilidad de Eady depende de la interacción entre las ondas de las dos fronteras: si se quita una de las tapas, desaparece (Vallis, recuadro p. 357).</p>
+
+<div class="py" data-titulo="el problema de Eady, con SymPy y numéricamente"><textarea>
+import sympy as sp
+zz, mu, cc, U0, A, B = sp.symbols('z mu c U_0 A B')
+Phi = A * sp.cosh(mu * zz) + B * sp.sinh(mu * zz)       # z en unidades de H; Λ = U0
+cf0 = (0 - cc) * sp.diff(Phi, zz).subs(zz, 0) - U0 * Phi.subs(zz, 0)
+cf1 = (U0 - cc) * sp.diff(Phi, zz).subs(zz, 1) - U0 * Phi.subs(zz, 1)
+Me = sp.Matrix([[sp.diff(cf0, A), sp.diff(cf0, B)], [sp.diff(cf1, A), sp.diff(cf1, B)]])
+raices = sp.solve(sp.simplify(Me.det()), cc)
+formula = U0 / 2 + U0 / mu * sp.sqrt((mu / 2 - sp.coth(mu / 2)) * (mu / 2 - sp.tanh(mu / 2)))
+for m in [0.5, 1.61, 3.0]:
+    r = sorted([complex(sp.N(x.subs({U0: 1, mu: m}))) for x in raices], key=lambda q: q.imag)
+    print(f"μ = {m}: raíces del determinante c/U0 = {r[0]:.4f}, {r[1]:.4f};  fórmula: {complex(sp.N(formula.subs({U0: 1, mu: m}))):.4f}")
+mus = np.linspace(0.01, 3.5, 3500)
+cim = np.array([np.sqrt(complex((m / 2 - 1 / np.tanh(m / 2)) * (m / 2 - np.tanh(m / 2)))).imag / m for m in mus])
+sige = mus * cim
+print(f"Eady: máximo en μ = {mus[sige.argmax()]:.3f}, σ Ld/U0 = {sige.max():.3f}; corte μ_c = {mus[cim > 1e-9].max():.3f}")
+print(f"λ_max = {2 * np.pi / mus[sige.argmax()]:.2f} Ld; estables las ondas más cortas que {2 * np.pi / mus[cim > 1e-9].max():.2f} Ld")
+# dos capas a igual cizalla: Λ = (U1 − U2)/(H/2) = 4 U_s/H, 1/R = 2√2/Ld
+x2 = mus / (2 * np.sqrt(2))                                   # kR
+sig2 = mus / 4 * np.sqrt(np.clip((1 - x2**2) / (1 + x2**2), 0, None))   # σ Ld/(ΛH)
+print(f"dos capas: máximo en k Ld = {mus[sig2.argmax()]:.2f}, σ Ld/(ΛH) = {sig2.max():.3f}; corte en k Ld = {mus[sig2 > 1e-9].max():.2f}")
+fig, ax = plt.subplots(figsize=(6, 3.2))
+ax.plot(mus, sige, label='Eady')
+ax.plot(mus, sig2, '--', label='dos capas, misma cizalla')
+ax.set_xlabel('k L_d'); ax.set_ylabel('σ L_d / (ΛH)'); ax.legend(fontsize=8)
+ax.set_title('tasa de crecimiento: Eady y Phillips (β = 0)', fontsize=9)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Las raíces del determinante coinciden con la fórmula de Vallis en los tres casos. El cálculo numérico da el máximo de Eady en \(\mu = 1.61\), con \(\sigma = 0.31\,U_0/L_d\), y el corte en \(\mu_c = 2.40\). A igual cizalla, el modelo de dos capas da una curva muy parecida, con un máximo de 0.29 en \(kL_d = 1.82\).</p>
+
+<h2 id="simulacion">Una simulación de dos capas</h2>
+<p>Comprobamos la teoría lineal con un modelo numérico de las ecuaciones cuasigeostróficas de dos capas completas, no lineales. Usamos un dominio doblemente periódico y un método pseudoespectral: las derivadas se calculan con la transformada de Fourier, la inversión de \(q\) a \(\psi\) se resuelve en cada número de onda con la matriz de dos por dos de las ecuaciones de las capas, y el tiempo avanza con Runge-Kutta de cuarto orden. Trabajamos sin dimensiones (\(R = 1\), \(U_s = 1\)), en el plano \(f\), y el lado del dominio es \(4\times2\pi/0.6436\): así el modo zonal \(n = 4\) cae justo en la onda que más crece. Partimos de un ruido de amplitud \(10^{-6}\).</p>
+<div class="py" data-titulo="inestabilidad baroclínica en un modelo cuasigeostrófico de dos capas"><textarea>
+n = 64; Ldom = 2 * np.pi / 0.6436 * 4; Fq = 0.5; Usim = 1.0; bsim = 0.0
+kx1 = 2 * np.pi * np.fft.fftfreq(n, Ldom / n); ky1 = 2 * np.pi * np.fft.rfftfreq(n, Ldom / n)
+KX, KY = np.meshgrid(kx1, ky1, indexing='ij'); K2 = KX**2 + KY**2
+detq = K2 * (K2 + 2 * Fq); detq[0, 0] = 1.0
+filtro = np.exp(-36 * (np.sqrt(K2) / kx1.max())**36)
+Q1y, Q2y = bsim + 2 * Usim * Fq, bsim - 2 * Usim * Fq
+def invertir(q1, q2):
+    a = -((K2 + Fq) * q1 + Fq * q2) / detq
+    bb = -(Fq * q1 + (K2 + Fq) * q2) / detq
+    a[0, 0] = bb[0, 0] = 0
+    return a, bb
+def jac(p, q):
+    px = np.fft.irfft2(1j * KX * p, (n, n)); py = np.fft.irfft2(1j * KY * p, (n, n))
+    qx = np.fft.irfft2(1j * KX * q, (n, n)); qy = np.fft.irfft2(1j * KY * q, (n, n))
+    return np.fft.rfft2(px * qy - py * qx)
+def tendencia(q):
+    p1, p2 = invertir(q[0], q[1])
+    r1 = -(1j * KX * Usim * q[0] + 1j * KX * p1 * Q1y) - jac(p1, q[0])
+    r2 = -(-1j * KX * Usim * q[1] + 1j * KX * p2 * Q2y) - jac(p2, q[1])
+    return np.array([r1, r2])
+rng = np.random.default_rng(1)
+q = np.array([np.fft.rfft2(1e-6 * rng.standard_normal((n, n))) for _ in range(2)])
+dt = 0.05; tiempos = []; amp = {m: [] for m in range(3, 8)}
+for it in range(int(34 / dt)):
+    k1 = tendencia(q); k2 = tendencia(q + dt / 2 * k1); k3 = tendencia(q + dt / 2 * k2); k4 = tendencia(q + dt * k3)
+    q = (q + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)) * filtro
+    if it % 10 == 0:
+        p1, p2 = invertir(q[0], q[1]); tiempos.append(it * dt)
+        for m in amp: amp[m].append(abs(p1[m, 0])**2 + abs(p2[m, 0])**2)
+tiempos = np.array(tiempos); sel = tiempos > 12
+teo = lambda kk: kk * np.sqrt(max(0.0, (1 - kk**2) / (1 + kk**2)))
+fig, ax = plt.subplots(1, 3, figsize=(10, 3.2))
+for m in amp:
+    km = 2 * np.pi * m / Ldom
+    ax[0].semilogy(tiempos, amp[m], label=f'kR = {km:.2f}')
+    if m == 7:
+        e7 = np.array(amp[m]); i10 = np.argmin(abs(tiempos - 10))
+        print(f"modo n = 7: kR = {km:.3f} (teoría: estable); energía en t = 10 / energía inicial = {e7[i10] / e7[0]:.2f}; "
+              f"en t = 34 / t = 10 = {e7[-1] / e7[i10]:.1e}")
+        continue
+    s = np.polyfit(tiempos[sel], np.log(np.array(amp[m])[sel]), 1)[0] / 2
+    print(f"modo n = {m}: kR = {km:.3f}, σ medida = {s:.4f}, teoría = {teo(km):.4f}")
+ax[0].set_xlabel('t U_s/R'); ax[0].set_ylabel('energía del modo'); ax[0].legend(fontsize=7)
+p1, p2 = invertir(q[0], q[1])
+print(f"desfase ψ1 − ψ2 del modo n = 4: {np.degrees(np.angle(p1[4, 0] / p2[4, 0])):.2f}° (teoría 65.53°)")
+xs = np.linspace(0, Ldom, n, endpoint=False)
+for j, (pp, nom) in enumerate([(p1, 'ψ1 (arriba)'), (p2, 'ψ2 (abajo)')]):
+    ax[j + 1].contourf(xs, xs, np.fft.irfft2(pp, (n, n)).T, 14, cmap='RdBu_r')
+    ax[j + 1].set_title(nom, fontsize=9); ax[j + 1].set_xlabel('x / R')
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Los modos 3 a 6 crecen a la tasa que predice la teoría lineal hasta la tercera o cuarta cifra: el modo \(n = 4\), en el máximo teórico, crece con \(\sigma = 0.4142\). El modo \(n = 7\), con \(kR = 1.13 > 1\), no crece por sí mismo: mientras es pequeño, su energía solo oscila, porque sus dos ondas son neutras y su suma bate; en \(t = 10\) es 2.4 veces la inicial, mientras que la del modo 4 se ha multiplicado por \(e^{2\times0.414\times10} \approx 4000\). Más tarde sí aumenta, pero no por inestabilidad: cuando los modos 3 y 4 ya son grandes, el término no lineal \(J(\psi, q)\) los combina y transfiere energía al número de onda \(3 + 4 = 7\). Es el comienzo de la fase no lineal, que la teoría lineal no describe. El desfase entre las capas del modo \(n = 4\) sale de \(65.5^\circ\), el mismo que da la teoría. En los mapas, los remolinos de la capa superior aparecen desplazados respecto a los de abajo, y su tamaño es de algunos radios de deformación.</p>
+
+<h2 id="oceano">Escalas en el océano y en la atmósfera</h2>
+<p><strong>Ejemplos.</strong> Tomamos un océano de dos capas iguales con \(H = 1000\) m y \(g' = 0.01\) m/s² a 35° (\(N = \sqrt{2g'/H} = 4.5\times10^{-3}\) s\(^{-1}\)), con una diferencia de velocidad de 10 cm/s. Para la atmósfera, \(H = 10\) km y \(N = 10^{-2}\) s\(^{-1}\), es decir \(g' = N^2H/2 = 0.5\) m/s², a 45°, con 20 m/s. Son valores ilustrativos; con ellos (bloque de abajo):</p>
+<ul>
+<li>En el océano, \(R \approx 19\) km. La onda que más crece mide unos 185 km y se multiplica por \(e\) en unos 11 días. La cizalla mínima con \(\beta\) es de apenas 1.3 cm/s.</li>
+<li>En la atmósfera, \(R \approx 340\) km. La onda más rápida mide unos 3300 km y crece en alrededor de un día. La cizalla mínima es de unos 3.8 m/s.</li>
+</ul>
+<p>Vallis (fig. 9.16) llega a la misma conclusión con su estimación: la cizalla mínima es mucho menor en el océano que en la atmósfera, y en los dos aumenta rápidamente hacia latitudes bajas. Por eso casi cualquier corriente oceánica con cizalla vertical es baroclínicamente inestable, y los remolinos oceánicos tienen escalas de decenas a cientos de kilómetros. C-R (p. 528) cita los trabajos de Orlanski y Cox (1973), Gill et al. (1974) y Robinson y McWilliams (1974), que confirmaron que la inestabilidad baroclínica es la causa principal de la variabilidad oceánica en esas escalas intermedias.</p>
+<p><strong>Comparación con Eady.</strong> Para la termoclina, Vallis usa \(L_d \approx 100\) km y obtiene un crecimiento de unos 0.026 por día. Con nuestros valores de dos capas, \(R \approx 19\) km y 10 cm/s de diferencia, la onda que más crece se multiplica por \(e\) en unos 11 días, es decir, crece unos 0.09 por día. La diferencia viene sobre todo de la escala: a igual cizalla, la tasa es inversamente proporcional al radio de deformación.</p>
+
+<div class="py" data-titulo="escalas de la inestabilidad en el océano y en la atmósfera"><textarea>
+casos = [("océano", 1000.0, 0.01, 35.0, 0.10), ("atmósfera", 1.0e4, 0.5, 45.0, 20.0)]
+for nom, Hc, gp, latc, dU in casos:
+    fc = 2 * Om * np.sin(np.radians(latc)); bc = 2 * Om * np.cos(np.radians(latc)) / Rt
+    Rc = np.sqrt(gp * Hc) / (2 * fc)
+    sig = (np.sqrt(2) - 1) * (dU / 2) / Rc
+    print(f"{nom}: N = {np.sqrt(2 * gp / Hc):.1e} 1/s, R = {Rc / 1e3:.1f} km, λ_max = 9.76 R = {9.76 * Rc / 1e3:.0f} km, "
+          f"e-pliegue = {1 / sig / 86400:.1f} días, cizalla mínima 2βR² = {2 * bc * Rc**2:.3f} m/s")
+</textarea></div>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En el modelo de Phillips sobre el plano f, ¿qué perturbaciones son estables?</div>
+  <button data-fb="Al contrario: las ondas largas son inestables para cualquier cizalla, aunque crecen despacio.">Las más largas que 2πR</button>
+  <button data-ok data-fb="Correcto: para kR > 1 la velocidad de fase es real. Las ondas más cortas que 2πR no pueden aprovechar la energía potencial del flujo básico.">Las más cortas que 2πR</button>
+  <button data-fb="Sin β no hay umbral de cizalla: siempre hay una banda de ondas inestables.">Todas, si la cizalla es pequeña</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Por qué el efecto beta estabiliza el flujo?</div>
+  <button data-fb="β no cambia la cizalla del flujo básico; cambia el gradiente de vorticidad potencial de cada capa.">Porque reduce la cizalla vertical</button>
+  <button data-ok data-fb="Correcto: con β, el gradiente de vorticidad potencial de la capa inferior, β − U_s/R², solo cambia de signo si la cizalla supera 2βR²; sin cambio de signo no hay inestabilidad.">Porque hace falta más cizalla para que el gradiente de vorticidad potencial cambie de signo</button>
+  <button data-fb="El radio de deformación depende de g', H y f, no de β.">Porque aumenta el radio de deformación</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · ¿Es cuasigeostrófico un remolino oceánico?</span>
+<p>Un remolino de 50 km de radio, con velocidades de 30 cm/s, a 35°N, en una termoclina con \(N = 5\times10^{-3}\) s\(^{-1}\) y \(H = 1000\) m. Calcula el número de Rossby, el radio de deformación \(NH/f_0\), el número de Burger y la escala temporal advectiva, y compárala con \(1/f_0\). ¿Qué términos de la vorticidad potencial importan?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+f35 = 2 * Om * np.sin(np.radians(35)); Lr, Ur, Nr, Hr = 50e3, 0.3, 5e-3, 1000.0
+Ro = Ur / (f35 * Lr); Ldr = Nr * Hr / f35
+print(f"Ro = {Ro:.3f}; Ld = NH/f0 = {Ldr / 1e3:.1f} km; Bu = (Ld/L)² = {(Ldr / Lr)**2:.2f}")
+print(f"T = L/U = {Lr / Ur / 86400:.2f} días, frente a 1/f0 = {1 / f35 / 3600:.2f} h")
+</textarea></div>
+<p>El número de Rossby es de 0.07, así que la aproximación cuasigeostrófica es razonable. El radio de deformación, de unos 60 km, es parecido al tamaño del remolino: el número de Burger es de 1.4, y tanto la vorticidad relativa como el estiramiento pesan en la vorticidad potencial. El remolino evoluciona en unos 2 días, mucho más que \(1/f_0 \approx 3.3\) h, como exige la teoría.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La cizalla mínima según la latitud</span>
+<p>Para el océano de dos capas del ejemplo (\(H = 1000\) m, \(g' = 0.01\) m/s²), calcula el radio de deformación \(R\) y la cizalla mínima \(2\beta R^2\) entre 10° y 50°. Escribe \(2\beta R^2\) en función de \(f\) y \(\beta\) para explicar la tendencia.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+for latq in [10, 20, 30, 40, 50]:
+    fq = 2 * Om * np.sin(np.radians(latq)); bq = 2 * Om * np.cos(np.radians(latq)) / Rt
+    Rq = np.sqrt(0.01 * 1000) / (2 * fq)
+    print(f"{latq:2d}°: R = {Rq / 1e3:5.1f} km, cizalla mínima = {2 * bq * Rq**2 * 100:6.2f} cm/s")
+</textarea></div>
+<p>Con \(R^2 = g'H/(4f^2)\), la cizalla mínima es \(2\beta R^2 = \beta g'H/(2f^2)\). Como \(f\) disminuye hacia el ecuador y \(\beta\) aumenta, el umbral crece rápidamente: unos 0.6 cm/s a 50°, 1.9 cm/s a 30° y 17.6 cm/s a 10°, mientras el radio de deformación pasa de 14 a 62 km. Es la tendencia de la figura 9.16 de Vallis.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · La onda que se vuelve inestable primero</span>
+<p>Para \(\hat\beta = \beta R^2/U_s\) ligeramente menor que 1, ¿en qué \(kR\) se concentra la banda inestable? Usa la función <code>ramas</code> del bloque de tasas de crecimiento con \(\hat\beta = 0.99\) y compara con \(2^{-1/4}\) y con la longitud de onda \(7.47R\) de C-R.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+kh2 = np.linspace(0.6, 1.05, 2000)
+sg2 = np.array([kq * max(np.imag(ramas(kq, 0.99))) for kq in kh2])
+inest = kh2[sg2 > 1e-9]
+print(f"banda inestable: kR en [{inest.min():.3f}, {inest.max():.3f}], máximo en kR = {kh2[sg2.argmax()]:.3f}")
+print(f"2^(-1/4) = {2**-0.25:.3f};  λ = 2π/k = {2 * np.pi / 2**-0.25:.2f} R")
+</textarea></div>
+<p>Con \(\hat\beta = 0.99\), la banda inestable se reduce a un intervalo estrecho alrededor de \(kR = 0.84\), que coincide con \(2^{-1/4} = 0.841\): la primera onda que se vuelve inestable al superar la cizalla crítica mide \(2\pi/0.841 = 7.47\,R\), como da C-R (ec. 17.52). Su número de onda es mayor que el de la onda que más crece en el plano \(f\) (\(0.841\) frente a \(0.644\)): es una onda más corta, de \(7.47\,R\) frente a \(9.76\,R\).</p>
+</details>
+</div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · Intercambiar dos parcelas en la cuña (adaptado de C-R, problema 17-1)</span>
+<p>Un fluido tiene \(\rho = \rho_0[1 - N^2z/g + M^2y/g]\), con isopicnas de pendiente \(s = M^2/N^2\). Se intercambian dos parcelas, una en el origen y otra en \((L, \alpha L)\). Demuestra que la energía potencial liberada es máxima cuando \(\alpha = s/2\), la mitad de la pendiente de las isopicnas, y que vale \(\rho_0N^2L^2s^2/4\) por unidad de volumen.</p>
+<details><summary>Ver solución</summary>
+<p><strong>El cambio de energía.</strong> La parcela 1, de densidad \(\rho_1\), pasa de \(z_1\) a \(z_2\), y la 2 al revés. El cambio de energía potencial por unidad de volumen es \(\Delta E_p = g[\rho_1z_2 + \rho_2z_1 - \rho_1z_1 - \rho_2z_2] = g(\rho_1 - \rho_2)(z_2 - z_1)\).</p>
+<p><strong>Con el perfil dado,</strong> \(\rho_1 - \rho_2 = (\rho_0/g)(N^2\alpha - M^2)L\) y \(z_2 - z_1 = \alpha L\), así que la energía liberada es</p>
+$$-\Delta E_p = \rho_0L^2\alpha\,(M^2 - N^2\alpha).$$
+<p><strong>El máximo.</strong> Es una parábola en \(\alpha\) que se anula en \(\alpha = 0\) (intercambio horizontal, que no cambia la energía) y en \(\alpha = s\) (a lo largo de la isopicna). Es positiva solo entre ambas, en la cuña entre la horizontal y las isopicnas, y es máxima en el medio, \(\alpha = s/2\), donde vale \(\rho_0M^4L^2/(4N^2) = \rho_0N^2L^2s^2/4\). Por eso las perturbaciones baroclínicas que más energía liberan mueven el fluido con trayectorias más inclinadas que la horizontal pero menos que las isopicnas.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+rho0, g, N, M, L, a = sp.symbols('rho_0 g N M L alpha', positive=True)
+rho = lambda y, z: rho0 * (1 - N**2 * z / g + M**2 * y / g)
+dE = g * (rho(0, 0) - rho(L, a*L)) * (a*L - 0)
+lib = sp.simplify(-dE)
+amax = sp.solve(sp.diff(lib, a), a)[0]
+print("liberada =", sp.factor(lib), "  α_max =", amax, "  máx =", sp.simplify(lib.subs(a, amax)))
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · La tapa rígida (adaptado de C-R, problema 16-4)</span>
+<p>Demuestra que suponer una superficie rígida en el modelo cuasigeostrófico de una capa equivale a hacer infinito el radio de deformación externo \(L_d = \sqrt{gH}/f_0\). ¿Cuánto cambia la relación de dispersión de las ondas de Rossby para un remolino de 100 km en un océano de 4000 m de profundidad a latitudes medias?</p>
+<details><summary>Ver solución</summary>
+<p><strong>De dónde sale el término.</strong> En la deducción de la ecuación de una capa, el término \(-\psi/L_d^2\) viene del estiramiento por la superficie libre: en la continuidad, \(\partial_t\eta\) aparece junto a \(H\nabla\cdot\mathbf u\), y con \(\eta = f_0\psi/g\) da \(f_0^2\psi/(gH)\). Con una tapa rígida, \(\eta\) no puede moverse, la continuidad se reduce a \(\nabla\cdot\mathbf u = 0\) en la columna y ese término desaparece. Es lo mismo que tomar \(g \to \infty\) en \(L_d\), es decir \(L_d \to \infty\).</p>
+<p><strong>Las ondas.</strong> Con superficie libre, \(\omega = -\beta k/(k^2 + l^2 + L_d^{-2})\); con tapa rígida, \(\omega = -\beta k/(k^2 + l^2)\). Con \(H = 4000\) m y \(f_0 = 10^{-4}\) s\(^{-1}\), \(L_d \approx 1980\) km. Para una onda de longitud 100 km, \(L_d^{-2}\) es menos de una diezmilésima de \(k^2\), y la frecuencia cambia en menos del 0.01 %. Para el modo barotrópico, la tapa rígida es una aproximación excelente salvo en escalas de miles de kilómetros.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+Ld = np.sqrt(9.81 * 4000) / 1e-4
+k = 2 * np.pi / 100e3
+print(f"L_d = {Ld/1e3:.0f} km;  L_d⁻²/k² = {(1/Ld**2)/k**2:.1e};  cambio en ω = {100*(1 - k**2/(k**2 + Ld**-2)):.4f} %")
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m16-giros.html">← 16 · Circulación forzada por el viento</a><a href="m18-inestabilidades.html">18 · Inestabilidad barotrópica e inercial →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-phillips canvas');
+  const sb = document.getElementById('ph-b');
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function sigma(k, bh) {
+    const Fh = 0.5;
+    const det = (c) => {
+      const a11 = (1 - c) * (-k * k - Fh) + (bh + 1), a12 = (1 - c) * Fh;
+      const a21 = (-1 - c) * Fh, a22 = (-1 - c) * (-k * k - Fh) + (bh - 1);
+      return a11 * a22 - a12 * a21;
+    };
+    const d0 = det(0), d1 = det(1), dm = det(-1);
+    const A2 = (d1 + dm) / 2 - d0, A1 = (d1 - dm) / 2;
+    const disc = A1 * A1 - 4 * A2 * d0;
+    return disc >= 0 ? 0 : k * Math.sqrt(-disc) / (2 * Math.abs(A2));
+  }
+  function dibujar() {
+    const W = cv.clientWidth; if (!(W > 0)) return;
+    const Hh = 300, dpr = window.devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = Hh * dpr;
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+    c.font = '12px ' + css('--sans');
+    const bh = +sb.value; document.getElementById('ph-b-v').textContent = bh.toFixed(2);
+    const x0 = 50, y0 = 18, w = W - x0 - 16, h = Hh - y0 - 40, kmax = 1.2, smax = 0.45;
+    const X = (k) => x0 + w * k / kmax, Y = (s) => y0 + h * (1 - s / smax);
+    c.strokeStyle = css('--muted'); c.lineWidth = 1;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0, y0 + h); c.lineTo(x0 + w, y0 + h); c.stroke();
+    c.fillStyle = css('--muted');
+    for (let k = 0; k <= 1.2001; k += 0.2) c.fillText(k.toFixed(1), X(k) - 8, y0 + h + 14);
+    for (let s = 0; s <= 0.4001; s += 0.1) c.fillText(s.toFixed(1), x0 - 28, Y(s) + 4);
+    c.fillText('k R', x0 + w - 24, y0 + h + 30); c.fillText('σ R / Uₛ', x0 + 4, y0 + 10);
+    // curva del plano f como referencia
+    c.setLineDash([4, 4]); c.strokeStyle = css('--muted'); c.beginPath();
+    for (let i = 1; i <= 400; i++) { const k = kmax * i / 400, s = sigma(k, 0); const px = X(k), py = Y(s); i > 1 ? c.lineTo(px, py) : c.moveTo(px, py); }
+    c.stroke(); c.setLineDash([]);
+    let sm = 0, km = 0, kmin = null, kmx = null;
+    c.strokeStyle = css('--link'); c.lineWidth = 2; c.beginPath();
+    for (let i = 1; i <= 400; i++) {
+      const k = kmax * i / 400, s = sigma(k, bh);
+      if (s > sm) { sm = s; km = k; }
+      if (s > 1e-6) { if (kmin === null) kmin = k; kmx = k; }
+      const px = X(k), py = Y(s); i > 1 ? c.lineTo(px, py) : c.moveTo(px, py);
+    }
+    c.stroke();
+    document.getElementById('ph-lect').textContent = sm > 1e-6
+      ? `β̂ = ${bh.toFixed(2)} · σ máx R/Uₛ = ${sm.toFixed(3)} en kR = ${km.toFixed(2)} · ondas inestables entre kR = ${kmin < 0.02 ? '0' : kmin.toFixed(2)} y ${kmx.toFixed(2)} · línea punteada: plano f`
+      : `β̂ = ${bh.toFixed(2)} · ninguna onda es inestable: la cizalla no supera 2βR²`;
+  }
+  sb.addEventListener('input', dibujar);
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

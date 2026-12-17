@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18 · Inestabilidad barotrópica e inestabilidad inercial · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">18 · Inestabilidad barotrópica e inestabilidad inercial</div>
+  <ol>
+    <li><a href="#intro">Dos clases de inestabilidad</a></li>
+    <li><a href="#rayleigh">La ecuación de Rayleigh-Kuo</a></li>
+    <li><a href="#criterios">Criterios de Rayleigh-Kuo y de Fjørtoft</a></li>
+    <li><a href="#howard">El teorema del semicírculo</a></li>
+    <li><a href="#tramos">Una capa de cizalla resuelta a mano</a></li>
+    <li><a href="#energia">De dónde sale la energía</a></li>
+    <li><a href="#chorro">Un chorro en el plano beta</a></li>
+    <li><a href="#inercial">Inestabilidad inercial y simétrica</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 18</span><h1 id="intro">Inestabilidad barotrópica e inestabilidad inercial</h1></div>
+
+<p class="lead">En el módulo 17 vimos que un flujo con cizalla vertical puede ceder su energía potencial a perturbaciones que crecen: la inestabilidad baroclínica. Aquí estudiamos las otras dos inestabilidades básicas de un flujo geofísico. La <strong>inestabilidad barotrópica</strong> se alimenta de la cizalla horizontal de una corriente, y la <strong>inestabilidad inercial</strong> aparece cuando la vorticidad del flujo se opone a la rotación de la Tierra con suficiente fuerza. Las dos se pueden deducir con las herramientas que ya tenemos.</p>
+
+<p><strong>Local o global.</strong> Cushman-Roisin y Beckers (tabla 17.1) distinguen dos tipos de inestabilidad:</p>
+<ul>
+  <li><strong>Local:</strong> cada partícula actúa por su cuenta, el criterio depende solo de las propiedades del flujo en un punto, no depende de las fronteras y el resultado es catastrófico (vuelco y mezcla). El ejemplo clásico es un fluido más pesado arriba. En un flujo que rota y está estratificado, la inestabilidad local es la <em>inercial</em>.</li>
+  <li><strong>Global:</strong> las partículas actúan en conjunto, formando una onda; el criterio depende del flujo completo y de la longitud de onda, y el crecimiento es gradual, con formación de remolinos. Las inestabilidades barotrópica y baroclínica son de este tipo.</li>
+</ul>
+<p>La inestabilidad baroclínica es un extremo de una inestabilidad mixta, que aparece cuando el flujo tiene cizalla horizontal y vertical a la vez; la barotrópica es el otro extremo, sin cizalla vertical (C-R, p. 516).</p>
+
+<h2 id="rayleigh">La ecuación de Rayleigh-Kuo</h2>
+<p><strong>El planteamiento.</strong> Tomamos un fluido homogéneo y sin fricción, con fondo y superficie planos, en el plano beta, \(f = f_0 + \beta_0 y\). Un flujo horizontal que es uniforme en la vertical sigue siéndolo si no hay fricción vertical (módulo 05), así que el flujo es barotrópico y podemos quitar los términos con \(w\). La continuidad, \(\partial_z w = -(\partial_x u + \partial_y v)\), dice entonces que \(\partial_z w\) no depende de \(z\): \(w\) es lineal en \(z\) y, como se anula arriba y abajo, \(w = 0\) en todo el fluido (C-R, secc. 10.2).</p>
+
+<p><strong>Paso 1: el estado básico.</strong> Una corriente zonal con perfil arbitrario, \(u = \bar u(y)\), \(v = 0\), es solución exacta de las ecuaciones no lineales si la presión está en balance geostrófico con ella, \((f_0 + \beta_0 y)\,\bar u = -\rho_0^{-1}\,d\bar p/dy\) (C-R, ec. 10.3). Es estacionaria porque la advección \(\bar u\,\partial_x\bar u\) se anula: \(\bar u\) no depende de \(x\).</p>
+
+<p><strong>Paso 2: linealizar.</strong> Sumamos una perturbación pequeña, \(u = \bar u + u'\), \(v = v'\), \(p = \bar p + p'\), sustituimos y quitamos los productos de perturbaciones. Lo que queda, después de restar el estado básico, es (C-R, ecs. 10.5):</p>
+$$\frac{\partial u'}{\partial t} + \bar u\frac{\partial u'}{\partial x} + v'\frac{d\bar u}{dy} - (f_0 + \beta_0 y)\,v' = -\frac{1}{\rho_0}\frac{\partial p'}{\partial x},$$
+$$\frac{\partial v'}{\partial t} + \bar u\frac{\partial v'}{\partial x} + (f_0 + \beta_0 y)\,u' = -\frac{1}{\rho_0}\frac{\partial p'}{\partial y}, \qquad \frac{\partial u'}{\partial x} + \frac{\partial v'}{\partial y} = 0.$$
+<p>El término \(v'\,d\bar u/dy\) viene de la advección \(v\,\partial_y u\): la perturbación mueve fluido a través de la corriente y lleva consigo velocidades distintas. En el término de Coriolis del estado básico, \((f_0+\beta_0 y)\bar u\), la parte que no tiene perturbación se cancela con el gradiente de \(\bar p\).</p>
+
+<p><strong>Paso 3: función de corriente.</strong> La continuidad se cumple sola si escribimos \(u' = -\partial_y\psi\), \(v' = \partial_x\psi\). Ahora eliminamos la presión: derivamos la primera ecuación respecto a \(y\), la segunda respecto a \(x\) y restamos la primera de la segunda. Término a término:</p>
+<ul>
+  <li>La derivada temporal y la advección por \(\bar u\) dan \((\partial_t + \bar u\,\partial_x)(\partial_x v' - \partial_y u') = (\partial_t + \bar u\,\partial_x)\nabla^2\psi\). Al derivar \(\bar u\,\partial_x u'\) respecto a \(y\) aparece también \((d\bar u/dy)\,\partial_x u'\).</li>
+  <li>Al derivar \(v'\,d\bar u/dy\) respecto a \(y\) aparecen \((d\bar u/dy)\,\partial_y v'\) y \(v'\,d^2\bar u/dy^2\). Junto con el término anterior, \((d\bar u/dy)(\partial_x u' + \partial_y v') = 0\) por la continuidad, y sobrevive \(-v'\,d^2\bar u/dy^2\) (con signo menos porque restamos esta ecuación).</li>
+  <li>Los términos de Coriolis dan \(\partial_x[(f_0+\beta_0y)u'] + \partial_y[(f_0+\beta_0y)v'] = (f_0+\beta_0 y)(\partial_x u' + \partial_y v') + \beta_0 v' = \beta_0 v'\).</li>
+  <li>La presión desaparece, porque \(\partial_x\partial_y p' = \partial_y\partial_x p'\).</li>
+</ul>
+<p>Con \(v' = \partial_x\psi\) queda una sola ecuación (C-R, ec. 10.7; Vallis, ec. 9.15 con \(\beta\)):</p>
+$$\left(\frac{\partial}{\partial t} + \bar u\frac{\partial}{\partial x}\right)\nabla^2\psi + \left(\beta_0 - \frac{d^2\bar u}{dy^2}\right)\frac{\partial\psi}{\partial x} = 0.$$
+<p>Es la conservación linealizada de la vorticidad absoluta: la perturbación \(\nabla^2\psi\) cambia al ser advectada por \(\bar u\) y al mover fluido a través del gradiente de vorticidad del estado básico. Ese gradiente es \(\frac{d}{dy}\big(f_0 + \beta_0 y - \frac{d\bar u}{dy}\big) = \beta_0 - \bar u''\): el efecto beta y la curvatura del perfil juegan exactamente el mismo papel.</p>
+
+<p><strong>Paso 4: modos normales.</strong> Los coeficientes dependen solo de \(y\), así que probamos \(\psi = \phi(y)\,e^{ik(x - ct)}\). Entonces \(\partial_x \to ik\), \(\partial_t \to -ikc\) y \(\nabla^2\psi \to (\phi'' - k^2\phi)\,e^{ik(x-ct)}\). Al sustituir y dividir entre \(ik\,e^{ik(x-ct)}\) sale la <strong>ecuación de Rayleigh-Kuo</strong> (C-R, ec. 10.9; Vallis, ec. 9.19):</p>
+$$\boxed{\;(\bar u - c)\left(\frac{d^2\phi}{dy^2} - k^2\phi\right) + \left(\beta_0 - \frac{d^2\bar u}{dy^2}\right)\phi = 0\;}$$
+<p>Sin \(\beta_0\) es la ecuación de Rayleigh (1880). En un canal con paredes en \(y = 0\) y \(y = L\), \(v' = ik\phi\,e^{ik(x-ct)}\) debe anularse en ellas: \(\phi(0) = \phi(L) = 0\) (C-R, ec. 10.10). En un dominio infinito se pide que \(\phi\) decaiga.</p>
+
+<p><strong>Paso 5: por qué basta un \(c\) complejo.</strong> El problema es de valores propios: solo hay solución no trivial para ciertos \(c\). Si \(c\) es valor propio con función \(\phi\), al conjugar la ecuación (todos sus coeficientes son reales) vemos que \(c^*\) también lo es, con función \(\phi^*\). Con \(c = c_r + i c_i\), el factor temporal es \(e^{-ikct} = e^{-ikc_rt}\,e^{kc_it}\). Como los valores propios complejos vienen en pares conjugados, a cada modo que decae le corresponde uno que crece. <strong>Cualquier \(c_i \neq 0\) implica inestabilidad</strong>, y la tasa de crecimiento es \(kc_i\) (C-R, p. 294).</p>
+
+<div class="py" data-titulo="de la ecuación de vorticidad linealizada a la de Rayleigh-Kuo, con SymPy"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+x, y, t, k, c, b = sp.symbols('x y t k c beta')
+U = sp.Function('U')(y); phi = sp.Function('phi')(y)
+psi = phi * sp.exp(sp.I * k * (x - c * t))
+lap = sp.diff(psi, x, 2) + sp.diff(psi, y, 2)
+vort = sp.diff(lap, t) + U * sp.diff(lap, x) + (b - sp.diff(U, y, 2)) * sp.diff(psi, x)
+rk = sp.simplify(vort / (sp.I * k * sp.exp(sp.I * k * (x - c * t))))
+objetivo = (U - c) * (sp.diff(phi, y, 2) - k**2 * phi) + (b - sp.diff(U, y, 2)) * phi
+print("ecuación obtenida:", sp.expand(rk))
+print("¿coincide con Rayleigh-Kuo?", sp.simplify(rk - objetivo) == 0)
+
+# comprobación de la eliminación de la presión a partir de las ecuaciones de momento
+f0 = sp.symbols('f_0'); P = sp.Function('p')(x, y, t)
+ps = sp.Function('psi')(x, y, t)
+up, vp = -sp.diff(ps, y), sp.diff(ps, x)
+f = f0 + b * y
+mx = sp.diff(up, t) + U * sp.diff(up, x) + vp * sp.diff(U, y) - f * vp + sp.diff(P, x)
+my = sp.diff(vp, t) + U * sp.diff(vp, x) + f * up + sp.diff(P, y)
+rot = sp.diff(my, x) - sp.diff(mx, y)
+lapps = sp.diff(ps, x, 2) + sp.diff(ps, y, 2)
+esperado = sp.diff(lapps, t) + U * sp.diff(lapps, x) + (b - sp.diff(U, y, 2)) * sp.diff(ps, x)
+print("¿∂x(momento y) − ∂y(momento x) da la ecuación de vorticidad?", sp.simplify(sp.expand(rot - esperado)) == 0)
+</textarea></div>
+
+<h2 id="criterios">Criterios de Rayleigh-Kuo y de Fjørtoft</h2>
+<p>Resolver la ecuación de Rayleigh-Kuo para un perfil arbitrario es difícil, pero se pueden sacar condiciones generales a partir de integrales (C-R, secc. 10.2; Vallis, secc. 9.3).</p>
+
+<p><strong>Paso 1: la identidad integral.</strong> Dividimos la ecuación entre \((\bar u - c)\), que no se anula si \(c_i \neq 0\), multiplicamos por \(\phi^*\) e integramos de pared a pared:</p>
+$$\int_0^L\phi^*\phi''\,dy - k^2\int_0^L|\phi|^2dy + \int_0^L\frac{\beta_0 - \bar u''}{\bar u - c}\,|\phi|^2dy = 0.$$
+<p>Integramos el primer término por partes: \(\int\phi^*\phi''\,dy = [\phi^*\phi']_0^L - \int|\phi'|^2dy\), y el término de frontera se anula porque \(\phi = 0\) en las paredes. Queda (C-R, ec. 10.12):</p>
+$$-\int_0^L\big(|\phi'|^2 + k^2|\phi|^2\big)\,dy + \int_0^L\frac{\beta_0 - \bar u''}{\bar u - c}\,|\phi|^2dy = 0.$$
+
+<p><strong>Paso 2: la parte imaginaria.</strong> La primera integral es real. En la segunda, \(\frac{1}{\bar u - c} = \frac{\bar u - c^*}{|\bar u - c|^2}\), cuya parte imaginaria es \(\frac{c_i}{|\bar u - c|^2}\). La parte imaginaria de toda la expresión es entonces (C-R, ec. 10.13):</p>
+$$c_i\int_0^L\frac{\beta_0 - \bar u''}{|\bar u - c|^2}\,|\phi|^2\,dy = 0.$$
+<p>O \(c_i = 0\), o la integral es cero. Como \(|\phi|^2/|\bar u - c|^2 \geq 0\), la integral solo puede anularse si \(\beta_0 - \bar u''\) cambia de signo en algún punto del dominio. Este es el <strong>criterio de Rayleigh-Kuo</strong> (Kuo, 1949; citado por C-R, p. 295):</p>
+<p class="formula-nota"><em>Condición necesaria de inestabilidad:</em> el gradiente de vorticidad absoluta del flujo básico, \(\beta_0 - \bar u''\), cambia de signo dentro del dominio. Dicho de otra forma, la vorticidad absoluta \(f_0 + \beta_0 y - \bar u'\) tiene un extremo en el interior.</p>
+<p>Sin \(\beta_0\) es el criterio del punto de inflexión de Rayleigh: el perfil \(\bar u(y)\) debe tener un punto de inflexión. Es solo una condición necesaria: hay perfiles que la cumplen y son estables (Vallis, p. 347).</p>
+
+<p><strong>Paso 3: la parte real y el criterio de Fjørtoft.</strong> La parte real de \(\frac{1}{\bar u - c}\) es \(\frac{\bar u - c_r}{|\bar u - c|^2}\), y la de la identidad del paso 1 da (C-R, ec. 10.15):</p>
+$$\int_0^L(\bar u - c_r)\,\frac{\beta_0 - \bar u''}{|\bar u - c|^2}\,|\phi|^2dy = \int_0^L\big(|\phi'|^2 + k^2|\phi|^2\big)dy > 0.$$
+<p>Si hay inestabilidad, la integral del paso 2 es cero. La multiplicamos por \((c_r - \bar u_0)\), con \(\bar u_0\) una constante real cualquiera, y la sumamos a la anterior. El término con \(c_r\) se cancela y queda (C-R, ec. 10.16):</p>
+$$\int_0^L(\bar u - \bar u_0)\,\frac{\beta_0 - \bar u''}{|\bar u - c|^2}\,|\phi|^2dy > 0.$$
+<p>Eso exige que \((\bar u - \bar u_0)(\beta_0 - \bar u'')\) sea positivo en alguna parte. La elección más exigente es tomar \(\bar u_0\) igual al valor de \(\bar u\) donde \(\beta_0 - \bar u''\) se anula (Vallis, p. 347). Si se elige \(\bar u_0\) muy grande o muy negativo, la condición solo repite lo que ya decía Rayleigh-Kuo. Este es el <strong>criterio de Fjørtoft</strong>:</p>
+<p class="formula-nota"><em>Condición necesaria de inestabilidad:</em> \((\bar u - \bar u_0)(\beta_0 - \bar u'') > 0\) en alguna región, con \(\bar u_0 = \bar u(y_0)\) y \(\beta_0 - \bar u''(y_0) = 0\).</p>
+<p>Con \(\beta_0 = 0\) se cumple si la magnitud de la vorticidad tiene un máximo en el interior del dominio, y no en la frontera (Vallis, p. 347). El efecto beta puede estabilizar o desestabilizar: si es lo bastante grande, \(\beta_0 - \bar u''\) no cambia de signo y el flujo queda estable; pero en un chorro hacia el oeste puede crear el cambio de signo que no había (Vallis, p. 347).</p>
+
+<h2 id="howard">El teorema del semicírculo</h2>
+<p>Si el flujo es inestable, ¿qué tan rápido crecen las perturbaciones? Howard (1961) dio una cota en el plano \(f\), \(\beta_0 = 0\) (citado por C-R, p. 296).</p>
+
+<p><strong>Paso 1: cambio de variable.</strong> Escribimos \(\phi = (\bar u - c)\,a\). Resulta que \(a\) es el desplazamiento meridional de las partículas (C-R, nota de la p. 296). Calculamos \(\phi'' = \bar u''a + 2\bar u'a' + (\bar u - c)a''\) y sustituimos en la ecuación de Rayleigh:</p>
+$$(\bar u - c)\big[\bar u''a + 2\bar u'a' + (\bar u - c)a'' - k^2(\bar u - c)a\big] - \bar u''(\bar u - c)a = 0.$$
+<p>Los términos con \(\bar u''\) se cancelan. Lo que queda, \((\bar u - c)^2a'' + 2(\bar u - c)\bar u'a' - k^2(\bar u - c)^2a\), es exactamente (C-R, ec. 10.19):</p>
+$$\frac{d}{dy}\left[(\bar u - c)^2\frac{da}{dy}\right] - k^2(\bar u - c)^2\,a = 0, \qquad a(0) = a(L) = 0.$$
+
+<p><strong>Paso 2: dos integrales.</strong> Multiplicamos por \(a^*\), integramos y pasamos el primer término por partes: \(\int(\bar u - c)^2\big(|a'|^2 + k^2|a|^2\big)dy = 0\). Llamamos \(P = |a'|^2 + k^2|a|^2 > 0\) y desarrollamos \((\bar u - c)^2 = (\bar u - c_r)^2 - c_i^2 - 2ic_i(\bar u - c_r)\). Con \(c_i \neq 0\), las partes real e imaginaria dan (C-R, ecs. 10.20–10.21):</p>
+$$\int_0^L\big[(\bar u - c_r)^2 - c_i^2\big]P\,dy = 0, \qquad \int_0^L(\bar u - c_r)\,P\,dy = 0.$$
+<p>La segunda dice que \(\bar u - c_r\) cambia de signo: la velocidad de fase está entre la mínima y la máxima del flujo, \(U_{\min} \lt c_r \lt U_{\max}\). En algún lugar la onda viaja con la corriente; ese lugar es el <strong>nivel crítico</strong>, donde la onda crece en el sitio y puede tomar energía del flujo (C-R, p. 296). Usando la segunda en la primera, \(\int(\bar u^2 - c_r^2 - c_i^2)P\,dy = 0\) (C-R, ec. 10.22).</p>
+
+<p><strong>Paso 3: la cota.</strong> Partimos de una desigualdad obvia, \(\int(\bar u - U_{\min})(U_{\max} - \bar u)\,P\,dy \geq 0\). Al desarrollar el producto aparecen \(\int\bar u P\), que vale \(c_r\int P\) por la segunda integral, y \(\int\bar u^2P\), que vale \((c_r^2 + c_i^2)\int P\). Queda \(\big[(U_{\max} + U_{\min})c_r - c_r^2 - c_i^2 - U_{\max}U_{\min}\big]\int P \geq 0\), y completando el cuadrado (C-R, ec. 10.26):</p>
+$$\boxed{\;\left(c_r - \frac{U_{\max} + U_{\min}}{2}\right)^2 + c_i^2 \leq \left(\frac{U_{\max} - U_{\min}}{2}\right)^2\;}$$
+<p>En el plano complejo, \(c\) cae dentro de un semicírculo apoyado en el intervalo \([U_{\min}, U_{\max}]\). En particular, \(c_i \leq (U_{\max} - U_{\min})/2\), y la tasa de crecimiento \(kc_i\) queda acotada. En el plano beta la región se agranda un poco hacia el oeste, por la propagación de las ondas de Rossby (Pedlosky, 1987, citado por C-R, ecs. 10.28–10.29).</p>
+
+<h2 id="tramos">Una capa de cizalla resuelta a mano</h2>
+<p>Para un perfil general, la ecuación de Rayleigh no tiene solución analítica. Pero si el perfil es lineal por tramos, \(\bar u'' = 0\) dentro de cada tramo y la ecuación se reduce a \(\phi'' - k^2\phi = 0\), con soluciones exponenciales. La curvatura queda concentrada en las juntas, donde se imponen condiciones de empalme (Vallis, secc. 9.2.1).</p>
+
+<p><strong>El perfil.</strong> En el plano \(f\) tomamos (C-R, ecs. 10.30–10.32):</p>
+$$\bar u = -U \;\;(y \lt -L), \qquad \bar u = U\frac{y}{L}\;\;(|y| \lt L), \qquad \bar u = U\;\;(y \gt L).$$
+<p>La pendiente \(\bar u'\) pasa de 0 a \(U/L\) en \(y = -L\) y vuelve a 0 en \(y = L\): \(\bar u''\) es positiva en la primera junta y negativa en la segunda, y cambia de signo, como pide Rayleigh. El punto de inflexión está en \(y = 0\), donde \(\bar u_0 = 0\), y \(-\bar u''\,\bar u\) es positiva en las dos juntas (\(\bar u'' \gt 0\) donde \(\bar u = -U\), \(\bar u'' \lt 0\) donde \(\bar u = U\)), como pide Fjørtoft.</p>
+
+<p><strong>Paso 1: las condiciones de empalme.</strong> Salen de dos condiciones físicas (Vallis, p. 339):</p>
+<ul>
+  <li><strong>Continuidad de la presión.</strong> La ecuación de Rayleigh se puede escribir como \(\big[(\bar u - c)\phi' - \bar u'\phi\big]' - k^2(\bar u - c)\phi = 0\). Se comprueba derivando: \(\big[(\bar u - c)\phi' - \bar u'\phi\big]' = (\bar u - c)\phi'' - \bar u''\phi\). Al integrar a través de una junta infinitamente delgada, el segundo término no aporta, y queda que <em>\((\bar u - c)\phi' - \bar u'\phi\) es continuo</em> (Vallis, ec. 9.22). Ese término es, salvo un factor, la presión de la perturbación (Vallis, ec. 9.21).</li>
+  <li><strong>Interfaz material.</strong> El desplazamiento \(a = \phi/(\bar u - c)\) debe ser el mismo a ambos lados (Vallis, ec. 9.28). Como aquí \(\bar u\) es continuo, eso equivale a que <em>\(\phi\) es continuo</em>.</li>
+</ul>
+
+<p><strong>Paso 2: la solución en cada tramo.</strong> Para que decaiga lejos de la capa, \(\phi = A\,e^{ky}\) para \(y \lt -L\), \(\phi = B\,e^{ky} + C\,e^{-ky}\) dentro y \(\phi = D\,e^{-ky}\) para \(y \gt L\). Son cuatro constantes, y tenemos cuatro condiciones (dos en cada junta). Forman un sistema lineal homogéneo; solo hay solución no trivial si su determinante es cero. Tras un álgebra tediosa sale la relación de dispersión (C-R, ec. 10.34; Vallis, ec. 9.41):</p>
+$$\boxed{\;\frac{c^2}{U^2} = \frac{(1 - 2kL)^2 - e^{-4kL}}{(2kL)^2}\;}$$
+<p>El bloque de abajo arma el determinante con SymPy y comprueba que da exactamente esta expresión.</p>
+
+<p><strong>Paso 3: qué dice.</strong> \(c^2\) es real. Si es positivo, \(c\) es real y la onda viaja sin crecer. Si es negativo, \(c\) es imaginario puro: la perturbación crece en el sitio, sin propagarse. El umbral \(c^2 = 0\) está en \((1 - 2kL)^2 = e^{-4kL}\), es decir \(kL = 0.639\): las ondas más largas que \(9.83L\) son inestables (C-R, p. 299). La más rápida tiene \(kL = 0.398\), longitud de onda \(15.77L\), unas ocho veces el ancho de la capa, y crece a \(kc_i = 0.201\,U/L\) (C-R, ecs. 10.35–10.36). C-R deja la comprobación de estos números como ejercicio; el bloque la hace.</p>
+
+<p><strong>Por qué crece: dos ondas de borde.</strong> En cada junta, el salto de vorticidad del flujo básico sostiene una <em>onda de borde</em>, que es una onda de Rossby elemental: el salto de vorticidad hace el papel de \(\beta\) (Vallis, p. 341). Una onda de borde aislada es estable: su velocidad es real. Cada una decae lejos de su junta como \(e^{-k|y - y_j|}\), así que solo se sienten entre sí si la onda es larga comparada con el ancho de la capa; de ahí el corte en número de onda. Si las dos ondas van a la misma velocidad y tienen el desfase adecuado, cada una empuja a la otra y forman un solo modo que crece (Vallis, pp. 343–345). Con ese desfase, la perturbación queda inclinada contra la cizalla, como en el mecanismo de Phillips del módulo 17.</p>
+
+<div class="py" data-titulo="relación de dispersión de la capa de cizalla, con SymPy"><textarea>
+from scipy.optimize import brentq, minimize_scalar
+k, c, yv = sp.symbols('k c y')
+A, B, C, D = sp.symbols('A B C D')
+tramos = [A * sp.exp(k * yv), B * sp.exp(k * yv) + C * sp.exp(-k * yv), D * sp.exp(-k * yv)]
+pend = [0, 1, 0]                     # u' en cada tramo, con U = L = 1
+ecs = []
+for y0, (i, j) in [(-1, (0, 1)), (1, (1, 2))]:
+    u0 = y0                          # u es continuo: vale y0 en la junta
+    ecs.append((tramos[i] - tramos[j]).subs(yv, y0))                 # φ continuo
+    pi = (u0 - c) * sp.diff(tramos[i], yv) - pend[i] * tramos[i]
+    pj = (u0 - c) * sp.diff(tramos[j], yv) - pend[j] * tramos[j]
+    ecs.append((pi - pj).subs(yv, y0))                               # presión continua
+M = sp.Matrix([[sp.diff(e, v) for v in (A, B, C, D)] for e in ecs])
+raices = sp.solve(sp.Eq(M.det(), 0), c)
+c2 = ((1 - 2 * k)**2 - sp.exp(-4 * k)) / (2 * k)**2
+print("¿c² del determinante = C-R 10.34?", all(sp.simplify(r**2 - c2) == 0 for r in raices))
+
+c2f = sp.lambdify(k, c2)
+kc = brentq(c2f, 0.3, 1.0)
+tasa = lambda q: q * np.sqrt(max(-c2f(q), 0.0))
+r = minimize_scalar(lambda q: -tasa(q), bounds=(0.05, kc), method='bounded')
+print(f"umbral: kL = {kc:.4f}, longitud de onda = {2*np.pi/kc:.3f} L")
+print(f"más rápida: kL = {r.x:.4f}, λ = {2*np.pi/r.x:.2f} L, k c_i = {tasa(r.x):.4f} U/L, c_i = {tasa(r.x)/r.x:.4f} U")
+
+kk = np.linspace(0.01, 1.2, 400)
+v = np.array([c2f(q) for q in kk])
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.4))
+ax[0].plot(kk, kk * np.sqrt(np.clip(-v, 0, None)), 'C0'); ax[0].set_xlabel('k L'); ax[0].set_ylabel('k cᵢ  (U/L)')
+ax[0].axvline(kc, color='0.5', ls='--'); ax[0].set_title('tasa de crecimiento')
+ax[1].plot(kk, np.sqrt(np.clip(v, 0, None)), 'C1', label='c_r / U')
+ax[1].plot(kk, np.sqrt(np.clip(-v, 0, None)), 'C0', label='c_i / U')
+ax[1].set_xlabel('k L'); ax[1].legend(); ax[1].set_title('velocidad de fase')
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<h2 id="energia">De dónde sale la energía</h2>
+<p>Una perturbación que crece necesita una fuente de energía. En la inestabilidad baroclínica es la energía potencial del flujo básico; en la barotrópica es su energía cinética. Lo podemos ver con las ecuaciones linealizadas del paso 2.</p>
+
+<p><strong>Paso 1.</strong> Multiplicamos la ecuación de \(u'\) por \(u'\), la de \(v'\) por \(v'\) y sumamos. Los términos de Coriolis se cancelan, porque \(-(f_0+\beta_0y)v'u' + (f_0+\beta_0y)u'v' = 0\): la fuerza de Coriolis no hace trabajo. Con \(K' = (u'^2 + v'^2)/2\) queda</p>
+$$\left(\frac{\partial}{\partial t} + \bar u\frac{\partial}{\partial x}\right)K' = -u'v'\frac{d\bar u}{dy} - \frac{1}{\rho_0}\nabla\cdot(p'\mathbf u').$$
+<p>Para el término de presión usamos \(u'\partial_xp' + v'\partial_yp' = \nabla\cdot(p'\mathbf u') - p'\nabla\cdot\mathbf u'\) y la continuidad.</p>
+
+<p><strong>Paso 2.</strong> Integramos sobre una longitud de onda en \(x\) y entre las paredes. El término \(\bar u\,\partial_xK'\) es una derivada exacta en \(x\) (porque \(\bar u\) no depende de \(x\)) y se integra a cero, igual que la divergencia del flujo de presión, porque \(v' = 0\) en las paredes. Queda</p>
+$$\boxed{\;\frac{d}{dt}\iint K'\,dx\,dy = -\iint u'v'\,\frac{d\bar u}{dy}\,dx\,dy\;}$$
+<p>La perturbación gana energía cinética si el flujo de momento \(\overline{u'v'}\) va <em>contra</em> la cizalla: donde \(d\bar u/dy \gt 0\), necesita \(\overline{u'v'} \lt 0\). Eso ocurre cuando las crestas de la perturbación se inclinan contra la cizalla (Vallis, fig. 9.7). Es la misma idea de "inclinarse contra la corriente" que, en el módulo 17, permitía extraer energía potencial.</p>
+
+<h2 id="chorro">Un chorro en el plano beta</h2>
+<p>Ahora resolvemos numéricamente la ecuación de Rayleigh-Kuo para un perfil suave: un chorro zonal \(\bar u = U\,\mathrm{sech}^2(y/L)\), en un canal ancho. Discretizamos \(\phi\) con diferencias finitas y la ecuación queda como un problema de valores propios generalizado, \([\mathrm{diag}(\bar u)\,\mathsf L + \mathrm{diag}(\beta_0 - \bar u'')]\,\boldsymbol\phi = c\,\mathsf L\,\boldsymbol\phi\), donde \(\mathsf L\) es la matriz de \(d^2/dy^2 - k^2\).</p>
+
+<p><strong>Qué dice Rayleigh-Kuo para este chorro.</strong> Con \(\bar u = \mathrm{sech}^2y\) (en unidades de \(U\) y \(L\)), derivando dos veces, \(\bar u'' = 4\,\mathrm{sech}^2y\,\tanh^2y - 2\,\mathrm{sech}^4y\). En el centro vale \(-2\), y alcanza un máximo positivo a los lados. Ese máximo vale exactamente \(2/3\): escribiendo \(s = \mathrm{sech}^2y\) y \(\tanh^2y = 1 - s\), queda \(\bar u'' = 4s - 6s^2\), que es máximo en \(s = 1/3\) y vale \(4/3 - 6/9 = 2/3\). Entonces \(\hat\beta - \bar u''\), con \(\hat\beta = \beta_0L^2/U\), cambia de signo solo si \(\hat\beta \lt 2/3\). Para \(\hat\beta \geq 2/3\) el chorro es estable con certeza.</p>
+
+<div class="demo" id="demo-kuo">
+  <div class="t">Criterios de Rayleigh-Kuo y de Fjørtoft para el chorro \(\bar u = U\,\mathrm{sech}^2(y/L)\)</div>
+  <canvas height="300"></canvas>
+  <div class="ctl">
+    <label>β̂ = β₀L²/U <input type="range" id="kuo-b" min="-1" max="1.2" step="0.01" value="0"> <span id="kuo-b-v">0.00</span></label>
+  </div>
+  <div class="lect" id="kuo-lect"></div>
+</div>
+<p>La curva gruesa es \(\hat\beta - \bar u''\), el gradiente de vorticidad absoluta; la delgada es el perfil del chorro. Con \(\hat\beta\) positivo y grande, la curva queda toda por encima de cero. Con \(\hat\beta\) negativo, que equivale a un chorro hacia el oeste, el criterio se sigue cumpliendo.</p>
+
+<p><strong>El cálculo.</strong> El bloque busca, para cada \(\hat\beta\), el modo más inestable en un rango de números de onda. Con \(\hat\beta = 0\) la tasa máxima es de unos \(0.16\,U/L\), en \(kL \approx 0.9\), con \(c_r \approx 0.45U\), dentro del semicírculo de Howard. Al aumentar \(\hat\beta\) la tasa baja, y desaparece al acercarse a \(2/3\): para este chorro, el criterio de Rayleigh-Kuo está cerca de ser también suficiente. El bloque comprueba además que el modo cumple la identidad integral del paso 2 y que su flujo de momento \(\overline{u'v'}\) va contra la cizalla, como exige el balance de energía.</p>
+
+<div class="py" data-titulo="el chorro sech²: tasas de crecimiento, identidad integral y flujo de momento"><textarea>
+from scipy.linalg import eig
+def modo(kk, bh, n=240, Ly=6.0):
+    yy = np.linspace(-Ly, Ly, n + 2)[1:-1]; h = yy[1] - yy[0]
+    u = 1 / np.cosh(yy)**2
+    upp = 4 * np.tanh(yy)**2 / np.cosh(yy)**2 - 2 / np.cosh(yy)**4
+    D2 = (np.diag(-2 * np.ones(n)) + np.diag(np.ones(n - 1), 1) + np.diag(np.ones(n - 1), -1)) / h**2
+    L = D2 - kk**2 * np.eye(n)
+    w, V = eig(np.diag(u) @ L + np.diag(bh - upp), L)
+    ok = np.isfinite(w); w, V = w[ok], V[:, ok]
+    i = np.argmax(w.imag)
+    return w[i], V[:, i], yy, u, upp, h
+
+ks = np.arange(0.2, 2.01, 0.1)
+fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.4))
+for bh in [0.0, 0.3, 0.6, 0.66]:
+    tasas = [kk * max(modo(kk, bh)[0].imag, 0) for kk in ks]
+    j = int(np.argmax(tasas))
+    print(f"β̂ = {bh:4.2f}: k c_i máx = {tasas[j]:.4f} U/L en kL = {ks[j]:.1f}")
+    ax[0].plot(ks, tasas, label=f'β̂ = {bh}')
+ax[0].set_xlabel('k L'); ax[0].set_ylabel('k cᵢ (U/L)'); ax[0].legend(); ax[0].set_title('chorro sech²')
+
+c, phi, yy, u, upp, h = modo(0.9, 0.0)
+print(f"modo con kL = 0.9: c = {c.real:.4f} + {c.imag:.4f} i")
+print("¿dentro del semicírculo de Howard?", (c.real - 0.5)**2 + c.imag**2 <= 0.25)
+integral = np.sum((0 - upp) * np.abs(phi)**2 / np.abs(u - c)**2) * h
+print(f"∫ (β − u'') |φ|²/|u − c|² dy = {integral:.2e}  (relativo: {integral / (np.sum(np.abs(upp) * np.abs(phi)**2 / np.abs(u - c)**2) * h):.1e})")
+dphi = np.gradient(phi, h)
+uv = -(0.9 / 2) * np.imag(dphi * np.conj(phi))            # promedio en x de u'v'
+uy = np.gradient(u, h)
+print(f"∫ u'v' dū/dy dy = {np.sum(uv * uy) * h:.4f}  (negativo: la perturbación gana energía)")
+ax[1].plot(uv / np.abs(uv).max(), yy, label="u'v' (normalizado)")
+ax[1].plot(uy / np.abs(uy).max(), yy, label='dū/dy (normalizado)')
+ax[1].set_ylim(-4, 4); ax[1].axvline(0, color='0.6', lw=0.8); ax[1].set_ylabel('y / L'); ax[1].legend(fontsize=8)
+ax[1].set_title('el flujo de momento va contra la cizalla')
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<h2 id="inercial">Inestabilidad inercial y simétrica</h2>
+<p>Ahora una inestabilidad local: una partícula desplazada de su posición de equilibrio, ¿regresa o se aleja cada vez más? Si se aleja, todas las demás pueden hacerlo, y el resultado es vuelco y mezcla. Se llama <em>inercial</em> porque la aceleración de la partícula es el centro del proceso, y a veces <em>simétrica</em>, por una simetría de su planteamiento (C-R, secc. 17.2).</p>
+
+<p><strong>El flujo básico.</strong> Una corriente \(v(x, z)\) que no depende de \(y\), en el plano \(f\), en balance geostrófico e hidrostático con una densidad \(\rho(x, z)\) inclinada (C-R, ecs. 17.1):</p>
+$$-f v = -\frac{1}{\rho_0}\frac{\partial p}{\partial x}, \qquad 0 = -\frac{1}{\rho_0}\frac{\partial p}{\partial z} - \frac{g\rho}{\rho_0}.$$
+<p>Al eliminar la presión sale el viento térmico, \(f\,\partial_zv = -(g/\rho_0)\,\partial_x\rho\) (C-R, ec. 17.2). Definimos tres cantidades con unidades de frecuencia al cuadrado, que pueden ser negativas (C-R, ecs. 17.3–17.5):</p>
+$$N^2 = -\frac{g}{\rho_0}\frac{\partial\rho}{\partial z}, \qquad F^2 = f\left(f + \frac{\partial v}{\partial x}\right), \qquad fM = f\frac{\partial v}{\partial z}.$$
+<p>Derivando el balance se obtienen las segundas derivadas de la presión, que aparecerán abajo: de \(\rho_0^{-1}\partial_xp = fv\) salen \(\rho_0^{-1}\partial_x^2p = f\,\partial_xv = F^2 - f^2\) y \(\rho_0^{-1}\partial_x\partial_zp = f\,\partial_zv = fM\); de la hidrostática, \(\rho_0^{-1}\partial_z^2p = -g\rho_0^{-1}\partial_z\rho = N^2\) (C-R, ecs. 17.3–17.5).</p>
+
+<p><strong>Paso 1: el momento geostrófico.</strong> Seguimos una partícula en el plano \((x, z)\), con \(u = dx/dt\). La ecuación de \(v\) sin variaciones en \(y\) es \(dv/dt + fu = 0\), es decir \(\frac{d}{dt}(v + fx) = 0\): la partícula conserva su <strong>momento geostrófico</strong> \(v + fx\) (C-R, ec. 17.8). Si se desplaza \(\delta x\), su velocidad cambia en \(\delta v = -f\,\delta x\) (C-R, ec. 17.9).</p>
+
+<p><strong>Paso 2: las fuerzas sobre la partícula desplazada.</strong> Las ecuaciones de \(u\) y \(w\) para la partícula, sin suponer equilibrio hidrostático porque las aceleraciones verticales pueden ser grandes, son \(\ddot x - fv = -\rho_0^{-1}\partial_xp\) y \(\ddot z = -\rho_0^{-1}\partial_zp - g\rho/\rho_0\) (C-R, ecs. 17.10). Desplazamos la partícula \((\delta x, \delta z)\) sin cambiar su densidad. En su nueva posición, el gradiente de presión es el del entorno, que desarrollamos en serie de Taylor (C-R, ecs. 17.11). Restando el estado de equilibrio quedan (C-R, ecs. 17.12):</p>
+$$\frac{d^2\delta x}{dt^2} - f\,\delta v = -\frac{1}{\rho_0}\left(\frac{\partial^2p}{\partial x^2}\delta x + \frac{\partial^2p}{\partial x\partial z}\delta z\right), \qquad \frac{d^2\delta z}{dt^2} = -\frac{1}{\rho_0}\left(\frac{\partial^2p}{\partial x\partial z}\delta x + \frac{\partial^2p}{\partial z^2}\delta z\right).$$
+<p>Sustituimos \(\delta v = -f\,\delta x\) y las segundas derivadas de la presión. En la primera ecuación, \(f^2\delta x + f\,\partial_xv\,\delta x = F^2\delta x\). Queda un sistema lineal con coeficientes constantes:</p>
+$$\ddot{\delta x} + F^2\,\delta x + fM\,\delta z = 0, \qquad \ddot{\delta z} + fM\,\delta x + N^2\,\delta z = 0.$$
+
+<p><strong>Paso 3: las frecuencias.</strong> Con \(\delta x = X e^{i\omega t}\), \(\delta z = Z e^{i\omega t}\) (C-R, ecs. 17.13–17.14):</p>
+$$(F^2 - \omega^2)X + fM\,Z = 0, \qquad fM\,X + (N^2 - \omega^2)Z = 0.$$
+<p>Hay solución no trivial si el determinante es cero, \((F^2 - \omega^2)(N^2 - \omega^2) = f^2M^2\) (C-R, ec. 17.15), una cuadrática en \(\omega^2\) con raíces (C-R, ec. 17.16):</p>
+$$\omega^2 = \frac{F^2 + N^2 \pm\sqrt{(F^2 - N^2)^2 + 4f^2M^2}}{2}.$$
+<p>El discriminante es siempre positivo, así que las dos raíces \(\omega^2\) son reales. Si alguna es negativa, \(\omega\) es imaginaria y el desplazamiento crece como \(e^{\sqrt{-\omega^2}\,t}\): el flujo es inestable.</p>
+
+<p><strong>Paso 4: dos casos puros.</strong></p>
+<ul>
+  <li><strong>Solo estratificación</strong> (\(F^2 = fM = 0\)): las raíces son \(0\) y \(N^2\). Es estable si \(N^2 \geq 0\); si no, el fluido tiene lo pesado arriba y se vuelca. Es la inestabilidad gravitacional (C-R, ec. 17.17).</li>
+  <li><strong>Solo cizalla horizontal</strong> (\(N^2 = fM = 0\)): las raíces son \(0\) y \(F^2\). Es estable si \(f(f + \partial_xv) \geq 0\), es decir, si la vorticidad absoluta \(f + \partial_xv\) tiene el mismo signo que \(f\). Si la vorticidad relativa es anticiclónica y supera a \(f\) en magnitud, el flujo se mezcla lateralmente: es la <strong>inestabilidad inercial</strong> pura (C-R, ec. 17.18).</li>
+</ul>
+<p><strong>La explicación física del segundo caso</strong> (C-R, fig. 17.1). En el hemisferio norte, una partícula desplazada hacia \(x\) mayor conserva \(v + fx\), así que su velocidad pasa a ser \(v - f\,\delta x\). La del entorno es \(v + \partial_xv\,\delta x\), y la presión del entorno equilibra exactamente el Coriolis de esa velocidad. Si la partícula va más despacio que su entorno, su Coriolis no alcanza a vencer la presión y esta la devuelve. Eso pide \(v - f\delta x \lt v + \partial_xv\,\delta x\), es decir, \(f + \partial_xv \gt 0\). Si no, el Coriolis de la partícula gana y la sigue empujando.</p>
+
+<p><strong>Paso 5: el caso general.</strong> El paso de estable a inestable ocurre cuando una raíz cruza por cero, \(\omega^2 = 0\), y como el producto de las raíces es \(F^2N^2 - f^2M^2\), eso sucede en \(F^2N^2 = f^2M^2\) (C-R, ec. 17.19). La estabilidad exige tres condiciones (C-R, ec. 17.20):</p>
+$$\boxed{\;F^2 \geq 0, \qquad N^2 \geq 0, \qquad F^2N^2 \geq f^2M^2\;}$$
+<p>Las dos primeras son los casos puros. La tercera es la nueva, y no basta sola, porque también se cumpliría con \(F^2\) y \(N^2\) ambos negativos (C-R, nota de la p. 521). Su interpretación: la pendiente de las líneas de momento geostrófico constante es \(F^2/fM\) y la de las líneas de densidad constante es \(fM/N^2\) (C-R, ecs. 17.21–17.22). La tercera condición dice que las líneas de momento deben ser más empinadas que las de densidad. Normalmente lo son, porque la velocidad varía mucho en \(x\) y la densidad mucho en \(z\). Si la cizalla vertical crece, las líneas de densidad se empinan hasta cruzar a las de momento, y entonces una partícula desplazada dentro de la cuña entre las dos familias de líneas es empujada a la vez por la flotabilidad y por el desequilibrio geostrófico. Por eso también se llama <em>inestabilidad de cuña</em> (C-R, pp. 521–522).</p>
+
+<p><strong>Una consecuencia: el número de Richardson.</strong> Si el flujo no tiene cizalla horizontal, \(\partial_xv = 0\), entonces \(F^2 = f^2\), y la tercera condición queda \(f^2N^2 \geq f^2(\partial_zv)^2\), es decir</p>
+$$Ri \equiv \frac{N^2}{(\partial v/\partial z)^2} \geq 1.$$
+<p>Un frente en viento térmico con número de Richardson menor que 1 es inestable aunque esté estratificado de forma estable y tenga vorticidad absoluta del signo de \(f\). Esta es la inestabilidad <em>simétrica</em> en sentido estricto. Se obtiene directamente de la ec. 17.20.</p>
+
+<div class="py" data-titulo="inestabilidad inercial: raíces, umbrales y una partícula en la cuña"><textarea>
+F2, N2, fM, w2 = sp.symbols('F2 N2 fM w2')
+r = sp.solve((F2 - w2) * (N2 - w2) - fM**2, w2)
+print("ω² =", r)
+print("producto de raíces:", sp.expand(r[0] * r[1]), "   suma:", sp.simplify(r[0] + r[1]))
+
+from scipy.integrate import solve_ivp
+f = 2 * 7.292e-5 * np.sin(np.radians(30))
+def particula(F2v, N2v, fMv, x0=1.0, z0=0.0, dias=3):
+    rhs = lambda t, s: [s[2], s[3], -F2v * s[0] - fMv * s[1], -fMv * s[0] - N2v * s[1]]
+    return solve_ivp(rhs, [0, dias * 86400], [x0, z0, 0, 0], max_step=600, rtol=1e-9)
+
+fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.4))
+for vx, col in [(-0.5 * f, 'C0'), (-1.3 * f, 'C3')]:
+    s = particula(f * (f + vx), 0.0, 0.0)
+    ax[0].semilogy(s.t / 86400, np.abs(s.y[0]) + 1e-6, col, label=f'∂v/∂x = {vx/f:+.1f} f')
+    F2v = f * (f + vx)
+    if F2v < 0:
+        g_teo = np.sqrt(-F2v)
+        g_num = np.log(abs(s.y[0][-1]) / abs(s.y[0][len(s.t) // 2])) / (s.t[-1] - s.t[len(s.t) // 2])
+        print(f"cizalla {vx/f:+.1f} f: tasa teórica √(−F²) = {g_teo:.3e} s⁻¹, medida = {g_num:.3e} s⁻¹, e-folding = {1/g_teo/3600:.1f} h")
+ax[0].set_xlabel('días'); ax[0].set_ylabel('|δx|'); ax[0].legend(); ax[0].set_title('cizalla horizontal pura, 30°N')
+
+# un frente sin cizalla horizontal: inestable si Ri = N²/v_z² es menor que 1
+N2v = 1e-5
+for Ri in [2.0, 0.5]:
+    vz = np.sqrt(N2v / Ri)
+    w = np.sort(np.array([complex(q) for q in [sp.N(e.subs({F2: f**2, N2: N2v, fM: f * vz})) for e in r]]).real)
+    print(f"Ri = {Ri}: ω² = {w[0]:.3e}, {w[1]:.3e}  →  {'inestable' if w[0] < 0 else 'estable'}")
+vz = np.sqrt(N2v / 0.5); F2v, fMv = f**2, f * vz
+wm = (F2v + N2v - np.sqrt((F2v - N2v)**2 + 4 * fMv**2)) / 2
+pend_desp = -(F2v - wm) / fMv            # Z/X del modo inestable (ec. 17.14a)
+pend_mom, pend_rho = -F2v / fMv, -fMv / N2v   # dz/dx de las líneas v + fx = cte y ρ = cte
+print(f"pendientes dz/dx: momento {pend_mom:.2e}, desplazamiento {pend_desp:.2e}, densidad {pend_rho:.2e}")
+print("¿el desplazamiento cae entre las dos líneas?", min(pend_mom, pend_rho) < pend_desp < max(pend_mom, pend_rho))
+print(f"pendiente del desplazamiento / pendiente de las isopicnas = {pend_desp / pend_rho:.6f}")
+xs = np.linspace(-1, 1, 10)
+ax[1].plot(xs, pend_mom * xs * 1e3, 'C0', label='v + f x = cte')
+ax[1].plot(xs, pend_rho * xs * 1e3, 'C1', label='ρ = cte')
+ax[1].plot(xs, pend_desp * xs * 1e3, 'C3--', label='modo inestable')
+ax[1].set_xlabel('x (km)'); ax[1].set_ylabel('z (m)'); ax[1].legend(fontsize=8); ax[1].set_title('la cuña, Ri = 0.5')
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>En el primer panel, con una cizalla anticiclónica de \(-0.5f\) la partícula oscila; con \(-1.3f\) la vorticidad absoluta cambia de signo y el desplazamiento crece exponencialmente, a la tasa \(\sqrt{-F^2} = f\sqrt{0.3}\), con un tiempo de crecimiento de 7 horas. En el segundo, el modo inestable del frente con \(Ri = 0.5\) se desplaza dentro de la cuña entre las líneas de momento y las de densidad, como describe C-R (p. 522), pero casi encima de las isopicnas: su pendiente difiere de la de ellas en menos de una parte en mil.</p>
+<p><strong>Por qué casi sobre las isopicnas.</strong> En el océano \(N^2 \gg f^2\) (aquí \(N^2 = 10^{-5}\) s\(^{-2}\) contra \(f^2 \approx 5\times10^{-9}\) s\(^{-2}\)). La raíz inestable es pequeña: como el producto de raíces es \(F^2N^2 - f^2M^2\) y la suma es casi \(N^2\), vale \(\omega^2 \approx (F^2N^2 - f^2M^2)/N^2\). Llevándola a la primera ecuación del paso 3, \(Z/X = -(F^2 - \omega^2)/fM \approx -fM/N^2\), que es justo la pendiente de las isopicnas. Moverse a lo largo de ellas no cuesta trabajo contra la flotabilidad, y es ahí donde el desequilibrio geostrófico puede actuar.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Un perfil de velocidad \(\bar u(y)\) en el plano \(f\) no tiene ningún punto de inflexión. ¿Qué se puede concluir?</div>
+  <button data-ok data-fb="Correcto: si \(\bar u''\) no cambia de signo, la integral de la parte imaginaria no puede anularse y \(c_i\) debe ser cero.">Es estable frente a perturbaciones barotrópicas pequeñas</button>
+  <button data-fb="El criterio de Rayleigh es solo necesario: tenerlo no garantiza inestabilidad, pero no tenerlo sí garantiza estabilidad.">Puede ser inestable si la cizalla es grande</button>
+  <button data-fb="El criterio no depende de la longitud de onda: si no hay inflexión, ninguna onda crece.">Solo las ondas largas son estables</button>
+</div>
+
+<div class="quiz">
+  <div class="q">En el hemisferio norte, una corriente tiene cizalla horizontal \(\partial v/\partial x = -1.2f\) y no tiene estratificación ni cizalla vertical. ¿Qué ocurre?</div>
+  <button data-fb="Con cizalla anticiclónica mayor que \(f\), la vorticidad absoluta tiene signo opuesto a \(f\) y \(F^2 \lt 0\).">Es estable, porque la cizalla es anticiclónica</button>
+  <button data-ok data-fb="Correcto: \(F^2 = f(f - 1.2f) = -0.2f^2 \lt 0\), y las partículas desplazadas se alejan a la tasa \(f\sqrt{0.2}\).">Es inercialmente inestable</button>
+  <button data-fb="La inestabilidad baroclínica necesita cizalla vertical; aquí no la hay.">Es baroclínicamente inestable</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Ondas de borde</span>
+<p>Un perfil tiene velocidad continua y vorticidad discontinua en \(y = 0\): \(\bar u = U_0 + \Omega_1 y\) para \(y \gt 0\) y \(\bar u = U_0 + \Omega_2 y\) para \(y \lt 0\), en el plano \(f\). Con \(\phi = A\,e^{-ky}\) arriba y \(\phi = B\,e^{ky}\) abajo, aplica las dos condiciones de empalme y deduce la velocidad de fase. ¿Puede ser inestable? Compara con Vallis (ec. 9.36).</p>
+<details><summary>Ver solución</summary>
+<p>La continuidad de \(\phi\) en \(y = 0\) da \(A = B\). La de \((\bar u - c)\phi' - \bar u'\phi\), con \(\bar u(0) = U_0\), da \((U_0 - c)(-kA) - \Omega_1A = (U_0 - c)(kA) - \Omega_2A\). Despejando, \(2k(U_0 - c) = \Omega_2 - \Omega_1\), es decir</p>
+$$c = U_0 + \frac{\Omega_1 - \Omega_2}{2k}.$$
+<p>Es la ec. 9.36 de Vallis. \(c\) es real para cualquier \(k\): una onda de borde aislada nunca crece. Como la vorticidad del flujo básico es \(-\Omega\), el salto de vorticidad hace el papel de \(\beta\): compárese con la onda de Rossby, \(c = U - \beta/k^2\). El bloque lo comprueba con SymPy.</p>
+<div class="py" data-titulo="solución 1"><textarea>
+A_, U0, O1, O2, kk, cc = sp.symbols('A U_0 Omega_1 Omega_2 k c')
+arriba = (U0 - cc) * (-kk * A_) - O1 * A_
+abajo = (U0 - cc) * (kk * A_) - O2 * A_
+print("c =", sp.simplify(sp.solve(sp.Eq(arriba, abajo), cc)[0]))
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Fjørtoft para el chorro sech²</span>
+<p>Para \(\bar u = \mathrm{sech}^2y\) con \(\beta_0 = 0\), encuentra los puntos de inflexión y el valor \(\bar u_0\) de la velocidad en ellos. Comprueba que \((\bar u - \bar u_0)(-\bar u'')\) es positivo en alguna región. ¿Dónde?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(s = \mathrm{sech}^2y\), \(\bar u'' = 4s - 6s^2 = 2s(2 - 3s)\), que se anula donde \(s = 2/3\): \(\tanh^2y = 1/3\), \(y_0 = \pm\,\mathrm{artanh}(1/\sqrt3) = \pm 0.658\), y \(\bar u_0 = 2/3\). Para \(|y| \lt y_0\), \(s \gt 2/3\), así que \(\bar u \gt \bar u_0\) y \(\bar u'' \lt 0\): el producto \((\bar u - \bar u_0)(-\bar u'')\) es positivo en todo el núcleo del chorro. Fuera, \(\bar u \lt \bar u_0\) y \(\bar u'' \gt 0\), y el producto también es positivo. Se cumple Fjørtoft: la magnitud de la vorticidad, \(|\bar u'|\), tiene máximos en el interior.</p>
+<div class="py" data-titulo="solución 2"><textarea>
+ys = sp.symbols('y', real=True)
+ub = sp.sech(ys)**2
+y0 = sp.nsolve(sp.diff(ub, ys, 2), ys, 0.6)
+u0 = ub.subs(ys, y0)
+print(f"y0 = {float(y0):.4f}, ū0 = {float(u0):.4f}")
+yy = np.linspace(-4, 4, 801)
+prod = sp.lambdify(ys, (ub - u0) * (-sp.diff(ub, ys, 2)))(yy)
+print("¿(ū − ū0)(−ū'') ≥ 0 en todo el dominio?", bool(np.all(prod >= -1e-12)), "  máximo:", round(float(prod.max()), 4))
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Una corriente con cizalla anticiclónica fuerte</span>
+<p>Una corriente costera a 20°N tiene, en su lado anticiclónico, una cizalla horizontal de \(\partial v/\partial x = -1.5f\), sin cizalla vertical. (a) ¿Es inercialmente estable? (b) Si no, ¿en cuánto tiempo se multiplica por \(e\) un desplazamiento? (c) ¿Qué cizalla vertical haría inestable un frente con \(N = 3\times10^{-3}\) s\(^{-1}\) y sin cizalla horizontal?</p>
+<details><summary>Ver solución</summary>
+<p>(a) \(F^2 = f(f - 1.5f) = -0.5f^2 \lt 0\): es inestable. (b) La tasa es \(\sqrt{0.5}\,f\); con \(f = 4.99\times10^{-5}\) s\(^{-1}\) a 20°N, es \(3.5\times10^{-5}\) s\(^{-1}\), y el tiempo de crecimiento es de unas 7.9 horas: más corto que un periodo inercial, como corresponde a una inestabilidad local. (c) Sin cizalla horizontal hace falta \(Ri \lt 1\), es decir \(|\partial v/\partial z| \gt N = 3\times10^{-3}\) s\(^{-1}\): 3 m/s por cada kilómetro de profundidad.</p>
+<div class="py" data-titulo="solución 3"><textarea>
+f20 = 2 * 7.292e-5 * np.sin(np.radians(20))
+F2v = f20 * (f20 - 1.5 * f20)
+tasa = np.sqrt(-F2v)
+print(f"f = {f20:.3e} s⁻¹, F² = {F2v:.3e} s⁻², tasa = {tasa:.3e} s⁻¹")
+print(f"tiempo de e-folding = {1/tasa/3600:.1f} h; periodo inercial = {2*np.pi/f20/3600:.1f} h")
+print("cizalla vertical crítica =", 3e-3, "s⁻¹ =", 3e-3 * 1000, "m/s por km")
+</textarea></div>
+</details>
+</div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · Cuatro perfiles en el plano f (adaptado de C-R, problema 10-2)</span>
+<p>¿Qué se puede decir de la estabilidad de estos flujos en el plano \(f\)? (a) \(\bar u = U(1 - y^2/L^2)\) en \(-L \le y \le L\); (b) \(\bar u = U\sin(\pi y/L)\) y (c) \(\bar u = U\cos(\pi y/L)\), los dos en \(0 \le y \le L\); (d) \(\bar u = U\tanh(y/L)\) en todo el eje.</p>
+<details><summary>Ver solución</summary>
+<p>Con \(\beta_0 = 0\), Rayleigh pide que \(\bar u''\) cambie de signo y Fjørtoft, que \((\bar u - \bar u_0)(-\bar u'')\) sea positivo en alguna parte, con \(\bar u_0\) la velocidad en el punto de inflexión.</p>
+<ul>
+<li><strong>(a)</strong> \(\bar u'' = -2U/L^2\), de signo constante: estable.</li>
+<li><strong>(b)</strong> \(\bar u'' = -(\pi/L)^2\bar u\), que no cambia de signo dentro del canal (solo se anula en las paredes): estable.</li>
+<li><strong>(c)</strong> \(\bar u'' = -(\pi/L)^2U\cos(\pi y/L)\) cambia de signo en \(y = L/2\), donde \(\bar u_0 = 0\), y \(-\bar u''\bar u = (\pi/L)^2U^2\cos^2(\pi y/L) \ge 0\): pasa los dos criterios necesarios, y los criterios no deciden. El cálculo numérico de abajo no encuentra ninguna onda inestable: es un ejemplo de que cumplir las condiciones necesarias no garantiza la inestabilidad.</li>
+<li><strong>(d)</strong> \(\bar u'' = -(2U/L^2)\tanh(y/L)\,\mathrm{sech}^2(y/L)\) cambia de signo en \(y = 0\), donde \(\bar u_0 = 0\), y \(-\bar u''\bar u = (2U^2/L^2)\tanh^2\mathrm{sech}^2 \gt 0\): pasa los dos criterios. Es la versión suave de la capa de cizalla por tramos de este módulo, y el cálculo numérico sí la encuentra inestable, con un crecimiento máximo \(kc_i \approx 0.19\,U/L\) cerca de \(kL \approx 0.45\).</li>
+</ul>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import scipy.linalg as sl
+import sympy as sp
+def crecimiento(perfil, a, b, n=200, ks=np.linspace(0.05, 6, 50), beta=0.0):
+    y = np.linspace(a, b, n + 2)[1:-1]; h = y[1] - y[0]
+    D2 = (np.diag(-2*np.ones(n)) + np.diag(np.ones(n-1), 1) + np.diag(np.ones(n-1), -1)) / h**2
+    ub, upp = perfil(y); mejor = (0.0, 0.0)
+    for k in ks:
+        Lk = D2 - k*k*np.eye(n)
+        c = sl.eigvals(np.diag(ub) @ Lk + np.diag(beta - upp), Lk)
+        g = k * np.max(c.imag[np.isfinite(c)])
+        if g > mejor[0] + 1e-9: mejor = (g, k)
+    return mejor
+P = np.pi
+print("(a) 1 − y²     :", crecimiento(lambda y: (1 - y*y, -2 + 0*y), -1, 1))
+print("(b) sin(πy)    :", crecimiento(lambda y: (np.sin(P*y), -P*P*np.sin(P*y)), 0, 1))
+print("(c) cos(πy)    :", crecimiento(lambda y: (np.cos(P*y), -P*P*np.cos(P*y)), 0, 1))
+g, k = crecimiento(lambda y: (np.tanh(y), -2*np.tanh(y)/np.cosh(y)**2), -6, 6, n=300, ks=np.linspace(0.05, 1.2, 47))
+print(f"(d) tanh(y)    : k c_i = {g:.3f} en kL = {k:.2f}")
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · Un perfil cúbico en el plano beta (adaptado de C-R, problema 10-3)</span>
+<p>El flujo \(\bar u = U(y/L - 3y^3/L^3)\) ocupa el canal \(-L \le y \le L\) en el plano beta. Demuestra que es estable si \(|U| \lt \beta_0L^2/12\).</p>
+<details><summary>Ver solución</summary>
+<p><strong>Paso 1: Rayleigh-Kuo no basta.</strong> \(\bar u'' = -18Uy/L^3\), así que \(\beta_0 - \bar u'' = \beta_0 + 18Uy/L^3\). Tomemos \(U \gt 0\) (el caso \(U \lt 0\) es el mismo con \(y \to -y\)). Esta expresión se anula en \(y_s = -\beta_0L^3/(18U)\), que está dentro del canal si \(U \gt \beta_0L^2/18\). Rayleigh-Kuo solo garantiza estabilidad para \(U \lt \beta_0L^2/18\), un límite más bajo que el pedido.</p>
+<p><strong>Paso 2: Fjørtoft.</strong> Con \(\bar u_0 = \bar u(y_s)\), la inestabilidad exige \((\bar u - \bar u_0)(\beta_0 - \bar u'') \gt 0\) en alguna parte. Al norte de \(y_s\), el segundo factor es positivo y hace falta \(\bar u(y) \gt \bar u(y_s)\) para algún \(y \gt y_s\); al sur, es negativo y hace falta \(\bar u(y) \lt \bar u(y_s)\) para algún \(y \lt y_s\). En unidades de \(L\), \(\bar u = U(y - 3y^3)\) decrece para \(y \lt -1/3\), crece entre \(-1/3\) y \(1/3\), y tiene su máximo en el canal en \(y = 1/3\), con \(\bar u = 2U/9\).</p>
+<ul>
+<li>Si \(y_s \lt -1/3\), al sur de \(y_s\) \(\bar u\) es mayor que \(\bar u(y_s)\), y esa parte no cumple. Al norte, el mayor valor posible es \(2U/9\): la condición se cumple solo si \(\bar u(y_s) \lt 2U/9\).</li>
+<li>La igualdad \(y - 3y^3 = 2/9\) con \(y \lt -1/3\) tiene la raíz \(y = -2/3\) (\(-2/3 + 3\cdot8/27 = 2/9\)). Así que la condición de Fjørtoft solo se cumple si \(y_s \gt -2/3\).</li>
+</ul>
+<p>Con \(y_s = -\beta_0L^2/(18U)\) en unidades de \(L\), eso es \(\beta_0L^2/(18U) \lt 2/3\), es decir \(U \gt \beta_0L^2/12\). Si \(U \lt \beta_0L^2/12\), no se cumple la condición necesaria y el flujo es estable, como se pedía. Entre \(\beta_0L^2/18\) y \(\beta_0L^2/12\), Fjørtoft decide donde Rayleigh-Kuo no podía.</p>
+<p><strong>Paso 3: cuánto margen deja.</strong> Los dos criterios dan condiciones suficientes de estabilidad, no el umbral exacto. El cálculo numérico de abajo resuelve la ecuación de Rayleigh-Kuo y no encuentra ondas inestables hasta \(U \approx 0.09\,\beta_0L^2\); las primeras aparecen cerca de \(0.1\,\beta_0L^2\), un poco por encima del límite de Fjørtoft (\(0.083\,\beta_0L^2\)).</p>
+<div class="py" data-titulo="problema 2"><textarea>
+y = sp.symbols('y')
+print("raíces de y − 3y³ = 2/9:", sp.solve(sp.Eq(y - 3*y**3, sp.Rational(2, 9)), y))
+for r in [1/18, 1/12, 0.09, 0.10, 0.125]:
+    g, k = crecimiento(lambda y: (r*(y - 3*y**3), r*(-18*y)), -1, 1, n=200, ks=np.linspace(0.1, 5, 50), beta=1.0)
+    print(f"U = {r:.3f} β0 L²:  k c_i máx = {g:.1e}")
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m17-cuasigeostrofia.html">← 17 · Cuasigeostrofía e inestabilidad baroclínica</a><a href="proyecto.html">Proyecto final →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-kuo canvas');
+  const sb = document.getElementById('kuo-b');
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const sech2 = (y) => 1 / (Math.cosh(y) * Math.cosh(y));
+  const upp = (y) => { const s = sech2(y); return 4 * s - 6 * s * s; };
+  function dibujar() {
+    const bh = parseFloat(sb.value);
+    document.getElementById('kuo-b-v').textContent = bh.toFixed(2);
+    const dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth; if (!(W > 0)) return;
+    const Hc = 300;
+    cv.width = W * dpr; cv.height = Hc * dpr;
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, W, Hc);
+    c.font = '12px ' + css('--sans');
+    const x0 = 46, y0 = 12, w = W - 60, h = Hc - 48;
+    const Ymax = 4, Vmin = -1.5, Vmax = 3.4;
+    const X = (v) => x0 + (v - Vmin) / (Vmax - Vmin) * w;
+    const Y = (y) => y0 + (Ymax - y) / (2 * Ymax) * h;
+    c.strokeStyle = css('--muted'); c.lineWidth = 1;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0, y0 + h); c.lineTo(x0 + w, y0 + h); c.stroke();
+    c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(0), y0); c.lineTo(X(0), y0 + h); c.stroke(); c.setLineDash([]);
+    c.fillStyle = css('--muted');
+    for (let v = -1; v <= 3.001; v += 1) c.fillText(v.toFixed(0), X(v) - 4, y0 + h + 14);
+    for (let y = -4; y <= 4.001; y += 2) c.fillText(y.toFixed(0), x0 - 22, Y(y) + 4);
+    c.fillText('y / L', x0 + 4, y0 + 10);
+    // perfil del chorro
+    c.strokeStyle = css('--muted'); c.lineWidth = 1.2; c.beginPath();
+    for (let i = 0; i <= 400; i++) { const y = -Ymax + 2 * Ymax * i / 400, px = X(sech2(y)), py = Y(y); i ? c.lineTo(px, py) : c.moveTo(px, py); }
+    c.stroke();
+    // gradiente de vorticidad absoluta
+    let cambia = false, prev = null, ycero = null;
+    c.strokeStyle = css('--link'); c.lineWidth = 2.2; c.beginPath();
+    for (let i = 0; i <= 800; i++) {
+      const y = -Ymax + 2 * Ymax * i / 800, g = bh - upp(y);
+      if (prev !== null && Math.sign(g) !== Math.sign(prev) && g !== 0) { cambia = true; if (ycero === null) ycero = y; }
+      prev = g;
+      const px = X(Math.max(Vmin, Math.min(Vmax, g))), py = Y(y); i ? c.lineTo(px, py) : c.moveTo(px, py);
+    }
+    c.stroke();
+    let fj = false;
+    if (cambia) {
+      const u0 = sech2(ycero);
+      for (let i = 0; i <= 800; i++) { const y = -Ymax + 2 * Ymax * i / 800; if ((sech2(y) - u0) * (bh - upp(y)) > 1e-9) { fj = true; break; } }
+    }
+    c.fillStyle = css('--link'); c.fillText('β̂ − ū″', X(Math.min(Vmax - 0.6, bh + 2.2)), Y(3.4));
+    c.fillStyle = css('--muted'); c.fillText('ū / U', X(1.02), Y(0.3));
+    document.getElementById('kuo-lect').textContent = !cambia
+      ? `β̂ = ${bh.toFixed(2)} · β̂ − ū″ no cambia de signo: el chorro es estable (Rayleigh-Kuo)`
+      : `β̂ = ${bh.toFixed(2)} · β̂ − ū″ cambia de signo en y = ±${Math.abs(ycero).toFixed(2)} L · Fjørtoft ${fj ? 'también se cumple: la inestabilidad es posible' : 'no se cumple: el chorro es estable'}`;
+  }
+  sb.addEventListener('input', dibujar);
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

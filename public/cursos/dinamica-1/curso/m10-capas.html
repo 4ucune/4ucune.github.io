@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 · Modelos de capas · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">10 · Modelos de capas</div>
+  <ol>
+    <li><a href="#intro">La primera aproximación a la estratificación</a></li>
+    <li><a href="#ecuaciones">Las ecuaciones de dos capas</a></li>
+    <li><a href="#vp">Vorticidad potencial en cada capa</a></li>
+    <li><a href="#modos">Modos barotrópico y baroclínico</a></li>
+    <li><a href="#separadas">Las ecuaciones de cada modo</a></li>
+    <li><a href="#ondas">Ondas en el modelo de dos capas</a></li>
+    <li><a href="#energia">Energía</a></li>
+    <li><a href="#reducida">Gravedad reducida: el modelo de capa y media</a></li>
+    <li><a href="#ncapas">El modelo de n capas</a></li>
+    <li><a href="#numerico">Un ajuste baroclínico</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 10</span><h1 id="intro">Modelos de capas</h1></div>
+
+<p class="lead">Hasta aquí el océano ha sido homogéneo. El océano real está estratificado: una capa cálida y ligera sobre agua fría y densa, separadas por la termoclina. La forma más simple de incluir eso es representar el océano con dos capas de densidad uniforme que no se mezclan. El resultado es sorprendente: el sistema se separa en dos "océanos homogéneos" independientes, uno rápido y otro muy lento, y todo lo aprendido en los módulos 04 a 09 se aplica a cada uno (Apuntes, secc. 3.1; Gill, secc. 6.2–6.3; C-R, cap. 12).</p>
+
+<h2 id="ecuaciones">Las ecuaciones de dos capas</h2>
+<p><strong>Planteamiento.</strong> Una capa superior de densidad \(\rho_1\) y espesor en reposo \(H_1\) descansa sobre otra de densidad \(\rho_2 > \rho_1\) y espesor \(H_2\); la profundidad total es \(H = H_1 + H_2\). La superficie libre está en \(z = \eta\) y la interfase en \(z = -H_1 + \xi\); ambos desplazamientos son positivos hacia arriba (Apuntes, fig. 29). El movimiento es hidrostático y la presión atmosférica se toma como cero.</p>
+
+<p><strong>Paso 1: la presión en cada capa.</strong> Integramos \(\partial p/\partial z = -\rho g\) desde la superficie, donde \(p = 0\). En la capa superior,</p>
+$$p_1 = \int_z^{\eta}\rho_1 g\,dz' = \rho_1 g(\eta - z).$$
+<p>En la capa inferior hay que atravesar primero toda la capa superior y luego la parte de la inferior que queda por encima de \(z\):</p>
+$$p_2 = \int_{-H_1+\xi}^{\eta}\rho_1 g\,dz' + \int_z^{-H_1+\xi}\rho_2 g\,dz' = \rho_1 g\eta + (\rho_2 - \rho_1)g\xi - (\rho_2 - \rho_1)gH_1 - \rho_2 gz.$$
+<p>Los últimos dos términos son la presión del estado de reposo; los que contienen \(\eta\) y \(\xi\) son los debidos al movimiento (Apuntes, ecs. 3.1–3.2).</p>
+
+<p><strong>Paso 2: los gradientes horizontales.</strong> Como \(z\) es una coordenada independiente, su gradiente horizontal es nulo:</p>
+$$\nabla p_1 = \rho_1 g\nabla\eta, \qquad \nabla p_2 = \rho_1 g\nabla\eta + (\rho_2 - \rho_1)g\nabla\xi.$$
+<p>Ninguno de los dos depende de \(z\), así que, si el flujo parte sin cizalla vertical dentro de cada capa, sigue así: la velocidad de cada capa es independiente de la profundidad, aunque las dos capas tengan velocidades distintas (Apuntes, p. 80).</p>
+
+<p><strong>Paso 3: el momento.</strong> Dividiendo cada gradiente por la densidad de su capa y definiendo la <strong>gravedad reducida</strong> \(g' = g(\rho_2 - \rho_1)/\rho_2\) (Gill, ec. 6.2.8),</p>
+$$\frac{D\mathbf{u}_1}{Dt} + f\hat{\mathbf{k}}\times\mathbf{u}_1 = -g\nabla\eta, \qquad \frac{D\mathbf{u}_2}{Dt} + f\hat{\mathbf{k}}\times\mathbf{u}_2 = -\frac{\rho_1}{\rho_2}g\nabla\eta - g'\nabla\xi.$$
+<p>La capa inferior siente la pendiente de la superficie, como la superior, y además la pendiente de la interfase, pero esta última pesada solo por \(g'\). En el océano \(g'/g\) es del orden de \(3\times10^{-3}\) (Gill, p. 121): una interfase inclinada produce la misma fuerza que una superficie libre unas 300 veces menos inclinada.</p>
+
+<p><strong>Paso 4: la continuidad de cada capa.</strong> Integramos \(\nabla\cdot\mathbf{u} + \partial w/\partial z = 0\) sobre el espesor de cada capa, como en el módulo 04. En la capa superior, entre la interfase y la superficie,</p>
+$$w\big|_{\eta} - w\big|_{-H_1+\xi} + (H_1 + \eta - \xi)\,\nabla\cdot\mathbf{u}_1 = 0.$$
+<p>La superficie es una superficie material, \(w = D\eta/Dt\) (módulo 04), y la interfase también lo es: aplicando la misma condición a \(z = -H_1 + \xi\), \(w = D\xi/Dt\) en la interfase (Apuntes, ec. 3.7). Sustituyendo,</p>
+$$\frac{D}{Dt}(\eta - \xi) + (H_1 + \eta - \xi)\,\nabla\cdot\mathbf{u}_1 = 0, \qquad \frac{D\xi}{Dt} + (H_2 + \xi)\,\nabla\cdot\mathbf{u}_2 = 0,$$
+<p>la segunda con fondo plano, donde \(w = 0\) (Apuntes, ecs. 3.8–3.9). Con los espesores instantáneos \(h_1 = H_1 + \eta - \xi\) y \(h_2 = H_2 + \xi\), las dos ecuaciones tienen la forma de la continuidad de aguas someras, \(Dh_k/Dt + h_k\nabla\cdot\mathbf{u}_k = 0\) (Apuntes, ecs. 3.11 y 3.13; C-R, ec. 12.22). Son 6 ecuaciones para 6 incógnitas: \(\mathbf{u}_1\), \(\mathbf{u}_2\), \(\eta\) y \(\xi\).</p>
+
+<h2 id="vp">Vorticidad potencial en cada capa</h2>
+<p>Cada capa se comporta como una capa de aguas someras, así que la deducción del módulo 05 se repite capa por capa (Apuntes, secc. 3.1.1). Para la capa superior escribimos el término advectivo como \((\mathbf{u}_1\cdot\nabla)\mathbf{u}_1 = \nabla(|\mathbf{u}_1|^2/2) + \zeta_1\hat{\mathbf{k}}\times\mathbf{u}_1\), con \(\zeta_1 = \partial v_1/\partial x - \partial u_1/\partial y\):</p>
+$$\frac{\partial u_1}{\partial t} - (f + \zeta_1)v_1 = -\frac{\partial B_1}{\partial x}, \qquad \frac{\partial v_1}{\partial t} + (f + \zeta_1)u_1 = -\frac{\partial B_1}{\partial y}, \qquad B_1 = g\eta + \tfrac12|\mathbf{u}_1|^2.$$
+<p>Derivando la segunda respecto a \(x\), la primera respecto a \(y\) y restando, el gradiente de \(B_1\) desaparece y queda, con \(f\) constante,</p>
+$$\frac{D\zeta_1}{Dt} + (f + \zeta_1)\,\nabla\cdot\mathbf{u}_1 = 0.$$
+<p>La continuidad da \(\nabla\cdot\mathbf{u}_1 = -(1/h_1)\,Dh_1/Dt\). Sustituyendo y dividiendo por \(h_1\),</p>
+$$\frac{1}{h_1}\frac{D\zeta_1}{Dt} - \frac{f + \zeta_1}{h_1^2}\frac{Dh_1}{Dt} = 0 \quad\Longrightarrow\quad \frac{D}{Dt}\left(\frac{f + \zeta_1}{h_1}\right) = 0.$$
+<p>La capa inferior da lo mismo con su espesor \(h_2\) (Apuntes, ecs. 3.17–3.18; C-R, ec. 12.21). La vorticidad potencial se conserva por separado en cada capa: comprimir la capa superior, por ejemplo hundiendo la interfase, cambia su vorticidad relativa aunque la superficie apenas se mueva.</p>
+
+<h2 id="modos">Modos barotrópico y baroclínico</h2>
+<p><strong>Planteamiento.</strong> Linealizamos con fondo plano, suponiendo \(|\eta| \ll H_1\) y \(|\xi| \ll \min(H_1, H_2)\) (Apuntes, ecs. 3.19–3.24):</p>
+$$\frac{\partial\mathbf{u}_1}{\partial t} + f\hat{\mathbf{k}}\times\mathbf{u}_1 = -g\nabla\eta, \qquad \frac{\partial(\eta - \xi)}{\partial t} + H_1\nabla\cdot\mathbf{u}_1 = 0,$$
+$$\frac{\partial\mathbf{u}_2}{\partial t} + f\hat{\mathbf{k}}\times\mathbf{u}_2 = -(g - g')\nabla\eta - g'\nabla\xi, \qquad \frac{\partial\xi}{\partial t} + H_2\nabla\cdot\mathbf{u}_2 = 0,$$
+<p>donde se usó \(\rho_1/\rho_2 = 1 - g'/g\), que se sigue de la definición de \(g'\).</p>
+
+<p><strong>Paso 1: eliminar las velocidades de la capa superior.</strong> Con el operador \(\mathcal{L} = \partial^2/\partial t^2 + f^2\), las ecuaciones de momento dan, como en el módulo 07, \(\mathcal{L}u_1 = -g(\partial^2\eta/\partial x\partial t + f\,\partial\eta/\partial y)\) y \(\mathcal{L}v_1 = -g(\partial^2\eta/\partial y\partial t - f\,\partial\eta/\partial x)\). Aplicando \(\mathcal{L}\) a la continuidad y sustituyendo, los términos con \(f\) se cancelan porque las derivadas cruzadas son iguales:</p>
+$$\frac{\partial}{\partial t}\Big[\mathcal{L}(\eta - \xi) - gH_1\nabla^2\eta\Big] = 0.$$
+<p><strong>Paso 2: lo mismo en la capa inferior.</strong> Ahí la "altura" que empuja es \((1 - g'/g)\eta + (g'/g)\xi\) en vez de \(\eta\), así que</p>
+$$\frac{\partial}{\partial t}\Big[\mathcal{L}\xi - H_2\nabla^2\big((g - g')\eta + g'\xi\big)\Big] = 0$$
+<p>(Apuntes, ecs. 3.27 y 3.30). Son dos ecuaciones acopladas para \(\eta\) y \(\xi\).</p>
+
+<p><strong>Paso 3: buscar soluciones proporcionales.</strong> Probamos \(\xi = \mu\,\eta\), con \(\mu\) constante (Gill, ec. 6.2.11). Las dos ecuaciones se convierten en</p>
+$$(1 - \mu)\,\mathcal{L}\eta = gH_1\nabla^2\eta, \qquad \mu\,\mathcal{L}\eta = H_2(g - g' + g'\mu)\nabla^2\eta.$$
+<p>Ambas tienen que ser la misma ecuación para \(\eta\), así que los cocientes deben coincidir. Llamamos \(c^2\) a ese valor común:</p>
+$$\frac{gH_1}{1 - \mu} = \frac{H_2(g - g' + g'\mu)}{\mu} \equiv c^2.$$
+<p>Con eso, cada modo cumple \(\partial^2\eta/\partial t^2 + f^2\eta = c^2\nabla^2\eta\): la ecuación de Klein-Gordon de los módulos 06 y 07, con \(c^2\) en lugar de \(gH\).</p>
+
+<p><strong>Paso 4: la ecuación para \(c^2\).</strong> De la primera igualdad, \(\mu = 1 - gH_1/c^2\). Sustituyendo en la segunda, \(c^2\mu = H_2(g - g') + g'H_2\mu\):</p>
+$$c^2 - gH_1 = gH_2 - g'H_2 + g'H_2 - \frac{gg'H_1H_2}{c^2} \quad\Longrightarrow\quad c^4 - gH\,c^2 + gg'H_1H_2 = 0$$
+<p>(Apuntes, ec. 3.36; Gill, ec. 6.2.14). Es una cuadrática en \(c^2\):</p>
+$$c^2 = \frac{gH}{2}\left[1 \pm \left(1 - \frac{4g'H_1H_2}{gH^2}\right)^{1/2}\right].$$
+<p><strong>Paso 5: aproximar con \(g'/g\) pequeño.</strong> El término \(\varepsilon = 4g'H_1H_2/(gH^2)\) es a lo sumo \(g'/g\) (el producto \(H_1H_2\) es máximo con \(H_1 = H_2\)), así que \(\sqrt{1-\varepsilon} \approx 1 - \varepsilon/2 - \varepsilon^2/8\). Las dos raíces quedan muy separadas (Gill, ecs. 6.2.18 y 6.2.20):</p>
+$$c_0^2 \approx gH\left(1 - \frac{g'H_1H_2}{gH^2}\right), \qquad c_1^2 \approx \frac{g'H_1H_2}{H}\left(1 + \frac{g'H_1H_2}{gH^2}\right).$$
+<p>Una comprobación sencilla: el producto de las raíces de la cuadrática es exactamente \(c_0^2c_1^2 = gg'H_1H_2\).</p>
+
+<p><strong>Paso 6: la estructura de cada modo.</strong> El cociente \(\mu = \xi/\eta = 1 - gH_1/c^2\) dice cómo se mueve la interfase respecto a la superficie. Para las velocidades, aplicamos \(\mathcal{L}\) a los dos momentos: con \(\xi = \mu\eta\), el forzamiento de la capa inferior es el de la superior multiplicado por \((g - g' + g'\mu)/g\), así que \(u_2/u_1 = 1 - g'/g + (g'/g)\mu\) (Apuntes, ec. 3.39).</p>
+<ul>
+<li><strong>Raíz rápida, \(c_0 \approx \sqrt{gH}\).</strong> \(\mu \approx 1 - H_1/H = H_2/H\): la interfase sube y baja en fase con la superficie, con una amplitud proporcional a su altura sobre el fondo. Y \(u_2/u_1 \approx 1 - g'H_1/(gH) \approx 1\): las dos capas se mueven juntas. Es el <strong>modo barotrópico</strong>, o externo; se comporta como si la estratificación no existiera.</li>
+<li><strong>Raíz lenta, \(c_1 \approx \sqrt{g'H_1H_2/H}\).</strong> \(\mu \approx 1 - gH/(g'H_2) \approx -gH/(g'H_2)\), así que \(\eta/\xi \approx -g'H_2/(gH)\): la superficie se mueve muy poco y en sentido contrario a la interfase. Y \(u_2/u_1 \approx 1 - H/H_2 = -H_1/H_2\): las capas se mueven en sentidos opuestos y el transporte total \(H_1u_1 + H_2u_2\) es nulo. Es el <strong>modo baroclínico</strong>, o interno (Gill, ec. 6.2.21; C-R, p. 349).</li>
+</ul>
+<p>En el océano, el desplazamiento de la superficie asociado al modo baroclínico es del orden de 1/400 del de la interfase, pero basta para que los movimientos baroclínicos se detecten en el nivel del mar (Gill, p. 123, con referencia a Wunsch y Gill, 1976). Los valores típicos de \(c_1\) en el océano son de 2 a 3 m/s (Gill, p. 122), unas cien veces menos que \(c_0\).</p>
+
+<div class="py" data-titulo="los dos modos del sistema de dos capas, con SymPy"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+g, gp, H1, H2, c2, mu = sp.symbols("g g' H_1 H_2 c2 mu", positive=True)
+H = H1 + H2
+# Paso 3: las dos condiciones de proporcionalidad
+cond1 = sp.Eq(g * H1 / (1 - mu), c2)
+cond2 = sp.Eq(H2 * (g - gp + gp * mu) / mu, c2)
+mu_c = sp.solve(cond1, mu)[0]
+print("μ en función de c²:", mu_c)
+cuad = sp.factor(sp.numer(sp.together(cond2.lhs.subs(mu, mu_c) - c2)))
+print("ecuación para c²:", sp.expand(-cuad), "= 0")
+raices = sp.solve(cuad, c2)
+print("producto de las raíces:", sp.simplify(raices[0] * raices[1]))
+
+# Paso 5: desarrollos para g'/g pequeño, escribiendo H como un símbolo (H1 = H − H2)
+Hs_, eps = sp.symbols('H epsilon', positive=True)       # ε = g'/g
+c2_mas = g * Hs_ / 2 * (1 + sp.sqrt(1 - 4 * eps * (Hs_ - H2) * H2 / Hs_**2))
+c2_men = g * Hs_ / 2 * (1 - sp.sqrt(1 - 4 * eps * (Hs_ - H2) * H2 / Hs_**2))
+print("c0² ≈", sp.factor(sp.series(c2_mas, eps, 0, 2).removeO()))
+print("c1² ≈", sp.factor(sp.series(c2_men, eps, 0, 3).removeO()))
+
+# Paso 6: estructura de cada modo, μ = ξ/η = 1 − gH1/c²  y  u2/u1 = 1 − ε + εμ
+for nombre, c2_ in (("barotrópico", c2_mas), ("baroclínico", c2_men)):
+    mu_ = 1 - g * (Hs_ - H2) / c2_
+    ru = 1 - eps + eps * mu_
+    if nombre == "barotrópico":
+        print(f"{nombre}: ξ/η ≈", sp.simplify(sp.series(mu_, eps, 0, 1).removeO()),
+              "   u2/u1 ≈", sp.factor(sp.series(ru, eps, 0, 2).removeO()))
+    else:
+        print(f"{nombre}: η/ξ ≈", sp.factor(sp.series(1 / mu_, eps, 0, 2).removeO()),
+              "   u2/u1 ≈", sp.factor(sp.series(ru, eps, 0, 1).removeO()))
+</textarea></div>
+
+<h2 id="separadas">Las ecuaciones de cada modo</h2>
+<p>Como los modos son independientes, conviene escribir una ecuación para cada uno (Apuntes, pp. 87–88; Gill, secc. 6.3; C-R, secc. 12.4).</p>
+
+<p><strong>El modo baroclínico.</strong> Se hacen dos aproximaciones. La primera usa que en este modo \(|\eta| \ll |\xi|\): en la continuidad de la capa superior se desprecia \(\partial\eta/\partial t\) frente a \(\partial\xi/\partial t\). Es la <strong>aproximación de tapa rígida</strong>; el nombre engaña un poco, porque el gradiente de \(\eta\) se conserva en el momento: una tapa rígida en \(z = 0\) proporcionaría exactamente esa presión (Gill, p. 127). La segunda reemplaza \(\rho_1/\rho_2\) por 1 en el momento de la capa inferior, que es la aproximación de Boussinesq. Quedan</p>
+$$\frac{\partial\mathbf{u}_1}{\partial t} + f\hat{\mathbf{k}}\times\mathbf{u}_1 = -g\nabla\eta, \qquad -\frac{\partial\xi}{\partial t} + H_1\nabla\cdot\mathbf{u}_1 = 0,$$
+$$\frac{\partial\mathbf{u}_2}{\partial t} + f\hat{\mathbf{k}}\times\mathbf{u}_2 = -g\nabla\eta - g'\nabla\xi, \qquad \frac{\partial\xi}{\partial t} + H_2\nabla\cdot\mathbf{u}_2 = 0.$$
+<p>Restando los momentos desaparece \(\eta\). Con la diferencia de velocidades \(\hat{\mathbf{u}} = \mathbf{u}_1 - \mathbf{u}_2\),</p>
+$$\frac{\partial\hat{\mathbf{u}}}{\partial t} + f\hat{\mathbf{k}}\times\hat{\mathbf{u}} = g'\nabla\xi.$$
+<p>Para la continuidad, dividimos la de la capa superior por \(H_1\), la de la inferior por \(H_2\) y restamos:</p>
+$$-\left(\frac{1}{H_1} + \frac{1}{H_2}\right)\frac{\partial\xi}{\partial t} + \nabla\cdot\hat{\mathbf{u}} = 0 \quad\Longrightarrow\quad -\frac{\partial\xi}{\partial t} + \frac{H_1H_2}{H}\nabla\cdot\hat{\mathbf{u}} = 0$$
+<p>(Gill, ecs. 6.3.3 y 6.3.5; C-R, ec. 12.31). Comparadas con las de un océano homogéneo, solo cambian tres cosas: \(-\xi\) ocupa el lugar de \(\eta\), \(g'\) el de \(g\) y la <strong>profundidad equivalente</strong> \(H_1H_2/H\) el de \(H\). Por eso</p>
+$$c_1^2 = \frac{g'H_1H_2}{H}, \qquad a_1 = \frac{c_1}{|f|},$$
+<p>donde \(a_1\) es el <strong>radio de deformación baroclínico</strong>, o interno (C-R, ecs. 12.32–12.33). Si una capa es mucho más gruesa que la otra, \(H_2 \gg H_1\), queda \(c_1^2 \approx g'H_1\): la onda interna es una onda superficial "en cámara lenta", con \(g'\) en lugar de \(g\) (Gill, ec. 6.2.22).</p>
+
+<p><strong>El modo barotrópico.</strong> Aquí \(\eta\) y \(\xi\) son del mismo orden, así que no vale la tapa rígida, pero sí se desprecian los términos con \(g'\), que son pequeños frente a los de \(g\). Con la velocidad media pesada por los espesores, \(\tilde{\mathbf{u}} = (H_1\mathbf{u}_1 + H_2\mathbf{u}_2)/H\), y sumando las continuidades,</p>
+$$\frac{\partial\tilde{\mathbf{u}}}{\partial t} + f\hat{\mathbf{k}}\times\tilde{\mathbf{u}} = -g\nabla\eta, \qquad \frac{\partial\eta}{\partial t} + H\nabla\cdot\tilde{\mathbf{u}} = 0,$$
+<p>exactamente las ecuaciones de un océano homogéneo de profundidad \(H\) (Apuntes, ecs. 3.50–3.51). El sistema de 6 ecuaciones se ha separado en dos sistemas de 3, matemáticamente idénticos: se resuelve cada uno como en los módulos anteriores y se recuperan las velocidades de cada capa a partir de \(\hat{\mathbf{u}}\) y \(\tilde{\mathbf{u}}\).</p>
+
+<div class="demo" id="demo-capas">
+  <div class="t">Los dos modos de un océano de dos capas</div>
+  <canvas width="700" height="380"></canvas>
+  <div class="ctl">
+    <label>H₁ (m) <input type="range" id="c-h1" min="50" max="1500" step="10" value="200"> <span id="c-h1-v"></span></label>
+    <label>Δρ (kg/m³) <input type="range" id="c-dr" min="0.2" max="6" step="0.1" value="2"> <span id="c-dr-v"></span></label>
+  </div>
+  <div class="lect" id="c-lect"></div>
+</div>
+<p>Profundidad total de 4000 m, \(\rho_2 = 1027\) kg/m³ y \(f = 10^{-4}\) s⁻¹. Los valores se calculan con la cuadrática exacta. La superficie del modo baroclínico está exagerada: el factor de exageración aparece en la figura. Las flechas son las velocidades de cada capa en el borde izquierdo de cada panel, para una onda que viaja hacia la derecha: bajo una cresta de la superficie en el barotrópico y bajo una cresta de la interfase en el baroclínico. Su longitud es proporcional a la velocidad; en el baroclínico la de la capa delgada es mayor porque los dos transportes se compensan.</p>
+
+<h2 id="ondas">Ondas en el modelo de dos capas</h2>
+<p>Como las ecuaciones del modo baroclínico son las del océano homogéneo con \(c_1\) en lugar de \(c_0 = \sqrt{gH}\), todas las ondas de los módulos 07 a 09 tienen su versión interna (Apuntes, p. 89). Las ondas de Poincaré baroclínicas cumplen</p>
+$$\omega^2 = f^2 + c_1^2(k^2 + l^2) = f^2\left[1 + a_1^2(k^2 + l^2)\right]$$
+<p>(Apuntes, ec. 3.52), con su velocidad de fase, su velocidad de grupo y la trayectoria de las partículas obtenidas de las del módulo 07 cambiando \(c_0\) por \(c_1\). Lo mismo vale para las ondas de Kelvin internas, que decaen en la escala \(a_1\), y para las ondas de Rossby baroclínicas del módulo 09, que usaban \(c = 2.5\) m/s.</p>
+
+<p><strong>Dos ejemplos.</strong> Las notas comparan una zona somera (\(H = 200\) m, \(H_1 = 30\) m, \(g' = 0.03\) m/s²) con el océano profundo (\(H = 4000\) m, \(H_1 = 200\) m), ambos con \(f = 10^{-4}\) s⁻¹ y una onda de Poincaré de frecuencia \(\omega = 2f\) (Apuntes, pp. 89–90). Para esa frecuencia, la relación de dispersión da \(Ka = \sqrt{3}\), y la velocidad de grupo del módulo 07, \(c_g = c^2K/\omega\), es</p>
+$$c_g = \frac{c^2}{2f}\cdot\frac{\sqrt{3}}{a} = \frac{\sqrt{3}}{2}\,c \approx 0.87\,c.$$
+<p>Las notas dan para \(c_g\) valores de unas \(0.6\,c\) (27, 0.52, 119 y 1.43 m/s), que no salen de la relación de dispersión; el cálculo siguiente da los valores correctos. El resto de los números de las notas coincide.</p>
+
+<div class="py" data-titulo="escalas barotrópicas y baroclínicas en dos ejemplos"><textarea>
+gn, fn = 9.81, 1e-4
+
+def raices_c(H1v, H2v, gpv, gv=gn):
+    Hv = H1v + H2v
+    disc = np.sqrt(1 - 4 * gpv * H1v * H2v / (gv * Hv**2))
+    return np.sqrt(gv * Hv / 2 * (1 + disc)), np.sqrt(gv * Hv / 2 * (1 - disc))
+
+for H1v, H2v in ((30, 170), (200, 3800)):
+    print(f"H = {H1v + H2v} m, H1 = {H1v} m, g' = 0.03 m/s², ω = 2f:")
+    for nombre, cv in zip(("barotrópico", "baroclínico"), raices_c(H1v, H2v, 0.03)):
+        av = cv / fn
+        K = np.sqrt(3) / av                  # de ω² = f²(1 + K²a²) con ω = 2f
+        cg = cv**2 * K / (2 * fn)            # c_g = c² K / ω
+        print(f"   {nombre:12s} c = {cv:7.2f} m/s  a = {av / 1e3:7.1f} km  "
+              f"λ = {2 * np.pi / K / 1e3:7.1f} km  c_g = {cg:7.2f} m/s  (c_g/c = {cg / cv:.3f})")
+</textarea></div>
+
+<p>Los fenómenos baroclínicos tienen escalas de unas pocas decenas de kilómetros y se propagan unas cien veces más despacio que los barotrópicos. Por eso los remolinos de mesoescala, cuya escala la fija el radio de deformación interno, son mucho más pequeños que las escalas barotrópicas.</p>
+
+<p><strong>Observaciones.</strong> Las ondas internas se conocen desde hace siglos. Benjamin Franklin notó en 1762 que, en una lámpara con agua y aceite que se balanceaba en un barco, la superficie del aceite quedaba tranquila mientras la interfase con el agua se agitaba en olas (Gill, p. 122). El "agua muerta", la pérdida de velocidad de los barcos en ciertos fiordos con agua dulce sobre agua salada, la explicó V. Bjerknes como el trabajo que hace el barco al generar ondas en la interfase, y Ekman (1904) lo comprobó en el laboratorio (Gill, p. 123). Frente a San Diego, en 20 m de agua, se observaron ondas internas progresivas de 4 a 10 min de periodo que viajaban a unos 0.2 m/s; con \(g' \approx 0.01\) m/s² y \(H_1\) de 3 a 10 m, la fórmula de \(c_1\) da de 0.15 a 0.22 m/s, de acuerdo con lo observado (Gill, p. 125, con datos de Lee, 1961, y La Fond, 1962).</p>
+
+<p><strong>Seiches internos.</strong> Las ondas internas también forman ondas estacionarias en lagos y fiordos. Sin rotación, el modo más grave de una cuenca de longitud \(L\) tiene periodo \(2L/c\): el tiempo de ir y volver (C-R, ecs. 12.39–12.40). Para el modo interno, \(c_1\) es tan pequeño que el periodo pasa de minutos a días. Mientras el agua de la capa superior va hacia un extremo, la del fondo va hacia el otro, sin cambio apreciable de la superficie (C-R, p. 352). Watson (1904) observó estas oscilaciones de las isotermas en el lago Ness y las explicó así (Gill, p. 126); el ejercicio 1 repite su cálculo.</p>
+
+<h2 id="energia">Energía</h2>
+<p>La energía potencial de una columna de dos capas, medida desde el fondo en \(z = -H\), es</p>
+$$\int_{-H}^{-H_1+\xi}\rho_2 gz\,dz + \int_{-H_1+\xi}^{\eta}\rho_1 gz\,dz = \frac{\rho_1 g}{2}\eta^2 + \frac{(\rho_2 - \rho_1)g}{2}(\xi - H_1)^2 - \frac{\rho_2 gH^2}{2}.$$
+<p>Al desarrollar \((\xi - H_1)^2 = \xi^2 - 2H_1\xi + H_1^2\) aparece un término lineal en \(\xi\). Integrado sobre una cuenca cerrada es nulo, porque el volumen de cada capa se conserva y \(\iint\xi\,dx\,dy = 0\); lo mismo pasa con \(\eta\). Los términos constantes no cambian con el movimiento. Queda la <strong>energía potencial disponible</strong>, la que se puede liberar (C-R, ecs. 12.42–12.44):</p>
+$$E_p = \frac{\rho_0}{2}\iint\left(g\eta^2 + g'\xi^2\right)dx\,dy,$$
+<p>con la aproximación de Boussinesq \(\rho_1 \approx \rho_0\). La energía cinética es \(E_c = (\rho_0/2)\iint(h_1|\mathbf{u}_1|^2 + h_2|\mathbf{u}_2|^2)\,dx\,dy\), y C-R (secc. 12.6) demuestra que \(E_p + E_c\) se conserva. El factor \(g'\) explica por qué una interfase necesita desplazarse mucho más que la superficie para almacenar la misma energía. En el modo baroclínico, con \(\eta/\xi \approx -g'H_2/(gH)\), el cociente entre los dos términos es</p>
+$$\frac{g\eta^2}{g'\xi^2} \approx \frac{g'}{g}\left(\frac{H_2}{H}\right)^2 \ll 1:$$
+<p>casi toda su energía potencial está en la interfase. En el barotrópico ocurre lo contrario: \(g'\xi^2/(g\eta^2) \approx (g'/g)(H_2/H)^2\).</p>
+
+<h2 id="reducida">Gravedad reducida: el modelo de capa y media</h2>
+<p>En muchos problemas de la capa superior del océano, la capa profunda es tan gruesa que apenas se mueve. El <strong>modelo de gravedad reducida</strong>, o de capa y media, lleva eso al límite (Apuntes, secc. 3.2; C-R, p. 343).</p>
+<p><strong>Paso 1: la capa profunda en reposo.</strong> Si \(h_2 \to \infty\) con transporte finito, la continuidad de la capa inferior obliga a que \(\nabla\cdot\mathbf{u}_2 \to 0\), y la única forma de que una capa con espesor variable no tenga divergencia en todas partes es que esté en reposo, \(\mathbf{u}_2 = 0\) (Apuntes, p. 90). Entonces su momento exige que no haya gradiente de presión: \(\nabla p_2 = \rho_1 g\nabla\eta + (\rho_2 - \rho_1)g\nabla\xi = 0\).</p>
+<p><strong>Paso 2: la superficie compensa a la interfase.</strong> Con Boussinesq, eso da \(g\nabla\eta = -g'\nabla\xi\), es decir,</p>
+$$\eta = -\frac{g'}{g}\,\xi + \text{constante}.$$
+<p>Si la interfase se hunde, la superficie sube \(g'/g\) veces lo que se hundió la interfase: sobre una lente de agua ligera el mar está más alto (C-R, p. 343).</p>
+<p><strong>Paso 3: la capa activa.</strong> El gradiente de presión de la capa superior es \(-g\nabla\eta = g'\nabla\xi\). Como su espesor es \(h = H_1 + \eta - \xi \approx H_1 - \xi\) (porque \(|\eta| \ll |\xi|\)), \(\nabla\xi = -\nabla h\) y</p>
+$$\frac{D\mathbf{u}}{Dt} + f\hat{\mathbf{k}}\times\mathbf{u} = -g'\nabla h, \qquad \frac{\partial h}{\partial t} + \nabla\cdot(h\mathbf{u}) = 0$$
+<p>(Apuntes, ecs. 3.58–3.59; C-R, ec. 12.19). Son las ecuaciones de aguas someras con \(g'\) en lugar de \(g\), y solo contienen el modo baroclínico: con \(H_2 \to \infty\), \(c_1^2 = g'H_1H_2/H \to g'H_1\). Es el modelo más usado para estudiar la termoclina con una sola capa activa.</p>
+
+<h2 id="ncapas">El modelo de n capas</h2>
+<p>El modelo de dos capas se generaliza a \(n\) capas de densidades \(\rho_1 \lt \rho_2 \lt \dots \lt \rho_n\) (C-R, secc. 12.2). Llamamos \(\eta_0\) a la superficie libre y \(\eta_k\) al desplazamiento de la interfase que está debajo de la capa \(k\); con fondo plano, \(\eta_n = 0\).</p>
+<p><strong>Paso 1: la presión.</strong> La presión de la capa \(k\) se obtiene sumando, desde arriba, el peso de lo que cambió: la superficie con densidad \(\rho_1\) y cada interfase de encima con su salto de densidad. Es la versión discreta de la relación hidrostática (C-R, ecs. 12.13–12.14):</p>
+$$\frac{p_k}{\rho_k} = \frac{\rho_1}{\rho_k}g\,\eta_0 + \sum_{j=1}^{k-1}\frac{(\rho_{j+1} - \rho_j)}{\rho_k}g\,\eta_j \equiv \sum_{j=0}^{n-1}G_{kj}\,\eta_j .$$
+<p>La matriz \(G\) es triangular inferior: la capa \(k\) solo siente las interfases que tiene encima.</p>
+<p><strong>Paso 2: la continuidad.</strong> El espesor de la capa \(k\) cambia con la diferencia entre su techo y su piso: \(\partial(\eta_{k-1} - \eta_k)/\partial t + H_k\nabla\cdot\mathbf{u}_k = 0\).</p>
+<p><strong>Paso 3: el problema de autovalores.</strong> Sin rotación, para no cargar la notación (con rotación el resultado es el mismo, como en el modelo de dos capas), derivamos la continuidad en el tiempo y usamos \(\partial\mathbf{u}_k/\partial t = -\nabla(p_k/\rho_k)\):</p>
+$$\frac{\partial^2}{\partial t^2}(\eta_{k-1} - \eta_k) = H_k\nabla^2\frac{p_k}{\rho_k}.$$
+<p>En forma matricial, con \(\boldsymbol{\eta} = (\eta_0, \dots, \eta_{n-1})\), la matriz \(D\) que forma las diferencias \(\eta_{k-1} - \eta_k\) y \(\mathsf{H} = \mathrm{diag}(H_1, \dots, H_n)\),</p>
+$$D\,\frac{\partial^2\boldsymbol{\eta}}{\partial t^2} = \mathsf{H}G\,\nabla^2\boldsymbol{\eta} \quad\Longrightarrow\quad \frac{\partial^2\boldsymbol{\eta}}{\partial t^2} = A\,\nabla^2\boldsymbol{\eta}, \qquad A = D^{-1}\mathsf{H}G.$$
+<p>Si \(\boldsymbol{\eta}\) es un vector propio de \(A\) con valor propio \(c^2\), cada componente cumple la ecuación de onda con velocidad \(c\). Hay \(n\) modos, uno por cada grado de libertad (Gill, p. 121; C-R, p. 350): uno barotrópico y \(n - 1\) baroclínicos. Para \(n = 2\), la ecuación característica de \(A\) es exactamente la cuadrática del apartado anterior (traza \(gH\), determinante \(gg'H_1H_2\)), y el bloque siguiente lo comprueba.</p>
+<p><strong>Hacia la estratificación continua.</strong> Si el océano se divide en muchas capas finas, de espesor \(\Delta h\), con saltos de densidad iguales, la frecuencia de flotabilidad es \(N^2 \approx g'/\Delta h\) (C-R, ec. 12.17). En el límite de infinitas capas hay infinitos modos, y en el módulo 11 se deduce que, para \(N\) constante, el modo baroclínico \(m\) viaja a \(NH/(m\pi)\) (Gill, p. 155). El cálculo con capas converge a ese valor.</p>
+
+<div class="py" data-titulo="los modos de un modelo de n capas"><textarea>
+def modos_capas(Hs, rho, gv=9.81):
+    """Velocidades c de los modos y vectores (η0, η1, ..., η_{n-1})."""
+    Hs, rho = np.asarray(Hs, float), np.asarray(rho, float)
+    n = len(Hs)
+    G = np.zeros((n, n))
+    for k in range(n):
+        G[k, 0] = gv * rho[0] / rho[k]
+        for j in range(1, k + 1):
+            G[k, j] = gv * (rho[j] - rho[j - 1]) / rho[k]
+    D = np.eye(n) - np.eye(n, k=1)            # (Dη)_k = η_{k-1} − η_k
+    A = np.linalg.solve(D, np.diag(Hs) @ G)
+    val, vec = np.linalg.eig(A)
+    orden = np.argsort(-val.real)
+    return np.sqrt(val.real[orden]), vec[:, orden].real, G
+
+# 1) dos capas: la matriz reproduce la cuadrática
+r1 = 1027.0
+r2 = r1 / (1 - 0.03 / 9.81)                   # g' = g(ρ2 − ρ1)/ρ2 = 0.03 m/s²
+c_mat, _, _ = modos_capas([200, 3800], [r1, r2])
+print("dos capas, matriz:    ", np.round(c_mat, 4))
+print("dos capas, cuadrática:", np.round(raices_c(200, 3800, 0.03), 4))
+
+# 2) N constante con cada vez más capas: tiende a NH/(mπ)
+Hv, Nv = 4000.0, 2e-3
+print(f"\nN = {Nv} s⁻¹, H = {Hv:.0f} m;  NH/(mπ) = {np.round(Nv * Hv / np.pi / np.arange(1, 4), 3)} m/s")
+for n in (2, 5, 10, 20, 50):
+    dh = Hv / n
+    gpk = Nv**2 * dh                          # salto entre capas: N² ≈ g'/Δh
+    rho = np.empty(n); rho[0] = 1025.0
+    for k in range(1, n):
+        rho[k] = rho[k - 1] / (1 - gpk / 9.81)
+    c_n, V, G = modos_capas(np.full(n, dh), rho)
+    print(f"   {n:3d} capas: barotrópico {c_n[0]:6.1f} m/s;  baroclínicos {np.round(c_n[1:4], 3)} m/s")
+
+# estructura vertical de los tres primeros modos baroclínicos con 50 capas
+z = -(np.arange(n) + 0.5) * dh
+fig, ax = plt.subplots(1, 2, figsize=(7, 3.6), sharey=True)
+for m in (1, 2, 3):
+    p = G @ V[:, m]                           # presión (∝ velocidad horizontal) en cada capa
+    ax[0].plot(p / np.abs(p).max(), z, label=f'modo {m}')
+    e = V[1:, m]                              # desplazamiento de las interfases
+    ax[1].plot(np.append(e, 0) / np.abs(e).max(), -np.arange(1, n + 1) * dh, label=f'modo {m}')
+ax[0].set_xlabel('velocidad horizontal (normalizada)'); ax[0].set_ylabel('z (m)')
+ax[1].set_xlabel('desplazamiento de las interfases (normalizado)')
+for a_ in ax: a_.axvline(0, color='gray', lw=0.6); a_.legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Con dos capas, la matriz y la cuadrática dan las mismas velocidades. Con \(N\) constante, el modo baroclínico 1 pasa de 2.83 m/s con 2 capas a 2.55 m/s con 10 y coincide con \(NH/\pi = 2.546\) m/s a partir de unas 50 capas; los modos superiores necesitan más capas para converger. En la figura, la velocidad horizontal del modo \(m\) cambia de signo \(m\) veces en la vertical, y el desplazamiento de las interfases es máximo donde la velocidad cambia de signo. Es la estructura que el módulo 11 obtendrá con la estratificación continua.</p>
+
+<h2 id="numerico">Un ajuste baroclínico</h2>
+<p>El modelo numérico resuelve las 6 ecuaciones lineales de dos capas en una dimensión, sin las aproximaciones de tapa rígida ni de Boussinesq, con \(H_1 = 200\) m, \(H_2 = 3800\) m, \(g' = 0.02\) m/s² y \(f = 10^{-4}\) s⁻¹. Partimos del reposo con la interfase en escalón: 50 m más alta a un lado que al otro y la superficie plana. Es el problema de Rossby del módulo 06, ahora en la interfase. Se usa una malla escalonada como la del módulo 08, con el paso de tiempo limitado por la onda barotrópica rápida, y la rotación de Coriolis se aplica de forma exacta en cada paso. Al final se promedia sobre un periodo inercial para quitar las oscilaciones inerciales que quedan.</p>
+<p>La teoría predice que la interfase termina con la forma del módulo 06, \(\xi = \xi_0\,\mathrm{sgn}(x)(1 - e^{-|x|/a_1})\), con \(a_1 \approx 19.5\) km, y que el chorro geostrófico de la capa superior es \(v_1 = (H_2/H)\,\hat{v}\), con \(\hat{v} = (g'/f)\,\partial\xi/\partial x\).</p>
+
+<div class="py" data-titulo="ajuste geostrófico de la interfase en un modelo de dos capas"><textarea>
+g_, gp_, H1_, H2_, f_ = 9.81, 0.02, 200.0, 3800.0, 1e-4
+H_ = H1_ + H2_
+c1_ = np.sqrt(gp_ * H1_ * H2_ / H_); a1_ = c1_ / f_; c0_ = np.sqrt(g_ * H_)
+Lx, dx = 2000e3, 4e3
+nx = int(Lx / dx)
+xc = (np.arange(nx) + 0.5) * dx - Lx / 2              # puntos de η y ξ
+dt = 0.4 * dx / c0_                                   # CFL de la onda barotrópica
+Tin = 2 * np.pi / f_
+ns, nper = int(2 * Tin / dt), int(Tin / dt)
+
+xi0 = 50.0
+xi = xi0 * np.sign(xc); eta = np.zeros(nx)
+u1 = np.zeros(nx + 1); v1 = np.zeros(nx + 1); u2 = np.zeros(nx + 1); v2 = np.zeros(nx + 1)
+cr, sr = np.cos(f_ * dt), np.sin(f_ * dt)
+xim = np.zeros(nx); v1m = np.zeros(nx + 1); v2m = np.zeros(nx + 1)
+for n in range(ns):
+    dxi = -H2_ * np.diff(u2) / dx * dt                # continuidad de la capa inferior
+    eta += -H1_ * np.diff(u1) / dx * dt + dxi         # la superior cambia η − ξ
+    xi += dxi
+    p1 = np.zeros(nx + 1); p2 = np.zeros(nx + 1)
+    p1[1:-1] = -g_ * np.diff(eta) / dx
+    p2[1:-1] = -(g_ - gp_) * np.diff(eta) / dx - gp_ * np.diff(xi) / dx
+    for u, v, p in ((u1, v1, p1), (u2, v2, p2)):
+        u += p * dt
+        un, vn = cr * u + sr * v, -sr * u + cr * v    # rotación exacta de Coriolis
+        u[:], v[:] = un, vn
+        u[0] = u[-1] = 0.0                            # paredes
+    if n >= ns - nper:
+        xim += xi / nper; v1m += v1 / nper; v2m += v2 / nper
+
+teo = xi0 * np.sign(xc) * (1 - np.exp(-np.abs(xc) / a1_))
+k = np.where((xc > 0) & (xim >= xi0 * (1 - np.exp(-1))))[0][0]
+x_e = np.interp(xi0 * (1 - np.exp(-1)), xim[k - 1:k + 1], xc[k - 1:k + 1])
+i40 = np.argmin(np.abs(xc - 40e3))
+vh = gp_ / f_ * xi0 / a1_
+print(f"c1 = {c1_:.2f} m/s, a1 = {a1_ / 1e3:.1f} km, {ns} pasos")
+print(f"anchura del ajuste (ξ = (1 − 1/e)ξ0): {x_e / 1e3:.1f} km   (teoría: a1 = {a1_ / 1e3:.1f} km)")
+print(f"error cuadrático medio frente a la teoría en |x| < 300 km: {np.sqrt(np.mean((xim - teo)[np.abs(xc) < 300e3]**2)):.2f} m de {xi0:.0f} m")
+print(f"η/ξ en x = 40 km: {eta[i40] / xi[i40]:.5f}   (teoría −g'H2/(gH) = {-gp_ * H2_ / (g_ * H_):.5f})")
+print(f"chorro: v1 máx = {np.abs(v1m).max():.3f} m/s (teoría {H2_ / H_ * vh:.3f}),  v2 máx = {np.abs(v2m).max():.4f} m/s (teoría {H1_ / H_ * vh:.4f})")
+
+xu = np.arange(nx + 1) * dx - Lx / 2
+fig, ax = plt.subplots(3, 1, figsize=(7, 6.6), sharex=True)
+ax[0].plot(xc / 1e3, xi0 * np.sign(xc), color='gray', lw=0.8, label='inicial')
+ax[0].plot(xc / 1e3, xim, label='modelo (promedio del último periodo inercial)')
+ax[0].plot(xc / 1e3, teo, '--', label='teoría')
+ax[0].set_ylabel('ξ (m)'); ax[0].legend(fontsize=8)
+ax[1].plot(xc / 1e3, eta * 100); ax[1].set_ylabel('η (cm)')
+ax[2].plot(xu / 1e3, v1m, label='v₁ (capa superior)'); ax[2].plot(xu / 1e3, v2m, label='v₂ (capa inferior)')
+ax[2].set_ylabel('v (m/s)'); ax[2].set_xlabel('x (km)'); ax[2].legend(fontsize=8)
+ax[2].set_xlim(-200, 200)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El modelo reproduce la teoría. La interfase se ajusta en una franja de unos 20 km, igual al radio de deformación interno, y no en los 2000 km del radio externo. La superficie se inclina en sentido contrario a la interfase, con un cociente que coincide con \(-g'H_2/(gH)\) a la tercera cifra. El chorro de la capa superior, de casi 0.5 m/s, va acompañado de una corriente débil y opuesta en la capa profunda, que según la teoría es \(H_2/H_1 = 19\) veces menor; en el modelo es unas 17 veces menor, y el transporte total es casi nulo. El desacuerdo en \(v_2\) se debe a la parte barotrópica que el escalón inicial también excita y que sigue rebotando en las paredes.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">En el modo baroclínico de un océano de dos capas, la interfase se hunde 40 m bajo un remolino. ¿Qué hace la superficie del mar?</div>
+  <button data-fb="La superficie sí se mueve, aunque poco: es lo que permite verlo con altímetros.">Nada</button>
+  <button data-ok data-fb="Correcto: η/ξ ≈ −g'H2/(gH), así que sube unos pocos centímetros (Gill, ec. 6.2.21).">Sube unos centímetros</button>
+  <button data-fb="Bajar en fase con la interfase es lo que ocurre en el modo barotrópico, no en el baroclínico.">Baja unos centímetros</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Por qué el radio de deformación interno es mucho menor que el externo?</div>
+  <button data-ok data-fb="Correcto: c1² = g'H1H2/H con g' ≈ 0.003g, frente a c0² = gH.">Porque g' es mucho menor que g</button>
+  <button data-fb="f es el mismo para los dos modos; lo que cambia es la velocidad de las ondas.">Porque f es mayor para el modo interno</button>
+  <button data-fb="La profundidad equivalente H1H2/H es menor que H, pero el factor dominante es g'/g.">Porque la capa superior es delgada</button>
+</div>
+
+<div class="quiz">
+  <div class="q">En el modelo de gravedad reducida, ¿qué modo se pierde?</div>
+  <button data-ok data-fb="Correcto: con la capa profunda en reposo e infinitamente gruesa, la velocidad media es nula y solo queda el modo baroclínico.">El barotrópico</button>
+  <button data-fb="Es al revés: el modelo de capa y media solo contiene el modo baroclínico.">El baroclínico</button>
+  <button data-fb="Se pierde uno: queda una sola capa activa con g' en lugar de g.">Ninguno</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · El seiche interno del lago Ness (Gill, p. 126)</span>
+<p>Watson (1904) usó \(g' \approx 2.6\times10^{-3}\) m/s², \(H_1 \approx 60\) m, \(H_2 \approx 120\) m y una longitud de 40 km. Calcula el periodo del seiche interno más grave, sin rotación, y compáralo con el del seiche superficial de la misma cuenca. ¿Por qué se puede ignorar la rotación en el modo superficial y no tanto en el interno, a unos 57°N?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+gp1, h1, h2, L1 = 2.6e-3, 60.0, 120.0, 40e3
+c_int = np.sqrt(gp1 * h1 * h2 / (h1 + h2))
+c_ext = np.sqrt(9.81 * (h1 + h2))
+f57 = 2 * 7.2921e-5 * np.sin(np.radians(57))
+print(f"c interno = {c_int:.3f} m/s → periodo 2L/c = {2 * L1 / c_int / 3600:.1f} h")
+print(f"c superficial = {c_ext:.1f} m/s → periodo 2L/c = {2 * L1 / c_ext / 60:.1f} min")
+print(f"periodo inercial a 57°N = {2 * np.pi / f57 / 3600:.1f} h;  a1 = {c_int / f57 / 1e3:.1f} km,  a0 = {c_ext / f57 / 1e3:.0f} km")
+</textarea></div>
+<p>El seiche interno tiene un periodo de unas 69 h, como obtuvo Watson ("68 h, del mismo orden que el observado"); el superficial, de unos 32 min. El superficial es mucho más corto que el periodo inercial, de unas 14 h, y su radio de deformación (unos 350 km) es mucho mayor que el lago, así que la rotación no lo afecta. El interno dura varios periodos inerciales y su radio de deformación, de unos 2.6 km, es comparable con el ancho de un lago alargado: la rotación sí importa, y el seiche deja de ser una onda estacionaria de gravedad pura: pasa a ser una superposición de ondas inercio-gravitatorias internas, con puntos anfidrómicos donde la amplitud se anula (C-R, p. 352).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Un remolino cálido visto desde un satélite</span>
+<p>En un remolino anticiclónico, la termoclina se hunde 150 m respecto a sus alrededores. Con un modelo de gravedad reducida y \(g' = 0.02\) m/s², ¿cuánto sube el nivel del mar en su centro? Si el hundimiento se reparte en un radio de 50 km a 30°N, estima la velocidad geostrófica de la capa superior.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+gp2, dxi, R2 = 0.02, 150.0, 50e3
+f30 = 2 * 7.2921e-5 * np.sin(np.radians(30))
+deta = gp2 / 9.81 * dxi
+print(f"subida del nivel del mar: {deta * 100:.1f} cm")
+print(f"velocidad geostrófica ≈ g Δη / (f R) = {9.81 * deta / (f30 * R2):.2f} m/s")
+</textarea></div>
+<p>La superficie sube \((g'/g)\cdot 150 \approx 31\) cm, perfectamente medible con altimetría. La velocidad geostrófica, estimada con la pendiente media de la superficie, es de unos 0.8 m/s, típica de un remolino intenso. Como la superficie es más alta en el centro, el balance geostrófico da una circulación anticiclónica: en el sentido de las agujas del reloj en el hemisferio norte.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Un océano de tres capas</span>
+<p>Con capas de 100, 400 y 3500 m y densidades de 1025.0, 1026.5 y 1027.5 kg/m³, calcula las velocidades de los tres modos y la estructura vertical de cada uno. Comprueba que en los modos baroclínicos el transporte total, \(\sum_k H_k u_k\), es prácticamente nulo.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+Hs3, rho3 = [100.0, 400.0, 3500.0], [1025.0, 1026.5, 1027.5]
+c3, V3, G3 = modos_capas(Hs3, rho3)
+for m in range(3):
+    p = G3 @ V3[:, m]                        # velocidad de cada capa ∝ su presión
+    e = V3[:, m] / np.abs(V3[:, m]).max()
+    transp = np.dot(Hs3, p) / np.dot(Hs3, np.abs(p))
+    print(f"modo {m}: c = {c3[m]:7.3f} m/s;  velocidad por capa ∝ {np.round(p / np.abs(p).max(), 3)};"
+          f"  desplazamientos (η0, η1, η2) ∝ {np.round(e, 4)};  transporte relativo = {transp:.4f}")
+</textarea></div>
+<p>El modo barotrópico viaja a unos 198 m/s, con la misma velocidad en las tres capas y las interfases moviéndose en fase con la superficie. Los dos modos baroclínicos viajan a unos 2.1 y 1.0 m/s. En el primero, las dos capas de arriba se mueven en un sentido y la profunda, débilmente, en el contrario; en el segundo, la capa superior y la intermedia se oponen. En ambos el transporte total es menor que una milésima del transporte que tendría cada capa por separado, y la superficie apenas se mueve: una milésima del desplazamiento máximo de las interfases.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · La función de Bernoulli (adaptado de C-R, problema 12-3)</span>
+<p>Demuestra que, en un flujo estacionario del modelo de gravedad reducida, la función \(B = g'h + \tfrac12(u^2 + v^2)\) se conserva a lo largo de las líneas de corriente.</p>
+<details><summary>Ver solución</summary>
+<p><strong>Reescribir la advección.</strong> Para un flujo horizontal, \((\mathbf u\cdot\nabla)\mathbf u = \nabla\big(\tfrac12|\mathbf u|^2\big) + \zeta\,\hat{\mathbf k}\times\mathbf u\), con \(\zeta = \partial_xv - \partial_yu\). Se comprueba componente a componente: en \(x\), \(u\,\partial_xu + v\,\partial_yu = \partial_x\big(\tfrac12(u^2 + v^2)\big) - v(\partial_xv - \partial_yu)\).</p>
+<p><strong>El balance estacionario.</strong> La ecuación de momento del modelo, sin derivada temporal, queda</p>
+$$\nabla\left[g'h + \tfrac12|\mathbf u|^2\right] + (f + \zeta)\,\hat{\mathbf k}\times\mathbf u = 0.$$
+<p><strong>Proyectar sobre la velocidad.</strong> Como \(\hat{\mathbf k}\times\mathbf u\) es perpendicular a \(\mathbf u\), al multiplicar escalarmente por \(\mathbf u\) desaparece el segundo término y queda \(\mathbf u\cdot\nabla B = 0\): \(B\) no cambia a lo largo de una línea de corriente. La fuerza de Coriolis y la vorticidad no hacen trabajo, así que la energía por unidad de masa, cinética más potencial, se conserva siguiendo al flujo.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+x, y, f, gp = sp.symbols('x y f g_p')
+u, v, h = [sp.Function(n)(x, y) for n in ('u', 'v', 'h')]
+zeta = sp.diff(v, x) - sp.diff(u, y)
+adv_x = u * sp.diff(u, x) + v * sp.diff(u, y); adv_y = u * sp.diff(v, x) + v * sp.diff(v, y)
+K = (u**2 + v**2) / 2
+print("identidad en x:", sp.simplify(adv_x - (sp.diff(K, x) - zeta * v)), "  en y:", sp.simplify(adv_y - (sp.diff(K, y) + zeta * u)))
+B = gp * h + K
+mx = sp.diff(B, x) - (f + zeta) * v; my = sp.diff(B, y) + (f + zeta) * u
+print("u·(balance) − u·∇B =", sp.simplify(u * mx + v * my - (u * sp.diff(B, x) + v * sp.diff(B, y))))
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · El agua atlántica frente a Argelia (adaptado de C-R, problema 12-7)</span>
+<p>En el Mediterráneo occidental, el agua atlántica fluye a lo largo de la costa argelina sobre agua mediterránea un poco más densa. Si la diferencia de densidad es de 1 kg/m³ y la capa atlántica tiene 150 m de espesor, ¿cuánto se eleva la superficie del mar? Supón que la capa inferior está en reposo y toma \(\rho_0 \approx 1028\) kg/m³.</p>
+<details><summary>Ver solución</summary>
+<p><strong>La condición.</strong> Si la capa inferior está en reposo, en ella no hay gradiente horizontal de presión. La presión a una profundidad fija \(z\) dentro de la capa inferior es \(p = \rho_1g(\eta + h_1) + \rho_2g(-h_1 - z)\), donde \(z = -h_1\) es la interfaz. Su gradiente horizontal es \(g[\rho_1\nabla\eta + (\rho_1 - \rho_2)\nabla h_1]\), y debe anularse: \(\rho_1\nabla\eta = \Delta\rho\,\nabla h_1\).</p>
+<p><strong>Integrando</strong> desde donde no hay capa ligera hasta donde tiene 150 m, \(\eta = (\Delta\rho/\rho_1)\,h_1 \approx 150/1028 \approx 0.15\) m. Por cada metro que baja la interfaz, la superficie sube un milímetro: el cociente \(\Delta\rho/\rho \approx 10^{-3}\) es el que hace que las capas internas se muevan tanto más que la superficie. Esta es la compensación de la que parte el modelo de gravedad reducida.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+g, r1, dr, z = sp.symbols('g rho_1 Delta_rho z', positive=True)
+eta, h1 = sp.Function('eta')(x), sp.Function('h_1')(x)
+p = r1 * g * (eta + h1) + (r1 + dr) * g * (-h1 - z)
+print("∂p/∂x en la capa inferior:", sp.expand(sp.diff(p, x)))
+print(f"η = {1.0/1028*150:.3f} m")
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m09-rossby.html">← 09 · Ondas de Rossby</a><a href="m11-estratificacion.html">11 · Estratificación continua y ondas internas →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-capas canvas');
+  const sh = document.getElementById('c-h1'), sd = document.getElementById('c-dr');
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const G = 9.81, H = 4000, R2 = 1027, F = 1e-4;
+  function flecha(c, x, y, dx, col) {
+    if (Math.abs(dx) < 2) return;
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + dx, y); c.stroke();
+    const s = Math.sign(dx);
+    c.beginPath(); c.moveTo(x + dx, y); c.lineTo(x + dx - s * 8, y - 4); c.lineTo(x + dx - s * 8, y + 4); c.closePath(); c.fill();
+  }
+  function dibujar() {
+    const H1 = +sh.value, dr = +sd.value, H2 = H - H1;
+    document.getElementById('c-h1-v').textContent = H1.toFixed(0);
+    document.getElementById('c-dr-v').textContent = dr.toFixed(1);
+    const gp = G * dr / R2;
+    const disc = Math.sqrt(1 - 4 * gp * H1 * H2 / (G * H * H));
+    const c0 = Math.sqrt(G * H / 2 * (1 + disc)), c1 = Math.sqrt(G * H / 2 * (1 - disc));
+    const mu0 = 1 - G * H1 / (c0 * c0), mu1 = 1 - G * H1 / (c1 * c1);   // ξ/η
+    const r0 = 1 - gp / G + gp / G * mu0, r1 = 1 - gp / G + gp / G * mu1; // u2/u1
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = Math.round(W * 0.54);
+    if (!(W > 0)) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); cv.style.height = Hh + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+    c.font = '12px ' + css('--sans');
+    const panW = (W - 30) / 2, top = 34, bot = Hh - 14, alto = bot - top;
+    const amp = alto * 0.07, ySup = top + amp + 8;
+    const zi = Math.max(ySup + 2.6 * amp, top + alto * Math.min(0.75, H1 / H * 1.6));   // interfase (escala vertical deformada)
+    function panel(x0, titulo, aSup, aInt, uSup, uInf, nota) {
+      c.fillStyle = css('--fg'); c.fillText(titulo, x0, top - 16);
+      c.strokeStyle = css('--muted'); c.lineWidth = 1; c.strokeRect(x0, top, panW, alto);
+      c.fillStyle = css('--link'); c.globalAlpha = 0.08; c.fillRect(x0, zi, panW, bot - zi); c.globalAlpha = 1;
+      const curva = (y0, A, col) => {
+        c.strokeStyle = col; c.lineWidth = 2; c.beginPath();
+        for (let i = 0; i <= 100; i++) { const x = x0 + panW * i / 100, y = y0 - A * Math.cos(2 * Math.PI * i / 100);
+          if (i === 0) c.moveTo(x, y); else c.lineTo(x, y); }
+        c.stroke();
+      };
+      curva(ySup, aSup, css('--link')); curva(zi, aInt, css('--mal'));
+      const xm = x0 + 18, um = Math.max(Math.abs(uSup), Math.abs(uInf));
+      const largo = (u) => { const L = 60 * u / um; return Math.abs(L) < 12 ? 12 * Math.sign(u) : L; };
+      const y1 = (ySup + zi) / 2, y2 = (zi + bot) / 2;
+      flecha(c, xm + 90, y1, largo(uSup), css("--fg")); flecha(c, xm + 90, y2, largo(uInf), css("--fg"));
+      c.fillStyle = css('--muted');
+      c.fillText(`u₁`, x0 + 6, y1 + 4); c.fillText(`u₂ = ${(uInf / uSup).toFixed(3)} u₁`, x0 + 6, y2 - 10);
+      c.fillStyle = css('--muted'); c.fillText(nota, x0 + 6, bot - 6);
+    }
+    panel(10, `Barotrópico · c₀ = ${c0.toFixed(1)} m/s`, amp, amp * mu0, 1, r0, `ξ/η = ${mu0.toFixed(3)}`);
+    const exag = Math.abs(mu1);
+    panel(20 + panW, `Baroclínico · c₁ = ${c1.toFixed(2)} m/s`, amp * 1 / mu1 * exag, amp, -1, -r1, `superficie ×${exag.toFixed(0)}`);
+    document.getElementById('c-lect').textContent =
+      `g' = ${gp.toFixed(4)} m/s² · a₀ = ${(c0 / F / 1e3).toFixed(0)} km · a₁ = ${(c1 / F / 1e3).toFixed(1)} km · ` +
+      `baroclínico: η/ξ = ${(1 / mu1).toExponential(2)}, u₂/u₁ = ${r1.toFixed(3)} (−H₁/H₂ = ${(-H1 / H2).toFixed(3)})`;
+  }
+  [sh, sd].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

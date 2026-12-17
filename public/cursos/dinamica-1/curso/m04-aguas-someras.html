@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · Aguas someras · Oceanografía dinámica I</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Oceanografía dinámica I</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">04 · Aguas someras</div>
+  <ol>
+    <li><a href="#intro">Un fluido homogéneo</a></li>
+    <li><a href="#taylor">Taylor-Proudman y geostrofía</a></li>
+    <li><a href="#columnas">Columnas de Taylor</a></li>
+    <li><a href="#ecuaciones">Las ecuaciones de aguas someras</a></li>
+    <li><a href="#lineal">Pequeñas perturbaciones y ondas</a></li>
+    <li><a href="#energia">Conservación de energía</a></li>
+    <li><a href="#numerico">Un modelo numérico</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas analíticos</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 04</span><h1 id="intro">Aguas someras</h1></div>
+
+<p class="lead">El caso más simple de las ecuaciones primitivas es un fluido homogéneo, de densidad constante, en el que no hay flotación. Aun así contiene buena parte de la física de este curso: la rigidez vertical que impone la rotación, el balance geostrófico, las ondas de gravedad y la conservación de la vorticidad potencial. El modelo que resulta, el de <strong>aguas someras</strong>, se usa tanto para la atmósfera como para el océano, y es el punto de partida de los modelos de capas de la segunda parte del curso (C-R, p. 194).</p>
+
+<h2 id="taylor">Taylor-Proudman y geostrofía</h2>
+<p>Consideremos primero un fluido homogéneo que rota rápido y sin fricción: \(\mathrm{Ro}_T \ll 1\), \(\mathrm{Ro} \ll 1\), \(\mathrm{Ek} \ll 1\) y \(\rho = 0\), sin variaciones de densidad. A primer orden, las ecuaciones primitivas del módulo 03 se reducen a (C-R, ec. 7.2)</p>
+$$-fv = -\frac{1}{\rho_0}\frac{\partial p}{\partial x}, \qquad fu = -\frac{1}{\rho_0}\frac{\partial p}{\partial y}, \qquad 0 = -\frac{1}{\rho_0}\frac{\partial p}{\partial z}, \qquad \frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} + \frac{\partial w}{\partial z} = 0.$$
+<p>Derivando la primera respecto a \(z\) y usando la tercera, \(-f\,\partial v/\partial z = -(1/\rho_0)\,\partial^2p/\partial x\partial z = 0\); lo mismo con la segunda. Resulta el <strong>teorema de Taylor-Proudman</strong> (Taylor, 1923; Proudman, 1953, citados por C-R, ec. 7.3):</p>
+$$\frac{\partial u}{\partial z} = \frac{\partial v}{\partial z} = 0.$$
+<p>La velocidad horizontal no tiene cizalla vertical: todas las partículas de una misma vertical se mueven juntas. Es la rigidez vertical de las cortinas de Taylor del módulo 00.</p>
+<p>Despejando las velocidades (C-R, ec. 7.4):</p>
+$$u = -\frac{1}{\rho_0f}\frac{\partial p}{\partial y}, \qquad v = \frac{1}{\rho_0f}\frac{\partial p}{\partial x}.$$
+<p>La velocidad es perpendicular al gradiente de presión: el fluido no va de la alta a la baja presión, sino que circula <strong>a lo largo de las isobaras</strong>, que son líneas de corriente. En el hemisferio norte, la alta presión queda a la derecha del flujo; en el sur, a la izquierda. Como el flujo no cruza las isobaras, la presión no realiza trabajo, y una vez iniciado puede persistir sin una fuente continua de energía. Este equilibrio entre la fuerza de Coriolis y la de presión se llama <strong>balance geostrófico</strong>, del griego "tierra" y "girar" (C-R, p. 188).</p>
+<p>En el plano f, la divergencia horizontal del flujo geostrófico es nula (C-R, ec. 7.5):</p>
+$$\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} = -\frac{\partial}{\partial x}\left(\frac{1}{\rho_0f}\frac{\partial p}{\partial y}\right) + \frac{\partial}{\partial y}\left(\frac{1}{\rho_0f}\frac{\partial p}{\partial x}\right) = 0.$$
+<p>Por continuidad, \(\partial w/\partial z = 0\): la velocidad vertical tampoco depende de la altura. Si el fluido está limitado arriba o abajo por una superficie plana, \(w\) debe ser cero en todas partes y el flujo es estrictamente bidimensional (C-R, ec. 7.6).</p>
+
+<h2 id="columnas">Columnas de Taylor</h2>
+<p>Si el fondo es irregular, con elevación \(b(x, y)\) sobre un nivel de referencia, el flujo que lo remonta tiene en el fondo una velocidad vertical proporcional a la pendiente (C-R, ec. 7.7):</p>
+$$w(z = b) = u\frac{\partial b}{\partial x} + v\frac{\partial b}{\partial y}.$$
+<p>Pero \(w\) no depende de la altura, y si la superficie superior es aproximadamente horizontal, debe ser nula también abajo (C-R, ec. 7.8):</p>
+$$u\frac{\partial b}{\partial x} + v\frac{\partial b}{\partial y} = 0.$$
+<p>El flujo geostrófico no puede subir ni bajar la pendiente del fondo. Las consecuencias son profundas (C-R, p. 191):</p>
+<ul>
+  <li>Sobre un monte aislado en un fondo plano, el fluido no puede subir al monte, ni siquiera parcialmente: debe rodearlo, y por la rigidez vertical también lo rodean las parcelas que están muy por encima de la cima. El fluido que está sobre el monte, a su vez, no puede salir. Estos tubos de fluido atrapados se llaman <strong>columnas de Taylor</strong> (Taylor, 1923).</li>
+  <li>Sobre un fondo con pendiente casi en todas partes, el flujo geostrófico debe seguir las <strong>isóbatas</strong>, que coinciden con las isobaras. Se les llama también contornos geostróficos.</li>
+  <li>Una isóbata abierta, que empieza y termina en una frontera lateral, no puede llevar flujo: el fluido tendría que entrar o salir por la frontera. <strong>El flujo geostrófico solo es posible a lo largo de isóbatas cerradas.</strong></li>
+</ul>
+<p>Si la superficie superior no es horizontal, el resultado general es que el flujo geostrófico debe seguir las líneas de espesor constante: el fluido puede subir y bajar, pero sin estirarse ni comprimirse verticalmente (C-R, pp. 191–192). El módulo 05 muestra que esta restricción es un caso límite de la conservación de la vorticidad potencial.</p>
+
+<h2 id="ecuaciones">Las ecuaciones de aguas someras</h2>
+<p>Si la rotación no es tan rápida, la aceleración relativa ya no es despreciable frente a la de Coriolis, y las ecuaciones de momento horizontal recuperan esos términos (C-R, ec. 7.9). La presión sigue siendo hidrostática y el fluido homogéneo, así que \(\partial p/\partial z = 0\). Si el flujo horizontal es inicialmente independiente de la profundidad, sigue siéndolo: los términos de advección, Coriolis y presión no dependen de \(z\), así que tampoco \(\partial u/\partial t\) y \(\partial v/\partial t\). A estos flujos se les llama <strong>barotrópicos</strong> (C-R, p. 192).</p>
+<p>A diferencia del flujo geostrófico, uno barotrópico puede tener divergencia horizontal y, por continuidad, una velocidad vertical que varía linealmente con la profundidad. Para eliminarla, se integra la continuidad desde el fondo, en \(z = b\), hasta la superficie, en \(z = b + h\), donde \(h(x, y, t)\) es el espesor local del fluido. En el fondo y en la superficie, las partículas no pueden atravesar la frontera (C-R, ecs. 7.12–7.13):</p>
+$$w(z = b + h) = \frac{\partial}{\partial t}(b + h) + u\frac{\partial}{\partial x}(b + h) + v\frac{\partial}{\partial y}(b + h), \qquad w(z = b) = u\frac{\partial b}{\partial x} + v\frac{\partial b}{\partial y}.$$
+<p>Como \(u\) y \(v\) no dependen de \(z\), integrar \(\partial w/\partial z = -(\partial u/\partial x + \partial v/\partial y)\) de \(b\) a \(b + h\) da</p>
+$$w(z = b + h) - w(z = b) = -h\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right).$$
+<p>Sustituyendo las dos condiciones de frontera, los términos con las derivadas de \(b\) se cancelan y queda</p>
+$$\frac{\partial h}{\partial t} + u\frac{\partial h}{\partial x} + v\frac{\partial h}{\partial y} + h\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right) = \frac{\partial h}{\partial t} + \frac{\partial}{\partial x}(hu) + \frac{\partial}{\partial y}(hv) = 0.$$
+<p>El espesor de una columna crece solo si el transporte \(h\mathbf u\) converge hacia ella. Con la elevación de la superficie \(\eta = b + h - H\), y como \(b\) y \(H\) no cambian en el tiempo, \(\partial h/\partial t = \partial\eta/\partial t\), y la continuidad integrada queda (C-R, ec. 7.14)</p>
+$$\frac{\partial\eta}{\partial t} + \frac{\partial}{\partial x}(hu) + \frac{\partial}{\partial y}(hv) = 0.$$
+<p>Como el fluido es homogéneo y la presión del aire sobre la superficie es uniforme, la presión dinámica en todo el fluido vale \(p = \rho_0g\eta\) (C-R, ec. 7.15). Para verlo, integramos la ecuación hidrostática desde un punto a la altura \(z\) hasta la superficie, en \(z = H + \eta\) si el nivel de referencia del fondo es \(z = 0\): \(p_{\text{total}}(z) = p_{\text{atm}} + \rho_0g(H + \eta - z)\). La parte \(p_{\text{atm}} + \rho_0g(H - z)\) es la presión del fluido en reposo y no tiene gradiente horizontal; la perturbación es \(\rho_0g\eta\), igual en toda la columna, y el gradiente de presión horizontal es \(-(1/\rho_0)\nabla p = -g\nabla\eta\). Sustituyendo, el sistema queda en tres ecuaciones para \(u\), \(v\) y \(\eta\), sin la coordenada vertical (C-R, ec. 7.16):</p>
+$$\frac{\partial u}{\partial t} + u\frac{\partial u}{\partial x} + v\frac{\partial u}{\partial y} - fv = -g\frac{\partial\eta}{\partial x},$$
+$$\frac{\partial v}{\partial t} + u\frac{\partial v}{\partial x} + v\frac{\partial v}{\partial y} + fu = -g\frac{\partial\eta}{\partial y},$$
+$$\frac{\partial\eta}{\partial t} + \frac{\partial}{\partial x}(hu) + \frac{\partial}{\partial y}(hv) = 0.$$
+<p>Es el <strong>modelo de aguas someras</strong>. Sin rotación, estas ecuaciones se conocen también como <strong>ecuaciones de Saint-Venant</strong>, quien las dedujo para la hidráulica de ríos (C-R, p. 194, nota 1). "Someras" no significa que el agua sea poco profunda en sentido absoluto, sino que la profundidad es pequeña frente a la escala horizontal del movimiento: el océano entero es "somero" para una marea.</p>
+
+<h2 id="lineal">Pequeñas perturbaciones y ondas</h2>
+<p>Si la perturbación es pequeña, \(|\eta| \ll H\), y no hay rotación, los términos no lineales se desprecian y, con fondo plano de profundidad \(H\), las ecuaciones se linealizan (Gill, ecs. 5.6.4–5.6.6):</p>
+$$\frac{\partial u}{\partial t} = -g\frac{\partial\eta}{\partial x}, \qquad \frac{\partial v}{\partial t} = -g\frac{\partial\eta}{\partial y}, \qquad \frac{\partial\eta}{\partial t} + H\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right) = 0.$$
+<p>Para eliminar \(u\) y \(v\), derivamos la continuidad respecto a \(t\) y sustituimos \(\partial u/\partial t\) y \(\partial v/\partial t\) con las ecuaciones de momento:</p>
+$$\frac{\partial^2\eta}{\partial t^2} = -H\left(\frac{\partial}{\partial x}\frac{\partial u}{\partial t} + \frac{\partial}{\partial y}\frac{\partial v}{\partial t}\right) = gH\left(\frac{\partial^2\eta}{\partial x^2} + \frac{\partial^2\eta}{\partial y^2}\right).$$
+<p>Queda una sola ecuación para \(\eta\), la <strong>ecuación de ondas</strong> (Lagrange, 1781, citado por Gill, ec. 5.6.10):</p>
+$$\frac{\partial^2\eta}{\partial t^2} = c^2\left(\frac{\partial^2\eta}{\partial x^2} + \frac{\partial^2\eta}{\partial y^2}\right), \qquad c = \sqrt{gH}.$$
+<p>Las ondas largas de gravedad no son dispersivas: todas viajan a \(c = \sqrt{gH}\). Lagrange notó que es la misma ecuación del sonido, así que hay una analogía completa entre las ondas de aguas someras pequeñas y las ondas de sonido en dos dimensiones (Gill, p. 109). En el océano profundo, de 5 km, \(c \approx 200\) m/s: estas ondas cruzarían el Atlántico en unas 7 horas; en una plataforma de 50 m, viajan diez veces más despacio (Gill, p. 107). El módulo 07 muestra que esto es el límite de onda larga de las ondas de gravedad superficiales, y que equivale a la aproximación hidrostática.</p>
+<p>Sin dependencia en \(y\), si el fluido parte del reposo con una elevación inicial \(\eta = G(x)\), la solución es (Gill, ecs. 5.6.11–5.6.12)</p>
+$$\eta = \tfrac12\left[G(x + ct) + G(x - ct)\right], \qquad u = -\tfrac12\frac{g}{c}\left[G(x + ct) - G(x - ct)\right].$$
+<p>La expresión de \(\eta\) es la solución de d'Alembert: cualquier función de \(x + ct\) o de \(x - ct\) cumple la ecuación de ondas, y la combinación con factor \(\tfrac12\) da \(\eta = G(x)\) en \(t = 0\) y \(\partial\eta/\partial t = 0\), que corresponde al reposo inicial. La velocidad sale de integrar en el tiempo \(\partial u/\partial t = -g\,\partial\eta/\partial x = -\tfrac g2\left[G'(x + ct) + G'(x - ct)\right]\): como \(\int G'(x \pm ct)\,dt = \pm G(x \pm ct)/c\), se obtiene la expresión de \(u\), que vale cero en \(t = 0\). La perturbación se divide en dos mitades que viajan en direcciones opuestas sin cambiar de forma.</p>
+
+<div class="demo" id="demo-ondas">
+  <div class="t">Ajuste por gravedad sin rotación (Gill, fig. 5.9)</div>
+  <canvas width="700" height="330"></canvas>
+  <div class="ctl">
+    <label>tiempo (en L/c) <input type="range" id="o-t" min="0" max="4" step="0.02" value="0.6"> <span id="o-t-v"></span></label>
+    <label>caso <select id="o-caso"><option value="b">bloque de ancho 2L</option><option value="a">escalón</option></select></label>
+  </div>
+  <div class="lect" id="o-lect"></div>
+</div>
+<p>Con un escalón inicial, \(\eta = -\eta_0\,\mathrm{sgn}(x)\), salen frentes de onda en las dos direcciones y detrás de ellos queda la superficie plana, con una corriente estacionaria \(u = g\eta_0/c\) que va hacia donde la superficie estaba baja. Con un bloque de ancho finito, aparecen dos pares de frentes; tras un tiempo \(L/c\), la perturbación son dos bloques de mitad de altura que se alejan, y en el centro el fluido queda en reposo con la superficie horizontal (Gill, p. 110). Sin rotación, <strong>el estado final es el reposo</strong>. El módulo 06 muestra que la rotación cambia esto por completo.</p>
+
+<h2 id="energia">Conservación de energía</h2>
+<p>Multiplicando las ecuaciones de momento lineales por \(\rho_0Hu\) y \(\rho_0Hv\) y sumando, y usando \(u\,\partial u/\partial t = \tfrac12\partial(u^2)/\partial t\), se obtiene la ecuación de energía cinética; multiplicando la continuidad por \(\rho_0g\eta\), la de energía potencial:</p>
+$$\frac{\partial}{\partial t}\left[\tfrac12\rho_0H(u^2 + v^2)\right] = -\rho_0gH\left(u\frac{\partial\eta}{\partial x} + v\frac{\partial\eta}{\partial y}\right), \qquad \frac{\partial}{\partial t}\left[\tfrac12\rho_0g\eta^2\right] = -\rho_0gH\,\eta\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right).$$
+<p>Al sumarlas, el lado derecho es \(-\rho_0gH\) por \(u\,\partial_x\eta + \eta\,\partial_xu + v\,\partial_y\eta + \eta\,\partial_yv\), que es la divergencia de \(\eta\mathbf u\) según la regla del producto. Así se obtiene la ecuación de energía total de la perturbación (Gill, ecs. 5.7.1–5.7.4):</p>
+$$\frac{\partial}{\partial t}\left[\tfrac12\rho_0H(u^2 + v^2) + \tfrac12\rho_0g\eta^2\right] + \frac{\partial}{\partial x}(\rho_0gHu\eta) + \frac{\partial}{\partial y}(\rho_0gHv\eta) = 0.$$
+<p>El primer término es la energía cinética por unidad de área; el segundo, la energía potencial de la perturbación por unidad de área, porque la energía potencial de la columna, \(\int_{-H}^{\eta}\rho_0gz\,dz = \tfrac12\rho_0g(\eta^2 - H^2)\), excede en \(\tfrac12\rho_0g\eta^2\) a la del estado en reposo (Gill, ec. 5.7.2). El vector \(\rho_0gH(u, v)\eta\) es el <strong>flujo de energía</strong>: el trabajo que hace la presión en la columna al moverse. La energía no se crea ni se destruye; solo se transporta de un lugar a otro.</p>
+<p>Gill aplica este balance a sus dos ejemplos (Gill, pp. 111–112):</p>
+<ul>
+  <li><strong>Escalón:</strong> antes de que pase el frente, la energía es solo potencial, \(\tfrac12\rho_0g\eta_0^2\); después, la superficie es plana y la energía es solo cinética, \(\tfrac12\rho_0H(g\eta_0/c)^2 = \tfrac12\rho_0g\eta_0^2\). El frente convierte toda la energía potencial en cinética, sin pérdidas.</li>
+  <li><strong>Bloque:</strong> la energía inicial por unidad de longitud es \(E(0) = \rho_0g\eta_0^2L\). Tras \(L/c\), está en dos bloques, cada uno con \(\tfrac14E(0)\) de energía potencial y \(\tfrac14E(0)\) de cinética: la mitad potencial y la mitad cinética. Esos bloques salen de cualquier región finita, y se dice que la energía se pierde por <strong>radiación</strong>.</li>
+</ul>
+
+<h2 id="numerico">Un modelo numérico</h2>
+<p>Resolver las ecuaciones de aguas someras con una computadora es la base de los modelos de mareas y de marea de tormenta. Para el caso lineal unidimensional basta una <strong>malla escalonada</strong>, con \(\eta\) en el centro de cada celda y \(u\) en sus caras: así cada derivada se calcula sobre una sola celda, con precisión de segundo orden y sin modos espurios (C-R, secc. 9.7, ec. 9.50). En el tiempo se usa el esquema <strong>hacia adelante-hacia atrás</strong>: primero se avanza una variable y luego la otra con el valor recién calculado de la primera, sin invertir ninguna matriz (C-R, ec. 9.54). El esquema es estable si cumple el criterio de Courant-Friedrichs-Lewy (CFL), \(c\,\Delta t/\Delta x \le 1\) (C-R, p. 269). Este bloque lo usa para reproducir el ejemplo del bloque de Gill y comprobar que la energía se conserva.</p>
+
+<div class="py" data-titulo="un modelo lineal de aguas someras en una dimensión"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+g, H = 9.81, 100.0
+c = np.sqrt(g * H)
+Lb, eta0 = 50e3, 1.0                       # medio ancho del bloque (m) y elevación inicial (m)
+X, dx = 600e3, 1e3
+x = np.arange(-X / 2 + dx / 2, X / 2, dx)  # centros de celda (η)
+dt = 0.5 * dx / c                          # Courant = cΔt/Δx = 0.5
+
+def correr(t_final, eta_ini):
+    eta = eta_ini.copy()
+    u = np.zeros(len(x) + 1)               # caras; u = 0 en los extremos (paredes)
+    for _ in range(int(round(t_final / dt))):
+        u[1:-1] -= dt * g * np.diff(eta) / dx           # ∂u/∂t = −g ∂η/∂x
+        eta -= dt * H * np.diff(u) / dx                  # ∂η/∂t = −H ∂u/∂x (con el u nuevo)
+    return eta, 0.5 * (u[1:] + u[:-1])
+
+def energia(eta, u):
+    return np.sum(0.5 * H * u**2 + 0.5 * g * eta**2) * dx   # por unidad de ρ0 y de longitud en y
+
+G = np.where(np.abs(x) < Lb, eta0, 0.0)                   # bloque de ancho 2L (Gill, ec. 5.6.15)
+t = 2 * Lb / c
+eta, u = correr(t, G)
+exacta = 0.5 * (np.where(np.abs(x + c * t) < Lb, eta0, 0) + np.where(np.abs(x - c * t) < Lb, eta0, 0))
+
+print(f"c = √(gH) = {c:.1f} m/s;  Δt = {dt:.1f} s;  tiempo = 2L/c = {t / 3600:.2f} h")
+E0 = energia(G, np.zeros_like(G)); E1 = energia(eta, u)
+EP = np.sum(0.5 * g * eta**2) * dx; EC = np.sum(0.5 * H * u**2) * dx
+print(f"energía inicial = {E0:.4e};  final = {E1:.4e}  (cambio {100 * (E1 / E0 - 1):+.2f} %)")
+print(f"potencial / total = {EP / E1:.3f}   cinética / total = {EC / E1:.3f}   (Gill: ½ y ½)")
+
+fig, ax = plt.subplots(2, 1, figsize=(7.5, 4.6), sharex=True)
+ax[0].plot(x / 1e3, G, ":", label="inicial"); ax[0].plot(x / 1e3, exacta, label="exacta (Gill 5.6.11)")
+ax[0].plot(x / 1e3, eta, "--", label="modelo"); ax[0].set_ylabel("η (m)"); ax[0].legend(fontsize=8)
+ax[1].plot(x / 1e3, u, color="C2"); ax[1].set_ylabel("u (m/s)"); ax[1].set_xlabel("x (km)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>El modelo reproduce la solución exacta: dos bloques de mitad de altura, con velocidades opuestas, y la energía repartida en mitades. Los bordes de los bloques aparecen con pequeñas oscilaciones, porque un escalón contiene todas las longitudes de onda y la malla no las propaga todas a la misma velocidad: es la <strong>dispersión numérica</strong> (C-R, p. 160, la describe para la advección). La energía total cambia menos de un 0.2 %, y ese error disminuye al refinar la malla.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="quiz">
+  <div class="q">Según el teorema de Taylor-Proudman, ¿qué le pasa a un flujo geostrófico homogéneo al encontrar un monte submarino aislado en un fondo plano?</div>
+  <button data-fb="Subir al monte exigiría una velocidad vertical, que la rigidez vertical prohíbe.">Lo remonta y lo sobrepasa por encima</button>
+  <button data-ok data-fb="Correcto: incluso las parcelas que pasan muy por encima de la cima lo rodean, y el fluido sobre el monte queda atrapado: una columna de Taylor (C-R, p. 191).">Lo rodea en toda la columna, aun por encima de la cima</button>
+  <button data-fb="Solo lo rodearían las capas bajas si el fluido estuviera estratificado.">Solo lo rodean las capas cercanas al fondo</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿A qué velocidad viaja una onda larga de gravedad en una plataforma continental de 50 m?</div>
+  <button data-fb="Esa es la velocidad en el océano profundo, de 5 km.">Unos 200 m/s</button>
+  <button data-ok data-fb="Correcto: √(9.81 × 50) ≈ 22 m/s, unas diez veces menos que en el océano profundo (Gill, p. 107).">Unos 22 m/s</button>
+  <button data-fb="Las ondas largas no son dispersivas: su velocidad depende de la profundidad, no del periodo.">Depende del periodo de la onda</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Después de que pasa el frente de onda en el problema del escalón de Gill, ¿qué queda?</div>
+  <button data-fb="La superficie sí queda plana, pero el agua no queda quieta.">Agua en reposo con superficie plana</button>
+  <button data-ok data-fb="Correcto: toda la energía potencial se convirtió en la cinética de una corriente u = gη0/c (Gill, pp. 111–112).">Superficie plana con una corriente estacionaria</button>
+  <button data-fb="Sin rotación no hay balance geostrófico.">Un flujo geostrófico a lo largo del escalón</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · Un tsunami</span>
+<p>Un tsunami tiene longitudes de onda de cientos de kilómetros, así que se comporta como una onda larga. ¿Cuánto tarda en recorrer los 1500 km entre una fuente sísmica y la costa del Pacífico colombiano si la profundidad media es de 4000 m? ¿Qué velocidad tiene al llegar a 20 m de profundidad?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+for Hh in [4000, 20]:
+    print(f"H = {Hh:5d} m   c = {np.sqrt(g * Hh):6.1f} m/s = {np.sqrt(g * Hh) * 3.6:5.0f} km/h")
+print(f"tiempo de viaje a 4000 m: {1500e3 / np.sqrt(g * 4000) / 3600:.1f} h")
+</textarea></div>
+<p>A 4000 m viaja a unos 200 m/s (más de 700 km/h) y tarda unas 2 h. A 20 m de profundidad va a unos 14 m/s. Como la velocidad depende solo de la profundidad, los modelos de pronóstico de tsunamis son relativamente sencillos; lo crítico es detectar pronto el sismo (C-R, p. 256).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El escalón de Gill</span>
+<p>Modifica el bloque del modelo numérico para un escalón inicial, \(\eta = -\eta_0\,\mathrm{sgn}(x)\), y comprueba que detrás de los frentes la superficie queda plana y \(u \approx g\eta_0/c\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+Gs = -eta0 * np.sign(x)
+eta_s, u_s = correr(150e3 / c, Gs)
+centro = np.abs(x) < 100e3
+print(f"en |x| < 100 km:  η medio = {eta_s[centro].mean():+.3f} m   u medio = {u_s[centro].mean():.3f} m/s   gη0/c = {g * eta0 / c:.3f} m/s")
+</textarea></div>
+<p>En la región por la que ya pasaron los frentes, \(\eta \approx 0\) y \(u \approx 0.31\) m/s \(= g\eta_0/c\), hacia \(x > 0\), donde la superficie estaba baja.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Isóbatas cerradas</span>
+<p>Un mar cerrado de fondo homogéneo tiene una cuenca profunda en el centro, rodeada por una plataforma cuyas isóbatas terminan en la costa. En el límite geostrófico, ¿dónde puede haber flujo permanente y dónde no?</p>
+<details><summary>Ver solución</summary>
+<p>Solo a lo largo de las isóbatas cerradas, es decir, alrededor de la cuenca central. Sobre la plataforma, las isóbatas que terminan en la costa no pueden llevar flujo geostrófico, porque el fluido tendría que atravesar la frontera (C-R, p. 191 y fig. 7-4). Para mover agua de la plataforma hacia la cuenca hace falta romper el balance geostrófico: fricción, aceleración o variaciones de \(f\).</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+<p>Estos problemas piden deducir o demostrar un resultado, no solo calcular. Cada solución desarrolla el razonamiento completo y termina con un bloque que lo comprueba.</p>
+<div class="ej"><span class="t">Problema 1 · Corrientes que siguen la profundidad (adaptado de C-R, problema 7-3)</span>
+<p>Un flujo geostrófico homogéneo, con \(f\) constante, está entre un fondo irregular \(z = b(x, y)\) y una tapa también irregular \(z = t(x, y)\). Demuestra que debe ir a lo largo de las líneas de espesor \(h = t - b\) constante.</p>
+<details><summary>Ver solución</summary>
+<p>Por Taylor-Proudman, \(u\) y \(v\) no dependen de \(z\), y el flujo geostrófico con \(f\) constante no diverge: \(\partial u/\partial x + \partial v/\partial y = 0\). La continuidad da entonces \(\partial w/\partial z = 0\): \(w\) es la misma arriba y abajo. En las fronteras sólidas, el flujo no las atraviesa y en estado estacionario \(w(b) = u\,\partial_xb + v\,\partial_yb\), \(w(t) = u\,\partial_xt + v\,\partial_yt\). Igualándolas,</p>
+$$u\frac{\partial(t - b)}{\partial x} + v\frac{\partial(t - b)}{\partial y} = \mathbf u\cdot\nabla h = 0.$$
+<p>La velocidad es perpendicular al gradiente de \(h\): el flujo sigue las líneas de espesor constante. Con tapa plana son las isóbatas, como en este módulo.</p>
+<div class="py" data-titulo="problema 1"><textarea>
+import numpy as np
+import sympy as sp
+x, y, f, r0 = sp.symbols('x y f rho_0', positive=True)
+p = sp.Function('p')(x, y); b = sp.Function('b')(x, y); tt = sp.Function('t')(x, y)
+u, v = -sp.diff(p, y) / (r0 * f), sp.diff(p, x) / (r0 * f)
+print("divergencia geostrófica:", sp.simplify(sp.diff(u, x) + sp.diff(v, y)))
+dif = (u * sp.diff(tt, x) + v * sp.diff(tt, y)) - (u * sp.diff(b, x) + v * sp.diff(b, y))
+print("¿w(t) − w(b) = u·∇h?", sp.simplify(dif - (u * sp.diff(tt - b, x) + v * sp.diff(tt - b, y))) == 0)
+</textarea></div>
+</details>
+</div>
+
+<div class="ej"><span class="t">Problema 2 · Columnas a lo largo del eje de rotación (adaptado de C-R, problema 7-2)</span>
+<p>Si se conservan las dos componentes de \(\boldsymbol\Omega\), el balance de un fluido homogéneo que rota rápido es \(2\boldsymbol\Omega\times\mathbf u = -\rho_0^{-1}\nabla p - g\hat{\mathbf k}\). Demuestra que \((\boldsymbol\Omega\cdot\nabla)\mathbf u = 0\): el flujo no varía a lo largo del eje de rotación, que no es vertical salvo en los polos.</p>
+<details><summary>Ver solución</summary>
+<p>Tomamos el rotacional de las dos partes. El de un gradiente es cero, y el de \(g\hat{\mathbf k}\), que es constante, también. Para \(\boldsymbol\Omega\) constante, la identidad vectorial \(\nabla\times(\boldsymbol\Omega\times\mathbf u) = \boldsymbol\Omega(\nabla\cdot\mathbf u) - (\boldsymbol\Omega\cdot\nabla)\mathbf u\) se reduce, por la continuidad \(\nabla\cdot\mathbf u = 0\), a \(-(\boldsymbol\Omega\cdot\nabla)\mathbf u\). Entonces \(-2(\boldsymbol\Omega\cdot\nabla)\mathbf u = 0\). Las columnas de Taylor se alinean con el eje de rotación. En el océano, donde \(H \ll L\), la componente horizontal de \(\boldsymbol\Omega\) pesa poco y las columnas son casi verticales, que es el resultado del módulo.</p>
+<div class="py" data-titulo="problema 2"><textarea>
+from sympy.vector import CoordSys3D, curl, divergence
+N = CoordSys3D('N')
+Ox, Oy, Oz = sp.symbols('Omega_x Omega_y Omega_z')
+Om = Ox * N.i + Oy * N.j + Oz * N.k
+comp = [sp.Function(n)(N.x, N.y, N.z) for n in ('u', 'v', 'w')]
+U = comp[0] * N.i + comp[1] * N.j + comp[2] * N.k
+izq = curl(Om.cross(U))
+Od = lambda c: Ox * sp.diff(c, N.x) + Oy * sp.diff(c, N.y) + Oz * sp.diff(c, N.z)
+div = divergence(U)
+ok = all(sp.simplify(izq.dot(e) - (Oc * div - Od(c))) == 0 for e, Oc, c in zip((N.i, N.j, N.k), (Ox, Oy, Oz), comp))
+print("¿∇×(Ω×u) = Ω(∇·u) − (Ω·∇)u?", ok)
+</textarea></div>
+</details>
+</div>
+
+<div class="pie-mod"><a href="m03-boussinesq.html">← 03 · Boussinesq, hidrostática y análisis de escala</a><a href="m05-vorticidad.html">05 · Vorticidad potencial y balance geostrófico →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-ondas canvas');
+  const st = document.getElementById('o-t'), sc = document.getElementById('o-caso');
+  // Unidades: x en L, t en L/c, η en η0, u en gη0/c.
+  function dibujar() {
+    const t = +st.value, caso = sc.value;
+    document.getElementById('o-t-v').textContent = t.toFixed(2);
+    const G = caso === 'b' ? (s) => (Math.abs(s) < 1 ? 1 : 0) : (s) => -Math.sign(s);
+    const xs = [], eta = [], u = [], eta0 = [];
+    for (let k = 0; k <= 1200; k++) {
+      const x = -6 + 12 * k / 1200;
+      xs.push(x); eta0.push(G(x));
+      eta.push(0.5 * (G(x + t) + G(x - t)));                 // Gill, ec. 5.6.11
+      u.push(-0.5 * (G(x + t) - G(x - t)));                  // Gill, ec. 5.6.12, en unidades de gη0/c
+    }
+    Curso.graf(cv, [
+      { x: xs, y: eta0, color: 'rgba(128,128,128,.6)', ancho: 1, guiones: [4, 3], nombre: 'η inicial' },
+      { x: xs, y: eta, color: 0, nombre: 'η / η0' },
+      { x: xs, y: u, color: 1, nombre: 'u / (gη0/c)' },
+    ], { xlim: [-6, 6], ylim: [-1.2, 1.2], aspecto: 0.47, xlab: 'x / L' });
+    let EP = 0, EC = 0;
+    const dxx = 12 / 1200;
+    eta.forEach((e, k) => { if (caso === 'b' || Math.abs(xs[k]) < 5) { EP += 0.5 * e * e * dxx; EC += 0.5 * u[k] * u[k] * dxx; } });
+    document.getElementById('o-lect').textContent = caso === 'b'
+      ? `energía potencial = ${(100 * EP / (EP + EC)).toFixed(0)} % · cinética = ${(100 * EC / (EP + EC)).toFixed(0)} % del total (que se conserva)`
+      : 'detrás de los frentes: η = 0 y u = gη0/c, toda la energía potencial liberada se volvió cinética';
+  }
+  [st, sc].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar); window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>
