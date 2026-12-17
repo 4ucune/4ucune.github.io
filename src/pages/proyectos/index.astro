@@ -11,7 +11,7 @@ const grupos = GRUPOS.map((g) => ({ ...g, items: proyectos.filter((p) => p.data.
 
 <Base titulo="Proyectos" descripcion="Proyectos de modelación numérica, HPC y software científico.">
   <h1>Proyectos</h1>
-  <p>Cada proyecto tiene una página con el problema, el método, los resultados y lo que aprendí.</p>
+  <p>Cada proyecto tiene una página con el problema, el método y los resultados.</p>
   <p class="indice">
     {grupos.map((g, i) => (<>{i > 0 && ' · '}<a href={`#${g.ancla}`}>{g.titulo}</a> ({g.items.length})</>))}
   </p>

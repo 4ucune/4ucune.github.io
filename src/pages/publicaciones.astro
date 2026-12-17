@@ -10,7 +10,7 @@ const publicaciones = (await getCollection('publicaciones')).sort((a, b) => b.da
 
 <Base titulo="Publicaciones" descripcion="Artículos, capítulos e informes.">
   <h1>Publicaciones</h1>
-  <p>Artículos, capítulos de libro e informes. Solo incluyo documentos públicos o cuya difusión está autorizada.</p>
+  <p>Artículos, capítulos de libro e informes.</p>
 
   {publicaciones.map(({ data: p }) => (
     <div class="entrada">
