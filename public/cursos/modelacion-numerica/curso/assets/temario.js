@@ -127,6 +127,10 @@ window.TEMARIO = {
      "Rigidez y métodos implícitos"
     ],
     [
+     "imex",
+     "Tratar cada término a su manera"
+    ],
+    [
      "invariantes",
      "Oscilaciones e invariantes"
     ],
@@ -169,6 +173,10 @@ window.TEMARIO = {
      "Problemas bien planteados"
     ],
     [
+     "caracteristicas",
+     "Sistemas hiperbólicos y características"
+    ],
+    [
      "lineas",
      "El método de líneas"
     ],
@@ -201,6 +209,10 @@ window.TEMARIO = {
     [
      "coeficientes",
      "Cualquier fórmula, cualquier malla"
+    ],
+    [
+     "compactas",
+     "Diferencias compactas"
     ],
     [
      "frontera",
@@ -253,6 +265,14 @@ window.TEMARIO = {
      "Gradiente conjugado, precondicionamiento y GMRES"
     ],
     [
+     "cota",
+     "Por qué converge el gradiente conjugado"
+    ],
+    [
+     "multimalla",
+     "Multimalla"
+    ],
+    [
      "newton",
      "Sistemas no lineales: Newton"
     ],
@@ -289,6 +309,10 @@ window.TEMARIO = {
     [
      "energia",
      "Método matricial y método de la energía"
+    ],
+    [
+     "nonormal",
+     "Cuando los autovalores engañan"
     ],
     [
      "modificada",
@@ -333,6 +357,10 @@ window.TEMARIO = {
      "Esquemas TVD y limitadores de flujo"
     ],
     [
+     "weno",
+     "Más allá del segundo orden: WENO y pasos de tiempo que no oscilan"
+    ],
+    [
      "semilagrangiano",
      "Esquemas semilagrangianos"
     ],
@@ -364,7 +392,19 @@ window.TEMARIO = {
     ],
     [
      "tipos",
-     "Tipos de malla y vocabulario"
+     "Tipos de malla"
+    ],
+    [
+     "ubicacion",
+     "Dónde viven las incógnitas"
+    ],
+    [
+     "volumen",
+     "Qué representa el valor guardado"
+    ],
+    [
+     "calculo",
+     "El mismo cálculo en el centro y en el vértice"
     ],
     [
      "metricas",
@@ -381,6 +421,22 @@ window.TEMARIO = {
     [
      "calidad",
      "Calidad de la malla y sus consecuencias"
+    ],
+    [
+     "interfaces",
+     "Celdas que no encajan: interfaces no conformes"
+    ],
+    [
+     "moviles",
+     "Mallas que se mueven"
+    ],
+    [
+     "tamano",
+     "Cuánto refinar y dónde"
+    ],
+    [
+     "modelos",
+     "Qué eligen los modelos oceánicos"
     ],
     [
      "problemas",
@@ -413,12 +469,24 @@ window.TEMARIO = {
      "Flujos numéricos aproximados"
     ],
     [
+     "fronteras",
+     "Condiciones de frontera"
+    ],
+    [
      "noestructuradas",
      "Volúmenes finitos en mallas no estructuradas"
     ],
     [
      "practica",
      "Práctica: transporte en una malla triangular"
+    ],
+    [
+     "segundo",
+     "Segundo orden en mallas no estructuradas"
+    ],
+    [
+     "sistemas",
+     "Sistemas: aguas someras con HLL"
     ],
     [
      "problemas",
@@ -455,12 +523,24 @@ window.TEMARIO = {
      "Práctica: Poisson y difusión en 2D"
     ],
     [
+     "cuadraticos",
+     "Elementos cuadráticos y condiciones naturales"
+    ],
+    [
      "advectivo",
      "Por qué Galerkin oscila con advección"
     ],
     [
      "supg",
      "Petrov-Galerkin y SUPG"
+    ],
+    [
+     "masa",
+     "La matriz de masa y la velocidad de las ondas"
+    ],
+    [
+     "infsup",
+     "Velocidad y presión: no vale cualquier pareja"
     ],
     [
      "problemas",
@@ -547,6 +627,10 @@ window.TEMARIO = {
      "El tiempo que tarda la viscosidad"
     ],
     [
+     "primitivas",
+     "De Navier-Stokes a las ecuaciones de los modelos"
+    ],
+    [
      "problemas",
      "Problemas"
     ],
@@ -573,12 +657,24 @@ window.TEMARIO = {
      "El método de proyección"
     ],
     [
+     "tiempo",
+     "Cuánto error introduce separar las etapas"
+    ],
+    [
      "cavidad",
      "La cavidad con tapa móvil"
     ],
     [
      "simple",
      "SIMPLE y PISO"
+    ],
+    [
+     "bloques",
+     "Un marco común: la factorización por bloques"
+    ],
+    [
+     "colocadas",
+     "Mallas colocadas: la interpolación de Rhie y Chow"
     ],
     [
      "canal",
@@ -615,12 +711,24 @@ window.TEMARIO = {
      "Promediar y perder información"
     ],
     [
+     "energia",
+     "La ecuación de la energía turbulenta"
+    ],
+    [
      "pared",
      "Longitud de mezcla y ley de la pared"
     ],
     [
      "dosec",
      "Cierres de dos ecuaciones"
+    ],
+    [
+     "constantes",
+     "De dónde salen las constantes"
+    ],
+    [
+     "hastapared",
+     "Integrar hasta la pared: el modelo k-ω"
     ],
     [
      "estrat",
@@ -689,6 +797,14 @@ window.TEMARIO = {
      "Energía, enstrofía y el jacobiano de Arakawa"
     ],
     [
+     "vectorial",
+     "Aguas someras no lineales en la retícula C"
+    ],
+    [
+     "triangulos",
+     "La retícula C sobre triángulos y hexágonos"
+    ],
+    [
      "problemas",
      "Problemas"
     ],
@@ -727,8 +843,16 @@ window.TEMARIO = {
      "Dispersión y anisotropía numéricas"
     ],
     [
+     "orden",
+     "Más orden o más celdas"
+    ],
+    [
      "tipos",
      "Qué onda se está resolviendo"
+    ],
+    [
+     "boussinesq",
+     "Dispersión física: ecuaciones de Boussinesq"
     ],
     [
      "problemas",
@@ -753,8 +877,16 @@ window.TEMARIO = {
      "Ecuaciones y supuestos"
     ],
     [
+     "derivacion",
+     "De Navier-Stokes a dos dimensiones"
+    ],
+    [
      "semi",
      "Esquemas explícitos y semiimplícitos"
+    ],
+    [
+     "matriz",
+     "El sistema semiimplícito en dos dimensiones"
     ],
     [
      "riemann",
@@ -767,6 +899,10 @@ window.TEMARIO = {
     [
      "resonancia",
      "Fricción y resonancia"
+    ],
+    [
+     "rotacion",
+     "La rotación: ondas de Kelvin y anfidromos"
     ],
     [
      "secado",
@@ -803,12 +939,20 @@ window.TEMARIO = {
      "El balance de acción"
     ],
     [
+     "fuentes-termino",
+     "Los términos fuente en aguas profundas"
+    ],
+    [
      "refraccion",
      "Asomeramiento y refracción"
     ],
     [
      "practica",
      "Práctica: olas oblicuas sobre una playa"
+    ],
+    [
+     "litoral",
+     "La corriente litoral"
     ],
     [
      "discretizacion",
@@ -899,6 +1043,14 @@ window.TEMARIO = {
      "Práctica: un canal con marea"
     ],
     [
+     "olas",
+     "El esfuerzo de las olas y la corriente juntas"
+    ],
+    [
+     "promediado",
+     "Un modelo promediado en la vertical"
+    ],
+    [
      "acoplamiento",
      "Acoplamiento con el resto del modelo"
     ],
@@ -935,6 +1087,10 @@ window.TEMARIO = {
     [
      "estabilidad",
      "Estabilidad en dos dimensiones y efecto de la pendiente"
+    ],
+    [
+     "bancos",
+     "Bancos: una inestabilidad que sí es física"
     ],
     [
      "acoplamiento",
@@ -991,6 +1147,10 @@ window.TEMARIO = {
      "Muchos modelos igual de buenos"
     ],
     [
+     "bayes",
+     "Calibración bayesiana"
+    ],
+    [
      "informe",
      "Qué debe decir un informe"
     ],
@@ -1031,6 +1191,10 @@ window.TEMARIO = {
     [
      "escala",
      "Hasta dónde se gana"
+    ],
+    [
+     "global",
+     "Explícito o implícito con muchos procesadores"
     ],
     [
      "reproducible",

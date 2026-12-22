@@ -25,8 +25,11 @@
     <li><a href="#unod">Elementos lineales en 1D</a></li>
     <li><a href="#triangulos">Triángulos, ensamblaje y cuadratura</a></li>
     <li><a href="#poisson">Práctica: Poisson y difusión en 2D</a></li>
+    <li><a href="#cuadraticos">Elementos cuadráticos y condiciones naturales</a></li>
     <li><a href="#advectivo">Por qué Galerkin oscila con advección</a></li>
     <li><a href="#supg">Petrov-Galerkin y SUPG</a></li>
+    <li><a href="#masa">La matriz de masa y la velocidad de las ondas</a></li>
+    <li><a href="#infsup">Velocidad y presión: no vale cualquier pareja</a></li>
     <li><a href="#problemas">Problemas</a></li>
     <li><a href="#fuentes">Fuentes del módulo</a></li>
   </ol>
@@ -44,6 +47,8 @@
   <li>Construir las matrices elementales de rigidez y masa para elementos lineales en 1D y triangulares en 2D, y ensamblarlas.</li>
   <li>Resolver Poisson y difusión 2D con triángulos y medir el orden de convergencia.</li>
   <li>Explicar por qué Galerkin produce oscilaciones con Péclet de elemento mayor que 1 y aplicar Petrov-Galerkin y SUPG.</li>
+  <li>Programar elementos cuadráticos, imponer condiciones de flujo y comprobar los órdenes teóricos.</li>
+  <li>Elegir entre masa consistente y concentrada, y reconocer una pareja velocidad-presión inestable.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m05-sistemas.html">05</a> (matrices dispersas), <a href="m07-adveccion.html">07</a> (Péclet de malla) y <a href="m08-mallas.html">08</a> (triangulaciones).</p>
 </div>
@@ -161,6 +166,60 @@ print("órdenes:", np.round(np.log2(errores[:-1]/errores[1:]), 2).tolist())
 </textarea></div>
 <p>El error \(L^2\) converge con orden cercano a 2, el esperado para elementos lineales; el error máximo nodal se acerca a 2 más lentamente, porque las mallas son irregulares y cada una tiene una perturbación distinta. Para la <strong>difusión</strong>, \(u_t = \nabla^2u\), Galerkin da el sistema de EDO \(M\dot{\mathbf{U}} + K\mathbf{U} = \mathbf{F}\): aparece la matriz de masa, que en diferencias finitas sería la identidad. Con Crank-Nicolson, cada paso resuelve \((M + \tfrac{\Delta t}{2}K)\mathbf{U}^{n+1} = (M - \tfrac{\Delta t}{2}K)\mathbf{U}^n + \Delta t\,\mathbf{F}\) (problema 1).</p>
 
+<h2 id="cuadraticos">Elementos cuadráticos y condiciones naturales</h2>
+<p>Hay dos formas de mejorar una solución de elementos finitos: triángulos más pequeños (refinamiento <em>h</em>) o polinomios de mayor grado (refinamiento <em>p</em>). El triángulo cuadrático añade un nodo en el medio de cada lado. Con las coordenadas de área \(L_1, L_2, L_3\), sus funciones son</p>
+$$N_k = L_k(2L_k - 1)\ \text{ en los vértices},\qquad N_{12} = 4L_1L_2\ \text{ y análogas en los medios de los lados}.$$
+<p>Los gradientes ya no son constantes y las integrales piden cuadratura. La regla se elige para que su error no estropee el orden del elemento. Con funciones cuadráticas, \(\nabla N_a\cdot\nabla N_b\) es de grado 2 y \(N_aN_b\) de grado 4: basta una regla de seis puntos exacta hasta grado 4.</p>
+<p>Las estimaciones de error para un elemento de grado \(p\) y una solución suave son</p>
+$$\|u - u_h\|_{L^2} \le C\,h^{p+1},\qquad \|\nabla(u - u_h)\|_{L^2} \le C\,h^{p}.$$
+<p>La constante depende de las derivadas de orden \(p + 1\) de la solución y de los ángulos de los triángulos. El gradiente pierde un orden, y eso importa cuando la cantidad de interés es un esfuerzo o un flujo. Si la solución tiene una singularidad, por ejemplo en una esquina entrante de la costa, el grado deja de ayudar y solo sirve refinar alrededor de ella.</p>
+<p>El bloque resuelve \(-\nabla^2u = 3u_{\text{ex}}\) con los dos elementos. Lo hace con el valor impuesto en todo el borde y con el flujo impuesto en un lado. En el segundo caso, los nodos de ese lado son incógnitas y la condición entra solo a través de \(\int_{\Gamma_N}qN_a\,d\Gamma\).</p>
+
+<div class="py" data-titulo="triángulos lineales y cuadráticos, con valor o con flujo impuesto"><textarea>
+import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sla
+ue = lambda x, y: np.exp(x)*np.sin(2*y); f = lambda x, y: 3*ue(x, y); ux = ue                 # -∇²u = 3u;  ∂u/∂x = u
+# cuadratura de 6 puntos en el triángulo, exacta hasta grado 4 (coordenadas de área)
+a, b, w1, w2 = 0.445948490915965, 0.091576213509771, 0.223381589678011, 0.109951743655322
+L = np.array([[1-2*a, a, a], [a, 1-2*a, a], [a, a, 1-2*a], [1-2*b, b, b], [b, 1-2*b, b], [b, b, 1-2*b]]); W = np.r_[[w1]*3, [w2]*3]
+
+def malla(n, g):                                                      # g = 1: 3 nodos; g = 2: también los puntos medios
+    m = g*n; rng = np.random.default_rng(1); I, J = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing="ij"); V = np.stack([I, J], -1)/n
+    V[1:-1, 1:-1] += 0.2/n*rng.uniform(-1, 1, (n - 1, n - 1, 2)); P = np.zeros((m + 1, m + 1, 2)); P[::g, ::g] = V
+    if g == 2: P[1::2, ::2] = (V[1:] + V[:-1])/2; P[::2, 1::2] = (V[:, 1:] + V[:, :-1])/2; P[1::2, 1::2] = (V[1:, 1:] + V[:-1, :-1])/2
+    k = lambda i, j: i*(m + 1) + j; i, j = [g*q.ravel() for q in np.meshgrid(np.arange(n), np.arange(n), indexing="ij")]
+    T = np.r_[np.c_[k(i, j), k(i+g, j), k(i+g, j+g)], np.c_[k(i, j), k(i+g, j+g), k(i, j+g)]]
+    if g == 2: T = np.c_[T, np.r_[np.c_[k(i+1, j), k(i+2, j+1), k(i+1, j+1)], np.c_[k(i+1, j+1), k(i+1, j+2), k(i, j+1)]]]    # medios de 12, 23, 31
+    return P.reshape(-1, 2), T, m
+def formas(g):
+    if g == 1: return L, np.broadcast_to(np.eye(3), (6, 3, 3))        # N y dN/dL
+    N = np.c_[L*(2*L - 1), 4*L[:, 0]*L[:, 1], 4*L[:, 1]*L[:, 2], 4*L[:, 2]*L[:, 0]]; D = np.zeros((6, 6, 3))
+    for q in range(6):
+        for k in range(3): D[q, k, k] = 4*L[q, k] - 1; D[q, 3 + k, k] = 4*L[q, (k+1) % 3]; D[q, 3 + k, (k+1) % 3] = 4*L[q, k]
+    return N, D
+def resolver(n, g, natural):
+    P, T, m = malla(n, g); N, D = formas(g); A, B, C = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; S = 0.5*((B-A)[:, 0]*(C-A)[:, 1] - (B-A)[:, 1]*(C-A)[:, 0])
+    dL = np.stack([np.c_[(B-C)[:, 1], (C-B)[:, 0]], np.c_[(C-A)[:, 1], (A-C)[:, 0]], np.c_[(A-B)[:, 1], (B-A)[:, 0]]], 1)/(2*S[:, None, None])
+    G = np.einsum("qak,ekd->eqad", D, dL); X = np.einsum("qk,ekd->eqd", L, np.stack([A, B, C], 1)); nl = T.shape[1]
+    K = np.einsum("q,e,eqad,eqbd->eab", W, S, G, G); F = np.einsum("q,e,eq,qa->ea", W, S, f(X[..., 0], X[..., 1]), N); r = np.zeros(len(P)); np.add.at(r, T, F)
+    K = sp.csr_matrix((K.ravel(), (np.repeat(T, nl, 1).ravel(), np.tile(T, (1, nl)).ravel())), (len(P),)*2)
+    fijo = (P[:, 0] == 0) | (P[:, 1] == 0) | (P[:, 1] == 1)
+    if not natural: fijo |= P[:, 0] == 1
+    else:                                                             # flujo en x = 1: ∫ q N dΓ con Gauss de 3 puntos por lado
+        s, w = np.polynomial.legendre.leggauss(3); s, w = (s + 1)/2, w/2; lado = m*(m + 1) + np.arange(m + 1)
+        Nl = np.c_[1 - s, s] if g == 1 else np.c_[(1 - s)*(1 - 2*s), 4*s*(1 - s), s*(2*s - 1)]
+        for e in range(n): nod = lado[g*e:g*e + g + 1]; r[nod] += (w*ux(1, (e + s)/n)) @ Nl/n
+    u = ue(*P.T); lib = ~fijo; r = r - K[:, fijo] @ u[fijo]; x = u.copy(); x[lib] = sla.spsolve(K[lib][:, lib].tocsc(), r[lib])
+    uh = np.einsum("qa,ea->eq", N, x[T]); du = np.einsum("eqad,ea->eqd", G, x[T]); xx, yy = X[..., 0], X[..., 1]; ex = np.stack([ue(xx, yy), 2*np.exp(xx)*np.cos(2*yy)], -1)
+    I = lambda z: np.sqrt(np.einsum("q,e,eq->", W, S, z)); return I((uh - ue(xx, yy))**2), I(np.sum((du - ex)**2, -1)), lib.sum()
+for natural in (False, True):
+    print(f"\n{'flujo impuesto en x = 1' if natural else 'valor impuesto en todo el borde'}\nelemento      n   incógnitas   error L2    error del gradiente")
+    for g in (1, 2):
+        E = []
+        for n in (8, 16, 32): e = resolver(n, g, natural); E.append(e[:2]); print(f"{'lineal' if g == 1 else 'cuadrático':10s} {n:4d}     {e[2]:5d}      {e[0]:.2e}      {e[1]:.2e}")
+        E = np.array(E); print("           órdenes:", np.round(np.log2(E[-2]/E[-1]), 2))
+</textarea></div>
+<p>Los órdenes son los de la teoría: 2 y 1 con elementos lineales, 3 y 2 con cuadráticos. Con el mismo número de incógnitas, 961, el elemento cuadrático tiene un error veinte veces menor en la función y en el gradiente. La condición de flujo mantiene el orden sin nodos fantasma ni diferencias laterales, y esta es una de las ventajas prácticas del método en costas irregulares.</p>
+
 <h2 id="advectivo">Por qué Galerkin oscila con advección</h2>
 <p>Para \(U\phi' - k\phi'' = Q\) con elementos lineales de longitud \(h\), Galerkin da en cada nodo</p>
 $$(-Pe - 1)\phi_{a-1} + 2\phi_a + (Pe - 1)\phi_{a+1} + \frac{Qh^2}{k} = 0,\qquad Pe = \frac{Uh}{2k},$$
@@ -249,6 +308,70 @@ plt.tight_layout(); plt.show()
 </textarea></div>
 <p>Galerkin llena el dominio de oscilaciones: con \(n = 40\) la solución va de −0.40 a 1.43. SUPG las confina a la vecindad de la capa interna y reduce los extremos a −0.08 y 1.10; la fracción de nodos fuera de \([-0.05, 1.05]\) baja del 10.2 % al 2.6 %. Pero no las elimina: SUPG es un método lineal y el teorema de Godunov del módulo 07 sigue valiendo. Para frentes realmente abruptos se añade un término no lineal de "captura de discontinuidades", que aumenta la difusión transversal solo donde el gradiente es grande.</p>
 
+<h2 id="masa">La matriz de masa y la velocidad de las ondas</h2>
+<p>En un problema no estacionario, Galerkin acopla las derivadas temporales de nodos vecinos. Para \(u_t + cu_x = 0\) con elementos lineales de longitud \(h\),</p>
+$$\frac{d}{dt}\,\frac{u_{j-1} + 4u_j + u_{j+1}}{6} + c\,\frac{u_{j+1} - u_{j-1}}{2h} = 0$$
+<p>(Durran, 2010, ec. 6.98, p. 323). Concentrar la masa en la diagonal sustituye el primer término por \(du_j/dt\) y deja la diferencia centrada. Es tentador, porque evita resolver un sistema en cada paso. Al introducir una onda \(e^{i(kx - \omega t)}\) se ve el precio:</p>
+$$\frac{c^*_{\text{conc}}}{c} = \frac{\sin kh}{kh} \approx 1 - \frac{(kh)^2}{6},\qquad \frac{c^*_{\text{cons}}}{c} = \frac{3\sin kh}{kh\,(2 + \cos kh)} \approx 1 - \frac{(kh)^4}{180}.$$
+<p>La matriz consistente da cuarto orden en la velocidad de fase con el mismo elemento lineal (Durran, ec. 6.99).</p>
+
+<div class="py" data-titulo="velocidad de fase con masa consistente y concentrada"><textarea>
+import numpy as np
+kh = 2*np.pi/np.array([20, 10, 6, 4, 3])
+print("puntos por onda        ", "".join(f"{2*np.pi/k:9.0f}" for k in kh))
+fila = lambda n, c: print(f"{n:24s}", "".join(f"{v:9.4f}" for v in c))
+fila("masa concentrada: c*/c", np.sin(kh)/kh); fila("masa consistente: c*/c", 3*np.sin(kh)/(kh*(2 + np.cos(kh))))
+# comprobación: un paquete da una vuelta a un dominio periódico; el tiempo se integra con RK4 y un paso muy pequeño
+n = 120; x = np.arange(n)/n; h = 1/n; q0 = np.exp(-((x - 0.5)/0.06)**2)*np.cos(2*np.pi*x*15)          # 8 puntos por onda
+D = np.zeros((n, n)); M = np.zeros((n, n)); i = np.arange(n); D[i, (i+1) % n], D[i, (i-1) % n] = 0.5, -0.5; M[i, i] = 4*h/6; M[i, (i+1) % n] = M[i, (i-1) % n] = h/6
+for nombre, A in (("concentrada", -D/h), ("consistente", -np.linalg.solve(M, D))):
+    q = q0.copy(); m = 1200; dt = 1/m
+    for _ in range(m): k1 = A @ q; k2 = A @ (q + dt/2*k1); k3 = A @ (q + dt/2*k2); k4 = A @ (q + dt*k3); q = q + dt/6*(k1 + 2*k2 + 2*k3 + k4)
+    print(f"masa {nombre}: error tras una vuelta {np.linalg.norm(q - q0)/np.linalg.norm(q0):.3f};  paso máximo estable con RK4: Courant {2.828/max(abs(np.linalg.eigvals(A).imag))/h:.2f}")
+</textarea></div>
+<p>Con 10 puntos por longitud de onda, la masa concentrada retrasa la onda un 6.5 % y la consistente un 0.1 %. Tras una sola vuelta, el paquete de prueba con masa concentrada ha perdido toda relación con la solución exacta. La consistente también tiene un coste: el límite del paso explícito baja de un Courant de 2.83 a 1.63, un factor \(\sqrt3\). Un modelo de mareas, con cientos de puntos por onda, puede concentrar la masa sin gran perjuicio. Uno de ondas cortas, no.</p>
+
+<h2 id="infsup">Velocidad y presión: no vale cualquier pareja</h2>
+<p>En las ecuaciones de Stokes, y en las de aguas someras, hay dos campos acoplados: la velocidad y la presión o el nivel. Parece natural usar el mismo elemento para ambos. Con esa elección aparecen presiones discretas que no producen ninguna fuerza sobre la velocidad: el tablero de ajedrez del módulo <a href="m13-incompresible.html">13</a>, en versión de elementos finitos.</p>
+<p>La condición que lo impide es la de <strong>Babuška y Brezzi</strong>, o <em>inf-sup</em> (Zienkiewicz y otros, 2014, sec. 3.6, p. 106). Pide que para toda presión haya una velocidad que la "sienta", con una constante que no se degrade al refinar:</p>
+$$\inf_{p_h}\ \sup_{\mathbf{v}_h}\ \frac{\int p_h\,\nabla\cdot\mathbf{v}_h\,d\Omega}{\|\nabla\mathbf{v}_h\|\,\|p_h\|} \ge \beta \gt 0,\qquad \beta\ \text{independiente de } h.$$
+<p>La constante se puede calcular. Si \(K\) es la rigidez de la velocidad, \(B\) la divergencia discreta y \(M_p\) la masa de la presión, \(\beta^2\) es el menor autovalor no nulo de \(BK^{-1}B^T\mathbf{p} = \lambda M_p\mathbf{p}\). Los autovalores nulos cuentan las presiones invisibles. Una siempre existe: la constante.</p>
+
+<div class="py" data-titulo="compatibilidad de cuatro parejas velocidad-presión"><textarea>
+import numpy as np, scipy.linalg as sl
+a, b, w1, w2 = 0.445948490915965, 0.091576213509771, 0.223381589678011, 0.109951743655322
+L = np.array([[1-2*a, a, a], [a, 1-2*a, a], [a, a, 1-2*a], [1-2*b, b, b], [b, 1-2*b, b], [b, b, 1-2*b]]); W = np.r_[[w1]*3, [w2]*3]
+
+def elemento(tipo, n):                                                # numeración, funciones y derivadas respecto a L; diagonales cruzadas
+    N1 = (n + 1)**2; k = lambda i, j: i*(n + 1) + j; i, j = [q.ravel() for q in np.meshgrid(np.arange(n), np.arange(n), indexing="ij")]; c = N1 + i*n + j
+    e = [k(i, j), k(i+1, j), k(i+1, j+1), k(i, j+1)]; T = np.concatenate([np.c_[e[q], e[(q+1) % 4], c] for q in range(4)])
+    P = np.r_[np.array([(x, y) for x in range(n + 1) for y in range(n + 1)])/n, np.c_[i + 0.5, j + 0.5]/n]; D1 = np.broadcast_to(np.eye(3), (6, 3, 3))
+    if tipo == "P1": return P, T, T, P, L, D1
+    if tipo == "P0": return P, T, np.arange(len(T))[:, None], None, np.ones((6, 1)), np.zeros((6, 1, 3))
+    if tipo == "P1+burbuja":
+        d = 27*np.c_[L[:, 1]*L[:, 2], L[:, 0]*L[:, 2], L[:, 0]*L[:, 1]]
+        return P, T, np.c_[T, len(P) + np.arange(len(T))], np.r_[P, P[T].mean(1)], np.c_[L, 27*L.prod(1)], np.concatenate([D1, d[:, None]], 1)
+    m = np.concatenate([np.sort(T[:, [q, (q+1) % 3]], 1) for q in range(3)]); u, inv = np.unique(m, axis=0, return_inverse=True); inv = inv.ravel().reshape(3, -1).T
+    D = np.zeros((6, 6, 3))
+    for q in range(6):
+        for r in range(3): D[q, r, r] = 4*L[q, r] - 1; D[q, 3 + r, r] = 4*L[q, (r+1) % 3]; D[q, 3 + r, (r+1) % 3] = 4*L[q, r]
+    return P, T, np.c_[T, len(P) + inv], np.r_[P, P[u].mean(1)], np.c_[L*(2*L - 1), 4*L[:, 0]*L[:, 1], 4*L[:, 1]*L[:, 2], 4*L[:, 2]*L[:, 0]], D
+def compatibilidad(tv, tp, n):
+    P, T, Tv, Xv, Nv, Dv = elemento(tv, n); _, _, Tp, _, Np, _ = elemento(tp, n); A, B, C = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; S = 0.5*((B-A)[:, 0]*(C-A)[:, 1] - (B-A)[:, 1]*(C-A)[:, 0])
+    dL = np.stack([np.c_[(B-C)[:, 1], (C-B)[:, 0]], np.c_[(C-A)[:, 1], (A-C)[:, 0]], np.c_[(A-B)[:, 1], (B-A)[:, 0]]], 1)/(2*S[:, None, None]); G = np.einsum("qak,ekd->eqad", Dv, dL)
+    nv, npr = Tv.max() + 1, Tp.max() + 1
+    def ens(E, f, c, forma): M = np.zeros(forma); np.add.at(M, (f[:, :, None], c[:, None, :]), E); return M
+    K = ens(np.einsum("q,e,eqad,eqbd->eab", W, S, G, G), Tv, Tv, (nv, nv)); Mp = ens(np.einsum("q,e,qa,qb->eab", W, S, Np, Np), Tp, Tp, (npr, npr))
+    lib = (Xv.min(1) > 1e-9) & (Xv.max(1) < 1 - 1e-9); Bm = [ens(np.einsum("q,e,qa,eqb->eab", W, S, Np, G[..., d]), Tp, Tv, (npr, nv))[:, lib] for d in (0, 1)]
+    Ki = np.linalg.inv(K[lib][:, lib]); val = sl.eigh(sum(Bd @ Ki @ Bd.T for Bd in Bm), Mp, eigvals_only=True); nulos = (val < 1e-9).sum()
+    return 2*lib.sum(), npr, nulos, np.sqrt(val[nulos])
+print("velocidad-presión      n   incógnitas u, p    presiones invisibles   constante β")
+for tv, tp in (("P1", "P1"), ("P1", "P0"), ("P1+burbuja", "P1"), ("P2", "P1")):
+    for n in (4, 8, 12): r = compatibilidad(tv, tp, n); print(f"{tv + ' - ' + tp:18s} {n:5d}     {r[0]:5d}, {r[1]:4d}             {r[2]:3d}              {r[3]:.3f}")
+</textarea></div>
+<p>La pareja lineal-lineal (P1-P1) tiene cuatro presiones invisibles en lugar de una, y además su \(\beta\) se reduce a la mitad cada vez que la malla se afina al doble. Con presión constante por triángulo (P1-P0) es peor: una cuarta parte de las presiones son invisibles, porque hay más ecuaciones de continuidad que velocidades para cumplirlas. Las otras dos parejas son estables, y \(\beta\) no depende de la malla. La primera añade a la velocidad una <strong>burbuja</strong> en el centro de cada triángulo. La segunda usa velocidad cuadrática y presión lineal (Taylor-Hood).</p>
+<p>Hay dos salidas: elegir una pareja compatible o conservar la pareja sencilla y <strong>estabilizar</strong>. El método de separación de Zienkiewicz y otros (2014, sec. 3.6) hace lo segundo: el paso de presión añade un término diagonal que elimina la restricción. En los modelos costeros la decisión reaparece con otro nombre, el de la posición relativa del nivel y la velocidad (módulos <a href="m08-mallas.html">08</a> y <a href="m15-arakawa.html">15</a>).</p>
+
 <h2 id="problemas">Problemas</h2>
 
 <div class="ej"><span class="t">Ejercicio 1 · Matrices elementales del triángulo</span>
@@ -296,11 +419,20 @@ for n in (16, 32, 64):
 <p>Las dos versiones convergen. La matriz concentrada es diagonal, lo que permite esquemas explícitos baratos, y en este problema da un error comparable; en problemas de ondas, en cambio, la masa consistente representa mejor la dispersión. Es una de las decisiones que los modelos de elementos finitos costeros toman explícitamente.</p>
 </details></div>
 
+<div class="ej"><span class="t">Problema 2 · De dónde salen las velocidades de fase</span>
+<p>(a) Deduce las dos expresiones de \(c^*/c\) de la sección sobre la matriz de masa a partir del esquema semidiscreto. (b) Obtén el primer término del error de cada una. (c) Calcula la velocidad de grupo de ambas para la onda de longitud \(2h\) e interpreta el signo.</p>
+<details><summary>Ver solución</summary>
+<p>(a) Con \(u_j = e^{i(kjh - \omega t)}\), la derivada espacial da \(c\,i\sin(kh)/h\). El promedio de masa da \(-i\omega(4 + 2\cos kh)/6 = -i\omega(2 + \cos kh)/3\). Al igualar, \(\omega = \tfrac{3c\sin kh}{h(2 + \cos kh)}\). Con masa concentrada el promedio es 1 y \(\omega = c\sin(kh)/h\). En ambos casos \(c^* = \omega/k\).</p>
+<p>(b) Con \(\theta = kh\): \(\sin\theta/\theta = 1 - \theta^2/6 + \dots\) Para la consistente, \(3\sin\theta = 3\theta - \theta^3/2 + \theta^5/40\) y \(\theta(2 + \cos\theta) = 3\theta - \theta^3/2 + \theta^5/24\). El cociente es \(1 + (\tfrac{1}{40} - \tfrac{1}{24})\theta^4/3 = 1 - \theta^4/180\). Los términos en \(\theta^2\) se cancelan.</p>
+<p>(c) La velocidad de grupo es \(d\omega/dk\). Con masa concentrada es \(c\cos\theta\), que en \(\theta = \pi\) vale \(-c\). Con masa consistente es \(3c(1 + 2\cos\theta)/(2 + \cos\theta)^2\), que en \(\theta = \pi\) vale \(-3c\). La energía de las ondas más cortas viaja hacia atrás, y con la masa consistente lo hace tres veces más rápido. Es el ruido que aparece aguas arriba de un frente. La precisión en las ondas largas no protege de las ondas de dos celdas: hay que evitar generarlas o disiparlas.</p>
+</details></div>
+
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
   <li>Brooks, A. N. y Hughes, T. J. R. (1982). Streamline upwind/Petrov-Galerkin formulations for convection dominated flows with particular emphasis on the incompressible Navier-Stokes equations. <em>Computer Methods in Applied Mechanics and Engineering</em>, 32, 199-259.</li>
+  <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics: With Applications to Geophysics</em>, 2.ª ed. Springer, Nueva York. Sec. 6.5.</li>
   <li>Nigro, N. y Storti, M. (2007). <em>Métodos numéricos en fenómenos de transporte</em>. Universidad Nacional del Litoral, Santa Fe. Cap. 6.</li>
-  <li>Zienkiewicz, O. C., Taylor, R. L. y Nithiarasu, P. (2014). <em>The Finite Element Method for Fluid Dynamics</em>, 7.ª ed. Butterworth-Heinemann, Oxford. Cap. 2.</li>
+  <li>Zienkiewicz, O. C., Taylor, R. L. y Nithiarasu, P. (2014). <em>The Finite Element Method for Fluid Dynamics</em>, 7.ª ed. Butterworth-Heinemann, Oxford. Caps. 2 y 3.</li>
 </ul>
 
 <div class="pie-mod"><a href="m09-volumenes-finitos.html">← 09 · Volúmenes finitos</a><a href="m11-espectrales-dg.html">11 · Espectrales, DG y partículas →</a></div>

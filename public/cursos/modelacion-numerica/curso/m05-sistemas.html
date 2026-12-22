@@ -26,6 +26,8 @@
     <li><a href="#clasicos">Jacobi, Gauss-Seidel y SOR</a></li>
     <li><a href="#parada">Cuándo detenerse</a></li>
     <li><a href="#krylov">Gradiente conjugado, precondicionamiento y GMRES</a></li>
+    <li><a href="#cota">Por qué converge el gradiente conjugado</a></li>
+    <li><a href="#multimalla">Multimalla</a></li>
     <li><a href="#newton">Sistemas no lineales: Newton</a></li>
     <li><a href="#problemas">Problemas</a></li>
     <li><a href="#fuentes">Fuentes del módulo</a></li>
@@ -46,6 +48,8 @@
   <li>Elegir un criterio de parada que no confunda un cambio pequeño entre iteraciones con un error pequeño.</li>
   <li>Usar el gradiente conjugado, con y sin precondicionador, y GMRES para matrices no simétricas.</li>
   <li>Resolver un sistema no lineal con Newton y reconocer su convergencia cuadrática.</li>
+  <li>Deducir la convergencia del gradiente conjugado a partir de los autovalores.</li>
+  <li>Programar un ciclo multimalla y reconocer cuándo pierde eficacia.</li>
 </ul>
 <p>Prerrequisitos: <a href="m01-herramientas.html">módulo 01</a> (normas, autovalores, número de condición) y <a href="m04-diferencias-finitas.html">módulo 04</a> (laplaciano de cinco puntos, algoritmo de Thomas).</p>
 </div>
@@ -193,7 +197,7 @@ print(f"error de discretización   = {np.max(abs(ud - u_exacta)):.2e}")
 <h2 id="krylov">Gradiente conjugado, precondicionamiento y GMRES</h2>
 <p>Si \(A\) es simétrica y definida positiva, resolver \(A\mathbf{u} = \mathbf{f}\) equivale a minimizar \(\phi(\mathbf{u}) = \tfrac12\mathbf{u}^TA\mathbf{u} - \mathbf{u}^T\mathbf{f}\), porque \(\nabla\phi = A\mathbf{u} - \mathbf{f}\) (LeVeque, 2007, ecs. 4.25-4.27, p. 78). El <strong>gradiente conjugado</strong> (CG) minimiza \(\phi\) a lo largo de direcciones \(A\)-conjugadas, de modo que cada paso no deshace lo ganado en los anteriores. Tras \(k\) pasos, la aproximación es la mejor posible, en la norma de \(A\), dentro del <strong>espacio de Krylov</strong> \(\mathcal{K}_k = \mathrm{span}(\mathbf{r}_0, A\mathbf{r}_0, \dots, A^{k-1}\mathbf{r}_0)\) (teorema 4.1, ec. 4.43, p. 88; ec. 4.50, p. 89). Cada iteración cuesta un producto matriz-vector y unos pocos productos escalares. El número de iteraciones depende del número de condición \(\kappa\): el error se reduce al menos como \(2\left(\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}\right)^k\), y hacen falta \(O(\sqrt\kappa)\) iteraciones (ecs. 4.59-4.60, p. 93). Para Poisson, \(\kappa = O(1/h^2)\), de modo que CG necesita \(O(m)\) iteraciones, como SOR óptimo, pero sin parámetros que ajustar.</p>
 <p><strong>Precondicionar</strong> es resolver un sistema equivalente con mejor condicionamiento, \(M^{-1}A\mathbf{u} = M^{-1}\mathbf{f}\), con \(M \approx A\) y fácil de invertir (Saad, 2003, sec. 9.2, p. 246). Dos opciones clásicas: la factorización de Cholesky incompleta, que conserva solo los no nulos en las posiciones de \(A\) (LeVeque, 2007, sec. 4.3.6, p. 96), y SSOR, una pasada de SOR hacia adelante y otra hacia atrás (Saad, 2003, sec. 10.2, p. 266). El bloque usa SSOR con el \(\omega\) óptimo, que es simétrica y definida positiva, como exige CG.</p>
-<p>Si \(A\) no es simétrica, como ocurre en cuanto hay advección, CG no sirve. <strong>GMRES</strong> minimiza la norma del residuo en el espacio de Krylov, construyendo una base ortonormal con el proceso de Arnoldi (LeVeque, 2007, sec. 4.4, pp. 96-97; Saad, 2003, sec. 6.5.1, p. 158). Como guarda toda la base, en la práctica se reinicia cada cierto número de pasos. BiCGSTAB es una alternativa con memoria fija (Saad, 2003, sec. 7.4.2, p. 217). Ferziger y otros (2020, sec. 5.3.7, p. 134) presentan además los métodos multimalla, que resuelven Poisson en un número de iteraciones independiente de \(m\); se mencionan aquí y se usan como caja negra en los módulos 13 y 19.</p>
+<p>Si \(A\) no es simétrica, como ocurre en cuanto hay advección, CG no sirve. <strong>GMRES</strong> minimiza la norma del residuo en el espacio de Krylov, construyendo una base ortonormal con el proceso de Arnoldi (LeVeque, 2007, sec. 4.4, pp. 96-97; Saad, 2003, sec. 6.5.1, p. 158). Como guarda toda la base, en la práctica se reinicia cada cierto número de pasos. BiCGSTAB es una alternativa con memoria fija (Saad, 2003, sec. 7.4.2, p. 217). Ferziger y otros (2020, sec. 5.3.7, p. 134) presentan además los métodos multimalla, que resuelven Poisson en un número de iteraciones independiente de \(m\), y que se desarrollan más abajo.</p>
 
 <div class="py" data-titulo="práctica: costo frente al tamaño de la malla"><textarea>
 import numpy as np, time
@@ -259,6 +263,72 @@ for a in (1, 10, 50):
   <button data-ok data-fb="κ crece como m², y CG necesita O(√κ) = O(m) iteraciones.">2 veces</button>
   <button data-fb="Solo los métodos multimalla tienen un número de iteraciones independiente de la malla.">no cambia</button>
 </div>
+
+<h2 id="cota">Por qué converge el gradiente conjugado</h2>
+<p>La cota con \(\sqrt\kappa\) sale de un argumento breve que conviene conocer, porque explica también cuándo falla. Todo elemento del espacio de Krylov es un polinomio en \(A\) aplicado a \(\mathbf{r}_0\), y el error tras \(k\) pasos es \(\mathbf{e}_k = P_k(A)\mathbf{e}_0\), con \(P_k(0) = 1\). Como el CG da el mejor posible en la norma de \(A\),</p>
+$$\frac{\|\mathbf{e}_k\|_A}{\|\mathbf{e}_0\|_A} \le \min_{P_k(0) = 1}\ \max_{\lambda\in\sigma(A)}|P_k(\lambda)|.$$
+<p>El problema de álgebra se ha convertido en uno de aproximación: encontrar un polinomio que valga 1 en el origen y sea pequeño en los autovalores. Si solo se sabe que están entre \(\lambda_{min}\) y \(\lambda_{max}\), el óptimo es el de Chebyshev, y su tamaño da la cota (LeVeque, 2007, p. 93). Si se sabe más, puede ir mucho mejor. Con \(m\) autovalores distintos, un polinomio de grado \(m\) se anula en todos y el CG termina en \(m\) pasos.</p>
+
+<div class="py" data-titulo="el gradiente conjugado depende de cómo se agrupan los autovalores"><textarea>
+import numpy as np
+def cg(lam, tol=1e-8, kmax=2000):                                      # en una matriz diagonal, el CG solo ve los autovalores
+    b = np.ones(len(lam)); x = 0*b; r = b.copy(); p = r.copy(); e0 = np.sqrt(np.sum(b*b/lam)); E = [1.0]
+    while E[-1] > tol and len(E) < kmax: Ap = lam*p; a = r@r/(p@Ap); x = x + a*p; rn = r - a*Ap; p = rn + (rn@rn)/(r@r)*p; r = rn; E.append(np.sqrt(np.sum(lam*(x - b/lam)**2))/e0)
+    return len(E) - 1
+def cota(k, tol=1e-8): q = (np.sqrt(k) - 1)/(np.sqrt(k) + 1); return int(np.ceil(np.log(tol/2)/np.log(q)))
+n = 1000; casos = {"repartidos entre 1 y 1000": np.linspace(1, 1000, n), "cinco grupos exactos": np.repeat([1, 10, 100, 500, 1000.], n//5), "todos entre 1 y 2, y uno en 1000": np.r_[np.linspace(1, 2, n - 1), 1000], "todos entre 1 y 2, y uno en 0.001": np.r_[0.001, np.linspace(1, 2, n - 1)], "Poisson 1D": 2 - 2*np.cos(np.pi*np.arange(1, n + 1)/(n + 1))}
+print("autovalores                              κ          cota √κ     iteraciones de CG")
+for q, l in casos.items(): k = l.max()/l.min(); print(f"{q:36s} {k:10.0f}      {cota(k):8d}         {cg(l):5d}")
+</textarea></div>
+<p>Los cuatro primeros casos tienen un número de condición de 1000 o 2000 y la cota pide cientos de iteraciones. Con los autovalores repartidos hacen falta 177; con cinco grupos, 5; con uno solo alejado de los demás, unas 15. Un buen precondicionador no necesita reducir \(\kappa\): basta con que agrupe los autovalores. Y unos pocos autovalores aislados, como los que crea una zona de celdas muy pequeñas, cuestan solo unas iteraciones de más.</p>
+
+<h2 id="multimalla">Multimalla</h2>
+<p>Jacobi y Gauss-Seidel son lentos por una razón concreta: actúan entre vecinos. Reducen deprisa los errores que oscilan de una celda a otra y casi no tocan los suaves. Para Jacobi amortiguado con \(\omega\), el factor por barrido de la onda \(\sin(k\pi x)\sin(k\pi y)\) es</p>
+$$g_k = 1 - \omega\left(1 - \cos k\pi h\right).$$
+<p>Con \(\omega = 4/5\), en toda la mitad alta del espectro el factor no pasa de 0.6 en valor absoluto, con independencia de la malla. En los modos bajos es casi 1. La idea de la multimalla es que un error suave se representa bien en una malla del doble de tamaño, y que allí es menos suave. Un <strong>ciclo V</strong> hace, en cada nivel:</p>
+<ol>
+  <li>unos barridos de suavizado sobre \(A_hu = f\);</li>
+  <li>el residuo \(r = f - A_hu\) se promedia sobre la malla gruesa;</li>
+  <li>allí se resuelve \(A_{2h}e = r\), aplicando de nuevo el mismo procedimiento;</li>
+  <li>la corrección \(e\) se interpola a la malla fina y se suma a \(u\);</li>
+  <li>otros barridos eliminan los errores cortos que introdujo la interpolación.</li>
+</ol>
+<p>El costo de todos los niveles en 2D es \(1 + \tfrac14 + \tfrac1{16} + \dots = \tfrac43\) del de la malla fina. Si el número de ciclos no depende de \(h\), el método es de costo \(O(N)\), el mejor posible (LeVeque, 2007, sec. 4.6, p. 103; Ferziger y otros, 2020, sec. 5.3.7, p. 134).</p>
+
+<div class="py" data-titulo="un ciclo V completo, solo y como precondicionador"><textarea>
+import numpy as np, time
+import scipy.sparse as sp, scipy.sparse.linalg as sla
+def residuo(u, f, h): r = np.zeros_like(u); r[1:-1, 1:-1] = f[1:-1, 1:-1] - (4*u[1:-1, 1:-1] - u[2:, 1:-1] - u[:-2, 1:-1] - u[1:-1, 2:] - u[1:-1, :-2])/h**2; return r
+def suaviza(u, f, h, orden=(0, 1)):                                    # Gauss-Seidel rojo-negro
+    for c in orden:
+        for i0 in (1, 2):
+            j0 = 1 + (i0 + c + 1) % 2; I, J = slice(i0, -1, 2), slice(j0, -1, 2); Iu, Id, Jl, Jr = slice(i0 + 1, None, 2), slice(i0 - 1, -2, 2), slice(j0 - 1, -2, 2), slice(j0 + 1, None, 2); u[I, J] = 0.25*(u[Iu, J] + u[Id, J] + u[I, Jl] + u[I, Jr] + h*h*f[I, J])
+def restringe(r): R = np.zeros(((r.shape[0] + 1)//2,)*2); c = r[2:-2:2, 2:-2:2]; R[1:-1, 1:-1] = c/4 + (r[1:-3:2, 2:-2:2] + r[3:-1:2, 2:-2:2] + r[2:-2:2, 1:-3:2] + r[2:-2:2, 3:-1:2])/8 + (r[1:-3:2, 1:-3:2] + r[3:-1:2, 1:-3:2] + r[1:-3:2, 3:-1:2] + r[3:-1:2, 3:-1:2])/16; return R
+def prolonga(e): n = 2*e.shape[0] - 1; p = np.zeros((n, n)); p[::2, ::2] = e; p[1::2, ::2] = (e[1:] + e[:-1])/2; p[:, 1::2] = (p[:, 2::2] + p[:, :-2:2])/2; return p
+def ciclo(u, f, h, pre=2, post=2):
+    if u.shape[0] == 3: u[1, 1] = h*h*f[1, 1]/4; return u
+    for _ in range(pre): suaviza(u, f, h)
+    e = ciclo(np.zeros(((u.shape[0] + 1)//2,)*2), restringe(residuo(u, f, h)), 2*h, pre, post); u += prolonga(e)
+    for _ in range(post): suaviza(u, f, h, (1, 0))
+    return u
+N = 64; x = np.linspace(0, 1, N + 1); X, Y = np.meshgrid(x, x, indexing="ij"); print("un barrido de Jacobi amortiguado (ω = 4/5) multiplica cada onda por:", end="  ")
+for k in (1, 4, 16, 32, 48, 63): u = np.sin(k*np.pi*X)*np.sin(k*np.pi*Y); print(f"k = {k}: {(u - 0.8*residuo(u, 0*u, 1/N)*-(1/N)**2/4)[1:-1, 1:-1].ravel() @ u[1:-1, 1:-1].ravel()/np.sum(u[1:-1, 1:-1]**2):+.2f}", end="   ")
+print("\n\n   N      ciclos V hasta 1e-8    factor por ciclo    tiempo (s)    CG: iteraciones    CG con un ciclo V    tiempo CG (s)")
+for N in (32, 64, 128, 256, 512):
+    x = np.linspace(0, 1, N + 1); h = 1/N; X, Y = np.meshgrid(x, x, indexing="ij"); f = np.random.default_rng(0).normal(size=X.shape); f[[0, -1]] = 0; f[:, [0, -1]] = 0; u = np.zeros_like(f); r0 = np.linalg.norm(f); t0 = time.perf_counter(); H = [1.0]
+    while H[-1] > 1e-8: u = ciclo(u, f, h); H.append(np.linalg.norm(residuo(u, f, h))/r0)
+    tm = time.perf_counter() - t0; n = N - 1; D = sp.diags([-1, 2, -1], [-1, 0, 1], shape=(n, n)); A = ((sp.kron(D, sp.eye(n)) + sp.kron(sp.eye(n), D))/h**2).tocsr(); b = f[1:-1, 1:-1].ravel(); it = [0, 0]
+    def M(v): F = np.zeros((N + 1, N + 1)); F[1:-1, 1:-1] = v.reshape(n, n); return ciclo(np.zeros_like(F), F, h, 1, 1)[1:-1, 1:-1].ravel()
+    t0 = time.perf_counter(); sla.cg(A, b, rtol=1e-8, callback=lambda _: it.__setitem__(0, it[0] + 1)); tc = time.perf_counter() - t0; sla.cg(A, b, rtol=1e-8, M=sla.LinearOperator(A.shape, matvec=M), callback=lambda _: it.__setitem__(1, it[1] + 1)); print(f"  {N:4d}            {len(H) - 1:2d}                {(H[-1]/H[1])**(1/(len(H) - 2)):.3f}            {tm:.3f}             {it[0]:4d}                 {it[1]:2d}               {tc:.3f}")
+</textarea></div>
+<p>Hacen falta 8 ciclos con 32 celdas por lado y 8 con 512. Cada uno divide el residuo por nueve. El CG sin precondicionar pasa mientras tanto de 99 a 1463 iteraciones, y con un cuarto de millón de incógnitas tarda unas veinte veces más. Usado como precondicionador, un ciclo más barato, con un solo barrido antes y otro después, da también 8 iteraciones constantes. Para que el CG siga siendo válido, el ciclo tiene que ser simétrico, y por eso el orden de los colores se invierte en la segunda parte.</p>
+<table class="tabla">
+<tr><th>Dificultad</th><th>Qué falla</th><th>Remedio</th></tr>
+<tr><td>celdas muy aplanadas, como en un modelo oceánico</td><td>el error solo se suaviza en la dirección de acoplamiento fuerte, la vertical</td><td>suavizar por columnas completas, o engrosar solo en la horizontal</td></tr>
+<tr><td>coeficientes que saltan, o costas irregulares</td><td>la malla gruesa no representa el problema</td><td>\(A_{2h} = RA_hP\), con interpolación adaptada a los coeficientes</td></tr>
+<tr><td>malla no estructurada</td><td>no hay una malla «del doble»</td><td>multimalla algebraica: los niveles se construyen a partir de la matriz</td></tr>
+<tr><td>advección dominante</td><td>Gauss-Seidel deja de suavizar, y la malla gruesa oscila</td><td>recorrer en el sentido del flujo; o usarla como precondicionador de GMRES</td></tr>
+</table>
 
 <h2 id="newton">Sistemas no lineales: Newton</h2>
 <p>Una ecuación no lineal discretizada da un sistema \(\mathbf{G}(\mathbf{u}) = 0\). El método de Newton lo linealiza alrededor del iterado actual, \(J(\mathbf{u}^k)\,\boldsymbol{\delta} = -\mathbf{G}(\mathbf{u}^k)\), \(\mathbf{u}^{k+1} = \mathbf{u}^k + \boldsymbol{\delta}\), donde \(J\) es la matriz jacobiana. Ya se usó en el módulo 02 para el péndulo (LeVeque, 2007, sec. 2.16). En varias dimensiones, cada iteración es un sistema lineal grande y disperso con la misma estructura que el de Poisson, que se resuelve con los métodos anteriores (sec. 3.6, p. 66). Newton converge cuadráticamente, el número de cifras correctas se duplica en cada iteración, pero solo si el punto de partida es bueno; lejos de la solución puede divergir (Ferziger y otros, 2020, sec. 5.5, pp. 142-143).</p>
@@ -338,6 +408,13 @@ for dt in (h, h/10, h/100):
     print(f"{dt:.2e}   {kappa:7.0f}      {c0.n:5d}        {c1.n:5d}")
 </textarea></div>
 <p>Poisson necesita 239 iteraciones. Crank-Nicolson con \(\Delta t = h\), 171; con \(h/10\), 49; con \(h/100\), 11: el número de iteraciones sigue a \(\sqrt\kappa\), que baja con el paso. Partir de \(\mathbf{U}^n\) no ahorra iteraciones aquí, porque el criterio de parada es relativo al lado derecho y exige reducir el residuo en un factor \(10^{-8}\) cualquiera sea el punto de partida. La ventaja del buen punto de partida aparece cuando la tolerancia se fija en términos absolutos, del orden del error de truncamiento, como se recomendó en la sección sobre criterios de parada.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · El mejor amortiguamiento de Jacobi</span>
+<p>Para el laplaciano de cinco puntos, el factor de Jacobi amortiguado de la onda \((k, l)\) es \(g = 1 - \tfrac\omega2(2 - \cos\alpha - \cos\beta)\), con \(\alpha = k\pi h\) y \(\beta = l\pi h\). Halla el \(\omega\) que minimiza el mayor \(|g|\) entre los modos que la malla gruesa no ve, los que tienen \(\alpha\) o \(\beta\) mayor que \(\pi/2\). ¿Por qué no sirve \(\omega = 1\)?</p>
+<details><summary>Ver solución</summary>
+<p>En esos modos, \(s = 2 - \cos\alpha - \cos\beta\) va de 1, con \(\alpha = \pi/2\) y \(\beta \to 0\), a 4, con ambos en \(\pi\). Como \(g = 1 - \omega s/2\) es lineal en \(s\), el máximo de \(|g|\) está en un extremo: \(|1 - \omega/2|\) o \(|1 - 2\omega|\). Se igualan con signos opuestos: \(1 - \omega/2 = 2\omega - 1\), de donde \(\omega = 4/5\) y \(|g| = 3/5\).</p>
+<p>Con \(\omega = 1\), el modo de tablero (\(\alpha = \beta = \pi\)) tiene \(g = -1\): cambia de signo y no se reduce. Jacobi sin amortiguar no es un suavizador.</p>
 </details></div>
 
 <h2 id="fuentes">Fuentes del módulo</h2>

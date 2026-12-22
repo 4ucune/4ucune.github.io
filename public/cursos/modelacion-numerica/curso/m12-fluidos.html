@@ -27,6 +27,7 @@
     <li><a href="#fronteras">Condiciones iniciales y de frontera</a></li>
     <li><a href="#canal">Couette y Poiseuille</a></li>
     <li><a href="#arranque">El tiempo que tarda la viscosidad</a></li>
+    <li><a href="#primitivas">De Navier-Stokes a las ecuaciones de los modelos</a></li>
     <li><a href="#problemas">Problemas</a></li>
     <li><a href="#fuentes">Fuentes del módulo</a></li>
   </ol>
@@ -44,6 +45,8 @@
   <li>Escribir la conservación de la masa y de la cantidad de movimiento, y reconocer qué hipótesis llevan a Navier-Stokes y a Euler.</li>
   <li>Justificar la hipótesis de flujo incompresible y explicar qué papel le queda a la presión.</li>
   <li>Resolver numéricamente un flujo de canal y verificarlo con una solución analítica.</li>
+  <li>Deducir la ley de Newton de los esfuerzos a partir de la isotropía.</li>
+  <li>Obtener las ecuaciones primitivas y las de aguas someras, y decir cuándo dejan de valer.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m01-herramientas.html">01</a> (operadores vectoriales) y <a href="m04-diferencias-finitas.html">04</a> (difusión implícita). La rotación, la estratificación y la aproximación de Boussinesq se desarrollan en el curso <em>Oceanografía dinámica I</em>; aquí solo se citan.</p>
 </div>
@@ -88,6 +91,31 @@ $$\rho\frac{Du_i}{Dt} = \rho g_i + \frac{\partial T_{ij}}{\partial x_j},$$
 <p>donde \(T_{ij}\) es el tensor de esfuerzos. El sistema no está cerrado hasta que una <strong>relación constitutiva</strong> exprese los esfuerzos con el movimiento. Para un fluido newtoniano, los esfuerzos viscosos son proporcionales a la tasa de deformación; en un flujo paralelo \(u(y)\) la relación se reduce a \(\tau = \mu\,du/dy\) (Kundu y otros, ec. 4.37, p. 114). Con viscosidad uniforme y flujo incompresible se llega a las ecuaciones de <strong>Navier-Stokes</strong> (ec. 4.39b, p. 115):</p>
 $$\nabla\cdot\mathbf{u} = 0,\qquad \rho\frac{D\mathbf{u}}{Dt} = -\nabla p + \rho\mathbf{g} + \mu\nabla^2\mathbf{u}.$$
 <p>Si se desprecia la viscosidad quedan las ecuaciones de <strong>Euler</strong> (ec. 4.41, p. 115). El cambio no es menor: desaparece la derivada de mayor orden, y con ella una de las condiciones de frontera. Al escalar con una velocidad \(U\) y una longitud \(L\), el cociente entre el término advectivo y el viscoso es el <strong>número de Reynolds</strong>, \(\mathrm{Re} = UL/\nu\), con \(\nu = \mu/\rho\).</p>
+
+<h3>Por qué los esfuerzos tienen esa forma</h3>
+<p>El paso de Cauchy a Navier-Stokes suele darse como un ajuste experimental. En realidad se deduce de cuatro hipótesis:</p>
+<ol>
+  <li>En reposo solo hay presión: \(T_{ij} = -p\,\delta_{ij} + \sigma_{ij}\).</li>
+  <li>\(\sigma_{ij}\) depende del movimiento solo a través del gradiente de velocidad, y de forma lineal: \(\sigma_{ij} = K_{ijmn}\,\partial_nu_m\). Son 81 coeficientes.</li>
+  <li>El fluido no tiene direcciones preferidas. Los únicos tensores de cuarto orden iguales en todos los ejes son combinaciones de deltas, \(K_{ijmn} = \lambda\delta_{ij}\delta_{mn} + \mu\delta_{im}\delta_{jn} + \gamma\delta_{in}\delta_{jm}\). Quedan 3.</li>
+  <li>El momento angular se conserva: \(T_{ij}\) es simétrico, y \(\gamma = \mu\). Quedan 2.</li>
+</ol>
+<p>El resultado es (Kundu y otros, 2012, ecs. 4.29-4.31, pp. 112-113)</p>
+$$T_{ij} = -p\,\delta_{ij} + 2\mu S_{ij} + \lambda(\nabla\cdot\mathbf{u})\,\delta_{ij}.$$
+<p>La rotación no aparece: un fluido que gira como un sólido no tiene esfuerzos viscosos. Y si \(\nabla\cdot\mathbf{u} = 0\), \(\lambda\) tampoco importa.</p>
+
+<div class="py" data-titulo="la ley de Newton para los esfuerzos, comprobada"><textarea>
+import sympy as sp, numpy as np
+x, y, z, mu, lam, p0 = sp.symbols("x y z mu lamda p0"); X = (x, y, z); u = [sp.Function(n)(*X) for n in "uvw"]; p = sp.Function("p")(*X); d = sp.eye(3)
+S = sp.Matrix(3, 3, lambda i, j: (sp.diff(u[i], X[j]) + sp.diff(u[j], X[i]))/2); div = sum(sp.diff(u[i], X[i]) for i in range(3)); T = -p*d + 2*mu*S + lam*div*d
+f = [sum(sp.diff(T[i, j], X[j]) for j in range(3)) for i in range(3)]; lap = lambda q: sum(sp.diff(q, s, 2) for s in X)
+print("∂T_ij/∂x_j = -∂p/∂x_i + μ∇²u_i + (λ + μ) ∂(div u)/∂x_i :", all(sp.simplify((f[i] + sp.diff(p, X[i]) - mu*lap(u[i]) - (lam + mu)*sp.diff(div, X[i])).doit()) == 0 for i in range(3)))
+print("traza de T:", sp.simplify(T.trace() + 3*p - (3*lam + 2*mu)*div) == 0, " -> con λ = -2μ/3 la presión mecánica es p")
+rng = np.random.default_rng(0); Q, _ = np.linalg.qr(rng.normal(size=(3, 3))); Sn = rng.normal(size=(3, 3)); Sn = Sn + Sn.T; W = rng.normal(size=(3, 3)); W = W - W.T; ley = lambda S: 2*0.7*S + 0.3*np.trace(S)*np.eye(3)
+print(f"girar los ejes y aplicar la ley, o al revés: diferencia {abs(ley(Q@Sn@Q.T) - Q@ley(Sn)@Q.T).max():.0e};  una ley con distinta viscosidad en cada eje: {abs((lambda S: np.diag([1, 1, .1])@S)(Q@Sn@Q.T) - Q@(np.diag([1, 1, .1])@Sn)@Q.T).max():.2f}")
+print(f"disipación 2μ S:S = {2*np.sum(Sn*Sn):.2f} ≥ 0;  la parte antisimétrica no disipa: S:W = {np.sum(Sn*W):+.0e}")
+</textarea></div>
+<p>La hipótesis de isotropía es del fluido, no del modelo. Los modelos oceánicos usan una viscosidad turbulenta horizontal miles de veces mayor que la vertical, y la tercera línea muestra que una ley así depende de los ejes. No es un error: la turbulencia estratificada sí tiene una dirección preferida, la vertical. Pero la mezcla se debe alinear con esa dirección, y no con la malla.</p>
 
 <h2 id="incompresible">Qué significa incompresible</h2>
 <p>Las variaciones de densidad que produce el propio movimiento son del orden del cuadrado del número de Mach, \(\mathrm{Ma} = U/c\), con \(c\) la velocidad del sonido. En el agua de mar, con \(c\) cercana a 1500 m/s y corrientes de 2 m/s, \(\mathrm{Ma}^2\) es del orden de \(10^{-6}\). La densidad puede cambiar por temperatura y salinidad, y ese es el terreno de la aproximación de Boussinesq: la densidad se trata como constante salvo donde multiplica a la gravedad (Kundu y otros, 2012, ec. 4.86, p. 136, y resumen de la p. 137).</p>
@@ -196,6 +224,31 @@ for nombre, h, nu in (("1 cm de agua, viscosidad molecular", 0.01, 1e-6), ("10 m
 <p>El dato inicial es discontinuo en la pared. Crank-Nicolson no amortigua los modos de malla cuando \(\nu\Delta t/\Delta y^2\) es grande, y si al refinar crece ese número el error se queda en 0.03 por más puntos que se usen. Cuatro medios pasos de Euler implícito al comienzo eliminan esos modos y devuelven el orden 2, sin tocar el resto del esquema. En la última malla el error se estanca en \(4.5\times10^{-5}\) por otro motivo: es \(\operatorname{erfc}(L/2\sqrt{\nu T})\) con \(L = 10\) cm, el valor que la solución exacta tiene en la frontera superior del dominio, donde el código impone cero.</p>
 <p>Los tiempos dicen lo esencial para el océano. Con viscosidad molecular, el viento tardaría unos tres años en mover 10 m de agua. Con una viscosidad turbulenta de 0.01 m²/s bastan unas tres horas. Lo que transporta cantidad de movimiento en el mar no es la viscosidad del agua, sino la turbulencia.</p>
 
+<h2 id="primitivas">De Navier-Stokes a las ecuaciones de los modelos</h2>
+<p>Ningún modelo costero resuelve Navier-Stokes. Cada simplificación elimina un término que es pequeño <em>en cierto rango</em>, y conviene saber cuál. Con escalas \(U\), \(L\) y \(H\), la continuidad da \(W \sim UH/L\). Sea \(\delta = H/L\). En el momento horizontal, la presión compensa a la aceleración, \(p' \sim \rho_0U^2\). En el vertical,</p>
+$$\underbrace{\frac{Dw}{Dt}}_{UW/L} = -\underbrace{\frac{1}{\rho_0}\frac{\partial p'}{\partial z}}_{U^2/H} + b\qquad\Rightarrow\qquad \frac{\text{aceleración}}{\text{presión}} \sim \frac{UW/L}{U^2/H} = \delta^2.$$
+<p>La <strong>aproximación hidrostática</strong> vale si \(\delta^2 \ll 1\) (Vallis, 2017, ecs. 2.176-2.178, p. 85). No depende del tamaño del mar, sino de la forma del movimiento. Por coherencia, a la vez se desprecia la componente horizontal de la rotación terrestre. El resultado son las <strong>ecuaciones primitivas</strong> (sec. 2.2.4, p. 64):</p>
+$$\frac{D\mathbf{u}_h}{Dt} + f\hat{\mathbf z}\times\mathbf{u}_h = -\frac{1}{\rho_0}\nabla_hp + \frac{\partial}{\partial z}\left(\nu_t\frac{\partial\mathbf{u}_h}{\partial z}\right),\qquad \frac{\partial p}{\partial z} = -\rho g,\qquad \nabla\cdot\mathbf{u} = 0.$$
+<p>La velocidad vertical deja de tener ecuación propia: sale de la continuidad. Cambia el tipo matemático del problema y desaparece la ecuación de Poisson tridimensional.</p>
+<h3>Integrar en la vertical</h3>
+<p>El paso siguiente es integrar la continuidad entre el fondo \(z = -d\) y la superficie \(z = \eta\). Los límites dependen de \(x\), y la regla de Leibniz saca la derivada de la integral:</p>
+$$\int_{-d}^{\eta}\frac{\partial u}{\partial x}dz = \frac{\partial}{\partial x}\int_{-d}^{\eta}u\,dz - u_\eta\frac{\partial\eta}{\partial x} - u_{-d}\frac{\partial d}{\partial x}.$$
+<p>Los términos de borde se cancelan exactamente con \(w_\eta - w_{-d}\) gracias a las condiciones cinemáticas. Queda, sin ninguna aproximación,</p>
+$$\frac{\partial\eta}{\partial t} + \frac{\partial(hU)}{\partial x} + \frac{\partial(hV)}{\partial y} = 0,\qquad h = d + \eta.$$
+<p>En el momento, la misma operación deja \(\int u^2dz = hU^2 + \int(u - U)^2dz\). El último término es la dispersión por la cizalla vertical. Despreciarla, o modelarla como una viscosidad, es lo que cierra las ecuaciones de <strong>aguas someras</strong>. Es la aproximación más dudosa de toda la cadena en un estuario estratificado, donde la corriente de arriba y la de abajo van en sentidos opuestos.</p>
+
+<div class="py" data-titulo="qué términos importan en cada fenómeno, y el error hidrostático"><textarea>
+import numpy as np
+nu, f, g = 1e-6, 1e-4, 9.81
+print("fenómeno                   L (m)      H (m)    U (m/s)     Ro = U/fL    δ² = (H/L)²    Re = UL/ν    Ek vertical (ν_t = 0.01)"); 
+for n, L, H, U in (("giro oceánico", 1e6, 1e3, 0.1), ("remolino de 50 km", 5e4, 500, 0.3), ("marea en plataforma", 1e5, 50, 0.5), ("pluma de un río", 5e3, 5, 0.5), ("ola de 8 s en 5 m", 53/6.28, 5, 1.0), ("flujo sobre una duna", 5, 5, 1.0)): print(f"{n:22s} {L:10.0f}   {H:6.0f}     {U:5.1f}       {U/f/L:9.2g}      {(H/L)**2:9.2g}    {U*L/nu:9.1e}      {0.01/f/H**2:9.2g}")
+print("\nonda de gravedad exacta sobre fondo plano: cuánto se equivoca suponer presión hidrostática\n   H/L      aceleración vertical / gradiente de presión dinámica horizontal     presión dinámica en el fondo / hidrostática     c hidrostática / c exacta")
+for r in (0.01, 0.05, 0.1, 0.25, 0.5):
+    kH = 2*np.pi*r; w2 = g*kH*np.tanh(kH); a = 1; zz = np.linspace(-1, 0, 200); ph = g*a*np.cosh(kH*(1 + zz))/np.cosh(kH); wt = w2*a*np.sinh(kH*(1 + zz))/np.sinh(kH); px = kH*ph; print(f"  {r:4.2f}                              {np.sqrt(np.mean(wt**2)/np.mean(px**2)):.3f}                                             {ph[0]/g:.3f}                                {np.sqrt(kH/np.tanh(kH)):.3f}")
+</textarea></div>
+<p>La primera tabla decide qué modelo hace falta. Un giro oceánico y una marea tienen \(Ro \ll 1\) y \(\delta^2\) insignificante: rotación e hidrostática. En la pluma de un río, la advección pesa tanto como la rotación. En una ola corta o en el flujo sobre una duna, \(\delta^2\) no es pequeño y la rotación no cuenta.</p>
+<p>La segunda mide el error con una solución exacta. Con longitudes de más de 20 veces la profundidad, la celeridad hidrostática se equivoca menos del 2 %. Con 10 veces, un 6 %. Con 2 veces, la presión de la ola casi no llega al fondo, un 9 % de la hidrostática, y el modelo no sirve.</p>
+
 <h2 id="problemas">Problemas</h2>
 
 <div class="ej"><span class="t">Ejercicio 1 · Cuánto vale el Reynolds</span>
@@ -235,9 +288,17 @@ print("ω =", sp.simplify(w)); print("∫ω dy =", sp.simplify(sp.integrate(w, (
 <p>La integral es \(U\), constante. Toda la vorticidad se crea en el instante del arranque, en la pared, y después solo se difunde. Las paredes son la fuente de vorticidad del flujo incompresible de densidad uniforme, y por eso una malla que no resuelve la capa junto a la pared falla en todo lo que esa capa alimenta.</p>
 </details></div>
 
+<div class="ej"><span class="t">Problema 3 · La vorticidad potencial</span>
+<p>En aguas someras sin fricción, con \(\zeta = \partial_xv - \partial_yu\), deduce la ecuación de \(\zeta\) y demuestra que \(q = (\zeta + f)/h\) se conserva siguiendo a cada columna. ¿Qué le pasa a una columna en reposo, con \(f = 10^{-4}\) s⁻¹, que pasa de 100 m a 80 m de profundidad?</p>
+<details><summary>Ver solución</summary>
+<p>Se deriva la ecuación de \(v\) respecto a \(x\) y se le resta la derivada de la de \(u\) respecto a \(y\). El gradiente de presión desaparece y queda \(\tfrac{D}{Dt}(\zeta + f) = -(\zeta + f)\,\nabla\cdot\mathbf{u}\). La continuidad es \(\tfrac{Dh}{Dt} = -h\,\nabla\cdot\mathbf{u}\). Al eliminar la divergencia, \(\tfrac{1}{\zeta + f}\tfrac{D(\zeta + f)}{Dt} = \tfrac1h\tfrac{Dh}{Dt}\), que es \(Dq/Dt = 0\).</p>
+<p>La columna conserva \(f/100 = (\zeta + f)/80\), así que \(\zeta = -0.2f = -2\times10^{-5}\) s⁻¹: al aplastarse gira en sentido anticiclónico. Por eso las corrientes lentas tienden a seguir las isobatas. Un esquema que no respete esta ley, en su versión discreta, crea vorticidad falsa en los taludes (módulo <a href="m15-arakawa.html">15</a>).</p>
+</details></div>
+
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
   <li>Kundu, P. K., Cohen, I. M. y Dowling, D. R. (2012). <em>Fluid Mechanics</em>, 5.ª ed. Academic Press, Waltham. Caps. 3, 4 y 8.</li>
+  <li>Vallis, G. K. (2017). <em>Atmospheric and Oceanic Fluid Dynamics</em>, 2.ª ed. Cambridge University Press. Cap. 2.</li>
 </ul>
 
 <div class="pie-mod"><a href="m11-espectrales-dg.html">← 11 · Espectrales, DG y partículas</a><a href="m13-incompresible.html">13 · Flujo incompresible →</a></div>

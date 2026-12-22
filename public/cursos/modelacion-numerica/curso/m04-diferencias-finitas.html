@@ -23,6 +23,7 @@
     <li><a href="#intro">Derivadas con valores en puntos</a></li>
     <li><a href="#operadores">Operadores y error de truncamiento</a></li>
     <li><a href="#coeficientes">Cualquier fórmula, cualquier malla</a></li>
+    <li><a href="#compactas">Diferencias compactas</a></li>
     <li><a href="#frontera">Condiciones de frontera</a></li>
     <li><a href="#calor1d">Difusión 1D: explícito, implícito, Crank-Nicolson</a></li>
     <li><a href="#calor2d">Difusión 2D y ADI</a></li>
@@ -44,6 +45,7 @@
   <li>Imponer una condición de Neumann con un nodo fantasma sin perder el segundo orden.</li>
   <li>Implementar los esquemas explícito, implícito y de Crank-Nicolson para la difusión 1D, con el algoritmo de Thomas, y predecir su estabilidad y su orden.</li>
   <li>Resolver la difusión 2D con un método de direcciones alternadas (ADI) y comparar su costo con el explícito.</li>
+  <li>Construir una fórmula compacta y comparar esquemas por los puntos por longitud de onda que necesitan.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m01-herramientas.html">01</a> (Taylor, autovalores de la matriz de segunda derivada), <a href="m02-edo.html">02</a> (estabilidad absoluta) y <a href="m03-edp.html">03</a> (método de líneas).</p>
 </div>
@@ -119,6 +121,34 @@ for nombre in ("transformación suave", "puntos aleatorios"):
     print(f"{nombre:22s}", " ".join(f"{v:.2e}" for v in errores), "  orden:", np.round(orden, 2))
 </textarea></div>
 <p>El sistema de Vandermonde reproduce las fórmulas conocidas, incluida la centrada de cinco puntos \((-1, 16, -30, 16, -1)/12h^2\). Con la malla transformada el error baja cuatro veces cada vez que se duplica el número de puntos (orden 1.91 a 1.98). Con puntos aleatorios el error es mucho mayor y su orden errático: 1.03, 1.35, 0.35.</p>
+
+<h2 id="compactas">Diferencias compactas</h2>
+<p>Subir el orden con más puntos complica los contornos. La alternativa es relacionar las derivadas de puntos vecinos entre sí (Durran, 2010, sec. 3.3.4, p. 114):</p>
+$$\alpha u'_{j-1} + u'_j + \alpha u'_{j+1} = b\,\frac{u_{j+1} - u_{j-1}}{2h}.$$
+<p>Hay dos incógnitas y se imponen dos condiciones de Taylor: los términos en \(u'\) dan \(1 + 2\alpha = b\), y los términos en \(h^2u'''\), \(\alpha = b/6\). Resulta \(\alpha = \tfrac14\) y \(b = \tfrac32\), de cuarto orden y con solo tres puntos. El precio es un sistema tridiagonal por cada línea de la malla, que el algoritmo de Thomas resuelve en \(O(N)\).</p>
+<p>Para comparar esquemas del mismo orden se usa el <strong>número de onda modificado</strong>. Aplicado a \(e^{ikx}\), el esquema devuelve \(i\tilde k\,e^{ikx}\) en lugar de \(ik\,e^{ikx}\), con</p>
+$$\tilde kh = \frac{3\sin kh}{2 + \cos kh}\ \text{ (compacta)},\qquad \tilde kh = \frac{8\sin kh - \sin2kh}{6}\ \text{ (explícita de orden 4)}.$$
+
+<div class="py" data-titulo="diferencias compactas: deducción, resolución y efecto de los contornos"><textarea>
+import numpy as np, sympy as sp
+from scipy.linalg import solve_banded, solve_circulant
+h, a, b = sp.symbols("h a b"); x = sp.Symbol("x"); T = lambda s, n: sum(sp.Symbol(f"d{k}")*(s*h)**(k - n)/sp.factorial(k - n) for k in range(n, 8))   # derivada n-ésima en x + s h
+E = sp.expand(a*(T(1, 1) + T(-1, 1)) + T(0, 1) - b*(T(1, 0) - T(-1, 0))/(2*h)); s = sp.solve([E.coeff(sp.Symbol("d1")), E.coeff(sp.Symbol("d3")).coeff(h, 2)], [a, b]); print("fórmula compacta: α =", s[a], ", coeficiente =", s[b], ";  error principal:", sp.factor(E.subs(s).coeff(sp.Symbol("d5"))), "· u⁽⁵⁾")
+print("\npuntos por onda necesarios para un error de fase dado:   orden 2    orden 4    compacta    orden 6"); kh = np.linspace(1e-3, np.pi, 200001); K = {"2": np.sin(kh), "4": (8*np.sin(kh) - np.sin(2*kh))/6, "c": 3*np.sin(kh)/(2 + np.cos(kh)), "6": (45*np.sin(kh) - 9*np.sin(2*kh) + np.sin(3*kh))/30}
+for tol in (0.05, 0.01, 0.001): print(f"   {tol:6.1%}                                              " + "".join(f"{2*np.pi/kh[np.argmax(abs(K[q]/kh - 1) > tol)]:8.1f}   " for q in "24c6"))
+print("\n   N     orden 4 explícita      compacta periódica     compacta con contornos de orden 3    con contornos de orden 1"); prev = None
+f, df = lambda x: np.exp(np.sin(x)), lambda x: np.cos(x)*np.exp(np.sin(x))
+def compacta(N, borde):
+    x = np.linspace(0.3, 5, N + 1); h = x[1] - x[0]; u = f(x); A = np.zeros((3, N + 1)); A[1] = 1; A[0, 2:] = A[2, :-2] = 0.25; r = np.zeros(N + 1); r[1:-1] = 1.5*(u[2:] - u[:-2])/(2*h)
+    if borde == 3: A[0, 1] = A[2, -2] = 2; r[0] = (-2.5*u[0] + 2*u[1] + 0.5*u[2])/h; r[-1] = (2.5*u[-1] - 2*u[-2] - 0.5*u[-3])/h
+    else: r[0] = (u[1] - u[0])/h; r[-1] = (u[-1] - u[-2])/h
+    e = abs(solve_banded((1, 1), A, r) - df(x)); return np.sqrt(np.mean(e**2))
+for N in (20, 40, 80, 160):
+    x = 2*np.pi*np.arange(N)/N; h_ = x[1]; u = f(x); R = np.roll; o4 = (8*(R(u, -1) - R(u, 1)) - (R(u, -2) - R(u, 2)))/(12*h_); c = np.zeros(N); c[0] = 1; c[1] = c[-1] = 0.25; cp = solve_circulant(c, 1.5*(R(u, -1) - R(u, 1))/(2*h_))
+    e = [np.sqrt(np.mean((o4 - df(x))**2)), np.sqrt(np.mean((cp - df(x))**2)), compacta(N, 3), compacta(N, 1)]; print(f"  {N:3d}  " + "".join(f"   {v:.2e} ({np.log2(p/v) if p else float('nan'):4.2f})     " for v, p in zip(e, prev or [None]*4))); prev = e
+</textarea></div>
+<p>El orden no lo dice todo. Para un error de fase del 1 %, la fórmula compacta necesita 5.6 puntos por longitud de onda, como la explícita de sexto orden, y la explícita de cuarto, 8.3. En tres dimensiones, esa diferencia divide el número de celdas por más de tres.</p>
+<p>Las dos últimas columnas tratan de los contornos, donde la fórmula centrada no se puede usar. Un cierre de tercer orden deja el error global en orden 3.5, en la norma cuadrática: solo unos pocos puntos son peores. Un cierre de primer orden lo arruina todo, con orden 1.5. El sistema tridiagonal propaga además el error de la frontera hacia el interior. La regla práctica es que el contorno puede tener un orden menos que el interior, no más.</p>
 
 <h2 id="frontera">Condiciones de frontera</h2>
 <p>Una condición de Dirichlet se impone directamente: el valor de frontera pasa al lado derecho del sistema (LeVeque, 2007, ec. 9.9, p. 183). Una condición de Neumann, \(u'(0) = \sigma\), pide aproximar una derivada en el borde, y ahí es fácil perder precisión. LeVeque (2007, sec. 2.12, pp. 29-31) compara tres maneras de hacerlo para el problema estacionario \(u'' = f\), con \(u'(0) = \sigma\) y \(u(1) = \beta\):</p>
@@ -345,6 +375,7 @@ print(f"temperatura en superficie: {U[-1]:.3f} °C,  en el fondo: {U[0]:.3f} °C
   <li>Cushman-Roisin, B. y Beckers, J.-M. (2011). <em>Introduction to Geophysical Fluid Dynamics: Physical and Numerical Aspects</em>, 2.ª ed. Academic Press, Waltham. Cap. 5.</li>
   <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations</em>. SIAM, Filadelfia. Caps. 1, 2 y 9.</li>
   <li>Morton, K. W. y Mayers, D. F. (2005). <em>Numerical Solution of Partial Differential Equations: An Introduction</em>, 2.ª ed. Cambridge University Press, Cambridge. Caps. 2 y 3.</li>
+  <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics: With Applications to Geophysics</em>, 2.ª ed. Springer, Nueva York. Cap. 3.</li>
 </ul>
 <p class="nota">Peaceman y Rachford (1955) y Crank y Nicolson (1947) se citan a través de Morton y Mayers (2005, pp. 29 y 65). LeVeque (2007, p. 199) atribuye el esquema ADI a Douglas y Rachford; la forma de sus ecuaciones 9.38-9.39 es la de Peaceman y Rachford.</p>
 

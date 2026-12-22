@@ -24,8 +24,11 @@
     <li><a href="#forma">Forma integral y forma conservativa</a></li>
     <li><a href="#riemann">Problemas de Riemann y método de Godunov</a></li>
     <li><a href="#flujos">Flujos numéricos aproximados</a></li>
+    <li><a href="#fronteras">Condiciones de frontera</a></li>
     <li><a href="#noestructuradas">Volúmenes finitos en mallas no estructuradas</a></li>
     <li><a href="#practica">Práctica: transporte en una malla triangular</a></li>
+    <li><a href="#segundo">Segundo orden en mallas no estructuradas</a></li>
+    <li><a href="#sistemas">Sistemas: aguas someras con HLL</a></li>
     <li><a href="#problemas">Problemas</a></li>
     <li><a href="#fuentes">Fuentes del módulo</a></li>
   </ol>
@@ -43,6 +46,9 @@
   <li>Explicar con un ejemplo por qué un esquema no conservativo converge a una solución equivocada cuando hay choques.</li>
   <li>Resolver el problema de Riemann para la ecuación de Burgers y programar el método de Godunov y el de Lax-Friedrichs local.</li>
   <li>Construir un esquema de volúmenes finitos en una malla triangular, con flujos de cara, gradiente de Green-Gauss y comprobación de la conservación.</li>
+  <li>Decidir cuántas condiciones de frontera admite un problema hiperbólico e imponerlas con celdas fantasma.</li>
+  <li>Llevar el esquema a segundo orden con gradientes por mínimos cuadrados y un limitador multidimensional.</li>
+  <li>Resolver las aguas someras con HLL y comprobar que el esquema mantiene un lago en reposo.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m07-adveccion.html">07</a> (upwind, limitadores, Péclet de malla) y <a href="m08-mallas.html">08</a> (conectividad, ortogonalidad y sesgo).</p>
 </div>
@@ -145,6 +151,18 @@ ax[0].legend(fontsize=7); plt.tight_layout(); plt.show()
   </div>
   <div class="lect" id="db-lect"></div>
 </div>
+
+<h2 id="fronteras">Condiciones de frontera</h2>
+<p>En volúmenes finitos, una condición de frontera es una sola cosa: el flujo en las caras del borde. La manera más ordenada de darlo es añadir <strong>celdas fantasma</strong> fuera del dominio, llenarlas antes de cada paso y usar en el borde la misma fórmula que en el interior (LeVeque, 2002, cap. 7, pp. 129-130). Un esquema de primer orden necesita una capa, y uno de segundo orden, dos.</p>
+<table class="tabla">
+<tr><th>Condición</th><th>Celda fantasma</th><th>Qué garantiza</th></tr>
+<tr><td>Periódica</td><td>copia de la celda del otro extremo</td><td>lo que sale por un lado entra por el otro</td></tr>
+<tr><td>Pared sólida</td><td>imagen especular: mismos escalares, velocidad normal con signo contrario</td><td>caudal nulo en la cara por simetría</td></tr>
+<tr><td>Entrada</td><td>el valor conocido de lo que entra</td><td>el flujo de contracorriente toma ese valor</td></tr>
+<tr><td>Salida</td><td>copia de la última celda interior</td><td>el flujo solo depende del interior: la onda sale casi sin reflejarse</td></tr>
+<tr><td>Flujo difusivo impuesto</td><td>ninguna: el flujo se suma directamente al balance</td><td>conservación exacta con el flujo pedido</td></tr>
+</table>
+<p>Cuántas condiciones se pueden imponer no es una elección. Lo decide el signo de las velocidades características en el borde: se da un dato por cada característica que <em>entra</em>. En aguas someras las velocidades son \(u - \sqrt{gh}\) y \(u + \sqrt{gh}\). En una entrada subcrítica entra una y sale la otra, así que se impone el nivel o el caudal, no los dos. En una entrada supercrítica entran ambas y hacen falta los dos datos. En una salida supercrítica no se impone nada. Dar datos de más genera reflexiones que parecen física (módulo <a href="m17-mareas.html">17</a>).</p>
 
 <h2 id="noestructuradas">Volúmenes finitos en mallas no estructuradas</h2>
 <p>En 2D, la forma integral sobre una celda \(C\) de área \(V_C\) es \(V_C\,d\phi_C/dt = -\sum_f F_f\), donde la suma recorre sus caras y \(F_f\) es el flujo saliente por cada una. Con la lista de caras del módulo 08 (dueña, vecina y vector \(\mathbf{S}_f\), normal a la cara con módulo igual a su longitud, apuntando de la dueña a la vecina), el algoritmo es un solo recorrido: para cada cara se calcula el flujo, se resta a la dueña y se suma a la vecina (Moukalled y otros, 2016, sec. 6.4.1, p. 150). La conservación es automática.</p>
@@ -265,6 +283,116 @@ plt.tight_layout(); plt.show()
 </textarea></div>
 <p>La masa total se conserva hasta el redondeo y un campo constante permanece constante, porque los caudales de cara tienen divergencia discreta nula. Con el paso elegido, todos los coeficientes del esquema explícito son no negativos y la solución queda entre 0 y el máximo inicial, sin valores negativos. El precio es la difusión numérica de upwind: aun sin difusión física (\(\kappa = 0\)), el máximo cae de 1 a 0.13 en \(t = 2\); con \(\kappa = 10^{-3}\) cae a 0.10. En esta malla, con celdas de unos 0.025, la difusión numérica \(|u|h/2\) es del orden de \(10^{-2}\), diez veces la física. Es la razón para usar reconstrucción de segundo orden con limitadores, construida con el gradiente de Green-Gauss del bloque anterior.</p>
 
+<h2 id="segundo">Segundo orden en mallas no estructuradas</h2>
+<p>El esquema de contracorriente de la práctica es robusto, pero demasiado difusivo para seguir un frente de salinidad. El segundo orden se construye en cuatro pasos:</p>
+<ol>
+  <li><strong>Gradiente.</strong> En cada celda se busca el plano que mejor ajusta los valores de sus vecinas. Con \(\mathbf{d}_k = \mathbf{x}_k - \mathbf{x}_C\), el mínimo de \(\sum_k(\phi_k - \phi_C - \mathbf{g}\cdot\mathbf{d}_k)^2\) cumple \(\big(\sum_k\mathbf{d}_k\mathbf{d}_k^T\big)\,\mathbf{g} = \sum_k\mathbf{d}_k(\phi_k - \phi_C)\). Es el gradiente por <strong>mínimos cuadrados</strong> (Moukalled y otros, 2016, sec. 9.3, p. 285). Es exacto para un campo lineal en cualquier malla, sin las correcciones que necesitaba Green-Gauss.</li>
+  <li><strong>Reconstrucción.</strong> El valor en la cara, visto desde cada lado, es \(\phi_C + \mathbf{g}_C\cdot(\mathbf{x}_f - \mathbf{x}_C)\).</li>
+  <li><strong>Limitador.</strong> Por el teorema de Godunov (módulo <a href="m07-adveccion.html">07</a>), un esquema lineal de segundo orden oscila. Se multiplica el gradiente por un factor \(0 \le \Phi_C \le 1\), el mayor que mantiene los valores de todas las caras entre el mínimo y el máximo de la celda y sus vecinas. Es el limitador de Barth y Jespersen, la extensión natural de los limitadores 1D a celdas de cualquier forma.</li>
+  <li><strong>Tiempo.</strong> El método de Heun se escribe como promedio de dos pasos de Euler. Si un paso de Euler no crea extremos, el promedio tampoco.</li>
+</ol>
+<p>El límite del paso sale de escribir el esquema de contracorriente como combinación de valores anteriores. La celda conserva una fracción \(1 - \tfrac{\Delta t}{V_C}\sum_f\max(Q_f, 0)\) de su valor, que no puede ser negativa:</p>
+$$\Delta t \le \min_C\frac{V_C}{\sum_f\max(Q_f, 0)}.$$
+<p>Es el tiempo que tarda la celda en vaciarse con los caudales que salen de ella. En una malla no estructurada lo fija <em>una</em> celda: un solo triángulo muy pequeño frena todo el modelo.</p>
+
+<div class="py" data-titulo="advección en triángulos: contracorriente, reconstrucción lineal y con limitador"><textarea>
+import numpy as np
+from scipy.spatial import Delaunay
+
+def malla(n):
+    rng = np.random.default_rng(0); I, J = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing="ij"); P = np.c_[I.ravel(), J.ravel()]/n
+    b = (P.min(1) == 0) | (P.max(1) == 1); P[~b] += 0.25/n*rng.uniform(-1, 1, ((~b).sum(), 2)); T = Delaunay(P).simplices
+    a, c = P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]; V = 0.5*(a[:, 0]*c[:, 1] - a[:, 1]*c[:, 0]); T[V < 0] = T[V < 0][:, [0, 2, 1]]
+    return P, T, abs(V), P[T].mean(1)
+def caras(P, T):
+    a = np.r_[T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]; c = np.tile(np.arange(len(T)), 3); k = np.sort(a, 1) @ [len(P), 1]
+    o = np.argsort(k, kind="stable"); k, a, c = k[o], a[o], c[o]; i = np.where(k[1:] == k[:-1])[0]; return a[i], c[i], c[i + 1]
+psi = lambda p: -np.pi*np.minimum(np.hypot(p[:, 0] - 0.5, p[:, 1] - 0.5), 0.46)**2            # rotación sólida dentro de un círculo; una vuelta en t = 1
+
+def correr(n, metodo, forma):
+    P, T, V, X = malla(n); a, C, F = caras(P, T); xf = P[a].mean(1); Q = psi(P[a[:, 1]]) - psi(P[a[:, 0]]); N = len(T); medios = 0.5*(P[T] + P[T[:, [1, 2, 0]]])
+    ini = (lambda p: np.exp(-((p[:, 0] - 0.5)**2 + (p[:, 1] - 0.72)**2)/0.012)) if forma == "suave" else (lambda p: 1.0*((abs(p[:, 0] - 0.5) < 0.1) & (abs(p[:, 1] - 0.72) < 0.1)))
+    d = X[F] - X[C]; M = np.zeros((N, 2, 2)); np.add.at(M, C, d[:, :, None]*d[:, None]); np.add.at(M, F, d[:, :, None]*d[:, None]); Mi = np.linalg.pinv(M)
+    suma = lambda a, b: np.bincount(C, a, N) + np.bincount(F, b, N)          # reparte a las dos celdas de cada cara
+    def rhs(q):
+        qC, qF = q[C], q[F]
+        if metodo != "upwind":
+            w = d*(qF - qC)[:, None]; r = np.c_[suma(w[:, 0], w[:, 0]), suma(w[:, 1], w[:, 1])]; G = np.einsum("nij,nj->ni", Mi, r)      # gradiente por mínimos cuadrados
+            dC, dF = np.sum(G[C]*(xf - X[C]), 1), np.sum(G[F]*(xf - X[F]), 1)
+            if metodo == "limitado":                                  # Barth-Jespersen: ninguna cara sale del rango de las vecinas
+                mx, mn = q.copy(), q.copy(); np.maximum.at(mx, C, qF); np.maximum.at(mx, F, qC); np.minimum.at(mn, C, qF); np.minimum.at(mn, F, qC)
+                dq = np.einsum("nkd,nd->nk", medios - X[:, None], G); tope = np.where(dq > 0, (mx - q)[:, None], (mn - q)[:, None])
+                L = np.where(abs(dq) > 1e-14, np.minimum(1, tope/np.where(dq == 0, 1, dq)), 1).min(1); dC, dF = L[C]*dC, L[F]*dF
+            qC, qF = qC + dC, qF + dF
+        f = Q*np.where(Q > 0, qC, qF); return suma(-f, f)/V
+    m = int(np.ceil(0.5/(1/3*np.min(V/np.maximum(suma(np.maximum(Q, 0), np.maximum(-Q, 0)), 1e-12))))); dt = 0.5/m
+    q0 = ini(X); q = q0.copy()                    # media vuelta: la exacta es la inicial girada 180°
+    for _ in range(m): q1 = q + dt*rhs(q); q = 0.5*(q + q1 + dt*rhs(q1)) if metodo != "upwind" else q1
+    qe = ini(1 - X); return np.sum(V*abs(q - qe))/np.sum(V*qe), q.min(), q.max(), np.sum(V*q)/np.sum(V*q0) - 1
+for forma in ("suave", "cuadrado"):
+    print(f"\n{forma}:      n    error L1 relativo    mínimo    máximo    cambio de masa")
+    for metodo in ("upwind", "lineal", "limitado"):
+        e = []
+        for n in (16, 32): r = correr(n, metodo, forma); e.append(r[0]); print(f"  {metodo:9s} {n:4d}        {r[0]:.3f}          {r[1]:+.0e}    {r[2]:.3f}      {r[3]:+.0e}")
+        print(f"            orden {np.log2(e[0]/e[1]):.2f}")
+</textarea></div>
+<p>La conservación es exacta en los tres casos: depende de la forma del balance, no de la calidad de la reconstrucción. En lo demás se separan. Con el campo suave, la contracorriente pierde más de la mitad del máximo en media vuelta y su orden observado es 0.6, porque la malla aún es gruesa para ella. La reconstrucción lineal llega a orden 2 y reduce el error once veces en la malla fina, pero crea valores negativos. El limitador los elimina y conserva el orden 2, a cambio de recortar el máximo de 0.95 a 0.84: no distingue una cima suave de una oscilación.</p>
+<p>Con el cuadrado, ningún esquema llega a orden 1. En una discontinuidad el orden formal deja de tener sentido. Lo que se gana con el limitador es una solución más nítida que la de contracorriente y sin los excesos del 17 % de la reconstrucción libre.</p>
+<p>El factor 1/3 del paso tiene una razón. En un triángulo, el valor medio de un campo lineal es el promedio de sus valores en los tres centros de cara. Si el limitador hace que los tres sean no negativos y por cada cara sale en un paso como mucho un tercio del volumen, lo que queda en la celda no puede ser negativo. La condición incluye las caras del borde: si el limitador las olvida, aparecen valores negativos justo en las celdas de la orilla.</p>
+
+<h2 id="sistemas">Sistemas: aguas someras con HLL</h2>
+<p>En un sistema, cada cara separa dos estados y de ella parten varias ondas. El método <strong>HLL</strong> solo necesita acotar la más lenta y la más rápida, \(s_L\) y \(s_R\). Entre ellas supone un único estado intermedio, que se obtiene integrando la ley de conservación en el abanico de ondas (LeVeque, 2002, sec. 15.3.7, p. 328). El flujo en la cara, con \(a = \min(s_L, 0)\) y \(b = \max(s_R, 0)\), es</p>
+$$\mathbf{F} = \frac{b\,\mathbf{f}(\mathbf{q}_L) - a\,\mathbf{f}(\mathbf{q}_R) + ab\,(\mathbf{q}_R - \mathbf{q}_L)}{b - a},\qquad \mathbf{q} = \begin{pmatrix}h\\hu\end{pmatrix},\quad \mathbf{f} = \begin{pmatrix}hu\\hu^2 + \tfrac12gh^2\end{pmatrix}.$$
+<p>Si todas las ondas van a la derecha, \(a = 0\) y queda \(\mathbf{f}(\mathbf{q}_L)\), la contracorriente. HLL no necesita en general corrección de entropía, a diferencia de Roe (p. 329). Su limitación es que con más de dos ondas mezcla las intermedias: en 2D difumina las líneas de corriente donde cambia la salinidad o la velocidad tangencial.</p>
+<h3>El fondo y el problema del lago en reposo</h3>
+<p>Con fondo variable \(z_b\) aparece la fuente \(-gh\,\partial_xz_b\). En reposo, con nivel \(h + z_b\) constante, el gradiente de presión \(\partial_x(\tfrac12gh^2)\) y la fuente se cancelan exactamente. En la forma discreta, el primero se calcula con flujos en las caras y la segunda con valores en las celdas. La cancelación falla, y el agua quieta se pone en movimiento.</p>
+<p>Un esquema <strong>equilibrado</strong> (<em>well-balanced</em>) calcula las dos cosas con los mismos valores. La <strong>reconstrucción hidrostática</strong> toma en cada cara el fondo más alto, \(z^* = \max(z_L, z_R)\), y calados \(h^*_L = \max(h_L + z_L - z^*, 0)\), y análogo a la derecha. En reposo los dos lados quedan iguales, HLL devuelve solo la presión \(\tfrac12g(h^*)^2\), y la fuente de cada celda se escribe con esas mismas presiones de cara:</p>
+$$S_i = \frac{g}{2\Delta x}\left[\big(h^*_{i+1/2,L}\big)^2 - \big(h^*_{i-1/2,R}\big)^2\right].$$
+
+<div class="py" data-titulo="aguas someras: rotura de presa y lago en reposo"><textarea>
+import numpy as np
+from scipy.optimize import brentq
+import matplotlib.pyplot as plt
+g = 9.81
+def hll(hL, uL, hR, uR):
+    cL, cR = np.sqrt(g*hL), np.sqrt(g*hR); sL, sR = np.minimum(uL - cL, uR - cR), np.maximum(uL + cL, uR + cR)
+    U = lambda h, u: np.array([h, h*u]); F = lambda h, u: np.array([h*u, h*u*u + 0.5*g*h*h]); a, b = np.minimum(sL, 0), np.maximum(sR, 0)
+    return (b*F(hL, uL) - a*F(hR, uR) + a*b*(U(hR, uR) - U(hL, uL)))/(b - a)
+def paso(h, q, zb, dx, dt, equilibrado):
+    e = lambda v, s=1: np.r_[s*v[0], v, s*v[-1]]; H, Z, U = e(h), e(zb), e(q/h, -1)            # celdas fantasma: paredes reflectantes
+    hL, hR, uL, uR = H[:-1], H[1:], U[:-1], U[1:]
+    if equilibrado:                                                   # reconstrucción hidrostática en cada cara
+        z = np.maximum(Z[:-1], Z[1:]); hl, hr = np.maximum(hL + Z[:-1] - z, 0), np.maximum(hR + Z[1:] - z, 0); F = hll(hl, uL, hr, uR)
+        S = 0.5*g*(hl[1:]**2 - hr[:-1]**2)/dx                          # presión del fondo, con los mismos valores de cara
+    else:
+        F = hll(hL, uL, hR, uR); S = -g*h*(Z[2:] - Z[:-2])/(2*dx)
+    return h - dt/dx*np.diff(F[0]), q - dt/dx*np.diff(F[1]) + dt*S
+
+# 1. rotura de presa sobre fondo plano: solución exacta con una rarefacción y un choque
+hl, hr, L, T = 2.0, 0.5, 100.0, 6.0; cl, cr = np.sqrt(g*hl), np.sqrt(g*hr)
+hm = brentq(lambda h: 2*(cl - np.sqrt(g*h)) - (h - hr)*np.sqrt(0.5*g*(h + hr)/(h*hr)), hr, hl); um = 2*(cl - np.sqrt(g*hm)); s = hm*um/(hm - hr)
+def exacta(x):
+    xi = (x - L/2)/T; c = (2*cl - xi)/3
+    return np.select([xi < -cl, xi < um - np.sqrt(g*hm), xi < s], [hl, c*c/g, hm], hr)
+print(f"presa: calado intermedio {hm:.3f} m, velocidad {um:.3f} m/s, choque a {s:.3f} m/s;  sqrt(gh) a la derecha {cr:.3f} m/s")
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.4)); ea = None
+for n in (100, 400, 1600):
+    dx = L/n; x = (np.arange(n) + 0.5)*dx; h = np.where(x < L/2, hl, hr); q = 0*h; t = 0
+    while t < T: dt = min(0.9*dx/np.max(abs(q/h) + np.sqrt(g*h)), T - t); h, q = paso(h, q, 0*x, dx, dt, True); t += dt
+    e = np.mean(abs(h - exacta(x))); print(f"  n = {n:4d}: error medio {e:.4f} m" + (f", orden {np.log(ea/e)/np.log(4):.2f}" if ea else "") + f", masa {h.sum()*dx/((hl + hr)*L/2) - 1:+.0e}"); ea = e
+    if n < 1000: ax[0].plot(x, h, label=f"HLL, n = {n}")
+ax[0].plot(x, exacta(x), "k--", lw=1, label="exacta"); ax[0].legend(fontsize=8); ax[0].set_title("rotura de presa, t = 6 s")
+# 2. lago en reposo sobre un monte sumergido
+n = 100; dx = L/n; x = (np.arange(n) + 0.5)*dx; zb = 1.5*np.exp(-((x - 50)/8)**2)
+for eq in (False, True):
+    h = 2 - zb; q = 0*h; t = 0
+    while t < 60: dt = min(0.9*dx/np.max(abs(q/h) + np.sqrt(g*h)), 60 - t); h, q = paso(h, q, zb, dx, dt, eq); t += dt
+    print(f"lago en reposo, {'equilibrado ' if eq else 'fuente centrada'}: velocidad máxima {abs(q/h).max():.1e} m/s, desnivel máximo {abs(h + zb - 2).max():.1e} m"); ax[1].plot(x, q/h, label="equilibrado" if eq else "fuente centrada")
+ax[1].legend(fontsize=8); ax[1].set_title("lago en reposo: velocidad falsa (m/s) a los 60 s"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>En la rotura de presa, HLL reproduce el choque y la rarefacción sin ningún tratamiento especial. El orden observado es 0.82, menor que 1. Es lo normal en un esquema de primer orden con discontinuidades: el error se concentra en el choque y en las esquinas de la rarefacción.</p>
+<p>El lago muestra un fallo más grave que una falta de precisión. Con la fuente centrada, el agua que debería estar quieta alcanza 23 cm/s sobre el monte y conserva un desnivel de 1.6 cm. Es una corriente del mismo tamaño que muchas de las reales que se quieren modelar. El esquema equilibrado se mantiene en reposo hasta el redondeo. El lago en reposo es la primera prueba que debe pasar cualquier modelo de aguas someras. Es también el equivalente, en este contexto, del error de gradiente de presión de las coordenadas sigma (módulo <a href="m19-circulacion.html">19</a>).</p>
+
 <h2 id="problemas">Problemas</h2>
 
 <div class="ej"><span class="t">Ejercicio 1 · Dos leyes de conservación con las mismas soluciones suaves</span>
@@ -321,9 +449,22 @@ print(f"campo constante tras t = 2: masa final/inicial - 1 = {np.sum(c*area)/np.
 </textarea></div>
 </details></div>
 
+<div class="ej"><span class="t">Problema 2 · Cuántas condiciones se pueden imponer</span>
+<p>Un canal tiene 2 m de profundidad. Para cada caso, calcula las velocidades características en la frontera izquierda (entrada, con el dominio a la derecha) y di cuántos datos hay que imponer: (a) \(u = 1\) m/s; (b) \(u = 6\) m/s; (c) \(u = -1\) m/s; (d) \(u = -6\) m/s. Explica después qué ocurre si en el caso (a) se imponen el nivel y el caudal a la vez.</p>
+<details><summary>Ver solución</summary>
+<p>\(\sqrt{gh} = \sqrt{9.81\cdot2} = 4.43\) m/s. En la frontera izquierda, entra la característica con velocidad positiva.</p>
+<ul>
+  <li>(a) −3.43 y 5.43: entra una. Un dato.</li>
+  <li>(b) 1.57 y 10.43: entran dos. Dos datos.</li>
+  <li>(c) −5.43 y 3.43: el agua sale, pero entra una característica. Hace falta un dato, aunque sea una salida.</li>
+  <li>(d) −10.43 y −1.57: no entra ninguna. No se impone nada.</li>
+</ul>
+<p>Con dos datos en (a), la información que llega desde el interior por la característica saliente no es compatible con lo impuesto. La diferencia se devuelve al dominio como una onda que no existe. En una bahía con marea esa onda queda atrapada y contamina todo el cálculo.</p>
+</details></div>
+
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
-  <li>LeVeque, R. J. (2002). <em>Finite Volume Methods for Hyperbolic Problems</em>. Cambridge University Press, Cambridge. Caps. 4, 11, 12 y 15.</li>
+  <li>LeVeque, R. J. (2002). <em>Finite Volume Methods for Hyperbolic Problems</em>. Cambridge University Press, Cambridge. Caps. 4, 7, 11, 12 y 15.</li>
   <li>Moukalled, F., Mangani, L. y Darwish, M. (2016). <em>The Finite Volume Method in Computational Fluid Dynamics</em>. Springer, Cham. Caps. 6, 8 y 9.</li>
 </ul>
 

@@ -25,6 +25,7 @@
     <li><a href="#fourier">Cada modo por separado</a></li>
     <li><a href="#frontera">Condiciones iniciales y de frontera</a></li>
     <li><a href="#bien">Problemas bien planteados</a></li>
+    <li><a href="#caracteristicas">Sistemas hiperbólicos y características</a></li>
     <li><a href="#lineas">El método de líneas</a></li>
     <li><a href="#separacion">Separación de operadores</a></li>
     <li><a href="#problemas">Problemas</a></li>
@@ -46,6 +47,7 @@
   <li>Explicar qué es un problema bien planteado y por qué la ecuación del calor hacia atrás no lo es.</li>
   <li>Discretizar una EDP con el método de líneas y elegir el integrador temporal según los autovalores del sistema resultante.</li>
   <li>Aplicar la separación de operadores de Lie y de Strang, y medir su error.</li>
+  <li>Diagonalizar un sistema hiperbólico, contar sus condiciones de frontera y usar los invariantes de Riemann.</li>
 </ul>
 <p>Prerrequisitos: los <a href="m01-herramientas.html">módulos 01</a> (autovalores, Fourier, teorema de la divergencia) y <a href="m02-edo.html">02</a> (estabilidad absoluta, rigidez).</p>
 </div>
@@ -119,6 +121,35 @@ print("coeficiente de Fourier de u0 más grande con |ξ| ≥ 60 (solo redondeo):
 </textarea></div>
 <p>En \(t = 0.01\) el modo \(\xi = 1\) casi no cambia, pero el modo \(\xi = 100\) se multiplica por \(2.7\times10^{43}\). Una perturbación de \(10^{-10}\) en el modo 50 vale 7.2: un error en la décima cifra del dato se convierte en un error mayor que la propia solución. En la segunda tabla ni siquiera hace falta perturbar el dato: el redondeo en los coeficientes de Fourier de los modos cortos, del orden de \(10^{-17}\), basta para que en \(t = 0.005\) la solución "hacia atrás" valga \(4\times10^{17}\). Hacia adelante, la misma gaussiana solo se ensancha y baja.</p>
 <p>Los problemas mal planteados no son una curiosidad: reconstruir una fuente contaminante a partir de las concentraciones medidas aguas abajo, o el estado inicial del océano a partir de observaciones posteriores, son problemas de este tipo. Se pueden abordar, pero solo agregando información o suavidad que el problema original no tiene (regularización), algo que queda fuera de este curso.</p>
+
+<h2 id="caracteristicas">Sistemas hiperbólicos y características</h2>
+<p>Un sistema \(\mathbf{q}_t + A\mathbf{q}_x = 0\) es <strong>hiperbólico</strong> si \(A\) tiene autovalores reales y una base de autovectores. Entonces \(A = R\Lambda R^{-1}\), y con \(\mathbf{w} = R^{-1}\mathbf{q}\) el sistema se separa en advecciones independientes, \(\partial_tw_p + \lambda_p\partial_xw_p = 0\). De ahí sale la regla general de las fronteras: en cada extremo se impone una condición por cada característica que <em>entra</em>, y ninguna por las que salen.</p>
+<p>En las aguas someras no lineales, los autovalores son \(u \pm c\), con \(c = \sqrt{gh}\) (LeVeque, 2002, ec. 13.9, p. 255). La matriz depende de la solución, pero todavía se puede integrar. Al sumar y restar la continuidad, escrita como \((2c)_t + u(2c)_x + cu_x = 0\), y el momento, \(u_t + uu_x + c(2c)_x = 0\), queda</p>
+$$\left[\frac{\partial}{\partial t} + (u \pm c)\frac{\partial}{\partial x}\right](u \pm 2c) = 0.$$
+<p>Las cantidades \(u \pm 2c\) son los <strong>invariantes de Riemann</strong>: constantes a lo largo de cada familia de características. En la boca de un estuario con flujo subcrítico, \(|u| \lt c\), entra una y sale otra: una sola condición, no dos.</p>
+<h3>Por qué se empina una marea</h3>
+<p>Si la onda viaja hacia un canal en reposo, el invariante \(u - 2c\) vale lo mismo en todas partes, \(-2c_0\). Entonces \(u = 2(c - c_0)\), y cada valor del nivel viaja con velocidad constante \(\lambda = 3c - 2c_0\). La pleamar va más deprisa que la bajamar y la alcanza. Dos características que salen de la boca en \(t\) y \(t + dt\) se cruzan a la distancia</p>
+$$x_s = \min_t\frac{\lambda^2}{d\lambda/dt} \approx \frac{c_0HT}{3\pi a},$$
+<p>donde la aproximación vale para amplitud \(a\) pequeña y período \(T\). Más allá, la solución suave deja de existir y aparece un salto: un macareo.</p>
+
+<div class="py" data-titulo="una marea que se empina: características e invariantes de Riemann"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+g = 9.81; H = 5.0; T = 12.42*3600; c0 = np.sqrt(g*H)
+def u_de(h): return 2*(np.sqrt(g*h) - c0)                              # onda simple hacia la derecha: el invariante u - 2c es el mismo en todas partes
+for a in (0.5, 1.0, 2.0):
+    t = np.linspace(0, T, 20001); h = H + a*np.sin(2*np.pi*t/T); lam = u_de(h) + np.sqrt(g*h); dl = np.gradient(lam, t); s = dl > 0; X = (lam[s]**2/dl[s]).min(); est = H*c0*T/(3*np.pi*a)
+    print(f"marea de {a:.1f} m en 5 m de agua: las características se cruzan a {X/1e3:6.1f} km de la boca (estimación lineal {est/1e3:.1f} km)")
+a = 1.0; tm = np.linspace(-T, 2*T, 6001); h = H + a*np.sin(2*np.pi*tm/T); lam = u_de(h) + np.sqrt(g*h); fig, ax = plt.subplots(1, 2, figsize=(10, 3.3))
+for i in range(2000, 4001, 80): ax[0].plot([0, 150], [tm[i]/3600, (tm[i] + 150e3/lam[i])/3600], "b", lw=0.6)
+ax[0].set_xlabel("distancia (km)"); ax[0].set_ylabel("tiempo (h)"); ax[0].set_title("características", fontsize=10)
+for x in (0, 40e3, 80e3): s = tm + x/lam; ax[1].plot(s/3600, h - H, label=f"x = {x/1e3:.0f} km")
+ax[1].set_xlim(0, 30); ax[1].legend(fontsize=8); ax[1].set_xlabel("tiempo (h)"); ax[1].set_ylabel("nivel (m)"); plt.tight_layout(); plt.show()
+sub = lambda x: (lambda s: (np.interp(np.linspace(6*3600, 6*3600 + T, 5000), s, h) - H))(tm + x/lam)
+print("\n distancia (km)    duración de la subida (h)    amplitud M4/M2")
+for x in (0, 20e3, 40e3, 60e3, 80e3): q = sub(x); F = abs(np.fft.rfft(q[:-1])); i, j = q.argmin(), q.argmax(); print(f"   {x/1e3:5.0f}              {((j - i) % 5000)/5000*T/3600:6.2f}                  {F[2]/F[1]:.3f}")
+</textarea></div>
+<p>Con 1 m de marea en 5 m de agua, el cruce ocurre a 129 km. La aproximación lineal da 166 km, y con 2 m se equivoca más de tres veces: el empinamiento se acelera porque depende del calado en bajamar. Mucho antes del salto, la subida ya dura menos que la bajada, y en el espectro aparece la M4, con una amplitud del 13 % de la M2 a los 40 km. Es una propiedad de las ecuaciones, no del forzamiento. La fricción, que aquí falta, frena más la bajamar y refuerza la asimetría, pero también amortigua la onda y suele impedir el salto. El módulo <a href="m17-mareas.html">17</a> lo resuelve con un modelo completo.</p>
+<p>Para el cálculo numérico, la consecuencia es que en un sistema no lineal los datos suaves no garantizan una solución suave. El esquema debe conservar la masa y el momento también a través de un salto, y eso lleva a los volúmenes finitos (módulo <a href="m09-volumenes-finitos.html">09</a>).</p>
 
 <h2 id="lineas">El método de líneas</h2>
 <p>La manera más general de discretizar una EDP de evolución es en dos etapas. Primero se discretiza solo el espacio: en cada punto \(x_i\) de la malla queda una incógnita \(U_i(t)\), una "línea" en el plano \((x, t)\), y la EDP se convierte en un sistema de EDO, \(\mathbf{U}'(t) = A\mathbf{U}(t) + \mathbf{g}(t)\). Después se integra ese sistema con un método del módulo 02. Es el <strong>método de líneas</strong>, o semidiscretización (LeVeque, 2007, sec. 9.2, ecs. 9.10-9.12, pp. 184-185). Para la ecuación del calor con la diferencia centrada, \(A\) es la matriz de la segunda derivada del módulo 01, y el vector \(\mathbf{g}\) lleva los valores de frontera. Aplicar Euler a ese sistema da el esquema explícito clásico, y aplicar el trapecio da Crank-Nicolson (p. 185; módulo 04).</p>
@@ -241,6 +272,7 @@ for N in (10, 20, 40):
 <ul class="refs">
   <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations</em>. SIAM, Filadelfia. Caps. 9-11 y apéndice E.</li>
   <li>Morton, K. W. y Mayers, D. F. (2005). <em>Numerical Solution of Partial Differential Equations: An Introduction</em>, 2.ª ed. Cambridge University Press, Cambridge.</li>
+  <li>LeVeque, R. J. (2002). <em>Finite Volume Methods for Hyperbolic Problems</em>. Cambridge University Press, Cambridge. Cap. 13.</li>
 </ul>
 <p class="nota">La conmutación de los operadores periódicos con coeficientes constantes, el límite de RK4 sobre el eje imaginario y el costo de la difusión explícita en 2D se deducen en el módulo y los bloques los comprueban.</p>
 

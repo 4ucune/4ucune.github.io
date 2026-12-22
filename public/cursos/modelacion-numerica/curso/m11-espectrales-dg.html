@@ -45,6 +45,7 @@
   <li>Formular Galerkin discontinuo para advección 1D y el papel del flujo numérico.</li>
   <li>Seguir partículas en un campo de corrientes y separar el error de integración del de interpolación.</li>
   <li>Comparar las familias de métodos en conservación, precisión, flexibilidad geométrica y costo.</li>
+  <li>Calcular el paso máximo y la dispersión de un esquema DG según su grado, y limitarlo.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m02-edo.html">03</a> (Runge-Kutta), <a href="m07-adveccion.html">07</a> (semilagrangiano), <a href="m09-volumenes-finitos.html">09</a> (flujos numéricos) y <a href="m10-elementos-finitos.html">10</a> (Galerkin).</p>
 </div>
@@ -189,6 +190,42 @@ for fl in ("upwind", "central"):
 </textarea></div>
 <p>El orden observado es \(N + 1\), de 2 a 5. Tras diez vueltas, el flujo upwind ha disipado el 0.02 % de la energía, mientras que el centrado la conserva hasta la sexta cifra. Para soluciones suaves los dos funcionan; con discontinuidades, DG necesita además limitadores, como los volúmenes finitos de orden alto (Hesthaven y Warburton, 2008, sec. 5.6).</p>
 
+<h3>Cuánto cuesta y cuánto resuelve el orden alto</h3>
+<p>Para elegir el grado \(N\) hace falta saber dos cosas: el paso máximo y la resolución por incógnita. Las dos salen del mismo análisis. Con los polinomios de Legendre como base, el esquema con flujo de contracorriente es \(h\,\dot{\mathbf{u}}_e = A\mathbf{u}_e + B\mathbf{u}_{e-1}\). Para una onda, \(\mathbf{u}_{e-1} = e^{-ikh}\mathbf{u}_e\), y el problema se reduce a los autovalores de una matriz de tamaño \(N + 1\), \(A + Be^{-ikh}\). Uno de ellos aproxima a \(-ikh\): es el modo físico (Hesthaven y Warburton, 2008, sec. 4.6, pp. 88-92). Los demás son espurios y decaen deprisa.</p>
+<h3>Limitar un polinomio</h3>
+<p>En una discontinuidad, DG oscila dentro del elemento. El limitador más usado compara los valores en los bordes del elemento con las medias de los vecinos. Si no caben entre ellas, sustituye el polinomio por una recta de pendiente limitada con minmod. La media no se toca y la masa se conserva. El bloque usa el Runge-Kutta de tres etapas del módulo <a href="m07-adveccion.html">07</a>, por la misma razón que allí.</p>
+
+<div class="py" data-titulo="DG: paso máximo, dispersión por incógnita y limitador"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+from numpy.polynomial import legendre as leg
+def matrices(N):                                                       # modos de Legendre en un elemento; flujo de contracorriente, a = 1, h = 1
+    n = N + 1; S = np.zeros((n, n))
+    for i in range(n):
+        for j in range(n):
+            if i > j and (i - j) % 2: S[i, j] = 2                      # integral de P_i' P_j en [-1, 1]
+    M = np.diag(2*np.arange(n) + 1.0); sg = (-1.0)**np.arange(n); return M@(S - np.ones((n, n))), M@np.outer(sg, np.ones(n))   # du/dt = A u_e + B u_{e-1}
+rk4 = lambda z: abs(1 + z + z**2/2 + z**3/6 + z**4/24)
+print("grado N   Courant máximo con RK4   regla 1/(2N+1)      error por onda recorrida con 8 incógnitas por longitud de onda: fase     amortiguamiento"); th = np.linspace(0, 2*np.pi, 201)
+for N in range(6):
+    A, B = matrices(N); lam = np.concatenate([np.linalg.eigvals(A + B*np.exp(-1j*t)) for t in th]); a, b = 0, 5
+    for _ in range(40): c = (a + b)/2; a, b = (c, b) if rk4(c*lam).max() <= 1 + 1e-9 else (a, c)
+    kh = 2*np.pi*(N + 1)/8; l = np.linalg.eigvals(A + B*np.exp(-1j*kh)); l = l[np.argmin(abs(l + 1j*kh))]; print(f"   {N}            {a:.3f}                  {1/(2*N + 1):.3f}                                                                    {-l.imag/kh - 1:+.1e}       {1 - np.exp(l.real*2*np.pi/kh):.1e}")
+def corre(N, K, limita, T=1.0):                                        # onda cuadrada y gaussiana
+    A, B = matrices(N); h = 1/K; xq, wq = leg.leggauss(8); xe = (np.arange(K) + 0.5)*h; P = np.array([leg.legval(xq, np.eye(N + 1)[i]) for i in range(N + 1)]); f = lambda x: np.where(abs(x - 0.3) < 0.1, 1.0, 0) + np.exp(-((x - 0.7)/0.05)**2)
+    u = (f(xe[None] + h/2*xq[:, None])*wq[:, None]).T @ P.T*(2*np.arange(N + 1) + 1)/2; u = u.T; dt = 0.8*h/(2*N + 1)*0.5; n = int(np.ceil(T/dt)); dt = T/n; marca = 0
+    def lim(u):                                                         # si el salto en los bordes no cabe entre los vecinos, se deja una recta limitada
+        if not limita: return u, 0
+        m = u[0]; dp, dm = np.roll(m, -1) - m, m - np.roll(m, 1); mm = lambda a: np.where((a*dp > 0) & (a*dm > 0), np.sign(a)*np.minimum(np.minimum(abs(a), abs(dp)), abs(dm)), 0); der, izq = u[1:].sum(0), -(u[1:]*((-1.0)**np.arange(1, N + 1))[:, None]).sum(0); mal = (abs(mm(der) - der) > 1e-3) | (abs(mm(izq) - izq) > 1e-3); v = u.copy(); v[2:, mal] = 0; v[1, mal] = mm(u[1])[mal]; return v, mal.mean()
+    L = lambda u: (A@u + B@np.roll(u, 1, 1))/h; m0 = u[0].sum()
+    for _ in range(n): u1, _ = lim(u + dt*L(u)); u2, _ = lim(0.75*u + 0.25*(u1 + dt*L(u1))); u, q = lim(u/3 + 2/3*(u2 + dt*L(u2))); marca += q/n
+    xs = np.linspace(-1, 1, 9); U = (np.array([leg.legval(xs, np.eye(N + 1)[i]) for i in range(N + 1)]).T@u); X = xe[None] + h/2*xs[:, None]; return X, U, f(X), u[0].sum()/m0 - 1, marca
+fig, ax = plt.subplots(figsize=(9, 3.2)); print("\n240 incógnitas, una vuelta       error L1      mínimo     máximo    masa     elementos limitados")
+for N, K, li in ((2, 80, False), (2, 80, True), (1, 120, True), (5, 40, False)): X, U, E, m, q = corre(N, K, li); print(f"  N = {N}, {K:3d} elementos, {'con' if li else 'sin'} limitador   {abs(U - E).mean():.4f}     {U.min():+.3f}     {U.max():.3f}    {m:+.0e}      {q:5.1%}"); ax.plot(X.T.ravel()[np.argsort(X.T.ravel())], U.T.ravel()[np.argsort(X.T.ravel())], lw=1, label=f"N = {N}, {'con' if li else 'sin'} limitador")
+ax.legend(fontsize=8); ax.set_xlabel("x"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>El Courant máximo cae al subir el grado, cerca de \(1/(2N + 1)\), y con \(N = 5\) es 0.074. A cambio, la resolución por incógnita mejora mucho. Con ocho incógnitas por longitud de onda, el error de fase pasa del 1.4 % con \(N = 1\) a tres cienmilésimas con \(N = 5\), y la pérdida de amplitud, del 25 % al 0.04 % por cada onda recorrida. El orden alto compensa cuando la onda viaja lejos, la misma conclusión del módulo <a href="m16-ondas.html">16</a>.</p>
+<p>La segunda parte da la otra cara. Sin limitador, la solución se sale un 8 o 9 %. Con él queda dentro del rango, pero el error se duplica con \(N = 2\), y con el mismo número de incógnitas el grado 1 lo hace mejor. El limitador actúa también en la cima de la gaussiana, donde no hacía falta, y allí borra la información de orden alto. Las versiones modificadas toleran una curvatura elegida por el usuario (Hesthaven y Warburton, ec. 5.29, p. 153) o usan reconstrucciones de tipo WENO solo en los elementos marcados. En un modelo costero con frentes y zonas secas, subir el grado sin un buen limitador puede no aportar nada.</p>
+
 <h2 id="particulas">Métodos lagrangianos y de partículas</h2>
 <p>Seguir una partícula es integrar \(d\mathbf{x}/dt = \mathbf{u}(\mathbf{x}, t)\), una EDO como las del módulo 03, pero con dos fuentes de error que conviene separar: la integración en el tiempo y la interpolación de la velocidad, que el modelo euleriano solo conoce en la malla. El método semilagrangiano del módulo 07 hace lo mismo hacia atrás desde cada nodo; Durran (2010, sec. 7.1.2, ecs. 7.20-7.21, p. 366) estima el punto de partida con un paso de punto medio. En las fronteras, una partícula que sale por error numérico a través de una pared debe devolverse (reflejarse o detenerse), y en las fronteras abiertas se elimina o se registra.</p>
 <p>El bloque sigue ocho partículas en el giro estacionario \(\psi = \sin\pi x\sin\pi y\), con \(u = -\partial\psi/\partial y\) y \(v = \partial\psi/\partial x\), durante 20 unidades de tiempo (varias vueltas). Como el flujo es estacionario, cada partícula debería conservar su valor de \(\psi\): la deriva \(|\Delta\psi|\) mide el error. La velocidad se toma exacta o interpolada bilinealmente desde una malla de \(8 \times 8\) celdas.</p>
@@ -296,7 +333,7 @@ print("máxima diferencia entre histograma y gaussiana:", round(abs(hist - gauss
 <ul class="refs">
   <li>Boyd, J. P. (2001). <em>Chebyshev and Fourier Spectral Methods</em>, 2.ª ed. Dover, Mineola. Cap. 11.</li>
   <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics: With Applications to Geophysics</em>, 2.ª ed. Springer, Nueva York. Caps. 6 y 7.</li>
-  <li>Hesthaven, J. S. y Warburton, T. (2008). <em>Nodal Discontinuous Galerkin Methods: Algorithms, Analysis, and Applications</em>. Springer, Nueva York. Cap. 2.</li>
+  <li>Hesthaven, J. S. y Warburton, T. (2008). <em>Nodal Discontinuous Galerkin Methods: Algorithms, Analysis, and Applications</em>. Springer, Nueva York. Caps. 2, 4 y 5.</li>
   <li>Trefethen, L. N. (2000). <em>Spectral Methods in MATLAB</em>. SIAM, Filadelfia. Caps. 1-7.</li>
 </ul>
 

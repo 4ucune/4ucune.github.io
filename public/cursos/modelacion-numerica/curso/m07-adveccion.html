@@ -24,6 +24,7 @@
     <li><a href="#clasicos">Esquemas clásicos y el modo computacional</a></li>
     <li><a href="#godunov">El teorema de Godunov</a></li>
     <li><a href="#tvd">Esquemas TVD y limitadores de flujo</a></li>
+    <li><a href="#weno">Más allá del segundo orden: WENO y pasos de tiempo que no oscilan</a></li>
     <li><a href="#semilagrangiano">Esquemas semilagrangianos</a></li>
     <li><a href="#peclet">Advección-difusión y Péclet de malla</a></li>
     <li><a href="#rotacion">Práctica: rotación de un trazador</a></li>
@@ -45,6 +46,8 @@
   <li>Programar un esquema de volúmenes finitos con limitador de flujo y comprobar que es TVD.</li>
   <li>Programar un esquema semilagrangiano y explicar por qué puede usar números de Courant mayores que 1.</li>
   <li>Calcular el número de Péclet de malla y predecir cuándo la diferencia centrada produce oscilaciones.</li>
+  <li>Demostrar el teorema de Harten y deducir la región de Sweby.</li>
+  <li>Programar un esquema WENO con un paso de tiempo que no cree oscilaciones.</li>
 </ul>
 <p>Prerrequisitos: el módulo <a href="m06-estabilidad.html">06</a> (Von Neumann, CFL, ecuación modificada) y el método de líneas del <a href="m03-edp.html">03</a>.</p>
 </div>
@@ -192,6 +195,63 @@ for tipo in ("upwind", "Lax-Wendroff", "minmod", "superbee", "MC", "van Leer"):
   </div>
   <div class="lect" id="da-lect"></div>
 </div>
+
+<h3>Demostración del teorema de Harten</h3>
+<p>Un esquema se escribe con los saltos entre celdas, \(\Delta_{i-\frac12} = Q_i - Q_{i-1}\):</p>
+$$Q_i^{n+1} = Q_i - C_{i-1}\,\Delta_{i-\frac12} + D_i\,\Delta_{i+\frac12}.$$
+<p>Al restar la ecuación de la celda \(i\) de la de \(i + 1\) queda</p>
+$$\Delta_{i+\frac12}^{n+1} = (1 - C_i - D_i)\,\Delta_{i+\frac12} + D_{i+1}\,\Delta_{i+\frac32} + C_{i-1}\,\Delta_{i-\frac12}.$$
+<p>Si \(C \ge 0\), \(D \ge 0\) y \(C_i + D_i \le 1\), los tres coeficientes son positivos. Se toma el valor absoluto, se suma en \(i\) y se cambia el índice en los dos últimos términos. Los coeficientes de cada \(|\Delta_{i+\frac12}|\) suman \((1 - C_i - D_i) + D_i + C_i = 1\), y por tanto \(TV(Q^{n+1}) \le TV(Q^n)\).</p>
+<p>Para el limitador de flujo se toma \(D = 0\) y</p>
+$$C_{i-1} = \nu + \frac{\nu(1 - \nu)}{2}\left[\frac{\phi(\theta_{i+\frac12})}{\theta_{i+\frac12}} - \phi(\theta_{i-\frac12})\right].$$
+<p>La condición \(0 \le C \le 1\) se cumple para todo \(\nu\) entre 0 y 1 si el corchete no sale de \([-2, 2]\). Basta con \(0 \le \phi \le 2\) y \(0 \le \phi/\theta \le 2\): es la región de Sweby.</p>
+
+<h2 id="weno">Más allá del segundo orden: WENO y pasos de tiempo que no oscilan</h2>
+<p>Un esquema TVD baja a primer orden en cada máximo. En un modelo que transporta un pico de concentración durante días, eso es lo que más se nota. Los esquemas <strong>WENO</strong> renuncian a la condición TVD estricta (Durran, 2010, sec. 5.7, pp. 243-250). Calculan el valor en la cara con tres parábolas distintas, cada una con tres celdas, y las promedian:</p>
+$$q_{i+\frac12} = \sum_{r=1}^3w_rp_r,\qquad w_r \propto \frac{\gamma_r}{(\epsilon + \beta_r)^2},\qquad \gamma = \left(\tfrac1{10}, \tfrac6{10}, \tfrac3{10}\right).$$
+<p>Cada \(\beta_r\) mide la oscilación de su parábola: la suma de los cuadrados de sus derivadas en la celda. Donde la solución es suave, los tres son casi iguales, los pesos tienden a \(\gamma_r\) y la combinación es la fórmula lineal de quinto orden. Junto a un frente, la parábola que lo cruza tiene \(\beta\) enorme y su peso se anula.</p>
+<h3>El paso de tiempo también cuenta</h3>
+<p>La demostración de Harten vale para un paso de Euler. Con un Runge-Kutta cualquiera puede perderse. Se conserva si el método es una <strong>media de pasos de Euler</strong> con pesos positivos, porque la variación total es convexa: \(TV(\alpha a + (1 - \alpha)b) \le \alpha TV(a) + (1 - \alpha)TV(b)\) (LeVeque, 2002, sec. 10.4.2, p. 195; Durran, 2010, pp. 56-57). El de tres etapas y tercer orden es</p>
+$$Q^{(1)} = \mathcal{E}(Q^n),\quad Q^{(2)} = \tfrac34Q^n + \tfrac14\mathcal{E}(Q^{(1)}),\quad Q^{n+1} = \tfrac13Q^n + \tfrac23\mathcal{E}(Q^{(2)}),$$
+<p>donde \(\mathcal{E}\) es un paso de Euler completo.</p>
+
+<div class="py" data-titulo="WENO de quinto orden frente a un esquema TVD, y dos Runge-Kutta"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+R = np.roll
+def weno5(q):                                                          # valor en la cara i+1/2 con la información de la izquierda
+    a, b, c, d, e = R(q, 2), R(q, 1), q, R(q, -1), R(q, -2); p = ((2*a - 7*b + 11*c)/6, (-b + 5*c + 2*d)/6, (2*c + 5*d - e)/6)
+    B = (13/12*(a - 2*b + c)**2 + (a - 4*b + 3*c)**2/4, 13/12*(b - 2*c + d)**2 + (b - d)**2/4, 13/12*(c - 2*d + e)**2 + (3*c - 4*d + e)**2/4); w = [g/(1e-6 + s)**2 for g, s in zip((0.1, 0.6, 0.3), B)]; return sum(x*y for x, y in zip(w, p))/sum(w)
+def lineal5(q): return (2*R(q, 2) - 13*R(q, 1) + 47*q + 27*R(q, -1) - 3*R(q, -2))/60
+def muscl(q): a, b = q - R(q, 1), R(q, -1) - q; return q + 0.5*np.where(a*b > 0, np.sign(a)*np.minimum(np.minimum(2*abs(a), 2*abs(b)), 0.5*abs(a + b)), 0)
+def avanza(q, cara, nu, n):                                            # Runge-Kutta de tercer orden: medias de pasos de Euler
+    L = lambda q: -nu*(cara(q) - R(cara(q), 1))
+    for _ in range(n): q1 = q + L(q); q2 = 0.75*q + 0.25*(q1 + L(q1)); q = q/3 + 2/3*(q2 + L(q2))
+    return q
+prom = lambda F, x, h: (F(x + h/2) - F(x - h/2))/h                     # promedios exactos de celda
+F = lambda x: x/2 - np.sin(4*np.pi*x)/(8*np.pi)                        # primitiva de sen²(2πx)
+print("onda suave, una vuelta, Δt ∝ Δx^(5/3) para que el tiempo no limite el orden\n   N        MUSCL (MC)            WENO5               quinto orden lineal     máximo: MUSCL   WENO5"); prev = None
+for N in (20, 40, 80, 160):
+    h = 1/N; x = (np.arange(N) + 0.5)*h; q0 = prom(F, x, h); n = int(np.ceil(N/(0.5*(20/N)**(2/3)))); r = [avanza(q0, c, N/n, n) for c in (muscl, weno5, lineal5)]; e = [abs(q - q0).mean() for q in r]; print(f"  {N:3d}  " + "".join(f"  {v:.2e} ({np.log2(p/v) if p else float('nan'):4.2f})   " for v, p in zip(e, prev or [None]*3)) + f"      {r[0].max()/q0.max():.4f}         {r[1].max()/q0.max():.4f}"); prev = e
+N = 200; x = (np.arange(N) + 0.5)/N; q0 = np.where(abs(x - 0.3) < 0.1, 1.0, 0) + np.exp(-((x - 0.7)/0.04)**2); fig, ax = plt.subplots(figsize=(9, 3.2)); ax.plot(x, q0, "k", lw=1); print("\nescalón y gaussiana, 5 vueltas:   error L1     mínimo      máximo     pico de la gaussiana")
+for nombre, c in (("MUSCL (MC)", muscl), ("WENO5", weno5), ("quinto orden lineal", lineal5)): q = avanza(q0, c, 0.4, 5*N*5//2); print(f"  {nombre:22s}         {abs(q - q0).mean():.4f}     {q.min():+.4f}    {q.max():.4f}         {q[120:160].max():.3f}"); ax.plot(x, q, label=nombre)
+ax.legend(fontsize=8); ax.set_xlabel("x"); plt.tight_layout(); plt.show()
+def burgers(rk, nu=0.3, N=100, pasos=60):                              # u_t + (u²/2)_x = 0, choque de 1 a -0.5; MUSCL con minmod y flujo de Godunov
+    u = np.r_[np.ones(N//2), -0.5*np.ones(N//2)]; mx = 1.0
+    def L(u):
+        v = np.r_[[u[0]]*2, u, [u[-1]]*2]; d = np.diff(v); s = np.where(d[1:]*d[:-1] > 0, np.sign(d[1:])*np.minimum(abs(d[1:]), abs(d[:-1])), 0); a, b = (v[1:-1] + s/2)[:-1], (v[1:-1] - s/2)[1:]; F = np.maximum(np.maximum(a, 0)**2, np.minimum(b, 0)**2)/2; return -nu*np.diff(F)
+    for _ in range(pasos): u1 = u + L(u) if rk else u - 20*L(u); u = (u + u1 + L(u1))/2 if rk else u + 41/40*L(u) - L(u1)/40; mx = max(mx, u.max())
+    return mx - 1
+print(f"\nchoque de Burgers, MUSCL y dos Runge-Kutta de orden 2: exceso sobre el máximo inicial con media de pasos de Euler {burgers(True):.3f}; con coeficientes negativos {burgers(False):.3f}")
+</textarea></div>
+<p>En la onda suave, WENO llega al orden 5 y conserva el máximo. MUSCL no pasa de 2 y lo recorta. Con 80 celdas, el error es 240 veces menor. En el escalón, los dos son comparables en calidad, pero tras cinco vueltas la gaussiana conserva el 97 % de su altura con WENO y el 75 % con MUSCL. El quinto orden lineal da errores parecidos y oscila un 7 %, como exige Godunov. WENO también se sale del rango, en 0.0006: es <em>esencialmente</em> no oscilatorio, no estrictamente. Si la variable no puede ser negativa, hace falta un limitador adicional.</p>
+<p>La última línea usa un mismo esquema espacial con dos Runge-Kutta de segundo orden. El que es media de pasos de Euler no produce ningún exceso. El otro, con un coeficiente negativo, sube un 7 % por encima del máximo. Los dos tienen el mismo orden y son estables en el análisis lineal habitual.</p>
+<table class="tabla">
+<tr><th>Esquema</th><th>Evaluaciones por paso</th><th>Celdas a cada lado</th><th>Cuándo conviene</th></tr>
+<tr><td>contracorriente</td><td>1</td><td>1</td><td>como referencia, o dentro de otro esquema</td></tr>
+<tr><td>limitador de flujo en un paso</td><td>1</td><td>2</td><td>muchos trazadores con frentes; rango garantizado</td></tr>
+<tr><td>MUSCL con Runge-Kutta de 2 o 3 etapas</td><td>2 o 3</td><td>2</td><td>sistemas no lineales y mallas irregulares</td></tr>
+<tr><td>WENO5 con Runge-Kutta de 3 etapas</td><td>3</td><td>3</td><td>remolinos y picos que deben conservarse; malla regular</td></tr>
+</table>
 
 <h2 id="semilagrangiano">Esquemas semilagrangianos</h2>
 <p>Un esquema semilagrangiano sigue las partículas de fluido hacia atrás: para cada nodo \(x_j\) al tiempo \(t^{n+1}\) se calcula el <em>punto de partida</em> \(\tilde x_j^n\) de la trayectoria que llega a él, y el valor nuevo es el valor interpolado en ese punto, \(\phi_j^{n+1} = \phi^n(\tilde x_j^n)\) (Durran, 2010, sec. 7.1, ec. 7.3, p. 358). La idea es de Wiin-Nielsen (1959), y Robert (1981, 1982) la combinó con métodos semiimplícitos en los modelos de predicción del tiempo (p. 358). Con interpolación lineal y velocidad constante, el factor de amplificación es el de upwind con \(\nu\) sustituido por la parte fraccionaria \(\alpha\) del número de Courant (p. 360). Como \(0 \le \alpha \le 1\) siempre, el esquema es <strong>incondicionalmente estable</strong>, y no viola la condición CFL porque la trayectoria hacia atrás garantiza que el dominio de dependencia numérico contiene al exacto. El error de la interpolación lineal es como el de upwind, de primer orden y muy difusivo, y se usa interpolación cúbica (p. 362).</p>
@@ -372,7 +432,7 @@ print(f"N necesario para igualar a MC: unas {Nnec:.0f} celdas por lado;"
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
   <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics: With Applications to Geophysics</em>, 2.ª ed. Springer, Nueva York. Caps. 2, 5 y 7.</li>
-  <li>LeVeque, R. J. (2002). <em>Finite Volume Methods for Hyperbolic Problems</em>. Cambridge University Press, Cambridge. Cap. 6.</li>
+  <li>LeVeque, R. J. (2002). <em>Finite Volume Methods for Hyperbolic Problems</em>. Cambridge University Press, Cambridge. Caps. 6 y 10.</li>
   <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations</em>. SIAM, Filadelfia. Cap. 10.</li>
   <li>Moukalled, F., Mangani, L. y Darwish, M. (2016). <em>The Finite Volume Method in Computational Fluid Dynamics</em>. Springer, Cham. Cap. 11.</li>
   <li>Sweby, P. K. (1984). High resolution schemes using flux limiters for hyperbolic conservation laws. <em>SIAM Journal on Numerical Analysis</em>, 21(5), 995-1011.</li>

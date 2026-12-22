@@ -26,6 +26,7 @@
     <li><a href="#adaptativo">Paso adaptativo</a></li>
     <li><a href="#estabilidad">Estabilidad absoluta</a></li>
     <li><a href="#rigidez">Rigidez y métodos implícitos</a></li>
+    <li><a href="#imex">Tratar cada término a su manera</a></li>
     <li><a href="#invariantes">Oscilaciones e invariantes</a></li>
     <li><a href="#frontera">Problemas de frontera</a></li>
     <li><a href="#problemas">Problemas</a></li>
@@ -47,6 +48,7 @@
   <li>Reconocer un problema rígido y explicar por qué conviene un método A-estable o L-estable.</li>
   <li>Predecir cómo cambia la energía de un oscilador con cada método y qué ofrece un integrador simpléctico.</li>
   <li>Resolver un problema de frontera por disparo y por diferencias finitas con Newton.</li>
+  <li>Deducir las condiciones de orden de un Runge-Kutta implícito-explícito y elegir entre los métodos de esa familia.</li>
 </ul>
 <p>Prerrequisitos: los <a href="m00-modelacion.html">módulos 00</a> y <a href="m01-herramientas.html">01</a> (normas, autovalores, la cuenta con \(e^{ikx}\)).</p>
 </div>
@@ -219,6 +221,45 @@ print("\nR del trapecio con z = kλ = -10^5:", (1 - 1e5/2)/(1 + 1e5/2), "   R de
 </textarea></div>
 <p>En el caso 1 los dos métodos funcionan, y el trapecio es más preciso por ser de segundo orden: \(4.7\times10^{-10}\) frente a \(9.8\times10^{-8}\) con \(k = 0.2\). En el caso 2, Euler implícito da exactamente los mismos errores que en el caso 1, porque elimina el transitorio en el primer paso (\(R \approx 10^{-6}\)); el trapecio arrastra un error de 0.5 hasta el final, porque \(R = -0.99996\) y la desviación inicial solo cambia de signo en cada paso. Con \(k = 0.2\) y \(0.1\) los resultados coinciden con la tabla 8.1 de LeVeque (p. 172) en todas sus cifras.</p>
 <p class="nota">La fila \(k = 0.4\) de la tabla 8.1 de LeVeque (p. 172) no mide el error del método. Como \(3/0.4 = 7.5\), siete pasos llegan a \(t = 2.8\), y el error tabulado es la distancia entre la solución en \(t = 2.8\) y \(\cos 3\): por eso es el mismo, 4.7770e−02, para los dos métodos en el caso 1. El bloque reproduce esa fila con ese mismo criterio.</p>
+
+<h2 id="imex">Tratar cada término a su manera</h2>
+<p>Un modelo oceánico tiene a la vez términos rígidos, como la difusión vertical, y términos oscilatorios, como Coriolis y las ondas. Hacerlo todo implícito es caro, y todo explícito obliga a pasos diminutos. Los métodos <strong>implícito-explícitos</strong> separan \(y' = f_E(y) + f_I(y)\) y aplican a cada parte un esquema distinto (LeVeque, 2007, ecs. 11.25-11.26, p. 239). El modelo de prueba es \(y' = i\omega y - \kappa y\), con la oscilación explícita y la difusión implícita. Tres opciones habituales:</p>
+<ul>
+  <li><strong>Euler implícito-explícito</strong>: \(G = \dfrac{1 + i\omega\Delta t}{1 + \kappa\Delta t}\). Orden 1.</li>
+  <li><strong>Trapecio con Adams-Bashforth 2</strong>: \(\dfrac{y^{n+1} - y^n}{\Delta t} = \tfrac32f_E^n - \tfrac12f_E^{n-1} + \tfrac12(f_I^{n+1} + f_I^n)\). Orden 2, con una sola evaluación por paso.</li>
+  <li><strong>Runge-Kutta implícito-explícito</strong> de dos etapas, con \(\gamma = 1 - 1/\sqrt2\) y \(\delta = -1/\sqrt2\). Orden 2.</li>
+</ul>
+<h3>De dónde salen γ y δ</h3>
+<p>Un Runge-Kutta se define por sus pesos \(b_i\), nodos \(c_i\) y coeficientes \(a_{ij}\). Al desarrollar en serie una etapa y compararla con \(y(t + \Delta t)\), el orden 1 exige \(\sum b_i = 1\), y el orden 2, \(\sum b_ic_i = \tfrac12\). En el par implícito-explícito hay que cumplirlo en las dos tablas y también en los productos cruzados. Con una etapa en \(c = \gamma\) y otra en \(c = 1\), la parte implícita da \((1 - \gamma)\gamma + \gamma = \tfrac12\), es decir, \(\gamma^2 - 2\gamma + \tfrac12 = 0\), cuya raíz menor es \(1 - 1/\sqrt2\). La parte explícita da \((1 - \delta)\gamma = \tfrac12\), de donde sale \(\delta\).</p>
+
+<div class="py" data-titulo="tres métodos implícito-explícitos: amortiguamiento y orden"><textarea>
+import numpy as np
+# y' = iω y - κ y:  la parte oscilatoria se trata explícita y la difusión (rígida) implícita
+def eulers(z, w): return (1 + 1j*w)/(1 + z)
+def cnab(z, w):                                                        # Adams-Bashforth 2 + Crank-Nicolson: dos raíces
+    r = np.roots([1 + z/2, -(1 - z/2 + 1.5j*w), 0.5j*w]); return r[np.argmax(abs(r))]
+g = 1 - 1/np.sqrt(2); d = -1/np.sqrt(2)
+def ars(z, w):                                                         # Runge-Kutta implícito-explícito de dos etapas (condiciones de orden 2)
+    y1 = (1 + 1j*w*g)/(1 + z*g); return (1 + 1j*w*(d + (1 - d)*y1) - z*(1 - g)*y1)/(1 + z*g)
+print("factor |G| con κΔt grande (la difusión debería borrar el modo) y con κ = 0\n método              κΔt = 10     κΔt = 1000     ωΔt = 0.5, κ = 0")
+for n, F in (("Euler impl.-expl.", eulers), ("CN + AB2", cnab), ("RK impl.-expl. 2", ars)): print(f" {n:18s}   {abs(F(10, 0)):.4f}        {abs(F(1000, 0)):.4f}          {abs(F(0, 0.5)):.5f}")
+print("\nconvergencia en y' = i y - 50 (y - cos t), hasta t = 2 (referencia con paso muy corto)")
+def integra(metodo, n, T=2.0, k=50.0, y0=1.0):
+    h = T/n; y = y0 + 0j; f = lambda y, t: 1j*y + k*np.cos(t); fo = None
+    for m in range(n):
+        t = m*h
+        if metodo == "Euler impl.-expl.": y = (y + h*f(y, t))/(1 + h*k)
+        elif metodo == "RK impl.-expl. 2":
+            f0 = f(y, t); y1 = (y + h*g*f0)/(1 + h*g*k); y = (y + h*(d*f0 + (1 - d)*f(y1, t + g*h)) - h*(1 - g)*k*y1)/(1 + h*g*k)
+        else:
+            f0 = f(y, t); y, fo = ((y + h*f0)/(1 + h*k) if fo is None else (y*(1 - h*k/2) + h*(1.5*f0 - 0.5*fo))/(1 + h*k/2)), f0
+    return y
+s = 1j - 50; A = 50/2; ex = lambda t: A*(np.exp(1j*t)/(1j - s) + np.exp(-1j*t)/(-1j - s)); C = 1 - ex(0); exacta = ex(2.0) + C*np.exp(s*2.0)
+print("   pasos   " + "".join(f"{m:>22s}" for m in ("Euler impl.-expl.", "CN + AB2", "RK impl.-expl. 2"))); prev = None
+for n in (40, 80, 160, 320):
+    e = [abs(integra(m, n) - exacta) for m in ("Euler impl.-expl.", "CN + AB2", "RK impl.-expl. 2")]; print(f"   {n:4d}    " + "".join(f"     {v:.2e} ({np.log2(p/v) if p else float('nan'):4.2f})" for v, p in zip(e, prev or [None]*3))); prev = e
+</textarea></div>
+<p>La combinación de trapecio y Adams-Bashforth es la más precisa en una solución suave, y es la que usan muchos códigos espectrales. Pero con \(\kappa\Delta t\) grande su factor tiende a 1: los modos que la difusión debería borrar persisten y cambian de signo en cada paso. Es el defecto del trapecio que ya se vio. El Runge-Kutta los elimina, a cambio de un error unas catorce veces mayor y el doble de trabajo. Ninguno de los tres es estable para la oscilación pura, como muestra la última columna: la amplitud crece un 12 %, un 2.7 % o un 0.8 % por paso con \(\omega\Delta t = 0.5\). Con algo de difusión y pasos menores, el crecimiento desaparece o es inapreciable. Hay que comprobarlo con la \(\omega\) más alta del problema.</p>
 
 <h2 id="invariantes">Oscilaciones e invariantes</h2>
 <p>Una partícula que se mueve libremente en un sistema en rotación, como una masa de agua en el océano sin viento ni fricción, describe una <strong>oscilación inercial</strong>:</p>
@@ -410,7 +451,7 @@ print(f"paso máximo estable de Euler: {2/abs(lam_max):.2f} s;  600 s es {600/(2
   <li>Cushman-Roisin, B. y Beckers, J.-M. (2011). <em>Introduction to Geophysical Fluid Dynamics: Physical and Numerical Aspects</em>, 2.ª ed. Academic Press, Waltham. Cap. 2.</li>
   <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics: With Applications to Geophysics</em>, 2.ª ed. Springer, Nueva York. Cap. 2.</li>
   <li>Hairer, E., Nørsett, S. P. y Wanner, G. (1993). <em>Solving Ordinary Differential Equations I: Nonstiff Problems</em>, 2.ª ed. Springer, Berlín. Sec. II.16.</li>
-  <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations</em>. SIAM, Filadelfia. Caps. 2, 5, 7 y 8.</li>
+  <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations</em>. SIAM, Filadelfia. Caps. 2, 5, 7, 8 y 11.</li>
 </ul>
 <p class="nota">El par encajado Euler/RK2 con su regla de control del paso, el análisis del Euler simpléctico y su invariante, y la función de estabilidad de cada método se deducen en el módulo y los bloques los comprueban.</p>
 

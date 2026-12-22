@@ -26,7 +26,9 @@
     <li><a href="#fronteras">Fronteras: de la pared a la PML</a></li>
     <li><a href="#practica">Práctica: un pulso en dos dimensiones</a></li>
     <li><a href="#anisotropia">Dispersión y anisotropía numéricas</a></li>
+    <li><a href="#orden">Más orden o más celdas</a></li>
     <li><a href="#tipos">Qué onda se está resolviendo</a></li>
+    <li><a href="#boussinesq">Dispersión física: ecuaciones de Boussinesq</a></li>
     <li><a href="#problemas">Problemas</a></li>
     <li><a href="#fuentes">Fuentes del módulo</a></li>
   </ol>
@@ -45,6 +47,9 @@
   <li>Implementar fronteras reflectantes, periódicas, de radiación, de esponja y PML, y medir su reflexión.</li>
   <li>Calcular la velocidad de fase numérica según la dirección y la resolución.</li>
   <li>Decir qué ecuación corresponde a cada tipo de onda: acústica, superficial o de agua somera.</li>
+  <li>Deducir la PML como un cambio de coordenada compleja y prever dónde falla.</li>
+  <li>Decidir entre refinar la malla y subir el orden según la distancia que recorre la onda.</li>
+  <li>Reconocer cuándo hace falta un modelo dispersivo.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m04-diferencias-finitas.html">04</a>, <a href="m06-estabilidad.html">06</a> y <a href="m15-arakawa.html">15</a>.</p>
 </div>
@@ -104,6 +109,14 @@ for w in (1e3, 10e3, 20e3, 40e3, 80e3):
 <p>En una PML perpendicular a \(x\), con coeficiente \(\sigma(x)\),</p>
 $$\frac{\partial\eta_x}{\partial t} + \sigma\eta_x = -H\frac{\partial u}{\partial x},\qquad \frac{\partial\eta_y}{\partial t} = -H\frac{\partial v}{\partial y},\qquad \frac{\partial u}{\partial t} + \sigma u = -g\frac{\partial(\eta_x + \eta_y)}{\partial x},\qquad \frac{\partial v}{\partial t} = -g\frac{\partial(\eta_x + \eta_y)}{\partial y}.$$
 <p>La esponja más común amortigua solo la velocidad, como una fricción que crece hacia el borde. Otra versión aplica el mismo \(\sigma\) a todas las variables. En las dos se frena también la onda que avanza en \(y\), paralela al borde; en la PML, no. El bloque compara las tres.</p>
+
+<h3>Por qué la PML no refleja</h3>
+<p>La capa se entiende mejor como un cambio de coordenada que como un amortiguamiento. Para una onda \(e^{i(k_xx + k_yy - \omega t)}\), se sustituye \(x\) por una coordenada compleja dentro de la capa:</p>
+$$\tilde x = x + \frac{i}{\omega}\int_0^x\sigma(s)\,ds,\qquad \frac{\partial}{\partial x} \to \frac{1}{1 + i\sigma/\omega}\frac{\partial}{\partial x}.$$
+<p>La solución exacta en la nueva coordenada es la misma onda, evaluada en \(\tilde x\). No hay ningún cambio de medio y, por tanto, nada que refleje. Lo que aparece es un factor de decaimiento,</p>
+$$e^{ik_x\tilde x} = e^{ik_xx}\,\exp\left(-\frac{\cos\varphi}{c}\int_0^x\sigma\,ds\right),$$
+<p>que no depende de la frecuencia, porque \(k_x/\omega = \cos\varphi/c\). Al volver del dominio de la frecuencia al del tiempo, el factor \(1 + i\sigma/\omega\) produce los términos \(\sigma\eta_x\) y \(\sigma u\) de las ecuaciones anteriores.</p>
+<p>La fórmula dice también dónde falla. La onda llega a la pared del fondo, rebota y vuelve con amplitud \(\exp(-2\cos\varphi\int\sigma/c)\). Con incidencia rasante, \(\cos\varphi \to 0\), y la capa no absorbe nada. Además, en la malla \(\sigma\) cambia a saltos y cada salto refleja un poco: por eso se hace crecer de forma suave, por ejemplo cuadrática.</p>
 
 <h2 id="practica">Práctica: un pulso en dos dimensiones</h2>
 <p>Un pulso circular sale del centro de un dominio cuadrado. La referencia es el mismo cálculo en un dominio tan grande que sus bordes no llegan a intervenir. Todo lo que difiera de ella dentro del dominio es reflexión.</p>
@@ -197,6 +210,37 @@ for ppl in (5, 10, 20, 40): print(f"  {ppl:3d} celdas por longitud de onda: {20*
 </textarea></div>
 <p>La simulación reproduce la fórmula con cinco decimales. Con 10 celdas por longitud de onda el error es de un 1.2 % a lo largo de los ejes y de un 0.4 % en diagonal: un frente circular se deforma hacia un cuadrado. Un 1.2 % parece poco, pero se acumula. Tras 20 longitudes de onda, la onda llega con un cuarto de longitud de retraso, y con 5 celdas, con una longitud completa. El número de celdas por longitud de onda se decide según la distancia que la onda debe recorrer.</p>
 
+<h2 id="orden">Más orden o más celdas</h2>
+<p>Hay dos maneras de reducir la dispersión numérica: refinar la malla o usar un esquema de orden más alto. En la malla escalonada, la derivada de cuarto orden usa cuatro puntos,</p>
+$$\left(\frac{\partial\eta}{\partial x}\right)_{i+\frac12} \approx \frac{1}{\Delta x}\left[\frac98(\eta_{i+1} - \eta_i) - \frac{1}{24}(\eta_{i+2} - \eta_{i-1})\right],$$
+<p>y los coeficientes se obtienen anulando el término \(\Delta x^2\) de Taylor (módulo <a href="m04-diferencias-finitas.html">04</a>). El análisis de dispersión permite comparar los dos caminos antes de programar nada. Con \(\mathcal{D}\) el factor de Fourier de la diferencia, \(\sin(\omega\Delta t/2) = C\,\mathcal{D}(k\Delta x)\).</p>
+
+<div class="py" data-titulo="segundo y cuarto orden: celdas por onda y coste para la misma precisión"><textarea>
+import numpy as np
+D = {2: lambda th: np.sin(th/2), 4: lambda th: 9/8*np.sin(th/2) - np.sin(3*th/2)/24}     # factor de Fourier de cada diferencia
+def error(p, ppw, C): th = 2*np.pi/ppw; return 2/(C*th)*np.arcsin(C*D[p](th)) - 1
+print("celdas por onda         orden 2, C = 0.5    orden 4, C = 0.5    orden 4, C = 0.1")
+for n in (4, 6, 8, 12, 16, 24): print(f"{n:8d}                    {error(2, n, 0.5):+.2e}           {error(4, n, 0.5):+.2e}           {error(4, n, 0.1):+.2e}")
+print("\nceldas por onda para llegar con un error de fase de 1/20 de onda, y coste relativo en 2D (celdas² × pasos × operaciones)")
+print("distancia (ondas)      orden 2, C = 0.5      orden 4, C = 0.1      coste orden 4 / orden 2")
+for dist in (5, 20, 100, 500):
+    N = []
+    for p, C in ((2, 0.5), (4, 0.1)):
+        n = 3.0
+        while abs(error(p, n, C))*dist > 0.05: n *= 1.005
+        N.append(n)
+    print(f"{dist:8d}                    {N[0]:6.1f}                {N[1]:6.1f}                    {2*(N[1]/N[0])**3*5:6.2f}")
+# comprobación con una simulación: un paquete recorre 30 longitudes de onda en un dominio periódico
+print("\nsimulación, 30 ondas de recorrido:   desfase medido    desfase previsto (en longitudes de onda)")
+for p, ppw, C in ((2, 12, 0.5), (4, 12, 0.5), (4, 12, 0.1)):
+    m = 15*ppw; x = np.arange(m); k = 2*np.pi/ppw; w = 2*np.arcsin(C*D[p](k)); e, u = np.cos(k*x), np.cos(k*(x + 0.5) + w/2)
+    c1, c3 = (1, 0) if p == 2 else (9/8, -1/24); pasos = int(round(30*ppw/C))
+    for _ in range(pasos): u -= C*(c1*(np.roll(e, -1) - e) + c3*(np.roll(e, -2) - np.roll(e, 1))); e -= C*(c1*(u - np.roll(u, 1)) + c3*(np.roll(u, -1) - np.roll(u, 2)))
+    fase = np.angle(np.sum(e*np.exp(1j*k*x))); med = (fase + C*k*pasos)/(2*np.pi); med -= np.round(med); print(f"   orden {p}, {ppw} celdas, C = {C}:        {med:+.4f}            {error(p, ppw, C)*30:+.4f}")
+</textarea></div>
+<p>Con 12 celdas por onda y un paso muy corto, el cuarto orden es 37 veces más preciso en la fase. Con el Courant habitual de 0.5 la ventaja se reduce a un factor tres y el error cambia de signo, porque el tiempo sigue siendo de segundo orden y pasa a dominar. Aumentar el orden solo en el espacio exige acortar el paso.</p>
+<p>La segunda tabla da la respuesta a la pregunta del título, y depende de la distancia. Para recorrer 5 ondas, los dos cuestan casi lo mismo. Para 100 ondas, el cuarto orden cuesta once veces menos. Un oleaje en un puerto está en el primer caso. Un tsunami que cruza un océano, en el segundo. El cálculo supone soluciones suaves: junto a la costa, con cambios bruscos de profundidad, el orden alto pierde su ventaja.</p>
+
 <h2 id="tipos">Qué onda se está resolviendo</h2>
 <p>La misma ecuación aparece en problemas distintos, y conviene no mezclarlos:</p>
 <table class="tabla">
@@ -207,6 +251,32 @@ for ppl in (5, 10, 20, 40): print(f"  {ppl:3d} celdas por longitud de onda: {20*
 <tr><td>Gravedad-inercial</td><td>gravedad y rotación</td><td>\(\sqrt{gH + f^2/k^2}\)</td><td>sí</td></tr>
 </table>
 <p>Las ondas largas son el límite \(kH \to 0\) de las superficiales (Kundu y otros, 2012, ec. 7.49, p. 267). Un modelo de aguas someras aplicado al oleaje de 8 s en 30 m de agua no es impreciso: resuelve otra física. Y las ondas acústicas, que el océano real tiene, se eliminan de los modelos al suponer agua incompresible; si no, su velocidad fijaría el paso de tiempo.</p>
+
+<h2 id="boussinesq">Dispersión física: ecuaciones de Boussinesq</h2>
+<p>Hasta aquí la dispersión era un error. En ondas más cortas es física, y las aguas someras no la tienen. El siguiente paso, sin resolver la vertical, es suponer que la velocidad horizontal varía como una parábola con la profundidad. La presión deja de ser hidrostática y aparece una corrección. Linealizadas y con fondo plano, las ecuaciones de <strong>Boussinesq</strong> son</p>
+$$\frac{\partial\eta}{\partial t} + H\frac{\partial u}{\partial x} = 0,\qquad \frac{\partial u}{\partial t} + g\frac{\partial\eta}{\partial x} = \frac{H^2}{3}\frac{\partial^3u}{\partial x^2\partial t}.$$
+<p>Una onda plana da \(c^2/gH = 1/(1 + \tfrac13(kH)^2)\), que coincide con el desarrollo de \(\tanh(kH)/kH\) en su primer término. Si en lugar de la velocidad media se usa la velocidad a una profundidad elegida, queda un parámetro libre \(\alpha\):</p>
+$$\frac{c^2}{gH} = \frac{1 - (\alpha + \tfrac13)(kH)^2}{1 - \alpha(kH)^2}.$$
+<p>Con \(\alpha = -\tfrac13\) se recupera la forma clásica. El bloque busca el valor que mejor aproxima la relación exacta y aplica los modelos a un tsunami de fuente estrecha, unos 50 km de ancho, en 4000 m de agua.</p>
+
+<div class="py" data-titulo="hasta dónde llega cada modelo: hidrostático y Boussinesq"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+from scipy.optimize import minimize_scalar
+airy = lambda q: np.sqrt(np.tanh(q)/q); bous = lambda q, a: np.sqrt((1 - (a + 1/3)*q*q)/(1 - a*q*q))        # c/√(gH) en función de q = kH
+q = np.linspace(0.01, np.pi, 300); a = minimize_scalar(lambda a: abs(bous(q, a)/airy(q) - 1).max(), bounds=(-0.45, -0.34), method="bounded").x
+print(f"α que mejor aproxima la dispersión hasta kH = π: {a:.3f}  (α = -1/3 es la ecuación clásica)\n\nH/L       kH     exacta    hidrostática    Boussinesq clásica    Boussinesq optimizada    (error en c)")
+for r in (0.02, 0.05, 0.1, 0.2, 0.3, 0.5): z = 2*np.pi*r; c = airy(z); print(f"{r:4.2f}   {z:6.3f}    {c:.4f}      {1/c - 1:+7.2%}            {bous(z, -1/3)/c - 1:+7.2%}                {bous(z, a)/c - 1:+7.2%}")
+# un tsunami de fuente estrecha: cada modelo propaga cada número de onda con su propia celeridad
+g, H, L, n = 9.81, 4000.0, 6e6, 2**13; x = (np.arange(n) - n//2)*L/n; e0 = np.fft.rfft(np.exp(-(x/15e3)**2)); k = 2*np.pi*np.fft.rfftfreq(n, L/n); T = 3.5*3600; z = np.maximum(k*H, 1e-9); c0 = np.sqrt(g*H)
+fig, ax = plt.subplots(figsize=(9, 3.2)); print(f"\ntsunami en {H:.0f} m tras {T/3600:.1f} h:   altura del frente    posición del máximo (km)    error frente al exacto")
+R = {}
+for nombre, c in (("exacta", airy(z)), ("hidrostática", 1 + 0*z), ("Boussinesq clásica", bous(z, -1/3)), ("Boussinesq optimizada", bous(np.minimum(z, 30), a))):
+    e = np.fft.irfft(e0*np.cos(c0*c*k*T), n); R[nombre] = e; s = x > 0; i = np.argmax(np.where(s, e, -9)); print(f"  {nombre:24s}            {e[i]:.3f}                 {x[i]/1e3:7.0f}                 {np.abs(e - R['exacta'])[s].max()/R['exacta'][s].max():.1%}"); ax.plot(x[s]/1e3, e[s], label=nombre, lw=1.2)
+ax.set_xlim(c0*T/1e3 - 450, c0*T/1e3 + 80); ax.legend(fontsize=8); ax.set_xlabel("x (km)"); ax.set_ylabel("η / η₀"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>El modelo hidrostático se equivoca ya un 6 % cuando la profundidad es una décima parte de la longitud de onda. El clásico de Boussinesq llega hasta 0.2 con un error menor del 2 %. El optimizado se mantiene por debajo del 0.5 % hasta \(H/L = 0.5\), el límite de aguas profundas, sin ecuaciones más complicadas: solo se ha elegido mejor la variable.</p>
+<p>El tsunami muestra la consecuencia. En el modelo hidrostático el pulso llega intacto, con la mitad de la altura inicial. En la realidad se dispersa en un tren y el frente mide la mitad de eso. Para un sismo grande, con una fuente de cientos de kilómetros, la diferencia es mucho menor y las aguas someras bastan. Para un deslizamiento submarino, no.</p>
+<p>El término con tres derivadas tiene un precio numérico: mezcla espacio y tiempo, y cada paso exige resolver un sistema tridiagonal para \(u\), aunque el resto del esquema sea explícito. Los modelos no hidrostáticos por capas son la alternativa: en lugar de una parábola usan una o dos capas, y resuelven una ecuación de Poisson para la presión dinámica (módulo <a href="m13-incompresible.html">13</a>).</p>
 
 <h2 id="problemas">Problemas</h2>
 

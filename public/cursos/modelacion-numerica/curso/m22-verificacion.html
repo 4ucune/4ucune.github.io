@@ -28,6 +28,7 @@
     <li><a href="#calibrar">Calibrar y validar</a></li>
     <li><a href="#sensibilidad">Sensibilidad e incertidumbre</a></li>
     <li><a href="#equifinalidad">Muchos modelos igual de buenos</a></li>
+    <li><a href="#bayes">Calibración bayesiana</a></li>
     <li><a href="#informe">Qué debe decir un informe</a></li>
     <li><a href="#problemas">Problemas</a></li>
     <li><a href="#fuentes">Fuentes del módulo</a></li>
@@ -47,6 +48,8 @@
   <li>Informar del error de malla con el índice de convergencia.</li>
   <li>Elegir métricas de comparación y reconocer sus trampas.</li>
   <li>Hacer un análisis de sensibilidad y propagar la incertidumbre de los parámetros.</li>
+  <li>Calcular índices de sensibilidad global y verificar el cálculo.</li>
+  <li>Obtener la distribución de los parámetros con Metropolis y declarar sus supuestos.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m06-estabilidad.html">06</a> y <a href="m17-mareas.html">17</a>.</p>
 </div>
@@ -205,8 +208,62 @@ fig, ax = plt.subplots(1, 2, figsize=(11, 3.2)); ax[0].hist(fA, 80, density=True
 </textarea></div>
 <p>La fricción explica la mayor parte de la varianza, y los dos análisis coinciden en el orden de importancia. La suma de los índices de primer orden es 0.77: casi una cuarta parte de la incertidumbre viene de combinaciones, sobre todo de profundidad y fricción, que el análisis local no puede ver. La distribución es muy asimétrica. El valor central es 2.10 m, pero hay un 5 % de probabilidad de superar 3.16 m, cuando el canal está cerca de la resonancia y tiene poca fricción. Para una obra, esa cola importa más que la media.</p>
 
+<h3>De dónde salen los índices y cómo se calculan</h3>
+<p>Si los parámetros son independientes, la varianza de \(Y = f(X_1, \dots, X_d)\) se reparte en una suma de contribuciones de cada parámetro y de cada grupo. Los índices son dos cocientes de varianzas condicionadas:</p>
+$$S_i = \frac{\mathrm{Var}\left(E[Y|X_i]\right)}{\mathrm{Var}(Y)},\qquad S_{Ti} = \frac{E\left[\mathrm{Var}(Y|X_{\sim i})\right]}{\mathrm{Var}(Y)}.$$
+<p>El primero dice cuánto bajaría la varianza, en promedio, si se conociera \(X_i\). El segundo, cuánta quedaría si se conociera todo lo demás. Calcularlos con dos bucles anidados sería carísimo. El truco usa dos muestras independientes, \(A\) y \(B\), y una mezcla \(C_i\), igual a \(A\) salvo en la columna \(i\), que se toma de \(B\). Como \(B\) y \(C_i\) solo comparten \(X_i\), la esperanza de su producto es \(\mathrm{Var}(E[Y|X_i]) + E[Y]^2\). Como \(A\) y \(C_i\) difieren solo en \(X_i\), la media de su diferencia al cuadrado es el doble de \(E[\mathrm{Var}(Y|X_{\sim i})]\). Por tanto,</p>
+$$S_i \approx \frac{\overline{f_B(f_{C_i} - f_A)}}{\mathrm{Var}(Y)},\qquad S_{Ti} \approx \frac{\overline{(f_A - f_{C_i})^2}}{2\,\mathrm{Var}(Y)},$$
+<p>con \(n(d + 2)\) simulaciones. El programa también necesita verificación, y se hace con una función de índices exactos conocidos.</p>
+
+<div class="py" data-titulo="índices de sensibilidad global verificados con una función exacta"><textarea>
+import numpy as np
+rng = np.random.default_rng(1); a, b = 7.0, 0.1                       # función de Ishigami: tiene índices exactos
+f = lambda x: np.sin(x[:, 0]) + a*np.sin(x[:, 1])**2 + b*x[:, 2]**4*np.sin(x[:, 0]); V1, V2, V13 = 0.5*(1 + b*np.pi**4/5)**2, a*a/8, b*b*np.pi**8*8/225; V = V1 + V2 + V13; S, ST = np.array([V1, V2, 0])/V, np.array([V1 + V13, V2, V13])/V
+def sobol(f, muestra, n, d):
+    A, B = muestra(n), muestra(n); fA, fB = f(A), f(B); v = np.var(np.r_[fA, fB]); s, t = [], []
+    for i in range(d): C = A.copy(); C[:, i] = B[:, i]; fC = f(C); s.append(np.mean(fB*(fC - fA))/v); t.append(np.mean((fA - fC)**2)/2/v)
+    return np.array(s), np.array(t)
+u = lambda n: rng.uniform(-np.pi, np.pi, (n, 3)); print(f"exactos:              S = {S.round(3)}   S_T = {ST.round(3)}\n     n     simulaciones    S estimado                  S_T estimado               error medio (20 repeticiones)")
+for n in (100, 1000, 10000): r = [sobol(f, u, n, 3) for _ in range(20)]; print(f"{n:7d}      {5*n:6d}      {r[0][0].round(3)!s:26s}  {r[0][1].round(3)!s:26s}   S: {np.mean([abs(q[0] - S).mean() for q in r]):.3f}   S_T: {np.mean([abs(q[1] - ST).mean() for q in r]):.3f}")
+x = u(200000); y = f(x); print("\ncorrelación lineal de cada parámetro con el resultado:", [f"{np.corrcoef(x[:, i], y)[0, 1]:+.3f}" for i in range(3)], "  -> el segundo parámetro parece no influir")
+</textarea></div>
+<p>El error baja como \(1/\sqrt n\). Con 500 simulaciones, los índices de primer orden tienen un error medio de 0.10, y pueden salir negativos. Los totales son más fiables. El tercer parámetro es instructivo: por sí solo no hace nada, \(S_3 = 0\), y aun así participa en la cuarta parte de la varianza. Fijarlo por tener un \(S_i\) nulo sería un error. La regla es que solo se puede fijar un parámetro si su índice <em>total</em> es pequeño. La última línea avisa de otra trampa. La correlación del segundo parámetro es casi cero y, sin embargo, es el de mayor \(S_i\): su efecto es simétrico, y una recta no lo ve.</p>
+<p>Cinco mil simulaciones son imposibles con un modelo costero de horas de cálculo. Lo habitual es descartar parámetros con una exploración barata, ajustar un modelo sustituto a unas decenas de simulaciones, comprobarlo con otras que no se usaron, y calcular los índices con él.</p>
+
 <h2 id="equifinalidad">Muchos modelos igual de buenos</h2>
 <p>La calibración suele terminar en un único valor óptimo. Beven y Binley (1992, p. 280) señalan que a menudo hay muchos conjuntos de parámetros que representan los datos igual de bien. Su método, GLUE, no elige uno. Simula con miles de combinaciones, descarta las que no reproducen las observaciones dentro de una tolerancia y pondera las demás. La predicción pasa a ser un intervalo. La elección de la tolerancia es subjetiva y debe declararse. El problema 1 lo aplica a este canal.</p>
+
+<h2 id="bayes">Calibración bayesiana</h2>
+<p>El enfoque anterior deja sin precisar qué significa «igual de bien». El bayesiano lo precisa, a cambio de una hipótesis sobre los errores. Si se describe con una densidad \(\pi(\theta)\) lo que se sabe de los parámetros antes de medir, y los errores son gaussianos e independientes, con desviación \(s\),</p>
+$$\pi(\theta|O) \propto \pi(\theta)\,\exp\left(-\sum_i\frac{\left[O_i - M_i(\theta)\right]^2}{2s_i^2}\right).$$
+<p>El resultado no es un valor sino una distribución. La constante de proporcionalidad es una integral que no se sabe calcular, y el algoritmo de <strong>Metropolis</strong> la evita. Desde \(\theta\) se propone un punto cercano \(\theta'\) y se acepta con probabilidad \(\min(1, \pi(\theta')/\pi(\theta))\). La constante se cancela en el cociente.</p>
+<p>Funciona porque cumple el <strong>balance detallado</strong>. Con una propuesta simétrica \(q\), el flujo de \(\theta\) a \(\theta'\) es \(\pi(\theta)\,q\,\min(1, \pi(\theta')/\pi(\theta)) = q\,\min(\pi(\theta), \pi(\theta'))\), una expresión simétrica. Los flujos de ida y vuelta son iguales y \(\pi\) no cambia. Cualquier punto de partida acaba, pues, muestreándola. Cuánto tarda no lo dice la teoría, y se comprueba lanzando varias cadenas desde sitios distintos. El cociente \(\hat R\) compara la dispersión entre cadenas con la de dentro de cada una, y debe estar muy cerca de 1.</p>
+
+<div class="py" data-titulo="calibrar un canal con Metropolis: uno y dos datos"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+g, L, om = 9.81, 80e3, 2*np.pi/(12.42*3600)
+def modelo(h, r): k = om/np.sqrt(g*h)*np.sqrt(1 - 1j*r/om + 0j); z = 1/np.cos(k*L); return abs(z), -np.angle(z)/om/60         # amplitud (m) y retraso (min) en la cabecera
+def logp(q, datos):
+    h, lr = q
+    if not (5 < h < 25 and np.log(1e-6) < lr < np.log(1e-3)): return -np.inf                  # información previa: rangos posibles
+    A, t = modelo(h, np.exp(lr)); s = ((A - 2.0)/0.05)**2; return -0.5*(s + (((t - 75)/5)**2 if datos == 2 else 0))
+def metropolis(datos, n, q0, semilla, paso=(0.4, 0.15)):
+    rng = np.random.default_rng(semilla); q = np.array(q0, float); p = logp(q, datos); C = np.empty((n, 2)); ac = 0
+    for i in range(n):
+        c = q + rng.normal(size=2)*paso; pc = logp(c, datos)
+        if np.log(rng.uniform()) < pc - p: q, p, ac = c, pc, ac + 1
+        C[i] = q
+    return C, ac/n
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.4))
+for datos, a, t in ((1, ax[0], "solo la amplitud"), (2, ax[1], "amplitud y retraso")):
+    R = [metropolis(datos, 15000, q0, s) for s, q0 in enumerate(((9, np.log(1e-5)), (14, np.log(1e-4)), (20, np.log(3e-6)), (12, np.log(5e-5))))]; C = np.array([c[3000:] for c, _ in R]); W = C.var(1, ddof=1).mean(0); B = C.mean(1).var(0, ddof=1); Rh = np.sqrt(1 + B/W)
+    x = C[:, ::20].reshape(-1, 2); P = 100*np.array([modelo(h + 0.5, np.exp(l))[0] - modelo(h, np.exp(l))[0] for h, l in x]); print(f"{t:20s} aceptación {np.mean([r[1] for r in R]):.0%},  R̂ = {Rh.round(2)},  profundidad {np.percentile(x[:, 0], 2.5):.1f} a {np.percentile(x[:, 0], 97.5):.1f} m,  fricción {np.exp(np.percentile(x[:, 1], 2.5)):.1e} a {np.exp(np.percentile(x[:, 1], 97.5)):.1e} 1/s,  correlación {np.corrcoef(x.T)[0, 1]:+.2f}\n{'':20s} si el mar sube 0.5 m, la amplitud cambia {P.mean():+.1f} cm; intervalo del 95 %: {np.percentile(P, 2.5):+.1f} a {np.percentile(P, 97.5):+.1f} cm")
+    a.plot(x[:, 0], np.exp(x[:, 1]), ".", ms=2, alpha=0.4); a.set_yscale("log"); a.set_xlim(5, 25); a.set_ylim(1e-6, 1e-3); a.set_title(t, fontsize=10); a.set_xlabel("profundidad (m)")
+ax[0].set_ylabel("fricción (1/s)"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Con un solo dato, la distribución es una banda curva: profundidades de 6.5 a 12.4 m, con fricciones que varían casi cien veces. El límite inferior de la fricción lo pone el rango supuesto, no el dato. Hay que decirlo cuando ocurre. Con el retraso como segundo dato, la nube se reduce a una mancha y los dos parámetros quedan determinados.</p>
+<p>La predicción media es casi la misma en los dos casos, unos 6 cm menos de amplitud si el mar sube medio metro. Pero con un solo dato el intervalo incluye el cero, y ni siquiera el signo es seguro. Con dos, va de −7.2 a −4.8 cm.</p>
+<p>La limitación está en la fórmula. Supone que el modelo es perfecto y que los errores son independientes. Una serie de un año con un dato cada diez minutos tiene cincuenta mil puntos, muy correlacionados. Tratados como independientes, darían intervalos absurdamente estrechos alrededor de un valor equivocado. Hay que incluir el error del modelo en \(s\) y contar solo los datos independientes.</p>
 
 <h2 id="informe">Qué debe decir un informe</h2>
 <ul>

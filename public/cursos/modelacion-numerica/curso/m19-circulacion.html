@@ -46,6 +46,9 @@
   <li>Comparar las coordenadas z, sigma, s e isopicnas, y medir el error de presión sobre una pendiente.</li>
   <li>Justificar la separación de modos y calcular cuánto ahorra.</li>
   <li>Explicar la circulación estuarina y su respuesta a la marea con un modelo.</li>
+  <li>Transformar las ecuaciones a una coordenada que sigue el terreno.</li>
+  <li>Medir la mezcla numérica de un esquema de advección vertical.</li>
+  <li>Separar los modos sin perder la conservación, y decidir si un modelo no hidrostático aporta algo con una malla dada.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m14-turbulencia.html">14</a> (mezcla vertical) y <a href="m17-mareas.html">17</a> (superficie libre semiimplícita).</p>
 </div>
@@ -77,6 +80,39 @@ $$-\frac{1}{\rho_0}\frac{\partial p}{\partial x} = \underbrace{-g\frac{\partial\
   </div>
   <div class="lect" id="dc-lect"></div>
 </div>
+
+<h3>Las ecuaciones en coordenada sigma</h3>
+<p>Cambiar de coordenada no es solo mover los niveles: cambia las ecuaciones. Si \(z = z(x, s, t)\) y \(h_s = \partial z/\partial s\) es el espesor por unidad de \(s\), la regla de la cadena da</p>
+$$\left.\frac{\partial\phi}{\partial x}\right|_z = \left.\frac{\partial\phi}{\partial x}\right|_s - \frac{1}{h_s}\left.\frac{\partial z}{\partial x}\right|_s\frac{\partial\phi}{\partial s}.$$
+<p>La velocidad vertical útil ya no es \(w\), sino la que atraviesa las superficies \(s\):</p>
+$$\omega = w - \left.\frac{\partial z}{\partial t}\right|_s - u\left.\frac{\partial z}{\partial x}\right|_s.$$
+<p>Con esas dos expresiones, la continuidad y el transporte de un trazador quedan en forma conservativa:</p>
+$$\frac{\partial h_s}{\partial t} + \frac{\partial(h_su)}{\partial x} + \frac{\partial\omega}{\partial s} = 0,\qquad \frac{\partial(h_sC)}{\partial t} + \frac{\partial(h_suC)}{\partial x} + \frac{\partial(\omega C)}{\partial s} = \frac{\partial}{\partial s}\left(\frac{K}{h_s}\frac{\partial C}{\partial s}\right).$$
+<p>Son ecuaciones de volúmenes finitos sobre celdas que se mueven, con \(h_s\,\Delta s\) como espesor. La primera es la misma ley de conservación del espacio del módulo <a href="m08-mallas.html">08</a>. En el fondo y en la superficie \(\omega = 0\), de forma exacta, y esa es la gran ventaja. El precio está en el gradiente de presión, que es la sección siguiente, y en la difusión: mezclar a lo largo de \(s\) sobre un talud mezcla agua de profundidades distintas.</p>
+<h3>Lo que mezcla el esquema y no el mar</h3>
+<p>La tabla dice que las isopicnas no tienen mezcla numérica. Conviene medir cuánta tienen las demás. Una onda interna sube y baja la columna sin mezclarla: tras cada ciclo, la temperatura debería volver a ser la misma. En niveles fijos, el agua cruza las caras de las celdas dos veces por ciclo, y cada cruce la difumina un poco.</p>
+
+<div class="py" data-titulo="mezcla numérica de una termoclina que sube y baja"><textarea>
+import numpy as np
+n = 40; H = 40.0; dz = H/n; zc = (np.arange(n) + 0.5)*dz; T0 = lambda z: np.tanh((z - 20)/6)
+def limit(a, b): return np.where(a*b > 0, 2*a*b/np.where(a + b == 0, 1, a + b), 0)
+def mezcla(metodo, amp, ciclos=10, periodo=6*3600, nn=1):               # una onda interna sube y baja la columna; T es la temperatura. La solución exacta vuelve al inicio en cada ciclo
+    m = n*nn; d = H/m; z = (np.arange(m) + 0.5)*d; zf = np.arange(m + 1)*d; forma = np.sin(np.pi*zf/H); T = T0(z); h = np.full(m, d); om = 2*np.pi/periodo; pasos = int(np.ceil(periodo*amp*om/(0.4*d))); dt = periodo/pasos; Ti = T.copy()
+    for k in range(ciclos*pasos):
+        w = amp*om*np.cos(om*(k + 0.5)*dt)*forma                       # 1D: la convergencia vertical la compensa el flujo horizontal, que trae agua de la misma celda
+        if metodo == "isopicna": continue                               # la capa se mueve con el agua: no hay flujo entre capas
+        s = np.zeros(m); D = np.diff(T)
+        if metodo == "limitado": s[1:-1] = limit(D[1:], D[:-1])
+        if metodo == "centrado": s[1:-1] = 0.5*(D[1:] + D[:-1])
+        cu = np.abs(w[1:-1])*dt/d; Tf = np.where(w[1:-1] > 0, T[:-1] + 0.5*(1 - cu)*s[:-1], T[1:] - 0.5*(1 - cu)*s[1:]); F = np.r_[0, w[1:-1]*Tf, 0]; T = T - dt/d*(np.diff(F) - T*np.diff(w))
+    G = np.gradient(T, d); return T, Ti, z, d, ciclos*periodo
+print("esquema        capas    amplitud (m)    variación máx. (°)    gradiente máximo / inicial    difusividad numérica (m²/s)")
+def K_eq(T, Ti, z, d, t):                                              # difusión constante que ensancharía la termoclina lo mismo
+    var = lambda q: np.sum(np.gradient(q, d)*(z - 20)**2)/np.sum(np.gradient(q, d)); return (var(T) - var(Ti))/(2*t)
+for met, amp, nn in (("contracorriente", 5, 1), ("limitado", 5, 1), ("centrado", 5, 1), ("contracorriente", 5, 2), ("limitado", 5, 2), ("limitado", 2, 1), ("isopicna", 5, 1)):
+    T, Ti, z, d, t = mezcla(met, amp, nn=nn); print(f"{met:16s} {n*nn:3d}         {amp:2d}               {abs(T - Ti).max():.3f}                    {np.gradient(T, d).max()/np.gradient(Ti, d).max():.3f}                      {K_eq(T, Ti, z, d, t):.1e}")
+</textarea></div>
+<p>Con 40 capas de 1 m y una onda de 5 m, la contracorriente equivale a una difusividad de \(2\times10^{-4}\) m²/s, y en diez ciclos reduce el gradiente de la termoclina a menos de la tercera parte. El esquema con limitador la baja a \(2\times10^{-5}\), que sigue siendo comparable a la mezcla real del interior del océano. Doblar las capas la reduce a menos de la mitad. Con capas que se mueven con el agua es cero. Un modelo que pierde su termoclina en unas semanas no necesita otro cierre de turbulencia: necesita otro esquema de advección.</p>
 
 <h2 id="presion">El error de presión sobre pendientes</h2>
 <p>En coordenadas que siguen el terreno, el gradiente horizontal se obtiene restando dos términos grandes:</p>
@@ -126,6 +162,36 @@ for nombre, H, N2, U in (("plataforma, 30 m, N = 0.02 1/s", 30.0, lambda z: 4e-4
     c = modos(H, N2); print(f"{nombre:36s} {c[0]:7.2f}   {c[1]:7.3f}    {c[2]:7.3f}         {c[0]/c[1]:5.0f}        {(c[0] + U)/(c[1] + U):5.0f}")
 </textarea></div>
 <p>En una plataforma, la onda superficial es 90 veces más rápida que la interna. Contando la velocidad del agua, el modelo tridimensional puede dar un paso cada 26 pasos del barotrópico; en el océano profundo, cada 65. Como el barotrópico es bidimensional, su costo es el de una capa más. Hay que cuidar que los dos modos transporten el mismo volumen. Si no, el modelo no conserva los trazadores.</p>
+
+<h3>El álgebra de la separación</h3>
+<p>Sea \(\langle\cdot\rangle\) el promedio vertical. La ecuación de \(u\) se divide en la de su promedio \(U\) y la de la desviación \(u' = u - U\):</p>
+$$\frac{\partial U}{\partial t} = -g\frac{\partial\eta}{\partial x} + \langle R\rangle,\qquad \frac{\partial\eta}{\partial t} + \frac{\partial(HU)}{\partial x} = 0,\qquad \frac{\partial u'}{\partial t} = R - \langle R\rangle,$$
+<p>donde \(R\) reúne la presión baroclínica, la advección, Coriolis y la mezcla. Las dos primeras contienen la onda rápida, y se avanzan con \(M\) pasos cortos y \(\langle R\rangle\) congelado. La tercera no contiene \(\eta\) y admite el paso largo. Al final se recompone \(u = U + u'\).</p>
+<p>Hay dos puntos delicados. El primero es el <strong>solapamiento</strong>: la onda rápida, vista cada \(M\) pasos, se disfraza de lenta. Por eso no se usa el último valor de \(U\) y \(\eta\), sino un promedio sobre los pasos cortos (Shchepetkin y McWilliams, 2005, p. 354). El segundo es la <strong>consistencia</strong>. El nivel ha cambiado según la suma de los caudales de los pasos cortos. Los trazadores tienen que moverse con ese mismo caudal acumulado, y no con el del instante final.</p>
+
+<div class="py" data-titulo="dispersión no hidrostática y consistencia de la separación de modos"><textarea>
+import numpy as np
+print("H/L     no hidrostático: c/c₀ - 1      error de la malla C con Δx/H =    0.25       0.5         1         2         4        8")
+for r in (0.02, 0.05, 0.1):
+    k = 2*np.pi*r; nh = np.sqrt(np.tanh(k)/k) - 1; print(f"{r:4.2f}          {nh:+.2%}                                               ", "".join(f"{np.sin(k*a/2)/(k*a/2) - 1:+9.2%} " if k*a < np.pi else "        — " for a in (0.25, 0.5, 1, 2, 4, 8)))
+print("\nseparación de modos: 1 paso interno = M pasos externos. Error si el transporte 3D usa el caudal final en vez del promedio")
+g, H, L, nx = 9.81, 20.0, 40e3, 80; dx = L/nx; x = (np.arange(nx) + 0.5)*dx; dte = 0.7*dx/np.sqrt(g*H)
+for M in (5, 20, 40):
+    eta = 0.5*np.cos(np.pi*x/L); u = np.zeros(nx + 1); C = np.ones(nx); C2 = np.ones(nx); mx = mx2 = 0
+    for _ in range(int(2*86400/(M*dte))):
+        e0 = eta.copy(); Um = np.zeros(nx + 1)
+        for _ in range(M): u[1:-1] -= g*dte/dx*np.diff(eta); q = H*u; eta = eta - dte/dx*np.diff(q); Um += q/M
+        for v, Q in ((0, Um), (1, H*u)):
+            c = (C, C2)[v]; F = Q*np.r_[c[0], np.where(Q[1:-1] > 0, c[:-1], c[1:]), c[-1]]; c = ((H + e0)*c - M*dte/dx*np.diff(F))/(H + eta)
+            if v == 0: C = c; mx = max(mx, abs(c - 1).max())
+            else: C2 = c; mx2 = max(mx2, abs(c - 1).max())
+    print(f"  M = {M:2d}:  una salinidad uniforme cambia como mucho {mx:.0e} con el caudal promediado y {mx2:.1%} con el último caudal")
+</textarea></div>
+<p>La segunda parte de la salida mide la consistencia con la prueba del trazador uniforme. Con el caudal acumulado, una salinidad constante sigue constante hasta el redondeo. Con el último caudal aparece un error que crece con \(M\) y llega al 3.6 %: en un mar de salinidad 35 es más de una unidad, inventada por el programa.</p>
+<h3>Cuándo tiene sentido un modelo no hidrostático</h3>
+<p>La primera parte de la salida compara dos efectos sobre la celeridad de una onda larga. La corrección no hidrostática es, para ondas largas, \(-(kH)^2/6\). El error de la diferencia escalonada es \(-(k\Delta x)^2/24\). Los dos hacen lo mismo, frenar las ondas cortas, y se igualan cuando</p>
+$$\Delta x = 2H.$$
+<p>La tabla lo confirma para las tres longitudes de onda. Con celdas más anchas que dos veces la profundidad, la dispersión que se ve en el modelo es sobre todo numérica, y resolver la presión dinámica es gastar tiempo en un término menor que el error. En una onda interna, \(H\) es el espesor de la capa que oscila, no el del mar. Un modelo no hidrostático de una plataforma de 100 m con celdas de 1 km no lo es más que de nombre.</p>
 
 <h2 id="estuarina">Circulación estuarina</h2>
 <p>El modelo más sencillo tiene un gradiente longitudinal de salinidad constante \(S_x\), viscosidad vertical constante \(K\), sin esfuerzo en la superficie y sin deslizamiento en el fondo. El nivel se inclina lo necesario para que el caudal neto sea el del río. SymPy da la solución, que se usará para comprobar la discretización vertical.</p>
@@ -259,6 +325,14 @@ v = {Qr: qs - qe, Ss: ss, Se: se}; print(f"Knudsen con esas salinidades: entra {
 tot = r["sal"][i].sum()*r["ds"]; res = qe*se - qs*ss; print(f"flujo de sal: por la circulación residual {res:.2f}, por la marea {tot - res:.2f}, neto {tot:.2f} (hacia tierra)")
 </textarea></div>
 <p>Las fórmulas dan menos de lo que circula en el modelo: 0.10 frente a 0.18 m²/s de entrada. La última línea explica por qué. Después de 16 ciclos todavía entra sal en la sección, así que el estuario no ha llegado al equilibrio y falta una de las hipótesis. La marea casi no aporta flujo de sal en este punto. Comprobar si el estado es estacionario va antes de aplicar una relación que lo supone.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Los modos verticales</span>
+<p>En una columna de profundidad \(H\) con \(N\) constante y presión hidrostática, busca soluciones \(w = \hat w(z)\,e^{i(kx - \omega t)}\). (a) Deduce la ecuación de \(\hat w\) y las celeridades \(c_n\). (b) Calcula \(c_1\) para \(H = 100\) m y \(N = 0.01\) s⁻¹, y compárala con \(\sqrt{gH}\). (c) ¿Cuántas capas hacen falta para representar el modo \(n\)?</p>
+<details><summary>Ver solución</summary>
+<p>(a) Al combinar momento, continuidad, hidrostática y conservación de la densidad resulta \(\hat w'' + \tfrac{N^2}{c^2}\hat w = 0\), con \(c = \omega/k\), y \(\hat w = 0\) en el fondo y, con buena aproximación, en la superficie. Las soluciones son \(\sin(n\pi z/H)\), con \(c_n = NH/(n\pi)\).</p>
+<p>(b) \(c_1 = 0.01\cdot100/\pi = 0.32\) m/s, frente a 31 m/s: unas 100 veces menos. Es el cociente que justifica la separación de modos.</p>
+<p>(c) El modo \(n\) tiene \(n\) semiondas en la vertical. Con diferencias de segundo orden, el error relativo de \(c_n\) es del orden de \((n\pi\Delta z/H)^2/24\). Para que sea del 1 % hacen falta unas \(6.4\,n\) capas: diez capas resuelven bien el primer modo y apenas el segundo.</p>
 </details></div>
 
 <h2 id="fuentes">Fuentes del módulo</h2>

@@ -22,10 +22,13 @@
   <ol>
     <li><a href="#intro">Un modelo de marea completo</a></li>
     <li><a href="#ecuaciones">Ecuaciones y supuestos</a></li>
+    <li><a href="#derivacion">De Navier-Stokes a dos dimensiones</a></li>
     <li><a href="#semi">Esquemas explícitos y semiimplícitos</a></li>
+    <li><a href="#matriz">El sistema semiimplícito en dos dimensiones</a></li>
     <li><a href="#riemann">Frentes: volúmenes finitos y advección conservativa</a></li>
     <li><a href="#fronteras">Fronteras abiertas: dejar entrar y dejar salir</a></li>
     <li><a href="#resonancia">Fricción y resonancia</a></li>
+    <li><a href="#rotacion">La rotación: ondas de Kelvin y anfidromos</a></li>
     <li><a href="#secado">Secado e inundación</a></li>
     <li><a href="#practica">Práctica: una laguna con canal y llanuras</a></li>
     <li><a href="#problemas">Problemas</a></li>
@@ -46,6 +49,9 @@
   <li>Resolver una rotura de presa y decir por qué la forma de la advección importa.</li>
   <li>Imponer una marea con la condición de Flather.</li>
   <li>Predecir la amplificación en una cuenca y simular el secado sin perder agua.</li>
+  <li>Deducir las ecuaciones por integración vertical e identificar qué se pierde al promediar.</li>
+  <li>Deducir la condición de Flather de los invariantes de Riemann y calcular cuánto refleja.</li>
+  <li>Explicar la posición de un anfidromo a partir de ondas de Kelvin y fricción.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m09-volumenes-finitos.html">09</a>, <a href="m15-arakawa.html">15</a> y <a href="m16-ondas.html">16</a>. La deducción de las ecuaciones está en <em>Oceanografía dinámica I</em>, módulo 04; el análisis armónico, en <em>Análisis de datos oceanográficos</em>, módulo 13.</p>
 </div>
@@ -56,6 +62,22 @@ $$\frac{\partial\eta}{\partial t} + \nabla\cdot(h\mathbf{u}) = 0,\qquad
 \frac{\partial\mathbf{u}}{\partial t} + \mathbf{u}\cdot\nabla\mathbf{u} + f\,\hat{\mathbf{z}}\times\mathbf{u} = -g\nabla\eta - \frac{C_D|\mathbf{u}|\mathbf{u}}{h}.$$
 <p>Hay tres supuestos detrás. La longitud de onda es mucho mayor que la profundidad, así que la presión es hidrostática. La densidad es constante. Y la velocidad cambia poco en la vertical, de modo que su promedio representa la columna. El primero se cumple siempre para la marea. Los otros dos fallan en un estuario estratificado, que es el tema del módulo 19.</p>
 <p>La fricción cuadrática es la única parte que se calibra: \(C_D\) vale unas pocas milésimas y depende del fondo, como muestran los perfiles del módulo 14.</p>
+
+<h2 id="derivacion">De Navier-Stokes a dos dimensiones</h2>
+<p>El modelo de aguas someras sale de integrar las ecuaciones entre el fondo \(z = b\) y la superficie \(z = \eta\). Cada paso introduce una hipótesis, y conviene saber cuál.</p>
+<h3>Presión hidrostática</h3>
+<p>Si las longitudes horizontal y vertical son \(L\) y \(H\), la continuidad da \(W \sim UH/L\). La aceleración vertical, comparada con el gradiente vertical de presión que mueve el flujo, es de orden \((H/L)^2\). Para una marea, \(H/L \sim 10^{-4}\) y el término es despreciable. Queda \(p = p_a + \rho g(\eta - z)\): el gradiente horizontal de presión, \(\rho g\nabla\eta + \nabla p_a\), no depende de \(z\).</p>
+<h3>Continuidad</h3>
+<p>Al integrar \(\partial_xu + \partial_yv + \partial_zw = 0\), la regla de Leibniz saca la derivada de la integral y deja términos en los límites:</p>
+$$\int_b^\eta\frac{\partial u}{\partial x}\,dz = \frac{\partial}{\partial x}\int_b^\eta u\,dz - u|_\eta\frac{\partial\eta}{\partial x} + u|_b\frac{\partial b}{\partial x}.$$
+<p>Esos términos se cancelan con \(w\) en los límites, porque la superficie y el fondo son superficies materiales: \(w|_\eta = \partial_t\eta + \mathbf{u}|_\eta\cdot\nabla\eta\) y \(w|_b = \mathbf{u}|_b\cdot\nabla b\). El resultado, \(\partial_t\eta + \nabla\cdot(h\mathbf{U}) = 0\) con \(h\mathbf{U} = \int\mathbf{u}\,dz\), es <em>exacto</em>. La conservación del volumen no depende de ninguna aproximación.</p>
+<h3>Cantidad de movimiento</h3>
+<p>Aquí sí se pierde información. Si \(u = U + u'\), con \(u'\) la desviación respecto a la media vertical,</p>
+$$\int_b^\eta u^2\,dz = hU^2 + \int_b^\eta u'^2\,dz = \beta\,hU^2.$$
+<p>La ecuación integrada, con el viento y la presión atmosférica, es</p>
+$$\frac{\partial(h\mathbf{U})}{\partial t} + \nabla\cdot(\beta\,h\mathbf{U}\mathbf{U}) + f\hat{\mathbf{z}}\times h\mathbf{U} = -gh\nabla\eta - \frac{h}{\rho}\nabla p_a + \frac{\boldsymbol\tau_s - \boldsymbol\tau_b}{\rho} + \nabla\cdot(h\nu_h\nabla\mathbf{U}).$$
+<p>Para el perfil logarítmico del módulo <a href="m14-turbulencia.html">14</a>, \(u' = \tfrac{u_*}{\kappa}(1 + \ln\zeta)\), con \(\zeta\) la altura relativa. Como \(\int_0^1(1 + \ln\zeta)^2d\zeta = 1\), resulta \(\beta = 1 + C_D/\kappa^2\). Con \(C_D = 0.0025\) es 1.015, y por eso casi todos los modelos toman \(\beta = 1\). La hipótesis falla cuando el perfil no es logarítmico: en un estuario con dos capas en sentidos opuestos, \(U\) puede ser casi cero y la integral de \(u'^2\), grande. Lo mismo ocurre en una curva cerrada, donde el flujo secundario es todo \(u'\).</p>
+<p>El esfuerzo de fondo \(\boldsymbol\tau_b = \rho C_D|\mathbf{U}|\mathbf{U}\) es otra hipótesis: supone que apunta en contra de la velocidad <em>media</em>. Un modelo 2D no puede dar corrientes de fondo de retorno bajo un viento hacia la costa, porque esa circulación está en lo que se promedió.</p>
 
 <h2 id="semi">Esquemas explícitos y semiimplícitos</h2>
 <p>Un esquema explícito limita el paso con \(\sqrt{gH}\Delta t/\Delta x\). En 50 m de agua con celdas de 200 m son unos 6 s, para una marea que tarda horas en cambiar. Casulli (1990) analizó las características y mostró que ese límite viene solo de dos términos: el gradiente del nivel en la ecuación de momento y la divergencia en la de continuidad (p. 59). Basta con tratar esos dos de forma implícita. En una dimensión, con \(\theta\) entre 1/2 y 1,</p>
@@ -95,6 +117,43 @@ for C in (1, 5, 20, 40):
 </textarea></div>
 <p>Con Courant 20 el paso es de 20 minutos y el ciclo cuesta 37 pasos en lugar de 739. El precio está en las columnas de amplitud y retraso. Con \(\theta = 1\), la respuesta se amortigua: la amplitud baja de 1.50 a 1.45 y el retraso sube de 10° a 14°. Con \(\theta = 0.5\) no hay amortiguamiento artificial, pero la amplitud se pasa un poco. Quien calibre la fricción con \(\theta = 1\) y un paso grande estará compensando la disipación del esquema con un fondo demasiado liso.</p>
 <p>El error depende de cuántos pasos hay por ciclo de marea, no del número de Courant. En la práctica se usa un \(\theta\) algo mayor que 0.5 y un centenar de pasos por ciclo o más.</p>
+
+<h2 id="matriz">El sistema semiimplícito en dos dimensiones</h2>
+<p>En dos dimensiones la deducción es la misma. Si \(G\) es el gradiente discreto entre celdas vecinas, \(G^T\) da la divergencia con el signo cambiado. Con \(W = \operatorname{diag}(h_f)\), los calados en las caras, la sustitución lleva a</p>
+$$\left(I + g\theta^2\Delta t^2\,G^TWG\right)\boldsymbol\eta^{n+1} = \mathbf{b}.$$
+<p>Todo lo que importa se lee en esa expresión:</p>
+<ul>
+  <li>Es simétrica y definida positiva para cualquier paso y cualquier batimetría, porque \(\mathbf{x}^TG^TWG\mathbf{x} = \sum_fh_f(G\mathbf{x})_f^2 \ge 0\). El sistema siempre tiene solución única, y el gradiente conjugado siempre converge.</li>
+  <li>Una cara seca tiene \(h_f = 0\) y desaparece sola. Una celda rodeada de caras secas queda con la ecuación \(\eta^{n+1} = \eta^n\).</li>
+  <li>Sus autovalores están entre 1 y \(1 + 8\theta^2C^2\), con \(C = \sqrt{gH_{\max}}\Delta t/\Delta x\). El número de condición crece con el cuadrado del Courant.</li>
+</ul>
+<p>La estabilidad se deduce con Von Neumann. Para una onda con \(\omega\) su frecuencia y \(s = \omega\Delta t\), el factor de amplificación cumple</p>
+$$|\mathcal{G}|^2 = \frac{1 + (1 - \theta)^2s^2}{1 + \theta^2s^2} \le 1\quad\text{si } \theta \ge \tfrac12.$$
+<p>Con \(N\) pasos por ciclo, \(s = 2\pi/N\), y tras un ciclo la amplitud de una onda libre queda multiplicada aproximadamente por \(\exp[-(2\theta - 1)\,2\pi^2/N]\). Es la explicación de que el error dependa de los pasos por ciclo y no del Courant.</p>
+
+<div class="py" data-titulo="la matriz de Casulli en una bahía con isla: autovalores, iteraciones y volumen"><textarea>
+import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sla
+g, dx, theta = 9.81, 200.0, 0.55; nx, ny = 60, 40; x, y = np.meshgrid(np.arange(nx), np.arange(ny), indexing="ij")
+H = 12 - 11.5*np.exp(-((x - 35)**2 + (y - 18)**2)/60) - 6*(y > 30); H[(x - 35)**2 + (y - 18)**2 < 12] = 0                  # bahía cerrada con una isla y un bajo
+Hu = np.minimum(H[1:], H[:-1]); Hv = np.minimum(H[:, 1:], H[:, :-1]); k = lambda i, j: i*ny + j; N = nx*ny; mojada = (H > 0).ravel()
+fila, col, w = [], [], []
+for (a, b), hc in ((((x[:-1], y[:-1]), (x[1:], y[1:])), Hu), (((x[:, :-1], y[:, :-1]), (x[:, 1:], y[:, 1:])), Hv)): fila.append(k(*a).ravel()); col.append(k(*b).ravel()); w.append(hc.ravel())
+fila, col, w = map(np.concatenate, (fila, col, w)); nc = len(w); G = sp.csr_matrix((np.r_[-np.ones(nc), np.ones(nc)], (np.tile(np.arange(nc), 2), np.r_[fila, col])), (nc, N))/dx
+print("Courant    Δt (s)   asimetría   menor y mayor autovalor   cota 1 + 8θ²C²    iteraciones de CG   cambio de volumen en 20 pasos")
+for C in (1, 5, 20, 80):
+    dt = C*dx/np.sqrt(g*H.max()); A = (sp.eye(N) + g*theta**2*dt**2*(G.T @ sp.diags(w) @ G)).tocsr()                       # la matriz de Casulli: identidad más un laplaciano ponderado
+    eta = np.where(H > 0, 0.5*np.exp(-((x - 12)**2 + (y - 12)**2)/30), 0).ravel(); u = np.zeros(nc); v0 = eta.sum(); its = []
+    for _ in range(20):
+        us = u - g*dt*(1 - theta)*(G @ eta)*(w > 0); b = eta + dt*(G.T @ (w*(theta*us + (1 - theta)*u))); c = [0]
+        nuevo, info = sla.cg(A, b, x0=eta, rtol=1e-11, atol=0, maxiter=5000, callback=lambda z: c.__setitem__(0, c[0] + 1)); u = us - g*dt*theta*(G @ nuevo)*(w > 0); eta = nuevo; its.append(c[0])
+    lo = sla.eigsh(A, 1, sigma=0.5, return_eigenvectors=False)[0]; hi = sla.eigsh(A, 1, return_eigenvectors=False)[0]
+    print(f"{C:5d}     {dt:7.1f}    {abs(A - A.T).max():.0e}        {lo:.3f}   {hi:9.1f}         {1 + 8*theta**2*C**2:9.1f}             {np.mean(its):5.1f}                 {eta.sum()/v0 - 1:+.0e}")
+print("\npasos por ciclo de marea    fracción de amplitud que queda tras un ciclo (onda libre)\n                              θ = 1    θ = 0.55    θ = 0.5")
+for n in (37, 100, 739):
+    s = 2*np.pi/n; print(f"{n:8d}                   ", "".join(f"{((1 + (1 - t)**2*s*s)/(1 + t*t*s*s))**(n/2):9.3f}" for t in (1, 0.55, 0.5)))
+</textarea></div>
+<p>La matriz es simétrica hasta el último bit, su menor autovalor es 1 y el mayor casi alcanza la cota. El volumen se conserva hasta la tolerancia del método iterativo, no hasta el redondeo: un criterio de parada flojo crea o destruye agua.</p>
+<p>El coste también se lee en la tabla. De Courant 5 a 80 se dan 16 veces menos pasos, pero cada uno necesita unas 4 veces más iteraciones. La ganancia real es de 4, no de 16, salvo que se use un precondicionador (módulo <a href="m05-sistemas.html">05</a>). La última tabla confirma el amortiguamiento: con \(\theta = 1\) y 37 pasos por ciclo, una onda libre pierde un 41 % de su amplitud en un solo ciclo; con \(\theta = 0.55\) y 100 pasos, un 2 %.</p>
 
 <h2 id="riemann">Frentes: volúmenes finitos y advección conservativa</h2>
 <p>Cuando la marea sube por un canal somero, o cuando se rompe un dique, aparece un frente. Las aguas someras son un sistema hiperbólico y sus discontinuidades cumplen las condiciones de salto del módulo 09. Un esquema las reproduce solo si conserva la cantidad de movimiento \(hu\), además del volumen.</p>
@@ -162,6 +221,19 @@ for f in ("nivel", "Flather", "Flather, u_ext = 0"): print(f"  {f:36s}" + "".joi
 <p>Con el nivel impuesto, el error al cuarto día sigue siendo del 76 %: los transitorios del arranque rebotan entre las dos bocas y nada los elimina. Con Flather, el error baja al 0.8 % en un día, y a la mitad después.</p>
 <p>La última fila es el error más común al usar la condición. Si no se conoce la velocidad externa y se pone cero, el modelo recibe otra marea. La onda que entra por cada boca vale \(\tfrac12(\eta^{ext} + u^{ext}\sqrt{H/g})\), así que con \(u^{ext} = 0\) entra la mitad de la amplitud por cada lado. Hay que dar las dos cosas, nivel y velocidad, de la misma fuente.</p>
 
+<h3>De dónde sale la condición</h3>
+<p>Sumando y restando las ecuaciones linealizadas en la dirección normal a la frontera se obtienen dos cantidades que viajan sin cambiar, los <strong>invariantes de Riemann</strong>:</p>
+$$R^\pm = u_n \pm \sqrt{\frac{g}{h}}\,\eta,\qquad \frac{\partial R^\pm}{\partial t} \pm \sqrt{gh}\,\frac{\partial R^\pm}{\partial n} = 0.$$
+<p>\(R^+\) sale del dominio: lo determina el interior y no se puede imponer. \(R^-\) entra: es lo único que la frontera debe dar. Tomarlo de los datos externos, \(u_n - \sqrt{g/h}\,\eta = u_n^{ext} - \sqrt{g/h}\,\eta^{ext}\), es la condición de Flather. Imponer el nivel, en cambio, equivale a fijar \(R^+ - R^-\), y eso obliga a que \(R^-\) responda a lo que sale: es una reflexión total.</p>
+<p>La deducción es para una onda que llega de frente. Si llega con un ángulo \(\varphi\) respecto a la normal, su velocidad normal es \(\sqrt{g/h}\,\eta\cos\varphi\). Al añadir una onda reflejada de amplitud \(r\) y exigir la condición, resulta</p>
+$$r = -\frac{1 - \cos\varphi}{1 + \cos\varphi}.$$
+<p>A 30° se refleja un 7 %, a 45° un 17 % y a 60° un 33 %. Por eso las fronteras abiertas se colocan perpendiculares a la dirección en que se propaga la marea.</p>
+<h3>Qué marea se impone</h3>
+<p>El nivel externo se construye sumando constituyentes. Para cada una (Pugh, 1987, ec. 4:4, p. 108),</p>
+$$\eta^{ext}(t) = \sum_nH_nf_n\cos\left[\omega_nt - g_n + (V_n + u_n)\right].$$
+<p>\(H_n\) y \(g_n\), la amplitud y la fase, son propias del lugar y salen de un análisis armónico o de un modelo global. \(V_n\) es la fase astronómica en el instante inicial. \(f_n\) y \(u_n\) son las correcciones nodales, que recogen el ciclo lunar de 18.6 años. Para la M2, \(f_n\) varía entre 0.963 y 1.037 (Pugh, p. 109). Olvidarla puede dar un error de casi un 4 %, comparable al que se busca al calibrar la fricción. Confundir el origen de \(V_n\) o la zona horaria de \(g_n\) da un error de fase constante en todo el dominio, fácil de reconocer.</p>
+<p>Dentro del dominio actúa además el potencial de marea. La amplitud de la marea de equilibrio semidiurna no pasa de 0.27 m en el ecuador (Pugh, p. 70), y en una plataforma pequeña lo que entra por la frontera domina. En un modelo de cuenca oceánica es, por el contrario, el forzamiento principal.</p>
+
 <h2 id="resonancia">Fricción y resonancia</h2>
 <p>Un golfo cerrado por un extremo resuena cuando su longitud es un cuarto de la longitud de onda: \(T = 4L/\sqrt{gH}\). Una cuenca cerrada por los dos oscila con el período de Merian, \(T = 2L/\sqrt{gH}\) (Pugh, 1987, ec. 5:5, p. 149). Pugh (tabla 5:3, p. 150) da longitudes resonantes para la M2: unos 250 km con 50 m de profundidad y 350 km con 100 m.</p>
 
@@ -176,6 +248,46 @@ for f in ("nivel", "Flather", "Flather, u_ext = 0"): print(f"  {f:36s}" + "".joi
   <div class="lect" id="dr-lect"></div>
 </div>
 <p>La resonancia hace que un golfo amplifique una constituyente y no otra. En el mismo sitio, la semidiurna puede multiplicarse por tres y la diurna, casi nada. Por eso el modelo se calibra con las amplitudes de varias constituyentes y no con una serie de nivel completa: un \(C_D\) mal elegido puede compensar una batimetría mala en una frecuencia, pero difícilmente en todas.</p>
+
+<h2 id="rotacion">La rotación: ondas de Kelvin y anfidromos</h2>
+<p>En un golfo ancho, la marea no sube a la vez en las dos orillas. La onda que entra se apoya en la costa que queda a su derecha en el hemisferio norte y decae hacia el otro lado como \(e^{-y/R}\), con \(R = \sqrt{gH}/f\) el radio de deformación: es una <strong>onda de Kelvin</strong>. Se refleja en el fondo del golfo y sale apoyada en la otra orilla. La suma de las dos no tiene una línea de amplitud nula, como la onda estacionaria sin rotación, sino un punto, el <strong>anfidromo</strong>, alrededor del cual gira la marea. Es el problema que resolvió Taylor en 1921 (Pugh, 1987, sec. 5:2:3 y fig. 5:6, pp. 152-153).</p>
+<p>Para una sola frecuencia no hace falta avanzar en el tiempo. Si todo varía como \(e^{-i\omega t}\), las ecuaciones en la malla C se convierten en un solo sistema lineal complejo, y se obtiene directamente el régimen permanente. Es también una buena referencia para verificar un modelo que sí avanza en el tiempo.</p>
+
+<div class="py" data-titulo="M2 en un golfo de 500 × 200 km: línea nodal, anfidromo y efecto de la fricción"><textarea>
+import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sla, matplotlib.pyplot as plt
+g = 9.81; w = 2*np.pi/(12.4206*3600)
+def golfo(f, r, H=50.0, L=500e3, B=200e3, d=5e3):                      # régimen armónico: todo varía como exp(-iωt); malla C
+    nx, ny = int(L/d), int(B/d); iu = lambda i, j: i*ny + j; iv = lambda i, j: (nx + 1)*ny + i*(ny + 1) + j; ie = lambda i, j: (nx + 1)*ny + nx*(ny + 1) + i*ny + j
+    N = ie(nx - 1, ny - 1) + 1; F, C, V, b = [], [], [], np.zeros(N, complex); s = r - 1j*w
+    def pon(fi, *t):
+        for c, v in t: F.append(fi); C.append(c); V.append(v)
+    for i in range(nx + 1):
+        for j in range(ny):
+            k = iu(i, j)
+            if i == nx: pon(k, (k, 1)); continue                         # fondo del golfo cerrado (x = L)
+            pon(k, (k, s))
+            for a in (i - 1, i):
+                for c in (j, j + 1): 
+                    if a >= 0: pon(k, (iv(a, c), -f/4))
+            if i == 0: pon(k, (ie(0, j), g/(d/2))); b[k] = g/(d/2)*np.exp(-f*(j + 0.5)*d/np.sqrt(g*H))     # boca: entra una onda de Kelvin de amplitud 1 en y = 0
+            else: pon(k, (ie(i, j), g/d), (ie(i - 1, j), -g/d))
+    for i in range(nx):
+        for j in range(ny + 1):
+            k = iv(i, j)
+            if j in (0, ny): pon(k, (k, 1)); continue
+            pon(k, (k, s), (ie(i, j), g/d), (ie(i, j - 1), -g/d), *[(iu(a, c), f/4) for a in (i, i + 1) for c in (j - 1, j)])
+        for j in range(ny): pon(ie(i, j), (ie(i, j), -1j*w), (iu(i + 1, j), H/d), (iu(i, j), -H/d), (iv(i, j + 1), H/d), (iv(i, j), -H/d))
+    z = sla.spsolve(sp.csc_matrix((V, (F, C)), (N, N)), b)[ie(0, 0):].reshape(nx, ny); return (np.arange(nx) + 0.5)*d/1e3, (np.arange(ny) + 0.5)*d/1e3, z
+H = 50.0; c = np.sqrt(g*H); print(f"celeridad {c:.1f} m/s, longitud de onda de la M2 {2*np.pi*c/w/1e3:.0f} km, un cuarto de onda {np.pi*c/w/2e3:.0f} km, radio de deformación a 45° {c/1.031e-4/1e3:.0f} km")
+fig, ax = plt.subplots(1, 3, figsize=(12, 3))
+for a, (t, f, r) in zip(ax, (("sin rotación", 0, 0), ("con rotación, sin fricción", 1.031e-4, 0), ("con rotación y fricción", 1.031e-4, 3e-5))):
+    x, y, z = golfo(f, r); A = abs(z); i, j = np.unravel_index(A.argmin(), A.shape); fila = A.min(0)
+    print(f"{t:28s} mínimo de amplitud {A.min():.3f} en x = {500 - x[i]:.0f} km desde el fondo, {f"y = {y[j]:.0f} km" if f else "en todo el ancho"};  mínimo sobre la orilla y = 0: {A[:, 0].min():.2f}, sobre la otra: {A[:, -1].min():.2f};  en el fondo {A[-1].mean():.2f}")
+    a.contourf(x, y, A.T, 15, cmap="viridis"); [a.contour(x, y, (z*np.exp(-1j*q)).imag.T, [0], colors="w", linewidths=0.6) for q in np.radians(np.arange(15, 180, 30))]; a.set_title(t, fontsize=9)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Sin rotación hay una línea nodal a 248 km del fondo, exactamente un cuarto de la longitud de onda. Con rotación se reduce a un punto en el centro del canal, y en las orillas a esa altura la amplitud ya no es cero, sino 0.30. Con fricción, la onda reflejada vuelve más débil y el anfidromo se desplaza 34 km hacia la izquierda de la onda que entra, como describe Pugh (p. 152). Si la fricción es suficiente, llega a la costa y sale del mar: el anfidromo se vuelve <em>degenerado</em>, y solo se deduce su existencia por cómo convergen las líneas de igual fase.</p>
+<p>La posición del anfidromo es, por eso, uno de los mejores indicadores para calibrar la fricción en un mar semicerrado. Resume en un punto el balance entre la onda que entra y la que sale.</p>
 
 <h2 id="secado">Secado e inundación</h2>
 <p>En una llanura de marea, las celdas entran y salen del dominio. Hay tres problemas. La profundidad no debe hacerse negativa, no se debe crear ni perder agua, y la fricción \(C_D|u|u/h\) se dispara cuando \(h\) tiende a cero. Las soluciones habituales son sencillas:</p>
@@ -275,11 +387,20 @@ print(f"prisma {(V(0.7) - V(-0.7))/1e6:.1f} millones de m³;  caudal máximo {Q.
 <p>La estimación da 63.6 millones de metros cúbicos y 4617 m³/s; el modelo, 64.0 y 4627 en la llenante. Para esta laguna, la fórmula basta. El modelo hace falta para saber cómo se reparte la corriente en el interior o qué ocurre si la boca se estrecha. El caudal máximo no coincide con el nivel medio, sino algo después en la llenante, porque la superficie mojada sigue creciendo.</p>
 </details></div>
 
+<div class="ej"><span class="t">Problema 2 · Linealizar la fricción</span>
+<p>La fricción \(C_D|u|u/H\) no es lineal, pero las soluciones analíticas y el cálculo armónico usan \(ru\). (a) Desarrolla \(|\cos\theta|\cos\theta\) en serie de Fourier hasta el tercer armónico. (b) Deduce el \(r\) que disipa la misma energía en un ciclo. (c) Calcula \(r\) con \(C_D = 0.0025\), \(U = 0.6\) m/s y \(H = 50\) m. (d) Si a la M2 se suma una constituyente mucho más débil, ¿siente la misma fricción?</p>
+<details><summary>Ver solución</summary>
+<p>(a) Solo hay armónicos impares: \(|\cos\theta|\cos\theta = \tfrac{8}{3\pi}\cos\theta + \tfrac{8}{15\pi}\cos3\theta + \dots\) (Pugh, 1987, p. 238). El tercer armónico es la quinta parte del primero, y es el origen de la M6.</p>
+<p>(b) La potencia disipada es el promedio de la fuerza por la velocidad. El tercer armónico es ortogonal a \(\cos\theta\) y no contribuye, así que \(r = \tfrac{8}{3\pi}\tfrac{C_DU}{H}\).</p>
+<p>(c) \(r = 0.849\cdot0.0025\cdot0.6/50 = 2.5\times10^{-5}\) s⁻¹, próximo al valor usado en el golfo.</p>
+<p>(d) No. Con \(u = U\cos\theta + \epsilon\), desarrollando a primer orden, \(|u|u \approx |U\cos\theta|U\cos\theta + 2|U\cos\theta|\epsilon\). El promedio de \(|\cos\theta|\) es \(2/\pi\), y la corriente débil siente \(r' = \tfrac{4}{\pi}\tfrac{C_DU}{H}\), que es \(\tfrac32r\). Las constituyentes menores se amortiguan un 50 % más que la dominante. Un modelo forzado solo con la O1 o la S2 subestima su fricción: hay que calcular todas juntas.</p>
+</details></div>
+
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
   <li>Casulli, V. (1990). Semi-implicit finite difference methods for the two-dimensional shallow water equations. <em>Journal of Computational Physics</em>, 86, 56-74.</li>
   <li>Marchesiello, P., McWilliams, J. C. y Shchepetkin, A. (2001). Open boundary conditions for long-term integration of regional oceanic models. <em>Ocean Modelling</em>, 3, 1-20.</li>
-  <li>Pugh, D. T. (1987). <em>Tides, Surges and Mean Sea-Level</em>. Wiley. Cap. 5.</li>
+  <li>Pugh, D. T. (1987). <em>Tides, Surges and Mean Sea-Level</em>. Wiley. Caps. 3, 4, 5 y 7.</li>
   <li>Stelling, G. S. y Duinmeijer, S. P. A. (2003). A staggered conservative scheme for every Froude number in rapidly varied shallow water flows. <em>International Journal for Numerical Methods in Fluids</em>, 43, 1329-1354.</li>
 </ul>
 

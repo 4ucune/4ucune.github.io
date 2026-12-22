@@ -21,11 +21,18 @@
   <div class="titulo">08 · Geometría computacional y mallas</div>
   <ol>
     <li><a href="#intro">La malla como parte del modelo</a></li>
-    <li><a href="#tipos">Tipos de malla y vocabulario</a></li>
+    <li><a href="#tipos">Tipos de malla</a></li>
+    <li><a href="#ubicacion">Dónde viven las incógnitas</a></li>
+    <li><a href="#volumen">Qué representa el valor guardado</a></li>
+    <li><a href="#calculo">El mismo cálculo en el centro y en el vértice</a></li>
     <li><a href="#metricas">Transformación de coordenadas y métricas</a></li>
     <li><a href="#generacion">Mallas estructuradas: TFI y generación elíptica</a></li>
     <li><a href="#delaunay">Mallas no estructuradas y conectividad</a></li>
     <li><a href="#calidad">Calidad de la malla y sus consecuencias</a></li>
+    <li><a href="#interfaces">Celdas que no encajan: interfaces no conformes</a></li>
+    <li><a href="#moviles">Mallas que se mueven</a></li>
+    <li><a href="#tamano">Cuánto refinar y dónde</a></li>
+    <li><a href="#modelos">Qué eligen los modelos oceánicos</a></li>
     <li><a href="#problemas">Problemas</a></li>
     <li><a href="#fuentes">Fuentes del módulo</a></li>
   </ol>
@@ -34,12 +41,15 @@
 <main>
 <div class="cab-modulo"><span class="num">Módulo 08</span><h1 id="intro">Geometría computacional y mallas</h1></div>
 
-<p class="lead">Hasta ahora los dominios han sido intervalos y rectángulos. Una bahía, un estuario o una plataforma continental tienen costas irregulares, islas y canales estrechos, y la malla es la forma en que el modelo "ve" esa geometría. La malla no es un detalle previo al cálculo: decide qué se resuelve y qué no, cuánto cuesta el modelo y cuánto error introduce la discretización. Este módulo presenta los tipos de malla, la transformación de coordenadas que permite usar diferencias finitas en dominios curvos, dos maneras de construir mallas estructuradas (interpolación transfinita y generación elíptica), las triangulaciones de Delaunay con su conectividad, y las medidas de calidad que más afectan la precisión.</p>
+<p class="lead">Hasta ahora los dominios han sido intervalos y rectángulos. Una bahía, un estuario o una plataforma continental tienen costas irregulares, islas y canales estrechos, y la malla es la forma en que el modelo "ve" esa geometría. La malla no es un detalle previo al cálculo: decide qué se resuelve y qué no, cuánto cuesta el modelo y cuánto error introduce la discretización. Este módulo responde a tres preguntas. Qué tipos de malla hay y qué cuesta cada uno. Dónde se guarda cada variable, en el centro de las celdas, en los vértices o en las caras, y cómo cambia el cálculo. Y cómo se construye una malla y se juzga su calidad: la transformación de coordenadas que permite usar diferencias finitas en dominios curvos, dos maneras de construir mallas estructuradas (interpolación transfinita y generación elíptica), las triangulaciones de Delaunay con su conectividad, y las medidas de calidad que más afectan la precisión.</p>
 
 <div class="caja"><span class="t">Objetivos y prerrequisitos</span>
 <p>Al terminar el módulo deberías poder:</p>
 <ul>
-  <li>Distinguir mallas estructuradas, por bloques, superpuestas y no estructuradas, y nombrar sus ventajas.</li>
+  <li>Clasificar una malla por su conectividad, geometría, forma de celda y tipo de unión, y explicar qué implica cada opción.</li>
+  <li>Construir el volumen de control de un esquema centrado en la celda y de uno centrado en el vértice, y contar sus incógnitas.</li>
+  <li>Discretizar un flujo difusivo en una malla no ortogonal con las dos disposiciones, y reconocer cuándo un esquema no converge.</li>
+  <li>Tratar interfaces no conformes y mallas móviles sin perder la conservación.</li>
   <li>Transformar derivadas a coordenadas curvilíneas usando las métricas y el jacobiano de la transformación.</li>
   <li>Construir una malla estructurada por interpolación transfinita y suavizarla con el sistema elíptico de Winslow.</li>
   <li>Generar una triangulación de Delaunay, construir su conectividad (caras, dueño y vecino) y verificar la fórmula de Euler.</li>
@@ -48,15 +58,253 @@
 <p>Prerrequisitos: los módulos <a href="m04-diferencias-finitas.html">04</a> (diferencias en mallas no uniformes) y <a href="m05-sistemas.html">05</a> (iteraciones de punto).</p>
 </div>
 
-<h2 id="tipos">Tipos de malla y vocabulario</h2>
-<p>Una malla divide el dominio físico en <strong>celdas</strong> (o elementos) delimitadas por <strong>caras</strong> (aristas en 2D) que se unen en <strong>nodos</strong>. La <strong>conectividad</strong> dice qué nodos forman cada celda y qué celdas comparten cada cara. Ferziger y otros (2020, sec. 2.4, pp. 29-32) distinguen:</p>
+<h2 id="tipos">Tipos de malla</h2>
+<p>Una malla divide el dominio en <strong>celdas</strong> (o elementos) delimitadas por <strong>caras</strong> (aristas en 2D) que se unen en <strong>nodos</strong> o vértices. Decir "malla triangular" no basta para describirla. Hay cinco propiedades independientes, y un modelo elige una opción en cada una.</p>
+<table class="tabla">
+<tr><th>Propiedad</th><th>Opciones</th><th>Qué decide</th></tr>
+<tr><td>Conectividad</td><td>estructurada, por bloques, no estructurada, árbol (quadtree)</td><td>cómo se encuentran los vecinos: con índices \(i \pm 1\) o con una tabla guardada en memoria</td></tr>
+<tr><td>Geometría</td><td>cartesiana o curvilínea; uniforme o no; ortogonal o no</td><td>qué términos métricos aparecen y cuánto vale el error de truncamiento</td></tr>
+<tr><td>Forma de la celda</td><td>triángulo, cuadrilátero, polígono; en 3D, tetraedro, hexaedro, prisma, poliedro</td><td>cuántos vecinos tiene cada celda y cuántas incógnitas hay por nodo</td></tr>
+<tr><td>Unión entre celdas</td><td>conforme, no conforme (nodos colgantes), superpuesta</td><td>si el flujo que sale de una celda es, sin más cuidado, el que entra en la otra</td></tr>
+<tr><td>Relación con la frontera y el tiempo</td><td>ajustada a la costa o escalonada; fija, móvil o adaptativa</td><td>el error en la frontera y si hace falta una ley de conservación para la propia malla</td></tr>
+</table>
+<p>Ferziger y otros (2020, sec. 2.4, pp. 29-32) describen las ventajas de cada familia:</p>
 <ul>
-  <li><strong>Estructuradas:</strong> cada nodo se identifica por índices \((i, j)\) y sus vecinos son \((i \pm 1, j)\), \((i, j \pm 1)\). La conectividad es implícita, la matriz del sistema tiene una estructura regular y hay muchos solucionadores eficientes para ella. Su desventaja es que solo se adaptan a geometrías simples, y concentrar puntos en una zona los concentra también en zonas donde no hacen falta (p. 29).</li>
-  <li><strong>Por bloques:</strong> el dominio se divide en bloques, cada uno con su malla estructurada. Las interfaces pueden ser <em>conformes</em> (los nodos coinciden) o <em>no conformes</em>; cuando los bloques se superponen se habla de mallas compuestas o <em>quimera</em>, que intercambian información por interpolación (pp. 30-31).</li>
-  <li><strong>No estructuradas:</strong> triángulos, cuadriláteros, tetraedros, prismas o poliedros arbitrarios. Se adaptan a cualquier geometría y se refinan localmente con facilidad, pero la conectividad debe guardarse explícitamente y la matriz del sistema pierde su estructura regular (p. 32).</li>
+  <li><strong>Estructuradas.</strong> Los vecinos de \((i, j)\) son \((i \pm 1, j)\) y \((i, j \pm 1)\). No hay que guardar la conectividad, la matriz tiene diagonales regulares y hay solucionadores muy eficientes. A cambio, solo se adaptan a geometrías sencillas, y al concentrar líneas en una zona se concentran también donde no hacen falta (p. 29). Según cómo se unan sus bordes se llaman de tipo <strong>H</strong> (cuatro fronteras distintas), <strong>O</strong> (dos bordes opuestos se cierran, como alrededor de una isla) o <strong>C</strong> (un borde se pliega sobre sí mismo, como en la estela de un perfil).</li>
+  <li><strong>Por bloques.</strong> El dominio se reparte en bloques estructurados. Las interfaces pueden ser conformes o no. Si los bloques se superponen se habla de mallas compuestas o <strong>quimera</strong>: son cómodas para cuerpos móviles, pero intercambian datos por interpolación y no conservan con facilidad (p. 31).</li>
+  <li><strong>No estructuradas.</strong> Celdas de cualquier forma con cualquier número de vecinos. Siguen cualquier costa y se refinan localmente. Hay que guardar la conectividad, la matriz pierde su estructura y el direccionamiento indirecto hace más lentos los solucionadores (p. 32).</li>
+  <li><strong>Híbridas.</strong> Combinan capas de cuadriláteros o prismas junto a las paredes, donde interesa la dirección normal, con triángulos en el resto (Ferziger y otros, p. 33; Thompson y otros, 1999, sec. 1.4.3.3).</li>
+  <li><strong>En árbol.</strong> Una malla cartesiana cuyas celdas se dividen en cuatro donde hace falta. Entre niveles quedan <strong>nodos colgantes</strong>: vértices de las celdas finas que caen en mitad de una cara gruesa (Thompson y otros, secs. 1.4.3.2 y 14.4.2).</li>
 </ul>
-<p>Thompson y otros (1999, cap. 1, sec. 1.2) resumen el compromiso: las mallas no estructuradas son más fáciles de generar y adaptar, pero exigen estructuras de datos más complejas; las estructuradas representan mejor las condiciones de frontera normales y las direcciones dominantes, como la normal a una pared. Otros adjetivos describen la geometría de las celdas: cartesianas o curvilíneas, uniformes o no uniformes, ortogonales o no. Las <strong>mallas móviles</strong> cambian con el tiempo (por ejemplo, las coordenadas sigma que siguen la superficie libre, módulo 19), y el <strong>refinamiento adaptativo</strong> añade celdas donde la solución lo requiere.</p>
-<p>En oceanografía costera los tres tipos conviven. Los modelos regionales como ROMS usan mallas estructuradas curvilíneas ortogonales; Delft3D usa mallas curvilíneas y, en su versión más reciente, no estructuradas; los modelos de oleaje y de mareas de gran escala, como SWAN o ADCIRC, usan triángulos que siguen la costa y se refinan cerca de ella.</p>
+<p>El bloque construye el mismo dominio, un cuadrado con una isla circular, de nueve maneras. Para cada una cuenta celdas, nodos y caras, y compara el área y el contorno de la isla con los exactos.</p>
+
+<div class="py" data-titulo="un mismo dominio con nueve mallas"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.spatial import Delaunay
+
+R0 = 0.4; clave = lambda p: (round(p[0], 6), round(p[1], 6))          # isla circular en un cuadrado de lado 2
+rect = lambda x0, x1, y0, y1: np.array([[x0, y0], [x1, y0], [x1, y1], [x0, y1]])
+area = lambda q: 0.5*np.sum(q[:, 0]*np.roll(q[:, 1], -1) - q[:, 1]*np.roll(q[:, 0], -1))
+fuera = lambda q: np.hypot(*q.mean(0)) > R0
+
+def anillo(r0, r1, n, fn=None):                                       # malla en O entre dos curvas polares
+    t = np.linspace(0, 2*np.pi, n + 1); u = np.linspace(0, 1, fn + 1); P = lambda i, j: ((1 - u[j])*r0(t[i]) + u[j]*r1(t[i]))*np.array([np.cos(t[i]), np.sin(t[i])])
+    return [np.array([P(i, j), P(i, j+1), P(i+1, j+1), P(i+1, j)]) for i in range(n) for j in range(fn)]
+circ = lambda r: (lambda t: r); cuad = lambda t: 1/max(abs(np.cos(t)), abs(np.sin(t)))
+def cartesiana(e): return [rect(a, b, c, d) for a, b in zip(e[:-1], e[1:]) for c, d in zip(e[:-1], e[1:]) if fuera(rect(a, b, c, d))]
+def arbol(x, y, s, nivel):                                            # quadtree: divide las celdas cercanas a la isla
+    if nivel and abs(np.hypot(x + s/2, y + s/2) - R0) < 1.1*s: return [q for a in (0, s/2) for b in (0, s/2) for q in arbol(x + a, y + b, s/2, nivel - 1)]
+    return [rect(x, x + s, y, y + s)]
+def triangulos(capas):                                                # capas de cuadriláteros junto a la isla y triángulos fuera
+    n, h = 32, 0.1; rin = R0 + capas*0.05; t = np.arange(n)*2*np.pi/n; e = np.linspace(-1, 1, 15)
+    b = np.r_[np.c_[e[:-1], -1 + 0*e[1:]], np.c_[1 + 0*e[1:], e[:-1]], np.c_[-e[:-1], 1 + 0*e[1:]], np.c_[-1 + 0*e[1:], -e[:-1]]]
+    gx, gy = np.meshgrid(np.arange(-0.9, 0.95, 0.14), np.arange(-0.88, 0.9, 0.125)); gx = gx + (np.arange(len(gx))[:, None] % 2)*0.07
+    Q = np.c_[gx.ravel(), gy.ravel()]; r = np.hypot(*Q.T); Q = Q[(r > rin + 0.07) & (abs(Q).max(1) < 0.94)]
+    P = np.r_[np.c_[rin*np.cos(t), rin*np.sin(t)], b, Q]; T = Delaunay(P).simplices
+    T = T[np.hypot(*P[T].mean(1).T) > rin*np.cos(np.pi/n)]; tri = [q if area(q) > 0 else q[::-1] for q in P[T]]
+    return (anillo(circ(R0), circ(rin), n, capas) if capas else []) + tri
+def dual(tri):                                                        # un polígono alrededor de cada vértice
+    vec = {}
+    for q in tri:
+        for k in range(3): vec.setdefault(clave(q[k]), []).append((q, k))
+    sal = []
+    for v, L in vec.items():
+        pts = {}
+        for q, k in L:
+            for p in (q.mean(0), (q[k] + q[(k+1) % 3])/2, (q[k] + q[(k+2) % 3])/2): pts[clave(p)] = p
+        pts = np.array(list(pts.values())); v = np.array(v); a = np.arctan2(*(pts - v).T[::-1]); o = np.argsort(a); a, pts = a[o], pts[o]
+        k = np.argmax(np.diff(np.r_[a, a[0] + 2*np.pi]))
+        if len(pts) == 2*len(L) + 1: pts = np.r_[np.roll(pts, -k - 1, 0), v[None]]   # vértice de frontera
+        sal.append(pts)
+    return sal
+def topologia(celdas):                                                # nodos y caras; los nodos colgantes parten la cara
+    nod = {clave(p) for q in celdas for p in q}; N = np.array(sorted(nod)); caras = {}
+    for q in celdas:
+        for a, b in zip(q, np.roll(q, -1, 0)):
+            d = b - a; s = ((N - a) @ d)/(d @ d); dentro = (s > 1e-3) & (s < 1 - 1e-3) & (abs((N[:, 0] - a[0])*d[1] - (N[:, 1] - a[1])*d[0]) < 1e-7)
+            L = [a] + [N[i] for i in np.where(dentro)[0][np.argsort(s[dentro])]] + [b]
+            for u, v in zip(L[:-1], L[1:]): c = tuple(sorted((clave(u), clave(v)))); caras[c] = caras.get(c, 0) + 1
+    isla = sum(np.hypot(u[0] - v[0], u[1] - v[1]) for (u, v), n in caras.items() if n == 1 and max(map(abs, u + v)) < 0.99)
+    return len(nod), len(caras), isla
+
+s = np.linspace(-1, 1, 21); tri = triangulos(0); A = 4 - np.pi*R0**2
+ext = []
+for i in range(32):                                                   # bloque exterior: la mitad de celdas en el ángulo
+    t = np.array([i, i + 0.5, i + 1])*2*np.pi/32; e = np.c_[np.cos(t), np.sin(t)]
+    for j in range(4):
+        r = lambda u: np.array([0.65 + (cuad(w) - 0.65)*u for w in (t[0], t[2])])
+        a, b = r(j/4), r((j + 1)/4); q = [a[0]*e[0], b[0]*e[0], b[1]*e[2], a[1]*e[2]]
+        ext.append(np.array(q + ([0.65*e[1]] if j == 0 else [])))
+mallas = {"1 cartesiana uniforme": cartesiana(s), "2 cartesiana no uniforme": cartesiana(np.sign(s)*(0.55*abs(s) + 0.45*abs(s)**3)),
+          "3 con refinamiento local (quadtree)": [q for i in range(10) for j in range(10) for q in arbol(-1 + 0.2*i, -1 + 0.2*j, 0.2, 2) if fuera(q)],
+          "4 curvilínea en O": anillo(circ(R0), cuad, 48, 8), "5 dos bloques no conformes": anillo(circ(R0), circ(0.65), 64, 4) + ext,
+          "6 superpuesta (quimera)": None, "7 triangular": tri, "8 híbrida": triangulos(3), "9 poligonal (dual de la 7)": dual(tri)}
+fig, ax = plt.subplots(3, 3, figsize=(10, 10.4))
+print("malla                                 celdas  nodos  caras   área/exacta   contorno de la isla/exacto")
+for a, (n, M) in zip(ax.flat, mallas.items()):
+    if M is None:
+        for q in cartesiana(np.linspace(-1, 1, 15)):
+            if np.hypot(*q.mean(0)) > 0.55: a.fill(*q.T, fc="none", ec="C0", lw=0.6)
+        for q in anillo(circ(R0), circ(0.7), 40, 5): a.fill(*q.T, fc="none", ec="C3", lw=0.6)
+    else:
+        for q in M: a.fill(*q.T, fc="none", ec="C0", lw=0.6)
+        nn, nc, isla = topologia(M); print(f"{n:37s} {len(M):5d}  {nn:5d}  {nc:5d}     {sum(map(area, M))/A:.4f}        {isla/(2*np.pi*R0):.3f}")
+    a.set_aspect("equal"); a.axis("off"); a.set_title(n, fontsize=9)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Las mallas escalonadas reproducen bien el área, pero el contorno de la isla sale un 27 % más largo. Ese error <strong>no disminuye al refinar</strong>: la escalera de un círculo mide \(8R\), y su cociente con \(2\pi R\) es \(4/\pi = 1.27\) con celdas de cualquier tamaño, como muestra la malla 3, que tiene celdas cuatro veces menores que las de fondo. Importa cuando la costa ejerce fricción o guía una onda. Ferziger y otros (2020, p. 276) desaconsejan los escalones cuando el esfuerzo en la pared es importante. Las mallas ajustadas a la frontera tienen un error menor del 0.3 % con un número parecido de celdas.</p>
+<p>El refinamiento local ahorra celdas: la malla 3 usa 228 y resuelve la isla con celdas de 0.05, y la malla 1 usa 348 con celdas de 0.1. Las mallas de triángulos tienen muchas más celdas que nodos, y en las de polígonos ocurre lo contrario. Esa proporción importa en la sección siguiente.</p>
+
+<h2 id="ubicacion">Dónde viven las incógnitas</h2>
+<p>La malla es solo geometría. Falta decidir <strong>en qué puntos se guarda cada variable</strong> y <strong>sobre qué volumen se hace el balance</strong>. Ferziger y otros (2020, sec. 4.1, p. 81) señalan la diferencia de fondo: en diferencias finitas la malla define los puntos de cálculo, y en volúmenes finitos define las fronteras de los volúmenes de control. Las opciones principales son cuatro.</p>
+<table class="tabla">
+<tr><th>Disposición</th><th>Se guarda en</th><th>Volumen de control</th><th>Qué representa el número</th></tr>
+<tr><td><strong>Centrada en la celda</strong></td><td>centroide de cada celda</td><td>la propia celda</td><td>el promedio de la celda, que coincide con el valor en el centroide hasta \(O(h^2)\)</td></tr>
+<tr><td><strong>Centrada en el vértice</strong></td><td>nodos de la malla</td><td>una <strong>celda dual</strong> construida alrededor del nodo</td><td>un valor puntual; el nodo no suele ser el centroide de su celda dual</td></tr>
+<tr><td><strong>Escalonada</strong></td><td>escalares en un sitio, velocidad en las caras</td><td>uno distinto para cada variable</td><td>la velocidad en la cara es directamente el caudal por unidad de área</td></tr>
+<tr><td><strong>Elementos finitos</strong></td><td>nodos (y más puntos si el orden es mayor)</td><td>ninguno: se ponderan residuos</td><td>el coeficiente de una función de forma</td></tr>
+</table>
+<p>La celda dual se construye de dos maneras habituales (Moukalled y otros, 2016, sec. 5.7.1, pp. 122-123). La <strong>dual de medianas</strong> une los centroides de los triángulos que rodean al nodo con los puntos medios de sus lados. La otra une directamente los centroides. Una tercera, la <strong>celda de Voronoi</strong>, une los circuncentros. Sus caras están sobre las mediatrices de los lados de la malla, propiedad que se usa en el problema 2.</p>
+
+<div class="demo" id="demo-ubicacion">
+  <div class="t">Dónde se guarda la incógnita y cuál es su volumen de control</div>
+  <canvas width="700" height="420"></canvas>
+  <div class="ctl">
+    <label>malla <select id="du-m"><option value="tri">triángulos</option><option value="cua">cuadriláteros</option></select></label>
+    <label>disposición <select id="du-d"><option value="centro">centro de la celda</option><option value="mediana">vértice, dual de medianas</option><option value="voronoi">vértice, celda de Voronoi</option><option value="caras">escalonada: velocidad en las caras</option><option value="mixta">escalares en vértices, velocidad en centros</option></select></label>
+    <label>deformación <input type="range" id="du-p" min="0" max="0.3" step="0.02" value="0.14"> <span id="du-p-v"></span></label>
+  </div>
+  <div class="lect" id="du-lect"></div>
+</div>
+
+<h3>Cuántas incógnitas salen</h3>
+<p>En una malla grande de triángulos, cada celda tiene tres caras y cada cara interior pertenece a dos celdas, así que \(3C \approx 2E\). Con la fórmula de Euler, \(V - E + C \approx 0\), queda \(C \approx 2V\) y \(E \approx 3V\). Repetir la cuenta con cuadriláteros da \(C \approx V\) y \(E \approx 2V\). Con hexágonos, \(C \approx V/2\) y \(E \approx 3V/2\).</p>
+<p>En una malla de triángulos, por tanto, guardar un escalar en los centros cuesta el doble de incógnitas que guardarlo en los vértices. El manual de SWAN da precisamente esta razón para poner la densidad de acción en los vértices: en cada punto hay que resolver un espectro completo (SWAN, documentación técnica, sec. 8.1.2, p. 136). Más incógnitas no son un simple desperdicio, porque también resuelven más. Pero comparar dos modelos "con la misma malla" sin mirar dónde guardan sus variables es engañoso.</p>
+
+<h3>Qué cambia en la frontera</h3>
+<ul>
+  <li><strong>Centro de la celda.</strong> Ninguna incógnita cae en la frontera. Un flujo impuesto entra directamente en el balance de la celda. Un valor impuesto \(\phi_b\) se convierte en un flujo con la distancia entre el centroide y la cara, \(\Gamma|\mathbf{S}_b|(\phi_b - \phi_C)/d_b\).</li>
+  <li><strong>Vértice.</strong> Hay nodos sobre la frontera. Un valor impuesto se asigna sin aproximación. Un flujo impuesto entra en una celda dual cortada, cuyo nodo está en la pared y no en su interior. Moukalled y otros (2016, pp. 123-124) señalan que esa asimetría aumenta el error en la frontera y complica las esquinas.</li>
+  <li><strong>Caras.</strong> La costa coincide con caras donde la velocidad normal es cero. La condición de no penetración es exacta y no hay que extrapolar la presión. Es una de las razones del éxito de la retícula C (módulo <a href="m15-arakawa.html">15</a>).</li>
+</ul>
+
+<h2 id="volumen">Qué representa el valor guardado</h2>
+<p>El promedio de \(\phi\) en un volumen \(V\) con centroide \(\bar{\mathbf{x}}\) se relaciona con el valor en el punto \(P\) donde se guarda. Al integrar la serie de Taylor alrededor de \(P\),</p>
+$$\bar\phi = \frac{1}{V}\int_V\phi\,dV = \phi_P + \nabla\phi_P\cdot(\bar{\mathbf{x}} - \mathbf{x}_P) + O(h^2).$$
+<p>El término lineal desaparece solo si \(P\) es el centroide (Moukalled y otros, 2016, ec. 5.29, p. 114). Una malla centrada en la celda lo cumple por construcción. En una centrada en el vértice queda un error proporcional a la distancia entre el nodo y el centroide de su celda dual. En una malla cartesiana aparece el mismo dilema: se puede centrar el nodo en el volumen, o la cara entre los nodos, pero con celdas desiguales no ambas cosas (Ferziger y otros, 2020, fig. 4.1, pp. 81-82).</p>
+<p>El bloque construye las celdas duales de medianas, comprueba que cubren el dominio y que cada una es cerrada (\(\sum_f\mathbf{S}_f = 0\)), y mide la diferencia entre promedio y valor puntual.</p>
+
+<div class="py" data-titulo="celdas duales: cierre, área y significado del valor"><textarea>
+import numpy as np
+f = lambda p: p[..., 0]**2 + 3*p[..., 0]*p[..., 1] - 2*p[..., 1]**2 + p[..., 0]           # cuadrática: su promedio se calcula exacto
+
+def malla(n, rng):
+    I, J = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing="ij"); P = np.c_[I.ravel(), J.ravel()]/n
+    borde = (P.min(1) == 0) | (P.max(1) == 1); P[~borde] += 0.3/n*rng.uniform(-1, 1, ((~borde).sum(), 2))
+    k = lambda i, j: i*(n + 1) + j; i, j = [a.ravel() for a in np.meshgrid(np.arange(n), np.arange(n), indexing="ij")]
+    return P, borde, np.r_[np.c_[k(i, j), k(i+1, j), k(i+1, j+1)], np.c_[k(i, j), k(i+1, j+1), k(i, j+1)]]
+def area(a, b, c): return 0.5*((b[:, 0] - a[:, 0])*(c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1])*(c[:, 0] - a[:, 0]))
+integral = lambda a, b, c: area(a, b, c)*(f((a + b)/2) + f((b + c)/2) + f((c + a)/2))/3       # exacta hasta grado 2
+
+print("  n   | centro: promedio - valor puntual |  vértice interior: ídem   vértice de frontera: ídem   distancia vértice-centroide / h")
+E = []
+for n in (10, 20, 40, 80):
+    P, borde, T = malla(n, np.random.default_rng(1)); A, B, C = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; g = (A + B + C)/3
+    V = area(A, B, C); ec = integral(A, B, C)/V - f(g)
+    Vd, If, X, S = np.zeros(len(P)), np.zeros(len(P)), np.zeros((len(P), 2)), np.zeros((len(P), 2))
+    for k in range(3):                                                # cada triángulo aporta a su vértice k dos triángulos pequeños
+        p, m1, m2 = P[T[:, k]], (P[T[:, k]] + P[T[:, (k+1) % 3]])/2, (P[T[:, k]] + P[T[:, (k+2) % 3]])/2
+        for a, b, c in ((p, m1, g), (p, g, m2)):
+            s = area(a, b, c); np.add.at(Vd, T[:, k], s); np.add.at(If, T[:, k], integral(a, b, c)); np.add.at(X, T[:, k], s[:, None]*(a + b + c)/3)
+        for a, b in ((m1, g), (g, m2)): np.add.at(S, T[:, k], np.c_[b[:, 1] - a[:, 1], a[:, 0] - b[:, 0]])     # suma de normales
+    ev = If/Vd - f(P); dist = np.linalg.norm(X/Vd[:, None] - P, axis=1)*n
+    E.append([abs(ec).mean(), abs(ev[~borde]).mean(), abs(ev[borde]).mean()])
+    print(f"{n:4d}          {E[-1][0]:.2e}                      {E[-1][1]:.2e}                   {E[-1][2]:.2e}               interior {dist[~borde].mean():.3f}, frontera {dist[borde].mean():.3f}")
+E = np.array(E); print("órdenes:", np.round(np.log2(E[-2]/E[-1]), 2))
+print(f"\nn = 80: {len(T)} triángulos, {len(P)} vértices;  suma de áreas: triángulos {V.sum():.12f}, celdas duales {Vd.sum():.12f}")
+print(f"suma de las normales de cada celda dual interior (debe ser 0): {abs(S[~borde]).max():.1e}")
+</textarea></div>
+<p>En los centroides la diferencia es de segundo orden. En los vértices es de primer orden, y mayor en la frontera, donde el nodo queda a \(0.3h\) del centroide de su media celda. Las dos mallas cubren exactamente el dominio, y las normales de cada celda dual suman cero: sin esa propiedad, un campo constante generaría un flujo neto falso.</p>
+
+<h2 id="calculo">El mismo cálculo en el centro y en el vértice</h2>
+<p>Para ver las consecuencias se resuelve \(-\nabla^2\phi = f\) en la misma malla de triángulos con las dos disposiciones. En ambas, el balance de un volumen es \(-\sum_f(\nabla\phi)_f\cdot\mathbf{S}_f = \int_V f\,dV\), con \(\mathbf{S}_f\) normal a la cara y de módulo igual a su longitud. Cambia la forma de obtener el gradiente en la cara.</p>
+<h3>En el centro de la celda</h3>
+<p>Solo se conocen los valores a los dos lados, \(\phi_C\) y \(\phi_F\), separados por \(\mathbf{d}\). Eso da la derivada en la dirección de \(\mathbf{d}\), y se necesita en la de \(\mathbf{S}_f\). Si no son paralelas, hay que descomponer \(\mathbf{S}_f = \mathbf{E}_f + \mathbf{T}_f\), con \(\mathbf{E}_f\) paralela a \(\mathbf{d}\):</p>
+$$(\nabla\phi)_f\cdot\mathbf{S}_f = \underbrace{|\mathbf{E}_f|\,\frac{\phi_F - \phi_C}{|\mathbf{d}|}}_{\text{implícito, dos puntos}} + \underbrace{(\nabla\phi)_f\cdot\mathbf{T}_f}_{\text{difusión cruzada}},\qquad \mathbf{E}_f = \frac{\mathbf{S}_f\cdot\mathbf{S}_f}{\mathbf{d}\cdot\mathbf{S}_f}\,\mathbf{d}.$$
+<p>Esta elección de \(\mathbf{E}_f\), llamada <em>sobrerrelajada</em>, es la más estable de las tres que comparan Moukalled y otros (2016, ecs. 8.67-8.70, pp. 242-244). La difusión cruzada depende del gradiente en las celdas, que a su vez depende de sus vecinas. Se pasa al lado derecho con el valor de la iteración anterior: es la <strong>corrección diferida</strong>.</p>
+<h3>En el vértice</h3>
+<p>Dentro de cada triángulo hay tres valores nodales, y tres valores definen un plano. El gradiente es constante y sale directamente de ellos:</p>
+$$\nabla\phi = \sum_{k=1}^{3}\phi_k\nabla N_k,\qquad \nabla N_k = \frac{(y_{k+1} - y_{k+2},\; x_{k+2} - x_{k+1})}{2A},$$
+<p>con los índices \(k\) en ciclo. Las caras de la celda dual están dentro de los triángulos, así que el flujo se calcula sin interpolar ni corregir. Las \(N_k\) son las funciones de forma lineales del módulo <a href="m10-elementos-finitos.html">10</a>. El bloque ensambla además la matriz de elementos finitos para compararlas.</p>
+
+<div class="py" data-titulo="Poisson en la misma malla: centro de la celda frente a vértice"><textarea>
+import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sla
+from scipy.spatial import Delaunay
+
+ue = lambda p: np.exp(p[..., 0])*np.sin(2*p[..., 1]); fe = lambda p: 3*ue(p)          # -∇²u = 3u con u = e^x sen 2y
+
+def malla(n, pert, rng):
+    I, J = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing="ij"); P = np.c_[I.ravel(), J.ravel()]/n
+    borde = (P.min(1) == 0) | (P.max(1) == 1); P[~borde] += pert/n*rng.uniform(-1, 1, ((~borde).sum(), 2))
+    k = lambda i, j: i*(n + 1) + j; i, j = [a.ravel() for a in np.meshgrid(np.arange(n), np.arange(n), indexing="ij")]
+    return P, borde, np.r_[np.c_[k(i, j), k(i+1, j), k(i+1, j+1)], np.c_[k(i, j), k(i+1, j+1), k(i, j+1)]]
+
+def geometria(P, T):
+    a = np.r_[T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]; c = np.tile(np.arange(len(T)), 3)      # una fila por lado de triángulo
+    key = np.sort(a, 1) @ [len(P), 1]; o = np.argsort(key, kind="stable"); key, a, c = key[o], a[o], c[o]
+    pri = np.r_[True, key[1:] != key[:-1]]; idx = np.where(pri)[0]; dos = np.r_[key[1:] == key[:-1], False][idx]
+    S = lambda i: np.c_[P[a[i, 1], 1] - P[a[i, 0], 1], P[a[i, 0], 0] - P[a[i, 1], 0]]            # normal saliente × longitud
+    fi, fb = idx[dos], idx[~dos]; cen = P[T].mean(1); e1, e2 = P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]
+    return cen, 0.5*(e1[:, 0]*e2[:, 1] - e1[:, 1]*e2[:, 0]), c[fi], c[fi + 1], S(fi), P[a[fi]].mean(1), c[fb], S(fb), P[a[fb]].mean(1)
+
+def en_el_centro(P, T, corregir):
+    cen, V, C, F, S, xf, B, Sb, xb = geometria(P, T); N = len(T)
+    d = cen[F] - cen[C]; db = xb - cen[B]; e = lambda S, d: np.sum(S*S, 1)/np.sum(S*d, 1) if corregir else np.linalg.norm(S, axis=1)/np.linalg.norm(d, axis=1)
+    g, gb = e(S, d), e(Sb, db); ub = ue(xb)
+    A = sp.csr_matrix((np.r_[g, g, -g, -g, gb], (np.r_[C, F, C, F, B], np.r_[C, F, F, C, B])), (N, N)); b0 = V*fe(cen); np.add.at(b0, B, gb*ub)
+    lu = sla.splu(A.tocsc()); u = lu.solve(b0); it = 0
+    if corregir:
+        M = np.zeros((N, 2, 2)); dd = np.r_[d, d, db]; cc = np.r_[C, F, B]; np.add.at(M, cc, dd[:, :, None]*dd[:, None, :]); Mi = np.linalg.inv(M)
+        w = (np.linalg.norm(xf - cen[C], axis=1)/(np.linalg.norm(xf - cen[C], axis=1) + np.linalg.norm(xf - cen[F], axis=1)))[:, None]
+        while it < 200:                                                # corrección diferida: el gradiente va al lado derecho
+            r = np.zeros((N, 2)); du = u[F] - u[C]; np.add.at(r, cc, dd*np.r_[du, du, ub - u[B]][:, None]); G = np.einsum("nij,nj->ni", Mi, r)
+            t = np.sum((S - g[:, None]*d)*((1 - w)*G[C] + w*G[F]), 1); b = b0.copy(); np.add.at(b, C, t); np.add.at(b, F, -t)
+            np.add.at(b, B, np.sum((Sb - gb[:, None]*db)*G[B], 1)); un = lu.solve(b); it += 1; fin = abs(un - u).max() < 1e-10; u = un
+            if fin: break
+    return u - ue(cen), V, N, A.nnz, it
+
+def en_el_vertice(P, T, borde):
+    cen, V = geometria(P, T)[:2]; n = len(P); I, J, W = [], [], []; Vd = np.zeros(n)
+    G = np.stack([np.c_[P[T[:, (k+1) % 3], 1] - P[T[:, (k+2) % 3], 1], P[T[:, (k+2) % 3], 0] - P[T[:, (k+1) % 3], 0]]/(2*V[:, None]) for k in range(3)], 1)
+    for k in range(3):                                                # tramos de la celda dual: punto medio del lado → centroide
+        i, j = T[:, k], T[:, (k+1) % 3]; m = 0.5*(P[i] + P[j]); np.add.at(Vd, i, V/3)
+        s = np.c_[cen[:, 1] - m[:, 1], m[:, 0] - cen[:, 0]]             # normal del tramo, de i hacia j
+        for q in range(3): fl = -np.sum(s*G[:, q], 1); I += [i, j]; J += [T[:, q]]*2; W += [fl, -fl]
+    A = sp.csr_matrix((np.concatenate(W), (np.concatenate(I), np.concatenate(J))), (n, n)); A.sum_duplicates()
+    K = sp.csr_matrix((np.concatenate([V*np.sum(G[:, p]*G[:, q], 1) for p in range(3) for q in range(3)]),
+                       (np.concatenate([T[:, p] for p in range(3) for q in range(3)]), np.concatenate([T[:, q] for p in range(3) for q in range(3)]))), (n, n))
+    lib = ~borde; u = ue(P); b = Vd*fe(P) - A[:, borde] @ u[borde]; Al = A[lib][:, lib]; Al.data[abs(Al.data) < 1e-12] = 0; Al.eliminate_zeros()
+    x = u.copy(); x[lib] = sla.spsolve(Al.tocsc(), b[lib]); return x - u, Vd, lib.sum(), Al.nnz, abs(A - K).max()
+
+L2 = lambda e, V: np.sqrt(np.sum(V*e*e)/np.sum(V))
+for pert in (0.0, 0.3):
+    print(f"\n{'malla regular' if pert == 0 else 'nodos perturbados un 30 % de la celda'}\n   n   centro, solo dos puntos   centro, con corrección (iter.)   vértice        incógnitas centro/vértice   coeficientes")
+    E = []
+    for n in (10, 20, 40, 80):
+        P, borde, T = malla(n, pert, np.random.default_rng(1)); a = en_el_centro(P, T, False); b = en_el_centro(P, T, True); c = en_el_vertice(P, T, borde)
+        E.append([L2(*r[:2]) for r in (a, b, c)]); print(f"  {n:3d}        {E[-1][0]:.2e}                {E[-1][1]:.2e} ({b[4]:3d})          {E[-1][2]:.2e}          {a[2]:5d} / {c[2]:5d}          {a[3]:5d} / {c[3]:5d}")
+    E = np.array(E); print("  orden (última duplicación):", np.round(np.log2(E[-2]/E[-1]), 2)); print(f"  diferencia máxima entre la matriz de la celda dual y la de elementos finitos: {c[4]:.1e}")
+</textarea></div>
+<p>Hay cuatro resultados que conviene retener:</p>
+<ul>
+  <li><strong>El esquema de dos puntos no converge en estas mallas.</strong> El error se estanca en 0.04, cerca del 3 % de la solución, incluso en la malla regular de triángulos rectángulos. La línea entre centroides no es normal a las caras, y omitir \(\mathbf{T}_f\) equivale a resolver otra ecuación. El sistema se resuelve sin dar ninguna señal de alarma, y esa es la trampa: solo una prueba de convergencia lo revela.</li>
+  <li><strong>Con la corrección se recupera el segundo orden</strong>, a cambio de unas 16 a 27 iteraciones en este caso. En un problema no estacionario se reparten entre los pasos de tiempo.</li>
+  <li><strong>El vértice logra un error parecido o menor con la mitad de incógnitas</strong> y sin iterar. En la malla regular su error es menos de la mitad.</li>
+  <li><strong>La celda dual de medianas y los elementos finitos lineales dan la misma matriz</strong> hasta el redondeo. Para la difusión en triángulos, los dos métodos son el mismo operador. Se diferencian en el término temporal, en la fuente y, sobre todo, en la advección.</li>
+</ul>
+<p>El orden 2 en el vértice parece contradecir la sección anterior, donde el valor del nodo aproximaba el promedio con orden 1. No hay contradicción. Repartir un tercio del área de cada triángulo a cada nodo es la regla de cuadratura de los vértices, exacta para funciones lineales <em>en el triángulo completo</em>. Los errores de las tres porciones se compensan.</p>
+<p>Moukalled y otros (2016, p. 126) resumen así la comparación: en el interior del dominio los dos esquemas son numéricamente muy parecidos, el de vértice es mejor en mallas distorsionadas y el centrado es más fácil de programar y admite polígonos de cualquier forma. Para la advección, la conservación local y los modelos con secado, el volumen centrado en la celda resulta más directo: cada celda es un depósito con su volumen y sus caudales.</p>
 
 <h2 id="metricas">Transformación de coordenadas y métricas</h2>
 <p>La idea de las mallas estructuradas curvilíneas es que el dominio físico, de forma arbitraria, es la imagen de un rectángulo lógico en las coordenadas \((\xi, \eta)\), donde la malla es uniforme. Thompson y otros (1999, introducción) lo comparan con una esponja que se deforma para llenar la región: el programa trabaja siempre en el rectángulo, y la forma de la región entra en las ecuaciones a través de los coeficientes de la transformación. Si \(x = x(\xi, \eta)\), \(y = y(\xi, \eta)\), la regla de la cadena da</p>
@@ -296,6 +544,114 @@ plt.tight_layout(); plt.show()
 </textarea></div>
 <p>Los triángulos interiores, generados sobre una retícula triangular, son casi equiláteros: la mediana del ángulo mínimo es de 60° y la mediana de la no ortogonalidad y del sesgo es 0. Los problemas se concentran en la transición entre los puntos de la costa y los interiores: allí está el 0.5 % de triángulos con algún ángulo menor de 30°, el peor (2.5°), una no ortogonalidad de hasta 81.5° y un sesgo de hasta la mitad de la cara. Es una regla general: la calidad se pierde junto a las fronteras, que es justamente donde suelen estar los gradientes fuertes. Los generadores de mallas dedican la mayor parte de su esfuerzo a esa zona, con suavizado, intercambio de diagonales y capas de celdas que siguen la frontera (Thompson y otros, 1999, cap. 17).</p>
 
+<h2 id="interfaces">Celdas que no encajan: interfaces no conformes</h2>
+<p>El refinamiento local, los bloques y los anidamientos dejan caras gruesas frente a dos o más caras finas. Hay dos tratamientos (Ferziger y otros, 2020, sec. 9.6.1, pp. 297-299):</p>
+<ul>
+  <li><strong>Nodos fantasma.</strong> Cada lado interpola los valores que le faltan y calcula su propio flujo. Es sencillo, pero el flujo que sale de un bloque no tiene por qué ser el que entra en el otro, así que no conserva.</li>
+  <li><strong>Caras compartidas.</strong> La celda gruesa se trata como un polígono con más de cuatro caras. Cada trozo de interfaz tiene una sola dueña, una sola vecina y un solo flujo. Conserva por construcción.</li>
+</ul>
+<p>El bloque difunde una mancha a través de una interfaz 2:1 con los dos tratamientos.</p>
+
+<div class="py" data-titulo="interfaz 2:1: nodos fantasma y caras compartidas"><textarea>
+import numpy as np
+# difusión en [0, 2] × [0, 1]: a la izquierda celdas de lado h, a la derecha de lado h/2, con caras sin emparejar en x = 1
+def correr(metodo, m=10, T=0.2):
+    h = 1/m; H = h/2; xg = (np.arange(m) + 0.5)*h; xf = (np.arange(2*m) + 0.5)*H
+    X, Y = np.meshgrid(xg, xg, indexing="ij"); Xf, Yf = np.meshgrid(1 + xf, xf, indexing="ij")
+    ini = lambda x, y: np.exp(-((x - 0.8)**2 + (y - 0.35)**2)/0.02); g, f = ini(X, Y), ini(Xf, Yf)
+    dt = 0.2*H*H; n = int(round(T/dt)); masa = lambda: g.sum()*h*h + f.sum()*H*H; m0 = masa()
+    def dif(c, d, izq, der):                                          # flujos por las caras propias; en la interfaz, el flujo dado
+        Fx = np.zeros((c.shape[0] + 1, c.shape[1])); Fy = np.zeros((c.shape[0], c.shape[1] + 1))
+        Fx[1:-1] = -np.diff(c, axis=0)/d; Fy[:, 1:-1] = -np.diff(c, axis=1)/d
+        if izq is not None: Fx[0] = izq
+        if der is not None: Fx[-1] = der
+        return -(np.diff(Fx, axis=0) + np.diff(Fy, axis=1))/d
+    for _ in range(n):
+        s = np.gradient(g[-1], h); arriba, abajo = g[-1] + s*h/4, g[-1] - s*h/4          # valor grueso frente a cada celda fina
+        G = np.empty(2*m); G[0::2], G[1::2] = abajo, arriba
+        if metodo == "polígonos":                                     # una sola lista de caras: la gruesa tiene dos caras al este
+            q = -(f[0] - G)/(0.75*h); der, izq = 0.5*(q[0::2] + q[1::2]), q
+        else:                                                         # nodos fantasma: cada bloque interpola y calcula su propio flujo
+            fino = 0.25*(f[0, 0::2] + f[0, 1::2] + f[1, 0::2] + f[1, 1::2]); der = -(fino - g[-1])/h      # celda gruesa fantasma a la derecha
+            fant = G + (f[0] - G)*(0.25/0.75); izq = -(f[0] - fant)/H                                   # celda fina fantasma a la izquierda
+        g = g + dt*dif(g, h, None, der); f = f + dt*dif(f, H, izq, None)
+    return masa()/m0 - 1, g, f
+for m in (10, 20, 40):
+    print(f"m = {m:2d}:  cambio de masa con nodos fantasma {correr('fantasma', m)[0]:+.2e}   con caras compartidas {correr('polígonos', m)[0]:+.1e}")
+</textarea></div>
+<p>Con nodos fantasma aparece masa de la nada: 0.35 % en la malla gruesa y 0.04 % en la fina, en un cálculo muy corto. El error disminuye al refinar, pero se acumula con el tiempo. Con caras compartidas la masa se conserva hasta el redondeo. Por esta razón la estructura de datos por caras de la sección de conectividad es tan útil: con ella, los nodos colgantes no son un caso especial.</p>
+<p>Conservar no equivale a ser exacto. La línea que une una celda gruesa con una fina no es normal a la cara ni pasa por su centro, así que la interfaz necesita las mismas correcciones de no ortogonalidad y sesgo que una malla deformada.</p>
+
+<h2 id="moviles">Mallas que se mueven</h2>
+<p>Si las caras se desplazan con velocidad \(\mathbf{u}_s\), por ejemplo las capas sigma que siguen la marea o una malla que sigue al lecho, el balance de un trazador usa la velocidad relativa:</p>
+$$\frac{d}{dt}\int_V c\,dV + \oint_S c\,(\mathbf{u} - \mathbf{u}_s)\cdot d\mathbf{S} = 0.$$
+<p>Con agua quieta y \(c = 1\) queda una identidad puramente geométrica, la <strong>ley de conservación del espacio</strong>: el cambio de volumen de la celda es el volumen que barren sus caras,</p>
+$$\frac{dV}{dt} - \oint_S\mathbf{u}_s\cdot d\mathbf{S} = 0.$$
+<p>El esquema debe cumplirla también en forma discreta. Si no, crea masa aunque no haya flujo (Ferziger y otros, 2020, sec. 13.4, ecs. 13.20-13.24, pp. 513-514). La forma segura es calcular el volumen barrido por cada cara entre sus dos posiciones, en lugar de multiplicar velocidad, área y paso de tiempo.</p>
+
+<div class="py" data-titulo="una malla que ondula en agua quieta"><textarea>
+import numpy as np
+# malla de n × n cuadriláteros que ondula dentro de un cuadrado fijo; el agua está quieta y la concentración es 1
+n = 16; s = np.linspace(0, 1, n + 1); XI, ET = np.meshgrid(s, s, indexing="ij")
+def nodos(t):
+    a = 0.08*np.sin(2*np.pi*t); return np.stack([XI + a*np.sin(2*np.pi*XI)*np.sin(np.pi*ET), ET + a*np.sin(np.pi*XI)*np.sin(2*np.pi*ET)], -1)
+cruz = lambda a, b: a[..., 0]*b[..., 1] - a[..., 1]*b[..., 0]
+area = lambda X: 0.5*cruz(X[1:, 1:] - X[:-1, :-1], X[:-1, 1:] - X[1:, :-1])
+def barrido(A0, B0, A1, B1):  return 0.5*cruz(A1 - B0, B1 - A0)         # área exacta que recorre la cara AB en el paso
+def ingenuo(A0, B0, A1, B1):                                          # velocidad del centro de la cara × normal al final del paso
+    v = 0.5*(A1 + B1 - A0 - B0); d = B1 - A1; return v[..., 0]*d[..., 1] - v[..., 1]*d[..., 0]
+def correr(vol, pasos, periodos=5):
+    X = nodos(0); V = area(X); c = np.ones((n, n)); peor = 0
+    for k in range(1, periodos*pasos + 1):
+        X1 = nodos(k/pasos); V1 = area(X1)
+        fx = vol(X[:, :-1], X[:, 1:], X1[:, :-1], X1[:, 1:]); fy = -vol(X[:-1, :], X[1:, :], X1[:-1, :], X1[1:, :])   # volumen barrido hacia +ξ y +η
+        cx = np.zeros((n + 1, n)); cy = np.zeros((n, n + 1))
+        cx[1:-1] = np.where(fx[1:-1] > 0, c[1:], c[:-1]); cy[:, 1:-1] = np.where(fy[:, 1:-1] > 0, c[:, 1:], c[:, :-1])
+        c = (V*c + np.diff(cx*fx, axis=0) + np.diff(cy*fy, axis=1))/V1; X, V = X1, V1; peor = max(peor, abs(c - 1).max())
+    return peor, abs(c - 1).max()
+print("pasos por periodo    flujo ingenuo: error máximo, error tras 5 periodos      volumen barrido: ídem")
+for p in (20, 40, 80, 160): a, b = correr(ingenuo, p), correr(barrido, p); print(f"{p:8d}                      {a[0]:.1e}   {a[1]:.1e}                             {b[0]:.1e}   {b[1]:.1e}")
+</textarea></div>
+<p>El agua no se mueve y la concentración debería ser 1 en todas partes. Con el flujo ingenuo aparecen errores de hasta el 78 % con 20 pasos por periodo, y del 7 % con 160. Disminuyen con \(\Delta t\), pero no desaparecen al volver la malla a su posición inicial. Con el volumen barrido, el error es de redondeo con cualquier paso.</p>
+
+<h2 id="tamano">Cuánto refinar y dónde</h2>
+<p>El tamaño de celda se decide con las escalas del problema. En una costa hay al menos tres, y manda la más exigente en cada punto:</p>
+<ul>
+  <li><strong>La onda.</strong> Una marea de periodo \(T\) tiene longitud \(\sqrt{gH}\,T\), que se acorta hacia la costa. Se fija un número de celdas por longitud de onda.</li>
+  <li><strong>La batimetría.</strong> La distancia en que cambia la profundidad es \(H/|\nabla H|\). Un talud pide celdas pequeñas aunque la onda sea larga.</li>
+  <li><strong>La geometría.</strong> Un canal necesita varias celdas de ancho para tener un perfil de velocidad.</li>
+</ul>
+<p>El paso de tiempo de un esquema explícito lo fija el peor cociente \(\Delta x/\sqrt{gH}\) del dominio. Como tanto la onda como \(\sqrt{gH}\) decrecen hacia la costa, una malla variable puede mantener un Courant casi uniforme.</p>
+
+<div class="py" data-titulo="tamaño de celda por criterio de onda y de batimetría"><textarea>
+import numpy as np
+g, T = 9.81, 12.42*3600
+print("prof. (m)   √(gH) (m/s)   longitud de la M2 (km)   Δx con 40 celdas por onda (km)   Δx con H/(3|∇H|) (km)   Δt con Courant 1 (s)")
+for H, pend in ((4000, 0.05), (200, 0.05), (100, 0.002), (20, 0.002), (5, 0.002)):
+    c = np.sqrt(g*H); L = c*T; a, b = L/40, H/(3*pend); dx = min(a, b)
+    print(f"{H:6d}        {c:6.1f}            {L/1e3:7.0f}                    {a/1e3:7.1f}                        {b/1e3:7.2f}                {dx/c:6.0f}")
+# costo relativo en una plataforma: profundidad de 5 a 200 m en 100 km
+x = np.linspace(0, 1e5, 200001); H = 5 + 195*x/1e5; c = np.sqrt(g*H); dxv = np.minimum(c*T/40, H/(3*195/1e5)); dxm = dxv.min()
+nu, nv = 1e5/dxm, np.trapezoid(1/dxv, x); dt_u, dt_v = dxm/c.max(), (dxv/c).min()
+print(f"\nplataforma de 100 km: celda mínima {dxm:.0f} m;  1D uniforme {nu:.0f} celdas, variable {nv:.0f};  por área: {1e10/dxm**2:.0f} frente a {np.trapezoid(1/dxv**2, x)*1e5:.0f}")
+print(f"paso explícito: uniforme {dt_u:.0f} s (lo fija la zona profunda), variable {dt_v:.0f} s (lo fija la somera)")
+</textarea></div>
+<p>Los criterios se cruzan. En el talud, con 200 m de profundidad y pendiente de 0.05, la batimetría pide 1.3 km y la onda se conformaría con 50. En la plataforma del ejemplo, la malla variable usa 342 celdas donde la uniforme necesitaría 13 689, y admite un paso explícito seis veces mayor. La uniforme combina las celdas pequeñas que pide la costa con la onda rápida de la zona profunda. Los valores de 40 celdas por onda y tres por escala de batimetría son elecciones de este ejemplo: en un estudio real se justifican con una prueba de convergencia (módulo <a href="m22-verificacion.html">22</a>).</p>
+
+<h2 id="modelos">Qué eligen los modelos oceánicos</h2>
+<table class="tabla">
+<tr><th>Modelo</th><th>Malla horizontal</th><th>Nivel y escalares</th><th>Velocidad horizontal</th></tr>
+<tr><td>Delft3D-FLOW</td><td>estructurada, curvilínea ortogonal</td><td>centro de la celda</td><td>caras (Manual, fig. 5.6, p. 116)</td></tr>
+<tr><td>CROCO</td><td>estructurada, curvilínea</td><td>centro de la celda</td><td>caras (Documentación, sec. 1.3.2, p. 17)</td></tr>
+<tr><td>FVCOM</td><td>triángulos</td><td>vértices; volumen dual con centroides y puntos medios de los lados</td><td>centroides; el volumen es el triángulo (Manual, sec. 3.1, pp. 21-22)</td></tr>
+<tr><td>SCHISM</td><td>triángulos y cuadriláteros</td><td>nivel en los vértices, con elementos finitos; trazadores en el centro del prisma, con volúmenes finitos</td><td>centro de los lados («Geometry and discretization»)</td></tr>
+<tr><td>SWAN no estructurado</td><td>triángulos</td><td>acción en los vértices</td><td>no la calcula: es un dato (Documentación técnica, secs. 8.1-8.3, pp. 136-138)</td></tr>
+<tr><td>XBeach</td><td>estructurada, curvilínea</td><td>centro de la celda</td><td>caras («Grid set-up»)</td></tr>
+</table>
+<p>Tres de ellos usan triángulos y ninguno coloca las variables igual que otro. FVCOM usa la celda dual de medianas del bloque anterior para la salinidad y el triángulo para la velocidad. SCHISM reparte sus variables en tres sitios distintos y mezcla dos métodos. Por eso no se puede comparar la salida de dos modelos punto a punto sin interpolar, y por eso un dato de entrada debe darse donde el modelo lo espera: en FVCOM, la profundidad va en los nodos, y la de los centroides se interpola a partir de ellos (p. 23).</p>
+<p>Los manuales fijan también límites de calidad. Delft3D-FLOW recomienda que el coseno del ángulo entre líneas de la malla sea menor que 0.02, que la relación de aspecto esté entre 1 y 2 salvo que el flujo siga una dirección, y que dos celdas vecinas no difieran en más de un factor 1.2 en la zona de interés, o 1.4 lejos de ella (Manual, p. 28). SWAN pide entre 4 y 10 triángulos alrededor de cada vértice interior y ángulos menores de 143° (p. 136).</p>
+<p>La posición relativa de nivel y velocidad tiene además consecuencias dinámicas: qué ondas se propagan bien y qué modos falsos aparecen. Es el tema del módulo <a href="m15-arakawa.html">15</a>. Las coordenadas verticales se tratan en el <a href="m19-circulacion.html">19</a>.</p>
+
 <h2 id="problemas">Problemas</h2>
 
 <div class="ej"><span class="t">Ejercicio 1 · Malla estirada hacia una pared</span>
@@ -319,6 +675,18 @@ for b in (1, 2, 3):
 <p>La razón de crecimiento crece con \(\beta\), pero el orden se mantiene cerca de 2, como predice Thompson y otros (1999, ec. 32.9): con una función de distribución suave fija, al refinar las celdas vecinas tienden a tener el mismo tamaño.</p>
 </details></div>
 
+<div class="ej"><span class="t">Ejercicio 2 · Contar incógnitas antes de pedir la máquina</span>
+<p>Una malla de triángulos tiene 100 000 vértices y 30 capas. ¿Cuántos valores de nivel, velocidad horizontal (dos componentes) y salinidad guarda en cada paso un modelo con la disposición de FVCOM? ¿Y uno con la de SCHISM? ¿Y uno con todo en el centro de las celdas?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(V = 10^5\) hay \(C \approx 2\times10^5\) triángulos y \(E \approx 3\times10^5\) lados.</p>
+<ul>
+  <li><strong>FVCOM</strong> (nivel y sal en vértices, velocidad en centroides): \(V + 30V + 2\cdot30C = 0.1 + 3 + 12 = 15.1\) millones.</li>
+  <li><strong>SCHISM</strong> (nivel en vértices, sal en prismas, velocidad en los lados, en los 31 niveles que limitan las capas): \(V + 30C + 2\cdot31E = 0.1 + 6 + 18.6 = 24.7\) millones.</li>
+  <li><strong>Todo en el centro:</strong> \(C + 30C + 2\cdot30C = 0.2 + 6 + 12 = 18.2\) millones.</li>
+</ul>
+<p>La malla es la misma, y el número de valores varía más de un 60 %. En las tres, la velocidad es la que domina. En FVCOM hay además cuatro componentes de velocidad por cada nivel, una abundancia de grados de libertad que puede alimentar modos falsos (módulo 15).</p>
+</details></div>
+
 <div class="ej"><span class="t">Problema 1 · Una placa con un agujero</span>
 <p>Construye una malla tipo O alrededor de un cilindro de radio 0.5 dentro de un dominio circular de radio 5, con 64 puntos en el ángulo y 32 en el radio, primero con espaciado radial uniforme y luego geométrico (cada celda 10 % mayor que la anterior). Compara la relación de aspecto de la primera y la última capa de celdas y la desviación de la ortogonalidad.</p>
 <details><summary>Ver solución</summary>
@@ -340,11 +708,43 @@ for nombre, r in (("uniforme", np.linspace(0.5, 5, Nr + 1)),
 <p>La malla polar es ortogonal: la desviación es la del ángulo de cada celda finita, que tiende a cero al refinar en el ángulo. Con espaciado uniforme, las celdas son alargadas en la dirección angular lejos del cilindro y en la radial junto a él; el espaciado geométrico concentra puntos junto a la pared, donde están los gradientes (la primera celda pasa de 0.14 a 0.022), y lleva la relación de aspecto de la última capa a 1.09. Es el tipo de malla que se usa para el flujo alrededor de un pilote o una isla circular.</p>
 </details></div>
 
+<div class="ej"><span class="t">Problema 2 · Arreglar el esquema de dos puntos moviendo el punto</span>
+<p>El esquema de dos puntos falló porque la línea entre centroides no es normal a la cara. (a) Demuestra que la línea que une los <em>circuncentros</em> de dos triángulos vecinos sí lo es. (b) Resuelve el problema de Poisson de este módulo en una malla de triángulos casi equiláteros, con el esquema de dos puntos sin corrección, guardando \(\phi\) en los centroides y luego en los circuncentros. (c) ¿Qué condición debe cumplir la malla para que esto funcione?</p>
+<details><summary>Ver solución</summary>
+<p>(a) El circuncentro equidista de los tres vértices, así que está en la mediatriz de cada lado. Los circuncentros de los dos triángulos que comparten un lado están ambos en la mediatriz de ese lado, y la línea que los une es la propia mediatriz: es normal a la cara y la corta en su punto medio.</p>
+<div class="py" data-titulo="solución, problema 2"><textarea>
+import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sla
+ue = lambda p: np.exp(p[..., 0])*np.sin(2*p[..., 1])                 # -∇²u = 3u
+def caso(n, punto):
+    rng = np.random.default_rng(2); h = 1/n; I, J = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing="ij"); I, J = I.ravel(), J.ravel()
+    P = np.c_[h*(I + 0.5*J), h*np.sqrt(3)/2*J]; b = (I == 0) | (I == n) | (J == 0) | (J == n); P[~b] += 0.08*h*rng.uniform(-1, 1, ((~b).sum(), 2))
+    k = lambda i, j: i*(n + 1) + j; i, j = [a.ravel() for a in np.meshgrid(np.arange(n), np.arange(n), indexing="ij")]
+    T = np.r_[np.c_[k(i, j), k(i+1, j), k(i, j+1)], np.c_[k(i+1, j), k(i+1, j+1), k(i, j+1)]]; A, B, C = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]
+    u, v = B - A, C - A; D = 2*(u[:, 0]*v[:, 1] - u[:, 1]*v[:, 0]); V = D/4; uu, vv = np.sum(u*u, 1), np.sum(v*v, 1)
+    X = (A + B + C)/3 if punto == "centroide" else A + np.c_[v[:, 1]*uu - u[:, 1]*vv, u[:, 0]*vv - v[:, 0]*uu]/D[:, None]
+    caras = {}
+    for c, t in enumerate(T):
+        for a, q in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])): caras.setdefault((min(a, q), max(a, q)), []).append(c)
+    f, c, w = [], [], []; r = V*3*ue((A + B + C)/3)
+    for (a, q), L in caras.items():
+        s = np.linalg.norm(P[a] - P[q])
+        if len(L) == 2: g = s/np.linalg.norm(X[L[0]] - X[L[1]]); f += [L[0], L[1], L[0], L[1]]; c += [L[0], L[1], L[1], L[0]]; w += [g, g, -g, -g]
+        else: m = (P[a] + P[q])/2; g = s/np.linalg.norm(X[L[0]] - m); f.append(L[0]); c.append(L[0]); w.append(g); r[L[0]] += g*ue(m)
+    e = sla.spsolve(sp.csr_matrix((w, (f, c))).tocsc(), r) - ue(X); return np.sqrt(np.sum(V*e*e)/V.sum())
+for p in ("centroide", "circuncentro"):
+    e = np.array([caso(n, p) for n in (10, 20, 40, 80)]); print(f"{p:12s}: error {e[0]:.2e}  {e[1]:.2e}  {e[2]:.2e}  {e[3]:.2e}   orden {np.round(np.log2(e[:-1]/e[1:]), 2)}")
+</textarea></div>
+<p>(b) Con los centroides el orden baja a 1. Aquí la malla está poco deformada y las desviaciones son aleatorias, por lo que en parte se cancelan. En la malla del texto la desviación era sistemática y el error no bajaba. Con los circuncentros se recupera el orden 2 sin ninguna corrección.</p>
+<p>(c) Los circuncentros deben quedar en el orden correcto a ambos lados de cada cara. Si todos los triángulos son acutángulos, cada circuncentro está dentro de su triángulo y se cumple. En un triángulo obtusángulo sale fuera. En los triángulos rectángulos de la malla regular del texto cae sobre la hipotenusa, los dos puntos vecinos coinciden y la distancia es cero. Es el precio de una malla <strong>ortogonal no estructurada</strong>: exige un generador que garantice ángulos agudos.</p>
+</details></div>
+
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
-  <li>Ferziger, J. H., Perić, M. y Street, R. L. (2020). <em>Computational Methods for Fluid Dynamics</em>, 4.ª ed. Springer, Cham. Secs. 2.4 y 12.3.</li>
-  <li>Moukalled, F., Mangani, L. y Darwish, M. (2016). <em>The Finite Volume Method in Computational Fluid Dynamics</em>. Springer, Cham. Caps. 6 y 8.</li>
-  <li>Thompson, J. F., Soni, B. K. y Weatherill, N. P. (Eds.) (1999). <em>Handbook of Grid Generation</em>. CRC Press, Boca Raton. Introducción y caps. 1-4, 16, 17 y 32.</li>
+  <li>Ferziger, J. H., Perić, M. y Street, R. L. (2020). <em>Computational Methods for Fluid Dynamics</em>, 4.ª ed. Springer, Cham. Secs. 2.4, 4.1, 9.1, 9.6.1, 12.3 y 13.4.</li>
+  <li>Moukalled, F., Mangani, L. y Darwish, M. (2016). <em>The Finite Volume Method in Computational Fluid Dynamics</em>. Springer, Cham. Secs. 5.4 y 5.7, caps. 6 y 8.</li>
+  <li>Thompson, J. F., Soni, B. K. y Weatherill, N. P. (Eds.) (1999). <em>Handbook of Grid Generation</em>. CRC Press, Boca Raton. Introducción y caps. 1-4, 14, 16, 17 y 32.</li>
+  <li>Manuales de los modelos: Delft3D-FLOW, <em>User Manual</em>, versión 4.05.01; CROCO, <em>Documentation</em>, versión 2.1.0; FVCOM, <em>User Manual</em>, versión 3.1.6 (2013); SWAN, <em>Scientific and Technical Documentation</em>, cap. 8.</li>
+  <li>Manuales en línea, consultados el 21 de diciembre de 2026: <a href="https://schism-dev.github.io/schism/master/">SCHISM</a>, sección «Geometry and discretization», y <a href="https://xbeach.readthedocs.io/en/latest/">XBeach</a>, sección «Grid set-up».</li>
 </ul>
 
 <div class="pie-mod"><a href="m07-adveccion.html">← 07 · Advección y transporte</a><a href="m09-volumenes-finitos.html">09 · Volúmenes finitos →</a></div>
@@ -420,6 +820,73 @@ document.addEventListener('DOMContentLoaded', () => {
       `${it === 0 ? 'TFI' : 'Winslow'} · celdas inválidas: ${malas} · desviación media del ángulo recto: ${(dev / nd).toFixed(1)}°`;
   }
   [sp, si].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-ubicacion canvas');
+  const sm = document.getElementById('du-m'), sd = document.getElementById('du-d'), sp = document.getElementById('du-p');
+  const ang = (o) => (a, b) => Math.atan2(a[1] - o[1], a[0] - o[0]) - Math.atan2(b[1] - o[1], b[0] - o[0]);
+  const med = (L) => [L.reduce((s, p) => s + p[0], 0) / L.length, L.reduce((s, p) => s + p[1], 0) / L.length];
+  const mod = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  function centroide(q) {
+    let A = 0, x = 0, y = 0;
+    q.forEach((a, k) => { const b = q[(k + 1) % q.length], c = a[0] * b[1] - a[1] * b[0]; A += c; x += (a[0] + b[0]) * c; y += (a[1] + b[1]) * c; });
+    return [x / (3 * A), y / (3 * A)];
+  }
+  function circuncentro([a, b, c]) {
+    const d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1])), s = (p) => p[0] * p[0] + p[1] * p[1];
+    return [(s(a) * (b[1] - c[1]) + s(b) * (c[1] - a[1]) + s(c) * (a[1] - b[1])) / d, (s(a) * (c[0] - b[0]) + s(b) * (a[0] - c[0]) + s(c) * (b[0] - a[0])) / d];
+  }
+  function dibujar() {
+    const tri = sm.value === 'tri', def = +sp.value, az = Curso.azar(5), nx = 7, ny = 5, P = [], celdas = [];
+    document.getElementById('du-p-v').textContent = def.toFixed(2);
+    const alto = tri ? Math.sqrt(3) / 2 : 1, id = (i, j) => j * (nx + 1) + i;
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) P.push([i + (tri && j % 2 ? 0.5 : 0) + def * (2 * az.u() - 1), alto * j + def * (2 * az.u() - 1)]);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const a = id(i, j), b = id(i + 1, j), c = id(i + 1, j + 1), d = id(i, j + 1);
+      if (!tri) celdas.push([a, b, c, d]); else if (j % 2) celdas.push([a, b, c], [a, c, d]); else celdas.push([a, b, d], [b, c, d]);
+    }
+    const cen = celdas.map((t) => centroide(t.map((k) => P[k]))), caras = {};
+    celdas.forEach((t, c) => t.forEach((a, k) => { const b = t[(k + 1) % t.length], key = Math.min(a, b) + '-' + Math.max(a, b); (caras[key] = caras[key] || []).push(c); }));
+    const v0 = id(3, 2), alr = celdas.map((t, c) => c).filter((c) => celdas[c].includes(v0)), c0 = alr[0];
+    const series = [], linea = (L, color, ancho, g) => series.push({ x: L.map((p) => p[0]), y: L.map((p) => p[1]), color, ancho, guiones: g });
+    const puntos = (L, color, r, nombre) => series.push({ x: L.map((p) => p[0]), y: L.map((p) => p[1]), color, puntos: r, soloPuntos: true, nombre });
+    Object.keys(caras).forEach((k) => { const [a, b] = k.split('-').map(Number); linea([P[a], P[b]], Curso.colores().muted, 0.7); });
+    const cerrar = (L) => L.concat([L[0]]), lados = (v) => Object.keys(caras).map((k) => k.split('-').map(Number)).filter((e) => e.includes(v));
+    const mediana = () => alr.map((c) => cen[c]).concat(lados(v0).map(([a, b]) => med([P[a], P[b]]))).sort(ang(P[v0]));
+    const vecC = Object.values(caras).filter((L) => L.length === 2 && L.includes(c0)).map((L) => (L[0] === c0 ? L[1] : L[0]));
+    const vecV = [...new Set(alr.flatMap((c) => celdas[c]))].filter((k) => k !== v0), h = 1;
+    let txt = '';
+    if (sd.value === 'centro') {
+      linea(cerrar(celdas[c0].map((k) => P[k])), 1, 3); puntos(cen, 0, 2.5, 'incógnitas'); puntos(vecC.map((c) => cen[c]), 2, 5, 'vecinas'); puntos([cen[c0]], 1, 6);
+      txt = `${tri ? 2 : 1} incógnita${tri ? 's' : ''} por vértice de la malla · ${vecC.length} vecinas por cara · el punto es el centroide de su volumen`;
+    } else if (sd.value === 'mediana' || (sd.value === 'voronoi')) {
+      const q = sd.value === 'mediana' ? mediana() : (tri ? alr.map((c) => circuncentro(celdas[c].map((k) => P[k]))).sort(ang(P[v0])) : null);
+      if (!q) txt = 'En cuadriláteros deformados los cuatro vértices no están en una misma circunferencia: no hay circuncentro. Elige triángulos.';
+      else {
+        linea(cerrar(q), 1, 3); puntos(P, 0, 2.5, 'incógnitas'); puntos(vecV.map((k) => P[k]), 2, 5, 'vecinas'); puntos([P[v0]], 1, 6);
+        txt = `1 incógnita por vértice · ${vecV.length} vecinas · distancia del vértice al centroide de su volumen: ${(mod(centroide(q), P[v0]) / h).toFixed(3)} veces el lado`;
+      }
+    } else if (sd.value === 'caras') {
+      const m = Object.keys(caras).map((k) => { const [a, b] = k.split('-').map(Number); return [P[a], P[b]]; });
+      linea(cerrar(celdas[c0].map((k) => P[k])), 1, 3);
+      m.forEach(([a, b]) => { const c = med([a, b]), L = mod(a, b), n = [(b[1] - a[1]) / L * 0.13, -(b[0] - a[0]) / L * 0.13]; linea([[c[0] - n[0], c[1] - n[1]], [c[0] + n[0], c[1] + n[1]]], 2, 2); });
+      puntos(cen, 0, 2.5, 'nivel y escalares'); puntos([[-9, -9]], 2, 3, 'velocidad normal'); puntos([cen[c0]], 1, 6);
+      txt = `por cada vértice: ${tri ? '2 escalares y 3 velocidades normales' : '1 escalar y 2 velocidades normales'} · el caudal de cada cara es un dato directo`;
+    } else {
+      linea(cerrar(mediana()), 1, 3); linea(cerrar(celdas[alr[alr.length - 1]].map((k) => P[k])), 2, 2.5, [6, 4]);
+      puntos(P, 1, 4, 'escalares'); puntos(cen, 2, 3, 'velocidad (u, v)');
+      txt = `dos volúmenes distintos: el dual para los escalares y la celda para la velocidad · por vértice: 1 escalar y ${tri ? 4 : 2} componentes de velocidad`;
+    }
+    const W = cv.clientWidth || 700, asp = 0.62, y0 = alto * 0.45, dx = 4.6, dy = dx * (asp * W - 48) / (W - 68), yc = alto * 2;
+    Curso.graf(cv, series, { xlim: [1, 1 + dx], ylim: [yc - dy / 2, yc + dy / 2], xlab: 'x / lado', ylab: 'y / lado', aspecto: asp });
+    document.getElementById('du-lect').textContent = txt;
+  }
+  [sm, sd, sp].forEach((el) => el.addEventListener('input', dibujar));
   document.addEventListener('temacambio', dibujar);
   window.addEventListener('resize', dibujar);
   dibujar();

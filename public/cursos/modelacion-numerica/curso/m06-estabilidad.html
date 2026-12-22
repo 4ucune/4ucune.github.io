@@ -25,6 +25,7 @@
     <li><a href="#vonneumann">Análisis de Von Neumann</a></li>
     <li><a href="#cfl">La condición CFL y los números adimensionales</a></li>
     <li><a href="#energia">Método matricial y método de la energía</a></li>
+    <li><a href="#nonormal">Cuando los autovalores engañan</a></li>
     <li><a href="#modificada">La ecuación modificada</a></li>
     <li><a href="#anisotropia">Anisotropía numérica en 2D</a></li>
     <li><a href="#richardson">Orden observado y extrapolación de Richardson</a></li>
@@ -46,6 +47,7 @@
   <li>Aplicar la condición CFL como condición necesaria y calcular los números de Courant, de Fourier y de Péclet de malla.</li>
   <li>Deducir la ecuación modificada de un esquema y predecir si suaviza (difusión numérica) o crea oscilaciones (dispersión numérica).</li>
   <li>Medir el orden de convergencia observado con o sin solución exacta y estimar el error con la extrapolación de Richardson.</li>
+  <li>Reconocer un esquema no normal y no fiarse solo de su radio espectral.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m02-edo.html">02</a> (estabilidad absoluta), <a href="m03-edp.html">03</a> (Fourier, problemas bien planteados) y <a href="m04-diferencias-finitas.html">04</a> (esquemas para la difusión).</p>
 </div>
@@ -166,6 +168,27 @@ for nombre, g in esquemas.items():
 
 <h2 id="energia">Método matricial y método de la energía</h2>
 <p>El análisis de Von Neumann no ve las fronteras. Dos alternativas sí las ven. El <strong>método matricial</strong> estudia directamente las potencias de la matriz \(B\) del esquema con sus condiciones de frontera, como se hizo con el método de líneas (LeVeque, 2007, sec. 9.5, p. 190); su dificultad es que \(B\) crece al refinar, y para matrices no normales los autovalores no bastan (Cushman-Roisin y Beckers, 2011, p. 136, lo mencionan como la vía para coeficientes variables y mallas no uniformes). El <strong>método de la energía</strong> imita, a nivel discreto, la prueba de que \(\int u^2\,dx\) no crece: para el calor, \(\tfrac12\tfrac{d}{dt}\int u^2 = -\int u_x^2 \le 0\), integrando por partes (Morton y Mayers, 2005, sec. 5.9, ecs. 5.91-5.94, pp. 177-178). En el caso discreto se usan sumas por partes. Morton y Mayers (teorema 5.3, ecs. 5.96-5.98, p. 179) lo aplican a los esquemas de Runge-Kutta de hasta cuarto orden: si el operador espacial es "coercitivo", el esquema es estable con un paso acotado por una constante de ese operador. Su ventaja es que admite coeficientes variables, fronteras y algunas no linealidades; su desventaja, que hay que encontrar la "energía" adecuada.</p>
+
+<h2 id="nonormal">Cuando los autovalores engañan</h2>
+<p>El método matricial sugiere mirar los autovalores de la matriz del esquema \(G\). Si \(G\) es normal, \(\|G^n\| = \rho(G)^n\) y basta. Si no lo es, solo se sabe que \(\|G^n\|^{1/n} \to \rho(G)\), y nada de lo que pasa antes. La contracorriente en un dominio con entrada a la izquierda es el ejemplo clásico: \(G\) es bidiagonal, y todos sus autovalores valen \(1 - \nu\). El radio espectral es menor que 1 hasta \(\nu = 2\), y Von Neumann dice que el límite es \(\nu = 1\). Tiene razón Von Neumann (LeVeque, 2007, sec. 10.12.1, pp. 227-228).</p>
+
+<div class="py" data-titulo="radio espectral menor que uno y crecimiento enorme"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+m = 50; I = np.eye(m); S = np.diag(np.ones(m - 1), -1); nu = lambda v: (1 - v)*I + v*S; fig, ax = plt.subplots(1, 2, figsize=(10, 3.5))   # contracorriente con entrada en la izquierda
+print("  ν      radio espectral    ‖G‖₂      máximo de ‖Gⁿ‖      en el paso    ‖Gⁿ‖ < 1 a partir del paso")
+for v in (0.9, 1.0, 1.1, 1.5, 1.9):
+    G = nu(v); P = np.eye(m); N = []
+    for n in range(1, 6000):
+        P = P@G; N.append(np.linalg.norm(P, 2))
+        if n > 3*m and N[-1] < 1e-3: break
+    N = np.array(N); s = np.where(N >= 1)[0]; print(f" {v:.1f}         {abs(1 - v):.2f}           {np.linalg.norm(G, 2):.2f}       {N.max():10.2e}          {N.argmax() + 1:4d}              {(s[-1] + 2) if len(s) else 1}"); ax[0].semilogy(np.arange(1, len(N) + 1), N, label=f"ν = {v}")
+ax[0].legend(fontsize=8); ax[0].set_xlabel("paso"); ax[0].set_ylabel("‖Gⁿ‖"); G = nu(1.5); t = np.linspace(-2.6, 1.7, 60); X, Y = np.meshgrid(t, np.linspace(-2, 2, 56)); Z = np.array([np.linalg.svd(z*I - G, compute_uv=False)[-1] for z in (X + 1j*Y).ravel()]).reshape(X.shape)
+c = ax[1].contour(X, Y, np.log10(np.maximum(Z, 1e-16)), [-12, -9, -6, -3, -2, -1]); ax[1].clabel(c, fontsize=7); q = np.exp(1j*np.linspace(0, 2*np.pi, 200)); ax[1].plot(q.real, q.imag, "k--", lw=1); ax[1].plot([-0.5], [0], "ro"); ax[1].set_aspect("equal"); ax[1].set_title("ν = 1.5: pseudoespectro (log₁₀ ε)", fontsize=9); plt.tight_layout(); plt.show()
+print("\nautovalores de G (ν = 1.5) calculados tras perturbarla con números de tamaño 1e-10: módulo máximo", f"{abs(np.linalg.eigvals(G + 1e-10*np.random.default_rng(0).normal(size=(m, m)))).max():.2f}", " (exacto: 0.50);  factor de Von Neumann:", f"{abs(1 - 2*1.5):.2f}")
+</textarea></div>
+<p>Con \(\nu = 1.5\), el radio espectral es 0.5 y, aun así, un error inicial puede multiplicarse por \(10^{22}\) antes de empezar a decaer. No contradice al teorema de Lax, que exige una cota de \(\|G^n\|\) <em>uniforme al refinar</em>: aquí el máximo crece sin límite con el número de celdas. El mecanismo es sencillo. Cada onda crece como predice Von Neumann mientras viaja, y solo deja de hacerlo cuando sale por el otro extremo.</p>
+<p>La herramienta adecuada es el <strong>pseudoespectro</strong>: los puntos \(z\) que son autovalores de \(G + E\) para alguna perturbación con \(\|E\| \le \epsilon\). Equivale a \(\sigma_{min}(zI - G) \le \epsilon\), que es lo que calcula la figura. Con \(\nu = 1.5\), una perturbación de \(10^{-10}\) lleva los autovalores fuera del círculo unidad. Los que da un programa, afectados por el redondeo, tampoco son los exactos.</p>
+<p>En la práctica: el análisis de Von Neumann en el interior y el de los autovalores del problema completo se necesitan los dos, y el segundo no sustituye al primero. Lo mismo ocurre en la física. Un flujo cortante estable según sus autovalores puede amplificar mucho una perturbación antes de amortiguarla.</p>
 
 <h2 id="modificada">La ecuación modificada</h2>
 <p>El error de truncamiento dice cuánto falla la solución exacta en el esquema. La <strong>ecuación modificada</strong> responde la pregunta inversa: ¿qué EDP satisface la solución numérica con más precisión que la original? Se obtiene insertando una función suave \(v(x, t)\) que cumple exactamente el esquema, desarrollando en Taylor y reemplazando las derivadas temporales por espaciales (LeVeque, 2007, sec. 10.9, pp. 218-220). Para upwind con \(a \gt 0\) da</p>

@@ -26,6 +26,7 @@
     <li><a href="#salida">La salida: cuánto, cada cuánto y en qué formato</a></li>
     <li><a href="#paralelo">Repartir el dominio</a></li>
     <li><a href="#escala">Hasta dónde se gana</a></li>
+    <li><a href="#global">Explícito o implícito con muchos procesadores</a></li>
     <li><a href="#reproducible">Que otra persona pueda repetirlo</a></li>
     <li><a href="#problemas">Problemas</a></li>
     <li><a href="#fuentes">Fuentes del módulo</a></li>
@@ -45,6 +46,8 @@
   <li>Calcular el tamaño de la salida de una simulación y reducirlo sin perder información útil.</li>
   <li>Dividir un dominio en partes con celdas de borde y comprobar que el resultado no cambia.</li>
   <li>Estimar el tiempo de un caso real con las leyes de escalamiento.</li>
+  <li>Estimar el techo de rendimiento de un cálculo.</li>
+  <li>Elegir entre un método explícito y uno implícito según el número de procesadores.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m15-arakawa.html">15</a> y <a href="m17-mareas.html">17</a>.</p>
 </div>
@@ -99,6 +102,23 @@ print(f"precisión simple: {t[0]/t[1]:.1f} veces más rápida y la mitad de memo
 </textarea></div>
 <p>Escribir el modelo con bucles de Python lo hace decenas o cientos de veces más lento. En Fortran o C los bucles son rápidos, pero el orden sigue importando, y es distinto: Fortran guarda juntas las columnas, y C y NumPy, las filas.</p>
 <p>La precisión simple ahorra memoria y tiempo. En este caso la diferencia es insignificante frente al error de discretización. El peligro está en sumar cantidades pequeñas a otras grandes, como los cambios del fondo en cada paso o el calor acumulado: esas variables se guardan en doble precisión.</p>
+
+<h3>El techo de un programa</h3>
+<p>La frase «la memoria manda» se puede volver una cuenta. Sea \(I\) la <strong>intensidad aritmética</strong> de un cálculo: operaciones por cada byte que se trae de la memoria. Con un ancho de banda \(\beta\) y una capacidad aritmética \(\pi\), la velocidad no puede superar</p>
+$$v \le \min(\pi,\ I\beta).$$
+<p>Es el modelo del tejado (<em>roofline</em>; Eijkhout, 2022, vol. 1, sec. 1.6.1.4, p. 47). Bajo la parte inclinada, un procesador con más aritmética no sirve de nada. El laplaciano de cinco puntos escrito con operaciones sobre arreglos completos hace una operación por cada 24 bytes, dos números leídos y uno escrito: \(I = 0.042\).</p>
+
+<div class="py" data-titulo="el techo de rendimiento de un laplaciano y de un producto de matrices"><textarea>
+import numpy as np, time
+def mejor(f, n=5): return min((lambda t0: (f(), time.perf_counter() - t0)[1])(time.perf_counter()) for _ in range(n))
+N = 4_000_000; x, y = np.ones(N), np.ones(N); banda = 24*N/mejor(lambda: np.add(x, y, out=y)); m = 400; A = np.random.default_rng(0).normal(size=(m, m)); pico = 2*m**3/mejor(lambda: A@A)
+print(f"memoria: {banda/1e9:.1f} GB/s;  aritmética (producto de matrices): {pico/1e9:.1f} mil millones de operaciones/s;  equilibrio en {pico/banda:.1f} operaciones por byte\n")
+n = 2002; u = np.random.default_rng(1).normal(size=(n, n)); r = np.zeros_like(u); w = np.zeros((n - 2, n - 2))
+def laplaciano(): np.add(u[2:, 1:-1], u[:-2, 1:-1], out=w); np.add(w, u[1:-1, 2:], out=w); np.add(w, u[1:-1, :-2], out=w); np.multiply(u[1:-1, 1:-1], -4, out=r[1:-1, 1:-1]); np.add(r[1:-1, 1:-1], w, out=r[1:-1, 1:-1])
+print("cálculo                       operaciones por byte    límite (10⁹/s)    medido (10⁹/s)    fracción de la aritmética máxima")
+for nombre, f, ops, by in (("laplaciano de 5 puntos", laplaciano, 5*(n - 2)**2, 5*24*(n - 2)**2), ("producto de matrices", lambda: A@A, 2*m**3, 3*8*m*m)): v = ops/mejor(f); print(f"{nombre:28s}  {ops/by:10.3f}             {min(pico, ops/by*banda)/1e9:8.2f}          {v/1e9:8.2f}              {v/pico:6.1%}")
+</textarea></div>
+<p>Las cifras dependen de la máquina, y la relación entre ellas, mucho menos. El producto de matrices reutiliza cada dato cientos de veces y se acerca al máximo aritmético. El laplaciano se queda en unos pocos puntos porcentuales, y no por estar mal programado: el techo de la memoria está ahí. Para subirlo hay que aumentar \(I\). Un bucle compilado que haga las cinco operaciones de una vez la multiplica por cinco. Guardar en precisión simple la duplica. Un método de orden alto hace más operaciones con los mismos datos, y esa es una de las razones de su interés actual, sobre todo en GPU.</p>
 
 <h2 id="salida">La salida: cuánto, cada cuánto y en qué formato</h2>
 <p>Los modelos escriben en <strong>NetCDF</strong>, un formato que guarda juntos los datos, las dimensiones, las unidades y la descripción. Un archivo así se entiende años después y sin el programa que lo creó. El volumen se calcula antes de empezar.</p>
@@ -195,6 +215,24 @@ t = [tiempo_paso(100*np.sqrt(p), p) for p in P]; print(f"{'tiempo por paso / 1 p
 <p>En este modelo de costos, una parte secuencial de solo el 0.2 % deja la eficiencia con 1024 procesadores en un tercio, y agrandar el problema apenas ayuda. Sin ella, el problema grande conserva el 97 % y el pequeño, que ya solo tiene 156 columnas por procesador, el 80 %. Las partes secuenciales habituales son la lectura y la escritura de archivos y las sumas globales de los métodos implícitos.</p>
 <p>La última línea es la que interesa a quien planifica. Con cuatro veces más procesadores se puede reducir la celda a la mitad con el mismo tiempo por paso, pero cada día simulado tarda el doble. Los procesadores permiten problemas más grandes; no permiten, por sí solos, series más largas con mallas más finas.</p>
 
+<h2 id="global">Explícito o implícito con muchos procesadores</h2>
+<p>El método que gana en un procesador puede perder en mil. Un esquema explícito solo habla con los vecinos. El gradiente conjugado necesita dos productos escalares por iteración, y cada uno es una suma sobre todos los procesadores, que tarda al menos \(\log_2P\) veces la latencia de un mensaje. Una latencia típica es de un par de microsegundos: el tiempo de actualizar cientos de celdas. El bloque compara, con un modelo de costos, tres maneras de resolver el nivel del mar.</p>
+
+<div class="py" data-titulo="modelo de costos: explícito, gradiente conjugado y multimalla"><textarea>
+import numpy as np
+tc, lat, bw = 5e-9, 2e-6, 1e-9                                         # s por celda y operación básica, latencia de un mensaje (s), s por valor enviado
+nx = 2000; dx, H, T = 100.0, 50.0, 86400.0; c = np.sqrt(9.81*H); dti = 60.0; nexp = int(T/(0.7*dx/c/np.sqrt(2))); nimp = int(T/dti)
+def paso(P, mens=4): return tc*nx*nx/P + mens*lat + mens*nx/np.sqrt(P)*bw
+reduc = lambda P: 2*lat*np.log2(P) if P > 1 else 0
+print(f"nivel del mar en {nx}×{nx} celdas de {dx:.0f} m, un día: explícito {nexp} pasos; implícito {nimp} pasos de {dti:.0f} s (Courant {c*dti/dx:.0f})\n")
+print("procesos     explícito (s)     implícito, 60 iteraciones de CG (s)    de ello, sumas globales     implícito, 6 ciclos multimalla (s)")
+for P in (1, 16, 256, 4096, 65536):
+    e = nexp*3*paso(P); cg = nimp*60*(2*paso(P) + 2*reduc(P)); g = nimp*60*2*reduc(P)
+    niv = np.arange(int(np.log2(nx)) - 1); mg = nimp*6*(sum(5*(tc*nx*nx/4**l/min(P, max(1, nx*nx/4**l/16)) + 4*lat + 4*max(nx/2**l/np.sqrt(P), 1)*bw) for l in niv) + reduc(P)); print(f"{P:7d}      {e:9.2f}               {cg:9.2f}                            {g/cg:5.0%}                        {mg:9.2f}")
+</textarea></div>
+<p>Con pocos procesadores, el implícito con multimalla cuesta la mitad que el explícito, que da 27 veces más pasos. Con cuatro mil, el orden se invierte. Las sumas globales son el 79 % del tiempo del gradiente conjugado, que ya no mejora al añadir procesadores. La multimalla resiste algo más, pero sus mallas gruesas tienen menos celdas que procesadores y también se estancan. Los valores absolutos dependen de las constantes supuestas; la forma de las curvas, no.</p>
+<p>Explica una elección que se ve en la documentación de los modelos: los de circulación regional pensados para grandes máquinas usan modos separados con el barotrópico explícito, y los de ingeniería, pensados para una estación de trabajo, esquemas implícitos con pasos largos. También explica las variantes del gradiente conjugado que agrupan los productos escalares o los solapan con el cálculo.</p>
+
 <h2 id="reproducible">Que otra persona pueda repetirlo</h2>
 <p>La suma en punto flotante no es asociativa. El mismo programa, repartido entre un número distinto de procesadores, suma en otro orden y da resultados que difieren en la última cifra. En un sistema caótico, como un modelo con remolinos, esa diferencia crece.</p>
 
@@ -243,6 +281,13 @@ P, T = np.array([1, 4, 16, 64, 256]), np.array([1000, 262, 78, 33, 22.0]); S = T
 print("aceleración:", np.round(S, 1), "  eficiencia (%):", np.round(100*S/P).astype(int)); print("fracción secuencial con cada medida (%):", np.round(100*f, 2)); m = f.mean(); print(f"media {100*m:.2f} %: aceleración máxima {1/m:.0f};  eficiencia del 50 % con P = {1 + 1/m:.0f}")
 </textarea></div>
 <p>La fracción estimada crece con el número de procesadores, de 1.60 a 1.82 %. Si la ley de Amdahl describiera bien el programa, sería constante. El aumento indica que hay además un costo de comunicación. La eficiencia del 50 % se alcanza con unos 60 procesadores, y usar 256 desperdicia más del 80 % del tiempo pagado.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · ¿Merece la pena la precisión simple?</span>
+<p>Un modelo gasta el 85 % del tiempo en bucles limitados por la memoria, el 10 % en comunicaciones con mensajes largos y el 5 % en latencias y tareas de control. Estima la aceleración al pasar todo a precisión simple. Un cambio del fondo de \(10^{-8}\) m por paso se acumula en una profundidad de 20 m: ¿qué ocurre?</p>
+<details><summary>Ver solución</summary>
+<p>Se mueven la mitad de los bytes: los bucles y los mensajes largos tardan la mitad, y lo demás no cambia. El tiempo es \(0.425 + 0.05 + 0.05 = 0.525\), una aceleración de 1.9.</p>
+<p>En precisión simple, la distancia entre números consecutivos cerca de 20 es \(2^{-19} \approx 1.9\times10^{-6}\) m. Sumar \(10^{-8}\) no cambia nada: el lecho no se movería nunca, por muchos pasos que se den. Se resuelve acumulando el cambio en una variable aparte, o guardando solo esa en doble precisión.</p>
 </details></div>
 
 <h2 id="fuentes">Fuentes del módulo</h2>

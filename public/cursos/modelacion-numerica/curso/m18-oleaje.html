@@ -23,8 +23,10 @@
     <li><a href="#intro">Modelar olas sin seguir olas</a></li>
     <li><a href="#espectro">El espectro de oleaje</a></li>
     <li><a href="#accion">El balance de acción</a></li>
+    <li><a href="#fuentes-termino">Los términos fuente en aguas profundas</a></li>
     <li><a href="#refraccion">Asomeramiento y refracción</a></li>
     <li><a href="#practica">Práctica: olas oblicuas sobre una playa</a></li>
+    <li><a href="#litoral">La corriente litoral</a></li>
     <li><a href="#discretizacion">Dificultades de discretizar el espectro</a></li>
     <li><a href="#modelos">Fase promediada o fase resuelta</a></li>
     <li><a href="#problemas">Problemas</a></li>
@@ -45,6 +47,9 @@
   <li>Resolver la refracción como una advección en el espacio de direcciones.</li>
   <li>Calcular el rompimiento, la sobreelevación media en la orilla y el esfuerzo a lo largo de la costa.</li>
   <li>Distinguir los modelos de fase promediada de los que resuelven la fase, y elegir entre ellos.</li>
+  <li>Deducir las velocidades de propagación del balance de acción a partir de la relación de dispersión.</li>
+  <li>Explicar por qué un mar no crece sin interacciones entre ondas, y programar sus tres términos fuente.</li>
+  <li>Calcular la corriente litoral y comprobar su balance.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m07-adveccion.html">07</a> (advección y limitadores) y <a href="m16-ondas.html">16</a>. El efecto del oleaje sobre el sedimento se estudia en <em>Transporte de sedimentos y dinámica costera</em>.</p>
 </div>
@@ -79,6 +84,69 @@ $$\frac{\partial N}{\partial t} + \frac{\partial (c_xN)}{\partial x} + \frac{\pa
   <li><strong>Interacciones no lineales.</strong> Entre cuatro ondas en agua profunda: redistribuyen la energía y desplazan el pico hacia períodos más largos. Entre tres en agua somera: crean armónicos. No crean ni destruyen energía.</li>
   <li><strong>Disipación.</strong> Por crestas que rompen en alta mar, por fricción con el fondo y por rompimiento inducido por la profundidad.</li>
 </ul>
+
+<h3>De dónde salen las velocidades</h3>
+<p>La ecuación describe un paquete de ondas que viaja por un espacio de cuatro dimensiones. Su frecuencia absoluta depende del lugar y del número de onda: \(\omega = \Omega(\mathbf{k}, \mathbf{x}) = \sigma(k, h) + \mathbf{k}\cdot\mathbf{U}\). Las trayectorias son las de la óptica geométrica, con la misma estructura que las ecuaciones de Hamilton:</p>
+$$\frac{d\mathbf{x}}{dt} = \frac{\partial\Omega}{\partial\mathbf{k}} = \mathbf{c}_g + \mathbf{U},\qquad \frac{d\mathbf{k}}{dt} = -\frac{\partial\Omega}{\partial\mathbf{x}} = -\frac{\partial\sigma}{\partial h}\nabla h - \nabla(\mathbf{k}\cdot\mathbf{U}).$$
+<p>La primera da \(c_x\) y \(c_y\). La segunda, proyectada sobre la dirección de la onda y sobre su perpendicular, da \(c_\sigma\) y \(c_\theta\). Con \(s\) a lo largo de la dirección de propagación y \(m\) perpendicular,</p>
+$$c_\theta = -\frac1k\left(\frac{\partial\sigma}{\partial h}\frac{\partial h}{\partial m} + \mathbf{k}\cdot\frac{\partial\mathbf{U}}{\partial m}\right),\qquad
+c_\sigma = \frac{\partial\sigma}{\partial h}\left(\frac{\partial h}{\partial t} + \mathbf{U}\cdot\nabla h\right) - c_g\,\mathbf{k}\cdot\frac{\partial\mathbf{U}}{\partial s}.$$
+<p>De una estructura hamiltoniana se sigue que el flujo en \((\mathbf{x}, \mathbf{k})\) no tiene divergencia. La densidad de acción es, por eso, constante a lo largo de cada trayectoria cuando no hay fuentes. La hipótesis de fondo es que la profundidad y la corriente cambian poco en una longitud de onda. Donde no se cumple, detrás de un dique o sobre un bajo estrecho, hay difracción y esta ecuación no la contiene.</p>
+
+<h2 id="fuentes-termino">Los términos fuente en aguas profundas</h2>
+<p>El lado derecho de la ecuación decide cuánto crece el oleaje. En aguas profundas tiene tres partes, y ninguna basta por separado. Las expresiones siguientes son las de una de las opciones de SWAN (documentación técnica, cap. 2):</p>
+<ul>
+  <li><strong>Viento.</strong> El crecimiento es exponencial, \(S_{in} = B\,E\), con
+  $$B = \max\left[0,\ 0.25\,\frac{\rho_a}{\rho_w}\left(28\frac{U_*}{c}\cos(\theta - \theta_w) - 1\right)\right]\sigma$$
+  (ec. 2.37). Solo crecen las olas más lentas que el viento.</li>
+  <li><strong>Rompimiento en alta mar.</strong> \(S_{ds} = -\Gamma\,\tilde\sigma\,\tfrac{k}{\tilde k}E\), donde \(\Gamma\) crece con la cuarta potencia de la pendiente media \(\tilde s = \tilde k\sqrt{E_{tot}}\) (ecs. 2.44-2.48, p. 22). Es el término peor conocido de los tres, y el que se ajusta.</li>
+  <li><strong>Interacciones entre cuatro ondas.</strong> Dos pares de ondas intercambian acción si \(\mathbf{k}_1 + \mathbf{k}_2 = \mathbf{k}_3 + \mathbf{k}_4\) y lo mismo sus frecuencias. El cálculo completo es una integral múltiple para cada componente, inviable en un modelo operacional. La <strong>aproximación discreta</strong> (DIA) conserva una sola familia de cuartetos: \(\sigma_1 = \sigma_2\), \(\sigma_3 = 1.25\,\sigma\), \(\sigma_4 = 0.75\,\sigma\) (p. 18).</li>
+</ul>
+<p>El intercambio es \(-2D\) en \(\sigma\), y la acción que se pierde aparece en \(\sigma_3\) y \(\sigma_4\). La energía se conserva porque \(1.25 + 0.75 = 2\). El programa sigue el crecimiento de un mar sin límite de fetch bajo un viento constante. En la jerga del oleaje es un modelo de <strong>tercera generación</strong> en un solo punto: el espectro evoluciona sin que se le imponga ninguna forma (Holthuijsen, 2007, p. 194).</p>
+<p>Hay un detalle numérico importante. Los términos son muy rápidos en las frecuencias altas: en segundos alcanzan un equilibrio que no interesa seguir. Se resuelve con dos medidas habituales: la parte negativa se trata de forma implícita, y el cambio por paso se limita a una fracción del nivel de saturación de Pierson y Moskowitz.</p>
+
+<div class="py" data-titulo="un mar que crece: viento, rompimiento e interacciones no lineales"><textarea>
+import numpy as np, scipy.sparse as sp, matplotlib.pyplot as plt
+g = 9.81; nf, nd = 36, 24; f = 0.042*1.1**np.arange(nf); th = np.arange(nd)*2*np.pi/nd; dth = 2*np.pi/nd; df = f*(1.1**0.5 - 1.1**-0.5)
+sig = 2*np.pi*f; k = sig**2/g; F, TH = np.meshgrid(f, th, indexing="ij"); peso = (df[:, None]*dth*np.ones(nd)).ravel()
+def cuarteto(signo):                                                   # interpolación en las dos frecuencias asociadas; aproximación discreta de Hasselmann
+    M = []
+    for fac, ang in ((1.25, -11.48), (0.75, 33.56)):
+        j = (np.arange(nf)[:, None] + np.log(fac)/np.log(1.1))*np.ones(nd); t = np.arange(nd) + signo*np.radians(ang)/dth*np.ones((nf, 1)); j0, t0 = np.floor(j).astype(int), np.floor(t).astype(int); a, b = j - j0, t - t0; R, C, V = [], [], []
+        for dj, dt_, w in ((0, 0, (1-a)*(1-b)), (1, 0, a*(1-b)), (0, 1, (1-a)*b), (1, 1, a*b)): s = (j0 + dj >= 0) & (j0 + dj < nf); R.append(np.arange(nf*nd).reshape(nf, nd)[s]); C.append(((j0 + dj)*nd + (t0 + dt_) % nd)[s]); V.append(w[s])
+        M.append(sp.csr_matrix((np.concatenate(V), (np.concatenate(R), np.concatenate(C))), (nf*nd,)*2))
+    return M
+Q = [cuarteto(+1), cuarteto(-1)]; ancho = np.repeat(df, nd)
+def fuentes(E, us, nl):
+    Sin = np.maximum(0, 0.25*1.25/1025*(28*us*k[:, None]/sig[:, None]*np.cos(TH) - 1))*sig[:, None]                                # crecimiento exponencial por viento (Komen)
+    e = E.ravel() @ peso; sm = e/((E/sig[:, None]).ravel() @ peso); km = (e/((E/np.sqrt(k)[:, None]).ravel() @ peso))**2
+    Sds = -2.36e-5*(km*np.sqrt(e)/np.sqrt(3.02e-3))**4*sm*k[:, None]/km*np.ones(nd); S4 = np.zeros(nf*nd)                         # rompimiento en alta mar
+    if nl:
+        x = E.ravel()
+        for Mm, Mn in Q:
+            p, m = Mm @ x, Mn @ x; D = 3e7*g**-4*np.repeat(f, nd)**11*(x*x*(p/1.25**4 + m/0.75**4) - 2*x*p*m/(1 - 0.25**2)**4); S4 -= 2*D
+            for A in (Mm, Mn): S4 += (A.T @ (D*ancho*(1.25 if A is Mm else 0.75)))/ancho
+    return Sin, Sds, S4.reshape(nf, nd)
+def crecer(U, horas, nl, dt=120):
+    us = np.sqrt((0.8 + 0.065*U)*1e-3)*U; E = 1e-6*np.maximum(np.cos(TH), 0)**2*np.exp(-1.25*(0.35/F)**4)*(F/0.35)**-5; lim = 0.1*0.0081*g*g/(2*np.pi)**4*f[:, None]**-5/(2*np.pi); out = []
+    for n in range(int(horas*3600/dt) + 1):
+        Hs = 4*np.sqrt(E.ravel() @ peso); e1 = E.sum(1)*dth
+        if n*dt % 3600 == 0: out.append((n*dt/3600, Hs, 1/f[e1.argmax()], e1))
+        Sin, Sds, S4 = fuentes(E, us, nl); d = dt*(Sin*E + Sds*E + S4)/(1 + dt*np.maximum(-(Sin + Sds), 0)); E = np.maximum(E + np.clip(d, -lim, lim), 0)
+    return out
+Ep = np.exp(-1.25*(0.1/F)**4)*F**-5*np.maximum(np.cos(TH), 0)**2*1e-5; S4 = fuentes(Ep, 1, True)[2]
+s4f = S4.sum(1)*dth; print(f"interacciones no lineales: energía neta {S4.ravel() @ peso/(abs(S4).ravel() @ peso):+.1e} de la que mueven;  ganan energía entre {f[s4f > 0].min():.3f} y {f[(s4f > 0) & (f < 0.1)].max():.3f} Hz con el pico en 0.100 Hz")
+U = 15; con, sin = crecer(U, 36, True), crecer(U, 36, False); print(f"\nviento de {U} m/s        con interacciones          sin interacciones\n   horas            Hs (m)    Tp (s)          Hs (m)    Tp (s)")
+for h in (1, 3, 6, 12, 24, 36): print(f"{h:6d}            {con[h][1]:6.2f}    {con[h][2]:6.1f}          {sin[h][1]:6.2f}    {sin[h][2]:6.1f}")
+print(f"mar completamente desarrollado (Pierson-Moskowitz): Hs = {0.24*U*U/g:.2f} m, Tp = {2*np.pi*U/(0.82*g):.1f} s")
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.3))
+for a, r, t in ((ax[0], con, "con interacciones"), (ax[1], sin, "sin interacciones")):
+    for h in (3, 6, 12, 24, 36): a.plot(f, r[h][3], label=f"{h} h")
+    a.set_xlim(0.04, 0.45); a.set_title(t, fontsize=10); a.set_xlabel("frecuencia (Hz)"); a.legend(fontsize=8)
+ax[0].set_ylabel("E(f) (m²/Hz)"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Con los tres términos, a las 24 horas hay 4.2 m y 9 s, y el crecimiento se va frenando hacia el mar completamente desarrollado. Sin las interacciones, la altura no pasa de un metro y luego disminuye. El viento alimenta sobre todo las frecuencias medias y altas, y allí el rompimiento se lleva la energía. Hace falta un mecanismo que la pase a frecuencias menores que la del pico, donde el viento apenas actúa: es lo que muestra la primera línea de la salida, y lo que se ve en la figura como un pico que se desplaza hacia la izquierda.</p>
+<p>De esto se sigue una advertencia para calibrar. La constante del rompimiento compensa los defectos del viento y de la DIA. No es una propiedad del mar, y un valor ajustado con una formulación del viento no sirve con otra.</p>
 
 <h2 id="refraccion">Asomeramiento y refracción</h2>
 <p>La relación de dispersión \(\sigma^2 = gk\tanh kh\) fija el número de onda en cada profundidad. De ella salen la celeridad \(c = \sigma/k\) y la velocidad de grupo \(c_g = nc\), con \(n = \tfrac12\left(1 + 2kh/\sinh 2kh\right)\). La parte de la ola que está en agua más honda avanza más deprisa, y la cresta gira hacia la zona de menor celeridad (p. 202). Sobre una playa recta con la profundidad disminuyendo en \(x\),</p>
@@ -171,6 +239,32 @@ plt.tight_layout(); plt.show()
 <p>Las olas empiezan a romper hacia los 4 m de profundidad, y desde ahí la altura queda ligada al fondo. El nivel medio baja unos centímetros antes del rompimiento y sube 15 cm cerca de la orilla. La fuerza a lo largo de la costa aparece solo donde las olas rompen: sin disipación, \(S_{xy}\) es constante, y la columna lo confirma con un 0.7 % de variación. Esa fuerza es la que genera la corriente litoral que transporta la arena.</p>
 <p>La última línea mide la incertidumbre del modelo de rompimiento. Cambiar \(\gamma\) entre 0.6 y 0.83, el intervalo que recoge Holthuijsen (p. 282), cambia la altura a 2 m de profundidad en un 35 %. En la zona de rompientes, este parámetro pesa más que cualquier error numérico de la tabla anterior.</p>
 
+<h2 id="litoral">La corriente litoral</h2>
+<p>La fuerza a lo largo de la costa, \(-dS_{xy}/dx\), se equilibra con la fricción del fondo y con la mezcla lateral:</p>
+$$-\frac{dS_{xy}}{dx} = \rho c_f\,\frac2\pi u_{orb}V - \frac{d}{dx}\left(\rho h\nu_t\frac{dV}{dx}\right).$$
+<p>La fricción está linealizada: \(\tfrac2\pi\) es el promedio de \(|\cos|\), y supone que la corriente es débil frente a la velocidad orbital \(u_{orb} = \tfrac H2\sqrt{g/h}\). Sin mezcla, y con olas que rompen con \(H = \gamma h\) sobre una playa plana de pendiente efectiva \(m\), se despeja a mano:</p>
+$$V = \frac{5\pi}{16}\,\frac{\gamma}{c_f}\,g\,m\,h\,\frac{\sin\theta}{c}.$$
+<p>La corriente crece en proporción a la profundidad y se corta de golpe en el rompimiento. Es la solución clásica de Longuet-Higgins. Una discontinuidad así no se observa, y la mezcla lateral, con \(\nu_t = N x\sqrt{gh}\), es la que la suaviza.</p>
+
+<div class="py" data-titulo="corriente litoral con distinta mezcla lateral"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+from scipy.linalg import solve_banded
+g, rho, gam, cf, tb = 9.81, 1025, 0.73, 0.01, 1/50; Hb, thb = 1.5, np.radians(12); hb = Hb/gam; s_c = np.sin(thb)/np.sqrt(g*hb); xb = hb/tb
+def corriente(N, n=600, nivel=True):                                  # x desde la orilla; olas monocromáticas que rompen con H = γh
+    x = np.linspace(0, 3*xb, n + 1); dx = x[1]; m = tb/(1 + 3*gam**2/8) if nivel else tb; xb2 = hb/m; h = np.maximum(m*x, 1e-3); H = np.where(x < xb2, gam*h, Hb*(hb/h)**0.25); th = np.arcsin(np.minimum(s_c*np.sqrt(g*h), 1))
+    P = rho*g*H**2/8*np.sqrt(g*h)*np.cos(th); Fy = np.gradient(P, dx)*s_c*(x < xb2); R = rho*cf*(2/np.pi)*0.5*H*np.sqrt(g/h)             # fuerza de las olas y fricción linealizada
+    nu = N*rho*h*np.sqrt(g*h)*x*(x > 0); nm = 0.5*(nu[1:] + nu[:-1])/dx**2; A = np.zeros((3, n + 1)); A[1] = R; A[1, :-1] += nm; A[1, 1:] += nm; A[0, 1:] = -nm; A[2, :-1] = -nm; b = Fy.copy(); A[1, 0] = 1; A[0, 1] = 0; b[0] = 0
+    return x/xb2, solve_banded((1, 1), A, b), P, Fy, dx, m, xb2
+x, V, P, Fy, dx, m, xb2 = corriente(0); i = np.searchsorted(x, 0.5); an = 5*np.pi/16*gam/cf*m*g*(m*x[i]*xb2)*s_c
+print(f"sin mezcla, a media zona de rompientes: numérica {V[i]:.3f} m/s, analítica {an:.3f} m/s;  fuerza total {Fy.sum()*dx:.0f} N/m, S_xy en el rompimiento {P[np.searchsorted(x, 1.0) - 1]*s_c:.0f} N/m")
+print("\n mezcla N     V máxima (m/s)    posición (x/x_b)    V en el rompimiento    V en 1.5 x_b    fricción total / fuerza total"); fig, ax = plt.subplots(figsize=(8, 3.2))
+for N in (0, 0.002, 0.005, 0.01, 0.02):
+    x, V, P, Fy, dx, m, xb2 = corriente(N); h = np.maximum(m*x*xb2, 1e-3); H = np.where(x < 1, gam*h, Hb*(hb/h)**0.25); fr = np.sum(rho*cf*(2/np.pi)*0.5*H*np.sqrt(g/h)*V)*dx
+    print(f"{N:7.3f}         {V.max():6.2f}              {x[V.argmax()]:5.2f}                {np.interp(1.0, x, V):6.2f}              {np.interp(1.5, x, V):5.2f}             {fr/(Fy.sum()*dx):.3f}"); ax.plot(x, V, label=f"N = {N}")
+ax.set_xlim(0, 2); ax.legend(fontsize=8); ax.set_xlabel("distancia a la orilla / anchura de la zona de rompientes"); ax.set_ylabel("corriente litoral (m/s)"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Con olas de 1.5 m y 12° en el rompimiento, la corriente es de medio a un metro por segundo. La mezcla cambia el perfil: baja el máximo a la mitad, lo mueve hacia la orilla y lleva corriente más allá del rompimiento. Lo que no cambia es la última columna. Integrada en toda la playa, la fricción equilibra exactamente a \(S_{xy}\) en el rompimiento, haya la mezcla que haya. Es una comprobación excelente para cualquier modelo, y la razón de que las fórmulas de transporte litoral total dependan solo de las olas en el rompimiento.</p>
+
 <h2 id="discretizacion">Dificultades de discretizar el espectro</h2>
 <p>Al repartir la energía en sectores, todo el oleaje de un sector viaja en la misma dirección. Lejos de una tormenta, los sectores se separan y aparecen manchas donde debería haber un campo continuo. Es el <strong>efecto rociador</strong> (<em>garden-sprinkler effect</em>; Holthuijsen, 2007, p. 176). Un esquema de primer orden lo oculta con su difusión; uno más exacto lo deja ver.</p>
 
@@ -236,6 +330,14 @@ db, eo = sp.symbols("d_b eta_o"); eb = -gam**2*db/16
 orilla = sp.solve(sp.Eq(eo, eb + K*(db + eo)), eo)[0]; print("sobreelevación en la orilla / d_b =", sp.simplify(orilla/db), "=", sp.N(orilla.subs({gam: 0.8, db: 1}), 3), "con γ = 0.8")
 </textarea></div>
 <p>La sobreelevación es un 19 % de la profundidad de rompimiento. Con olas que rompen a 4 m de profundidad, serían unos 75 cm. El cálculo de la práctica da menos porque el oleaje es irregular: cada ola rompe a una profundidad distinta y el empuje se reparte.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · La ley de Snel a partir del balance de acción</span>
+<p>Sobre una playa con \(h = h(x)\) y sin corriente, usa las ecuaciones de las trayectorias para demostrar que (a) \(\sigma\) es constante, (b) \(k\sin\theta\) es constante, y (c) la expresión general de \(c_\theta\) se reduce a la que se usó en la práctica.</p>
+<details><summary>Ver solución</summary>
+<p>(a) \(\Omega\) no depende del tiempo, así que \(d\omega/dt = 0\) a lo largo de la trayectoria, y sin corriente \(\omega = \sigma\).</p>
+<p>(b) \(\Omega\) no depende de \(y\), así que \(dk_y/dt = -\partial\Omega/\partial y = 0\). Como \(k_y = k\sin\theta\) y \(k = \sigma/c\), resulta \(\sin\theta/c\) constante.</p>
+<p>(c) La dirección perpendicular a la onda es \(\mathbf{m} = (-\sin\theta, \cos\theta)\), y \(\partial h/\partial m = -\sin\theta\,h'\). Queda \(c_\theta = \tfrac{\sin\theta}{k}\tfrac{\partial\sigma}{\partial h}h'\). Con \(k\) fijo, \(\sigma = kc\) y \(\partial\sigma/\partial h|_k = k\,\partial c/\partial h|_k\). Con \(\sigma\) fija, que es como se mide \(\partial c/\partial x\) en la playa, \(dk/dh = -(\partial\sigma/\partial h)/c_g\) y \(dc/dh = -\tfrac{\sigma}{k^2}\tfrac{dk}{dh} = \tfrac{c}{k\,c_g}\tfrac{\partial\sigma}{\partial h}\). Al sustituir, \(c_\theta = \tfrac{c_g}{c}\sin\theta\,\tfrac{\partial c}{\partial x}\).</p>
 </details></div>
 
 <h2 id="fuentes">Fuentes del módulo</h2>

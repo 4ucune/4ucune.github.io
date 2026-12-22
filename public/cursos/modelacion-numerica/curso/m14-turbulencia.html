@@ -23,8 +23,11 @@
     <li><a href="#intro">Lo que la malla no ve</a></li>
     <li><a href="#escalas">Escalas y costo de resolverlas todas</a></li>
     <li><a href="#reynolds">Promediar y perder información</a></li>
+    <li><a href="#energia">La ecuación de la energía turbulenta</a></li>
     <li><a href="#pared">Longitud de mezcla y ley de la pared</a></li>
     <li><a href="#dosec">Cierres de dos ecuaciones</a></li>
+    <li><a href="#constantes">De dónde salen las constantes</a></li>
+    <li><a href="#hastapared">Integrar hasta la pared: el modelo k-ω</a></li>
     <li><a href="#estrat">Estratificación y funciones de estabilidad</a></li>
     <li><a href="#columna">Práctica: una columna de agua</a></li>
     <li><a href="#kpp">KPP: prescribir la forma del perfil</a></li>
@@ -48,6 +51,9 @@
   <li>Escribir y discretizar los cierres \(k\)-\(\varepsilon\), \(k\)-\(\omega\) y GLS en una columna de agua.</li>
   <li>Explicar cómo actúa la estratificación sobre la mezcla y en qué se diferencia KPP de los cierres de dos ecuaciones.</li>
   <li>Decidir si un cierre calibrado en un flujo se puede trasladar a otro.</li>
+  <li>Deducir la ecuación de la energía turbulenta e identificar qué términos son exactos y cuáles se modelan.</li>
+  <li>Obtener las constantes de un cierre a partir de flujos simples y reconocer qué no reproducen.</li>
+  <li>Elegir entre funciones de pared e integrar hasta la pared.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m04-diferencias-finitas.html">04</a> (difusión implícita) y <a href="m12-fluidos.html">12</a> (canal con viscosidad variable). El curso <em>Transporte de sedimentos y dinámica costera</em> trata los cierres desde el punto de vista del sedimento; aquí interesa la implementación.</p>
 </div>
@@ -82,6 +88,21 @@ $$\overline{u\,w} = \overline{u}\,\overline{w} + \overline{u'w'}.$$
 <p>La más común es la de Boussinesq (no confundir con la aproximación de densidad del mismo nombre): los esfuerzos de Reynolds son proporcionales a la tasa de deformación del flujo medio, con una <strong>viscosidad turbulenta</strong> \(\nu_t\) (Pope, ec. 4.45, p. 93). En una columna de agua,</p>
 $$-\overline{u'w'} = \nu_t\frac{\partial\overline{u}}{\partial z},\qquad -\overline{w'b'} = \nu_b\frac{\partial\overline{b}}{\partial z}.$$
 <p>\(\nu_t\) no es una propiedad del fluido, sino del flujo. Supone que la turbulencia transporta en contra del gradiente local, y hay situaciones en que no ocurre, como la convección, donde los penachos atraviesan toda la capa.</p>
+
+<h2 id="energia">La ecuación de la energía turbulenta</h2>
+<p>Los cierres de una y dos ecuaciones no parten de una intuición, sino de una ecuación exacta. Se resta la ecuación media de la instantánea, lo que da una ecuación para \(u_i'\). Se multiplica por \(u_j'\), se suma la simétrica y se promedia. Resulta la ecuación de los esfuerzos de Reynolds (Pope, 2000, ec. 7.178, p. 315):</p>
+$$\frac{\overline{D}\,\overline{u_i'u_j'}}{Dt} = \underbrace{-\overline{u_i'u_k'}\frac{\partial\overline{u}_j}{\partial x_k} - \overline{u_j'u_k'}\frac{\partial\overline{u}_i}{\partial x_k}}_{\text{producción, exacta}} + \underbrace{\Pi_{ij}}_{\text{presión}} - \underbrace{\varepsilon_{ij}}_{\text{disipación}} - \underbrace{\frac{\partial T_{kij}}{\partial x_k}}_{\text{transporte}}.$$
+<p>La producción solo contiene cantidades que ya se conocen. Los otros tres términos traen incógnitas nuevas, y cada uno hace un trabajo distinto. La presión reparte la energía entre las tres componentes sin cambiar el total (Pope, p. 316). La disipación la convierte en calor. El transporte la mueve de sitio.</p>
+<p>La mitad de la traza es la ecuación de \(k\). La presión desaparece por continuidad, y con flotabilidad queda</p>
+$$\frac{\overline{D}k}{Dt} = \underbrace{-\overline{u'w'}\frac{\partial\overline{u}}{\partial z}}_{P} + \underbrace{\overline{w'b'}}_{B} - \varepsilon - \frac{\partial}{\partial z}\Big(\overline{w'k'} + \tfrac{1}{\rho_0}\overline{w'p'}\Big).$$
+<table class="tabla">
+<tr><th>Término</th><th>Qué se sustituye</th><th>Qué se supone</th></tr>
+<tr><td>\(P\)</td><td>\(\nu_t(\partial\overline{u}/\partial z)^2\)</td><td>esfuerzo alineado con la cizalla; \(P\) nunca puede ser negativa</td></tr>
+<tr><td>\(B\)</td><td>\(-\nu_bN^2\)</td><td>el flujo de densidad sigue el gradiente local</td></tr>
+<tr><td>transporte</td><td>\(-(\nu_t/\sigma_k)\,\partial k/\partial z\)</td><td>la turbulencia difunde su propia energía</td></tr>
+<tr><td>\(\varepsilon\)</td><td>\((c_\mu^0)^3k^{3/2}/\ell\)</td><td>la disipación la fijan los remolinos grandes; hace falta \(\ell\)</td></tr>
+</table>
+<p>Un modelo de <strong>esfuerzos de Reynolds</strong> resuelve las seis ecuaciones y conserva exacta la producción, a cambio de modelar \(\Pi_{ij}\). Si se desprecian en ellas la advección y el transporte, quedan ecuaciones algebraicas, y de su solución salen las funciones de estabilidad \(S_M\) y \(S_H\) de los cierres oceánicos. Esa es la procedencia de unas expresiones que, vistas en un manual, parecen un ajuste sin fundamento.</p>
 
 <h2 id="pared">Longitud de mezcla y ley de la pared</h2>
 <p>Dimensionalmente, \(\nu_t\) es una velocidad por una longitud. La hipótesis de <strong>longitud de mezcla</strong> de Prandtl toma \(\nu_t = \ell_m^2|\partial\overline{u}/\partial z|\), con \(\ell_m = \kappa z\) cerca de la pared (Pope, 2000, ec. 7.91, p. 289). Con la velocidad de fricción \(u_* = \sqrt{\tau/\rho}\) y las variables de pared \(u^+ = u/u_*\), \(z^+ = zu_*/\nu\), aparecen dos regiones:</p>
@@ -144,6 +165,68 @@ $$\nu_t = C_\mu\frac{k^2}{\varepsilon},\qquad \frac{D\varepsilon}{Dt} = \nabla\c
 $$\frac{\partial k}{\partial t} = \frac{\partial}{\partial z}\left(\frac{K_M}{\sigma_k}\frac{\partial k}{\partial z}\right) + P + B - \varepsilon,\qquad
 \frac{\partial\psi}{\partial t} = \frac{\partial}{\partial z}\left(\frac{K_M}{\sigma_\psi}\frac{\partial\psi}{\partial z}\right) + \frac{\psi}{k}(c_1P + c_3B - c_2\varepsilon),$$
 <p>donde \(P = K_MM^2\) es la producción por cizalla y \(B = -K_HN^2\), el efecto de la flotabilidad. Con \((p, m, n) = (3, \tfrac32, -1)\) es \(k\)-\(\varepsilon\); con \((-1, \tfrac12, -1)\), \(k\)-\(\omega\); con \((0, 1, 1)\), el \(k\)-\(k\ell\) de Mellor y Yamada (1982), que además necesita una función de pared (tabla 1, p. 87).</p>
+
+<h2 id="constantes">De dónde salen las constantes</h2>
+<p>Las constantes de \(k\)-\(\varepsilon\) se fijan con flujos tan simples que el modelo tiene solución a mano:</p>
+<ul>
+  <li><strong>Decaimiento detrás de una rejilla.</strong> Sin producción, \(\dot k = -\varepsilon\) y \(\dot\varepsilon = -C_{\varepsilon2}\varepsilon^2/k\). La solución es \(k \propto t^{-n}\) con \(n = 1/(C_{\varepsilon2} - 1)\) (Pope, 2000, ec. 10.59, p. 376). El experimento fija \(C_{\varepsilon2}\).</li>
+  <li><strong>Capa logarítmica.</strong> Relaciona \(C_{\varepsilon1}\), \(C_{\varepsilon2}\), \(\sigma_\varepsilon\) y \(\kappa\) (ejercicio 1), y \(C_\mu = (u_*^2/k)^2\).</li>
+  <li><strong>Cizalla homogénea.</strong> No quedan constantes libres: es una comprobación. El modelo predice un cociente fijo \(P/\varepsilon = (C_{\varepsilon2} - 1)/(C_{\varepsilon1} - 1)\) (ec. 10.62, p. 377).</li>
+</ul>
+
+<div class="py" data-titulo="decaimiento y cizalla homogénea con k-ε"><textarea>
+import numpy as np
+from scipy.integrate import solve_ivp
+Cmu, C1, C2 = 0.09, 1.44, 1.92
+# 1. decaimiento detrás de una rejilla: sin producción, k ~ t^-n
+s = solve_ivp(lambda t, y: [-y[1], -C2*y[1]**2/y[0]], (0, 1e4), [1, 1], rtol=1e-9, atol=1e-14, dense_output=True); a, b = s.sol(1e3)[0], s.sol(1e4)[0]
+print(f"decaimiento: exponente n = {-np.log10(b/a):.3f};  1/(C2 - 1) = {1/(C2 - 1):.3f};  para n = 1.3 haría falta C2 = {1 + 1/1.3:.2f}")
+# 2. cizalla homogénea S constante: k y ε crecen, pero P/ε y Sk/ε tienden a un valor fijo
+print("\ncizalla homogénea     Sk/ε inicial    P/ε a St = 5     St = 15     St = 40     Sk/ε final")
+for r0 in (1, 3, 10):
+    def f(t, y): k, e = y; P = Cmu*k*k/e; return [P - e, (C1*P - C2*e)*e/k]              # tiempo en unidades de 1/S
+    s = solve_ivp(f, (0, 40), [1, 1/r0], rtol=1e-9, dense_output=True); q = lambda t: Cmu*(s.sol(t)[0]/s.sol(t)[1])**2
+    print(f"                          {r0:4.0f}          {q(5):8.3f}      {q(15):8.3f}    {q(40):8.3f}      {s.sol(40)[0]/s.sol(40)[1]:7.3f}")
+print(f"equilibrio teórico: P/ε = (C2 - 1)/(C1 - 1) = {(C2 - 1)/(C1 - 1):.3f},  Sk/ε = {np.sqrt((C2 - 1)/(C1 - 1)/Cmu):.3f}")
+</textarea></div>
+<p>El modelo no acierta en ninguno de los dos. El valor estándar 1.92 da un exponente de 1.09, cuando la mayoría de las medidas son compatibles con 1.3, que pediría 1.77 (Pope, pp. 376 y 382). Y el cociente 2.09 es bastante mayor que el observado (p. 377). No es un descuido. Las constantes son un compromiso entre flujos que piden valores distintos, y por eso un ajuste que mejora un caso empeora otro.</p>
+
+<h2 id="hastapared">Integrar hasta la pared: el modelo k-ω</h2>
+<p>Las funciones de pared evitan resolver la subcapa viscosa. La alternativa es bajar con la malla hasta \(z^+ \lt 1\), y entonces importa cómo se comporta el cierre donde \(k \to 0\). En \(k\)-\(\varepsilon\), el sumidero \(\varepsilon^2/k\) es singular y hacen falta funciones de amortiguamiento añadidas. El \(k\)-\(\omega\) no divide por \(k\) (Wilcox, 2006, ecs. 4.36-4.42, pp. 126-127):</p>
+$$\frac{Dk}{Dt} = P - \beta^*k\omega + \frac{\partial}{\partial z}\left[\left(\nu + \sigma^*\frac{k}{\omega}\right)\frac{\partial k}{\partial z}\right],\qquad
+\frac{D\omega}{Dt} = \alpha\frac{\omega}{k}P - \beta\omega^2 + \frac{\sigma_d}{\omega}\frac{\partial k}{\partial z}\frac{\partial\omega}{\partial z} + \frac{\partial}{\partial z}\left[\left(\nu + \sigma\frac{k}{\omega}\right)\frac{\partial\omega}{\partial z}\right].$$
+<p>Junto a la pared, la difusión viscosa equilibra a la destrucción: \(\nu\omega'' = \beta\omega^2\), cuya solución es \(\omega = 6\nu/(\beta z^2)\). Es infinita en la pared, así que en la práctica se impone ese valor en los primeros nodos. La versión de 2006 añade a la de 1988 el término cruzado \(\sigma_d\), que solo actúa si es positivo, y un límite al esfuerzo, \(\nu_t = k/\max(\omega, \tfrac78|\partial_z\overline{u}|/\sqrt{\beta^*})\).</p>
+
+<div class="py" data-titulo="k-ω integrado hasta la pared en un canal"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+from scipy.linalg import solve_banded
+from scipy.optimize import brentq
+bs = 0.09; version = {1988: (5/9, 3/40, 0.5, 0.5, 0, 0), 2006: (13/25, 0.0708, 0.5, 0.6, 1/8, 7/8)}   # α, β, σ, σ*, σd, C_lim
+def canal(Re, n=120, y1=0.2, v=2006, its=400):                                # medio canal en variables de pared; integra hasta la pared
+    al, be, sg, ss, sd, cl = version[v]
+    r = brentq(lambda r: y1*(r**(n - 1) - 1)/(r - 1) - Re, 1.0001, 1.5); y = np.r_[0, y1*(r**np.arange(1, n) - 1)/(r - 1)]; yc = 0.5*(y[1:] + y[:-1]); dy = np.diff(y)
+    vol = np.r_[0.5*dy[0], 0.5*(dy[1:] + dy[:-1]), 0.5*dy[-1]]; k = np.minimum(0.05*y, 3.0)*np.exp(-y/Re); w = 1/np.maximum(0.41*0.3*y, 1e-3) + 6/(be*np.maximum(y, y1)**2); nt = k/w
+    def implicito(phi, D, fuente, sumidero, fijos, dt):                # (1/dt + sumidero) φ - (D φ')' = φ/dt + fuente; flujo nulo en el centro
+        a = D/dy; A = np.zeros((3, n)); A[1] = 1/dt + sumidero; A[1, :-1] += a/vol[:-1]; A[1, 1:] += a/vol[1:]; A[0, 1:] = -a/vol[:-1]; A[2, :-1] = -a/vol[1:]; b = phi/dt + fuente
+        for i, v in fijos: A[1, i] = 1; b[i] = v; A[0, i + 1] = 0; A[2, i - 1] = 0 if i else A[2, i - 1]
+        return solve_banded((1, 1), A, b)
+    for it in range(its):
+        nf = 0.5*(nt[1:] + nt[:-1]); kw = k/w; kf = 0.5*(kw[1:] + kw[:-1]); dU = (1 - yc/Re)/(1 + nf); cruz = sd/w*np.maximum(np.gradient(k, y)*np.gradient(w, y), 0); S2 = np.interp(y, yc, dU)**2; dt = 0.5/np.maximum(bs*w, 1e-6)*10
+        k2 = implicito(k, 1 + ss*kf, nt*S2, bs*w, [(0, 0.0)], dt); w = implicito(w, 1 + sg*kf, al*S2*nt/np.maximum(kw, 1e-30) + cruz, be*w, [(i, 6/(be*max(y[i], y1)**2)) for i in range(3)], dt); k2 = np.maximum(k2, 0)
+        cambio = abs(k2 - k).max(); k = k2; nt = k/np.maximum(w, cl*np.sqrt(S2/bs))
+        if cambio < 1e-7: break
+    U = np.r_[0, np.cumsum(dy*(1 - yc/Re)/(1 + 0.5*(nt[1:] + nt[:-1])))]; return y, U, k, nt, it
+print("versión    Re_τ    iteraciones   U+ en el centro   ley log en el centro    B a z+ = 100   k+ máximo   en z+"); fig, ax = plt.subplots(1, 2, figsize=(11, 3.4))
+for v, Re in ((1988, 2000), (2006, 395), (2006, 2000), (2006, 10000)):
+    y, U, k, nt, it = canal(Re, v=v); B = np.interp(100, y, U) - np.log(100)/0.41
+    print(f"  {v}  {Re:6d}     {it:5d}          {U[-1]:6.2f}             {np.log(Re)/0.41 + 5.2:6.2f}             {B:5.2f}         {k.max():5.2f}      {y[k.argmax()]:4.0f}"); ax[0].semilogx(y[1:], U[1:], label=f"{v}, Re = {Re}"); ax[1].plot(y/Re, nt/Re, label=f"{v}, Re = {Re}")
+z = np.logspace(-0.5, 4, 100); ax[0].semilogx(z, np.where(z < 11, z, np.log(z)/0.41 + 5.2), "k--", lw=1, label="leyes de pared"); ax[0].legend(fontsize=8); ax[0].set_xlabel("z⁺"); ax[0].set_ylabel("u⁺")
+s = np.linspace(0, 1, 50); ax[1].plot(s, 0.41*s*(1 - s), "k--", lw=1, label="parábola"); ax[1].legend(fontsize=8); ax[1].set_xlabel("z/h"); ax[1].set_ylabel("ν_t / (u* h)"); plt.tight_layout(); plt.show()
+print("\nprimer punto y malla, Re = 2000:   z+ del primer punto    puntos    U+ en el centro    B")
+for y1, n in ((0.2, 120), (1, 120), (3, 120), (0.2, 40), (0.2, 240)): y, U, *_ = canal(2000, n, y1); print(f"                                        {y1:4.1f}             {n:4d}         {U[-1]:6.2f}        {np.interp(100, y, U) - np.log(100)/0.41:5.2f}")
+</textarea></div>
+<p>La subcapa, la transición y la capa logarítmica salen de las ecuaciones, sin función de amortiguamiento. La constante de la ley logarítmica no se impone en ninguna parte, y resulta 5.0 con la versión de 1988 y de 5.25 a 5.45 con la de 2006. Wilcox (tabla 4.8, p. 177) da 5.1 y 5.5, e indica para el \(k\)-\(\varepsilon\) sin amortiguamiento un valor de −2.2: inservible sin función de pared.</p>
+<p>La segunda tabla da la regla práctica. Con el primer punto en \(z^+ = 1\) o menos, el resultado casi no depende de la malla, y 40 puntos bien repartidos bastan. Con \(z^+ = 3\) la constante cae a 3.95 y el esfuerzo de pared se falsea. En una corriente de marea, \(z^+ = 1\) son centésimas de milímetro, y el fondo es rugoso. Por eso los modelos costeros siguen usando funciones de pared con \(z_0\), y este camino queda para la ingeniería y para estudios de detalle de la capa de fondo.</p>
 
 <h2 id="estrat">Estratificación y funciones de estabilidad</h2>
 <p>En agua estratificada, mezclar cuesta energía: hay que levantar agua densa. El efecto entra por dos vías. En las ecuaciones de \(k\) y \(\psi\), \(B\) es negativo y resta energía. En la viscosidad, las <strong>funciones de estabilidad</strong> \(S_M\) y \(S_H\) reducen la eficacia de los remolinos: \(K_M = \sqrt{2k}\,\ell S_M\), \(K_H = \sqrt{2k}\,\ell S_H\), con \(S_M\) y \(S_H\) dependientes de \(G_h = -N^2\ell^2/2k\). El bloque usa las de Kantha y Clayson en la versión de Warner y otros (2005, ecs. 30-33, p. 90). Además, la longitud se limita con \(\ell^2 \le 0.56\,k/N^2\) (ec. 42, p. 92).</p>
@@ -325,14 +408,23 @@ for c in (-1.0, -0.8, -0.52, -0.45): print(f" {c:5.2f}   {Ri_eq(c)[0]:.3f}   {Ri
 <p>Con \(c_3 = -0.52\) resulta 0.20, no 0.25. No es un error: Umlauf y Burchard trabajan con otras funciones de estabilidad, y cada conjunto pide su propio \(c_3\). La última columna explica además la tabla de Kato-Phillips. Con −0.52, el equilibrio cae casi exactamente en el límite de longitud, \(G_h = -0.28\). Si \(c_3\) aumenta, el equilibrio queda fuera del límite y manda el límite; por eso el resultado dejó de cambiar.</p>
 </details></div>
 
+<div class="ej"><span class="t">Problema 2 · La constante de Smagorinsky</span>
+<p>En LES, el modelo de Smagorinsky toma \(\nu_r = (C_S\Delta)^2S\), y la energía que pasa a las escalas no resueltas es \(\nu_rS^2\). Supón que el corte está en el rango inercial, con \(E(k) = C\varepsilon^{2/3}k^{-5/3}\) y \(C = 1.5\), en el número de onda \(\pi/\Delta\). Deduce \(C_S\). ¿Por qué hay que reducirla junto a una pared?</p>
+<details><summary>Ver solución</summary>
+<p>La deformación resuelta es \(S^2 = \int_0^{\pi/\Delta}2k^2E\,dk = \tfrac32C\varepsilon^{2/3}(\pi/\Delta)^{4/3}\). En equilibrio, lo transferido es la disipación: \(\varepsilon = (C_S\Delta)^2S^3\). Al sustituir, \(\varepsilon\) y \(\Delta\) se cancelan:</p>
+$$C_S = \frac1\pi\left(\frac{2}{3C}\right)^{3/4} = 0.17.$$
+<p>El valor es independiente de la malla y del Reynolds, siempre que el corte esté en el rango inercial. Junto a la pared no lo está: los remolinos grandes miden una fracción de \(z\), menos que \(\Delta\), y el modelo daría una viscosidad enorme en la subcapa. Se corrige limitando la longitud con \(\kappa z\) o con un amortiguamiento de Van Driest.</p>
+</details></div>
+
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
   <li>Large, W. G., McWilliams, J. C. y Doney, S. C. (1994). Oceanic vertical mixing: a review and a model with a nonlocal boundary layer parameterization. <em>Reviews of Geophysics</em>, 32(4), 363-403.</li>
   <li>Launder, B. E. y Spalding, D. B. (1974). The numerical computation of turbulent flows. <em>Computer Methods in Applied Mechanics and Engineering</em>, 3, 269-289.</li>
   <li>Mellor, G. L. y Yamada, T. (1982). Development of a turbulence closure model for geophysical fluid problems. <em>Reviews of Geophysics and Space Physics</em>, 20(4), 851-875.</li>
-  <li>Pope, S. B. (2000). <em>Turbulent Flows</em>. Cambridge University Press. Caps. 4, 7, 9, 10 y 13.</li>
+  <li>Pope, S. B. (2000). <em>Turbulent Flows</em>. Cambridge University Press. Caps. 4, 5, 7, 9, 10 y 13.</li>
   <li>Umlauf, L. y Burchard, H. (2003). A generic length-scale equation for geophysical turbulence models. <em>Journal of Marine Research</em>, 61(2), 235-265.</li>
   <li>Warner, J. C., Sherwood, C. R., Arango, H. G. y Signell, R. P. (2005). Performance of four turbulence closure models implemented using a generic length scale method. <em>Ocean Modelling</em>, 8, 81-113.</li>
+  <li>Wilcox, D. C. (2006). <em>Turbulence Modeling for CFD</em>, 3.ª ed. DCW Industries, La Cañada. Cap. 4.</li>
 </ul>
 
 <div class="pie-mod"><a href="m13-incompresible.html">← 13 · Flujo incompresible</a><a href="m15-arakawa.html">15 · Retículas de Arakawa →</a></div>

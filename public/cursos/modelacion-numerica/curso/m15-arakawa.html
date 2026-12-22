@@ -28,6 +28,8 @@
     <li><a href="#ajuste">Práctica: ajuste geostrófico</a></li>
     <li><a href="#eleccion">Qué retícula elegir</a></li>
     <li><a href="#jacobiano">Energía, enstrofía y el jacobiano de Arakawa</a></li>
+    <li><a href="#vectorial">Aguas someras no lineales en la retícula C</a></li>
+    <li><a href="#triangulos">La retícula C sobre triángulos y hexágonos</a></li>
     <li><a href="#problemas">Problemas</a></li>
     <li><a href="#fuentes">Fuentes del módulo</a></li>
   </ol>
@@ -46,6 +48,8 @@
   <li>Obtener la relación de dispersión discreta de cada retícula y leer en ella la velocidad de grupo.</li>
   <li>Elegir una retícula según el radio de deformación y el tamaño de celda.</li>
   <li>Explicar qué conserva el jacobiano de Arakawa y para qué sirve.</li>
+  <li>Deducir la relación de dispersión de cualquier retícula con los factores de Fourier.</li>
+  <li>Escribir el término no lineal de forma que conserve la energía o la enstrofía, y demostrarlo.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m06-estabilidad.html">06</a> (análisis de Fourier de un esquema) y <a href="m13-incompresible.html">13</a> (malla escalonada). De <em>Oceanografía dinámica I</em> se usan las aguas someras con rotación, el radio de deformación y el ajuste geostrófico. El modelo del proyecto de aquel curso emplea una malla C; aquí se justifica esa elección.</p>
 </div>
@@ -98,6 +102,13 @@ $$\begin{aligned}
 \text{C:}\quad (\omega/f)^2 &= \cos^2\tfrac{kd}{2} + 4(R/d)^2\sin^2\tfrac{kd}{2}, & \text{D:}\quad (\omega/f)^2 &= \cos^2\tfrac{kd}{2} + (R/d)^2\sin^2 kd.
 \end{aligned}$$
 <p>Lo decisivo es la pendiente de la curva, la <strong>velocidad de grupo</strong> \(\partial\omega/\partial k\). Donde vale cero, la energía se queda quieta; donde es negativa, viaja al revés.</p>
+
+<h3>Cómo se obtienen</h3>
+<p>Basta con tres reglas. Aplicados a \(e^{ikx}\), los operadores discretos multiplican la onda por un factor:</p>
+$$\text{diferencia entre vecinos: } \frac{2i}{d}\sin\frac{kd}{2},\qquad \text{diferencia a dos celdas: } \frac{i}{d}\sin kd,\qquad \text{promedio de dos: } \cos\frac{kd}{2}.$$
+<p>En cada retícula se cuenta qué operador necesita cada término. Si \(\mathcal{D}\) es el módulo del factor de la derivada, el mismo en el gradiente que en la divergencia, y \(\mathcal{M}\) el de Coriolis, eliminar \(u\), \(v\) y \(\eta\) da</p>
+$$\omega^2 = f^2\mathcal{M}^2 + gH\left(\mathcal{D}_x^2 + \mathcal{D}_y^2\right),$$
+<p>además de la solución \(\omega = 0\), el modo geostrófico. En la A, \(\mathcal{D} = \sin(kd)/d\) y \(\mathcal{M} = 1\). En la C, \(\mathcal{D} = 2\sin(kd/2)/d\), pero Coriolis promedia en \(x\) y en \(y\): \(\mathcal{M} = \cos(kd/2)\cos(ld/2)\). En la B, el gradiente en \(x\) promedia en \(y\), y \(\mathcal{D}_x = 2\sin(kd/2)\cos(ld/2)/d\). Ese coseno es el que en dos dimensiones estropea la B.</p>
 
 <div class="demo" id="demo-disp">
   <div class="t">Frecuencia de las ondas de gravedad-inerciales según la retícula, en una dimensión</div>
@@ -220,6 +231,55 @@ plt.tight_layout(); plt.show()
 <p>Las tres primeras columnas anticipan el resultado. La forma directa no conserva nada y explota en el tiempo 13.4, aunque el paso es pequeño: la inestabilidad es no lineal y reducir \(\Delta t\) no la evita. La segunda conserva la enstrofía y pierde un 21 % de la energía. La tercera conserva la energía, pero la enstrofía se multiplica por seis, señal de que se está acumulando ruido en las escalas de la malla. El promedio de Arakawa conserva las dos y sigue estable sin ninguna viscosidad.</p>
 <p>En un modelo de aguas someras se busca lo mismo con esquemas para el término de vorticidad que conservan energía, enstrofía o ambas. La advección disipativa de los módulos 07 y 09 es la alternativa: también es estable, pero gasta energía donde hay gradientes fuertes. En simulaciones de días con fricción importante, la diferencia es menor. En simulaciones de remolinos durante meses, decide el resultado.</p>
 
+<h2 id="vectorial">Aguas someras no lineales en la retícula C</h2>
+<p>En un modelo real no se resuelve la ecuación de vorticidad, sino la de cantidad de movimiento. Conviene escribirla en <strong>forma vectorial invariante</strong> (Vallis, 2017, sec. 2.2.6, p. 66). Con la vorticidad potencial \(q = (f + \zeta)/h\) y los caudales \(U = hu\), \(V = hv\),</p>
+$$\frac{\partial u}{\partial t} = qV - \frac{\partial}{\partial x}\left(g\eta + \frac{u^2 + v^2}{2}\right),\qquad \frac{\partial v}{\partial t} = -qU - \frac{\partial}{\partial y}\left(g\eta + \frac{u^2 + v^2}{2}\right).$$
+<p>Coriolis y la advección quedan en un solo término, \(q\,\hat{\mathbf z}\times h\mathbf{u}\), que es perpendicular al flujo y no hace trabajo. En la retícula C, \(q\) está en las esquinas, \(U\) y \(V\) en las caras, y hay que promediar. El orden de los promedios decide qué se conserva. Con \(\overline{\,\cdot\,}^x\) el promedio entre dos vecinos en \(x\),</p>
+$$\text{(E)}\quad \overline{\,q\,\overline{V}^x\,}^y,\quad -\overline{\,q\,\overline{U}^y\,}^x\qquad\qquad \text{(Z)}\quad \overline{q}^y\,\overline{V}^{xy},\quad -\overline{q}^x\,\overline{U}^{xy}.$$
+<p>La primera conserva la energía. La demostración es una línea: al multiplicar por \(U\) y por \(V\) y sumar en toda la malla, los promedios se pueden pasar de un factor a otro, y las dos contribuciones son \(\sum q\,\overline{V}^x\,\overline{U}^y\) y su opuesta. La segunda conserva la enstrofía potencial \(\tfrac12\sum hq^2\), porque equivale a transportar \(q\) con diferencias centradas y el caudal de la continuidad. Ninguna de las dos conserva ambas. Para eso hacen falta más puntos, como en el jacobiano de Arakawa.</p>
+<p>El bloque las compara con la forma advectiva directa, \(\mathbf{u}\cdot\nabla\mathbf{u}\) con diferencias centradas, en un flujo turbulento y sin viscosidad.</p>
+
+<div class="py" data-titulo="tres formas del término no lineal en la retícula C"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+n, g, f, H = 32, 1.0, 1.0, 1.0; d = 0.25; e = lambda a: np.roll(a, -1, 0); o = lambda a: np.roll(a, 1, 0); N = lambda a: np.roll(a, -1, 1); S = lambda a: np.roll(a, 1, 1)
+def flujos(h, u, v):                                                  # h en centros; u en la cara oeste; v en la cara sur; q en la esquina suroeste
+    hu, hv = 0.5*(h + o(h)), 0.5*(h + S(h)); hq = 0.25*(h + o(h) + S(h) + o(S(h))); q = (f + (v - o(v))/d - (u - S(u))/d)/hq; return hu*u, hv*v, q, hq
+def tend(z, forma):
+    h, u, v = z; U, V, q, hq = flujos(h, u, v); ht = -(e(U) - U + N(V) - V)/d
+    if forma == "advectiva":                                           # u·∇u con diferencias centradas y f promediada
+        vu = 0.25*(v + o(v) + N(v) + o(N(v))); uv = 0.25*(u + e(u) + S(u) + e(S(u)))
+        return np.array([ht, -u*(e(u) - o(u))/(2*d) - vu*(N(u) - S(u))/(2*d) + f*vu - g*(h - o(h))/d, -uv*(e(v) - o(v))/(2*d) - v*(N(v) - S(v))/(2*d) - f*uv - g*(h - S(h))/d])
+    B = g*h + 0.25*(u*u + e(u)**2) + 0.25*(v*v + N(v)**2)
+    if forma == "energía": Fu = 0.5*(q*0.5*(V + o(V)) + N(q)*0.5*(N(V) + o(N(V)))); Fv = 0.5*(q*0.5*(U + S(U)) + e(q)*0.5*(e(U) + e(S(U))))
+    else: Fu = 0.5*(q + N(q))*0.25*(V + o(V) + N(V) + o(N(V))); Fv = 0.5*(q + e(q))*0.25*(U + S(U) + e(U) + e(S(U)))
+    return np.array([ht, Fu - (B - o(B))/d, -Fv - (B - S(B))/d])
+def integrales(z):
+    h, u, v = z; U, V, q, hq = flujos(h, u, v); return np.array([np.sum(g*h*h/2 + U*u/2 + V*v/2) - g*H*H/2*n*n, np.sum(hq*q*q/2) - f*f/(2*H)*n*n])
+rng = np.random.default_rng(3); k = 2*np.pi*np.fft.fftfreq(n); K = np.hypot(*np.meshgrid(k, k, indexing="ij"))
+psi = np.fft.ifft2(np.fft.fft2(rng.standard_normal((n, n)))*np.exp(-((K - 0.6)/0.2)**2)).real; psi *= 0.8/np.abs(np.gradient(psi, d)[0]).max()
+z0 = np.array([H + f/g*0.25*(psi + e(psi) + N(psi) + e(N(psi))), -(N(psi) - psi)/d, (e(psi) - psi)/d]); I0 = integrales(z0)
+print("forma          dE/dt relativa    dZ/dt relativa      E/E₀ final    Z/Z₀ final    duración"); fig, ax = plt.subplots(1, 4, figsize=(13, 3)); ax[0].imshow(flujos(*z0)[2], cmap="RdBu_r", vmin=0, vmax=2); ax[0].set_title("vorticidad potencial inicial", fontsize=9)
+for a, forma in zip(ax[1:], ("advectiva", "energía", "enstrofía")):
+    eps = 1e-5; TF = 150; T = tend(z0, forma); dI = (integrales(z0 + eps*T) - integrales(z0 - eps*T))/(2*eps)/I0; z = z0.copy(); dt = 0.1; t = 0
+    while t < TF and np.isfinite(z).all() and abs(z).max() < 5:
+        k1 = tend(z, forma); k2 = tend(z + dt/2*k1, forma); k3 = tend(z + dt/2*k2, forma); zn = z + dt/6*(k1 + 2*k2 + 2*k3 + tend(z + dt*k3, forma)); t += dt; zv, z = z, zn
+    if not (np.isfinite(z).all() and abs(z).max() < 5): z = zv
+    R = integrales(z)/I0; print(f"{forma:12s}     {dI[0]:+.1e}          {dI[1]:+.1e}         {R[0]:7.3f}      {R[1]:7.2f}       {t:5.1f}{'  (inestable)' if t < TF - 0.1 else ''}"); a.imshow(flujos(*z)[2], cmap="RdBu_r", vmin=0, vmax=2); a.set_title(f"{forma}, t = {t:.0f}", fontsize=9)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Las dos primeras columnas comprueban la demostración: la tendencia de la cantidad protegida es cero hasta el redondeo. La simulación larga muestra cuál importa más. La forma advectiva acaba siendo inestable. La que conserva la energía también lo es, y antes: la energía no crece, pero se acumula en las escalas de la malla, la enstrofía se multiplica por seis y el cálculo termina rompiéndose. La que conserva la enstrofía llega al final con un 3 % menos de energía. En flujos casi bidimensionales, la enstrofía es la que controla el ruido.</p>
+<p>Con amplitudes menores, las tres pueden sobrevivir mucho tiempo. Que un modelo sea estable en una prueba suave no demuestra que lo sea en un temporal.</p>
+
+<h2 id="triangulos">La retícula C sobre triángulos y hexágonos</h2>
+<p>La idea de la C se traslada a cualquier malla: el nivel en el centro y la velocidad normal en cada cara. Lo que no se traslada es la cuenta de incógnitas. En el continuo, cada número de onda tiene tres modos: dos ondas de gravedad-inerciales y un modo geostrófico. Eso pide dos componentes de velocidad por cada nivel. Con las relaciones del módulo <a href="m08-mallas.html">08</a>:</p>
+<table class="tabla">
+<tr><th>Celdas</th><th>Caras por celda</th><th>Consecuencia</th></tr>
+<tr><td>cuadriláteros</td><td>2</td><td>la proporción correcta</td></tr>
+<tr><td>triángulos</td><td>1.5</td><td>sobran niveles: aparecen ondas de gravedad sin equivalente físico, un ruido de tablero en la divergencia</td></tr>
+<tr><td>hexágonos</td><td>3</td><td>sobran velocidades: aparecen modos geostróficos de más, un ruido en la vorticidad</td></tr>
+</table>
+<p>Ningún esquema evita un modo que viene de la cuenta: solo puede hacerlo inofensivo o amortiguarlo. Los modelos costeros de triángulos toman decisiones distintas. FVCOM pone las dos componentes de la velocidad en el centro del triángulo y el nivel en los vértices, con cuatro componentes por nivel. Es la proporción contraria: sobran velocidades.</p>
+
 <h2 id="problemas">Problemas</h2>
 
 <div class="ej"><span class="t">Ejercicio 1 · Coriolis con f variable</span>
@@ -250,6 +310,14 @@ for nombre, c in casos.items(): print(f"{nombre:36s} c = {c:5.2f} m/s   R = {c/f
 <p>Con celdas de 500 m, el cociente es al menos 27 en los tres casos. La C es la elección natural para un modelo costero, y sus defectos con Coriolis no se notan. El océano global con celdas de 1° (unos 110 km) está en otra situación: en latitudes altas, donde \(f\) es mayor y la celeridad menor, el primer modo baroclínico no se resuelve.</p>
 </details></div>
 
+<div class="ej"><span class="t">Problema 2 · Velocidad de grupo en la retícula C</span>
+<p>(a) A partir de la dispersión de la C en una dimensión, calcula \(\omega\) en \(kd = \pi\). (b) Demuestra que la velocidad de grupo cambia de signo en todo el intervalo cuando \(R/d\) pasa por 1/2. (c) Interpreta el caso \(R/d = 1/2\).</p>
+<details><summary>Ver solución</summary>
+<p>(a) \((\omega/f)^2 = \cos^2\tfrac{\pi}{2} + 4(R/d)^2 = 4(R/d)^2\).</p>
+<p>(b) Con \(s = \sin^2(kd/2)\), \((\omega/f)^2 = 1 + \left[4(R/d)^2 - 1\right]s\). Como \(s\) crece con \(k\) en \((0, \pi/d)\), la frecuencia crece si \(R/d \gt 1/2\) y decrece si \(R/d \lt 1/2\).</p>
+<p>(c) Con \(R/d = 1/2\), \(\omega = f\) para todas las ondas. La velocidad de grupo es nula: ninguna perturbación se propaga, y el ajuste geostrófico no puede completarse. Es el origen del criterio \(R/d \gt 1/2\).</p>
+</details></div>
+
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
   <li>Arakawa, A. y Lamb, V. R. (1977). Computational design of the basic dynamical processes of the UCLA general circulation model. <em>Methods in Computational Physics</em>, 17, 173-265.</li>
@@ -257,6 +325,7 @@ for nombre, c in casos.items(): print(f"{nombre:36s} c = {c:5.2f} m/s   R = {c/f
   <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics with Applications to Geophysics</em>, 2.ª ed. Springer. Cap. 4.</li>
   <li>Haidvogel, D. B. y Beckmann, A. (1999). <em>Numerical Ocean Circulation Modeling</em>. Imperial College Press. Cap. 3.</li>
   <li>Mesinger, F. y Arakawa, A. (1976). <em>Numerical Methods Used in Atmospheric Models</em>. GARP Publications Series 17, vol. I. Cap. 3.</li>
+  <li>Vallis, G. K. (2017). <em>Atmospheric and Oceanic Fluid Dynamics</em>, 2.ª ed. Cambridge University Press. Cap. 2.</li>
 </ul>
 
 <div class="pie-mod"><a href="m14-turbulencia.html">← 14 · Turbulencia y cierres</a><a href="m16-ondas.html">16 · Ondas y propagación →</a></div>

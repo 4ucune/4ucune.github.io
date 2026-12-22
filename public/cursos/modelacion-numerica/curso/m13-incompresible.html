@@ -23,8 +23,11 @@
     <li><a href="#intro">La presión que no tiene ecuación</a></li>
     <li><a href="#malla">Dónde poner la presión</a></li>
     <li><a href="#proyeccion">El método de proyección</a></li>
+    <li><a href="#tiempo">Cuánto error introduce separar las etapas</a></li>
     <li><a href="#cavidad">La cavidad con tapa móvil</a></li>
     <li><a href="#simple">SIMPLE y PISO</a></li>
+    <li><a href="#bloques">Un marco común: la factorización por bloques</a></li>
+    <li><a href="#colocadas">Mallas colocadas: la interpolación de Rhie y Chow</a></li>
     <li><a href="#canal">Entradas, salidas y balance de masa</a></li>
     <li><a href="#superficie">De la presión a la superficie libre</a></li>
     <li><a href="#problemas">Problemas</a></li>
@@ -45,12 +48,15 @@
   <li>Describir SIMPLE y PISO, y decir cuándo conviene cada familia.</li>
   <li>Imponer paredes, entradas y salidas sin romper el balance de masa.</li>
   <li>Comparar un resultado con datos publicados, distinguiendo el error de malla de un error de programación.</li>
+  <li>Medir el error de separar velocidad y presión, y elegir entre las versiones de Chorin, incremental y rotacional.</li>
+  <li>Deducir proyección, SIMPLE, SIMPLEC y PISO como aproximaciones de un mismo complemento de Schur.</li>
+  <li>Usar una malla colocada sin que aparezca el tablero de ajedrez.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m05-sistemas.html">05</a> (ecuación de Poisson), <a href="m07-adveccion.html">07</a> (advección) y <a href="m12-fluidos.html">12</a> (Navier-Stokes). Se usa \(p\) para la presión dividida por la densidad.</p>
 </div>
 
 <h2 id="malla">Dónde poner la presión</h2>
-<p>Si \(u\), \(v\) y \(p\) se guardan en los mismos puntos, la diferencia centrada del gradiente en el punto \(j\) usa \(p_{j+1}\) y \(p_{j-1}\), pero no \(p_j\). Una presión que alterna entre dos valores tiene entonces gradiente cero en todos los puntos, y el esquema no la ve: es el modo en <strong>tablero de ajedrez</strong> (Ferziger y otros, 2020, fig. 8.3, p. 239).</p>
+<p>Si \(u\), \(v\) y \(p\) se guardan en los mismos puntos, la diferencia centrada del gradiente en el punto \(j\) usa \(p_{j+1}\) y \(p_{j-1}\), pero no \(p_j\). Una presión que alterna entre dos valores tiene entonces gradiente cero en todos los puntos, y el esquema no la ve: es el modo en <strong>tablero de ajedrez</strong> (Ferziger y otros, 2020, fig. 8.3, p. 240).</p>
 <p>Harlow y Welch (1965, fig. 2, p. 2185) propusieron la <strong>malla escalonada</strong>, conocida como MAC por el nombre de su método: la presión en el centro de la celda y cada componente de la velocidad en las caras que le son normales. El gradiente de presión en una cara usa las dos celdas contiguas, y la divergencia de una celda, sus cuatro caras. No hace falta interpolar ninguna de las dos, y la velocidad queda fuertemente acoplada con la presión (Ferziger y otros, p. 193). En la nomenclatura del módulo 15, es la retícula C.</p>
 <p>El inconveniente está en las geometrías complejas, donde las componentes normales a las caras complican las ecuaciones. Por eso los códigos industriales usan hoy mallas colocadas con una interpolación especial de la velocidad en las caras (p. 192).</p>
 
@@ -122,6 +128,46 @@ for N in (16, 32, 64):
     print(f"  {N:3d}   {e[0]:.2e}   {o[0]:5s}   {e[1]:.2e}   {o[1]:5s}   {e[2]:.1e}"); a = e
 </textarea></div>
 <p>La velocidad y la presión convergen con orden 2, y la divergencia es nula hasta el redondeo en todas las mallas, incluso donde la velocidad todavía tiene un error de \(10^{-3}\). Son dos propiedades distintas. Una divergencia de \(10^{-15}\) dice que la ecuación de Poisson se resolvió bien, no que el flujo sea correcto.</p>
+
+<h2 id="tiempo">Cuánto error introduce separar las etapas</h2>
+<p>La proyección cambia un problema acoplado por dos problemas sencillos, y ese cambio tiene un error propio. Se ve sustituyendo la corrección en la predicción. Con viscosidad implícita (Euler) y sin presión en la predicción, la velocidad final cumple</p>
+$$\frac{\mathbf{u}^{n+1} - \mathbf{u}^n}{\Delta t} = \nu\nabla^2\mathbf{u}^{n+1} - \nabla\big(p - \nu\Delta t\,\nabla^2p\big) + \dots$$
+<p>La presión que sale de Poisson no es la verdadera: difiere en \(\nu\Delta t\,\nabla^2p\). Además, se ha impuesto \(\partial p/\partial n = 0\) en la pared, y la presión real no la cumple. Aparece una capa numérica de espesor \(\sqrt{\nu\Delta t}\) junto a las paredes. El dominio periódico de Taylor-Green no podía mostrarla, porque no tiene paredes.</p>
+<p>Hay dos remedios. La versión <strong>incremental</strong> usa \(p^n\) en la predicción y resuelve Poisson solo para el cambio \(\phi\), que es pequeño. La <strong>rotacional</strong> corrige además la presión con el término que falta, \(p^{n+1} = p^n + \phi - \tfrac{\nu}{2}\nabla\cdot\mathbf{u}^*\).</p>
+<p>El bloque lo mide en una caja con paredes. La fuerza se elige para que la solución exacta cumpla el sistema <em>ya discretizado en el espacio</em>, de modo que todo el error que queda es temporal. La última fila resuelve velocidad y presión a la vez, sin separar.</p>
+
+<div class="py" data-titulo="orden en el tiempo de cuatro formas de acoplar la presión"><textarea>
+import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sla
+n, nu, T = 24, 1.0, 0.5; h = 1/n; pi = np.pi
+d2 = lambda m, fant: sp.diags([np.ones(m-1), np.r_[-2 - fant, -2*np.ones(m-2), -2 - fant], np.ones(m-1)], [-1, 0, 1])/h**2     # fant = 1: pared a media celda
+I, Ii = sp.eye(n), sp.eye(n - 1); d1 = sp.diags([-np.ones(n-1), np.ones(n-1)], [0, 1], (n-1, n))/h                               # caras interiores <- celdas
+Lap = sp.block_diag([sp.kron(d2(n-1, 0), I) + sp.kron(Ii, d2(n, 1)), sp.kron(d2(n, 1), Ii) + sp.kron(I, d2(n-1, 0))]).tocsc()
+G = sp.vstack([sp.kron(d1, I), sp.kron(I, d1)]).tocsc(); D = -G.T; N, M = Lap.shape[0], n*n
+xc, xf = (np.arange(n) + 0.5)*h, np.arange(1, n)*h
+Xu, Yu = [q.ravel() for q in np.meshgrid(xf, xc, indexing="ij")]; Xv, Yv = [q.ravel() for q in np.meshgrid(xc, xf, indexing="ij")]; Xp, Yp = [q.ravel() for q in np.meshgrid(xc, xc, indexing="ij")]
+forma = np.r_[pi*np.sin(pi*Xu)**2*np.sin(2*pi*Yu), -pi*np.sin(2*pi*Xv)*np.sin(pi*Yv)**2]; presion = np.cos(pi*Xp)*np.sin(pi*Yp); presion -= presion.mean()
+# fuerza que hace que u = sen(t)·forma y p = sen(t)·presion cumplan exactamente el sistema semidiscreto: solo queda el error temporal
+forma -= G @ sla.spsolve((D @ G + sp.csc_matrix(([1/h**2], ([0], [0])), (M, M))).tocsc(), D @ forma)                             # divergencia discreta nula
+fza = lambda t: np.cos(t)*forma + np.sin(t)*(G @ presion - nu*(Lap @ forma))
+Lp = sla.splu((D @ G + sp.csc_matrix(([1/h**2], ([0], [0])), (M, M))).tocsc()); fijar = lambda p: p - p.mean()
+def correr(metodo, m):
+    dt = T/m; u = 0*forma; p = 0*presion; eu = ep = 0
+    th = 1.0 if metodo == "Chorin" else 0.5; A = sla.splu((sp.eye(N) - th*nu*dt*Lap).tocsc())
+    if metodo == "acoplado": J = sla.splu(sp.bmat([[sp.eye(N) - th*nu*dt*Lap, dt*G], [D, sp.csc_matrix(([1e-9], ([0], [0])), (M, M))]]).tocsc())
+    for k in range(m):
+        t = k*dt; b = u + (1 - th)*nu*dt*(Lap @ u) + dt*fza(t + th*dt)
+        if metodo == "acoplado": z = J.solve(np.r_[b, np.zeros(M)]); u, p = z[:N], fijar(z[N:])
+        else:
+            pv = 0*p if metodo == "Chorin" else p; us = A.solve(b - dt*(G @ pv)); f = Lp.solve(D @ us/dt); u = us - dt*(G @ f); p = fijar(pv + f - (0.5*nu*(D @ us) if metodo == "rotacional" else 0))
+        tp = t + dt if metodo == "Chorin" else t + dt/2; ep = np.sqrt(np.mean((p - np.sin(tp)*presion)**2)); eu = np.sqrt(np.mean((u - np.sin(t + dt)*forma)**2))
+    return eu, ep
+print("método          pasos    error de u    orden     error de p    orden")
+for metodo in ("Chorin", "incremental", "rotacional", "acoplado"):
+    a = None
+    for m in (10, 20, 40, 80, 160):
+        e = correr(metodo, m); print(f"{metodo:12s} {m:6d}      {e[0]:.2e}   " + (f"{np.log2(a[0]/e[0]):5.2f}" if a else "     ") + f"      {e[1]:.2e}   " + (f"{np.log2(a[1]/e[1]):5.2f}" if a else "")); a = e
+</textarea></div>
+<p>La versión de Chorin se acerca a orden 1 en la velocidad, y en la presión no pasa de 0.7. La incremental sube a orden 2 y, con 160 pasos, su velocidad es casi trescientas veces más precisa con el mismo trabajo. La rotacional mejora sobre todo la presión. El método acoplado tiene una presión miles de veces mejor: ese es el precio de separar, y se paga en la presión de pared, justo donde se calculan las fuerzas sobre una estructura.</p>
 
 <h2 id="cavidad">La cavidad con tapa móvil</h2>
 <p>Una caja cuadrada llena de fluido cuya tapa se mueve con velocidad 1. La geometría y las condiciones de frontera son triviales, pero el flujo no: un vórtice principal, remolinos en las esquinas y capas junto a las paredes que se adelgazan con el Reynolds. No hay solución exacta. La comparación habitual son las tablas de Ghia, Ghia y Shin (1982, tablas I y II, pp. 398-399), calculadas con una malla de \(129\times129\) puntos.</p>
@@ -249,6 +295,71 @@ for au, ap in ((0.7, 0.1), (0.7, 0.3), (0.7, 0.6), (0.7, 1.0), (0.9, 0.1), (0.9,
 </textarea></div>
 <p>Cuando converge, SIMPLE llega al mismo campo que la proyección: las diferencias, de \(10^{-5}\), son las de los criterios de parada. El número de iteraciones depende sobre todo de \(\alpha_u\). Pasar de 0.7 a 0.9 lo reduce a la tercera parte, pero solo si se baja \(\alpha_p\) a 0.1; con 0.3 las iteraciones ya no convergen. Sin subrelajación, el método diverge en tres iteraciones. Los valores adecuados dependen del problema y de la malla.</p>
 
+<h2 id="bloques">Un marco común: la factorización por bloques</h2>
+<p>Proyección, SIMPLE y PISO parecen recetas distintas, pero resuelven el mismo sistema lineal en cada paso. Con \(A\) la matriz de la cantidad de movimiento, \(G\) el gradiente y \(D\) la divergencia,</p>
+$$\begin{pmatrix}A & G\\D & 0\end{pmatrix}\begin{pmatrix}\mathbf{u}\\p\end{pmatrix} = \begin{pmatrix}\mathbf{b}\\0\end{pmatrix},\qquad
+\begin{pmatrix}A & G\\D & 0\end{pmatrix} = \begin{pmatrix}A & 0\\D & -DA^{-1}G\end{pmatrix}\begin{pmatrix}I & A^{-1}G\\0 & I\end{pmatrix}.$$
+<p>El cero en la diagonal significa que la presión no tiene ecuación propia: es el multiplicador que hace cumplir la continuidad. Al eliminar la velocidad queda \(S\,p = DA^{-1}\mathbf{b}\), con \(S = DA^{-1}G\), el <strong>complemento de Schur</strong>. Es una matriz llena, porque \(A^{-1}\) lo es. Cada método la sustituye por otra más barata, cambiando \(A^{-1}\) por una matriz diagonal:</p>
+<table class="tabla">
+<tr><th>Método</th><th>En lugar de \(A^{-1}\)</th><th>Qué desprecia</th></tr>
+<tr><td>Proyección</td><td>\(\Delta t\,I\)</td><td>la viscosidad implícita</td></tr>
+<tr><td>SIMPLE</td><td>\(\operatorname{diag}(A)^{-1}\)</td><td>la influencia de las velocidades vecinas</td></tr>
+<tr><td>SIMPLEC</td><td>inversa de la suma de cada fila de \(A\)</td><td>la diferencia entre la corrección propia y la de las vecinas (Ferziger y otros, 2020, p. 215)</td></tr>
+<tr><td>PISO</td><td>\(\operatorname{diag}(A)^{-1}\), con correcciones repetidas</td><td>cada vez menos, según el número de correcciones</td></tr>
+</table>
+<p>Si \(\hat S\) es la aproximación, cada iteración hace \(p \leftarrow p + \alpha\,\hat S^{-1}(\dots)\), y el error se multiplica por \(I - \alpha\hat S^{-1}S\). Converge si todos los autovalores \(\lambda\) de \(\hat S^{-1}S\) cumplen \(|1 - \alpha\lambda| \lt 1\). El mejor \(\alpha\) es \(2/(\lambda_{\min} + \lambda_{\max})\). El bloque calcula esos autovalores para el problema de Stokes en una caja.</p>
+
+<div class="py" data-titulo="por qué SIMPLE necesita subrelajación: autovalores del complemento de Schur"><textarea>
+import numpy as np, scipy.linalg as sl
+def stokes(n):                                                        # caja con paredes, malla escalonada; incógnitas interiores
+    h = 1/n; iu = lambda i, j: (i - 1)*n + j; iv = lambda i, j: (n - 1)*n + i*(n - 1) + j - 1; N = 2*n*(n - 1); K = np.zeros((N, N)); G = np.zeros((N, n*n))
+    for i in range(1, n):
+        for j in range(n):
+            for a, b, q in ((i, j, iu), (j, i, iv)):                  # u en (i, j+½) y v en (j+½, i): el mismo código con los ejes cambiados
+                k = q(a, b); K[k, k] = 4/h**2
+                for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    s, t = i + di, j + dj
+                    if t < 0 or t >= n: K[k, k] += 1/h**2               # valor fantasma -u al otro lado de la pared
+                    elif 0 < s < n: K[k, q(s, t) if q is iu else q(t, s)] = -1/h**2
+                m = (i, j) if q is iu else (j, i); o = (i - 1, j) if q is iu else (j, i - 1); G[k, m[0]*n + m[1]] = 1/h; G[k, o[0]*n + o[1]] = -1/h
+    return K, G
+n = 12; K, G = stokes(n); D = -G.T
+print("ν Δt/h²    aproximación de A⁻¹      λ mín    λ máx    factor con α = 1    α óptimo    factor óptimo")
+for r in (0.01, 0.1, 1, 10, 1000):
+    A = np.eye(len(K)) + r*K/n**2; S = G.T @ np.linalg.solve(A, G)      # complemento de Schur exacto (Δt = 1)
+    for nombre, Ai in (("identidad (proyección)", np.ones(len(K))), ("diagonal (SIMPLE)", 1/np.diag(A)), ("suma de filas (SIMPLEC)", 1/A.sum(1))):
+        Sa = G.T @ (Ai[:, None]*G); Q = sl.null_space(np.ones((1, n*n))); lam = sl.eigh(Q.T @ S @ Q, Q.T @ Sa @ Q, eigvals_only=True); a, b = lam[0], lam[-1]
+        print(f"{r:7.2f}    {nombre:24s} {a:7.3f}  {b:7.3f}      {max(abs(1 - a), abs(1 - b)):7.3f}           {2/(a + b):6.3f}        {(b - a)/(b + a):.3f}")
+</textarea></div>
+<p>El parámetro que decide es \(\nu\Delta t/h^2\). Con pasos pequeños, los autovalores están cerca de 1 y una sola pasada basta: es el régimen de la proyección. Al crecer el paso, SIMPLE tiene autovalores mucho mayores que 1, porque la diagonal sola subestima cuánto responde la velocidad a un gradiente de presión suave. Con \(\alpha = 1\) el error se multiplica por 25 en cada iteración. Eso es la divergencia inmediata que se vio en la cavidad, y la subrelajación de la presión no es un truco empírico sino la condición \(\alpha\lambda_{\max} \lt 2\).</p>
+<p>SIMPLEC tiene todos los autovalores entre 0 y 1, así que nunca necesita subrelajar la presión. Pero no es más rápido por ello. Los factores óptimos de los tres métodos son casi iguales y se acercan a 1 con pasos grandes. Los modos lentos son los que la aproximación diagonal no puede ver, y en una malla grande son la razón para usar multimalla o un método de Krylov con \(\hat S\) como precondicionador (módulo <a href="m05-sistemas.html">05</a>).</p>
+
+<h2 id="colocadas">Mallas colocadas: la interpolación de Rhie y Chow</h2>
+<p>En una malla no estructurada es cómodo guardar todo en el centro de la celda. Con diferencias centradas, la divergencia del gradiente salta de dos en dos celdas, y la ecuación de Poisson se separa en cuatro sistemas sin relación entre sí (Ferziger y otros, 2020, ecs. 8.45-8.48, p. 239). La solución usual es la <strong>interpolación de Rhie y Chow</strong> (Moukalled y otros, 2016, sec. 15.4, p. 585). La velocidad de la cara no es la media de las vecinas, sino la media corregida con dos versiones del gradiente de presión:</p>
+$$u_f = \overline{u}_f - \Delta t\left[\left(\frac{\partial p}{\partial x}\right)_f - \overline{\left(\frac{\partial p}{\partial x}\right)}_f\right].$$
+<p>El primer gradiente usa las dos celdas contiguas a la cara y sí ve el tablero de ajedrez. El segundo es la media de los gradientes centrados. Con una presión suave, los dos casi coinciden y la corrección es de orden \(h^2\). Con un tablero, el primero es enorme y el segundo, cero.</p>
+
+<div class="py" data-titulo="malla colocada con y sin la corrección de Rhie y Chow"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+def presion(n, tipo, sigma=0.03):                                     # fuerza localizada en un dominio periódico; Poisson con la FFT
+    h = 1/n; x = np.arange(n)*h; X, Y = np.meshgrid(x, x, indexing="ij"); f = np.exp(-((X - 0.5)**2 + (Y - 0.5)**2)/(2*sigma**2)); k = 2*np.pi*np.fft.fftfreq(n)
+    KX, KY = np.meshgrid(k, k, indexing="ij"); F = np.fft.fft2(f); div = 1j*np.sin(KX)/h*F                               # divergencia de la fuerza en los centros
+    lap = -(np.sin(KX)**2 + np.sin(KY)**2)/h**2 if tipo == "ancho" else -4*(np.sin(KX/2)**2 + np.sin(KY/2)**2)/h**2
+    if tipo == "exacto": div = 1j*KX/h*F; lap = -(KX**2 + KY**2)/h**2
+    nulo = abs(lap) < 1e-9; P = np.where(nulo, 0, div/np.where(nulo, 1, lap)); u = F - 1j*np.sin(KX)/h*P; v = -1j*np.sin(KY)/h*P  # velocidad corregida en los centros
+    centro = abs(np.fft.ifft2(1j*np.sin(KX)/h*u + 1j*np.sin(KY)/h*v).real).max()/abs(np.fft.ifft2(div).real).max(); return x, np.fft.ifft2(P).real, f, centro, int(nulo.sum())
+print("    n   laplaciano   presiones invisibles   error de p    divergencia que queda en los centros"); fig, ax = plt.subplots(figsize=(7, 3.2))
+for n in (32, 64, 128):
+    _, pe, *_ = presion(n, "exacto")
+    for tipo in ("ancho", "compacto"):
+        x, p, f, dv, nu = presion(n, tipo);
+        print(f"{n:5d}   {tipo:10s}          {nu:2d}               {abs(p - pe).max()/abs(pe).max():6.3f}              {dv:.1e}")
+        if n == 32: ax.plot(x, p[:, n//2], "o-", ms=3, label=f"laplaciano {tipo}")
+_, pe, *_ = presion(512, "exacto"); ax.plot(np.arange(512)/512, pe[:, 256], "k--", lw=1, label="exacta"); ax.legend(); ax.set_xlabel("x"); ax.set_title("presión sobre la línea y = 0.5, n = 32"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Sin la corrección hay cuatro presiones invisibles, y una fuerza localizada produce una presión tres veces más errónea en la malla gruesa: solo la "ve" una de cada cuatro submallas. Con ella queda una sola presión invisible, la constante.</p>
+<p>La última columna es el precio. Las velocidades de las caras tienen divergencia nula, pero las de los centros no. La que queda es un error de truncamiento que tiende a orden 2 al refinar. Por eso, en un código colocado hay que transportar los trazadores con los caudales de <em>cara</em> que salieron de la corrección, nunca con velocidades recalculadas a partir de los centros. El problema 2 deduce ese término.</p>
+
 <h2 id="canal">Entradas, salidas y balance de masa</h2>
 <p>En un canal hay además una entrada y una salida. En la entrada se da la velocidad. En la salida se extrapola, por ejemplo con gradiente nulo, siempre que quede lejos de la zona de interés. Pero la velocidad extrapolada no conserva la masa, y con \(\partial p/\partial n = 0\) en todo el contorno el problema de Poisson solo tiene solución si el caudal neto es cero (es la condición de compatibilidad de un problema de Neumann). La solución habitual es corregir la velocidad de salida para que su caudal iguale al de entrada (Ferziger y otros, 2020, p. 200).</p>
 
@@ -339,12 +450,21 @@ print(f"orden observado {p:.2f}; extrapolado {ext:.5f}; tabla de Ghia y otros -0
 <p>El orden observado, 1.83, es compatible con el esquema de segundo orden, y el valor extrapolado difiere un 1.6 % del publicado. La diferencia entre las dos últimas mallas es 0.004, y la extrapolación se aleja de la tabla en vez de acercarse. La discrepancia no se explica por el error de malla de este cálculo; es coherente con que la tabla, obtenida con una malla de \(129\times129\) y otra formulación, tenga su propio error de ese orden. Una comparación con datos publicados no puede ser más precisa que los datos.</p>
 </details></div>
 
+<div class="ej"><span class="t">Problema 2 · Qué añade exactamente Rhie y Chow</span>
+<p>(a) Con series de Taylor, demuestra que la corrección de la velocidad en la cara vale \(\Delta t\,\tfrac{h^2}{4}\,\partial^3p/\partial x^3\). (b) Deduce la divergencia que queda si se calcula con las velocidades de los centros. (c) ¿Qué ocurre con la solución estacionaria al cambiar \(\Delta t\)?</p>
+<details><summary>Ver solución</summary>
+<p>(a) En la cara, \((p_{i+1} - p_i)/h = p' + \tfrac{h^2}{24}p'''\). El gradiente centrado en una celda es \(p' + \tfrac{h^2}{6}p'''\). Su media entre dos celdas añade el error de interpolar, \(\tfrac{h^2}{8}p'''\), y queda \(p' + \tfrac{7h^2}{24}p'''\). La diferencia es \(\tfrac{h^2}{4}p'''\).</p>
+<p>(b) Las velocidades de cara tienen divergencia nula. La divergencia de las medias es, por tanto, \(-\Delta t\,\tfrac{h^2}{4}\left(\partial_x^4p + \partial_y^4p\right)\). La cuarta derivada actúa como un filtro que solo afecta a las escalas de la malla.</p>
+<p>(c) El término es proporcional a \(\Delta t\), así que la solución estacionaria depende del paso con el que se llegó a ella, algo que no debería ocurrir. Moukalled y otros (2016, sec. 15.4 y siguientes) amplían la interpolación a los términos transitorios, de relajación y de fuerzas de volumen para evitarlo.</p>
+</details></div>
+
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
   <li>Chorin, A. J. (1968). Numerical solution of the Navier-Stokes equations. <em>Mathematics of Computation</em>, 22(104), 745-762.</li>
   <li>Ferziger, J. H., Perić, M. y Street, R. L. (2020). <em>Computational Methods for Fluid Dynamics</em>, 4.ª ed. Springer, Cham. Caps. 7 y 8.</li>
   <li>Ghia, U., Ghia, K. N. y Shin, C. T. (1982). High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method. <em>Journal of Computational Physics</em>, 48, 387-411.</li>
   <li>Harlow, F. H. y Welch, J. E. (1965). Numerical calculation of time-dependent viscous incompressible flow of fluid with free surface. <em>The Physics of Fluids</em>, 8(12), 2182-2189.</li>
+  <li>Moukalled, F., Mangani, L. y Darwish, M. (2016). <em>The Finite Volume Method in Computational Fluid Dynamics</em>. Springer, Cham. Cap. 15.</li>
 </ul>
 
 <div class="pie-mod"><a href="m12-fluidos.html">← 12 · Mecánica de fluidos</a><a href="m14-turbulencia.html">14 · Turbulencia y cierres →</a></div>

@@ -25,6 +25,7 @@
     <li><a href="#celeridad">Celeridad del lecho</a></li>
     <li><a href="#duna">Práctica: la migración de una duna</a></li>
     <li><a href="#estabilidad">Estabilidad en dos dimensiones y efecto de la pendiente</a></li>
+    <li><a href="#bancos">Bancos: una inestabilidad que sí es física</a></li>
     <li><a href="#acoplamiento">Acoplar agua, sedimento y lecho</a></li>
     <li><a href="#morfac">El factor morfológico y su límite</a></li>
     <li><a href="#problemas">Problemas</a></li>
@@ -44,6 +45,8 @@
   <li>Predecir cuándo una duna forma un frente y con qué velocidad avanza.</li>
   <li>Elegir un esquema estable para actualizar el lecho.</li>
   <li>Explicar en qué se basa el factor morfológico y encontrar su límite en un caso concreto.</li>
+  <li>Analizar la estabilidad lineal de un lecho y explicar de dónde sale la escala de los bancos.</li>
+  <li>Justificar el factor morfológico con la ecuación promediada y estimar su error.</li>
 </ul>
 <p>Prerrequisitos: los módulos <a href="m09-volumenes-finitos.html">09</a> (leyes de conservación y saltos) y <a href="m20-sedimentos.html">20</a>. La interpretación geomorfológica está en <em>Transporte de sedimentos y dinámica costera</em>, módulos 13 y 16.</p>
 </div>
@@ -133,6 +136,35 @@ print(f"volumen de la duna: inicial {inicial(x).sum():.4f}, final {z2.sum():.4f}
 <p>El límite de paso del lecho es \(c_b\Delta t/\Delta x \le 1\), y lo imponen las celdas más someras, que rara vez son las que interesan (Roelvink, 2006, p. 279). En dos dimensiones aparece otra dificultad: \(\mathbf{q}_s\) sigue la dirección del agua, y no hay nada que alise el fondo en la dirección perpendicular. Pueden crecer bancos y canales del tamaño de la celda, que son ruido y no morfología.</p>
 <p>El remedio es físico. En una pendiente, los granos ruedan hacia abajo, y el transporte se corrige con un término proporcional a \(-|\mathbf{q}_s|\nabla z_b\). En la ecuación de Exner actúa como una difusión. Su coeficiente cambia la anchura de los canales que el modelo produce, así que debe figurar entre los parámetros calibrados y no como un ajuste numérico oculto. Además, donde la pendiente supera el ángulo de reposo se añade un derrumbe que conserva el volumen.</p>
 
+<h2 id="bancos">Bancos: una inestabilidad que sí es física</h2>
+<p>La sección anterior afirma que, sin efecto de la pendiente, crecen formas del tamaño de la celda. Se puede demostrar con un análisis de estabilidad lineal. Se parte de una corriente uniforme \(U\) sobre fondo plano y se añade una ondulación pequeña del lecho, \(z = \hat z\,e^{i(kx + ly) + st}\). Como el agua se ajusta mucho más deprisa que el fondo, su respuesta es un sistema lineal estacionario:</p>
+$$\begin{pmatrix}ikU + \tfrac{2c_fU}{H} & 0 & ikg - \tfrac{c_fU^2}{H^2}\\ 0 & ikU + \tfrac{c_fU}{H} & ilg\\ ikH & ilH & ikU\end{pmatrix}\begin{pmatrix}\hat u\\\hat v\\\hat\eta\end{pmatrix} = \begin{pmatrix}-c_fU^2/H^2\\0\\ikU\end{pmatrix}\hat z.$$
+<p>El transporte cambia con la velocidad y con la pendiente, \(\hat q_x = q_0\left(b\,\hat u/U - \beta ik\hat z\right)\) y \(\hat q_y = q_0\left(\hat v/U - \beta il\hat z\right)\), y Exner da el crecimiento:</p>
+$$s = -\frac{ik\hat q_x + il\hat q_y}{(1 - p)\,\hat z}.$$
+<p>La parte real dice si la forma crece, y la imaginaria, a qué velocidad se mueve. En un canal de anchura \(W\), \(l = \pi/W\) es un banco alterno: elevación en una orilla y hondura en la otra.</p>
+
+<div class="py" data-titulo="qué bancos crecen: anchura, longitud y efecto de la pendiente"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+g, H, U, cf, b, p = 9.81, 2.0, 1.0, 0.004, 5, 0.4; q0 = 5e-5
+def crecimiento(k, l, beta, U=U):                                      # perturbación exp(ikx + ily + σt); el agua se ajusta al fondo de forma instantánea
+    # incógnitas u, v, η; d = η - z.   La fila 1 es momento en x; la 2, en y; la 3, continuidad
+    A = np.array([[1j*k*U + 2*cf*U/H, 0, 1j*k*g - cf*U*U/H**2], [0, 1j*k*U + cf*U/H, 1j*l*g], [1j*k*H, 1j*l*H, 1j*k*U]]); r = np.array([-cf*U*U/H**2, 0, 1j*k*U]); u, v, e = np.linalg.solve(A, r)     # respuesta a z = 1
+    qx = q0*(b*u/U - beta*1j*k); qy = q0*(v/U - beta*1j*l); return -(1j*k*qx + 1j*l*qy)/(1 - p)
+Lx = np.logspace(1, 4, 160); print("pendiente β    anchura entre orillas (m)    mayor crecimiento (1/año)    longitud del banco (m)    avance (m/día)")
+fig, ax = plt.subplots(1, 2, figsize=(11, 3.4)); W = np.logspace(1, 3, 60)
+for beta in (0, 0.5, 2, 5):
+    m = []
+    for w in W: s = np.array([crecimiento(2*np.pi/x, np.pi/w, beta) for x in Lx]); m.append((s.real.max()*3.156e7, Lx[s.real.argmax()]))
+    m = np.array(m); ax[0].semilogx(W, np.clip(m[:, 0], -5, None), label=f"β = {beta}")
+    for w in (20, 100, 400): s = np.array([crecimiento(2*np.pi/x, np.pi/w, beta) for x in Lx]); i = s.real.argmax(); kk = 2*np.pi/Lx[i]; print(f"   {beta:4.1f}               {w:5d}                     {s[i].real*3.156e7:+9.2f}                    {Lx[i]:6.0f}               {-s[i].imag/kk*86400:6.2f}")
+    cr = W[np.argmax(m[:, 0] > 0)] if (m[:, 0] > 0).any() else np.nan; print(f"          crecen bancos con anchuras mayores de {cr:.0f} m ({cr/H:.0f} veces la profundidad);  la anchura que más crece es {W[m[:, 0].argmax()]:.0f} m")
+ax[0].legend(fontsize=8); ax[0].set_xlabel("anchura (m)"); ax[0].set_ylabel("crecimiento (1/año)")
+S = np.array([[crecimiento(2*np.pi/x, np.pi/w, 2).real*3.156e7 for x in Lx] for w in W]); c = ax[1].contourf(Lx, W, S, np.linspace(-abs(S.max())*2, abs(S.max()), 13), cmap="RdBu_r", extend="min"); ax[1].contour(Lx, W, S, [0], colors="k"); ax[1].set_xscale("log"); ax[1].set_yscale("log"); plt.colorbar(c); ax[1].set_title("β = 2: crecimiento (1/año)", fontsize=9); ax[1].set_xlabel("longitud (m)"); ax[1].set_ylabel("anchura (m)"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Con \(\beta = 0\) crece todo, y más deprisa cuanto más estrecho. No hay una escala preferida: el modelo elegirá la menor que admita su malla, y al refinar aparecerán bancos cada vez más finos. El problema continuo está mal planteado (módulo <a href="m03-edp.html">03</a>) y ningún esquema puede arreglarlo.</p>
+<p>Con la pendiente aparece un corte. Los bancos solo crecen si el canal es bastante más ancho que profundo, unas 40 veces con \(\beta = 2\), y hay una anchura que crece más que las demás. El patrón es ya una propiedad física y no de la malla. Pero depende de \(\beta\): al pasar de 0.5 a 5, la anchura preferida va de 142 a 363 m. Un modelo morfodinámico que dibuja canales con aspecto natural puede estar mostrando, sobre todo, el valor elegido para ese coeficiente.</p>
+<p>Hay una consecuencia práctica. La malla debe tener varias celdas dentro de la menor anchura que crece. Si no la resuelve, la difusión numérica hace el papel de \(\beta\), con un valor que nadie ha elegido.</p>
+
 <h2 id="acoplamiento">Acoplar agua, sedimento y lecho</h2>
 <ul>
   <li><strong>Asíncrono.</strong> Se simula un ciclo de marea con el fondo fijo, se promedia el transporte y se da un paso largo del lecho. Entre dos simulaciones se puede corregir la velocidad con \(u = Q/h\).</li>
@@ -146,6 +178,28 @@ print(f"volumen de la duna: inicial {inicial(x).sum():.4f}, final {z2.sum():.4f}
   <li>Estabilidad: \(M\,c_b\Delta t/\Delta x \lt 1\), con la celeridad del instante de máximo transporte (tabla 1, p. 283).</li>
   <li>Exactitud: el lecho no debe moverse, en un ciclo acelerado, una distancia comparable a la de las formas que interesan.</li>
 </ul>
+<h3>Por qué funciona: promediar una ecuación con dos tiempos</h3>
+<p>El fundamento es un resultado general sobre ecuaciones con una parte rápida y otra lenta. El fondo cumple \(\dot z = \epsilon F(t, z)\), con \(F\) periódica de período \(T\) y \(\epsilon\) pequeño. La <strong>ecuación promediada</strong>, \(\dot{\bar z} = \epsilon\overline{F}(\bar z)\), sigue a la original con un error de orden \(\epsilon T\) durante tiempos de orden \(1/\epsilon\).</p>
+<p>El factor morfológico cambia \(\epsilon\) por \(M\epsilon\) y simula un tiempo \(M\) veces menor. La ecuación promediada de las dos simulaciones es <em>la misma</em>, y por eso se parecen. Cada una se separa de ella en su propio \(\epsilon T\), así que la diferencia es de orden \(M\epsilon T\): el cambio del fondo en un ciclo. La cuenta da la hipótesis, el error y cómo medirlo. El bloque lo comprueba con el ejemplo más simple posible, un canal que se profundiza hasta equilibrar el transporte de la marea.</p>
+
+<div class="py" data-titulo="el error del factor morfológico es proporcional a M"><textarea>
+import numpy as np
+from scipy.integrate import solve_ivp
+# modelo mínimo: un canal cuya profundidad responde a la marea. dz/dt = ε [ q(t, z) - q_eq ],  con velocidad u = (1 + 0.1·fase)·sen t / z
+eps, T = 2e-4, 2*np.pi; q = lambda t, z: np.abs((np.sin(t) + 0.15)/z)**3; F = lambda t, z: q(t, z) - 0.2
+s = np.linspace(0, T, 4001); Fm = lambda z: np.trapezoid(F(s, z), s)/T; N = 4800; fin = N*T
+ref = solve_ivp(lambda t, z: eps*F(t, z), (0, fin), [1.0], rtol=1e-9, atol=1e-11, max_step=0.3).y[0, -1]; med = solve_ivp(lambda t, z: [eps*Fm(z[0])], (0, fin), [1.0], rtol=1e-9, atol=1e-11).y[0, -1]
+print(f"profundidad inicial 1; tras {N} ciclos: con M = 1, {ref:.5f};  ecuación promediada, {med:.5f}\n\n   M     ciclos simulados    cambio por ciclo      error al final (empezando en estoa)    error (empezando a mitad de llenante)   leído a mitad de ciclo"); a = None
+for M in (10, 40, 160, 480):
+    e = [];
+    for f0 in (0, T/4): e.append(solve_ivp(lambda t, z: M*eps*F(t + f0, z), (0, fin/M), [1.0], rtol=1e-10, atol=1e-12, max_step=0.1).y[0, -1] - ref)
+    sol = solve_ivp(lambda t, z: M*eps*F(t, z), (0, fin/M), [1.0], rtol=1e-10, atol=1e-12, max_step=0.1, dense_output=True); mit = max(abs(sol.sol(fin/M - T + r)[0] - ref) for r in np.linspace(0, T, 40))
+    print(f"{M:5d}       {N//M:5d}              {M*eps*np.ptp(np.cumsum(F(s, ref))*s[1]):.3f}                 {e[0]:+.5f}                               {e[1]:+.5f}                           {mit:.5f}")
+</textarea></div>
+<p>Al multiplicar \(M\) por cuatro, el error se multiplica por cuatro: es de primer orden. Con \(M = 480\) quedan solo diez ciclos y el error es de 0.015 sobre un cambio total de 0.31, un 5 %. Leer el resultado a mitad de un ciclo casi lo duplica. Y la fase con que se empieza importa mucho: en este ejemplo, arrancar en otro momento de la marea reduce el error más de diez veces. No es una regla general, sino una señal de que buena parte del error es el transitorio de un ciclo incompleto.</p>
+<p>Como el error es de primer orden, sirve Richardson (módulo <a href="m22-verificacion.html">22</a>). Con dos simulaciones, \(M\) y \(M/2\), la extrapolación \(2z_{M/2} - z_M\) da una estimación mejor que las dos, y su diferencia mide el error. Es la versión cuantitativa de la prueba que se recomienda al final de esta sección.</p>
+
+<h3>La prueba en la duna</h3>
 <p>El bloque aplica una marea con una pequeña corriente residual a la duna anterior. La referencia tiene \(M = 1\). Al final todas las simulaciones representan los mismos 360 ciclos, unos seis meses.</p>
 
 <div class="py" data-titulo="cuánto se puede acelerar: la duna con marea"><textarea>
@@ -204,6 +258,14 @@ dist = sp.simplify(1/(cp.subs(z, 0)*(-pend))); print("distancia c·t_f =", dist)
 print("con Δ = 1, λ = 100, h0 = 5, b = 5:", sp.N(dist.subs({D: 1, L: 100, h0: 5, b: 5}), 4), "m")
 </textarea></div>
 <p>La distancia disminuye con la altura y con el exponente: las dunas altas forman frente antes. En la práctica, la cresta recorrió 37 m (11.0 m/día durante 3.39 días) y el pie 10 m; el valor de 27 m queda entre los dos, como cabe esperar de una fórmula que supone una celeridad casi uniforme.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Lax-Wendroff para Exner</span>
+<p>Deduce el esquema de Lax-Wendroff para \(\partial_tz + \partial_xq = 0\), con \(q = q_s(z)/(1 - p)\). Obtén el flujo en la cara y explica por qué crea una fosa delante de la duna.</p>
+<details><summary>Ver solución</summary>
+<p>Se desarrolla en el tiempo hasta segundo orden: \(z^{n+1} = z + \Delta t\,z_t + \tfrac{\Delta t^2}{2}z_{tt}\). La ecuación da \(z_t = -q_x\) y \(z_{tt} = -(q_t)_x = -(c_bz_t)_x = (c_bq_x)_x\), con \(c_b = dq/dz\). Entonces \(z^{n+1} = z - \Delta t\,\partial_x\left(q - \tfrac{\Delta t}{2}c_bq_x\right)\), y el flujo en la cara es</p>
+$$F_{i+\frac12} = \frac{q_i + q_{i+1}}{2} - \frac{\Delta t}{2\Delta x}\,c_{b,i+\frac12}\left(q_{i+1} - q_i\right).$$
+<p>Es la media más una difusión proporcional a \(c_b^2\Delta t/2\), la justa para compensar el error de Euler. Conserva el volumen, porque está en forma de flujo. El error que queda es una tercera derivada: dispersión. Las ondas cortas van más despacio de lo debido y quedan detrás del frente si avanza hacia aguas abajo, con lo que la cota sube y baja junto a él. Por el teorema de Godunov, solo un limitador no lineal lo evita sin volver al primer orden.</p>
 </details></div>
 
 <h2 id="fuentes">Fuentes del módulo</h2>
