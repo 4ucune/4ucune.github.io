@@ -123,7 +123,7 @@ $$\int_0^L(\bar u - \bar u_0)\,\frac{\beta_0 - \bar u''}{|\bar u - c|^2}\,|\phi|
 <p>Con \(\beta_0 = 0\) se cumple si la magnitud de la vorticidad tiene un máximo en el interior del dominio, y no en la frontera (Vallis, p. 347). El efecto beta puede estabilizar o desestabilizar: si es lo bastante grande, \(\beta_0 - \bar u''\) no cambia de signo y el flujo queda estable; pero en un chorro hacia el oeste puede crear el cambio de signo que no había (Vallis, p. 347).</p>
 
 <h2 id="howard">El teorema del semicírculo</h2>
-<p>Si el flujo es inestable, ¿qué tan rápido crecen las perturbaciones? Howard (1961) dio una cota en el plano \(f\), \(\beta_0 = 0\) (citado por C-R, p. 296).</p>
+<p>Si el flujo es inestable, ¿qué tan rápido crecen las perturbaciones? Howard (1961, secc. 3) dio una cota. La demostró para una cizalla vertical con estratificación estable. El mismo razonamiento, sin el término de flotabilidad, sirve para la cizalla horizontal en el plano \(f\), \(\beta_0 = 0\) (C-R, p. 296), que es el caso que sigue.</p>
 
 <p><strong>Paso 1: cambio de variable.</strong> Escribimos \(\phi = (\bar u - c)\,a\). Resulta que \(a\) es el desplazamiento meridional de las partículas (C-R, nota de la p. 296). Calculamos \(\phi'' = \bar u''a + 2\bar u'a' + (\bar u - c)a''\) y sustituimos en la ecuación de Rayleigh:</p>
 $$(\bar u - c)\big[\bar u''a + 2\bar u'a' + (\bar u - c)a'' - k^2(\bar u - c)a\big] - \bar u''(\bar u - c)a = 0.$$
@@ -221,7 +221,7 @@ $$\boxed{\;\frac{d}{dt}\iint K'\,dx\,dy = -\iint u'v'\,\frac{d\bar u}{dy}\,dx\,d
 </div>
 <p>La curva gruesa es \(\hat\beta - \bar u''\), el gradiente de vorticidad absoluta; la delgada es el perfil del chorro. Con \(\hat\beta\) positivo y grande, la curva queda toda por encima de cero. Con \(\hat\beta\) negativo, que equivale a un chorro hacia el oeste, el criterio se sigue cumpliendo.</p>
 
-<p><strong>El cálculo.</strong> El bloque busca, para cada \(\hat\beta\), el modo más inestable en un rango de números de onda. Con \(\hat\beta = 0\) la tasa máxima es de unos \(0.16\,U/L\), en \(kL \approx 0.9\), con \(c_r \approx 0.45U\), dentro del semicírculo de Howard. Al aumentar \(\hat\beta\) la tasa baja, y desaparece al acercarse a \(2/3\): para este chorro, el criterio de Rayleigh-Kuo está cerca de ser también suficiente. El bloque comprueba además que el modo cumple la identidad integral del paso 2 y que su flujo de momento \(\overline{u'v'}\) va contra la cizalla, como exige el balance de energía.</p>
+<p><strong>El cálculo.</strong> El bloque busca, para cada \(\hat\beta\), el modo más inestable en un rango de números de onda. Con \(\hat\beta = 0\) la tasa máxima es de unos \(0.16\,U/L\), en \(kL \approx 0.9\), con \(c_r \approx 0.45U\), dentro del semicírculo de Howard. Coincide con el cálculo que recogen Drazin y Reid (2004, secc. 31.9 y fig. 4.25) para este perfil, el <em>chorro de Bickley</em>. Sin \(\beta\), el modo sinuoso, con \(v\) simétrica respecto al eje, es inestable para \(0\lt kL\lt2\). El otro, el varicoso, solo lo es para \(kL\lt1\), y crece mucho más despacio. Los dos dejan de crecer con \(c=2U/3\), la velocidad del chorro en el punto de inflexión. Al aumentar \(\hat\beta\) la tasa baja, y desaparece al acercarse a \(2/3\): para este chorro, el criterio de Rayleigh-Kuo está cerca de ser también suficiente. El bloque comprueba además que el modo cumple la identidad integral del paso 2 y que su flujo de momento \(\overline{u'v'}\) va contra la cizalla, como exige el balance de energía.</p>
 
 <div class="py" data-titulo="el chorro sech²: tasas de crecimiento, identidad integral y flujo de momento"><textarea>
 from scipy.linalg import eig
@@ -263,7 +263,7 @@ plt.tight_layout(); plt.show()
 
 <h2 id="richardson">Cizalla contra estratificación: el teorema de Miles y Howard</h2>
 
-<p>El número de Richardson crítico, 1/4, se usa en toda la oceanografía. Se puede demostrar. Para perturbaciones \(w=\hat w(z)e^{ik(x-ct)}\) en un flujo \(U(z)\) con estratificación \(N^2(z)\), las ecuaciones linealizadas se reducen a la de <strong>Taylor–Goldstein</strong>:</p>
+<p>El número de Richardson crítico, 1/4, se usa en toda la oceanografía. Se puede demostrar. Miles (1961) lo hizo para perfiles analíticos con \(U'\ne0\). La demostración que sigue es la de Howard (1961, secc. 2), más corta y sin esas restricciones. Para perturbaciones \(w=\hat w(z)e^{ik(x-ct)}\) en un flujo \(U(z)\) con estratificación \(N^2(z)\), las ecuaciones linealizadas se reducen a la de <strong>Taylor–Goldstein</strong>:</p>
 
 $$(U-c)\left(\hat w''-k^2\hat w\right)-U''\hat w+\frac{N^2}{U-c}\hat w=0.$$
 
@@ -279,7 +279,9 @@ $$c_i\int\left[|\phi'|^2+k^2|\phi|^2+\left(N^2-\tfrac14U'^2\right)\frac{|\phi|^2
 
 $$\boxed{\;Ri=\frac{N^2}{U'^2}\gt\frac14 \ \text{ en todo el fluido} \;\Rightarrow\; \text{estable}\;}$$
 
-<p>El recíproco no es cierto: \(Ri\lt1/4\) en algún punto es necesario para la inestabilidad, no suficiente (Cushman-Roisin y Beckers, 2011, secc. 14.2). El bloque resuelve la ecuación para \(U=\tanh z\), \(N^2=J\operatorname{sech}^2z\), donde el Richardson mínimo es \(J\), en el centro. Para este perfil, la frontera de estabilidad se conoce: \(J=k(1-k)\).</p>
+<p>La misma integral acota el crecimiento. Como \(|U-c|\ge c_i\), resulta \(k^2c_i^2\le\max\left(\tfrac14U'^2-N^2\right)\) (Howard, 1961, ec. 4.1): ninguna perturbación crece más rápido que la mitad de la cizalla máxima.</p>
+
+<p>El recíproco no es cierto: \(Ri\lt1/4\) en algún punto es necesario para la inestabilidad, no suficiente (Cushman-Roisin y Beckers, 2011, secc. 14.2). El bloque resuelve la ecuación para \(U=\tanh z\), \(N^2=J\operatorname{sech}^2z\), donde el Richardson mínimo es \(J\), en el centro. Para este perfil, la frontera de estabilidad se conoce: \(J=k(1-k)\), con \(c=0\). Es una solución de Holmboe (Drazin y Reid, 2004, ecs. 44.30 y 44.31). En este caso particular, \(Ri\ge1/4\) en todas partes resulta ser necesario y suficiente para la estabilidad (ídem, pp. 329–330).</p>
 
 <div class="py" data-titulo="Taylor–Goldstein: la frontera de estabilidad"><textarea>
 import numpy as np
@@ -296,7 +298,7 @@ for J in (0.0, 0.05, 0.1, 0.15, 0.2, 0.24, 0.27):
 print(f"la que más crece tiene k ≈ {mejor[1]}: longitud de unas {2 * np.pi / mejor[1] / 2:.0f} veces el espesor de la capa de cizalla (2 unidades)")
 </textarea></div>
 
-<p>Los números respetan la teoría. Las tasas caen al aumentar la estratificación, el intervalo inestable se estrecha alrededor de \(k=1/2\), y con \(J=0.27\) no queda nada. Cerca de la frontera la perturbación crece tan despacio que esta malla no la resuelve: por eso faltan algunos valores que la teoría admite. La perturbación más rápida mide unas siete veces el espesor de la capa de cizalla. Es la escala de los rollos de Kelvin–Helmholtz que se ven en las ecosondas sobre la termoclina.</p>
+<p>Los números respetan la teoría. En la columna \(k=0.45\), las tasas coinciden con los máximos que dan Drazin y Reid (2004, fig. 6.1, según Hazel): 0.1897, 0.1594, 0.1259, 0.0889 y 0.0472 para \(J\) de 0 a 0.2. Las tasas caen al aumentar la estratificación, el intervalo inestable se estrecha alrededor de \(k=1/2\), y con \(J=0.27\) no queda nada. Cerca de la frontera la perturbación crece tan despacio que esta malla no la resuelve: por eso faltan algunos valores que la teoría admite. La perturbación más rápida mide unas siete veces el espesor de la capa de cizalla. Es la escala de los rollos de Kelvin–Helmholtz que se ven en las ecosondas sobre la termoclina.</p>
 <p>El teorema se refiere a un flujo paralelo, permanente y sin viscosidad, y a perturbaciones pequeñas. En el océano, medir \(Ri\lt1/4\) con un perfilador que promedia 10 m es difícil, porque la inestabilidad ocurre en capas más finas. Las parametrizaciones de mezcla usan umbrales mayores, de 0.7 a 1, para compensar lo que la malla no ve.</p>
 
 <h2 id="inercial">Inestabilidad inercial y simétrica</h2>

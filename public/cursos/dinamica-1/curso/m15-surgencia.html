@@ -254,7 +254,13 @@ $$\frac{\partial}{\partial t}\nabla\cdot\left(\frac{\nabla\psi}{h}\right)+f\,\fr
 
 $$\omega=-\frac{2bfl}{l^2+m^2+b^2}, \qquad \tan(mL_s)=-\frac{m}{b+|l|}.$$
 
-<p>La segunda ecuación empalma con la solución exterior \(e^{-|l|x}\), y tiene una raíz por modo. La relación es la de las ondas de Rossby con \(\beta_\text{ef}=2bf\) (Gill, 1982, secc. 10.12). Para ondas largas la velocidad es constante, y el viento a lo largo de la costa las genera con facilidad. Para ondas cortas la velocidad de grupo cambia de signo. Cuando se añade la estratificación, estas ondas y la de Kelvin interna se funden en una sola familia, las <strong>ondas atrapadas a la costa</strong> (Gill, secc. 10.13).</p>
+<p>La segunda ecuación empalma con la solución exterior \(e^{-|l|x}\), y tiene una raíz por modo. La relación es la de las ondas de Rossby con \(\beta_\text{ef}=2bf\) (Gill, 1982, secc. 10.12). Para ondas largas la velocidad es constante, y el viento a lo largo de la costa las genera con facilidad. Para ondas cortas, con este perfil, la velocidad de grupo cambia de signo.</p>
+
+<p>Cuando se añade la estratificación, estas ondas y la de Kelvin interna se funden en una sola familia, las <strong>ondas atrapadas a la costa</strong> (Gill, secc. 10.13). Huthnance (1978, secc. 2) demostró que, por debajo de la frecuencia inercial, forman una única sucesión infinita de modos de frecuencia decreciente, y que todos avanzan con la costa a la derecha en el hemisferio norte. El carácter de cada modo lo decide el parámetro</p>
+
+$$S=\left(\frac{NH}{fL}\right)^2,$$
+
+<p>el cuadrado del cociente entre el radio de deformación interno y el ancho \(L\) del talud, con \(H\) la profundidad del mar abierto. Si \(S\) es pequeño, son ondas de plataforma, casi uniformes en la vertical. Si es grande, son ondas de Kelvin internas. Al aumentar \(S\) aumenta siempre la frecuencia (ec. 2.9).</p>
 
 <div class="py" data-titulo="modos de plataforma: fórmula y cálculo numérico"><textarea>
 import numpy as np
@@ -269,9 +275,12 @@ print("longitud (km)    periodo en días, modo 1: fórmula  numérico      modo 
 for Lo in (4000, 1500, 600, 300, 150):
     l = 2 * np.pi / (Lo * 1e3); w = numerico(l); a1, a2 = analitico(l, 1), analitico(l, 2); T = lambda w: 2 * np.pi / w / 86400; print(f"   {Lo:5d}                          {T(a1):6.2f}    {T(w[0]):6.2f}                    {T(a2):6.2f}    {T(w[1]):6.2f}               {a1 / l:.2f}")
 ls = np.linspace(1e-7, 1.5e-4, 4000); ws = np.array([analitico(l, 1) for l in ls]); i = ws.argmax(); print(f"frecuencia máxima del modo 1: {ws[i] / fs_:.2f} f (periodo {2 * np.pi / ws[i] / 86400:.1f} días), con longitud {2 * np.pi / ls[i] / 1e3:.0f} km; ondas más cortas llevan la energía en sentido contrario")
+for la in (30, 4): fl = 2 * 7.292e-5 * np.sin(np.radians(la)); print(f"parámetro de estratificación con N = 0.002 1/s, a {la}° de latitud: S = {(2e-3 * h1_ / (fl * Ls_))**2:.1f}")
 </textarea></div>
 
-<p>Las dos columnas coinciden. Para longitudes de miles de kilómetros, el modo 1 viaja a 2.5 m/s, comparable a una onda de Kelvin interna, y llega a lugares donde no sopló viento varios días después. Con longitudes menores que unos 170 km la frecuencia deja de crecer. En ese punto la velocidad de grupo es cero y la energía se acumula, lo que favorece la respuesta a los vientos con ese periodo. Todo el cálculo depende de la forma del talud, así que en una costa real conviene resolverlo con la batimetría medida.</p>
+<p>Las dos columnas coinciden. Para longitudes de miles de kilómetros, el modo 1 viaja a 2.5 m/s, comparable a una onda de Kelvin interna, y llega a lugares donde no sopló viento varios días después. Con longitudes menores que unos 170 km la frecuencia deja de crecer. En ese punto la velocidad de grupo es cero y la energía se acumula, lo que favorece la respuesta a los vientos con ese periodo.</p>
+
+<p>Ese máximo no es general. Con un talud de pendiente uniforme, la frecuencia del modo \(m\) sin estratificación crece siempre, hacia \(f/(2m+1)\), y con \(S\gt1\) alcanza la frecuencia inercial, donde la onda deja de estar atrapada (Huthnance, 1978, seccs. 6 y 7 y fig. 8). La latitud pesa mucho: con el mismo talud y la misma estratificación, \(S\) pasa de 0.5 a 30° a unos 24 a 4°. En la costa pacífica de Colombia cabe esperar, por lo tanto, ondas mucho más parecidas a las de Kelvin internas que a las de este bloque. En una costa real hay que resolver el problema con la batimetría y la estratificación medidas.</p>
 
 <h2 id="variabilidad">Más allá de una costa recta y uniforme</h2>
 <p>Hasta aquí la surgencia era uniforme a lo largo de la costa. En realidad, el viento suele estar localizado y la costa no es recta. Una surgencia local manda una señal a lo largo de la costa en forma de onda de Kelvin interna, que en el hemisferio norte se propaga con la costa a su derecha (módulo 08). Esa redistribución reduce la surgencia en la región forzada y la produce en zonas donde no sopla el viento, así que los modelos de surgencia necesitan un tramo largo de costa y las variaciones del viento en el espacio y el tiempo (C-R, p. 452). Gill extiende el tratamiento en las secciones 10.12 y 10.13, con las ondas de plataforma y las ondas atrapadas en la costa.</p>

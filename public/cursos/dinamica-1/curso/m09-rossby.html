@@ -260,7 +260,7 @@ plt.show()
 
 <h2 id="ecuatoriales">El ecuador como guía de ondas</h2>
 
-<p>En el ecuador \(f=0\) y el radio de deformación \(c/f\) es infinito. Pero \(f\) crece hacia los dos lados, y eso atrapa las ondas. Con \(f=\beta y\), las ecuaciones de aguas someras para un modo de velocidad \(c\) tienen escalas propias:</p>
+<p>En el ecuador \(f=0\) y el radio de deformación \(c/f\) es infinito. Pero \(f\) crece hacia los dos lados, y eso atrapa las ondas. Con \(f=\beta y\), las ecuaciones de aguas someras para un modo de velocidad \(c\) tienen escalas propias (Matsuno, 1966):</p>
 
 $$L_e=\sqrt{c/\beta}, \qquad T_e=1/\sqrt{c\beta}.$$
 
@@ -272,11 +272,11 @@ $$\frac{d^2v}{dy^2}+\left(\omega^2-k^2-\frac{k}{\omega}-y^2\right)v=0.$$
 
 $$\boxed{\;\omega^2-k^2-\frac{k}{\omega}=2n+1, \qquad n=0,1,2,\dots\;}$$
 
-<p>La ecuación es cúbica en \(\omega\). Para \(n\ge1\) hay dos ondas de Poincaré (rápidas, \(\omega^2\approx k^2+2n+1\)) y una de Rossby (lenta, \(\omega\approx-k/(k^2+2n+1)\)). Quedan dos casos especiales.</p>
+<p>Es el resultado de Matsuno (1966, ecs. 8 y 9). La ecuación es cúbica en \(\omega\). Para \(n\ge1\) hay dos ondas de Poincaré (rápidas, \(\omega^2\approx k^2+2n+1\)) y una de Rossby (lenta, \(\omega\approx-k/(k^2+2n+1)\)). Quedan dos casos especiales.</p>
 
 <ul>
-<li><strong>Kelvin.</strong> Con \(v=0\) en todas partes, las ecuaciones dan \(\omega=\pm k\) y \(u\propto e^{\mp y^2/2}\). Solo el signo superior es acotado: la onda de Kelvin ecuatorial viaja únicamente hacia el este, sin dispersión. El ecuador hace de costa para los dos hemisferios.</li>
-<li><strong>Mixta (Yanai).</strong> Para \(n=0\) la cúbica se factoriza, \((\omega+k)(\omega^2-k\omega-1)=0\). La raíz \(\omega=-k\) se descarta, porque su \(u\) crece con \(y\). La otra se parece a una onda de Rossby si \(k\ll0\) y a una de Poincaré si \(k\gg0\).</li>
+<li><strong>Kelvin.</strong> Con \(v=0\) en todas partes, las ecuaciones dan \(\omega=\pm k\) y \(u\propto e^{\mp y^2/2}\). Solo el signo superior es acotado: la onda de Kelvin ecuatorial viaja únicamente hacia el este, sin dispersión. El ecuador hace de costa para los dos hemisferios. Cumple la misma relación de dispersión con \(n=-1\), y por eso Matsuno (1966, p. 30) la etiqueta así.</li>
+<li><strong>Mixta (Yanai).</strong> Para \(n=0\) la cúbica se factoriza, \((\omega+k)(\omega^2-k\omega-1)=0\). La raíz \(\omega=-k\) se descarta, porque su \(u\) crece con \(y\). La otra se parece a una onda de Rossby si \(k\ll0\) y a una de Poincaré si \(k\gg0\). Matsuno señala la consecuencia: cerca del ecuador no hay una separación clara entre ondas lentas y rápidas, y no se pueden filtrar las de gravedad como en latitudes medias (p. 25).</li>
 </ul>
 
 <p>Las ondas de Rossby largas tienen velocidad \(-c/(2n+1)\): la primera viaja al oeste a un tercio de la velocidad de Kelvin (Gill, 1982, secc. 11.4–11.8; Vallis, 2017, secc. 8.2). El bloque no usa la solución analítica. Discretiza las tres ecuaciones en \(y\), calcula los valores propios de la matriz y los compara con la fórmula.</p>
