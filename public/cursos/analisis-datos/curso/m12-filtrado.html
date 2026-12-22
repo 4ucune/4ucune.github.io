@@ -26,7 +26,9 @@
     <li><a href="#corrido">Promedio corrido</a></li>
     <li><a href="#lanczos">Filtros coseno-Lanczos</a></li>
     <li><a href="#marea">Filtros de marea</a></li>
+    <li><a href="#butterworth">Diseño de un Butterworth</a></li>
     <li><a href="#recursivos">Filtros recursivos</a></li>
+    <li><a href="#wiener">El filtro de Wiener</a></li>
     <li><a href="#real">El residuo de San Diego</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
@@ -215,6 +217,34 @@ plt.title("filtros pasa-bajas para quitar la marea (datos horarios)"); plt.show(
   <button data-fb="Un promedio de 24 h elimina K1 y S2, pero no O1 ni M2 exactamente, y sus lóbulos laterales dejan pasar mucha energía mareal.">Un promedio corrido de 24 h</button>
 </div>
 
+<h2 id="butterworth">El filtro de Butterworth, de la fórmula a los coeficientes</h2>
+
+<p>¿Qué filtro tiene la respuesta más plana posible en la banda de paso? Si \(|H|^2\) es el cociente entre 1 y un polinomio en \(\omega^2\), anular el mayor número de derivadas en \(\omega=0\) deja una sola opción, la de Butterworth (Thomson y Emery, 2014, secc. 6.8):</p>
+
+$$|H(\omega)|^2=\frac{1}{1+(\omega/\omega_c)^{2q}}.$$
+
+<p>Para todo orden \(q\), la potencia en el corte es 1/2, y más allá cae \(6q\) dB por octava. Para obtener un filtro estable se factoriza \(|H|^2=H(s)H(-s)\), con \(s=i\omega\). Los \(2q\) polos están repartidos en un círculo de radio \(\omega_c\), y se toman los \(q\) de parte real negativa.</p>
+
+<p>Falta pasar a datos discretos. La <strong>transformación bilineal</strong> cambia la derivada por la regla del trapecio, \(s\to\frac{2}{\Delta t}\frac{1-z^{-1}}{1+z^{-1}}\). Conserva la estabilidad, pero deforma el eje de frecuencias: \(\omega_\text{analógica}=\frac2{\Delta t}\tan(\omega\Delta t/2)\). Se compensa diseñando el filtro analógico con el corte ya deformado.</p>
+
+<div class="py" data-titulo="un Butterworth construido a mano"><textarea>
+import numpy as np
+from scipy.signal import butter, freqz, filtfilt, lfilter
+def mi_butter(q, fc, dt):                                              # pasa-bajas; devuelve numerador y denominador
+    wc = 2 / dt * np.tan(np.pi * fc * dt); s = wc * np.exp(1j * np.pi * (2 * np.arange(1, q + 1) + q - 1) / (2 * q))      # polos en el semiplano izquierdo
+    z = (1 + s * dt / 2) / (1 - s * dt / 2); a = np.real(np.poly(z)); b = np.real(np.poly(-np.ones(q))); return b * a.sum() / b.sum(), a
+for q in (2, 4, 8):
+    b, a = mi_butter(q, 1 / 40, 1.0); bs, as_ = butter(q, 2 / 40); w, h = freqz(b, a, 2 * np.pi * np.array([1 / 80, 1 / 40, 1 / 20, 1 / 12.42]))
+    print(f"orden {q}: diferencia con SciPy {max(np.abs(b - bs).max(), np.abs(a - as_).max()):.0e} · |H|² en 80, 40, 20 y 12.42 h: " + ", ".join(f"{x:.1e}" for x in np.abs(h)**2) + f" · módulo del polo mayor {np.abs(np.roots(a)).max():.3f}")
+esc = np.r_[np.zeros(300), np.ones(300)]
+print("orden   sobreimpulso ante un escalón   retraso (h)    con filtfilt: corte a |H|² = 1/2 en")
+for q in (2, 4, 8):
+    b, a = butter(q, 2 / 40); y = lfilter(b, a, esc); fr_ = np.linspace(0.002, 0.05, 4000); h2 = np.abs(freqz(b, a, 2 * np.pi * fr_)[1])**4
+    print(f"  {q}          {100 * (y.max() - 1):4.1f} %                    {np.argmax(y &gt; 0.5) - 300:3d}              {1 / fr_[np.argmin(np.abs(h2 - 0.5))]:.1f} h")
+</textarea></div>
+
+<p>Los coeficientes coinciden con los de SciPy hasta el redondeo. Aumentar el orden mejora la separación, pero no es gratis: el filtro retrasa la señal hasta 35 horas en un sentido, oscila ante los cambios bruscos (16 % de sobreimpulso) y tiene polos cada vez más cerca del círculo unitario, con transitorios más largos. Aplicarlo en los dos sentidos elimina el retraso, pero eleva la respuesta al cuadrado y desplaza el corte: un filtro "de 40 horas" de orden 4 corta en realidad a 44.6. Es un detalle que conviene declarar.</p>
+
 <h2 id="recursivos">Filtros recursivos</h2>
 
 <p>Un filtro <strong>recursivo</strong> también usa las salidas anteriores (Thomson y Emery, ec. 6.2; Hartmann, ec. 7.24). Logra respuestas más abruptas con muchos menos coeficientes, pero en general no es simétrico, así que introduce un desfase que depende de la frecuencia (Hartmann, secc. 7.6.2). Un ejemplo es el de Hartmann (ec. 7.28):</p>
@@ -259,6 +289,32 @@ plt.xlabel("días"); plt.legend(fontsize=8, ncol=2); plt.show()
 <p>El filtro aplicado en un solo sentido retrasa la señal varias horas; en los dos sentidos, el retraso es cero. Fíjate también en los primeros días: el arranque del filtro produce un transitorio, el equivalente recursivo de la pérdida de datos en los extremos.</p>
 
 <p class="nota">Filtrar en el dominio de la frecuencia (transformar, poner a cero los coeficientes fuera de la banda y antitransformar) parece más directo, pero tiene problemas (Thomson y Emery, secc. 6.4.1): la frecuencia de corte puede caer entre dos frecuencias de Fourier, y el corte abrupto produce ringing en todo el registro (Walters y Heston, 1982; fig. 6.5 del libro). La solución es reducir los coeficientes gradualmente, como hicieron Nowlin et al. (1986) con una banda trapezoidal. Hartmann (secc. 7.2.1) añade que la serie reconstruida puede no parecerse a la original cerca de los extremos, y que el método necesita el registro completo. El ejercicio 2 lo muestra.</p>
+
+<h2 id="wiener">El mejor filtro posible: Wiener</h2>
+
+<p>Hasta aquí el corte se eligió por criterio físico. Si se conocen los espectros de la señal, \(S\), y del ruido, \(R\), el mejor filtro se calcula. La estimación es \(\hat S(f)=W(f)[s(f)+r(f)]\), y el error cuadrático medio en cada frecuencia, con señal y ruido independientes, es</p>
+
+$$\varepsilon(f)=|1-W|^2S+|W|^2R \quad\Rightarrow\quad W=\frac{S}{S+R}, \qquad \varepsilon_\text{mín}=\frac{SR}{S+R}.$$
+
+<p>El <strong>filtro de Wiener</strong> deja pasar lo que supera al ruido y atenúa el resto en proporción. No tiene corte abrupto, no cambia la fase, y no necesita ajuste. Es la estimación lineal óptima del módulo 08 escrita en frecuencia: \(\mathbf C_{ss}(\mathbf C_{ss}+\mathbf C_{rr})^{-1}\) se vuelve diagonal porque, en una serie estacionaria, los vectores propios de la covarianza son las sinusoides de Fourier.</p>
+
+<div class="py" data-titulo="Wiener frente a cortes fijos"><textarea>
+import numpy as np
+from scipy.signal import butter, filtfilt
+rng = np.random.default_rng(13); nw = 4096; fw_ = np.fft.rfftfreq(nw); S_ = 1 / (1 + (fw_ / 0.01)**4); S_ /= S_.sum(); err_w = {k: [] for k in ("sin filtrar", "Wiener", "Wiener con espectro estimado")}; cortes = (0.01, 0.02, 0.04, 0.08)
+for c in cortes: err_w[f"Butterworth 4, corte {c}"] = []
+sr_ = 0.5; Rr = np.full(len(fw_), 1.0)
+for i in range(60):
+    F = np.sqrt(S_) * (rng.normal(size=len(fw_)) + 1j * rng.normal(size=len(fw_))); F[0] = 0; s = np.fft.irfft(F); s = s / s.std(); y = s + rng.normal(0, sr_, nw)
+    esp = 2 * S_ / (2 * S_).sum() * nw / 2; W = esp / (esp + sr_**2)                          # espectros en las mismas unidades: señal de varianza 1, ruido blanco
+    ap = lambda W: np.fft.irfft(np.fft.rfft(y) * W); P = np.abs(np.fft.rfft(y))**2 / nw; Ps = np.convolve(np.pad(P, 20, mode="reflect"), np.ones(41) / 41, "valid"); r2 = P[len(P) // 2:].mean(); We = np.maximum(Ps - r2, 0) / Ps
+    e = lambda q: np.sqrt(np.mean((q - s)[100:-100]**2)); err_w["sin filtrar"].append(e(y)); err_w["Wiener"].append(e(ap(W))); err_w["Wiener con espectro estimado"].append(e(ap(We)))
+    for c in cortes: err_w[f"Butterworth 4, corte {c}"].append(e(filtfilt(*butter(4, 2 * c), y)))
+print(f"error teórico mínimo: {np.sqrt(np.mean(esp * sr_**2 / (esp + sr_**2))):.3f} (señal de desviación 1, ruido de {sr_})")
+for k, v in err_w.items(): print(f"  {k:32s} {np.mean(v):.3f}")
+</textarea></div>
+
+<p>El filtro de Wiener alcanza el mínimo teórico, y no hay corte fijo que lo supere, aunque el mejor Butterworth se queda muy cerca. Esa es la lección práctica: si el corte está bien puesto, la forma exacta del filtro importa poco, y si está mal puesto, el error se triplica. El espectro necesario se puede estimar de los propios datos, con el ruido medido en las frecuencias altas, y el resultado casi no empeora.</p>
 
 <h2 id="real">El residuo de San Diego</h2>
 

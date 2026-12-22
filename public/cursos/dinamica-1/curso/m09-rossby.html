@@ -26,8 +26,10 @@
     <li><a href="#grupo">Velocidad de grupo y energía</a></li>
     <li><a href="#mecanismo">El mecanismo: vorticidad potencial</a></li>
     <li><a href="#topograficas">Ondas topográficas</a></li>
+    <li><a href="#cuenca">Reflexión y modos de cuenca</a></li>
     <li><a href="#oceano">Ondas de Rossby en el océano</a></li>
     <li><a href="#numerico">Un remolino que se dispersa</a></li>
+    <li><a href="#ecuatoriales">Ondas ecuatoriales</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas analíticos</a></li>
   </ol>
@@ -159,6 +161,44 @@ $$\omega = \frac{\alpha_0g}{f}\,\frac{k}{1 + a^2(k^2 + l^2)}.$$
 <p>La velocidad de fase a lo largo de las isóbatas, \(c_x = \omega/k\), tiene el signo de \(\alpha_0f\): en el hemisferio norte, las ondas topográficas avanzan con el agua <strong>somera a su derecha</strong>, y en el sur, a su izquierda. La analogía con las ondas planetarias es "somero ↔ norte" y "profundo ↔ sur" (C-R, p. 262; apuntes, p. 73). En la expansión de la vorticidad potencial se ve por qué: con fondo inclinado, el término \(-f_0\alpha_0y/H_0\) juega el papel de \(\beta_0y\), porque una columna que va hacia aguas someras se acorta y adquiere vorticidad anticiclónica, igual que una que va hacia el norte (C-R, ec. 9.47 y p. 265; apuntes, ec. 2.100). Por eso en los tanques de laboratorio se usa un fondo inclinado para imitar el efecto β, siempre que el fluido sea homogéneo, la pendiente suave y el movimiento lento (C-R, p. 265).</p>
 <p>El ejemplo de C-R es la plataforma de Florida occidental, en el golfo de México: la profundidad crece hasta 200 m en 200 km (\(\alpha_0 = 10^{-3}\)), a 27°N, con \(H_0 = 100\) m. El ejercicio 2 reproduce sus números (C-R, p. 263).</p>
 
+<h2 id="cuenca">Reflexión en una costa y modos de cuenca</h2>
+
+<p>Una onda de Rossby larga lleva energía al oeste y termina llegando a una costa. ¿Qué regresa? La frecuencia y el número de onda a lo largo de la costa, \(l\), se conservan porque la condición de borde debe cumplirse en todo \(y\) y en todo \(t\). Para \(\omega\) y \(l\) dados, la relación de dispersión es una ecuación cuadrática en \(k\):</p>
+
+$$k^2+\frac{\beta}{\omega}k+l^2+a^{-2}=0 \quad\Rightarrow\quad k_i+k_r=-\frac{\beta}{\omega}, \qquad k_ik_r=l^2+a^{-2}.$$
+
+<p>Las dos raíces son negativas: las dos crestas se mueven al oeste. Pero una es larga, con velocidad de grupo hacia el oeste, y la otra corta, con velocidad de grupo hacia el este. Una costa occidental recibe ondas largas y devuelve cortas.</p>
+
+<p><strong>El balance de energía.</strong> En la costa \(\psi=0\), así que las dos ondas tienen la misma amplitud de \(\psi\). La energía es proporcional a \(K^2+a^{-2}\), con \(K^2=k^2+l^2\), y crece en la onda corta. Su velocidad de grupo zonal,</p>
+
+$$c_{gx}=\frac{\beta\,(k^2-l^2-a^{-2})}{(K^2+a^{-2})^2},$$
+
+<p>es menor. Usando \(k_ik_r=l^2+a^{-2}\), el numerador vale \(k_i(k_i-k_r)\) y el denominador contiene \(K_i^2+a^{-2}=k_i(k_i+k_r)\). El flujo, energía por velocidad de grupo, resulta \(\beta(k_i-k_r)/(k_i+k_r)\) para una y el opuesto para la otra: lo que llega es exactamente lo que sale. La energía cinética se acumula junto a la costa occidental en ondas cortas y lentas, que la fricción disipa allí. Es la versión transitoria de la intensificación occidental del módulo 16.</p>
+
+<p><strong>Modos de cuenca.</strong> Con costas en los cuatro lados, solo sobreviven combinaciones que se anulan en todas. Al escribir \(\psi=e^{-i(\beta x/2\omega+\omega t)}\phi(x,y)\), el término de primer orden desaparece y queda \(\nabla^2\phi+(\beta^2/4\omega^2-a^{-2})\phi=0\), la ecuación de una membrana. En un rectángulo de lados \(L_x,L_y\),</p>
+
+$$\omega_{mn}=\frac{\beta}{2\sqrt{\pi^2(m^2/L_x^2+n^2/L_y^2)+a^{-2}}}.$$
+
+<p>Al revés que en un tambor, el modo más simple tiene la frecuencia más <em>alta</em>. (Con \(a\) finito, la condición completa permite que \(\psi\) en el borde oscile con el tiempo para conservar el volumen; aquí se toma \(\psi=0\).)</p>
+
+<div class="py" data-titulo="reflexión y modos de una cuenca cerrada"><textarea>
+import numpy as np
+from scipy.linalg import eigh
+be, dia_ = 2e-11, 86400
+for nom, a_, per, ly in [("barotrópica", np.inf, 30, 4000e3), ("primer modo baroclínico", 40e3, 365, 1000e3)]:
+    w = 2 * np.pi / (per * dia_); l = 2 * np.pi / ly; q = l**2 + (0 if np.isinf(a_) else a_**-2); disc = (be / (2 * w))**2 - q
+    ki, kr = -be / (2 * w) + np.sqrt(disc), -be / (2 * w) - np.sqrt(disc)
+    print(f"{nom}, periodo {per} días:")
+    for t, k in (("incidente", ki), ("reflejada", kr)):
+        E = k * k + q; cg = be * (k * k - q) / E**2; print(f"   {t}: longitud zonal {2 * np.pi / abs(k) / 1e3:6.0f} km · velocidad de grupo {cg * 100:7.2f} cm/s · energía relativa {E / (ki * ki + q):7.1f} · flujo {E * cg / be:+.3f}")
+Lc_, nc = 4000e3, 34; h = Lc_ / (nc + 1); I = np.eye(nc); D1 = (np.eye(nc, k=1) - np.eye(nc, k=-1)) / (2 * h); D2 = (np.eye(nc, k=1) + np.eye(nc, k=-1) - 2 * I) / h**2
+lam = eigh(1j * be * np.kron(D1, I), -(np.kron(D2, I) + np.kron(I, D2)), eigvals_only=True); lam = np.sort(lam[lam &gt; 0])[::-1]      # −iω∇²ψ + βψ_x = 0
+teo = np.sort([be / (2 * np.pi / Lc_ * np.hypot(m, n)) for m in range(1, 12) for n in range(1, 12)])[::-1]
+print("cuenca de 4000 km, barotrópica; periodos en días:"); print("   numérico ", np.round(2 * np.pi / lam[:6] / dia_, 1)); print("   analítico", np.round(2 * np.pi / teo[:6] / dia_, 1))
+</textarea></div>
+
+<p>La onda baroclínica anual muestra el contraste: llega con 880 km de longitud, y se refleja con 67 km y una velocidad de grupo trece veces menor, de 0.2 cm/s. Tardaría más de un año en alejarse 60 km de la costa. El flujo de energía es el mismo, con signo opuesto. Los modos numéricos coinciden con la fórmula en los más graves, y se separan un poco en los siguientes, que tienen crestas más cortas y peor resueltas. Un océano barotrópico de 4000 km tiene periodos propios de una o dos semanas.</p>
+
 <h2 id="oceano">Ondas de Rossby en el océano</h2>
 <p>En un océano estratificado, cada modo vertical tiene su propia velocidad \(c_n\) y su radio de deformación \(a_n = c_n/f\) (módulos 06 y 11), y la teoría anterior se aplica a cada modo cambiando \(\sqrt{gH}\) por \(c_n\). Para el primer modo baroclínico, \(a\) es de unos 30 km, así que casi cualquier perturbación de mayor escala se comporta como onda larga. Su velocidad hacia el oeste, con \(\beta_0 = 2\Omega\cos\varphi_0/R\) y \(f_0 = 2\Omega\sin\varphi_0\), es (Gill, ec. 12.3.13)</p>
 $$\frac{\omega}{k} = -\beta_0a^2 = -\frac{\beta_0c^2}{f_0^2} = -\frac{c^2\cos\varphi_0}{2\Omega R\sin^2\varphi_0},$$
@@ -217,6 +257,53 @@ plt.show()
 </textarea></div>
 
 <p>El remolino grande, de 150 km, recorre hacia el oeste unos 550 km en 300 días, el 90 % de lo que recorrería una onda larga, y conserva el 84 % de su amplitud. El de 20 km, menor que el radio de deformación, se deshace: su máximo cae al 22 % y su centro de masa avanza apenas 220 km, porque sus componentes cortas llevan energía hacia el este y las largas hacia el oeste, y queda una estela de ondas. Este cálculo es lineal. En el océano, las velocidades de las partículas en estas ondas pueden ser tan grandes como su velocidad de fase, así que los efectos no lineales, que aquí no aparecen, suelen ser importantes (Gill, p. 506).</p>
+
+<h2 id="ecuatoriales">El ecuador como guía de ondas</h2>
+
+<p>En el ecuador \(f=0\) y el radio de deformación \(c/f\) es infinito. Pero \(f\) crece hacia los dos lados, y eso atrapa las ondas. Con \(f=\beta y\), las ecuaciones de aguas someras para un modo de velocidad \(c\) tienen escalas propias:</p>
+
+$$L_e=\sqrt{c/\beta}, \qquad T_e=1/\sqrt{c\beta}.$$
+
+<p>Se usan para adimensionalizar, y se buscan soluciones \(e^{i(kx-\omega t)}\). Al eliminar \(u\) y \(\eta\) queda una sola ecuación para \(v\):</p>
+
+$$\frac{d^2v}{dy^2}+\left(\omega^2-k^2-\frac{k}{\omega}-y^2\right)v=0.$$
+
+<p>Es el oscilador armónico cuántico. Solo tiene soluciones acotadas, \(v=H_n(y)e^{-y^2/2}\) con \(H_n\) los polinomios de Hermite, si el paréntesis constante es un impar:</p>
+
+$$\boxed{\;\omega^2-k^2-\frac{k}{\omega}=2n+1, \qquad n=0,1,2,\dots\;}$$
+
+<p>La ecuación es cúbica en \(\omega\). Para \(n\ge1\) hay dos ondas de Poincaré (rápidas, \(\omega^2\approx k^2+2n+1\)) y una de Rossby (lenta, \(\omega\approx-k/(k^2+2n+1)\)). Quedan dos casos especiales.</p>
+
+<ul>
+<li><strong>Kelvin.</strong> Con \(v=0\) en todas partes, las ecuaciones dan \(\omega=\pm k\) y \(u\propto e^{\mp y^2/2}\). Solo el signo superior es acotado: la onda de Kelvin ecuatorial viaja únicamente hacia el este, sin dispersión. El ecuador hace de costa para los dos hemisferios.</li>
+<li><strong>Mixta (Yanai).</strong> Para \(n=0\) la cúbica se factoriza, \((\omega+k)(\omega^2-k\omega-1)=0\). La raíz \(\omega=-k\) se descarta, porque su \(u\) crece con \(y\). La otra se parece a una onda de Rossby si \(k\ll0\) y a una de Poincaré si \(k\gg0\).</li>
+</ul>
+
+<p>Las ondas de Rossby largas tienen velocidad \(-c/(2n+1)\): la primera viaja al oeste a un tercio de la velocidad de Kelvin (Gill, 1982, secc. 11.4–11.8; Vallis, 2017, secc. 8.2). El bloque no usa la solución analítica. Discretiza las tres ecuaciones en \(y\), calcula los valores propios de la matriz y los compara con la fórmula.</p>
+
+<div class="py" data-titulo="ondas ecuatoriales: valores propios frente a la relación de dispersión"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+ne, Ye = 160, 8.0; dy = 2 * Ye / ne; yc = -Ye + dy * (np.arange(ne) + 0.5); yf = -Ye + dy * np.arange(1, ne)        # u, η en centros; v en caras (0 en las paredes)
+prom = np.zeros((ne - 1, ne)); dif = prom.copy(); j = np.arange(ne - 1); prom[j, j] = prom[j, j + 1] = 0.5; dif[j, j], dif[j, j + 1] = -1 / dy, 1 / dy
+def matriz(k):
+    M = np.zeros((3 * ne - 1,) * 2, complex); a, b = slice(0, ne), slice(ne, 2 * ne - 1); c = slice(2 * ne - 1, None); I = np.eye(ne)
+    M[a, c] = M[c, a] = k * I; M[b, a] = -1j * yf[:, None] * prom; M[a, b] = M[b, a].conj().T; M[b, c] = -1j * dif; M[c, b] = M[b, c].conj().T; return M
+def teoria(k):
+    s = [("Kelvin", k)] + [("Yanai", x) for x in np.roots([1, -k, -1])]
+    for n in (1, 2): s += [((f"Rossby {n}" if abs(x) &lt; 0.6 else f"Poincaré {n}"), x) for x in np.roots([1, 0, -(k * k + 2 * n + 1), -k]).real]
+    return s
+print("k = −1 (hacia el oeste si ω &gt; 0):  onda        ω fórmula   ω matriz"); fig, ax = plt.subplots(figsize=(6.4, 4.2)); peor = 0
+for k in np.linspace(-3, 3, 25):
+    w, V = np.linalg.eigh(matriz(k)); borde = (np.abs(V[:ne][np.abs(yc) &gt; 5])**2).sum(0) + (np.abs(V[2 * ne - 1:][np.abs(yc) &gt; 5])**2).sum(0); w = w[borde &lt; 0.05]; pos = w[(w &gt; 0) &amp; (w &lt; 3.2)]; ax.plot(np.full(len(pos), k), pos, "k.", ms=3)
+    for nom, x in teoria(k):
+        if x &gt; 0.02: e = np.abs(w - x).min(); peor = max(peor, e); ax.plot(k, x, "o", mfc="none", ms=6, color={"K": "C3", "Y": "C1", "R": "C2", "P": "C0"}[nom[0]])
+        if abs(k + 1) &lt; 1e-9 and x &gt; 0: print(f"                                   {nom:11s} {x:.3f}       {w[np.abs(w - x).argmin()]:.3f}")
+print(f"mayor diferencia en todas las k: {peor:.3f}"); ax.set_xlabel("k L_e"); ax.set_ylabel("ω T_e"); ax.set_title("puntos: matriz · círculos: fórmula"); plt.show()
+for c in (2.5, 1.0): Le, Te = np.sqrt(c / 2.28e-11), 1 / np.sqrt(c * 2.28e-11); print(f"c = {c} m/s: L_e = {Le / 1e3:.0f} km, T_e = {Te / 86400:.1f} días · cruzar 15 000 km: Kelvin {15e6 / c / 86400:.0f} días, Rossby {3 * 15e6 / c / 86400:.0f} días")
+</textarea></div>
+
+<p>Los valores propios coinciden con la fórmula hasta la tercera cifra. En el Pacífico, una anomalía de la termoclina cruza la cuenca hacia el este en unos dos meses y regresa, como onda de Rossby, en unos siete. Esos retardos son la memoria del sistema en El Niño. Al llegar a la costa americana, la onda de Kelvin ecuatorial se convierte en ondas costeras que viajan hacia los dos polos, además de las de Rossby reflejadas. En la costa pacífica de Colombia, casi sobre el ecuador, esta señal es una de las causas principales de los cambios interanuales de la termoclina.</p>
 
 <h2 id="practica">Práctica</h2>
 

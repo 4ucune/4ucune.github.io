@@ -47,6 +47,10 @@ window.TEMARIO = {
      "Bagnold y la potencia"
     ],
     [
+     "espuria",
+     "La correlación espuria"
+    ],
+    [
      "costa",
      "De los ríos a la costa"
     ],
@@ -79,6 +83,10 @@ window.TEMARIO = {
     [
      "distribucion",
      "La distribución de tamaños"
+    ],
+    [
+     "muestra",
+     "El tamaño de la muestra"
     ],
     [
      "densidad",
@@ -147,6 +155,10 @@ window.TEMARIO = {
      "Nikuradse y la rugosidad de arena"
     ],
     [
+     "transicion",
+     "Del fondo liso al rugoso"
+    ],
+    [
      "z0",
      "La longitud de rugosidad z₀"
     ],
@@ -209,6 +221,10 @@ window.TEMARIO = {
      "La capa límite del oleaje y el factor de fricción"
     ],
     [
+     "oscilatoria",
+     "La capa límite oscilatoria, resuelta"
+    ],
+    [
      "radiacion",
      "El tensor de radiación y la sobreelevación"
     ],
@@ -261,6 +277,10 @@ window.TEMARIO = {
     [
      "pendiente",
      "Lechos con pendiente"
+    ],
+    [
+     "probabilidad",
+     "El umbral como probabilidad"
     ],
     [
      "mezclas",
@@ -321,6 +341,10 @@ window.TEMARIO = {
      "¿Cuánto difieren las fórmulas?"
     ],
     [
+     "seleccion",
+     "Mezclas y capa activa"
+    ],
+    [
      "oscilatorio",
      "Carga de fondo bajo olas"
     ],
@@ -369,6 +393,10 @@ window.TEMARIO = {
     [
      "arrastre",
      "Arrastre desde el fondo y desequilibrio"
+    ],
+    [
+     "adaptacion",
+     "El tiempo de adaptación"
     ],
     [
      "estratificacion",
@@ -433,6 +461,10 @@ window.TEMARIO = {
      "El flujo sobre un fondo ondulado"
     ],
     [
+     "inestabilidad",
+     "La inestabilidad del fondo plano"
+    ],
+    [
      "marea",
      "Formas de fondo en el mar"
     ],
@@ -483,6 +515,10 @@ window.TEMARIO = {
      "Efectos de fase: SANTOSS"
     ],
     [
+     "retraso",
+     "El desfase, simulado"
+    ],
+    [
      "barras",
      "La migración de las barras"
     ],
@@ -515,6 +551,10 @@ window.TEMARIO = {
     [
      "floculacion",
      "Floculación y turbulencia"
+    ],
+    [
+     "marea-flocs",
+     "El flóculo en un ciclo de marea"
     ],
     [
      "obstaculizada",
@@ -575,6 +615,10 @@ window.TEMARIO = {
      "La línea de costa como difusión"
     ],
     [
+     "angulo",
+     "Olas de ángulo grande"
+    ],
+    [
      "espigon",
      "Un espigón"
     ],
@@ -633,6 +677,10 @@ window.TEMARIO = {
      "La respuesta a una tormenta"
     ],
     [
+     "orilla",
+     "Modelos de equilibrio para la orilla"
+    ],
+    [
      "sallenger",
      "La escala de impacto de Sallenger"
     ],
@@ -669,6 +717,10 @@ window.TEMARIO = {
     [
      "escoffier",
      "La estabilidad de una boca"
+    ],
+    [
+     "cierre",
+     "Estabilidad frente a tormentas"
     ],
     [
      "evolucion",
@@ -719,6 +771,10 @@ window.TEMARIO = {
     [
      "cuasiestatico",
      "La aproximación cuasiestacionaria"
+    ],
+    [
+     "acoplado",
+     "El sistema acoplado"
     ],
     [
      "escalas",
@@ -775,6 +831,10 @@ window.TEMARIO = {
      "Difusión y dispersión numéricas"
     ],
     [
+     "limitadores",
+     "Limitadores y caída implícita"
+    ],
+    [
      "mallas",
      "Mallas y esquemas en los modelos reales"
     ],
@@ -811,6 +871,10 @@ window.TEMARIO = {
     [
      "dosecuaciones",
      "Modelos de dos ecuaciones"
+    ],
+    [
+     "constantes",
+     "Las constantes del k-ε"
     ],
     [
      "gls",
@@ -853,6 +917,10 @@ window.TEMARIO = {
     [
      "morfac",
      "El factor morfológico"
+    ],
+    [
+     "limite",
+     "Una prueba del factor morfológico"
     ],
     [
      "transporte",
@@ -913,8 +981,16 @@ window.TEMARIO = {
      "Calibrar sin engañarse"
     ],
     [
+     "bayes",
+     "Calibración bayesiana y GLUE"
+    ],
+    [
      "incertidumbre",
      "Incertidumbre"
+    ],
+    [
+     "sobol",
+     "Sensibilidad global: Sobol"
     ],
     [
      "practica",
@@ -959,6 +1035,10 @@ window.TEMARIO = {
      "Velocímetros y turbulencia"
     ],
     [
+     "tension",
+     "El esfuerzo a partir de la turbulencia"
+    ],
+    [
      "campana",
      "Diseñar una campaña"
     ],
@@ -997,6 +1077,10 @@ window.TEMARIO = {
      "Sedimento en suspensión y turbidez"
     ],
     [
+     "optica",
+     "La óptica detrás del algoritmo"
+    ],
+    [
      "atmosfera",
      "La atmósfera y otros límites"
     ],
@@ -1029,6 +1113,10 @@ window.TEMARIO = {
     [
      "espigones",
      "Espigones y campos de espigones"
+    ],
+    [
+     "sobrepaso",
+     "El sobrepaso de un espigón"
     ],
     [
      "rompeolas",
@@ -1093,6 +1181,10 @@ window.TEMARIO = {
      "Diseño probabilístico"
     ],
     [
+     "fiabilidad",
+     "Fiabilidad: el método FORM"
+    ],
+    [
      "practica",
      "Práctica"
     ],
@@ -1133,6 +1225,10 @@ window.TEMARIO = {
     [
      "planta",
      "Duración del relleno"
+    ],
+    [
+     "intervalo",
+     "El intervalo óptimo entre rellenos"
     ],
     [
      "dragado",

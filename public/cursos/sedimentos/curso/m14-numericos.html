@@ -26,6 +26,7 @@
     <li><a href="#discretizar">Discretizar</a></li>
     <li><a href="#estabilidad">Estabilidad: el método de von Neumann</a></li>
     <li><a href="#errores">Difusión y dispersión numéricas</a></li>
+    <li><a href="#limitadores">Limitadores y caída implícita</a></li>
     <li><a href="#mallas">Mallas y esquemas en los modelos reales</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas</a></li>
@@ -89,6 +90,38 @@ $$\frac{\partial\phi}{\partial t} + a\frac{\partial\phi}{\partial x} = D_{num}\f
   <div class="lect" id="ad-lect"></div>
 </div>
 <p class="nota">Malla periódica de 200 celdas. La línea punteada es la solución exacta. Con \(C \gt 1\) el contracorriente y Lax-Wendroff se vuelven inestables; el centrado lo es siempre, aunque al principio crezca despacio.</p>
+
+<h2 id="limitadores">Orden alto sin oscilaciones, y la caída del sedimento</h2>
+
+<p>Contracorriente difunde y Lax–Wendroff oscila. No es mala suerte. El teorema de Godunov dice que un esquema <em>lineal</em> que no crea extremos nuevos es, como mucho, de primer orden. La salida es un esquema no lineal: el flujo de contracorriente más una corrección de segundo orden, multiplicada por un <strong>limitador</strong> \(\phi(r)\) que depende de lo suave que sea la solución (LeVeque, 2002, cap. 6):</p>
+
+$$F_{i+1/2}=a\,c_i+\tfrac12a(1-C)\,\phi(r_i)\,(c_{i+1}-c_i), \qquad r_i=\frac{c_i-c_{i-1}}{c_{i+1}-c_i}.$$
+
+<p>Con \(\phi=0\) queda contracorriente, y con \(\phi=1\), Lax–Wendroff. La variación total no aumenta si \(0\le\phi\le\min(2,2r)\). Una concentración negativa, además de absurda, rompe las fórmulas de erosión y depósito, así que estos esquemas son la norma en el transporte de sedimento.</p>
+
+<p><strong>La vertical</strong> tiene otro problema. Cerca del fondo las capas miden centímetros, y un esquema explícito exige \(\Delta t\lt\Delta z/w_s\) y \(\Delta t\lt\Delta z^2/2\varepsilon_s\): menos de un segundo. Por eso la caída y la difusión se tratan de forma implícita, lo que lleva a un sistema tridiagonal por columna, barato de resolver. El flujo en cada cara se puede escoger para que el equilibrio salga bien aun con capas gruesas: se resuelve la ecuación entre dos nodos, con \(w_s\) y \(\varepsilon_s\) constantes, y se usa ese flujo. Es el esquema exponencial.</p>
+
+<div class="py" data-titulo="limitadores, y una columna de sedimento con pasos largos"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.linalg import solve_banded
+n, C = 200, 0.5; xl = (np.arange(n) + 0.5) / n; c0 = np.where((xl &gt; 0.1) &amp; (xl &lt; 0.3), 1.0, 0) + np.exp(-((xl - 0.65) / 0.05)**2); lims = {"contracorriente": lambda r: 0 * r, "Lax–Wendroff": lambda r: 0 * r + 1, "minmod": lambda r: np.clip(r, 0, 1), "van Leer": lambda r: (r + abs(r)) / (1 + abs(r)), "superbee": lambda r: np.maximum(0, np.maximum(np.minimum(1, 2 * r), np.minimum(2, r)))}
+print("una vuelta completa al dominio (400 pasos):   error medio     mínimo      máximo     variación total (inicial: 4)"); plt.figure(figsize=(7, 3)); plt.plot(xl, c0, "k", lw=1, label="exacta")
+for nom, f in lims.items():
+    c = c0.copy()
+    for k in range(400): d = np.roll(c, -1) - c; r = (c - np.roll(c, 1)) / np.where(abs(d) &lt; 1e-12, 1e-12, d); F = c + 0.5 * (1 - C) * f(r) * d; c = c - C * (F - np.roll(F, 1))
+    print(f"   {nom:18s}                            {np.abs(c - c0).mean():.4f}       {c.min():+.3f}      {c.max():.3f}         {np.abs(np.diff(c)).sum():.2f}"); plt.plot(xl, c, lw=1.1, label=nom)
+plt.legend(fontsize=7); plt.xlabel("x"); plt.ylabel("c"); plt.tight_layout(); plt.show()
+hs, uss, ws_, a_ = 10.0, 0.05, 0.01, 0.05; m = 12; zf = a_ * (hs / a_)**np.linspace(0, 1, m + 1); zc = (zf[1:] + zf[:-1]) / 2; dz = np.diff(zf); dc = np.diff(zc); ep = lambda z: 0.4 * uss * z * (1 - z / hs); Ro = ws_ / (0.4 * uss); rouse = lambda z: ((hs - z) / z * a_ / (hs - a_))**Ro
+print(f"columna de 10 m: paso máximo explícito {min((dz[1:-1]**2 / 2 / ep(zc[1:-1])).min(), (dz / ws_).min()):.2f} s; se usan 60 s, implícito")
+for nom in ("centrado", "exponencial"):
+    g = ep(zf[1:-1]) / dc; Pe = ws_ / g; m1, m0 = (g + ws_ / 2, g - ws_ / 2) if nom == "centrado" else (ws_ / np.expm1(Pe) + ws_, ws_ / np.expm1(Pe)); dt = 60.0; c = np.zeros(m); A = np.zeros((3, m)); A[1] = 1; A[1, :-1] += dt * m0 / dz[:-1]; A[0, 1:] = -dt * m1 / dz[:-1]; A[1, 1:] += dt * m1 / dz[1:]; A[2, :-1] = -dt * m0 / dz[1:]; A[1, 0] += dt * ws_ / dz[0]
+    for k in range(600): b = c.copy(); b[0] += dt * ws_ * rouse(zc[0]) / dz[0]; c = solve_banded((1, 1), A, b)
+    e = c / rouse(zc) - 1; print(f"   flujo {nom:12s}: error máximo frente a Rouse por debajo de 9 m {100 * np.abs(e[zc &lt; 9]).max():.1f} % · mínimo de c {c.min():.1e}")
+</textarea></div>
+
+<p>Contracorriente pierde la forma del escalón y Lax–Wendroff crea concentraciones de \(-0.23\). Los tres limitadores se quedan entre 0 y 1, con un error de tres a diez veces menor que el de contracorriente. Superbee es el mejor en este caso porque agudiza los frentes, pero también convierte en escalones las curvas suaves. Van Leer es una elección equilibrada.</p>
+<p>En la columna, un paso explícito tendría que ser menor que 0.5 s, y el implícito funciona con 60. Con solo 12 capas, el perfil de equilibrio tiene un error máximo del 6 al 8 %. El esquema exponencial es algo mejor, y su ventaja real es otra: sus coeficientes son siempre positivos, así que la concentración no puede volverse negativa. En el centrado eso falla en cuanto \(w_s\Delta z\gt2\varepsilon_s\).</p>
 
 <h2 id="mallas">Mallas y esquemas en los modelos reales</h2>
 <p>Delft3D-FLOW usa una malla estructurada, rectangular o curvilínea, con las variables <strong>alternadas</strong>: los niveles de agua en el centro de las celdas y las velocidades en las caras (Lesser et al., 2004, fig. 2, p. 889). Esa disposición evita los modos espurios que aparecen cuando el nivel y la velocidad están en el mismo punto. En el tiempo usa un método implícito por <strong>direcciones alternadas</strong> (ADI): cada paso se divide en dos mitades, una implícita en \(x\) y otra en \(y\). Con un tratamiento especial de la advección, el método es al menos de segundo orden y estable con números de Courant de hasta aproximadamente 10 (p. 889). El transporte de sedimento en el fondo se calcula en los puntos de nivel y se traslada a las caras desde el lado de donde viene, lo que asegura la estabilidad (p. 895).</p>

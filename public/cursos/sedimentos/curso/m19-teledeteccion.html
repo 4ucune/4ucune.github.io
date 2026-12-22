@@ -24,6 +24,7 @@
     <li><a href="#linea">Líneas de costa desde satélite</a></li>
     <li><a href="#batimetria">Batimetría desde satélite</a></li>
     <li><a href="#turbidez">Sedimento en suspensión y turbidez</a></li>
+    <li><a href="#optica">La óptica detrás del algoritmo</a></li>
     <li><a href="#atmosfera">La atmósfera y otros límites</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas</a></li>
@@ -81,6 +82,31 @@ $$S = \frac{A^\rho\,\rho_w}{1 - \rho_w/C^\rho},$$
 <tbody><tr><td>645</td><td>228.1</td><td>0.1641</td></tr><tr><td>859</td><td>3078.9</td><td>0.2112</td></tr></tbody>
 </table>
 <p>Se usa 645 nm cuando \(\rho_w(645) \lt 0.05\), 859 nm cuando \(\rho_w(645) \gt 0.07\), y una mezcla lineal entre ambos valores (p. 159). Los autores muestran que el algoritmo, calibrado en el sur del mar del Norte, funciona en estuarios europeos y sudamericanos muy distintos, incluido el Río de la Plata (p. 158-159). Por eso es un buen candidato para la pluma del Magdalena y los esteros del Pacífico colombiano, aunque cualquier aplicación local debería validarse con muestras. Una advertencia de fondo: la turbidez, como la señal del OBS del módulo 18, es una propiedad óptica sensible al tamaño de las partículas. Para pasar a concentración de masa hace falta una relación local entre turbidez y concentración (p. 158).</p>
+
+<h2 id="optica">De dónde sale el algoritmo, y con qué error</h2>
+
+<p>La forma del algoritmo de turbidez se deduce en tres pasos. La luz que sale del agua es, aproximadamente, la fracción que se retrodispersa antes de ser absorbida:</p>
+
+$$\rho_w\approx\gamma\,\frac{b_b}{a+b_b},$$
+
+<p>con \(a\) la absorción, \(b_b\) la retrodispersión y \(\gamma\) un factor de geometría e interfaz. Si las partículas dominan la retrodispersión, \(b_b=b^*S\), y la absorción es la del agua más la de las partículas, \(a=a_w+a^*S\). Despejando \(S\),</p>
+
+$$S=\frac{A\,\rho_w}{1-\rho_w/C}, \qquad A=\frac{a_w}{\gamma\,b^*}, \qquad C=\gamma\,\frac{b^*}{a^*+b^*}.$$
+
+<p>Cada constante tiene significado. \(A\) es grande donde el agua absorbe mucho, y por eso en el infrarrojo se necesita más sedimento para la misma señal. \(C\) es la reflectancia de un agua infinitamente turbia. Las dos cambian con el tamaño, el color y la mineralogía, a través de \(b^*\) y \(a^*\).</p>
+
+<p><strong>El error</strong> sale de derivar: \(\dfrac{\sigma_S}{S}=\dfrac{\sigma_\rho}{\rho_w}\,\dfrac{1}{1-\rho_w/C}\). Es grande en los dos extremos: con poca señal domina el ruido, y cerca de la saturación, el segundo factor. En medio está el intervalo útil de cada banda.</p>
+
+<div class="py" data-titulo="error de la turbidez según la banda"><textarea>
+import numpy as np
+b = {645: (228.1, 0.1641), 859: (3078.9, 0.2112)}; rho = lambda T, A, C: T / (A + T / C); err = lambda T, A, C: (lambda r: np.sqrt(0.002**2 + (0.03 * r)**2) / r / (1 - r / C))(rho(T, A, C))     # ruido absoluto de 0.002 más 3 % de calibración
+print("turbidez (FNU)    ρw(645)   ρw(859)    error relativo con 645 nm   con 859 nm")
+for T in (2, 5, 10, 30, 60, 100, 300, 1000): r = [rho(T, *b[k]) for k in b]; e = [err(T, *b[k]) for k in b]; print(f"   {T:5d}           {r[0]:.4f}    {r[1]:.4f}            {100 * e[0]:4.0f} %               {100 * e[1]:4.0f} %")
+T = np.geomspace(1, 3000, 4000); i = np.argmax(err(T, *b[859]) &lt; err(T, *b[645])); print(f"los errores se igualan en {T[i]:.0f} FNU, con ρw(645) = {rho(T[i], *b[645]):.3f} (Dogliotti et al. cambian de banda entre 0.05 y 0.07)")
+for f in (0.7, 1.4): print(f"si la retrodispersión por unidad de masa es {f} veces la supuesta, la concentración calculada con poca turbidez es {f:.1f} veces la real")
+</textarea></div>
+
+<p>La banda roja es la mejor con poca turbidez, y la infrarroja, por encima de unos 80 FNU con este modelo de error. Los autores cambian de banda antes. Es una decisión prudente, porque la reflectancia de saturación varía con el tipo de partículas, y conviene no acercarse a ella. Con 1000 FNU, el rojo tiene un error cercano al 100 %. La última prueba explica la necesidad de calibrar en cada lugar: el error en \(b^*\) pasa entero a la concentración, y ninguna corrección atmosférica lo reduce.</p>
 
 <h2 id="atmosfera">La atmósfera y otros límites</h2>
 <p>Sobre el agua, la mayor parte de la señal que recibe el satélite viene de la atmósfera, no del mar. Antes de usar cualquiera de los algoritmos anteriores, hay que hacer la <strong>corrección atmosférica</strong> para obtener la reflectancia del agua. En aguas costeras turbias, los métodos diseñados para el océano abierto fallan, porque suponen que el agua no refleja en el infrarrojo cercano. Vanhellemont y Ruddick (2018) proponen el método de "espectro oscuro" de ACOLITE, pensado para aguas costeras y continentales con satélites de alta resolución como Landsat 8 y Sentinel-2. Es la herramienta habitual para los productos de turbidez de este módulo. Otros límites prácticos son la nubosidad, crónica en el Pacífico colombiano y que reduce el número de imágenes útiles; el reflejo del sol en el agua; y la hora fija de paso del satélite, que muestrea siempre la misma fase de la marea diurna. Laignel et al. (2023) y Cavalli (2024) revisan el estado actual de la observación costera desde el espacio, con otros sensores (radar, altimetría, lídar) que no se tratan aquí.</p>

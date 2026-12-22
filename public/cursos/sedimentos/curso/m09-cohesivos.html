@@ -23,6 +23,7 @@
     <li><a href="#intro">El fango no es arena fina</a></li>
     <li><a href="#flocs">Flóculos fractales</a></li>
     <li><a href="#floculacion">Floculación y turbulencia</a></li>
+    <li><a href="#marea-flocs">El flóculo en un ciclo de marea</a></li>
     <li><a href="#obstaculizada">Caída obstaculizada</a></li>
     <li><a href="#deposito">Depósito: los experimentos de Krone</a></li>
     <li><a href="#erosion">Erosión: Partheniades</a></li>
@@ -68,6 +69,30 @@ $$w_{s,r} = \frac{\alpha}{18\beta}\,\frac{(\rho_s - \rho_w)g}{\mu}\,D_p^{3 - n_f
 $$D_e = D_p + \frac{k_A\,c}{k_B\sqrt G},$$
 <p>con \(k_A\) y \(k_B\) parámetros de agregación y ruptura que dependen del fango. La ecuación dice dos cosas que se observan en el campo: más concentración da flóculos más grandes (más choques), y más turbulencia da flóculos más pequeños, porque la ruptura crece con \(G\) más rápido que la agregación. Además, la turbulencia controla la <em>velocidad</em> del proceso: con turbulencia débil hay pocos choques y los flóculos tardan en crecer. El tiempo que tardan en llegar al equilibrio puede ser largo, comparable con la marea, y por eso un perfil de concentración con una \(w_s\) constante no reproduce lo observado en el Ems (Winterwerp, 2002, p. 1339).</p>
 <p>En el Dee, Ramírez-Mendoza et al. (2014, p. 301) observaron flóculos pequeños con las corrientes fuertes de llenante y vaciante, por ruptura, y flóculos grandes en los repuntes, por agregación. A partir de los datos ajustaron una velocidad de caída que depende solo de los esfuerzos turbulentos, y con ella su modelo tridimensional reprodujo la variación quincenal de la concentración.</p>
+
+<h2 id="marea-flocs">El flóculo en un ciclo de marea</h2>
+
+<p>La ecuación de equilibrio sale de una ecuación de evolución. Con dimensión fractal 2 y las potencias de Winterwerp, el diámetro cumple</p>
+
+$$\frac{dD}{dt}=k_A\,c\,G\,D^2-k_B\,G^{3/2}\,(D-D_p)\,D^2.$$
+
+<p>Igualando a cero se recupera \(D_e\). El tiempo de respuesta sale de linealizar cerca del equilibrio: \(T_f\approx1/(k_BG^{3/2}D_e^2)\). Es corto con turbulencia fuerte y largo en el repunte, justo cuando el equilibrio predice flóculos gigantes. Esos flóculos no llegan a formarse. Con la dimensión fractal 2, la velocidad de caída es proporcional a \(D\) (y no a \(D^2\)), porque los flóculos grandes son menos densos.</p>
+
+<div class="py" data-titulo="tamaño de equilibrio frente a tamaño real durante la marea"><textarea>
+import numpy as np
+kA, kB, Dp = 14.6, 14.0e3, 4e-6; T_M2 = 12.42 * 3600; h, z = 8.0, 2.0                              # parámetros ilustrativos, del orden de los de Winterwerp
+def ciclo(c, Um, dt=5.0):
+    D = 100e-6; r = []; t = np.arange(0, 3 * T_M2, dt)
+    for ti in t:
+        us = 0.05 * abs(Um * np.sin(2 * np.pi * ti / T_M2)) + 0.001; G = np.sqrt(us**3 / (0.4 * z) * (1 - z / h) / 1e-6); De = Dp + kA * c / (kB * np.sqrt(G)); a = dt * D * D * G; D = (D + a * (kA * c + kB * np.sqrt(G) * Dp)) / (1 + a * kB * np.sqrt(G)); r.append((G, De, D))
+    return t, np.array(r)
+print("c (kg/m³)   U máx (m/s)    G máx (1/s)    De: mín–máx (µm)     D real: mín–máx (µm)    D máximo: minutos después del repunte    ws media real / de equilibrio")
+for c, Um in ((0.1, 1.0), (0.5, 1.0), (2.0, 1.0), (0.5, 0.4)):
+    t, r = ciclo(c, Um); m = t &gt;= 2.5 * T_M2; G, De, D = r[m].T; tt = t[m] - 2.5 * T_M2; i = D.argmax(); ret = tt[i] if tt[i] &lt; T_M2 / 4 else tt[i] - T_M2 / 2; print(f"  {c:.1f}           {Um:.1f}           {G.max():5.1f}         {De.min() * 1e6:4.0f} – {De.max() * 1e6:4.0f}           {D.min() * 1e6:4.0f} – {D.max() * 1e6:4.0f}                    {ret / 60:4.0f}                                     {D.mean() / De.mean():.2f}")
+</textarea></div>
+
+<p>Con 0.1 kg/m³, el equilibrio predice flóculos de hasta 600 µm en el repunte. En realidad pasan de 36 a 57 µm, y el máximo llega una hora después de que la corriente se detenga, cuando ya vuelve a acelerar. Con 2 kg/m³ hay tantos choques que el tamaño casi sigue al equilibrio. La consecuencia es que la fórmula de equilibrio se puede usar en un estuario muy turbio y falla en uno moderado, donde sobrestima la velocidad de caída media en un 50 %.</p>
+<p>Los tamaños extremos de la última columna de equilibrio, de varios milímetros, no son reales. El modelo no incluye que los flóculos grandes caen y se depositan antes de crecer tanto.</p>
 
 <h2 id="obstaculizada">Caída obstaculizada</h2>
 <p>Con concentraciones bajas, más fango significa flóculos más grandes y caída más rápida. En los estuarios británicos que estudiaron Delo y Ockenden, la velocidad media de caída medida con el tubo de Owen crece casi linealmente con la concentración, \(w_{s50} \approx 1.0\,C_M\) (mm/s, con \(C_M\) en kg/m³), con exponentes entre 0.7 y 1.4 según el estuario (citado por Whitehouse et al., 2000, fig. 20, p. 88).</p>

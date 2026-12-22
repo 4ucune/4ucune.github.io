@@ -26,6 +26,7 @@
     <li><a href="#laser">Difracción láser (LISST)</a></li>
     <li><a href="#acustica">Retrodispersión acústica</a></li>
     <li><a href="#adv">Velocímetros y turbulencia</a></li>
+    <li><a href="#tension">El esfuerzo a partir de la turbulencia</a></li>
     <li><a href="#campana">Diseñar una campaña</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas</a></li>
@@ -87,6 +88,39 @@ $$\sigma_e(V) \approx \frac{V_{rms}}{2\sqrt n}.$$
 <p>El velocímetro acústico Doppler (ADV) mide las tres componentes de la velocidad en un volumen de pocos centímetros cúbicos, a decenas de muestras por segundo. Permite estimar los esfuerzos de Reynolds y la energía turbulenta cerca del fondo (módulos 02 y 15). Sus registros tienen picos espurios, por burbujas, partículas grandes o ambigüedades de fase, que distorsionan cualquier estadístico de la turbulencia. Goring y Nikora (2002) propusieron un método para detectarlos que se volvió estándar. Combina tres ideas: la derivada realza las altas frecuencias, donde están los picos; el máximo esperado de \(n\) variables normales independientes es el <strong>umbral universal</strong> \(\lambda_U\sigma\), con (ec. 1, p. 118)</p>
 $$\lambda_U = \sqrt{2\ln n};$$
 <p>y los datos buenos forman una nube densa en el espacio de fases \((u, \Delta u, \Delta^2u)\) (p. 118). El algoritmo calcula las derivadas como diferencias centradas, sin dividir por el paso de tiempo, para que todas tengan las mismas unidades (ecs. 7-8, p. 120). Después construye un elipsoide con semiejes \(\lambda_U\sigma\) de cada variable, girado en el plano \((u, \Delta^2u)\) un ángulo \(\theta = \tan^{-1}(\sum u_i\Delta^2u_i/\sum u_i^2)\) (ec. 9, p. 120). Los puntos fuera del elipsoide se marcan como picos y se reemplazan, y el proceso se repite hasta que no se detectan más (p. 120). Los autores prefieren reemplazar con un polinomio ajustado a los datos buenos de ambos lados (p. 117). El método no tiene parámetros que ajustar.</p>
+
+<h2 id="tension">Medir el esfuerzo con turbulencia, y sus errores</h2>
+
+<p>Con un ADV, el esfuerzo del fondo se estima de varias maneras. La directa es la covarianza, \(\tau=-\rho\,\overline{u'w'}\). La indirecta usa la energía turbulenta, \(\tau\approx0.19\rho k\), que es la relación \(u_*^2/k\approx0.3\) del módulo 15 con un coeficiente empírico usual en flujos de marea. Fallan de manera distinta.</p>
+
+<p><strong>Inclinación.</strong> Si el sensor está girado un ángulo pequeño \(\varphi\), mide \(w_m=w+\varphi u\), y la covarianza se contamina con la varianza horizontal:</p>
+
+$$\overline{u'_mw'_m}\approx\overline{u'w'}+\varphi\left(\overline{u'^2}-\overline{w'^2}\right).$$
+
+<p>En una corriente, \(\overline{u'^2}\approx5u_*^2\) y \(\overline{w'^2}\approx1.5u_*^2\): un grado causa un error del 6 %. Con olas, \(\overline{u'^2}\) es la varianza orbital, cien veces mayor, y un grado basta para arruinar la medida.</p>
+
+<p><strong>Ruido.</strong> El ruido Doppler no está correlacionado entre los haces. No sesga la covarianza, pero suma energía a \(k\). Un <strong>ADCP</strong> de cuatro haces usa esta propiedad. Cada haz, inclinado un ángulo \(\theta\), mide \(b=\pm u\sin\theta+w\cos\theta\), y la diferencia de varianzas entre dos haces opuestos es</p>
+
+$$\overline{b_1'^2}-\overline{b_2'^2}=4\sin\theta\cos\theta\,\overline{u'w'}.$$
+
+<p>El ruido, igual en los dos, se cancela. Es el <em>método de las varianzas</em>, y da perfiles del esfuerzo en toda la columna.</p>
+
+<div class="py" data-titulo="covarianza, energía turbulenta y varianzas de los haces"><textarea>
+import numpy as np
+from scipy.signal import lfilter
+rng = np.random.default_rng(26); us, n = 0.03, 64 * 60 * 10; fi = lambda e: lfilter([np.sqrt(1 - 0.97**2)], [1, -0.97], e)                    # 10 minutos a 64 Hz, con escala integral de medio segundo
+def registro(ola, ruido, giro):
+    a, b, c = (fi(rng.normal(size=n + 500))[500:] for _ in range(3)); w = 1.25 * us * a; u = us * (-0.8 * a + np.sqrt(2.25**2 - 0.64) * b); v = 1.6 * us * c; t = np.arange(n) / 64                       # uw = −u*²
+    u = u + ola * np.cos(2 * np.pi * t / 8); w = w + 0.02 * ola * np.sin(2 * np.pi * t / 8); f = np.radians(giro); um, wm = u * np.cos(f) - w * np.sin(f), w * np.cos(f) + u * np.sin(f)
+    s, co = np.sin(np.radians(20)), np.cos(np.radians(20)); b1 = um * s + wm * co + rng.normal(0, ruido, n); b2 = -um * s + wm * co + rng.normal(0, ruido, n); um, vm, wm = um + rng.normal(0, 2 * ruido, n), v + rng.normal(0, 2 * ruido, n), wm + rng.normal(0, 0.3 * ruido, n)
+    return -np.cov(um, wm)[0, 1] / us**2, 0.19 * (um.var() + vm.var() + wm.var()) / 2 / us**2, -(b1.var() - b2.var()) / (4 * s * co) / us**2
+print("esfuerzo estimado / verdadero (media ± desviación de 40 registros)      covarianza        energía turbulenta     varianzas de los haces")
+for nom, o, r, g in (("corriente, sensor perfecto", 0, 0, 0), ("ruido de 1 cm/s", 0, 0.01, 0), ("inclinado 2°", 0, 0, 2), ("ruido e inclinación", 0, 0.01, 2), ("olas de 0.3 m/s, sin inclinación", 0.3, 0, 0), ("olas de 0.3 m/s, inclinado 1°", 0.3, 0, 1)):
+    q = np.array([registro(o, r, g) for _ in range(40)]); print(f"   {nom:36s}                      " + "       ".join(f"{a:6.2f} ± {b:.2f}" for a, b in zip(q.mean(0), q.std(0))))
+</textarea></div>
+
+<p>La covarianza no tiene sesgo con ruido, pero pierde un 11 % con dos grados de inclinación y tiene una dispersión del 7 %. La energía turbulenta es tres veces más estable, y casi inmune a la inclinación. Su punto débil es el coeficiente, que aquí la deja un 13 % por debajo, y el ruido, que la sube. Que ambos efectos se compensen en una fila es casualidad.</p>
+<p>Las dos últimas filas son la advertencia. Con olas de 0.3 m/s, la energía "turbulenta" da un esfuerzo unas seis veces mayor que el real, porque cuenta el movimiento orbital como turbulencia, y un solo grado de inclinación anula la covarianza. En la costa hay que separar antes las olas de la turbulencia, por ejemplo restando las señales de dos sensores.</p>
 
 <h2 id="campana">Diseñar una campaña</h2>
 <p>Las lecciones de los sensores se traducen en reglas para una campaña de campo en Tumaco, Buenaventura o Bocas de Ceniza:</p>

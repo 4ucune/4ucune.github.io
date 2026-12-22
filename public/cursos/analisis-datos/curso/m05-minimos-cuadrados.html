@@ -25,9 +25,11 @@
     <li><a href="#normales">Las ecuaciones normales</a></li>
     <li><a href="#bondad">Bondad del ajuste</a></li>
     <li><a href="#incert">Incertidumbre y pesos</a></li>
+    <li><a href="#gaussmarkov">El teorema de Gauss y Markov</a></li>
     <li><a href="#real">Caso real: ciclo estacional</a></li>
     <li><a href="#restric">Ajustes con restricciones</a></li>
     <li><a href="#xy">¿y sobre x o x sobre y?</a></li>
+    <li><a href="#seleccion">Elegir entre modelos</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
 </nav>
@@ -157,6 +159,33 @@ print("correlación teórica entre parámetros:\n", corr.round(3))
 
 <p>La fórmula reproduce la dispersión de los 2000 ajustes. La matriz de correlación explica lo que vimos antes: los tres parámetros están fuertemente correlacionados (la constante y la tendencia se compensan entre sí), así que un error en uno arrastra a los otros.</p>
 
+<h2 id="gaussmarkov">Por qué mínimos cuadrados: el teorema de Gauss y Markov</h2>
+
+<p>La sección anterior ponderó cada dato con la inversa de su covarianza. ¿Es la mejor opción o solo una razonable? Consideremos <em>cualquier</em> estimador lineal, \(\tilde{\mathbf m}=\mathbf B\mathbf d\), con \(\mathbf d=\mathbf G\mathbf m+\mathbf n\) y \(\langle\mathbf n\mathbf n^T\rangle=\mathbf W\). Es insesgado para todo \(\mathbf m\) solo si \(\mathbf B\mathbf G=\mathbf I\). Escribamos \(\mathbf B=\hat{\mathbf B}+\mathbf D\), con \(\hat{\mathbf B}=(\mathbf G^T\mathbf W^{-1}\mathbf G)^{-1}\mathbf G^T\mathbf W^{-1}\). La condición obliga a \(\mathbf D\mathbf G=0\), y entonces</p>
+
+$$\operatorname{cov}(\tilde{\mathbf m})=\mathbf B\mathbf W\mathbf B^T=\hat{\mathbf B}\mathbf W\hat{\mathbf B}^T+\mathbf D\mathbf W\mathbf D^T,$$
+
+<p>porque los términos cruzados contienen \(\hat{\mathbf B}\mathbf W\mathbf D^T=(\mathbf G^T\mathbf W^{-1}\mathbf G)^{-1}(\mathbf D\mathbf G)^T=0\). El último sumando nunca es negativo: ningún estimador lineal insesgado tiene menor varianza. El teorema no pide errores normales, solo conocer \(\mathbf W\).</p>
+
+<p>Si los errores están correlacionados y se usa \(\mathbf W=\sigma^2\mathbf I\), el ajuste sigue siendo insesgado. Lo que falla es la barra de error, que hay que calcular con \(\hat{\mathbf B}\mathbf W\hat{\mathbf B}^T\) o corregir con \(N^*\).</p>
+
+<div class="py" data-titulo="tendencia con residuos AR(1): ordinarios y generalizados"><textarea>
+import numpy as np
+rng = np.random.default_rng(6); Ng, ag, rg = 240, 0.8, 3000                     # 20 años de datos mensuales
+tg = np.arange(Ng) / 120.0; Gm = np.column_stack([np.ones(Ng), tg])            # tiempo en décadas
+W = 0.3**2 * ag**np.abs(np.subtract.outer(np.arange(Ng), np.arange(Ng))); L = np.linalg.cholesky(W)
+D_ = (Gm @ [0.0, 0.2])[:, None] + L @ rng.normal(size=(Ng, rg))
+B0 = np.linalg.pinv(Gm); Wi = np.linalg.inv(W); B1 = np.linalg.solve(Gm.T @ Wi @ Gm, Gm.T @ Wi)
+m0, m1 = (B0 @ D_)[1], (B1 @ D_)[1]
+ing = np.sqrt((((D_ - Gm @ (B0 @ D_))**2).sum(0) / (Ng - 2)) * np.linalg.inv(Gm.T @ Gm)[1, 1])
+print("tendencia verdadera: 0.200 °C por década")
+print(f"  ordinarios:    media {m0.mean():.3f} · dispersión real {m0.std():.3f} · error que declara la fórmula simple {ing.mean():.3f} · teoría con W {np.sqrt((B0 @ W @ B0.T)[1, 1]):.3f}")
+print(f"  generalizados: media {m1.mean():.3f} · dispersión real {m1.std():.3f} · teoría {np.sqrt(np.linalg.inv(Gm.T @ Wi @ Gm)[1, 1]):.3f}")
+print(f"  tendencias 'significativas' al 5 % si no hubiera ninguna: {100 * np.mean(np.abs(m0 - 0.2) &gt; 1.97 * ing):.0f} % con la fórmula simple · {100 * np.mean(np.abs(m1 - 0.2) &gt; 1.97 * np.sqrt(np.linalg.inv(Gm.T @ Wi @ Gm)[1, 1])):.0f} % con generalizados")
+</textarea></div>
+
+<p>Los dos ajustes son insesgados y tienen casi la misma dispersión: para una tendencia, ponderar bien apenas mejora la estimación. Lo que cambia es el error que se declara. La fórmula simple da un tercio del valor real, y con ella, la mitad de las series <em>sin tendencia</em> parecería tener una significativa. En estudios de clima este es probablemente el error estadístico más común.</p>
+
 <h2 id="real">Caso real: el ciclo estacional de la temperatura en San Diego</h2>
 
 <p>Ajustamos a cuatro años de temperatura diaria del agua en San Diego (NOAA, estación 9410170, 2020–2023) un modelo con media, tendencia lineal, ciclo anual y ciclo semianual, como el del ciclo estacional de la estación Papa en Gille (SIOC 221B, clase 8). Después comparamos dos estimaciones de la incertidumbre.</p>
@@ -258,6 +287,37 @@ for ruido_x in [0.0, 0.5, 1.0]:
 </textarea></div>
 
 <p>Con \(x\) exacta, la regresión de \(y\) sobre \(x\) recupera la pendiente verdadera, y las otras dos la sobrestiman porque atribuyen a \(x\) un error que no tiene. Al añadir error a \(x\), la regresión de \(y\) sobre \(x\) da pendientes cada vez menores, la de \(x\) sobre \(y\) no cambia en este ejemplo (todo su error supuesto está en \(x\)), y la neutra queda entre ambas. Ninguna recupera el 1 en todos los casos: cada estimador supone algo distinto sobre dónde está el error. Elegir la recta es una decisión sobre el error de las mediciones, no un detalle de cálculo.</p>
+
+<h2 id="seleccion">Cuántos parámetros: elegir entre modelos</h2>
+
+<p>Añadir columnas a \(\mathbf G\) siempre reduce el residuo, así que el residuo no puede decidir cuántas hacen falta. Lo que importa es el error al predecir datos <em>nuevos</em>. Con ruido de varianza \(\sigma^2\) y \(M\) parámetros, si el modelo contiene al verdadero,</p>
+
+$$E\!\left[\frac{\text{SSE}}N\right]=\sigma^2\left(1-\frac MN\right), \qquad E[\text{error con datos nuevos}]=\sigma^2\left(1+\frac MN\right).$$
+
+<p>El primero baja porque el ajuste absorbe \(M\) grados de libertad de ruido, y el segundo sube por el error de los \(M\) coeficientes. La diferencia, \(2M\sigma^2/N\), es el optimismo del ajuste. Los criterios de selección lo compensan. El de Akaike añade justamente esa penalización y el bayesiano una mayor, que crece con \(N\):</p>
+
+$$\text{AIC}=N\ln\frac{\text{SSE}}N+2M, \qquad \text{BIC}=N\ln\frac{\text{SSE}}N+M\ln N.$$
+
+<p>La <strong>validación cruzada</strong> mide el error directamente, dejando fuera datos. Para mínimos cuadrados no hace falta repetir el ajuste: con \(\mathbf H=\mathbf G(\mathbf G^T\mathbf G)^{-1}\mathbf G^T\), el residuo del dato \(i\) cuando no se usó en el ajuste es \(e_i/(1-H_{ii})\).</p>
+
+<div class="py" data-titulo="cuántos armónicos tiene el ciclo anual"><textarea>
+import numpy as np
+rng = np.random.default_rng(14); Ns, sr = 120, 0.6; ts = np.sort(rng.uniform(0, 4, Ns)); verdad = lambda t: 15 + 3 * np.cos(2 * np.pi * t) + 0.8 * np.cos(4 * np.pi * t - 1)
+Gs = lambda t, K: np.column_stack([np.ones_like(t)] + [f(2 * np.pi * k * t) for k in range(1, K + 1) for f in (np.cos, np.sin)])
+votos = {"AIC": [], "BIC": [], "validación cruzada": []}; tab = np.zeros((9, 3)); R_ = 400
+for r in range(R_):
+    y = verdad(ts) + rng.normal(0, sr, Ns); tn = rng.uniform(0, 4, 400); yn = verdad(tn) + rng.normal(0, sr, 400); f = []
+    for K in range(9):
+        G = Gs(ts, K); Q, _r = np.linalg.qr(G); e = y - Q @ (Q.T @ y); sse = (e**2).sum(); M = G.shape[1]
+        cv = np.mean((e / (1 - (Q**2).sum(1)))**2); nue = np.mean((yn - Gs(tn, K) @ np.linalg.lstsq(G, y, rcond=None)[0])**2)
+        tab[K] += np.array([sse / Ns, cv, nue]) / R_; f.append((Ns * np.log(sse / Ns) + 2 * M, Ns * np.log(sse / Ns) + M * np.log(Ns), cv))
+    for n, k in zip(votos, np.argmin(f, 0)): votos[n].append(k)
+print(f"varianza del ruido: {sr**2:.2f}\narmónicos   M    residuo   val. cruzada   datos nuevos")
+for K in (0, 1, 2, 3, 5, 8): print(f"    {K}      {2 * K + 1:2d}     {tab[K, 0]:.3f}       {tab[K, 1]:.3f}          {tab[K, 2]:.3f}")
+for n, v in votos.items(): print(f"  {n:20s} elige 2 armónicos (lo correcto) el {100 * np.mean(np.array(v) == 2):.0f} % de las veces y más de 2 el {100 * np.mean(np.array(v) &gt; 2):.0f} %")
+</textarea></div>
+
+<p>El residuo baja siempre, mientras que el error con datos nuevos tiene un mínimo en 2 armónicos y luego sube. La validación cruzada lo sigue de cerca sin necesitar datos nuevos. El criterio bayesiano acierta casi siempre en este ejemplo porque el modelo verdadero está entre los candidatos. El de Akaike y la validación cruzada eligen de más una de cada cuatro o cinco veces: están hechos para predecir bien, no para identificar el modelo. Con series autocorrelacionadas, los tres necesitan \(N^*\) o validación por bloques (módulo 14).</p>
 
 <h2 id="practica">Práctica</h2>
 

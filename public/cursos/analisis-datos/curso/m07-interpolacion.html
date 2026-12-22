@@ -25,6 +25,7 @@
     <li><a href="#lagrange">Polinomio de Lagrange</a></li>
     <li><a href="#runge">Fenómeno de Runge</a></li>
     <li><a href="#spline">Splines cúbicos</a></li>
+    <li><a href="#orden">Deducción y error del spline</a></li>
     <li><a href="#suave">Splines de suavizado</a></li>
     <li><a href="#huecos">Series con huecos</a></li>
     <li><a href="#practica">Práctica</a></li>
@@ -171,6 +172,41 @@ plt.gca().invert_yaxis(); plt.xlabel("T (°C)"); plt.ylabel("profundidad (m)"); 
 </textarea></div>
 
 <p>Con este muestreo, el spline sigue mucho mejor la curvatura de la termoclina: su error máximo es de unos 0.07 °C, frente a casi 0.9 °C de la interpolación lineal. Pero el spline se sale ligeramente del rango de sus dos datos vecinos debajo de la termoclina, hacia 89 m, donde tiene que curvarse para unir intervalos muy distintos; la interpolación lineal nunca lo hace. Aquí la salida es de solo 0.02 °C, pero en un perfil de densidad un sobrepaso así aparecería como una inversión espuria. Ningún método es mejor en todos los casos: hay que mirar el resultado.</p>
+
+<h2 id="orden">De dónde sale el spline y cuánto se equivoca</h2>
+
+<p>En cada intervalo de longitud \(h_i\), la segunda derivada de un cúbico es una recta. Se toman como incógnitas sus valores en los nodos, \(M_i=s''(x_i)\), y se integra dos veces, imponiendo que el spline pase por los datos:</p>
+
+$$s(x)=\frac{M_i(x_{i+1}-x)^3+M_{i+1}(x-x_i)^3}{6h_i}+\left(\frac{y_i}{h_i}-\frac{M_ih_i}{6}\right)(x_{i+1}-x)+\left(\frac{y_{i+1}}{h_i}-\frac{M_{i+1}h_i}{6}\right)(x-x_i).$$
+
+<p>Falta que la primera derivada sea continua. En cada nodo interior da una ecuación:</p>
+
+$$h_{i-1}M_{i-1}+2(h_{i-1}+h_i)M_i+h_iM_{i+1}=6\left(\frac{y_{i+1}-y_i}{h_i}-\frac{y_i-y_{i-1}}{h_{i-1}}\right).$$
+
+<p>El sistema es tridiagonal y de diagonal dominante, así que siempre tiene solución y se resuelve en un número de operaciones proporcional a \(N\). Faltan dos ecuaciones, una en cada extremo. El spline <em>natural</em> usa \(M_0=M_N=0\), lo que solo es cierto por casualidad.</p>
+
+<p>El error de la interpolación lineal en un intervalo es \(\tfrac12f''(x-x_i)(x-x_{i+1})\), a lo sumo \(h^2\max|f''|/8\). El del spline cúbico es del orden de \(h^4\). Pero esa ventaja supone que \(f\) es suave a la escala de los nodos.</p>
+
+<div class="py" data-titulo="orden de convergencia y sobreimpulsos"><textarea>
+import numpy as np
+from scipy.interpolate import CubicSpline, PchipInterpolator
+def natural(x, y, xn):
+    h = np.diff(x); n = len(x); A = np.eye(n); b = np.zeros(n)
+    for i in range(1, n - 1): A[i, i - 1:i + 2] = h[i - 1], 2 * (h[i - 1] + h[i]), h[i]; b[i] = 6 * ((y[i + 1] - y[i]) / h[i] - (y[i] - y[i - 1]) / h[i - 1])
+    M = np.linalg.solve(A, b); i = np.clip(np.searchsorted(x, xn) - 1, 0, n - 2); a, c = x[i + 1] - xn, xn - x[i]
+    return (M[i] * a**3 + M[i + 1] * c**3) / (6 * h[i]) + (y[i] / h[i] - M[i] * h[i] / 6) * a + (y[i + 1] / h[i] - M[i + 1] * h[i] / 6) * c
+fo = lambda x: np.exp(-x) * np.sin(3 * x) + 0.3 * x**2; xn_ = np.linspace(0, 3, 4001); prev = None
+x9 = np.linspace(0, 3, 13); print(f"mi spline natural frente a SciPy: diferencia máxima {np.abs(natural(x9, fo(x9), xn_) - CubicSpline(x9, fo(x9), bc_type='natural')(xn_)).max():.1e}")
+print("  N      lineal          natural         no-nudo          monótono      (error máximo; entre paréntesis, orden)")
+for n in (11, 21, 41, 81, 161):
+    x = np.linspace(0, 3, n); e = [np.abs(g - fo(xn_)).max() for g in (np.interp(xn_, x, fo(x)), natural(x, fo(x), xn_), CubicSpline(x, fo(x))(xn_), PchipInterpolator(x, fo(x))(xn_))]
+    print(f"  {n:3d}  " + "  ".join(f"{a:.1e} ({np.log2(p / a):.1f})" if prev else f"{a:.1e} ( — )" for a, p in zip(e, prev or e))); prev = e
+zt = np.array([0, 10, 20, 30, 40, 50, 75, 100, 125, 150.0]); Tt = np.array([25, 25, 24.9, 24.8, 17, 15, 14, 13.5, 13.2, 13.0]); zf_ = np.linspace(0, 150, 1501)
+for nombre, g in [("spline cúbico", CubicSpline(zt, Tt)), ("monótono", PchipInterpolator(zt, Tt))]: print(f"termoclina abrupta, {nombre:14s}: máximo {g(zf_).max():.2f} °C (dato mayor, 25.00) · inversiones de más de 0.01 °C: {'sí' if np.maximum.accumulate(g(zf_)[::-1])[::-1].__sub__(g(zf_)).max() &gt; 0.01 else 'no'}")
+</textarea></div>
+
+<p>El spline natural escrito a mano coincide con SciPy hasta el redondeo, pero solo converge con orden 2, igual que la recta. La causa son los extremos: imponer \(s''=0\) donde \(f''\ne0\) contamina los intervalos vecinos. Con la condición <em>no-nudo</em>, que usa los propios datos, se recupera el orden 4. Es un error frecuente culpar al método de lo que hizo la condición de borde.</p>
+<p>La segunda prueba muestra el caso contrario. Con una termoclina abrupta entre dos niveles, el spline crea agua a 25.6 °C que nadie midió, y una inversión de temperatura. El interpolador monótono (PCHIP) sacrifica la continuidad de la segunda derivada y no inventa extremos. Para perfiles hidrográficos suele ser la mejor opción.</p>
 
 <h2 id="suave">Splines de suavizado</h2>
 

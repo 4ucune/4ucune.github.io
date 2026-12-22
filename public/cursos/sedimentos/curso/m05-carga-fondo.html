@@ -29,6 +29,7 @@
     <li><a href="#vanrijn">van Rijn: saltación, velocidad y concentración</a></li>
     <li><a href="#eh">Engelund y Hansen: transporte total</a></li>
     <li><a href="#comparar">¿Cuánto difieren las fórmulas?</a></li>
+    <li><a href="#seleccion">Mezclas y capa activa</a></li>
     <li><a href="#oscilatorio">Carga de fondo bajo olas</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas</a></li>
@@ -121,6 +122,36 @@ $$f\,\Phi = 0.1\,\theta^{5/2}, \qquad f = \frac{2\tau_b}{\rho\,\bar U^2},$$
 <h2 id="comparar">¿Cuánto difieren las fórmulas?</h2>
 <p>Soulsby (1997, ejemplo 9.1, pp. 162-163) aplica ocho fórmulas al mismo caso: corriente de 1 m/s en 5 m de profundidad sobre granos de 1 mm, con \(\tau_b = 1.84\) Pa y \(\theta = 0.115\). Meyer-Peter y Müller dan \(17.8\times10^{-6}\) m²/s y Nielsen, \(43.3\times10^{-6}\). Entre el mayor y el menor de los ocho valores hay un factor mayor que 4 (p. 163). Wong y Parker añaden otro factor de 2: la fórmula más usada probablemente sobreestima para lecho plano.</p>
 <p>La lección práctica es que una fórmula de carga de fondo, sin calibrar, da el orden de magnitud y poco más. Las diferencias vienen de los datos con que se ajustó cada una (granos, rangos de \(\theta\), canal o campo), de cómo se separó el esfuerzo de piel y de qué se entiende por "carga de fondo". En un modelo morfológico, la elección de la fórmula y su coeficiente es un parámetro de calibración (módulo 17).</p>
+
+<h2 id="seleccion">Mezclas: exposición y capa activa</h2>
+
+<p>Con varios tamaños, cada fracción \(i\) tiene su umbral y su transporte. Un grano grande recibe la velocidad más alta del perfil logarítmico, y uno pequeño queda escondido. Egiazaroff (1965, citado por Julien, 2010, ec. 7.5b, p. 154) lo escribió suponiendo que todos los granos sienten la velocidad a una altura proporcional a su diámetro, \(0.63d_i\), en un lecho de rugosidad \(d_m\):</p>
+
+$$\frac{\theta_{cr,i}}{\theta_{cr,m}}=\left[\frac{\log19}{\log(19\,d_i/d_m)}\right]^2.$$
+
+<p>Si el paréntesis variara como \((d_i/d_m)^{-1}\), todos los tamaños se moverían con el mismo esfuerzo. La fórmula queda cerca de ese límite, pero no lo alcanza, y la pequeña diferencia es la que selecciona los tamaños.</p>
+
+<p>Para seguir la composición del lecho se conserva cada fracción. El modelo de <strong>capa activa</strong>, de Hirano, que usa GAIA (manual de usuario, secc. 3.2, p. 36), supone que solo una capa superficial de espesor \(L_a\), bien mezclada, intercambia granos con el flujo. Con \(F_i\) la fracción en ella y \(f_i\) la del material de la interfaz inferior,</p>
+
+$$(1-p)\left[L_a\frac{\partial F_i}{\partial t}+f_i\frac{\partial(\eta-L_a)}{\partial t}\right]=-\frac{\partial q_{s,i}}{\partial x}, \qquad (1-p)\frac{\partial\eta}{\partial t}=-\sum_i\frac{\partial q_{s,i}}{\partial x}.$$
+
+<p>El bloque aplica las dos ecuaciones a un tramo corto aguas abajo de una presa, sin aporte de sedimento.</p>
+
+<div class="py" data-titulo="acorazamiento aguas abajo de una presa"><textarea>
+import numpy as np
+dm_ = np.array([1, 2, 4, 8, 16, 32.0]) * 1e-3; f0 = np.array([0.10, 0.18, 0.22, 0.22, 0.18, 0.10]); R_g = 1.65 * 9.81
+def transporte(F, tau):                                             # por fracción (m²/s), con exposición de Egiazaroff
+    dm = np.exp(np.sum(F * np.log(dm_))); x = np.maximum(dm_ / dm, 0.4); tci = 0.047 * (np.log10(19) / np.log10(19 * x))**2; th = tau / (1000 * R_g * dm_); return F * 8 * np.maximum(th - tci, 0)**1.5 * np.sqrt(R_g * dm_**3)
+for tau, dias_ in ((9.0, 365), (14.0, 365), (60.0, 5)):                 # un caudal moderado, uno alto y una gran crecida
+    F, La, eta, Lx, p, t, t10 = f0.copy(), 0.06, 0.0, 500.0, 0.4, 0.0, None; q0 = transporte(F, tau).sum()
+    while t &lt; dias_ * 86400:
+        q = transporte(F, tau); dt = min(0.02 * La * Lx * (1 - p) / max(q.sum(), 1e-12), 6 * 3600.0); de = -q.sum() * dt / (Lx * (1 - p)); F = np.maximum(F + (-q * dt / (Lx * (1 - p)) - f0 * de) / La, 0); F /= F.sum(); eta += de; t += dt
+        if t10 is None and q.sum() &lt; 0.1 * q0: t10 = t / 86400
+    d50, d50i = [np.exp(np.interp(0.5, np.cumsum(g), np.log(dm_ * np.sqrt(2)))) * 1e3 for g in (F, f0)]
+    print(f"τ = {tau:2.0f} Pa durante {dias_:3d} días: erosión {-eta:5.2f} m · d50 de la superficie {d50i:.1f} → {d50:.1f} mm · " + (f"el transporte cae al 10 % en {t10:.1f} días" if t10 else f"transporte final: {100 * q.sum() / q0:.0f} % del inicial"))
+</textarea></div>
+
+<p>Con 9 y 14 Pa, el lecho pierde primero los granos finos, y la superficie se vuelve gruesa hasta que nada se mueve. Es una <strong>coraza</strong>. Bastan entre 10 y 36 cm de erosión y menos de una semana para que el transporte caiga a la décima parte. Con 60 Pa todos los tamaños superan su umbral, no se forma coraza y el lecho se excava sin freno mientras dure la crecida. Una fórmula de un solo tamaño habría predicho erosión continua en los tres casos. El espesor \(L_a\), del orden del grano más grueso o de la altura de las formas del lecho, es el parámetro menos definido del modelo.</p>
 
 <h2 id="oscilatorio">Carga de fondo bajo olas</h2>
 <p>Un grano en carga de fondo responde en una fracción de segundo, mucho menos que un periodo de ola. Por eso las fórmulas de flujo permanente se pueden aplicar de forma <strong>cuasi-estacionaria</strong>, instante a instante, bajo olas y mareas (Soulsby, 1997, p. 160). Ribberink (1998) comprobó esta idea con más de 150 ensayos, más de 75 de ellos en túneles de oleaje oscilante, con arenas de 0.2 a 1.8 mm (pp. 59, 69). Escribió la fórmula de tipo Meyer-Peter y Müller con signo (ec. 15, p. 70):</p>
@@ -364,6 +395,8 @@ for T in (7.0, 12.0):
   <li>Soulsby, R. (1997). <em>Dynamics of Marine Sands</em>. Thomas Telford, Londres.</li>
   <li>van Rijn, L. C. (1984a). Sediment transport, part I: bed load transport. <em>Journal of Hydraulic Engineering</em> 110(10), 1431-1456.</li>
   <li>Wong, M. y Parker, G. (2006). Reanalysis and correction of bed-load relation of Meyer-Peter and Müller using their own database. <em>Journal of Hydraulic Engineering</em> 132(11), 1159-1168.</li>
+<li>Julien, P. Y. (2010). <em>Erosion and Sedimentation</em>, 2.ª ed. Cambridge University Press.</li>
+<li>TELEMAC-MASCARET. <em>GAIA User Manual</em>, versión 9.1.</li>
 </ul>
 <p class="nota">Citados por otras fuentes, sin consulta directa: Chien (1954), a través de Wong y Parker; Nielsen (1992), en la forma que da Soulsby. En Meyer-Peter y Müller (1948), las páginas citadas son las impresas (53-54 y 64).</p>
 

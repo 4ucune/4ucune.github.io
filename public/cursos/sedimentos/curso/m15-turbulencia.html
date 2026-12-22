@@ -24,6 +24,7 @@
     <li><a href="#viscosidad">Viscosidad turbulenta</a></li>
     <li><a href="#algebraico">Modelos algebraicos</a></li>
     <li><a href="#dosecuaciones">Modelos de dos ecuaciones</a></li>
+    <li><a href="#constantes">Las constantes del k-ε</a></li>
     <li><a href="#gls">La escala de longitud genérica</a></li>
     <li><a href="#fondo">Condiciones en el fondo</a></li>
     <li><a href="#estratificacion">Estratificación</a></li>
@@ -58,6 +59,41 @@ $$\frac{\partial k}{\partial t} + U_i\frac{\partial k}{\partial x_i} = \frac{\pa
 <p>Una forma de entender estos modelos es preguntar qué dan en la capa logarítmica, donde la producción equilibra la disipación. Con \(K_M\,\partial U/\partial z = u_*^2\) y \(\partial U/\partial z = u_*/(\kappa z)\):</p>
 $$K_M = \kappa u_*z, \qquad \varepsilon = P = \frac{u_*^3}{\kappa z}, \qquad k = \frac{u_*^2}{(c_\mu^0)^2},$$
 <p>donde la última sale de \(K_M = c_\mu k^2/\varepsilon\) con \(c_\mu = (c_\mu^0)^4 = 0.09\), el valor estándar del \(k\)-\(\varepsilon\). La constante \(c_\mu^0\) se calibra con datos de flujo en canal sin estratificación, precisamente con esta solución de la capa logarítmica (Warner et al., 2005, p. 85).</p>
+
+<h2 id="constantes">De dónde salen las constantes del k-ε</h2>
+
+<p>El modelo \(k\)-\(\varepsilon\) tiene cinco constantes, y casi ninguna es libre. La ecuación de \(\varepsilon\) imita a la de \(k\), dividida por el tiempo de los remolinos, \(k/\varepsilon\):</p>
+
+$$\frac{D\varepsilon}{Dt}=\frac{\partial}{\partial z}\left(\frac{K_M}{\sigma_\varepsilon}\frac{\partial\varepsilon}{\partial z}\right)+\frac\varepsilon k\left(c_{\varepsilon1}P+c_{\varepsilon3}B-c_{\varepsilon2}\varepsilon\right).$$
+
+<p><strong>\(c_{\varepsilon2}\): turbulencia que decae.</strong> Detrás de una rejilla no hay producción, y quedan \(\dot k=-\varepsilon\) y \(\dot\varepsilon=-c_{\varepsilon2}\varepsilon^2/k\). La solución es \(k\propto t^{-n}\) con \(n=1/(c_{\varepsilon2}-1)\). Los experimentos dan \(n\) entre 1.1 y 1.3, así que \(c_{\varepsilon2}\approx1.8\)–1.9.</p>
+
+<p><strong>\(c_\mu\): capa de equilibrio.</strong> Donde \(P=\varepsilon\), \(u_*^2=\sqrt{c_\mu}\,k\). Se mide \(u_*^2/k\approx0.3\), de donde \(c_\mu=0.09\).</p>
+
+<p><strong>\(\sigma_\varepsilon\): la capa logarítmica.</strong> Sustituimos en la ecuación de \(\varepsilon\) la solución de la sección anterior. Con \(K_M=\kappa u_*z\) y \(\varepsilon=u_*^3/\kappa z\), la difusión vale \(u_*^4/(\sigma_\varepsilon z^2)\), y la fuente, \((c_{\varepsilon1}-c_{\varepsilon2})\sqrt{c_\mu}\,u_*^4/(\kappa^2z^2)\). Su suma es cero si</p>
+
+$$\boxed{\;\kappa^2=\sigma_\varepsilon\sqrt{c_\mu}\,(c_{\varepsilon2}-c_{\varepsilon1})\;}$$
+
+<p>Es una restricción, no un ajuste. Quien cambia una constante sin respetarla cambia la constante de von Kármán del modelo, y con ella la relación entre el esfuerzo del fondo y la velocidad.</p>
+
+<div class="py" data-titulo="restricciones, y un canal resuelto con el modelo"><textarea>
+import numpy as np
+from scipy.linalg import solve_banded
+cm, c1, c2, sk, se = 0.09, 1.44, 1.92, 1.0, 1.3; print(f"constantes estándar: κ = {np.sqrt(se * np.sqrt(cm) * (c2 - c1)):.3f} · exponente de decaimiento n = {1 / (c2 - 1):.2f} · σε que da κ = 0.41: {0.41**2 / np.sqrt(cm) / (c2 - c1):.2f}")
+def canal(se, n=60, h=5.0, us=0.05, z0=1e-3):
+    ka = np.sqrt(se * np.sqrt(cm) * (c2 - c1)); zf = 0.05 * (h / 0.05)**np.linspace(0, 1, n + 1); zc = (zf[1:] + zf[:-1]) / 2; dz = np.diff(zf); dc = np.diff(zc); k = us**2 / 0.3 * (1 - 0.9 * zc / h); e = us**3 / (ka * zc); u = us / ka * np.log(zc / z0)
+    def difu(y, K, dt, S, sumid, fijo=None):
+        g = K / dc; A = np.zeros((3, n)); A[1] = 1 + dt * sumid; A[1, :-1] += dt * g / dz[:-1]; A[0, 1:] = -dt * g / dz[:-1]; A[1, 1:] += dt * g / dz[1:]; A[2, :-1] = -dt * g / dz[1:]; b = y + dt * S
+        if fijo is not None: A[1, 0] = 1; A[0, 1] = 0; b[0] = fijo
+        return solve_banded((1, 1), A, b)
+    for it in range(4000):
+        nu = cm * k**2 / e; nf = (nu[1:] + nu[:-1]) / 2; dt = 5.0; M2 = np.gradient(u, zc)**2; P = nu * M2; u = difu(u, nf, dt, us**2 / h * np.ones(n), 0, us / ka * np.log(zc[0] / z0)); k1 = difu(k, nf / sk, dt, P, e / k, us**2 / np.sqrt(cm)); e = difu(e, nf / se, dt, c1 * P * e / k, c2 * e / k, us**3 / (ka * zc[0])); k = k1
+    nu = cm * k**2 / e; return ka, zc / h, nu / (us * h), u / us, np.sum(u * dz) / dz.sum(), k / us**2
+for s in (1.3, 1.17, 2.0):
+    ka, z, nu, u, Um, k = canal(s); q = [np.interp(x, z, nu) for x in (0.1, 0.3, 0.5, 0.8)]; print(f"σε = {s:.2f} (κ = {ka:.2f}): velocidad media {Um:.2f} m/s · ν_t/(u*h) en z/h = 0.1, 0.3, 0.5, 0.8: " + ", ".join(f"{x:.3f}" for x in q) + "   parábola 0.41: " + ", ".join(f"{0.41 * x * (1 - x):.3f}" for x in (0.1, 0.3, 0.5, 0.8)))
+</textarea></div>
+
+<p>Las constantes estándar implican \(\kappa=0.433\), y no 0.41. El canal lo confirma: con el mismo esfuerzo en el fondo, la velocidad media cambia un 5 % al corregir \(\sigma_\varepsilon\), y un 19 % si se toma un valor de 2. La viscosidad turbulenta se parece a la parábola en la mitad inferior, pero no cerca de la superficie, donde el modelo da un valor mayor. Falta decirle que la superficie libre también limita el tamaño de los remolinos. Es un defecto conocido, y afecta a la suspensión de la arena fina, que llega hasta allí.</p>
 
 <h2 id="gls">La escala de longitud genérica</h2>
 <p>Umlauf y Burchard (2003) observaron que todas esas segundas ecuaciones tienen la misma estructura y propusieron una ecuación genérica para una variable (p. 235)</p>

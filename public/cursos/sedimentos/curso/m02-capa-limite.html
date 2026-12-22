@@ -26,6 +26,7 @@
     <li><a href="#ley-log">La ley logarítmica</a></li>
     <li><a href="#subcapa">La subcapa viscosa y las regiones de la pared</a></li>
     <li><a href="#nikuradse">Nikuradse y la rugosidad de arena</a></li>
+    <li><a href="#transicion">Del fondo liso al rugoso</a></li>
     <li><a href="#z0">La longitud de rugosidad z₀</a></li>
     <li><a href="#arrastre">Del perfil al coeficiente de arrastre</a></li>
     <li><a href="#medir">Cómo se mide u*</a></li>
@@ -111,6 +112,31 @@ $$\frac{u}{v_*} = 8.48 + 5.75\,\log\frac{y}{k}.$$
 <p>El tramo liso es la ley de la tubería lisa reescrita con \(k\); el régimen rugoso empieza en \(\log(v_*k/\nu) = 1.83\), es decir, \(v_*k/\nu \approx 68\) (p. 19). Pope (2000, p. 298) resume los mismos datos: con su rugosidad \(s\), la pared es completamente rugosa para \(s u_*/\nu \gt 70\), con \(B = 8.5\), y efectivamente lisa para \(s u_*/\nu \lt 5\).</p>
 <div class="caja"><span class="t">La rugosidad equivalente de arena</span>
 <p>El tamaño \(k\) de los experimentos de Nikuradse es el de arena densamente pegada. Cualquier otra superficie se caracteriza por la <em>rugosidad equivalente de arena</em> \(k_s\): el tamaño de los granos de Nikuradse que producirían la misma resistencia en el régimen rugoso. Para un lecho de arena plano, \(k_s\) es del orden del diámetro de los granos; con ondulaciones o dunas puede ser mucho mayor (módulo 07).</p></div>
+
+<h2 id="transicion">Un solo perfil, del fondo liso al rugoso</h2>
+
+<p>La subcapa viscosa y la ley logarítmica se unen con una longitud de mezcla que se amortigua junto a la pared. La propuesta de van Driest es (Pope, 2000, secc. 7.1.4)</p>
+
+$$\ell_m^+=\kappa z^+\left(1-e^{-z^+/A^+}\right), \qquad A^+=26.$$
+
+<p>En la capa de esfuerzo constante, el esfuerzo viscoso más el turbulento suman 1 en unidades de pared, \(U'+\ell_m^{+2}U'^2=1\). Es una ecuación de segundo grado para \(U'=dU^+/dz^+\), con solución</p>
+
+$$\frac{dU^+}{dz^+}=\frac{2}{1+\sqrt{1+4\ell_m^{+2}}}.$$
+
+<p>Al integrarla se obtiene el perfil completo, y de su parte alta sale la constante de la pared lisa. La rugosidad se incorpora desplazando el origen de la longitud de mezcla una distancia \(\Delta z^+\) que depende de \(k_s^+=u_*k_s/\nu\). Una forma empírica de uso común es \(\Delta z^+=0.9\left(\sqrt{k_s^+}-k_s^+e^{-k_s^+/6}\right)\). El bloque la integra y calcula el \(z_0\) que vería alguien que ajustara un perfil logarítmico.</p>
+
+<div class="py" data-titulo="z0 en los regímenes liso, de transición y rugoso"><textarea>
+import numpy as np
+zp = np.r_[0, np.geomspace(1e-3, 5000, 6000)]; pend = lambda l: 2 / (1 + np.sqrt(1 + 4 * l**2)); integra = lambda g: np.r_[0, np.cumsum((g[1:] + g[:-1]) / 2 * np.diff(zp))]
+def perfil(ks):
+    dz = 0.9 * (np.sqrt(ks) - ks * np.exp(-ks / 6)) if ks &gt; 4.5 else 0.0; z = zp + dz; return integra(pend(0.41 * z * (1 - np.exp(-z / 26))))
+U = perfil(0); i = np.searchsorted(zp, 1000); print(f"pared lisa: U⁺ en z⁺ = 5: {np.interp(5, zp, U):.2f} (viscoso: 5) · constante B = {U[i] - np.log(1000) / 0.41:.2f} (medida: ≈ 5.0–5.5)")
+print("ks⁺      z0⁺ del perfil     ν/9u*      ks/30     suma de los dos      régimen")
+for ks in (2, 5, 10, 20, 40, 70, 150, 400):
+    U = perfil(ks); z0 = 1000 * np.exp(-0.41 * U[i]); print(f"{ks:4d}         {z0:7.3f}         {1 / 9:.3f}     {ks / 30:7.3f}      {1 / 9 + ks / 30:7.3f}          {'liso' if ks &lt; 5 else 'transición' if ks &lt; 70 else 'rugoso'}")
+</textarea></div>
+
+<p>El modelo reproduce los dos límites sin que se le digan: \(\nu/9u_*\) en la pared lisa, y cerca de \(k_s/30\) en la rugosa, un 15 % menor con esta corrección. En la transición, la suma de los dos valores que se usa en la práctica <em>sobrestima</em> \(z_0\), hasta en un factor 2.4 con \(k_s^+=10\). Es el efecto de la inflexión que Nikuradse midió en sus tubos: la rugosidad queda casi escondida en la subcapa. Los lechos naturales, con granos de muchos tamaños, tienen una transición más gradual. Las arenas finas con corrientes moderadas están en ese intervalo.</p>
 
 <h2 id="z0">La longitud de rugosidad z₀</h2>
 <p>Las dos formas de la ley, la de Nikuradse con \(k_s\) y la de la longitud de mezcla con \(z_0\), son la misma. Se pueden igualar para obtener \(z_0\).</p>

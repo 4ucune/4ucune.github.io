@@ -25,8 +25,10 @@
     <li><a href="#operadores">Gradiente, divergencia y rotacional</a></li>
     <li><a href="#flujo">Flujo, teoremas y función de corriente</a></li>
     <li><a href="#material">La derivada material</a></li>
+    <li><a href="#tensor">El tensor de gradientes</a></li>
     <li><a href="#medir">Cómo se mide la velocidad</a></li>
     <li><a href="#muestreo">Problemas de muestreo</a></li>
+    <li><a href="#stokes">La deriva de Stokes</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
 </nav>
@@ -150,6 +152,46 @@ plt.xlabel("días"); plt.ylabel("T (°C)"); plt.legend(fontsize=8); plt.tight_la
 
 <p>El anclaje ve un calentamiento de hasta 3.5 °C por día cuando pasa el frente, aunque ninguna parcela se calentó: todo el cambio local es advección, y la derivada material es cero salvo el error numérico. El derivador, que viaja con el agua, mide siempre la misma temperatura. Confundir un cambio local con un calentamiento del agua es un error frecuente al interpretar series de tiempo de un punto fijo.</p>
 
+<h2 id="tensor">Girar, estirar y deformar: el tensor de gradientes</h2>
+
+<p>La divergencia y el rotacional son dos de las cuatro combinaciones que describen el movimiento cerca de un punto. A primer orden, \(\delta\vec u = \mathbf G\,\delta\vec x\), y la matriz de gradientes en dos dimensiones se separa así:</p>
+
+$$\mathbf G = \begin{pmatrix}u_x&u_y\\v_x&v_y\end{pmatrix} = \frac{1}{2}\begin{pmatrix}\delta&0\\0&\delta\end{pmatrix} + \frac{\zeta}{2}\begin{pmatrix}0&-1\\1&0\end{pmatrix} + \frac{1}{2}\begin{pmatrix}s_n&s_s\\s_s&-s_n\end{pmatrix},$$
+
+<p>con la divergencia \(\delta=u_x+v_y\), la vorticidad \(\zeta=v_x-u_y\), la deformación normal \(s_n=u_x-v_y\) y la de corte \(s_s=v_x+u_y\). La primera cambia el área, la segunda gira sin deformar y las otras dos estiran en una dirección y comprimen en la perpendicular.</p>
+
+<p>¿Dónde se separan rápido dos partículas vecinas? La separación cumple \(d\,\delta\vec x/dt=\mathbf G\,\delta\vec x\). Si \(\mathbf G\) cambia despacio siguiendo a las partículas, la solución crece o gira según sus valores propios. Sin divergencia,</p>
+
+$$\lambda^2 = \tfrac14\left(s_n^2+s_s^2-\zeta^2\right) \equiv \tfrac14 W.$$
+
+<p>\(W\) es el <strong>parámetro de Okubo–Weiss</strong>. Donde \(W<0\) domina la rotación y las partículas quedan juntas, como en el centro de un remolino. Donde \(W>0\) domina la deformación y una mancha se estira en filamentos exponencialmente.</p>
+
+<div class="py" data-titulo="Okubo–Weiss y el destino de dos manchas"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+Uo, Lo = 0.3, 50e3                                                # remolinos alternados: ψ = Uo·Lo·sen(x/Lo)·sen(y/Lo)
+vel = lambda x, y: (-Uo * np.sin(x / Lo) * np.cos(y / Lo), Uo * np.cos(x / Lo) * np.sin(y / Lo))
+def W_ow(x, y):
+    ux = -Uo / Lo * np.cos(x / Lo) * np.cos(y / Lo); uy = Uo / Lo * np.sin(x / Lo) * np.sin(y / Lo)
+    vx, vy = -uy, -ux
+    return (ux - vy)**2 + (vx + uy)**2 - (vx - uy)**2
+g1 = np.linspace(0, 2 * np.pi * Lo, 200); Xo, Yo = np.meshgrid(g1, g1)
+fig, ax = plt.subplots(figsize=(5.6, 4.8))
+cf = ax.pcolormesh(Xo / 1e3, Yo / 1e3, W_ow(Xo, Yo) * 1e10, cmap="RdBu_r"); plt.colorbar(cf, label="W (10⁻¹⁰ s⁻²)")
+a_o = np.linspace(0, 2 * np.pi, 400); dt_o = 1800.0
+for (xc, yc, nombre) in [(np.pi / 2 * Lo, np.pi / 2 * Lo, "centro"), (np.pi * Lo, np.pi * Lo, "silla")]:
+    x, y = xc + 5e3 * np.cos(a_o), yc + 5e3 * np.sin(a_o); lam = np.sqrt(max(W_ow(xc, yc), 0)) / 2
+    ax.plot(x / 1e3, y / 1e3, "k--", lw=0.8)
+    for i in range(int(8 * 86400 / dt_o)):
+        k1 = vel(x, y); k2 = vel(x + dt_o / 2 * k1[0], y + dt_o / 2 * k1[1]); x = x + dt_o * k2[0]; y = y + dt_o * k2[1]
+    largo = np.hypot(x - x.mean(), y - y.mean()).max(); area = 0.5 * abs(np.sum(x * np.roll(y, -1) - y * np.roll(x, -1)))
+    print(f"{nombre}: W = {W_ow(xc, yc):+.1e} s⁻² · radio máximo tras 8 días = {largo / 1e3:.1f} km (exp(λt) daría {5 * np.exp(lam * 8 * 86400):.0f}) · área/área inicial = {area / (np.pi * 25e6):.3f}")
+    ax.plot(x / 1e3, y / 1e3, lw=1.5, label=nombre)
+ax.set_xlabel("km"); ax.set_ylabel("km"); ax.legend(); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Tras ocho días, la mancha del centro sigue siendo un círculo de 5 km. La que empezó sobre la silla se extiende más de 100 km a cada lado del punto de partida, con la misma área. Al principio crece como \(e^{\lambda t}\), pero se queda corta frente a la exponencial porque sale de la zona de deformación máxima. Así prepara la mezcla un remolino: no difunde nada, pero multiplica el perímetro sobre el que actuará la difusión.</p>
+
 <h2 id="medir">Cómo se mide la velocidad</h2>
 
 <p>¿Por qué medir la velocidad directamente, si existe el método geostrófico (módulo 06)? Las notas de OCN 620 (cap. 26) dan varias razones: el balance geostrófico solo vale para escalas grandes y para períodos mayores que un período inercial; no da una visión lagrangeana; y la altura dinámica puede estar muy contaminada por ondas internas. Los métodos se clasifican en eulerianos y lagrangeanos, por el principio físico (rotores, acústica, electromagnetismo) y por su cobertura (puntual, a lo largo de una trayectoria, perfiles verticales o integrales a lo largo de un camino).</p>
@@ -217,6 +259,40 @@ print(f"dispersión real de las medias mensuales (Monte Carlo): {np.std(medias):
 </textarea></div>
 
 <p>La dispersión real de las medias mensuales (1.03 m/s) es casi el triple de la que predice la fórmula ingenua (0.37 m/s), y queda cerca de la que se obtiene con los grados de libertad equivalentes (1.10 m/s): un mes de viento diario con esa autocorrelación equivale a solo unos 3 datos independientes. La fórmula \(n(1-a)/(1+a)\) es una aproximación para un proceso autorregresivo de primer orden; las notas de OCN 620 advierten que no hay una fórmula general y remiten a Firing (1989) para un tratamiento más detallado.</p>
+
+<h2 id="stokes">Euler y Lagrange no dan la misma media: la deriva de Stokes</h2>
+
+<p>Un correntímetro fijo bajo las olas mide una media nula. Un flotador en el mismo lugar avanza. No hay contradicción: la velocidad del flotador se evalúa donde él está, no en un punto fijo. Si \(\vec\xi(t)\) es su desplazamiento desde la posición media, un desarrollo de Taylor da</p>
+
+$$\vec u_L = \vec u(\vec x+\vec\xi,t) \approx \vec u + (\vec\xi\cdot\nabla)\vec u \quad\Rightarrow\quad \overline{\vec u}_L = \overline{\vec u}_E + \underbrace{\overline{(\vec\xi\cdot\nabla)\vec u}}_{\text{deriva de Stokes}}.$$
+
+<p>Para una ola de amplitud \(a\) en agua profunda, \(u=a\omega e^{kz}\cos(kx-\omega t)\) y \(w=a\omega e^{kz}\sin(kx-\omega t)\). Al integrar en el tiempo, \(\xi=-ae^{kz}\sin(kx-\omega t)\) y \(\zeta=ae^{kz}\cos(kx-\omega t)\). La media del producto es</p>
+
+$$u_S = \overline{\xi\,u_x+\zeta\,u_z} = a^2\omega k\,e^{2kz}\left(\overline{\sin^2}+\overline{\cos^2}\right) = a^2\omega k\,e^{2kz}.$$
+
+<div class="py" data-titulo="deriva de Stokes: partículas bajo una ola"><textarea>
+import numpy as np
+gr, a_s, lam_s = 9.81, 1.0, 100.0
+k_s = 2 * np.pi / lam_s; w_s = np.sqrt(gr * k_s); T_s = 2 * np.pi / w_s
+print(f"ola de {a_s} m de amplitud y {lam_s:.0f} m: periodo {T_s:.1f} s, pendiente ka = {k_s * a_s:.3f}")
+def F_s(X, t):
+    e = a_s * w_s * np.exp(k_s * X[1]); f = k_s * X[0] - w_s * t
+    return np.array([e * np.cos(f), e * np.sin(f)])
+z0_s = np.array([0.0, -5.0, -10.0, -20.0, -40.0])
+X = np.array([np.zeros(5), z0_s]); nT, m_s = 50, 100; dt_s = T_s / m_s; t = 0.0; suma_z = 0
+for i in range(nT * m_s):
+    suma_z = suma_z + X[1]
+    k1 = F_s(X, t); k2 = F_s(X + dt_s / 2 * k1, t + dt_s / 2); k3 = F_s(X + dt_s / 2 * k2, t + dt_s / 2); k4 = F_s(X + dt_s * k3, t + dt_s)
+    X = X + dt_s / 6 * (k1 + 2 * k2 + 2 * k3 + k4); t += dt_s
+zm = suma_z / (nT * m_s)
+print("  z media (m)   deriva numérica (cm/s)   a²ωk·exp(2kz) (cm/s)")
+for i in range(5):
+    orb = -a_s * np.exp(k_s * X[1, i]) * np.sin(k_s * X[0, i] - w_s * t)      # se descuenta la órbita
+    print(f"  {zm[i]:8.2f}        {100 * (X[0, i] - orb) / t:8.3f}               {100 * a_s**2 * w_s * k_s * np.exp(2 * k_s * zm[i]):8.3f}")
+print(f"transporte de Stokes a²ω/2 = {a_s**2 * w_s / 2:.2f} m²/s")
+</textarea></div>
+
+<p>La integración de las trayectorias confirma la fórmula. La deriva es un efecto de segundo orden: la velocidad orbital en la superficie es de 79 cm/s y la deriva de unos 5 cm/s, pero no cambia de signo. Un derrame, el plancton o un flotador se mueven con la media lagrangeana. El transporte total de Stokes, \(a^2\omega/2\), es comparable al de Ekman de un viento moderado, así que no es una corrección menor. Stewart (secc. 16.2) la menciona al describir las órbitas que no se cierran.</p>
 
 <h2 id="practica">Práctica</h2>
 

@@ -27,6 +27,7 @@
     <li><a href="#tramos">Una capa de cizalla resuelta a mano</a></li>
     <li><a href="#energia">De dónde sale la energía</a></li>
     <li><a href="#chorro">Un chorro en el plano beta</a></li>
+    <li><a href="#richardson">El teorema de Miles y Howard</a></li>
     <li><a href="#inercial">Inestabilidad inercial y simétrica</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas analíticos</a></li>
@@ -259,6 +260,44 @@ ax[1].set_ylim(-4, 4); ax[1].axvline(0, color='0.6', lw=0.8); ax[1].set_ylabel('
 ax[1].set_title('el flujo de momento va contra la cizalla')
 plt.tight_layout(); plt.show()
 </textarea></div>
+
+<h2 id="richardson">Cizalla contra estratificación: el teorema de Miles y Howard</h2>
+
+<p>El número de Richardson crítico, 1/4, se usa en toda la oceanografía. Se puede demostrar. Para perturbaciones \(w=\hat w(z)e^{ik(x-ct)}\) en un flujo \(U(z)\) con estratificación \(N^2(z)\), las ecuaciones linealizadas se reducen a la de <strong>Taylor–Goldstein</strong>:</p>
+
+$$(U-c)\left(\hat w''-k^2\hat w\right)-U''\hat w+\frac{N^2}{U-c}\hat w=0.$$
+
+<p>Con \(N=0\) es la ecuación de Rayleigh. Supongamos que hay inestabilidad, \(c_i\gt0\), y hagamos \(\hat w=(U-c)^{1/2}\phi\). Sustituyendo y agrupando,</p>
+
+$$\left[(U-c)\phi'\right]'-\left[k^2(U-c)+\frac{U''}2+\frac{U'^2/4-N^2}{U-c}\right]\phi=0.$$
+
+<p>Se multiplica por \(\phi^*\), se integra entre dos paredes y se toma la parte imaginaria. El término con \(U''\) es real y desaparece. Como \(\operatorname{Im}(U-c)=-c_i\) y \(\operatorname{Im}[1/(U-c)]=c_i/|U-c|^2\),</p>
+
+$$c_i\int\left[|\phi'|^2+k^2|\phi|^2+\left(N^2-\tfrac14U'^2\right)\frac{|\phi|^2}{|U-c|^2}\right]dz=0.$$
+
+<p>Si \(N^2\gt U'^2/4\) en todas partes, la integral es positiva y \(c_i\) tiene que ser cero:</p>
+
+$$\boxed{\;Ri=\frac{N^2}{U'^2}\gt\frac14 \ \text{ en todo el fluido} \;\Rightarrow\; \text{estable}\;}$$
+
+<p>El recíproco no es cierto: \(Ri\lt1/4\) en algún punto es necesario para la inestabilidad, no suficiente (Cushman-Roisin y Beckers, 2011, secc. 14.2). El bloque resuelve la ecuación para \(U=\tanh z\), \(N^2=J\operatorname{sech}^2z\), donde el Richardson mínimo es \(J\), en el centro. Para este perfil, la frontera de estabilidad se conoce: \(J=k(1-k)\).</p>
+
+<div class="py" data-titulo="Taylor–Goldstein: la frontera de estabilidad"><textarea>
+import numpy as np
+Zt = 9.0
+def tasa(k, J, n):                                                      # mayor k·c_i con n puntos, más juntos en el centro
+    s = np.linspace(-1, 1, n + 2); zb = Zt * np.sinh(2.5 * s) / np.sinh(2.5); z = zb[1:-1]; hm, hp = np.diff(zb)[:-1], np.diff(zb)[1:]; U = np.tanh(z); I = np.eye(n)
+    L = np.diag(-2 / (hm * hp) - k * k) + np.diag((2 / (hp * (hm + hp)))[:-1], 1) + np.diag((2 / (hm * (hm + hp)))[1:], -1); Li = np.linalg.inv(L)
+    A = np.block([[Li @ (U[:, None] * L + np.diag(2 * U / np.cosh(z)**2)), Li @ np.diag(J / np.cosh(z)**2)], [-I, np.diag(U)]]); return k * np.linalg.eigvals(A).imag.max()
+kt = np.array([0.1, 0.2, 0.3, 0.45, 0.6, 0.75, 0.9]); print("tasa de crecimiento k·c_i; el punto indica que no hay un modo inestable que converja al refinar la malla"); print("  Ri mín \\ k " + "".join(f"{k:7.2f}" for k in kt)); mejor = (0, 0)
+for J in (0.0, 0.05, 0.1, 0.15, 0.2, 0.24, 0.27):
+    f = f"    {J:.2f}    "
+    for k in kt: a, b = tasa(k, J, 90), tasa(k, J, 150); ok = abs(a - b) &lt; 0.12 * b; f += f"{b:7.3f}" if ok else "    ·  "; mejor = max(mejor, (b if ok else 0, k))
+    print(f + "     teoría: " + (f"k entre {(1 - np.sqrt(1 - 4 * J)) / 2:.2f} y {(1 + np.sqrt(1 - 4 * J)) / 2:.2f}" if J &lt; 0.25 else "siempre estable"))
+print(f"la que más crece tiene k ≈ {mejor[1]}: longitud de unas {2 * np.pi / mejor[1] / 2:.0f} veces el espesor de la capa de cizalla (2 unidades)")
+</textarea></div>
+
+<p>Los números respetan la teoría. Las tasas caen al aumentar la estratificación, el intervalo inestable se estrecha alrededor de \(k=1/2\), y con \(J=0.27\) no queda nada. Cerca de la frontera la perturbación crece tan despacio que esta malla no la resuelve: por eso faltan algunos valores que la teoría admite. La perturbación más rápida mide unas siete veces el espesor de la capa de cizalla. Es la escala de los rollos de Kelvin–Helmholtz que se ven en las ecosondas sobre la termoclina.</p>
+<p>El teorema se refiere a un flujo paralelo, permanente y sin viscosidad, y a perturbaciones pequeñas. En el océano, medir \(Ri\lt1/4\) con un perfilador que promedia 10 m es difícil, porque la inestabilidad ocurre en capas más finas. Las parametrizaciones de mezcla usan umbrales mayores, de 0.7 a 1, para compensar lo que la malla no ve.</p>
 
 <h2 id="inercial">Inestabilidad inercial y simétrica</h2>
 <p>Ahora una inestabilidad local: una partícula desplazada de su posición de equilibrio, ¿regresa o se aleja cada vez más? Si se aleja, todas las demás pueden hacerlo, y el resultado es vuelco y mezcla. Se llama <em>inercial</em> porque la aceleración de la partícula es el centro del proceso, y a veces <em>simétrica</em>, por una simetría de su planteamiento (C-R, secc. 17.2).</p>

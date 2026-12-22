@@ -27,6 +27,7 @@
     <li><a href="#beta">El sedimento no se mezcla como el agua</a></li>
     <li><a href="#referencia">La concentración de referencia</a></li>
     <li><a href="#arrastre">Arrastre desde el fondo y desequilibrio</a></li>
+    <li><a href="#adaptacion">El tiempo de adaptación</a></li>
     <li><a href="#estratificacion">Estratificación por sedimento</a></li>
     <li><a href="#carga">El caudal en suspensión</a></li>
     <li><a href="#olas">Suspensión bajo olas</a></li>
@@ -116,6 +117,26 @@ $$F_{za} = w_s\,(E_s - c_a), \qquad w_s E_s = \overline{w'c'}\,\big|_{z=a},$$
 $$E_s = \frac{A\,Z_u^5}{1 + \dfrac{A}{0.3}Z_u^5}, \qquad Z_u = \frac{u_*'}{w_s}\,R_p^{0.6}, \qquad A = 1.3\times10^{-7},$$
 <p>con \(R_p = \sqrt{(s-1)gd}\,d/\nu\) y \(u_*'\) la velocidad de corte de piel. El exponente 0.6 de \(R_p\) es el que daba menor dispersión. El denominador impone un tope de 0.3 a \(E_s\) para esfuerzos muy grandes, porque una "suspensión" no puede tener una concentración arbitraria. Para mezclas de granos añadieron un factor que reduce \(Z_u\) según la dispersión granulométrica (ecs. 44-49, p. 429). La evaluación de \(c_a\) es en \(a = 0.05h\).</p>
 <p><strong>¿Cuánto tarda en ajustarse la suspensión?</strong> Si la corriente cambia, el perfil tarda en adaptarse un tiempo del orden de lo que tarda un grano en caer la profundidad, \(h/w_s\). Para \(h = 10\) m, son unos 6 minutos para arena de 0.2 mm y unos 20 para arena de 0.1 mm. Es una estimación de escala, no una fórmula de las fuentes, pero explica por qué en un estuario la arena fina sigue la marea con retraso y por qué el limo, con \(h/w_s\) de horas, casi nunca está en equilibrio.</p>
+
+<h2 id="adaptacion">El tiempo de adaptación, calculado</h2>
+
+<p>La estimación \(h/w_s\) vale para granos que solo caen. La turbulencia también ajusta el perfil, en un tiempo \(h^2/\varepsilon_s\), y lo que manda es la combinación. Se puede calcular sin simular nada. La ecuación de la suspensión es lineal, y la desviación respecto del equilibrio, \(c'\), se descompone en modos que decaen cada uno a su ritmo, \(c'=\sum a_nC_n(z)e^{-\lambda_nt}\):</p>
+
+$$\frac{d}{dz}\left(\varepsilon_s\frac{dC_n}{dz}+w_sC_n\right)=-\lambda_nC_n,$$
+
+<p>sin flujo en la superficie. En el fondo, lo que fija el modelo es la tasa de arrastre, así que la perturbación no tiene arrastre: \(\varepsilon_sC_n'=0\) en \(z=a\), y se deposita \(w_sC_n\). El menor valor propio da el tiempo de adaptación, \(T_s=1/\lambda_1\). Al multiplicar por la velocidad, \(UT_s\) es la distancia que necesita la suspensión para ajustarse tras un cambio en el lecho. Decide si un modelo puede usar una fórmula de equilibrio en cada celda.</p>
+
+<div class="py" data-titulo="tiempo y longitud de adaptación de la suspensión"><textarea>
+import numpy as np
+def tiempo(ws, us, h, n=160, a=0.01):                                    # volúmenes finitos, con más puntos junto al fondo
+    zf = h * np.geomspace(a, 1, n + 1); dz = np.diff(zf); zc = (zf[1:] + zf[:-1]) / 2; e = 0.4 * us * zf[1:-1] * (1 - zf[1:-1] / h) + 1e-6; g = e / np.diff(zc); A = np.zeros((n, n)); i = np.arange(n - 1)
+    r = ws / g; m1 = ws / np.expm1(r) + ws; m0 = ws / np.expm1(r)                 # flujo hacia abajo en la cara: m1 c_arriba − m0 c_abajo (exacto si ε es constante)
+    A[i, i + 1] += m1 / dz[i]; A[i, i] -= m0 / dz[i]; A[i + 1, i + 1] -= m1 / dz[i + 1]; A[i + 1, i] += m0 / dz[i + 1]; A[0, 0] -= ws / dz[0]; return -1 / np.linalg.eigvals(A).real.max()
+h, us, U = 10.0, 0.04, 0.8; print(f"h = {h:.0f} m, u* = {us} m/s, U = {U} m/s"); print("d (mm)    ws (mm/s)    ws/u*    h/ws (min)    T calculado (min)    T·ws/h    distancia (km)")
+for d, ws in ((0.03, 0.7e-3), (0.06, 2.8e-3), (0.10, 7.5e-3), (0.20, 23e-3), (0.40, 53e-3)): T = tiempo(ws, us, h); print(f" {d:.2f}       {ws * 1e3:5.1f}       {ws / us:5.2f}      {h / ws / 60:6.1f}           {T / 60:6.1f}            {T * ws / h:.2f}        {U * T / 1e3:6.2f}")
+</textarea></div>
+
+<p>El limo se comporta como predice \(h/w_s\), y tarda horas. Para la arena, la turbulencia acelera el ajuste: la arena de 0.2 mm necesita 3 minutos y no 7. La última columna da el criterio práctico. Una arena gruesa se adapta en 40 m, así que con celdas de 100 m basta una fórmula de equilibrio. Una arena muy fina necesita kilómetros, y el limo, más de diez. Para ellos hay que resolver la ecuación de advección y difusión.</p>
 
 <h2 id="estratificacion">Estratificación por sedimento</h2>
 <p>Una suspensión densa es una columna de agua estratificada: el sedimento hace más pesada el agua de abajo, y la turbulencia gasta energía en mantenerlo arriba. Eso amortigua la mezcla. Clásicamente se representaba bajando la constante de von Kármán por debajo de 0.4, pero los análisis no eran concluyentes: Coleman volvió a analizar los datos de Einstein y Chien y de Vanoni y Brooks y concluyó que el método para obtener \(\kappa\) era erróneo (van Rijn, 1984b, pp. 1621-1622).</p>

@@ -23,6 +23,7 @@
     <li><a href="#intro">Del transporte al fondo</a></li>
     <li><a href="#estrategias">Estrategias de acoplamiento</a></li>
     <li><a href="#morfac">El factor morfológico</a></li>
+    <li><a href="#limite">Una prueba del factor morfológico</a></li>
     <li><a href="#transporte">El transporte dentro del modelo</a></li>
     <li><a href="#pendiente">Efectos de la pendiente del fondo</a></li>
     <li><a href="#xbeach">Tormentas: XBeach y las avalanchas</a></li>
@@ -61,6 +62,35 @@ $$n \lt \frac{h\,\Delta x}{b\,S_{max}\,\Delta t_{flujo}},$$
   <button data-ok data-fb="14 × 50 = 700 ciclos, unos 362 días: aproximadamente un año, que es la equivalencia que usa Roelvink (2006, p. 283) para un año de mareas.">Aproximadamente un año</button>
   <button data-fb="Habría que multiplicar por 50, no por 5.">Aproximadamente un mes</button>
 </div>
+
+<h2 id="limite">Hasta dónde se puede acelerar: una prueba</h2>
+
+<p>El límite tiene dos partes. La primera es de <strong>estabilidad</strong>: el fondo acelerado es una onda de velocidad \(f_{MOR}\,c_b\) (módulo 13), y un esquema explícito exige</p>
+
+$$f_{MOR}\,\frac{c_b\,\Delta t}{\Delta x}\le1, \qquad c_b=\frac{b\,q_s}{(1-p)h}.$$
+
+<p>La segunda es de <strong>precisión</strong>. En una marea, el fondo va y viene, y lo que interesa es el pequeño desplazamiento neto. Con el factor, el recorrido de ida se multiplica por \(f_{MOR}\) antes de que llegue el regreso. El fondo queda deformado, y la vuelta ya no deshace la ida. El error es proporcional a la relación entre ese recorrido y la longitud de la forma. El bloque simula un montículo durante un año de marea con distintos factores, y compara con \(f_{MOR}=1\).</p>
+
+<div class="py" data-titulo="un montículo bajo la marea, con distintos factores"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+def anio(fm, dx=20.0, L=3000.0, h0=6.0, Tm=44700.0, ciclos=720, nt=75, b=5, a=3.0e-5, p=0.4):
+    x = np.arange(0, L, dx); z = 1.5 * np.exp(-((x - 1200) / 150)**2); dt = Tm / nt; cmax = 0
+    for k in range(int(round(ciclos / fm)) * nt):
+        q0 = h0 * (0.95 * np.sin(2 * np.pi * (k + 0.5) / nt) + 0.08); u = q0 / (h0 - z); q = a * np.abs(u)**(b - 1) * u; c = b * np.abs(q) / ((1 - p) * (h0 - z)); cmax = max(cmax, fm * c.max() * dt / dx)
+        dq = q - np.r_[q[0], q[:-1]] if q0 &gt; 0 else np.r_[q[1:], q[-1]] - q; z = z - fm * dt / (1 - p) * dq / dx                     # contracorriente
+        if not np.isfinite(z).all() or z.max() &gt; 5: return x, None, cmax
+    return x, z, cmax
+x, ref, c = anio(1); V = lambda z: np.sum(z * x) / z.sum(); print(f"f = 1: desplazamiento neto en un año {V(ref) - 1200:.0f} m, altura {ref.max():.2f} m"); print("  f     mareas simuladas    Courant del fondo    altura (m)    error rms / cambio total del fondo"); z0 = 1.5 * np.exp(-((x - 1200) / 150)**2)
+plt.figure(figsize=(7, 3)); plt.plot(x, z0, "0.6", label="inicial"); plt.plot(x, ref, "k", label="f = 1")
+for fm in (10, 30, 60, 120, 240, 360):
+    _, z, c = anio(fm)
+    if z is not None and fm &gt; 30: plt.plot(x, z, "--", lw=1, label=f"f = {fm}")
+    print(f" {fm:3d}         {720 // fm:3d}                 {c:.2f}             " + (f"{z.max():.2f}              {100 * np.sqrt(np.mean((z - ref)**2) / np.mean((ref - z0)**2)):.0f} %" if z is not None else "inestable"))
+plt.legend(fontsize=7); plt.xlabel("m"); plt.ylabel("fondo (m)"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Hasta \(f=120\) el resultado es bueno, con un error del 4 % en el cambio del fondo, y el año se calcula con 6 mareas en lugar de 720. Con 240 el Courant del fondo supera 1 y la solución explota. En este caso manda la estabilidad. En uno real suele mandar la precisión: hay mareas vivas y muertas, tormentas que no se pueden multiplicar por cien y formas pequeñas con recorridos comparables a su longitud. La prueba que hizo el bloque es la que conviene repetir en cada aplicación: reducir el factor a la mitad y comprobar que el resultado no cambia.</p>
 
 <h2 id="transporte">El transporte dentro del modelo</h2>
 <p>En Delft3D, el transporte por arrastre y el suspendido cerca del fondo por la asimetría de las olas se calculan con las fórmulas de van Rijn y se combinan en un vector (Lesser et al., 2004, ec. 37, p. 894):</p>

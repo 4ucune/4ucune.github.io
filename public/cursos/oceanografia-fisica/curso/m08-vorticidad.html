@@ -31,6 +31,7 @@
     <li><a href="#munk">El modelo de Munk</a></li>
     <li><a href="#observaciones">Lo que muestran las observaciones</a></li>
     <li><a href="#termoclina">La termoclina ventilada</a></li>
+    <li><a href="#ventilada">El modelo de Luyten, Pedlosky y Stommel</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
 </nav>
@@ -356,6 +357,50 @@ plt.tight_layout(); plt.show()
 </textarea></div>
 
 <p>Los dos perfiles muestran los dos factores de \(q\). En el Pacífico tropical la estratificación es fuerte, pero \(f\) es tan pequeña cerca del ecuador que \(q\) queda baja. En el mar de Labrador \(f\) es grande, pero la convección invernal del módulo 02 dejó la columna casi sin estratificación en los primeros cientos de metros, y \(q\) es todavía menor: la convección destruye la vorticidad potencial. Las capas de baja \(q\) que se forman así se reconocen después, lejos de su origen, como mínimos de vorticidad potencial: es como se siguen las aguas modales y el Agua del Mar del Labrador en todo el Atlántico (DPO, secc. 4.2 y fig. 9.21).</p>
+
+<h2 id="ventilada">La termoclina ventilada, calculada</h2>
+
+<p>El balance de Sverdrup da el transporte total, no en qué profundidad ocurre. El modelo de Luyten, Pedlosky y Stommel (1983) lo reparte entre capas usando solo la conservación de la vorticidad potencial (Vallis, secc. 20.6; DPO, seccs. 4.2.3 y S7.8.5). Hay dos capas en movimiento sobre un abismo en reposo. La inferior aflora al norte de una latitud \(y_2\), donde recibe directamente el bombeo de Ekman. Al sur queda cubierta por la capa 1 y nada la toca.</p>
+
+<p><strong>Al norte de \(y_2\)</strong> solo se mueve la capa 2. Con \(\beta hv=fw_E\) y la geostrofía de gravedad reducida \(fv=\gamma_2h_x\), con \(\gamma_i=g\,\Delta\rho_i/\rho_0\), al integrar desde la costa oriental, donde \(h=H\):</p>
+
+$$h^2 = H^2 + D_0^2, \qquad D_0^2(x,y) = -\frac{2f^2}{\beta\gamma_2}\int_x^{x_e}w_E\,dx'.$$
+
+<p><strong>Al sur de \(y_2\)</strong> la capa 2 conserva \(f/h_2\) a lo largo de sus líneas de corriente. Estas son líneas de \(h=h_1+h_2\) constante, porque la presión de la capa 2 es \(\gamma_2h\). En la línea de afloramiento \(h_2=h\) y \(f=f_2\), así que cada línea lleva consigo \(f/h_2=f_2/h\). Por lo tanto</p>
+
+$$h_2=\frac{f}{f_2}\,h, \qquad h_1=\left(1-\frac{f}{f_2}\right)h, \qquad h^2=\frac{D_0^2+H^2}{1+\dfrac{\gamma_1}{\gamma_2}\left(1-\dfrac{f}{f_2}\right)^2},$$
+
+<p>donde la última expresión sale de repartir el transporte de Sverdrup entre las dos capas. Sin mezcla, sin fricción y con una sola condición de borde, el modelo da la estructura completa de la termoclina.</p>
+
+<p>Hay una región adonde la solución no llega. En la costa oriental \(h\) debe ser constante para que no haya flujo hacia la pared. La línea de corriente que sale de la esquina \((x_e,y_2)\) lleva \(h=H\) y se separa de la costa hacia el oeste al avanzar al sur. Entre ella y la costa queda la <strong>zona de sombra</strong>, donde la capa 2 no recibe agua de la superficie. Su frontera cumple \(D_0^2=\tfrac{\gamma_1}{\gamma_2}(1-f/f_2)^2H^2\).</p>
+
+<div class="py" data-titulo="la termoclina ventilada y su zona de sombra"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+Rt, Om = 6.371e6, 7.292e-5
+lat_l = np.linspace(15, 40, 126); ff = 2 * Om * np.sin(np.radians(lat_l)); be = 2 * Om * np.cos(np.radians(30)) / Rt
+Lx, H_l, g1_l, g2_l, wo = 6000e3, 400.0, 0.01, 0.01, 1.0e-6                # w_E máximo de 1e-6 m/s (unos 30 m/año)
+x_l = np.linspace(0, Lx, 241); X_l, F_l = np.meshgrid(x_l, ff); lat2 = 32.0; f2 = 2 * Om * np.sin(np.radians(lat2))
+wE = -wo * np.sin(np.pi * (np.broadcast_to(lat_l[:, None], X_l.shape) - 15) / 25)
+D2 = -2 * F_l**2 / (be * g2_l) * wE * (Lx - X_l)
+sur = F_l &lt; f2; razon = 1 - F_l / f2
+h_l = np.where(sur, np.sqrt((D2 + H_l**2) / (1 + g1_l / g2_l * razon**2)), np.sqrt(D2 + H_l**2))
+sombra = sur &amp; (D2 &lt; g1_l / g2_l * razon**2 * H_l**2)
+h1 = np.where(sur, razon * h_l, 0.0); h1 = np.where(sombra, np.sqrt(np.maximum(D2 * g2_l / g1_l, 0)), h1); h_l = np.where(sombra, H_l, h_l)
+for la in (36, 28, 20):
+    j = np.argmin(abs(lat_l - la)); print(f"{la}°N: termoclina h de {h_l[j, 0]:.0f} m en el oeste a {h_l[j, -1]:.0f} m en el este · capa 1: {h1[j, 0]:.0f} m en el oeste · ancho de la sombra: {sombra[j].sum() * (x_l[1] - x_l[0]) / 1e3:.0f} km")
+# comprobación: el transporte de las dos capas debe dar Sverdrup, β(h1 v1 + h2 v2) = f w_E
+hx = np.gradient(h_l, x_l, axis=1); h1x = np.gradient(h1, x_l, axis=1)
+T_l = (h1 * (g2_l * hx + g1_l * h1x) + (h_l - h1) * g2_l * hx) * be / F_l; ok_l = ~sombra; ok_l[:, [0, -1]] = False
+for k in (1, -1): ok_l &amp;= ~np.roll(sombra, k, 1)
+print(f"error máximo del balance de Sverdrup: {100 * np.nanmax(np.abs(T_l - F_l * wE)[ok_l]) / np.abs(F_l * wE).max():.2f} %")
+fig, ax = plt.subplots(figsize=(7.4, 4)); cs = ax.contour(X_l / 1e3, np.broadcast_to(lat_l[:, None], X_l.shape), h_l, 14); ax.clabel(cs, fontsize=7)
+ax.contourf(X_l / 1e3, np.broadcast_to(lat_l[:, None], X_l.shape), sombra, levels=[0.5, 1.5], colors=["0.8"]); ax.axhline(lat2, color="k", ls="--", lw=0.8)
+ax.set_xlabel("x (km)"); ax.set_ylabel("latitud (°N)"); ax.set_title("h = h1 + h2 (m); en gris, la zona de sombra"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El campo tiene la forma de un giro subtropical real: la termoclina se hunde hacia el oeste, con su máximo desplazado hacia el lado norte, y a 20°N la zona de sombra ocupa más de 1300 km junto a la costa oriental. Las regiones de mínimo de oxígeno frente a África y a Centroamérica están donde el modelo sitúa la sombra: agua que no se renueva desde la superficie. La comprobación del balance de Sverdrup es una identidad del modelo, no una prueba contra datos, pero asegura que el álgebra y el código son correctos.</p>
+<p>El modelo tiene límites claros. No incluye la frontera occidental, donde el flujo debe regresar, ni mezcla. En el lado oeste existe además una región que tampoco viene del afloramiento, donde se supone que los remolinos homogeneizan la vorticidad potencial.</p>
 
 <h2 id="practica">Práctica</h2>
 

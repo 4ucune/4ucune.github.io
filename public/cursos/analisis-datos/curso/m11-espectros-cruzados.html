@@ -24,8 +24,10 @@
     <li><a href="#cruzado">El espectro cruzado</a></li>
     <li><a href="#coherencia">Coherencia</a></li>
     <li><a href="#significancia">¿Es significativa?</a></li>
+    <li><a href="#incertidumbre">Error de la fase y sesgo</a></li>
     <li><a href="#transferencia">Función de transferencia</a></li>
     <li><a href="#barometro">Nivel del mar y presión</a></li>
+    <li><a href="#multiple">Coherencia múltiple y parcial</a></li>
     <li><a href="#rotatorio">Espectro rotatorio</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
@@ -195,6 +197,33 @@ $$ \sigma_\phi \approx \sqrt{\frac{1-\gamma^2}{2\,n_d\,\gamma^2}} , $$
   <button data-fb="El problema no es el ruido: la coherencia de un solo segmento es exactamente 1 aunque haya mucho ruido.">Que las series no tienen ruido</button>
 </div>
 
+<h2 id="incertidumbre">Sesgo de la coherencia y error de la fase</h2>
+
+<p>El umbral de significancia responde si hay relación, no con qué precisión se conocen la coherencia y la fase. Con \(K\) realizaciones independientes hay tres resultados útiles. Primero, la coherencia estimada está sesgada hacia arriba: si la verdadera es cero, su media es exactamente \(1/K\), y en general</p>
+
+$$E[\hat\gamma^2]\approx\gamma^2+\frac{(1-\gamma^2)^2}{K}.$$
+
+<p>Segundo, la fase. Escribamos \(X_2=HX_1+N\). La función de transferencia estimada tiene un error complejo \(\delta H=\langle X_1^*N\rangle/\langle|X_1|^2\rangle\), que apunta en cualquier dirección con la misma probabilidad. Su varianza relativa es \((1-\gamma^2)/(\gamma^2K)\), y se reparte por igual entre la ganancia (la parte paralela a \(H\)) y la fase (la perpendicular):</p>
+
+$$\sigma_\phi\approx\frac{\sigma_{|H|}}{|H|}\approx\sqrt{\frac{1-\gamma^2}{2K\gamma^2}}\ \text{ rad}.$$
+
+<p>Tercero, de ahí sale el error de un retraso, \(\sigma_\tau=\sigma_\phi/(2\pi f)\). Una fase con error de 10° da un retraso preciso en frecuencias altas e inútil en las bajas.</p>
+
+<div class="py" data-titulo="error de la fase: fórmula y simulación"><textarea>
+import numpy as np
+rng = np.random.default_rng(19); g_ = lambda *s: (rng.normal(size=s) + 1j * rng.normal(size=s)) / np.sqrt(2)
+print("  γ²     K     media de γ² estimada (fórmula)    σ de la fase: simulada   fórmula    error relativo de la ganancia")
+for c2 in (0.0, 0.3, 0.6, 0.9):
+    for Kc in (8, 32):
+        x1 = g_(20000, Kc); x2 = np.exp(1j * 0.7) * (np.sqrt(c2) * x1 + np.sqrt(1 - c2) * g_(20000, Kc))
+        s12 = (np.conj(x1) * x2).mean(1); s11, s22 = (np.abs(x1)**2).mean(1), (np.abs(x2)**2).mean(1); coh = np.abs(s12)**2 / s11 / s22
+        t = f"  {c2:.1f}   {Kc:3d}        {coh.mean():.3f}  ({c2 + (1 - c2)**2 / Kc:.3f})"
+        if c2: fa = np.angle(s12 * np.exp(-0.7j)); ga = np.abs(s12 / s11) / np.sqrt(c2); sf = np.sqrt((1 - c2) / (2 * Kc * c2)); t += f"                 {np.degrees(fa.std()):5.1f}°         {np.degrees(sf):5.1f}°        {ga.std():.2f}"
+        print(t)
+</textarea></div>
+
+<p>Las fórmulas funcionan bien salvo con coherencia baja y pocos promedios, donde la fase simulada es más incierta que la prevista. Con \(\gamma^2=0.3\) y 8 promedios, la relación puede ser estadísticamente significativa o no, pero su fase tiene un error de unos 27°. La primera línea explica una trampa habitual: con 8 promedios, dos series sin relación muestran una coherencia al cuadrado media de 0.125.</p>
+
 <h2 id="transferencia">Función de transferencia</h2>
 
 <p>Si \(x_1\) es la entrada de un sistema lineal y \(x_2\) su salida, la <strong>admitancia</strong> o <strong>función de transferencia</strong> se estima como (Thomson y Emery, ecs. 5.181–5.182)</p>
@@ -311,6 +340,30 @@ plt.tight_layout(); plt.show()
   <button data-ok data-fb="Correcto: una fase constante de 180° es un cambio de signo. Cuando la presión sube, el nivel baja, como predice el balance hidrostático.">Que el nivel del mar baja cuando la presión sube, sin retraso apreciable</button>
   <button data-fb="Una fase de 180° con coherencia alta indica una relación fuerte, solo que inversa.">Que las dos series no están relacionadas</button>
 </div>
+
+<h2 id="multiple">Dos causas a la vez: coherencia parcial</h2>
+
+<p>El nivel del mar responde a la presión y al viento, y las dos cosas llegan con la misma tormenta. La coherencia con la presión incluye entonces parte del efecto del viento. La solución es la misma de la regresión múltiple, aplicada frecuencia por frecuencia. Con dos entradas, \(Y=H_1X_1+H_2X_2+N\), se minimiza \(\langle|N|^2\rangle\):</p>
+
+$$\begin{pmatrix}S_{11}&S_{12}\\S_{21}&S_{22}\end{pmatrix}\begin{pmatrix}H_1\\H_2\end{pmatrix}=\begin{pmatrix}S_{1y}\\S_{2y}\end{pmatrix}, \qquad \gamma^2_{y\cdot12}=\frac{H_1^*S_{1y}+H_2^*S_{2y}}{S_{yy}}.$$
+
+<p>\(\gamma^2_{y\cdot12}\) es la <strong>coherencia múltiple</strong>. La <strong>parcial</strong> mide lo que añade una entrada después de descontar la otra: \(\gamma^2_{y1\cdot2}=(\gamma^2_{y\cdot12}-\gamma^2_{y2})/(1-\gamma^2_{y2})\). Si las dos entradas son muy coherentes entre sí, la matriz está casi singular y las \(H\) individuales quedan mal determinadas, aunque la predicción conjunta sea buena. Es la colinealidad del módulo 05.</p>
+
+<div class="py" data-titulo="separar la presión y el viento"><textarea>
+import numpy as np
+from scipy.signal import csd, lfilter
+rng = np.random.default_rng(29); n_t = 24 * 365 * 4; torm = lfilter([1], [1, -0.97], rng.normal(size=n_t)); pres = torm + 0.6 * lfilter([1], [1, -0.97], rng.normal(size=n_t)); vien = -0.8 * torm + 0.6 * lfilter([1], [1, -0.95], rng.normal(size=n_t))
+niv = -1.0 * pres + 0.8 * lfilter([0.1], [1, -0.9], vien) + 0.5 * lfilter([1], [1, -0.9], rng.normal(size=n_t))                 # verdadera: H1 = −1 en todas las frecuencias
+op = dict(fs=24.0, nperseg=24 * 40); sp_ = lambda a, b: csd(a, b, **op)[1]; ff_ = csd(pres, pres, **op)[0]
+S11, S22, Syy, S12, S1y, S2y = sp_(pres, pres), sp_(vien, vien), sp_(niv, niv).real, sp_(pres, vien), sp_(pres, niv), sp_(vien, niv); det = S11 * S22 - np.abs(S12)**2
+H1 = (S22 * S1y - S12 * S2y) / det; H2 = (S11 * S2y - np.conj(S12) * S1y) / det; g1y, g2y, g12 = np.abs(S1y)**2 / (S11 * Syy).real, np.abs(S2y)**2 / (S22 * Syy).real, np.abs(S12)**2 / (S11 * S22).real
+mult = ((np.conj(H1) * S1y + np.conj(H2) * S2y) / Syy).real; par1 = (mult - g2y) / (1 - g2y); par2 = (mult - g1y) / (1 - g1y)
+print("periodo (d)   coh. presión–viento   nivel–presión  nivel–viento   múltiple   parcial presión, viento    |H1| simple   |H1| conjunta (verdadera: 1)")
+for a, b in [(0.05, 0.15), (0.15, 0.4), (0.4, 1.0), (1.0, 3.0)]:
+    m = (ff_ &gt;= a) &amp; (ff_ &lt; b); q = lambda z: np.mean(z[m]); print(f" {1 / b:4.1f}–{1 / a:4.1f}          {q(g12):.2f}                {q(g1y):.2f}           {q(g2y):.2f}          {q(mult):.2f}          {q(par1):.2f}      {q(par2):.2f}             {np.abs(q(S1y / S11)):.2f}            {np.abs(q(H1)):.2f}")
+</textarea></div>
+
+<p>La regresión simple atribuye a la presión una respuesta de 1.48 en los periodos largos, cuando la verdadera es 1. El exceso es la respuesta al viento, que llega correlacionado. El sistema de dos entradas recupera 1 en todas las bandas. La coherencia parcial del viento cae de 0.85 a 0.09 al pasar de periodos largos a cortos, aunque la coherencia simple con el nivel siga en 0.46: en los periodos cortos el viento parecía importar solo por su relación con la presión. Esta es una razón frecuente por la que un nivel del mar medido "no responde" exactamente como un barómetro invertido.</p>
 
 <h2 id="rotatorio">Espectro rotatorio</h2>
 

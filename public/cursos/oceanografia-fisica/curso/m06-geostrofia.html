@@ -26,6 +26,7 @@
     <li><a href="#altimetria">Geoide y altimetría</a></li>
     <li><a href="#vientotermico">El viento térmico</a></li>
     <li><a href="#altura">Altura dinámica: el cálculo práctico</a></li>
+    <li><a href="#espiral">La espiral beta</a></li>
     <li><a href="#limites">Barotrópico, baroclínico y nivel de no movimiento</a></li>
     <li><a href="#margules">La ecuación de Margules</a></li>
     <li><a href="#practica">Práctica</a></li>
@@ -130,6 +131,56 @@ plt.title("Corriente del Golfo, 71°W, agosto de 1982"); plt.tight_layout(); plt
 </textarea></div>
 
 <p>TEOS-10 reproduce la tabla 10.4 de Stewart con diferencias de un centímetro por segundo o menos: una corriente de casi 1 m/s en superficie, que decae hacia el fondo y se anula, por construcción, en 2000 dbar. La velocidad es positiva porque, con la estación 61 al sur, el agua cálida y liviana del mar de los Sargazos queda a la derecha de una corriente que va hacia el este, perpendicular a la línea entre estaciones: "lo liviano, a la derecha". La superficie del mar sube casi 1 m hacia el sur en 111 km (0.96 m), la pendiente de 10<sup>−5</sup> de la primera sección. Stewart calcula una pendiente de 8.4×10<sup>−6</sup> con su tabla (p. 172).</p>
+
+<h2 id="espiral">La espiral beta: velocidad absoluta sin nivel de referencia</h2>
+
+<p>El viento térmico solo da la cizalla. Hace falta una condición más para obtener la velocidad absoluta, y hay dos disponibles: la densidad se conserva y el flujo de gran escala cumple el balance de vorticidad \(\beta v = f\,\partial w/\partial z\) (módulo 08). En un flujo estacionario sin mezcla,</p>
+
+$$u\rho_x + v\rho_y + w\rho_z = 0.$$
+
+<p>El viento térmico da \(\rho_x=-\tfrac{f\rho_0}{g}v_z\) y \(\rho_y=\tfrac{f\rho_0}{g}u_z\). Al sustituir, con \(N^2=-g\rho_z/\rho_0\),</p>
+
+$$u\,v_z - v\,u_z = -\frac{N^2}{f}\,w \quad\Longrightarrow\quad \frac{\partial\varphi}{\partial z} = -\frac{N^2\,w}{f\,|\vec u|^2},$$
+
+<p>donde \(\varphi\) es la dirección de la corriente. La velocidad horizontal <strong>gira con la profundidad</strong> siempre que haya velocidad vertical, sin fricción alguna. En un giro subtropical del hemisferio norte, donde el agua baja, gira en sentido horario al descender. Stommel y Schott llamaron <strong>espiral beta</strong> a este giro.</p>
+
+<p>Si ahora \(u=u_0+u'(z)\) y \(v=v_0+v'(z)\), con \(u',v'\) conocidas por el viento térmico, se despeja \(w\) y se deriva para usar el balance de vorticidad:</p>
+
+$$\beta\,(v_0+v') + f^2\frac{\partial}{\partial z}\left[\frac{(u_0+u')v_z-(v_0+v')u_z}{N^2}\right] = 0.$$
+
+<p>Hay una ecuación como esta en cada profundidad, y solo dos incógnitas, \(u_0\) y \(v_0\). Es un problema de mínimos cuadrados.</p>
+
+<div class="py" data-titulo="velocidad absoluta por mínimos cuadrados"><textarea>
+import numpy as np
+fb, bb, Nb = 7e-5, 2e-11, 4e-3
+z_b = np.linspace(-1500, -300, 61); dz_b = z_b[1] - z_b[0]
+ub = 0.01 + 0.05 * np.exp(z_b / 500); uzz = 0.05 / 500**2 * np.exp(z_b / 500)
+# v se construye para cumplir el balance:  u·v_zz = v·u_zz − (βN²/f²)·v
+vb = np.zeros_like(ub); vb[0], vzb = -0.004, -1e-6
+for i in range(len(z_b) - 1):
+    ac = lambda v, j: v * (uzz[j] - bb * Nb**2 / fb**2) / ub[j]
+    vm = vb[i] + dz_b * vzb + 0.5 * dz_b**2 * ac(vb[i], i); vzb += 0.5 * dz_b * (ac(vb[i], i) + ac(vm, i + 1)); vb[i + 1] = vm
+d_b = lambda q: np.gradient(q, dz_b, edge_order=2)
+w_b = -fb / Nb**2 * (ub * d_b(vb) - vb * d_b(ub))
+print(f"w = {w_b.min():.1e} a {w_b.max():.1e} m/s · la dirección gira {np.degrees(np.arctan2(vb, ub)[-1] - np.arctan2(vb, ub)[0]):+.1f}° de 1500 a 300 m")
+def beta_espiral(uz, vz):
+    up = np.concatenate([[0], np.cumsum(0.5 * (uz[1:] + uz[:-1]) * dz_b)]); vp = np.concatenate([[0], np.cumsum(0.5 * (vz[1:] + vz[:-1]) * dz_b)])
+    c_ = fb**2 / Nb**2
+    A = np.column_stack([c_ * d_b(vz), bb - c_ * d_b(uz)]); y = -(bb * vp + c_ * d_b(up * vz - vp * uz))
+    A, y = A[3:-3], y[3:-3]
+    return np.linalg.lstsq(A, y, rcond=None)[0], np.linalg.cond(A)
+(u0, v0), cond = beta_espiral(d_b(ub), d_b(vb))
+print(f"a 1500 m: verdadera ({100 * ub[0]:.2f}, {100 * vb[0]:.2f}) cm/s · recuperada ({100 * u0:.2f}, {100 * v0:.2f}) cm/s · condición {cond:.0f}")
+rng = np.random.default_rng(3)
+for e in (0.005, 0.02, 0.05):                                         # error relativo, suave en la vertical, en la cizalla
+    R = []
+    for k in range(400):
+        suave = lambda: 1 + e * sum(rng.normal() * np.cos(m * np.pi * (z_b - z_b[0]) / 1200 + rng.uniform(0, 6)) for m in (1, 2, 3))
+        R.append(beta_espiral(d_b(ub) * suave(), d_b(vb) * suave())[0])
+    R = np.array(R); print(f"error de {100 * e:.1f} % en la cizalla: u0 = {100 * np.median(R[:, 0]):.2f} ± {100 * R[:, 0].std():.2f} · v0 = {100 * np.median(R[:, 1]):.2f} ± {100 * R[:, 1].std():.2f} cm/s")
+</textarea></div>
+
+<p>Sin errores, el método recupera la velocidad absoluta a 1500 m a partir de la cizalla y nada más. Con un 2 % de error en la cizalla, la componente zonal queda con una incertidumbre del 20 %, y con un 5 % aparece además un sesgo hacia cero. La razón es que la señal está en la segunda derivada de la velocidad, que amplifica el ruido. El sesgo surge porque los errores están en la matriz del sistema y no solo en los datos. El método funciona con secciones promediadas en áreas grandes, no con dos estaciones.</p>
 
 <h2 id="limites">Barotrópico, baroclínico y nivel de no movimiento</h2>
 

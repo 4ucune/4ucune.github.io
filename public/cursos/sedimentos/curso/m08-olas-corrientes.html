@@ -27,6 +27,7 @@
     <li><a href="#energetica">El modelo energético de Bailard</a></li>
     <li><a href="#forma">La forma de la ola: sesgo y asimetría</a></li>
     <li><a href="#fase">Efectos de fase: SANTOSS</a></li>
+    <li><a href="#retraso">El desfase, simulado</a></li>
     <li><a href="#barras">La migración de las barras</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas</a></li>
@@ -118,6 +119,32 @@ $$\frac{q_s}{\sqrt{(s-1)gd_{50}^3}} = \frac{1}{T}\left[\sqrt{|\theta_c|}\,T_c\le
   <button data-ok data-fb="Es el efecto de fase: la arena fina no alcanza a caer y viaja con el seno (van der A et al., 2013, p. 27).">porque la arena levantada bajo la cresta sigue suspendida cuando el flujo se invierte</button>
   <button data-fb="En un túnel de oleaje no hay resaca; el efecto aparece igual.">por la resaca</button>
 </div>
+
+<h2 id="retraso">El retraso de la arena fina, simulado</h2>
+
+<p>El desfase se puede calcular con dos ecuaciones en la vertical, una para la velocidad y otra para la concentración, que se resuelven a lo largo del ciclo de la ola:</p>
+
+$$\frac{\partial u}{\partial t}=\frac{du_\infty}{dt}+\frac{\partial}{\partial z}\left(\nu_t\frac{\partial u}{\partial z}\right), \qquad \frac{\partial c}{\partial t}=\frac{\partial}{\partial z}\left(w_sc+\nu_t\frac{\partial c}{\partial z}\right).$$
+
+<p>El lecho entrega arena según el esfuerzo de cada instante y recibe la que cae. La ola tiene crestas altas y cortas, y senos bajos y largos. Si la arena respondiera en el acto, el transporte neto iría siempre hacia la costa, porque bajo la cresta el esfuerzo es mayor. Pero la arena fina levantada por la cresta sigue en el agua cuando el flujo se invierte. El parámetro que lo controla compara el tiempo de caída desde la altura de la capa con el periodo, \(\delta_s/(w_sT)\).</p>
+
+<div class="py" data-titulo="transporte neto bajo una ola asimétrica, según el tamaño del grano"><textarea>
+import numpy as np
+from scipy.linalg import solve_banded
+def ola(d, ws, T=6.0, U1=1.2, U2=0.3, n=60, H=0.25, nt=360, ciclos=8):
+    z0 = 2.5 * d / 30 * 4; zf = z0 * (H / z0)**np.linspace(0, 1, n + 1); zc = np.sqrt(zf[1:] * zf[:-1]); dz = np.diff(zf); dc = np.diff(zc); w = 2 * np.pi / T; dt = T / nt; us = 0.06; nu = 0.4 * us * zf[1:-1] * np.exp(-zf[1:-1] / 0.06) + 1e-6
+    def paso(y, g, m1, m0, piso, fuente):                                          # implícito; flujo ascendente en la cara: g(c_abajo − c_arriba) − ws
+        A = np.zeros((3, n)); A[1] = 1 + piso * dt / dz[0] * (np.arange(n) == 0); A[1, :-1] += dt * m0 / dz[:-1]; A[0, 1:] = -dt * m1 / dz[:-1]; A[1, 1:] += dt * m1 / dz[1:]; A[2, :-1] = -dt * m0 / dz[1:]; b = y.copy(); b[0] += dt * fuente / dz[0]; return solve_banded((1, 1), A, b)
+    g = nu / dc; r = ws / g; m0 = ws / np.expm1(np.minimum(r, 500)); m1 = m0 + ws; u, c = np.full(n, U1 + U2), np.zeros(n); cd = 0.4 / np.log(zc[0] / z0); neto = bruto = cuasi = 0; ue = lambda t: U1 * np.cos(w * t) + U2 * np.cos(2 * w * t)
+    for k in range(ciclos * nt):
+        t = (k + 1) * dt; tb = cd * us; u = paso(u + ue(t) - ue(t - dt), g, g, g, tb, 0); tau = tb * u[0]; th = abs(tau) * 0.25 / (1.65 * 9.81 * d); E = ws * 0.01 * max(th - 0.05, 0)**1.5; c = paso(c, g, m1, m0, ws, E)
+        if k &gt;= (ciclos - 1) * nt: q = np.sum(u * c * dz); neto += q; bruto += abs(q); ce = np.sum(u * dz * E)
+    return neto / bruto, 0.06 / (ws * T)
+print("d (mm)    ws (cm/s)    δs/(ws T)    transporte neto / bruto   (positivo: hacia la costa)")
+for d, ws in ((0.10, 0.75), (0.13, 1.2), (0.20, 2.3), (0.30, 4.0), (0.50, 7.0)): r, p = ola(d * 1e-3, ws / 100); print(f" {d:.2f}        {ws:.2f}         {p:.2f}              {r:+.2f}")
+</textarea></div>
+
+<p>La arena de 0.5 mm se transporta con claridad hacia la costa. Con 0.2 mm el efecto se reduce a la mitad, y con 0.1 mm el transporte neto casi desaparece, aunque el bruto sea mucho mayor: la arena que levantó la cresta viaja de regreso con el seno. El modelo tiene una sola viscosidad para todo el ciclo y un fondo sin rizos. Con rizos, los remolinos que se desprenden de la cresta retrasan más la suspensión, y el transporte neto de la arena fina puede invertirse.</p>
 
 <h2 id="barras">La migración de las barras</h2>
 <p>Las barras de la zona de rompientes protegen la playa y son la expresión más visible del transporte transversal. Su comportamiento es característico: durante los temporales migran hacia el mar en horas o días, y en los periodos de calma vuelven lentamente hacia la playa. Hoefel y Elgar (2003, p. 1885) explican el ciclo con dos realimentaciones:</p>

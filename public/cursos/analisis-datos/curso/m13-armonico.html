@@ -24,6 +24,7 @@
     <li><a href="#prediccion">La ecuación de predicción</a></li>
     <li><a href="#mc">Mínimos cuadrados</a></li>
     <li><a href="#rayleigh">El criterio de Rayleigh</a></li>
+    <li><a href="#inferencia">Condición e inferencia</a></li>
     <li><a href="#sandiego">Un año en San Diego</a></li>
     <li><a href="#nodal">El ciclo nodal</a></li>
     <li><a href="#elipses">Elipses de corriente</a></li>
@@ -144,6 +145,34 @@ print(f"valores reales: K1 = {aK1:.2f}, P1 = {aP1:.2f}")
   <button data-fb="K1 y O1 requieren 328 h (13.7 días): con 60 días se separan.">K1 y O1</button>
   <button data-ok data-fb="Correcto: S2 y K2 requieren unos 183 días (4383 h en la tabla 5.14). Con 60 días, K2 queda mezclada en la amplitud de S2.">S2 y K2</button>
 </div>
+
+<h2 id="inferencia">Más allá de Rayleigh: ruido, condición e inferencia</h2>
+
+<p>El criterio de Rayleigh no menciona el ruido, y eso es extraño: sin ruido, dos frecuencias se separan con un registro arbitrariamente corto. Lo que crece al acercarlas es la amplificación del error. Para dos constituyentes de diferencia \(\Delta f\), en un registro \(T\) mucho mayor que sus periodos, las columnas de la matriz de diseño tienen una correlación \(c=\operatorname{sinc}(\Delta fT)=\sin(\pi\Delta fT)/(\pi\Delta fT)\), y el error de cada amplitud se multiplica por</p>
+
+$$\frac{\sigma}{\sigma_0}=\frac{1}{\sqrt{1-c^2}}.$$
+
+<p>En \(\Delta fT=1\), \(c=0\) y no hay amplificación. Con \(\Delta fT=1/2\), el factor es solo 1.3. Con 1/4 ya es 2.3, y para \(\Delta fT\to0\) crece como \(\sqrt3/(\pi\Delta fT)\). Lo que decide si se pueden separar es ese factor multiplicado por el ruido, comparado con la amplitud del constituyente menor. El ruido que cuenta es el del espectro <em>en esa banda</em>, no la varianza total.</p>
+
+<p>Cuando el registro es demasiado corto, se añade información: la <strong>inferencia</strong>. Las frecuencias vecinas producen respuestas casi iguales en el océano, así que la razón de amplitudes y la diferencia de fase entre P1 y K1 se toman de una estación cercana con un registro largo. Se ajusta entonces una sola columna compleja, la suma de las dos con la relación fija. Es otra vez información a priori (módulo 06), con sus ventajas y sus riesgos.</p>
+
+<div class="py" data-titulo="K1 y P1 con registros cortos"><textarea>
+import numpy as np
+rng = np.random.default_rng(37); fK, fP = 1 / 23.93447, 1 / 24.06589; aK, aP, gK, gP = 0.35, 0.115, 1.0, 0.95; sr = 0.10
+print("días    ΔfT    amplificación (teoría)    K1 y P1 libres: error de K1, de P1    solo K1: error    con inferencia (exacta; con razón 10 % errónea)")
+for dias in (15, 30, 60, 91, 183):
+    t = np.arange(0, dias * 24.0); q = (fK - fP) * dias * 24; c = np.sinc(q); libre, solo, inf1, inf2 = [], [], [], []
+    com = lambda f: np.exp(2j * np.pi * f * t); G2 = np.column_stack([com(fK).real, com(fK).imag, com(fP).real, com(fP).imag]); G1 = G2[:, :2]
+    razon = aP / aK * np.exp(-1j * (gP - gK)); I = lambda r: (lambda z: np.column_stack([z.real, z.imag]))(com(fK) + r * com(fP)); A2, A1, AI, AJ = map(np.linalg.pinv, (G2, G1, I(razon), I(1.1 * razon)))
+    for i in range(300):
+        t0 = rng.uniform(0, 8766); fase = lambda f, g: 2 * np.pi * f * (t + t0) - g; y = aK * np.cos(fase(fK, gK)) + aP * np.cos(fase(fP, gP)) + rng.normal(0, sr, len(t))
+        rot_ = np.exp(2j * np.pi * (fP - fK) * t0); Ii = lambda r: (lambda z: np.column_stack([z.real, z.imag]))(com(fK) + r * rot_ * com(fP))
+        m = A2 @ y; libre.append((np.hypot(m[0], m[1]) - aK, np.hypot(m[2], m[3]) - aP)); solo.append(np.hypot(*(A1 @ y)) - aK)
+        for L, r in ((inf1, razon), (inf2, 1.1 * razon)): L.append(np.hypot(*np.linalg.lstsq(Ii(r), y, rcond=None)[0]) - aK)
+    rm = lambda v: 100 * np.sqrt(np.mean(np.square(v), 0)); l = rm(libre); print(f" {dias:3d}    {q:.2f}         {1 / np.sqrt(1 - c * c):5.1f}                        {l[0]:5.1f}, {l[1]:5.1f} cm                  {rm(solo):4.1f} cm             {rm(inf1):4.1f}; {rm(inf2):4.1f} cm")
+</textarea></div>
+
+<p>La tabla ordena las opciones. Con 15 días, separar K1 y P1 da errores de 5 cm en una P1 de 11.5 cm. Ignorar P1 es peor: K1 sale mal hasta en 8 cm, un sesgo que depende de la fecha del registro y que se confunde con una modulación estacional. La inferencia reduce el error a menos de 1 cm, y funciona incluso con la razón equivocada en un 10 %. Con 60 días, aunque \(\Delta fT\) sea 0.33, separar ya es aceptable con este ruido: Rayleigh es una regla prudente, no una frontera. Con medio año sobra la inferencia, y una razón errónea solo empeora el resultado.</p>
 
 <h2 id="sandiego">Un año en San Diego</h2>
 

@@ -27,7 +27,9 @@
     <li><a href="#resolucion">Resolución: el criterio de Rayleigh</a></li>
     <li><a href="#fuga">Fuga espectral y ventanas</a></li>
     <li><a href="#welch">Un estimador ruidoso: Welch</a></li>
+    <li><a href="#multitaper">El método multitaper</a></li>
     <li><a href="#real">Espectro del nivel del mar</a></li>
+    <li><a href="#pendiente">Ajustar una pendiente espectral</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
 </nav>
@@ -222,6 +224,45 @@ print(f"IC 95 %: el espectro verdadero está entre {lo:.2f} y {hi:.2f} veces el 
 
 <p>El espectro de ruido rojo, que decae hacia las altas frecuencias, es el "ruido de fondo" típico de las variables oceánicas y atmosféricas: la inercia térmica y dinámica hace que los valores consecutivos se parezcan. Un pico solo es significativo si sobresale de ese fondo más de lo que permite el intervalo de confianza, no si sobresale de cero.</p>
 
+<h2 id="multitaper">Por qué el periodograma no converge, y el método multitaper</h2>
+
+<p>Falta explicar el resultado más incómodo de la sección anterior. Para ruido blanco gaussiano de varianza \(\sigma^2\), las partes real e imaginaria de \(X_k\) son sumas de gaussianas, así que son gaussianas, independientes y de varianza \(N\sigma^2/2\). Entonces</p>
+
+$$\frac{2|X_k|^2}{N\sigma^2}=\frac{(\operatorname{Re}X_k)^2+(\operatorname{Im}X_k)^2}{N\sigma^2/2}\sim\chi^2_2.$$
+
+<p>Una \(\chi^2_\nu\) tiene media \(\nu\) y varianza \(2\nu\): con \(\nu=2\) la desviación es igual a la media, <em>para cualquier N</em>. Alargar el registro añade frecuencias, no precisión. Solo promediar \(K\) estimaciones independientes la mejora, con \(\nu=2K\).</p>
+
+<p>Welch consigue esas estimaciones cortando la serie, y paga con resolución. Thomson (1982) propuso otra vía: usar <em>toda</em> la serie varias veces, con ventanas \(w^{(j)}\) ortogonales entre sí. La mejor familia se obtiene al pedir que cada ventana concentre la mayor fracción posible de su energía en una banda de semiancho \(W\):</p>
+
+$$\max_{w}\ \frac{\int_{-W}^{W}|\hat w(f)|^2df}{\int_{-1/2}^{1/2}|\hat w(f)|^2df} \;\Rightarrow\; \sum_m\frac{\sin2\pi W(n-m)}{\pi(n-m)}w_m=\lambda w_n.$$
+
+<p>Es un problema de valores propios, y sus soluciones son las <strong>sucesiones esferoidales discretas</strong> (DPSS). Unas \(2NW-1\) tienen \(\lambda\approx1\), casi sin fuga. El producto \(NW\) es la única decisión: fija a la vez la resolución, \(2W\), y los grados de libertad, \(2(2NW-1)\).</p>
+
+<div class="py" data-titulo="periodograma, Welch y multitaper con un espectro de gran rango"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.signal import welch as pwelch, lfilter
+from scipy.signal.windows import dpss
+rmt = np.random.default_rng(3); Nm = 1024; ar = [1, -2.7607, 3.8106, -2.6535, 0.9238]             # proceso AR(4) de prueba, con dos picos vecinos
+fm = np.fft.rfftfreq(Nm); teo = lambda f: 2 / np.abs(sum(a * np.exp(-2j * np.pi * f * k) for k, a in enumerate(ar)))**2
+NW = 4; w_t, lam_ = dpss(Nm, NW, 7, return_ratios=True); print("concentración λ de las 7 ventanas:", np.round(lam_, 5))
+R = {"periodograma": [], "Welch (7 segmentos, Hann)": [], "multitaper, 7 ventanas": [], "multitaper, 5 ventanas": []}
+for i in range(300):
+    xmt = lfilter([1], ar, rmt.normal(size=Nm + 1000))[1000:]
+    R["periodograma"].append(2 * np.abs(np.fft.rfft(xmt))**2 / Nm)
+    fw, Pw = pwelch(xmt, 1.0, nperseg=256, detrend=False); R["Welch (7 segmentos, Hann)"].append(Pw)
+    Pj = 2 * np.abs(np.fft.rfft(w_t * xmt))**2; R["multitaper, 7 ventanas"].append(Pj.mean(0)); R["multitaper, 5 ventanas"].append(Pj[:5].mean(0))
+print("método                        f de baja energía (0.45): sesgo   dispersión      pico (f = 0.11): sesgo   dispersión")
+fig, ax = plt.subplots(figsize=(6.8, 3.8))
+for n, P in R.items():
+    P = np.array(P); fr_ = fw if "Welch" in n else fm; s = f"{n:28s}"
+    for a, b in [(0.42, 0.48), (0.108, 0.113)]: m = (fr_ &gt; a) &amp; (fr_ &lt; b); s += f"      {P[:, m].mean() / teo(fr_[m]).mean():8.2f} ×     {(P[:, m].std(0) / P[:, m].mean(0)).mean():.2f}    "
+    print(s); ax.semilogy(fr_[1:], P[0][1:], lw=0.8, label=n)
+ax.semilogy(fm, teo(fm), "k", lw=1.2, label="verdadero"); ax.legend(fontsize=7); ax.set_xlabel("frecuencia (ciclos por dato)"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El espectro de prueba abarca más de cuatro órdenes de magnitud. En su parte baja, el periodograma da 49 veces el valor correcto: es fuga, y más datos no la quitan. Con siete ventanas el multitaper también falla, porque la séptima deja escapar un 6 % de su energía. Con cinco, todas con \(\lambda>0.999\), el sesgo baja al 12 %. Welch con ventana de Hann, cuyos lóbulos decaen muy rápido, es el mejor en esa zona. En los picos, los tres métodos suavizados pierden entre un 14 y un 23 % de altura, que es el precio de la resolución. No hay un método superior en todo: el multitaper gana con registros cortos que no se pueden dividir, y exige revisar \(\lambda_j\).</p>
+
 <h2 id="real">Espectro del nivel del mar</h2>
 
 <p>Apliquemos todo a un año de datos horarios del mareógrafo de San Diego. Usamos segmentos de 30 días: suficiente para separar las bandas de marea, pero no las constituyentes dentro de cada banda (para eso haría falta el registro completo, o el análisis armónico del módulo 13).</p>
@@ -261,6 +302,35 @@ plt.show()
 </textarea></div>
 
 <p>Se ven las bandas diurna (~1 ciclo por día) y semidiurna (~2 ciclos por día) varios órdenes de magnitud por encima del continuo, y una serie de picos mucho más débiles entre 3 y 7 ciclos por día, el más marcado en 6 ciclos por día (unas 4.1 h). Corresponden a las constituyentes de aguas someras que el análisis armónico incluye (Codiga, 2011); su origen físico se estudia en el módulo 13. Hacia las bajas frecuencias, el continuo crece: allí está la variabilidad que no es marea.</p>
+
+<h2 id="pendiente">Medir una pendiente espectral sin sesgo</h2>
+
+<p>Las teorías de turbulencia y de ondas internas predicen potencias, \(S=Af^{-p}\), y se comparan con una recta en escala logarítmica. El ajuste habitual, mínimos cuadrados de \(\ln\hat S\) contra \(\ln f\), tiene dos defectos. El logaritmo de una \(\chi^2_2\) no es simétrico: su media es \(\ln S-0.577\), lo que afecta a \(A\) pero no a \(p\). Y su varianza es \(\pi^2/6\), con una cola larga hacia abajo, que desperdicia información.</p>
+
+<p>Como la distribución del periodograma se conoce, se puede usar máxima verosimilitud (módulo 01). Cada \(\hat S_k\) es exponencial con media \(S(f_k)\), y las frecuencias son casi independientes:</p>
+
+$$-\ell=\sum_k\left[\ln S(f_k;\theta)+\frac{\hat S_k}{S(f_k;\theta)}\right].$$
+
+<p>Es la <strong>verosimilitud de Whittle</strong>. La información de Fisher da el error sin simulaciones: \(\sigma_p=1/\sqrt{\sum(\ln f_k-\overline{\ln f})^2}\), que es \(\pi/\sqrt6=1.28\) veces menor que el de la recta. Falta un cuidado: si la pendiente es mayor que 2, la fuga de las frecuencias bajas domina el periodograma sin ventana, y ningún ajuste lo arregla.</p>
+
+<div class="py" data-titulo="pendiente por recta logarítmica y por Whittle"><textarea>
+import numpy as np
+from scipy.optimize import minimize_scalar
+rpe = np.random.default_rng(7); Np = 2048; fp_ = np.fft.rfftfreq(Np)[1:-1]; F_ = np.fft.rfftfreq(16 * Np); han = np.hanning(Np); usar = (fp_ &gt; 4 / Np) &amp; (fp_ &lt; 0.2); lf = np.log(fp_[usar])
+def serie(p):                                                       # un trozo de una serie 16 veces más larga: no es periódico
+    a = np.zeros(len(F_)); a[1:] = F_[1:]**(-p / 2); z = a * (rpe.normal(size=len(F_)) + 1j * rpe.normal(size=len(F_))); i = rpe.integers(0, 15 * Np); return np.fft.irfft(z)[i:i + Np]
+def whittle(Ppe): return minimize_scalar(lambda p: len(lf) * np.log(np.mean(Ppe * np.exp(p * lf))) - p * lf.sum(), bounds=(0, 6), method="bounded").x
+print("   p     ventana    recta log–log      Whittle        error teórico (sin ventana): recta, Whittle")
+sw = 1 / np.sqrt(np.sum((lf - lf.mean())**2))
+for p in (1.0, 5 / 3, 3.0):
+    for nv, v in [("ninguna", np.ones(Np)), ("Hann", han)]:
+        a, b = [], []
+        for i in range(150):
+            xpe = serie(p); Ppe = np.abs(np.fft.rfft((xpe - xpe.mean()) * v))[1:-1][usar]**2; Ppe /= Ppe.mean(); a.append(-np.polyfit(lf, np.log(Ppe), 1)[0]); b.append(whittle(Ppe))
+        print(f"  {p:.2f}   {nv:8s}  {np.mean(a):.2f} ± {np.std(a):.3f}    {np.mean(b):.2f} ± {np.std(b):.3f}         {sw * np.pi / np.sqrt(6):.3f}, {sw:.3f}")
+</textarea></div>
+
+<p>Los errores simulados coinciden con los teóricos, y Whittle es más preciso que la recta en la proporción prevista, \(\pi/\sqrt6\), cuando no hay ventana. Lo grave está en la última pareja: un espectro \(f^{-3}\) se mide como \(f^{-2}\) sin ventana, con una barra de error pequeña y falsa. Es un resultado general: el salto entre el final y el principio del registro tiene un espectro \(f^{-2}\) que tapa cualquier pendiente mayor. Con una ventana de Hann el sesgo desaparece, a cambio de algo más de dispersión. Si una pendiente medida resulta cercana a \(-2\), hay que comprobar la ventana antes de interpretarla.</p>
 
 <h2 id="practica">Práctica</h2>
 

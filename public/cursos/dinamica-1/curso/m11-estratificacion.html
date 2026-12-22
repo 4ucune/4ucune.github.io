@@ -28,6 +28,7 @@
     <li><a href="#rotacion">Ondas internas con rotación</a></li>
     <li><a href="#modos">Modos normales verticales</a></li>
     <li><a href="#nconstante">Modos con N constante</a></li>
+    <li><a href="#wkb">N variable: WKB</a></li>
     <li><a href="#horizontal">La parte horizontal y la energía</a></li>
     <li><a href="#datos">Los modos de una estación real</a></li>
     <li><a href="#practica">Práctica</a></li>
@@ -202,6 +203,41 @@ plt.tight_layout(); plt.show()
 </textarea></div>
 
 <p>Las raíces coinciden con la tabla de las notas: 198.33, 6.36, 3.18 y 2.12 m/s, frente a 197.99, 6.37, 3.18 y 2.12 m/s con las aproximaciones (Apuntes, tabla 1). Tratar el modo barotrópico como si el océano fuera homogéneo y los baroclínicos con tapa rígida cuesta menos del 0.2 %. En la gráfica de la izquierda, la curva \(a^2/\beta\) está tan pegada al eje que corta a \(\tan\beta\) casi en sus ceros, \(\beta = n\pi\); la curva multiplicada por 20 muestra el mismo efecto exagerado.</p>
+
+<h2 id="wkb">Cuando N varía: la aproximación WKB</h2>
+
+<p>En el océano, \(N\) cambia veinte veces entre la termoclina y el fondo, y no hay solución analítica general. Si el medio cambia poco en una longitud de onda, la onda se comporta localmente como si \(N\) fuera constante. La ecuación vertical es \(W''+m^2(z)W=0\), con</p>
+
+$$m^2(z)=k^2\,\frac{N^2(z)-\omega^2}{\omega^2-f^2}.$$
+
+<p>Se prueba \(W=A(z)e^{i\theta(z)}\). La parte real da \(\theta'^2=m^2+A''/A\), y la imaginaria, \(2A'\theta'+A\theta''=0\), es decir, \(A^2\theta'=\) constante. Si \(A\) varía despacio, \(A''/A\ll m^2\), y</p>
+
+$$W\approx\frac{C}{\sqrt{m}}\exp\left(\pm i\int m\,dz\right), \qquad \text{válida si } \left|\frac{m'}{m^2}\right|\ll1.$$
+
+<p>La constancia de \(A^2m\) es la conservación del flujo vertical de energía. De ella salen tres resultados (Gill, 1982, secc. 8.12; Vallis, 2017, secc. 7.5):</p>
+
+<ul>
+<li>Para \(f\ll\omega\ll N\), \(m\propto N\). La velocidad vertical varía como \(N^{-1/2}\), y la horizontal, \(u\propto W'/k\), como \(N^{1/2}\). Las corrientes internas son más intensas donde hay más estratificación.</li>
+<li>Los modos deben acumular una fase de \(n\pi\) entre la superficie y el fondo: \(c_n\approx\dfrac{1}{n\pi}\displaystyle\int_{-H}^0N\,dz\).</li>
+<li>Donde \(N=\omega\), \(m=0\) y la aproximación falla. Es un <strong>punto de retorno</strong>: la onda se refleja. La solución cerca de él es una función de Airy, y al empalmarla la condición cambia a \(\int m\,dz=(n-\tfrac14)\pi\).</li>
+</ul>
+
+<div class="py" data-titulo="WKB frente a la solución exacta de los modos"><textarea>
+import numpy as np
+from scipy.linalg import eigh, eigh_tridiagonal
+Hw, nz_w = 4000.0, 1600; zw = -Hw + Hw / nz_w * np.arange(1, nz_w); dzw = Hw / nz_w; Nw = 5.2e-3 * np.exp(zw / 1300); intN = 5.2e-3 * 1300 * (1 - np.exp(-Hw / 1300))
+lam, W = eigh_tridiagonal(2 / dzw**2 / Nw**2, -1 / dzw**2 / (Nw[1:] * Nw[:-1]), select="i", select_range=(0, 9)); W = W / Nw[:, None]                 # −W'' = N²W/c²
+print("modo   c exacta (m/s)   c WKB    error    |u| en superficie / fondo: exacta   WKB (√N)")
+for n in (1, 2, 3, 5, 10):
+    c = 1 / np.sqrt(lam[n - 1]); cw = intN / (n * np.pi); u = np.gradient(np.r_[0, W[:, n - 1], 0], dzw); print(f" {n:2d}       {c:.3f}          {cw:.3f}    {100 * (cw / c - 1):+5.1f} %                {abs(u[-1] / u[0]):5.1f}            {np.sqrt(np.exp(Hw / 1300)):.1f}")
+fw, ww = 7.3e-5, 1.2e-3; zt = 1300 * np.log(ww / 5.2e-3); s = 4; zz_, Nz = zw[::s], Nw[::s]; d = dzw * s; n_ = len(zz_)
+B = (ww**2 - fw**2) / d**2 * (2 * np.eye(n_) - np.eye(n_, k=1) - np.eye(n_, k=-1)); mu = eigh(np.diag(Nz**2 - ww**2), B, eigvals_only=True, subset_by_index=(n_ - 6, n_ - 1))[::-1]
+fino = np.linspace(zt, 0, 20001); fase = np.trapezoid(np.sqrt(np.maximum((5.2e-3 * np.exp(fino / 1300))**2 - ww**2, 0) / (ww**2 - fw**2)), fino)
+print(f"ω = {ww} s⁻¹: punto de retorno a {-zt:.0f} m · longitud de onda horizontal (km)"); print("   n    exacta    WKB con n − 1/4    WKB con n")
+for n in (1, 2, 4): k = 1 / np.sqrt(mu[n - 1]); print(f"   {n}    {2 * np.pi / k / 1e3:6.2f}        {2 * np.pi * fase / ((n - 0.25) * np.pi) / 1e3:6.2f}          {2 * np.pi * fase / (n * np.pi) / 1e3:6.2f}")
+</textarea></div>
+
+<p>WKB sirve para mucho más de lo que su deducción promete. Incluso en el primer modo, que tiene media longitud de onda en toda la columna, la velocidad sale con un error del 8 %, y desde el tercero, menor que el 2 %. La relación entre las corrientes de superficie y de fondo tiende a la razón \(\sqrt{N}\) al subir el modo. En el caso con punto de retorno, el cuarto de fase no es un detalle: sin él, la longitud del primer modo sale un 23 % menor, y con él, un 3 % mayor. Por debajo de 1900 m esta onda no puede propagarse, y solo queda una cola que decae.</p>
 
 <h2 id="horizontal">La parte horizontal y la energía</h2>
 <p><strong>Las ecuaciones de cada modo.</strong> Sustituimos las expansiones en modos en las ecuaciones de momento. Como no tienen derivadas en \(z\), se puede factorizar \(\hat p_n\), y por la ortogonalidad cada término se anula por separado:</p>

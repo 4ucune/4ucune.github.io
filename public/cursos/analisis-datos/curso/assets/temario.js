@@ -27,6 +27,10 @@ window.TEMARIO = {
      "Muestreo y aliasing"
     ],
     [
+     "sensor",
+     "El tiempo de respuesta"
+    ],
+    [
      "qc",
      "Huecos y control de calidad"
     ],
@@ -65,8 +69,16 @@ window.TEMARIO = {
      "Alturas de ola: Rayleigh"
     ],
     [
+     "verosimilitud",
+     "Máxima verosimilitud"
+    ],
+    [
      "conjunta",
      "Dos variables: covarianza y correlación"
+    ],
+    [
+     "extremos",
+     "Valores extremos"
     ],
     [
      "practica",
@@ -103,8 +115,16 @@ window.TEMARIO = {
      "¿Es significativa una correlación?"
     ],
     [
+     "remuestreo",
+     "Remuestreo (bootstrap)"
+    ],
+    [
      "propagacion",
      "Propagación de errores"
+    ],
+    [
+     "multiples",
+     "Muchas pruebas a la vez"
     ],
     [
      "practica",
@@ -139,6 +159,10 @@ window.TEMARIO = {
     [
      "rojo",
      "Ruido blanco y ruido rojo"
+    ],
+    [
+     "dosseries",
+     "Correlación entre series rojas"
     ],
     [
      "real",
@@ -183,6 +207,10 @@ window.TEMARIO = {
      "Descomposición en valores singulares"
     ],
     [
+     "condicion",
+     "El número de condición"
+    ],
+    [
      "practica",
      "Práctica"
     ]
@@ -213,6 +241,10 @@ window.TEMARIO = {
      "Incertidumbre y pesos"
     ],
     [
+     "gaussmarkov",
+     "El teorema de Gauss y Markov"
+    ],
+    [
      "real",
      "Caso real: ciclo estacional"
     ],
@@ -223,6 +255,10 @@ window.TEMARIO = {
     [
      "xy",
      "¿y sobre x o x sobre y?"
+    ],
+    [
+     "seleccion",
+     "Elegir entre modelos"
     ],
     [
      "practica",
@@ -249,6 +285,10 @@ window.TEMARIO = {
     [
      "svd",
      "La inversa generalizada"
+    ],
+    [
+     "bayes",
+     "Regularizar es suponer"
     ],
     [
      "resol",
@@ -293,6 +333,10 @@ window.TEMARIO = {
      "Splines cúbicos"
     ],
     [
+     "orden",
+     "Deducción y error del spline"
+    ],
+    [
      "suave",
      "Splines de suavizado"
     ],
@@ -327,8 +371,16 @@ window.TEMARIO = {
      "Un mapa con su error"
     ],
     [
+     "corrientes",
+     "Mapear una función de corriente"
+    ],
+    [
      "cov",
      "¿De dónde sale la covarianza?"
+    ],
+    [
+     "escala",
+     "Estimar la escala por verosimilitud"
     ],
     [
      "escasos",
@@ -369,12 +421,20 @@ window.TEMARIO = {
      "Elipses de variabilidad"
     ],
     [
+     "complejas",
+     "FEOs complejas"
+    ],
+    [
      "cuantos",
      "¿Cuántos modos creer?"
     ],
     [
      "sst",
      "El Pacífico tropical"
+    ],
+    [
+     "acopladas",
+     "Patrones acoplados"
     ],
     [
      "practica",
@@ -415,8 +475,16 @@ window.TEMARIO = {
      "Un estimador ruidoso: Welch"
     ],
     [
+     "multitaper",
+     "El método multitaper"
+    ],
+    [
      "real",
      "Espectro del nivel del mar"
+    ],
+    [
+     "pendiente",
+     "Ajustar una pendiente espectral"
     ],
     [
      "practica",
@@ -445,12 +513,20 @@ window.TEMARIO = {
      "¿Es significativa?"
     ],
     [
+     "incertidumbre",
+     "Error de la fase y sesgo"
+    ],
+    [
      "transferencia",
      "Función de transferencia"
     ],
     [
      "barometro",
      "Nivel del mar y presión"
+    ],
+    [
+     "multiple",
+     "Coherencia múltiple y parcial"
     ],
     [
      "rotatorio",
@@ -491,8 +567,16 @@ window.TEMARIO = {
      "Filtros de marea"
     ],
     [
+     "butterworth",
+     "Diseño de un Butterworth"
+    ],
+    [
      "recursivos",
      "Filtros recursivos"
+    ],
+    [
+     "wiener",
+     "El filtro de Wiener"
     ],
     [
      "real",
@@ -523,6 +607,10 @@ window.TEMARIO = {
     [
      "rayleigh",
      "El criterio de Rayleigh"
+    ],
+    [
+     "inferencia",
+     "Condición e inferencia"
     ],
     [
      "sandiego",
@@ -593,6 +681,10 @@ window.TEMARIO = {
     [
      "kalman",
      "El filtro de Kalman"
+    ],
+    [
+     "conjuntos",
+     "El filtro de Kalman de conjuntos"
     ],
     [
      "practica",

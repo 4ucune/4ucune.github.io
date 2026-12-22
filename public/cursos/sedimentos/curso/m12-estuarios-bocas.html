@@ -24,6 +24,7 @@
     <li><a href="#asimetria">La marea deformada</a></li>
     <li><a href="#circulacion">La circulación estuarina</a></li>
     <li><a href="#escoffier">La estabilidad de una boca</a></li>
+    <li><a href="#cierre">Estabilidad frente a tormentas</a></li>
     <li><a href="#evolucion">Cómo se cierra o se abre una boca</a></li>
     <li><a href="#desembocaduras">Desembocaduras de ríos</a></li>
     <li><a href="#manglares">Manglares</a></li>
@@ -209,6 +210,32 @@ $$\hat u\left[i\left(\omega - \frac{gA}{\omega LA_b}\right) + \frac{8c_dU}{3\pi 
   <div class="lect" id="es-lect"></div>
 </div>
 <p class="nota">Valores iniciales del caso por defecto de la fig. 2 de de Swart y Zimmerman (2009). Bajar \(\tilde\gamma\) equivale, por ejemplo, a reducir el área de la bahía \(A_b\) rellenando parte de ella: la curva baja y el equilibrio estable se acerca al inestable. Si desaparecen los cortes, la boca se cierra.</p>
+
+<h2 id="cierre">¿Cuánto falta para que la boca se cierre?</h2>
+
+<p>El diagrama de Escoffier dice qué equilibrio es estable, pero no cuánta perturbación aguanta. Para eso se necesita una ecuación para la sección. Suponemos que la deriva litoral mete arena a un ritmo constante \(M\) en un canal de longitud \(L\), y que la marea la saca en proporción a una potencia de la velocidad, con las dos iguales cuando \(U=U_e\):</p>
+
+$$\frac{dA}{dt}=\frac{M}{L}\left[\left(\frac{U(A)}{U_e}\right)^n-1\right].$$
+
+<p>\(U(A)\) sale de linealizar el sistema anterior: \(|U|\,\sqrt{r^2+(\omega-\omega_0^2/\omega)^2}=gZ_0/L\), con \(\omega_0^2=gA/(LA_b)\) la frecuencia propia de Helmholtz y \(r=\frac{8}{3\pi}c_d|U|/R\) la fricción. Hay dos secciones con \(U=U_e\). La mayor es estable. La menor, \(A_c\), es una barrera: si una tormenta deposita suficiente arena para bajar de ella, la boca se cierra. La <strong>distancia entre las dos</strong> mide la seguridad de la boca, y no el valor de la sección actual.</p>
+
+<div class="py" data-titulo="secciones de equilibrio y probabilidad de cierre"><textarea>
+import numpy as np
+gb, wb, cdb, Lb, Z0b, Ue, M_, nb = 9.81, 2 * np.pi / 44712, 0.003, 1500.0, 0.6, 1.0, 5e4, 3
+def Ub(A, Ab):
+    R = np.sqrt(A / 60); c = (wb - gb * A / (Lb * Ab * wb))**2; b = (8 / (3 * np.pi) * cdb / R)**2; q = (gb * Z0b / Lb)**2; return np.sqrt((-c + np.sqrt(c * c + 4 * b * q)) / (2 * b))       # b U⁴ + c U² = q
+As = np.geomspace(5, 2e4, 6000); rng = np.random.default_rng(14); print("bahía (km²)    U máx (m/s)   sección crítica (m²)   sección estable (m²)    recuperación tras perder el 30 %    cierres en 100 años")
+for Ab in (2e6, 5e6, 1e7, 3e7):
+    U = Ub(As, Ab); s = np.nonzero(np.diff(np.sign(U - Ue)))[0]
+    if len(s) &lt; 2: print(f"   {Ab / 1e6:4.0f}            {U.max():.2f}           no hay equilibrio: la boca se cierra"); continue
+    Ac, Ae = As[s[0]], As[s[-1]]; f = lambda A: M_ / Lb * ((Ub(A, Ab) / Ue)**nb - 1); a, t = 0.7 * Ae, 0.0
+    while a &lt; Ae - 0.05 * Ae and t &lt; 200: a += f(a) * 0.02; t += 0.02
+    A = np.full(1500, Ae); viva = np.ones(1500, bool)
+    for k in range(1000): A = A + f(np.maximum(A, 5)) * 0.1; A -= (rng.random(1500) &lt; 0.05) * rng.exponential(60, 1500); viva &amp;= A &gt; Ac; A = np.where(viva, A, Ae)      # una tormenta cada 2 años, en promedio
+    print(f"   {Ab / 1e6:4.0f}            {U.max():.2f}              {Ac:6.0f}                 {Ae:6.0f}                    {t:5.1f} años                       {100 * (1 - viva.mean()):.0f} %")
+</textarea></div>
+
+<p>La sección crítica es casi la misma en las cuatro bocas, unos 25 m², porque ahí manda la fricción. Lo que cambia es la estable, que crece con el área de la bahía. Una bahía de 2 km² se cierra con seguridad en menos de un siglo, y la de 10 km², casi nunca, aunque las dos estén "en equilibrio estable". Las grandes, a cambio, tardan décadas en recuperarse. De aquí sale una consecuencia práctica: rellenar parte de una bahía no la afecta de inmediato, pero acerca las dos secciones y la deja expuesta a la siguiente tormenta fuerte. Los parámetros de este ejemplo son ilustrativos.</p>
 
 <h2 id="evolucion">Cómo se cierra o se abre una boca</h2>
 <p>Para pasar del diagrama a la evolución en el tiempo, van de Kreeke (2006) escribió un balance de sedimento en la boca (de Swart y Zimmerman, 2009, ecs. 5-6, p. 207):</p>

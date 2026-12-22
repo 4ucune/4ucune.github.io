@@ -25,6 +25,7 @@
     <li><a href="#cerc">La fórmula CERC</a></li>
     <li><a href="#kamphuis">La fórmula de Kamphuis</a></li>
     <li><a href="#unalinea">La línea de costa como difusión</a></li>
+    <li><a href="#angulo">Olas de ángulo grande</a></li>
     <li><a href="#espigon">Un espigón</a></li>
     <li><a href="#relleno">La vida de un relleno de playa</a></li>
     <li><a href="#genesis">GENESIS y los modelos de una línea</a></li>
@@ -82,6 +83,40 @@ $$\frac{\partial y}{\partial t} + \frac{1}{h_* + B}\frac{\partial Q}{\partial x}
 <p>Si la costa gira un ángulo pequeño \(\partial y/\partial x\), el ángulo de rotura relativo a la nueva orientación cambia, y con él el transporte. Con la fórmula CERC, \(Q = C_q\sin2(\alpha_b - \phi)\) y \(\tan\phi = \partial y/\partial x\), linealizando para pendientes pequeñas (ecs. 10.28-10.30, pp. 317-318):</p>
 $$Q = Q_0 - G\,(h_* + B)\frac{\partial y}{\partial x}, \qquad \frac{\partial y}{\partial t} = G\,\frac{\partial^2 y}{\partial x^2}, \qquad G = \frac{2C_q\cos2\alpha_b}{h_* + B}.$$
 <p>Es la ecuación de difusión del calor, con una <strong>difusividad litoral</strong> \(G\). En la costa de Florida, \(G\) va de 0.002 a 0.014 m²/s (p. 318). La consecuencia más importante es que cualquier entrante o saliente de la línea de costa tiende a suavizarse: una ondulación de longitud \(L_p\) decae como \(e^{-G(2\pi/L_p)^2t}\), y las ondulaciones largas tardan mucho más en desaparecer (ec. 10.34, p. 319). Pero si las olas llegan con más de 45°, \(\cos2\alpha_b\) cambia de signo, la difusividad se vuelve negativa y las ondulaciones <em>crecen</em>: es una de las explicaciones de los salientes y cúspides de algunas costas (p. 319).</p>
+
+<h2 id="angulo">La costa que no se suaviza: olas de ángulo grande</h2>
+
+<p>El cambio de signo de la difusividad merece un cálculo. En la rompiente los ángulos son siempre pequeños, por la refracción, así que la inestabilidad hay que buscarla en aguas profundas. Al expresar \(H_b\) y \(\alpha_b\) en función de la altura \(H_0\) y del ángulo \(\phi\) entre las crestas y la costa en aguas profundas, el transporte resulta (Ashton, Murray y Arnault, 2001)</p>
+
+$$Q=K_2\,H_0^{12/5}T^{1/5}\cos^{6/5}\phi\,\sin\phi.$$
+
+<p>El seno crece con el ángulo, y el coseno, que mide cuánto se extienden las olas al refractarse, decrece. La derivada da la difusividad:</p>
+
+$$G\propto\frac{dQ}{d\phi}\propto\cos^{1/5}\phi\left(\cos^2\phi-\tfrac65\sin^2\phi\right),$$
+
+<p>que se anula en \(\tan^2\phi=5/6\), es decir, \(\phi=42.4°\). Con ángulos mayores, un saliente recibe más arena de la que pierde. Una costa ve olas de muchos ángulos, y lo que importa es la difusividad media, ponderada con \(H_0^{12/5}\). El bloque integra la ecuación completa, sin linealizar.</p>
+
+<div class="py" data-titulo="evolución de una costa con distintos climas de oleaje"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+print(f"ángulo de transporte máximo: {np.degrees(np.arctan(np.sqrt(5 / 6))):.1f}°"); K2 = 0.17; H0, Th, D_ = 1.5, 8.0, 10.0; Qf = lambda f: K2 * H0**2.4 * Th**0.2 * np.sign(np.cos(f)) * np.abs(np.cos(f))**1.2 * np.sin(f) * (np.abs(f) &lt; np.pi / 2)
+def costa(altos, anios=15, n=100, dx=500.0, dt=0.25 * 86400):
+    rng = np.random.default_rng(3); y = rng.normal(0, 5, n); y -= y.mean(); y0 = y.copy()
+    for k in range(int(anios * 365 * 86400 / dt)):
+        a = np.radians(rng.uniform(45, 80) if rng.random() &lt; altos else rng.uniform(0, 45)) * (1 if rng.random() &lt; 0.6 else -1)
+        if rng.random() &lt; 0.8: continue                                                 # olas de esta altura el 20 % del tiempo
+        s = np.arctan((np.roll(y, -1) - y) / dx); f = a - s; Q = Qf(f); inest = np.abs(f) &gt; np.radians(42.4); f2 = a - np.arctan((y - np.roll(y, 1)) / dx) if a &gt; 0 else a - np.arctan((np.roll(y, -2) - np.roll(y, -1)) / dx); Q = np.where(inest, Qf(f2), Q)
+        y = y - dt / D_ * (Q - np.roll(Q, 1)) / dx
+    return y0, y
+al = np.radians(np.linspace(0, 90, 2000)); g = lambda f: np.cos(f)**0.2 * (np.cos(f)**2 - 1.2 * np.sin(f)**2); m1, m2 = np.mean(g(al[al &lt; np.pi / 4])), np.mean(g(al[(al &gt; np.pi / 4) &amp; (al &lt; np.radians(80))]))
+print("olas de ángulo grande    difusividad media (relativa)    amplitud rms de la costa: inicial → 15 años    longitud dominante")
+plt.figure(figsize=(7, 3))
+for q in (0.2, 0.5, 0.7, 0.9): y0, y = costa(q); plt.plot(np.arange(len(y)) * 0.5, y, label=f"{100 * q:.0f} % de ángulo grande"); E = np.abs(np.fft.rfft(y - y.mean()))**2; k = np.fft.rfftfreq(len(y), 0.5); print(f"       {100 * q:3.0f} %                        {q * m2 + (1 - q) * m1:+.2f}                           {y0.std():.0f} → {y.std():5.1f} m                              {1 / (np.sum(E[1:] * k[1:]) / E[1:].sum()):4.1f} km")
+plt.xlabel("distancia a lo largo de la costa (km)"); plt.ylabel("orilla a los 15 años (m)"); plt.legend(fontsize=7); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Con un 20 % de olas de ángulo grande, la costa se alisa. Con la mitad, la difusividad casi se anula y las irregularidades persisten. Con el 90 %, unas ondulaciones de 5 m crecen hasta 190 m en 15 años. Las formas nacen pequeñas y se van fusionando en otras mayores. La longitud inicial depende de la malla, porque una difusividad negativa favorece las escalas más cortas; lo que la limita en la naturaleza es el ancho de la zona de rompientes.</p>
+<p>La aproximación lineal de la sección anterior no puede dar este resultado: su \(G\) es siempre positivo si solo se miran los ángulos en la rompiente.</p>
 
 <h2 id="espigon">Un espigón</h2>
 <p>Un espigón largo, que no deja pasar arena, impone en su raíz que la orilla esté orientada perpendicularmente a las olas, para que allí el transporte sea nulo: \(\partial y/\partial x = -\tan\alpha_b\) en \(x = 0\). Pelnard-Considère resolvió este caso, y la solución, por transformada de Laplace, es (Dean y Dalrymple, 2002, ec. 10.43, p. 323)</p>

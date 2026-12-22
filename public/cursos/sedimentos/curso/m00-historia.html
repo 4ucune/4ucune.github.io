@@ -30,6 +30,7 @@
     <li><a href="#einstein">Einstein y la probabilidad</a></li>
     <li><a href="#rouse">Rouse y la suspensión</a></li>
     <li><a href="#bagnold">Bagnold y la potencia</a></li>
+    <li><a href="#espuria">La correlación espuria</a></li>
     <li><a href="#costa">De los ríos a la costa</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas</a></li>
@@ -197,6 +198,30 @@ $$\omega = \rho g q S = \tau_b\,\bar u,$$
 <p><strong>El balance.</strong> Como en cualquier máquina, el trabajo realizado es la potencia disponible por una eficiencia menor que uno (ec. 5, p. 15). Para la carga de fondo,</p>
 $$i_b \tan\alpha = e_b\,\omega,$$
 <p>(Bagnold, 1966, ec. 7, p. 16). Bagnold reconoce que la idea de la potencia ya la habían aplicado Rubey (1933), Velikanov (1955) y Knapp (1941), y él mismo en 1956, pero dice que nadie había dado el paso de graficar el transporte medido contra la potencia de la corriente (p. 15). El modelo de Bailard (1981) para playas, que se estudia en el módulo 08, parte de este planteamiento.</p>
+
+<h2 id="espuria">Una advertencia para leer las fórmulas clásicas: la correlación espuria</h2>
+
+<p>Todas las fórmulas de esta historia se validaron con gráficos de grupos adimensionales. Es una herramienta potente, con una trampa conocida desde finales del siglo XIX: si las dos variables de un gráfico contienen un mismo factor, estarán correlacionadas aunque los datos no tengan ninguna relación. En transporte de sedimentos ocurre a menudo. El parámetro de Shields contiene \(u_*^2\), y muchos transportes se adimensionalizan también con \(u_*\).</p>
+
+<p>Se puede calcular. Sean \(X=a+c\) e \(Y=b+c\) los logaritmos de los dos grupos, con \(a\), \(b\) y \(c\) independientes. Su correlación es</p>
+
+$$r=\frac{\sigma_c^2}{\sqrt{(\sigma_a^2+\sigma_c^2)(\sigma_b^2+\sigma_c^2)}},$$
+
+<p>que tiende a 1 si el factor común varía mucho más que los demás. La prueba honesta es comparar el ajuste con el que da la misma fórmula después de <em>desordenar</em> al azar la variable medida.</p>
+
+<div class="py" data-titulo="una ley excelente sin ninguna física detrás"><textarea>
+import numpy as np
+rng = np.random.default_rng(8); n = 200
+us = np.exp(rng.normal(np.log(0.05), 0.5, n)); d_g = np.exp(rng.normal(np.log(4e-4), 0.25, n)); r2 = lambda x, y: np.corrcoef(np.log(x), np.log(y))[0, 1]**2
+qs_azar = np.exp(rng.normal(np.log(2e-5), 0.4, n)); th_g = us**2 / (1.65 * 9.81 * d_g)                                         # transporte sin relación alguna con u*
+print(f"transporte al azar frente a Shields:              r² = {r2(th_g, qs_azar):.2f}"); W_g = 1.65 * 9.81 * qs_azar / us**3
+print(f"el mismo, adimensionalizado como W* = Rg·qs/u*³:  r² = {r2(th_g, W_g):.2f}")
+sa, sb, sc = np.std(np.log(d_g)), np.std(np.log(qs_azar)), np.std(np.log(us)); print(f"previsto por la fórmula: {(2 * 3 * sc**2 / np.sqrt((4 * sc**2 + sa**2) * (9 * sc**2 + sb**2)))**2:.2f}")
+qs_real = 8 * np.maximum(th_g - 0.047, 1e-4)**1.5 * np.sqrt(1.65 * 9.81 * d_g**3) * np.exp(rng.normal(0, 0.4, n)); Phi = lambda q: q / np.sqrt(1.65 * 9.81 * d_g**3)
+baraja = np.mean([r2(th_g, Phi(rng.permutation(qs_real))) for _ in range(300)]); print(f"transporte real (Meyer-Peter y Müller con dispersión), Φ frente a θ: r² = {r2(th_g, Phi(qs_real)):.2f}; con el transporte barajado: {baraja:.2f}")
+</textarea></div>
+
+<p>Un transporte completamente al azar, dividido entre \(u_*^3\), se ajusta a Shields con \(r^2=0.88\). La fórmula lo predice. El par clásico \(\Phi\)–\(\theta\) sale bien librado en este ejemplo: no comparte \(u_*\), solo el diámetro, y al barajar los transportes la correlación desaparece. Antes de creer una recta en escala logarítmica conviene hacer esa prueba.</p>
 
 <h2 id="costa">De los ríos a la costa</h2>
 <p>Las ideas anteriores nacieron en ríos y canales. En la costa, el problema tiene dos ingredientes nuevos: el oleaje, que mueve el agua y el sedimento hacia adelante y hacia atrás, y la geometría, porque la playa responde a la vez en dirección transversal (el perfil) y longitudinal (la línea de costa). Tres trabajos marcan el paso a la costa:</p>

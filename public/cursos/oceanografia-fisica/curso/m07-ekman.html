@@ -24,6 +24,7 @@
     <li><a href="#triplay">Un modelo de juguete</a></li>
     <li><a href="#transporte">El transporte de Ekman</a></li>
     <li><a href="#espiral">La espiral de Ekman</a></li>
+    <li><a href="#variable">Mezcla variable y tiempo</a></li>
     <li><a href="#observaciones">Lo que muestran las observaciones</a></li>
     <li><a href="#fondo">La capa de Ekman de fondo</a></li>
     <li><a href="#bombeo">Bombeo de Ekman</a></li>
@@ -105,6 +106,45 @@ plt.tight_layout(); plt.show()
 </textarea></div>
 
 <p>Con una viscosidad cinco veces mayor, la capa es más profunda y las velocidades más bajas, pero el transporte integrado es idéntico: \(V = -\tau^x/(\rho f)\), unos 1.2 m²/s hacia el sur. La corriente en la superficie forma exactamente 45° con el viento. Esta es la lección de OCN 620: la estructura depende de \(A_v\), que no se conoce bien; el transporte no.</p>
+
+<h2 id="variable">Más allá de Ekman: mezcla variable y tiempo</h2>
+
+<p>Las dos hipótesis más débiles de la espiral son la viscosidad constante y el estado estacionario. Ambas se pueden levantar. Con la velocidad compleja \(U=u+iv\), la ecuación completa es</p>
+
+$$\frac{\partial U}{\partial t} + ifU = \frac{\partial}{\partial z}\left(A(z)\frac{\partial U}{\partial z}\right), \qquad A\frac{\partial U}{\partial z}\Big|_0 = \frac{\tau}{\rho_0}.$$
+
+<p>Al integrar en la vertical, \(A\) desaparece: \(dM/dt+ifM=\tau/\rho_0\), con \(M=\int U\,dz\). El transporte medio es \(M=-i\tau/(\rho_0f)\), a 90° del viento, <strong>para cualquier perfil de mezcla</strong>. Lo que sí depende de la mezcla es la forma de la espiral, y en particular el ángulo de la corriente superficial.</p>
+
+<p>Cerca de una frontera, los remolinos más grandes que caben tienen el tamaño de la distancia a ella, y la viscosidad crece linealmente, \(A=\kappa u_*|z|\), con \(\kappa=0.4\) y \(u_*=\sqrt{\tau/\rho_0}\). Bajo la capa, la mezcla se apaga en una profundidad proporcional a \(u_*/f\). El bloque compara este perfil con el constante, desde el reposo.</p>
+
+<div class="py" data-titulo="espirales con viscosidad constante y variable"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.linalg import solve_banded
+f_v, tau_v, ro_v = 1e-4, 0.1, 1025.0; us = np.sqrt(tau_v / ro_v)
+# malla estirada: celdas de 5 cm en la superficie y de unos 4 m en el fondo
+zc = -120 * (np.linspace(0, 1, 201)**2 * 0.98 + 0.02 * np.linspace(0, 1, 201)); dzc = -np.diff(zc); zm_v = 0.5 * (zc[1:] + zc[:-1])
+print(f"u* = {100 * us:.2f} cm/s · u*/f = {us / f_v:.0f} m · transporte teórico τ/(ρf) = {tau_v / ro_v / f_v:.3f} m²/s")
+fig, ax = plt.subplots(1, 2, figsize=(8.4, 3.8))
+for nombre, Af in [("constante", 0.0125 + 0 * zc), ("variable", 0.4 * us * (np.abs(zc) + 0.05) * np.exp(-np.abs(zc) / (0.2 * us / f_v)) + 1e-5)]:
+    dt_v = 600.0; gm = Af[1:-1] / (0.5 * (dzc[1:] + dzc[:-1]))
+    baj, arr = np.r_[gm, 0] / dzc, np.r_[0, gm] / dzc                     # intercambio con la celda de abajo y con la de arriba
+    ab = np.zeros((3, 200), complex); ab[1] = 1 + dt_v / 2 * (1j * f_v + baj + arr); ab[0, 1:] = -dt_v / 2 * baj[:-1]; ab[2, :-1] = -dt_v / 2 * arr[1:]
+    U = np.zeros(200, complex); med = np.zeros(200, complex); nd = 40; por = round(2 * np.pi / f_v / dt_v); nt = por * nd; Ms = []
+    for i in range(nt):                                                  # Crank–Nicolson
+        L_ = -(1j * f_v + baj + arr) * U; L_[:-1] += baj[:-1] * U[1:]; L_[1:] += arr[1:] * U[:-1]
+        b = U + dt_v / 2 * L_; b[0] += dt_v * tau_v / ro_v / dzc[0]
+        U = solve_banded((1, 1), ab, b); Ms.append(np.sum(U * dzc))
+        if i &gt;= nt - por: med += U / por
+    M = np.sum(med * dzc); sup = med[0]
+    prof = -zm_v[np.argmax(np.abs(med) &lt; np.exp(-1) * abs(sup))]
+    print(f"A {nombre:9s}: transporte {abs(M):.3f} m²/s a {np.degrees(np.angle(M)):.1f}° del viento · superficie {100 * abs(sup):.1f} cm/s a {np.degrees(np.angle(sup)):.1f}° · cae a 1/e en {prof:.1f} m")
+    ax[0].plot(100 * med.real, 100 * med.imag, ".-", ms=3, label=f"A {nombre}"); ax[1].plot(np.arange(nt) * dt_v / 3600 / 24, np.abs(Ms), lw=0.9, label=f"A {nombre}")
+ax[0].set_xlabel("a lo largo del viento (cm/s)"); ax[0].set_ylabel("perpendicular (cm/s)"); ax[0].axis("equal"); ax[0].legend(fontsize=8)
+ax[1].set_xlim(0, 12); ax[1].set_xlabel("días"); ax[1].set_ylabel("|transporte| (m²/s)"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El transporte es idéntico en los dos casos, como exige la integral vertical. La espiral no: con mezcla que se anula en la superficie, la corriente superficial es más rápida y su ángulo con el viento baja de 45° a unos 21°, más cerca de lo que se observa. La capa superficial también es más delgada. Por eso las observaciones de la siguiente sección respaldan el <em>transporte</em> de Ekman mucho mejor que la <em>espiral</em> de Ekman. Al empezar, las dos soluciones oscilan con el periodo inercial en torno al valor estacionario: el promedio debe tomarse sobre periodos completos.</p>
 
 <h2 id="observaciones">Lo que muestran las observaciones</h2>
 

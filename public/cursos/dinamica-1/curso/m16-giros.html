@@ -26,6 +26,7 @@
     <li><a href="#oeste">Por qué la corriente de retorno está en el oeste</a></li>
     <li><a href="#stommel">El modelo de Stommel</a></li>
     <li><a href="#munk">El modelo de Munk</a></li>
+    <li><a href="#inercia">Inercia y giro de Fofonoff</a></li>
     <li><a href="#alcance">Lo que estos modelos explican y lo que no</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas analíticos</a></li>
@@ -216,6 +217,51 @@ plt.tight_layout(); plt.show()
   </div>
   <div class="lect" id="gi-lect"></div>
 </div>
+
+<h2 id="inercia">Cuando la corriente es fuerte: giros no lineales</h2>
+
+<p>Las teorías de Stommel y Munk desprecian la advección de vorticidad relativa. Se compara con el término \(\beta v\): \(U^2/L^2\) frente a \(\beta U\). Son iguales en la escala inercial,</p>
+
+$$\delta_I=\sqrt{U/\beta}.$$
+
+<p>Con \(U\) la velocidad del <em>interior</em>, unos 2 cm/s, \(\delta_I\approx30\) km: del mismo tamaño que las capas de Stommel y Munk. La inercia no se puede ignorar justo donde la corriente es interesante.</p>
+
+<p><strong>El extremo sin fricción.</strong> Sin viento ni fricción, la vorticidad potencial se conserva en cada línea de corriente: \(\nabla^2\psi+\beta y=F(\psi)\). En el interior, con un flujo zonal uniforme \(\bar u\), \(\psi=-\bar uy\) y \(\zeta=0\), de modo que \(F(\psi)=-\beta\psi/\bar u\). Como esa función vale para todas las líneas que pasan por el interior,</p>
+
+$$\nabla^2\psi+\frac{\beta}{\bar u}\psi=-\beta y.$$
+
+<p>El signo de \(\bar u\) decide todo. Si el interior va al oeste (\(\bar u\lt0\)), las soluciones son exponenciales, con capas límite de ancho \(\delta_I\). Si va al este, son oscilantes y no hay capa límite. Una corriente de borde inercial solo puede formarse donde el flujo interior entra en ella, en la mitad sur del giro subtropical, y en la mitad norte tiene que separarse. El giro completo con \(\bar u\lt0\) es el <strong>modelo de Fofonoff</strong>, simétrico entre este y oeste (Vallis, 2017, secc. 19.5.3).</p>
+
+<p><strong>El caso intermedio</strong> hay que resolverlo con números. Adimensionalizando con el transporte de Sverdrup,</p>
+
+$$\frac{\partial\zeta}{\partial t}+\left(\frac{\delta_I}{L}\right)^2J(\psi,\zeta)+\frac{\partial\psi}{\partial x}=-\sin\pi y-\frac{\delta_S}{L}\zeta+\left(\frac{\delta_M}{L}\right)^3\nabla^2\zeta.$$
+
+<div class="py" data-titulo="del giro de Stommel al giro inercial"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.fft import dstn, idstn
+ng = 63; hg = 1 / (ng + 1); xgi = hg * np.arange(1, ng + 1); Yg = np.tile(xgi, (ng, 1)); kk = np.arange(1, ng + 1); lap_ = -(4 / hg**2) * (np.sin(np.pi * kk * hg / 2)[:, None]**2 + np.sin(np.pi * kk * hg / 2)**2)
+invierte = lambda z: idstn(dstn(z, type=1) / lap_, type=1)
+def arakawa(p, z):                                                     # ψ = ζ = 0 en las paredes (deslizamiento libre); ejes: 0 = x, 1 = y
+    P, Z = np.pad(p, 1), np.pad(z, 1); s = lambda A, i, j: A[1 + i:ng + 1 + i, 1 + j:ng + 1 + j]
+    a = (s(P, 1, 0) - s(P, -1, 0)) * (s(Z, 0, 1) - s(Z, 0, -1)) - (s(P, 0, 1) - s(P, 0, -1)) * (s(Z, 1, 0) - s(Z, -1, 0))
+    b = s(P, 1, 0) * (s(Z, 1, 1) - s(Z, 1, -1)) - s(P, -1, 0) * (s(Z, -1, 1) - s(Z, -1, -1)) - s(P, 0, 1) * (s(Z, 1, 1) - s(Z, -1, 1)) + s(P, 0, -1) * (s(Z, 1, -1) - s(Z, -1, -1))
+    c = s(Z, 0, 1) * (s(P, 1, 1) - s(P, -1, 1)) - s(Z, 0, -1) * (s(P, 1, -1) - s(P, -1, -1)) - s(Z, 1, 0) * (s(P, 1, 1) - s(P, 1, -1)) + s(Z, -1, 0) * (s(P, -1, 1) - s(P, -1, -1)); return (a + b + c) / (12 * hg**2)
+def giro(dI, dS=0.04, dM=0.02, T=110, dt=0.08):
+    z = np.zeros((ng, ng)); g1 = 0; media = 0; m = 0
+    for i in range(int(T / dt)):
+        p = invierte(z); P, Z = np.pad(p, 1), np.pad(z, 1); L = (Z[2:, 1:-1] + Z[:-2, 1:-1] + Z[1:-1, 2:] + Z[1:-1, :-2] - 4 * z) / hg**2
+        g = -dI**2 * arakawa(p, z) - (P[2:, 1:-1] - P[:-2, 1:-1]) / (2 * hg) - np.sin(np.pi * Yg) - dS * z + dM**3 * L; z = z + dt * (1.5 * g - 0.5 * g1 if i else g); g1 = g
+        if i * dt &gt; 0.6 * T: media = media + p; m += 1
+    return media / m
+fig, ax = plt.subplots(1, 4, figsize=(11, 3)); print("δ_I/L    transporte máximo (1 = Sverdrup en la costa oeste)    posición del centro: x, y")
+for a, dI in zip(ax, (0.0, 0.04, 0.07)):
+    p = giro(dI); q = np.abs(p); i, j = np.unravel_index(q.argmax(), q.shape); print(f" {dI:.2f}              {q.max():.2f}                                            {xgi[i]:.2f}, {xgi[j]:.2f}"); a.contour(xgi, xgi, q.T, 9, colors="k", linewidths=0.8); a.set_title(f"δ_I = {dI} L", fontsize=9); a.set_aspect("equal")
+dF = 0.06; F_ = -(Yg / dF**2); sol = idstn(dstn(F_, type=1) / (lap_ - 1 / dF**2), type=1); ax[3].contour(xgi, xgi, sol.T, 9, colors="k", linewidths=0.8); ax[3].set_title("Fofonoff, δ_I = 0.06 L", fontsize=9); ax[3].set_aspect("equal"); plt.tight_layout(); plt.show()
+print(f"Fofonoff: diferencia este–oeste máxima {np.abs(sol - sol[::-1]).max():.0e} · en el interior ψ/y = {sol[ng // 2, ng // 2] / 0.5:.3f} (1: flujo uniforme hacia el oeste)")
+</textarea></div>
+
+<p>El transporte apenas cambia, pero la forma sí. Con \(\delta_I=0.04L\), igual al ancho de la capa de fricción, el centro empieza a desplazarse al norte. Con 0.07 está a tres cuartos de la altura de la cuenca: la corriente lleva consigo su vorticidad, se pasa de latitud y recircula en la esquina noroeste. Ese es el origen de las recirculaciones intensas que se observan junto a la Corriente del Golfo. El último panel es el límite sin fricción, sin preferencia por el oeste. Ningún océano está en ese extremo, pero todos los modelos de alta resolución se mueven en esa dirección cuando se les reduce la viscosidad.</p>
 
 <h2 id="alcance">Lo que estos modelos explican y lo que no</h2>
 <p><strong>Los números.</strong> Para el arrastre de Stommel, Vallis propone \(1/r = 20\) días y obtiene una capa de unos 60 km, similar al ancho de la Corriente del Golfo (Vallis, p. 741). Munk usó \(A_H = 5\times10^3\) m²/s y obtuvo una corriente occidental de unos 225 km de ancho, con una forma parecida a la de la Corriente del Golfo y el Kuroshio (Stewart, p. 192).</p>

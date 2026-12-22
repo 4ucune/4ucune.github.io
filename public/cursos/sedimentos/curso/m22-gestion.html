@@ -26,6 +26,7 @@
     <li><a href="#compatibilidad">Compatibilidad de la arena</a></li>
     <li><a href="#volumen">¿Cuánta arena?</a></li>
     <li><a href="#planta">Duración del relleno</a></li>
+    <li><a href="#intervalo">El intervalo óptimo entre rellenos</a></li>
     <li><a href="#dragado">Dragado y uso beneficioso</a></li>
     <li><a href="#nnbf">Soluciones naturales y basadas en la naturaleza</a></li>
     <li><a href="#practica">Práctica</a></li>
@@ -80,6 +81,33 @@ $$V_1 = B\,y_0 + \frac{3}{5}A_N y_i^{5/3} - \frac{3}{5}A_F (y_i - y_0)^{5/3},\qq
 
 <h2 id="planta">Duración del relleno</h2>
 <p>En planta, un relleno rectangular de longitud \(\ell\) en una costa recta se difunde según la solución de Pelnard-Considère del módulo 10 (ec. 11.20, p. 357). El parámetro que controla la evolución es \(Gt/\ell^2\), así que la duración crece con el cuadrado de la longitud: si un relleno de 1 km pierde la mitad de su arena en 2 años, uno de 4 km tardaría 32 años (p. 358). Como \(G\) crece con \(H_b^{5/2}\), el oleaje pesa tanto como la longitud: un relleno con olas de 0.25 m dura 32 veces más que uno con olas de 1 m (p. 358). La erosión de fondo reduce estas diferencias (p. 358). Por eso la alimentación es un compromiso permanente: el diseño se plantea como un programa de realimentaciones periódicas, con un seguimiento que permita corregir los volúmenes (pp. 351-352).</p>
+
+<h2 id="intervalo">¿Cada cuánto rellenar?</h2>
+
+<p>Un relleno pierde arena por sus extremos. Para uno rectangular de longitud \(\ell\), la fracción que queda en el tramo sale de la ecuación de difusión del módulo 10:</p>
+
+$$M(t)=\frac{\sqrt{4Gt}}{\ell\sqrt\pi}\left(e^{-\ell^2/4Gt}-1\right)+\operatorname{erf}\frac{\ell}{\sqrt{4Gt}}.$$
+
+<p>Depende solo de \(Gt/\ell^2\): duplicar la longitud multiplica por cuatro la vida del relleno. Cada campaña tiene un costo fijo, la movilización de la draga, \(C_0\), y otro proporcional al volumen, \(c\,V\). Rellenar a menudo repite el costo fijo. Rellenar poco exige volúmenes grandes por adelantado, y la playa pasa años por debajo de lo previsto. Con una tasa de descuento \(r\), el valor presente de repetir cada \(T\) años es</p>
+
+$$VP(T)=C_0+cV+\frac{C_0+c\,[\,V(1-M(T))+eT\,]}{e^{rT}-1},$$
+
+<p>donde \(e\) es la erosión de fondo del tramo. Para comparar intervalos hace falta que todos den el mismo servicio. Se exige un ancho mínimo de playa, así que el volumen inicial \(V\) aumenta con \(T\).</p>
+
+<div class="py" data-titulo="costo de una playa mantenida durante décadas"><textarea>
+import numpy as np
+from scipy.special import erf
+def queda(t, l, G): q = np.sqrt(4 * G * t * 3.156e7) / l; return q / np.sqrt(np.pi) * (np.exp(-1 / q**2) - 1) + erf(1 / q)
+hB = 8.0; T = np.arange(1, 26); amin, c, r = 20.0, 8.0, 0.05                    # ancho mínimo 20 m; 8 USD/m³; 5 % anual
+def valor(l, C0, G=0.004, er=1.0):
+    e = er * l * hB; V = (amin * l * hB + e * T) / queda(T, l, G); rep = V * (1 - queda(T, l, G)) + e * T; return C0 + c * V + (C0 + c * rep) / np.expm1(r * T), V
+print("vida media de un relleno (G = 0.004 m²/s): " + ", ".join(f"{l / 1e3:g} km → {np.interp(0.5, queda(np.linspace(0.05, 400, 20000), l, 0.004)[::-1], np.linspace(0.05, 400, 20000)[::-1]):.1f} años" for l in (1000, 2000, 4000, 8000)))
+print("longitud (km)   movilización (M USD)    intervalo óptimo (años)    volumen inicial (miles de m³)    valor presente (M USD)    intervalos a menos del 5 % del óptimo")
+for l in (1000, 3000, 6000):
+    for C0 in (0.5e6, 3e6): P, V = valor(l, C0); i = P.argmin(); ok = T[P &lt; 1.05 * P[i]]; print(f"     {l / 1e3:.0f}                 {C0 / 1e6:.1f}                       {T[i]:2d}                           {V[i] / 1e3:6.0f}                       {P[i] / 1e6:5.1f}                       {ok[0]}–{ok[-1]}")
+</textarea></div>
+
+<p>Un relleno de 1 km pierde la mitad de su arena en menos de dos años, y uno de 4 km, en casi treinta: es la ley del cuadrado. Por eso mantener 3 km cuesta casi lo mismo que mantener 1. Con una movilización cara, el intervalo óptimo pasa de unos 7 años a 12. El óptimo es muy plano: cualquier plazo entre 8 y 17 años cuesta menos de un 5 % más. Esa holgura es útil, porque permite esperar a que haya presupuesto o a compartir la draga con otra obra. Los precios son ilustrativos.</p>
 
 <h2 id="dragado">Dragado y uso beneficioso</h2>
 <p>Los puertos y canales de navegación se dragan continuamente: el sedimento que los colmata es el mismo transporte litoral y fluvial del curso, interceptado. En Barranquilla y Buenaventura, el dragado de mantenimiento es parte del funcionamiento de los puertos. Lo que se haga con el material dragado es una decisión de gestión del sedimento.</p>

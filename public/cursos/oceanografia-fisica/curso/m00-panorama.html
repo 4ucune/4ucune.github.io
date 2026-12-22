@@ -23,6 +23,7 @@
     <li><a href="#intro">Qué estudia la oceanografía física</a></li>
     <li><a href="#escalas">Escalas del movimiento</a></li>
     <li><a href="#adimensionales">Dos números sin dimensiones</a></li>
+    <li><a href="#pi">Análisis dimensional</a></li>
     <li><a href="#dimensiones">Un océano delgado</a></li>
     <li><a href="#fondo">El fondo del mar</a></li>
     <li><a href="#atmosfera">La atmósfera que lo fuerza</a></li>
@@ -115,6 +116,38 @@ plt.tight_layout(); plt.show()
 </textarea></div>
 
 <p>Los fenómenos se ordenan en una diagonal: los pequeños son rápidos y los grandes, lentos, como dice DPO. La marea es la excepción visible: tiene escala de cuenca pero dura medio día, así que su número de Rossby queda cerca de 1, y en ella la rotación importa solo en parte. Las ondas, con \(H/L\) entre 0.1 y 1, tienen velocidades verticales comparables a las horizontales o no mucho menores; en los fenómenos de gran escala, con \(H/L\) de \(10^{-2}\) o menos, el flujo es casi horizontal.</p>
+
+<h2 id="pi">Análisis dimensional: cuántos números hacen falta</h2>
+
+<p>Los números sin dimensiones no se eligen por costumbre: se deducen. El <strong>teorema de Buckingham</strong> dice que una relación entre \(n\) variables que usan \(r\) dimensiones independientes se puede escribir con solo \(n-r\) grupos adimensionales. La demostración es de álgebra lineal. Si la variable \(q_j\) tiene dimensiones \(M^{a_{1j}}L^{a_{2j}}T^{a_{3j}}\), un producto \(\prod q_j^{x_j}\) no tiene dimensiones cuando</p>
+
+$$\sum_j a_{ij}\,x_j = 0 \quad\text{para cada dimensión } i, \qquad\text{es decir,}\quad \mathbf{A}\vec x = 0.$$
+
+<p>Los grupos posibles son los vectores del espacio nulo de \(\mathbf A\), que tiene dimensión \(n-r\), con \(r\) el rango. Tomemos una corriente de velocidad \(U\) y ancho \(L\), en una capa de espesor \(H\), estratificación \(N\), rotación \(f\) y viscosidad turbulenta \(A_z\). Son seis variables y dos dimensiones (longitud y tiempo): quedan cuatro grupos.</p>
+
+<div class="py" data-titulo="los grupos adimensionales como espacio nulo"><textarea>
+import numpy as np
+from itertools import combinations
+nombres = ["U", "L", "H", "N", "f", "A_z"]
+A = np.array([[1, 1, 1, 0, 0, 2],            # exponentes de la longitud
+              [-1, 0, 0, -1, -1, -1]])       # exponentes del tiempo
+r = np.linalg.matrix_rank(A)
+print(f"variables: {len(nombres)} · rango: {r} · grupos independientes: {len(nombres) - r}")
+grupos = {"Rossby      U/(fL)": [1, -1, 0, 0, -1, 0], "Froude      U/(NH)": [1, 0, -1, -1, 0, 0],
+          "Ekman  A_z/(fH²)": [0, 0, -2, 0, -1, 1], "aspecto     H/L": [0, -1, 1, 0, 0, 0],
+          "Burger   (NH/fL)²": [0, -2, 2, 2, -2, 0], "Richardson N²H²/U²": [-2, 0, 2, 2, 0, 0]}
+for g, x in grupos.items():
+    print(f"  {g:20s} A·x = {A @ np.array(x)}")
+G = np.array(list(grupos.values()))
+print("rango de los cuatro primeros:", np.linalg.matrix_rank(G[:4]), "· de los seis:", np.linalg.matrix_rank(G))
+v = dict(U=0.1, L=50e3, H=1000, N=3e-3, f=1e-4, A_z=1e-2)
+for g, x in grupos.items():
+    print(f"  {g:20s} = {np.prod([v[k]**e for k, e in zip(nombres, x)]):.1e}")
+</textarea></div>
+
+<p>Los números de Rossby, Froude, Ekman y la relación de aspecto forman una base. El de Burger y el de Richardson no aportan información nueva, porque son combinaciones de los anteriores: \(\mathrm{Bu}=(\mathrm{Ro}/\mathrm{Fr})^2\) y \(\mathrm{Ri}=\mathrm{Fr}^{-2}\). Dos flujos con los mismos cuatro números son dinámicamente semejantes, aunque uno esté en un tanque de laboratorio y el otro en el Atlántico. El teorema tiene un límite importante: no dice qué variables importan. Esa elección es física, y si se omite una, los datos no caerán sobre una sola curva.</p>
+
+<p>El caso \(\mathrm{Bu}=1\) define una longitud, \(L_d = NH/f\), el <strong>radio de deformación</strong>. Es la escala en la que la estratificación y la rotación pesan igual, y aparecerá en los remolinos, en el ajuste geostrófico y en las ondas (módulos 06 y 12).</p>
 
 <h2 id="dimensiones">Un océano delgado</h2>
 
@@ -250,6 +283,13 @@ for prom in [1, 6, 24, 720]:
     print(f"promedio de {prom:3d} h: esfuerzo medio hacia el este = {tau.mean():.4f} N/m²")
 </textarea></div>
 <p>Con el viento horario, el esfuerzo medio sale un 40 % mayor que con el viento promediado en un mes (0.106 frente a 0.076 N/m²). La razón es que \(|\vec U|\vec U\) no es lineal: el promedio del cuadrado es mayor que el cuadrado del promedio, y las fluctuaciones también aportan esfuerzo. Por eso un mapa de esfuerzo calculado con vientos mensuales subestima el forzamiento real.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · La rapidez de una onda, sin ecuaciones</span>
+<p>Una ola de longitud de onda \(\lambda\) avanza sobre un fondo de profundidad \(H\) con la gravedad \(g\). (a) ¿Cuántos grupos hay? (b) ¿Qué forma tiene la velocidad de fase si \(H\gg\lambda\), y si \(H\ll\lambda\) y la longitud de onda deja de importar?</p>
+<details><summary>Ver solución</summary>
+<p>(a) Las variables son \(c, \lambda, H, g\), con dos dimensiones: quedan dos grupos, \(c^2/(g\lambda)\) y \(H/\lambda\). Por lo tanto \(c = \sqrt{g\lambda}\,F(H/\lambda)\). (b) En agua muy profunda el fondo no puede influir, \(F\) tiende a una constante y \(c\propto\sqrt{g\lambda}\). En agua somera no debe aparecer \(\lambda\), lo que exige \(F\propto\sqrt{H/\lambda}\) y \(c\propto\sqrt{gH}\). El análisis dimensional da las dos leyes; las constantes (\(1/\sqrt{2\pi}\) y 1) salen de la solución del módulo 12.</p>
 </details>
 </div>
 

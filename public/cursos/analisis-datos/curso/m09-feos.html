@@ -27,8 +27,10 @@
     <li><a href="#propaga">Ondas que se propagan</a></li>
     <li><a href="#preparar">Preparar los datos</a></li>
     <li><a href="#elipses">Elipses de variabilidad</a></li>
+    <li><a href="#complejas">FEOs complejas</a></li>
     <li><a href="#cuantos">¿Cuántos modos creer?</a></li>
     <li><a href="#sst">El Pacífico tropical</a></li>
+    <li><a href="#acopladas">Patrones acoplados</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
 </nav>
@@ -198,6 +200,34 @@ print("tabla 4.4 del libro: 59.9 / 0.226 / 0.054 · −3.3 / 0.172 / 0.020 · �
 
 <p>El cálculo reproduce exactamente la tabla 4.4 de Thomson y Emery: los ángulos y, en las columnas "eje mayor" y "eje menor", los valores propios \(\lambda_1\) y \(\lambda_2\) calculados con \(1/N\). Un detalle del libro: esa tabla da las longitudes de los ejes en cm/s, pero los valores coinciden con las <strong>varianzas</strong> \(\lambda\), cuyas unidades son (cm/s)²; los semiejes en cm/s son \(\sqrt{\lambda}\), las dos últimas columnas. Conviene comprobar siempre qué representa cada número de una tabla publicada.</p>
 
+<h2 id="complejas">FEOs complejas: una onda en un solo modo</h2>
+
+<p>Una onda que se propaga necesita dos FEOs, y nada en el resultado dice que esas dos forman una pareja. El problema está en que una serie real no distingue "sube" de "baja". Se añade esa información con la <strong>transformada de Hilbert</strong>, que retrasa 90° cada componente de Fourier. La señal analítica \(z=y+i\,\mathcal H(y)\) tiene módulo (la envolvente) y fase. Se calcula poniendo a cero las frecuencias negativas y duplicando las positivas.</p>
+
+<p>La covarianza de \(\mathbf Z\) es hermitiana, \(\mathbf C=\langle\mathbf z\mathbf z^\dagger\rangle\): sus valores propios son reales y sus vectores propios, complejos, \(b_j=|b_j|e^{i\theta_j}\). Para una onda \(\cos(kx-\omega t)\), la señal analítica es \(e^{-ikx}e^{i\omega t}\), que tiene rango uno: un solo modo. De él se lee todo. La fase espacial da el número de onda, \(k=-d\theta/dx\), la temporal da la frecuencia, \(\omega=d\phi/dt\), y la velocidad de fase es \(\omega/k\).</p>
+
+<div class="py" data-titulo="una onda de Rossby sintética con FEOs reales y complejas"><textarea>
+import numpy as np
+rng = np.random.default_rng(31); xh = np.arange(0, 4000, 100.0); th_ = np.arange(0, 3650, 10.0)            # km y días
+kh, wh = 2 * np.pi / 2500, 2 * np.pi / 400; amp = 1 + 0.4 * np.sin(2 * np.pi * th_ / 1500)
+Yh = amp * np.cos(kh * xh[:, None] + wh * th_) + 0.7 * np.sin(np.pi * xh[:, None] / 4000) * np.cos(2 * np.pi * th_ / 900) + rng.normal(0, 0.4, (len(xh), len(th_)))   # onda al oeste + estacionaria + ruido
+Yh -= Yh.mean(1, keepdims=True)
+def analitica(Y):
+    F = np.fft.fft(Y, axis=1); n = Y.shape[1]; h = np.zeros(n); h[0] = 1; h[1:(n + 1) // 2] = 2
+    if n % 2 == 0: h[n // 2] = 1
+    return np.fft.ifft(F * h, axis=1)
+frac = lambda A: (lambda s: 100 * s**2 / np.sum(s**2))(np.linalg.svd(A, compute_uv=False))
+Zh = analitica(Yh); print("varianza por modo (%):  reales   ", np.round(frac(Yh)[:4], 1)); print("                        complejas", np.round(frac(Zh)[:4], 1))
+Uz, sz, Vz = np.linalg.svd(Zh, full_matrices=False)
+for m in range(2):
+    peso = np.abs(Uz[:, m]); fx = np.unwrap(np.angle(Uz[:, m])); ft = np.unwrap(np.angle(Vz[m])); rec = np.polyfit(xh, fx, 1, w=peso); w = np.polyfit(th_, ft, 1)[0]
+    viaja = abs(np.sum(Uz[:, m]**2)) / np.sum(peso**2)                                   # 1: estacionaria pura; 0: propagante pura
+    print(f"modo {m + 1}: periodo {2 * np.pi / abs(w):.0f} días · índice estacionario {viaja:.2f}" + (f" · longitud de onda {2 * np.pi / abs(rec[0]):.0f} km · velocidad {-w / rec[0] * 1e5 / 86400:.1f} cm/s" if viaja &lt; 0.5 else ""))
+print(f"verdadera: periodo 400 días, longitud 2500 km, velocidad {-wh / kh * 1e5 / 86400:.1f} cm/s (hacia el oeste)")
+</textarea></div>
+
+<p>Las FEOs reales reparten la onda en dos modos, de 37 y 32 %, y la oscilación estacionaria queda en el tercero. Las complejas la reúnen en uno solo, del 68 %, del que se leen el periodo, la longitud y la velocidad con un error menor que el 1 %. El índice \(|\sum b_j^2|/\sum|b_j|^2\) distingue los dos tipos: es 1 si todas las fases son iguales u opuestas y 0 si giran de manera uniforme. El método supone una banda de frecuencias angosta. Con varias ondas superpuestas la fase deja de tener sentido, y hay que filtrar antes.</p>
+
 <h2 id="cuantos">¿Cuántos modos creer?</h2>
 
 <p>Siempre se pueden calcular FEOs, incluso de ruido puro, así que la pregunta importante es cuántas reflejan estructura real. Pallàs (2013, p. 90) propone cuatro preguntas: ¿la varianza del modo es mayor que la esperada si los datos no tuvieran estructura?, ¿hay una explicación física a priori?, ¿el patrón resiste cambios en el dominio del análisis? y ¿resiste si se analizan por separado partes de los datos? Para la primera hay dos herramientas cuantitativas.</p>
@@ -299,6 +329,31 @@ plt.tight_layout(); plt.show()
 <p>La primera FEO explica el 54 % de la varianza de las anomalías. Su patrón es una lengua de anomalías del mismo signo a lo largo del ecuador, con el máximo (más de 1 °C por cada desviación estándar de su amplitud) en el Pacífico central y oriental, entre 200° y 260°E, y valores grandes también junto a la costa de Sudamérica; hacia el oeste y en los subtrópicos las anomalías son pequeñas o de signo contrario. Su amplitud se parece mucho al índice tipo Niño 3.4 calculado con los mismos datos: la correlación es de 0.97. Sus cuatro máximos, separados entre sí por más de dos años, caen al final de 1972, 1982, 1997 y 2015, y en la tabla ONI del CPC de NOAA esos años terminan con valores de 1.8, 2.1, 2.4 y 2.6 °C, es decir, con episodios cálidos. Así que, en estos datos, el modo que más varianza explica describe la misma variabilidad que el índice con que NOAA vigila El Niño. Esa conclusión viene de comparar con un índice independiente, no de la FEO sola: recuerda que las FEOs no son modos físicos.</p>
 
 <p>La regla de North muestra lo frágiles que son los modos siguientes. La amplitud de la CP1 tiene una autocorrelación de 0.965 a un mes; con la aproximación AR(1) del módulo 03 eso deja unas 14 realizaciones independientes en 66 años. El número es aproximado (El Niño no es un proceso AR(1), y la fórmula es solo una aproximación), pero el orden de magnitud basta. Con él, el error de la fracción de varianza de la FEO 1 es de unos ±20 puntos, mucho menor que su separación de la FEO 2 (42 puntos): la FEO 1 está bien determinada. La FEO 2 (12 %, ±5) queda apenas separada de la 3 (6.8 puntos). En cambio, las FEOs 3, 4 y 5 (5.5, 3.9 y 3.5 %) están separadas por menos que su error: forman un multiplete efectivamente degenerado, y no tiene sentido interpretar sus patrones por separado. North et al. (1982, secc. 5) concluyen que en muchos casos de interés climático los errores de muestreo son inaceptables incluso con unos pocos cientos de realizaciones independientes; con apenas unas decenas, como aquí, solo resisten los modos muy separados de sus vecinos.</p>
+
+<h2 id="acopladas">Dos campos a la vez: covarianza máxima</h2>
+
+<p>A menudo la pregunta no es qué patrón explica más varianza de un campo, sino qué patrón de viento varía junto con qué patrón de temperatura. Se buscan vectores unitarios \(\mathbf a\) y \(\mathbf b\) que hagan máxima la covarianza entre \(\mathbf a^T\mathbf x\) y \(\mathbf b^T\mathbf y\):</p>
+
+$$\max_{\|\mathbf a\|=\|\mathbf b\|=1}\ \mathbf a^T\mathbf C_{xy}\mathbf b \quad\Rightarrow\quad \mathbf C_{xy}\mathbf b=\sigma\mathbf a,\ \ \mathbf C_{xy}^T\mathbf a=\sigma\mathbf b.$$
+
+<p>Son los vectores singulares de la covarianza cruzada: el <strong>análisis de covarianza máxima</strong>. Los multiplicadores de Lagrange de las dos restricciones resultan ser el mismo número, \(\sigma\). Si en lugar de la covarianza se maximiza la correlación, hay que blanquear antes cada campo, \(\mathbf C_{xx}^{-1/2}\mathbf C_{xy}\mathbf C_{yy}^{-1/2}\), y se obtiene el <strong>análisis de correlación canónica</strong>. Este último invierte matrices de covarianza mal condicionadas, y con más lugares que tiempos siempre encuentra correlaciones de 1. Por eso se aplica solo a unas pocas FEOs de cada campo.</p>
+
+<div class="py" data-titulo="covarianza máxima con validación fuera de la muestra"><textarea>
+import numpy as np
+rng = np.random.default_rng(41); nx_, ny_ = 40, 60; xa, xb = np.linspace(0, 1, nx_), np.linspace(0, 1, ny_)
+Pa, Pb = np.sin(np.pi * xa), np.cos(np.pi * xb); propia = np.sin(3 * np.pi * xa)                    # patrones acoplados y uno propio del primer campo
+norm = lambda v: v / np.linalg.norm(v); Pa, Pb, propia = norm(Pa), norm(Pb), norm(propia)
+def datos(n, acop):
+    s = rng.normal(size=n); return (np.outer(3 * s * acop + 3 * rng.normal(size=n) * (1 - acop), Pa) + np.outer(5 * rng.normal(size=n), propia) + rng.normal(0, 0.5, (n, nx_)), np.outer(3 * s, Pb) + rng.normal(0, 0.5, (n, ny_)))
+def canon(X, Y):
+    inv2 = lambda C: (lambda l, Q: Q @ np.diag(np.maximum(l, 1e-10)**-0.5) @ Q.T)(*np.linalg.eigh(C)); A, B = inv2(X.T @ X / len(X)), inv2(Y.T @ Y / len(X)); U, s, V = np.linalg.svd(A @ (X.T @ Y / len(X)) @ B); return A @ U[:, 0], B @ V[0]
+cr = lambda X, Y, a, b: abs(np.corrcoef(X @ a, Y @ b)[0, 1])
+for acop, nom in [(1.0, "con acoplamiento"), (0.0, "sin acoplamiento")]:
+    X, Y = datos(50, acop); Xn, Yn = datos(2000, acop); X, Y = X - X.mean(0), Y - Y.mean(0); U, s, V = np.linalg.svd(X.T @ Y / 50); feo = np.linalg.svd(X)[2][0]; a, b_ = canon(X, Y)
+    print(f"{nom}: patrón MCA frente al verdadero {abs(U[:, 0] @ Pa):.2f} (la primera FEO de x: {abs(feo @ Pa):.2f})"); print(f"   correlación con los datos usados: MCA {cr(X, Y, U[:, 0], V[0]):.2f}, canónica {cr(X, Y, a, b_):.2f} · con datos nuevos: MCA {cr(Xn, Yn, U[:, 0], V[0]):.2f}, canónica {cr(Xn, Yn, a, b_):.2f}")
+</textarea></div>
+
+<p>La covarianza máxima encuentra el patrón acoplado (0.95), aunque la primera FEO de ese campo es otra cosa: la variabilidad propia, más energética y sin relación con el segundo campo. La segunda columna es la advertencia. La correlación canónica sin truncar da 1.00 siempre, incluso sin acoplamiento, y se desploma a casi cero con datos nuevos. El método de covarianza máxima también encuentra algo cuando no hay nada, con una correlación de 0.33. Ningún patrón acoplado se debe publicar sin probarlo fuera de la muestra.</p>
 
 <h2 id="practica">Práctica</h2>
 

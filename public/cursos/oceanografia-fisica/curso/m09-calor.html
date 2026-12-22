@@ -24,10 +24,12 @@
     <li><a href="#radiacion">El balance de radiación del planeta</a></li>
     <li><a href="#invernadero">El efecto invernadero</a></li>
     <li><a href="#superficie">Los cuatro flujos en la superficie del mar</a></li>
+    <li><a href="#bulk">Estabilidad del aire y coeficientes</a></li>
     <li><a href="#luz">La luz dentro del agua</a></li>
     <li><a href="#distribucion">Dónde gana y dónde pierde calor el océano</a></li>
     <li><a href="#transporte">El transporte meridional de calor</a></li>
     <li><a href="#capa">Balance local y capa de mezcla</a></li>
+    <li><a href="#kt">Un modelo de capa de mezcla</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
 </nav>
@@ -138,6 +140,42 @@ for nombre, cm in [("media del océano", 120), ("latitudes altas", 35), ("alisio
   <button data-ok data-fb="Correcto: el esfuerzo crece como U², y el calor sensible, la evaporación y el calor latente crecen como U. El mar pierde más calor y gana sal por evaporación, así que el flujo de flotabilidad hacia arriba aumenta: el agua superficial se hace más densa.">Aumentan el esfuerzo, el calor sensible, la evaporación y el calor latente; el agua superficial se hace más densa</button>
   <button data-fb="Los flujos turbulentos dependen del viento: más viento, más mezcla en la capa límite atmosférica.">Solo aumenta el esfuerzo del viento</button>
 </div>
+
+<h2 id="bulk">Por qué los coeficientes no son constantes</h2>
+
+<p>Las fórmulas aerodinámicas dan el flujo como un coeficiente por el viento y por una diferencia entre el mar y el aire a 10 m. El coeficiente se deduce. En los primeros metros sobre el mar el esfuerzo casi no cambia con la altura, y la única velocidad disponible es \(u_*=\sqrt{\tau/\rho_a}\). El análisis dimensional da \(\partial u/\partial z=u_*/(\kappa z)\) si el aire es neutro. Si hay flujo de flotabilidad \(B\), aparece una segunda longitud, la de <strong>Monin–Obukhov</strong>, y con ella una función del cociente entre las dos:</p>
+
+$$L=-\frac{u_*^3}{\kappa B}, \qquad \frac{\kappa z}{u_*}\frac{\partial u}{\partial z}=\phi\!\left(\frac zL\right) \;\Rightarrow\; u(z)=\frac{u_*}{\kappa}\left[\ln\frac{z}{z_0}-\psi\!\left(\frac zL\right)\right], \qquad C_D=\frac{\kappa^2}{\left[\ln(z/z_0)-\psi\right]^2}.$$
+
+<p>Con el mar más cálido que el aire, \(B>0\), \(L<0\), \(\psi>0\) y el coeficiente aumenta: la convección ayuda a transportar momento. Con el mar más frío ocurre lo contrario. Sobre el mar, además, la rugosidad depende del propio viento. Se usa la relación de Charnock más el límite de pared lisa, \(z_0=a\,u_*^2/g+0.11\,\nu/u_*\). El flujo depende del coeficiente, y el coeficiente del flujo: hay que iterar.</p>
+
+<p>Las funciones \(\psi\) son empíricas. Aquí se usan las formas de Businger y Dyer: con \(x=(1-16z/L)^{1/4}\) en el caso inestable, y \(\psi=-5z/L\) en el estable.</p>
+
+<div class="py" data-titulo="coeficientes de arrastre y de calor según la estabilidad"><textarea>
+import numpy as np
+def psi(ze):
+    if ze &gt;= 0: return -5 * min(ze, 1.0), -5 * min(ze, 1.0)
+    x = (1 - 16 * ze)**0.25
+    return 2 * np.log((1 + x) / 2) + np.log((1 + x * x) / 2) - 2 * np.arctan(x) + np.pi / 2, 2 * np.log((1 + x * x) / 2)
+def flujos(U, Ts, Ta, q_s=None, q_a=None, z=10.0, a=0.011):
+    ra, cpa, Le, ka, gg, nu = 1.2, 1005.0, 2.45e6, 0.4, 9.81, 1.5e-5
+    es = lambda T: 611.2 * np.exp(17.67 * T / (T + 243.5))
+    q_s = 0.98 * 0.622 * es(Ts) / 1.013e5; q_a = 0.8 * 0.622 * es(Ta) / 1.013e5
+    ust, ze = 0.035 * U, 0.0
+    for i in range(60):
+        z0 = a * ust**2 / gg + 0.11 * nu / ust; zt = min(1.1e-4, 5.5e-5 * (z0 * ust / nu)**-0.6)
+        pm, ph = psi(ze); Ug = np.hypot(U, 0.2)                          # ráfaga mínima para que no se anule el viento
+        ust = ka * Ug / (np.log(z / z0) - pm); ct = ka / (np.log(z / zt) - ph)
+        tst, qst = -ct * (Ts - Ta - 0.0098 * z), -ct * (q_s - q_a)
+        ze = np.clip(ka * gg * z / (ust**2 * (Ta + 273.15)) * (tst + 0.61 * (Ta + 273.15) * qst), -20, 5)
+    return dict(CD=(ust / Ug)**2 * 1e3, CH=ust * ct / Ug * 1e3, tau=ra * ust**2, Hs=-ra * cpa * ust * tst, Hl=-ra * Le * ust * qst, zL=ze)
+print("  U (m/s)  mar − aire (°C)    z/L     1000·C_D  1000·C_H   τ (N/m²)   sensible   latente (W/m²)")
+for U in (3, 8, 15):
+    for dT in (-2, 1, 6):
+        r = flujos(U, 20.0, 20.0 - dT); print(f"  {U:5d}      {dT:+5d}         {r['zL']:+7.3f}    {r['CD']:6.2f}    {r['CH']:6.2f}     {r['tau']:6.3f}    {r['Hs']:7.1f}   {r['Hl']:7.1f}")
+</textarea></div>
+
+<p>Con viento de 3 m/s, el coeficiente de arrastre cambia casi tres veces entre un aire 2 °C más cálido que el mar y uno 6 °C más frío. Con 15 m/s, el cambio es menor que el 10 %, porque la turbulencia mecánica domina. También se ve el efecto de Charnock: el coeficiente neutro crece con el viento, y el esfuerzo crece más rápido que su cuadrado. El flujo latente supera al sensible en todos los casos con mar más cálido. Los algoritmos en uso siguen esta misma estructura, con funciones y rugosidades ajustadas a mediciones.</p>
 
 <h2 id="luz">La luz dentro del agua</h2>
 
@@ -264,6 +302,52 @@ for h in [5, 10, 20, 50]:
 
 <p>Este balance es incompleto a propósito. En el océano real, la capa de mezcla también cambia de espesor: el viento y el enfriamiento la profundizan y arrastran agua más fría de abajo, y el calentamiento la reestratifica (módulo 02). Además, las corrientes traen o se llevan calor, el término \(Q_V\) de Stewart, que sobre las corrientes de frontera oeste es tan grande como los flujos de superficie.</p>
 
+<h2 id="kt">Cuánto se hunde la capa de mezcla: Kraus y Turner</h2>
+
+<p>El balance de calor dice cuánta energía entra, no en qué espesor se reparte. Kraus y Turner (1967) añadieron un segundo balance, el de energía mecánica (DPO, secc. S7.4.1 del suplemento). Una capa mezclada de espesor \(h\) y temperatura \(T\), sobre agua de temperatura \(T_b\), tiene más energía potencial cuanto más honda sea su agua ligera. Para enfriar la superficie o para profundizar la capa hay que trabajar contra la gravedad o a favor de ella:</p>
+
+$$h\frac{dT}{dt}=\frac{Q}{\rho c_p}-w_e\,(T-T_b), \qquad \underbrace{\tfrac12 g\alpha h\,(T-T_b)\,w_e}_{\text{trabajo para incorporar agua fría}} = \underbrace{m\,u_*^3}_{\text{viento}}-\underbrace{\frac{g\alpha h}{2\rho c_p}\,Q}_{\text{flotabilidad}},$$
+
+<p>donde \(w_e=dh/dt\) si es positiva. Hay dos regímenes. Si el segundo miembro es positivo, la capa se profundiza. Si el calentamiento es tan fuerte que el viento no alcanza a repartirlo, no hay incorporación, y la capa se retira al espesor en que los dos términos se igualan:</p>
+
+$$h_{MO}=\frac{2m\,\rho c_p\,u_*^3}{g\alpha\,Q}.$$
+
+<p>Es la longitud de Monin–Obukhov del océano. Primavera y otoño no son simétricos: la capa se retira en días, dejando agua cálida atrapada debajo, y se profundiza en meses, porque debe gastar trabajo en cada metro.</p>
+
+<div class="py" data-titulo="el ciclo anual de la capa de mezcla"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+rk, ck, al, gk, mk = 1025.0, 3990.0, 2e-4, 9.81, 0.6
+def anual(viento=1.0, Qm=100.0, anios=4):
+    dz = 1.0; z = np.arange(0.5, 300); T = 12 - 0.015 * z; dt = 6 * 3600.0; n = int(365.25 * 4); sal = []
+    h = 100.0
+    for i in range(n * anios):
+        d = i / 4 % 365.25; Q = Qm * np.sin(2 * np.pi * (d - 80) / 365.25)          # calentamiento máximo en junio
+        ust = viento * 0.011 * (1 + 0.25 * np.cos(2 * np.pi * d / 365.25))
+        T[0] += Q * dt / (rk * ck * dz)
+        energia = mk * ust**3 * dt * 2 / (gk * al)                                    # trabajo disponible, en °C·m²
+        # mezcla desde arriba mientras alcance la energía (el enfriamiento la aporta, el calentamiento la consume)
+        S = np.cumsum(T); k = 1
+        cK = np.cumsum((2 * np.arange(300) + 1) * T); kk = np.arange(1, 301)
+        costos = S * kk - cK                                                            # °C·m²: positivo si hay que trabajar
+        cabe = costos &lt;= energia; k = 300 if cabe.all() else int(np.argmin(cabe)); k = max(k, 1)
+        T[:k] = S[k - 1] / k; T += dt * 1e-5 * np.gradient(np.gradient(T)); h = k
+        if i &gt;= n * (anios - 1): sal.append((d, T[0], h, T[60], np.sum(T - 12 + 0.015 * z)))
+    return np.array(sal)
+r = anual(); d = r[:, 0]
+print(f"espesor: máximo {r[:, 2].max():.0f} m (día {d[r[:, 2].argmax()]:.0f}) · mínimo {r[:, 2].min():.0f} m (día {d[r[:, 2].argmin()]:.0f})")
+print(f"temperatura superficial: máxima {r[:, 1].max():.1f} °C (día {d[r[:, 1].argmax()]:.0f}) · mínima {r[:, 1].min():.1f} °C (día {d[r[:, 1].argmin()]:.0f})")
+print(f"a 60 m: máxima {r[:, 3].max():.1f} °C el día {d[r[:, 3].argmax()]:.0f}")
+print(f"h_MO con Q = 100 W/m² y u* = 0.83 cm/s: {2 * mk * rk * ck * 0.00825**3 / (gk * al * 100):.0f} m")
+for v in (0.8, 1.2):
+    q = anual(v); print(f"viento ×{v}: capa mínima {q[:, 2].min():.0f} m, máxima {q[:, 2].max():.0f} m · amplitud anual de la superficie {q[:, 1].max() - q[:, 1].min():.1f} °C (antes {r[:, 1].max() - r[:, 1].min():.1f})")
+fig, ax = plt.subplots(2, 1, figsize=(7.2, 4.6), sharex=True); ax[0].plot(d, r[:, 1], label="superficie"); ax[0].plot(d, r[:, 3], label="60 m"); ax[0].legend(); ax[0].set_ylabel("°C")
+ax[1].plot(d, r[:, 2]); ax[1].invert_yaxis(); ax[1].set_ylabel("espesor (m)"); ax[1].set_xlabel("día del año"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>La asimetría aparece sola: la capa se retira a poco más de 10 m en junio, en cuanto el calentamiento supera al viento, y necesita hasta febrero para llegar a su máximo. La superficie es más cálida unos dos meses después del solsticio y más fría cerca del equinoccio de marzo, cuando el flujo de calor cambia de signo. A 60 m, en cambio, el agua más cálida llega en diciembre, no por el sol, sino porque la capa que se profundiza le lleva el calor del verano.</p>
+<p>El viento manda en la amplitud: con un 20 % menos, el ciclo anual de la superficie crece casi la mitad, porque el mismo calor se reparte en menos agua. El modelo exagera dos cosas. Deposita todo el calor en el primer metro, aunque la luz penetra (sección anterior), y convierte en profundización toda la energía de la convección invernal, cuando se aprovecha solo una fracción.</p>
+
 <h2 id="practica">Práctica</h2>
 
 <div class="ej"><span class="t">Ejercicio 1 · Un invernadero de dos capas (OCN 620, tarea 1)</span>
@@ -309,6 +393,22 @@ E = 175 * anio / Lv
 print(f"masa evaporada: {E:.0f} kg/m² por año · espesor: {E / 1000:.1f} m (con 1000 kg/m³)")
 </textarea></div>
 <p>Unos 2200 kg/m², más de 2 m de agua por año. La solución del curso redondea el año a \(3\times10^7\) s y obtiene 2 m. Es del orden de los 200 cm/año que DPO da para los alisios: esas regiones serían mucho más saladas si las corrientes no trajeran agua más dulce.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 4 · El océano integra el ruido</span>
+<p>La atmósfera cambia cada pocos días, pero la temperatura superficial tiene anomalías que duran meses. Usa \(dT'/dt=-\lambda T'+q(t)\), con \(q\) ruido blanco. (a) Demuestra que el espectro es \(S_T=S_q/(\omega^2+\lambda^2)\). (b) Si la capa mide 50 m y pierde 20 W/m² por cada grado de anomalía, ¿cuál es el tiempo de memoria?</p>
+<details><summary>Ver solución</summary>
+<p>(a) La transformada de Fourier da \((i\omega+\lambda)\hat T=\hat q\); se toma el módulo al cuadrado. Para \(\omega\gg\lambda\) el espectro cae como \(\omega^{-2}\), y para \(\omega\ll\lambda\) es plano. Es un espectro rojo sin que ningún proceso lento lo cause. Esta es la idea del clima estocástico de Hasselmann.</p>
+<div class="py" data-titulo="solución: memoria de la capa de mezcla"><textarea>
+import numpy as np
+lam_h = 20 / (1025 * 3990 * 50.0); print(f"(b) memoria 1/λ = {1 / lam_h / 86400:.0f} días")
+rng = np.random.default_rng(1); n = 200000; a = np.exp(-lam_h * 86400); T = np.zeros(n); r = rng.normal(size=n)
+for i in range(1, n): T[i] = a * T[i - 1] + r[i]
+seg = T.reshape(100, 2000); P = (np.abs(np.fft.rfft(seg - seg.mean(1, keepdims=True)))**2).mean(0); w = 2 * np.pi * np.fft.rfftfreq(2000, 86400.0)
+i1, i2 = np.searchsorted(w, [3 * lam_h, 20 * lam_h]); print(f"pendiente del espectro por encima de λ: {np.polyfit(np.log(w[i1:i2]), np.log(P[i1:i2]), 1)[0]:.2f} (teoría → −2)")
+</textarea></div>
+<p>(b) Unos cuatro meses. Una anomalía que dura un trimestre no necesita una explicación especial: es lo que hace una capa de agua con ruido atmosférico. Cualquier hipótesis sobre variabilidad oceánica debe compararse con este punto de partida, no con ruido blanco.</p>
 </details>
 </div>
 

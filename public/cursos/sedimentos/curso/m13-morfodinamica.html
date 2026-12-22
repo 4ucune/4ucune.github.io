@@ -24,6 +24,7 @@
     <li><a href="#exner">La ecuación de Exner</a></li>
     <li><a href="#celeridad">Ondas de fondo</a></li>
     <li><a href="#cuasiestatico">La aproximación cuasiestacionaria</a></li>
+    <li><a href="#acoplado">El sistema acoplado</a></li>
     <li><a href="#escalas">Escalas de tiempo y espacio</a></li>
     <li><a href="#bruun">La regla de Bruun</a></li>
     <li><a href="#critica">La crítica</a></li>
@@ -61,6 +62,33 @@ $$\frac{\partial\eta}{\partial t} + c_b\frac{\partial\eta}{\partial x} = 0, \qqu
 <h2 id="cuasiestatico">La aproximación cuasiestacionaria</h2>
 <p>Como el fondo cambia mucho más despacio que el flujo, en la práctica se resuelve el flujo con el fondo congelado, se calcula el transporte, se actualiza el fondo con Exner y se repite. Es la <strong>aproximación cuasiestacionaria</strong>, y la usan todos los modelos morfodinámicos del bloque de modelación (módulos 14 a 16). Su límite aparece cuando las dos escalas se acercan, como en flujos supercríticos o con transporte muy intenso.</p>
 <p>La aproximación permite además un truco: si el fondo cambia poco en un ciclo de marea, se puede multiplicar el cambio de fondo de cada paso de tiempo hidrodinámico por un factor, el <strong>factor de aceleración morfológica</strong> (MORFAC), y simular décadas de morfología con meses de hidrodinámica. El módulo 16 discute cuándo es legítimo.</p>
+
+<h2 id="acoplado">Agua y fondo a la vez: las tres velocidades características</h2>
+
+<p>La aproximación cuasiestacionaria se puede juzgar con el sistema completo. Son tres ecuaciones, continuidad, momento y Exner, para \(h\), \(u\) y \(\eta\). Sin fricción,</p>
+
+$$\frac{\partial}{\partial t}\begin{pmatrix}h\\u\\\eta\end{pmatrix}+\begin{pmatrix}u&h&0\\g&u&g\\0&D&0\end{pmatrix}\frac{\partial}{\partial x}\begin{pmatrix}h\\u\\\eta\end{pmatrix}=0, \qquad D=\frac{1}{1-p}\frac{dq_s}{du}=\frac{b\,q_s}{(1-p)u}.$$
+
+<p>Las perturbaciones viajan con los valores propios \(\lambda\) de la matriz, que cumplen</p>
+
+$$\lambda\left[(u-\lambda)^2-gh\right]+gD\,(u-\lambda)=0.$$
+
+<p>Con \(D\) pequeño, dos raíces son las ondas de gravedad, \(u\pm\sqrt{gh}\), y la tercera es lenta. Despreciando \(\lambda\) frente a \(u\),</p>
+
+$$\lambda_b\approx\frac{b\,q_s}{(1-p)\,h}\,\frac{1}{1-Fr^2}, \qquad Fr^2=\frac{u^2}{gh}.$$
+
+<p>Es la celeridad de la sección anterior, corregida por el Froude: el término que faltaba es la deformación de la superficie libre. Con \(Fr\gt1\) cambia de signo, y las formas del lecho migran aguas <em>arriba</em>: son las antidunas. En \(Fr=1\) la aproximación da infinito. El sistema completo no: ahí el agua y el fondo dejan de tener escalas separadas.</p>
+
+<div class="py" data-titulo="velocidades características del agua y del fondo"><textarea>
+import numpy as np
+ga, ha, ba, pa = 9.81, 2.0, 5.0, 0.4
+def raices(Fr, conc): u = Fr * np.sqrt(ga * ha); q = conc * u * ha; D = ba * q / ((1 - pa) * u); return np.sort(np.linalg.eigvals(np.array([[u, ha, 0], [ga, u, ga], [0, D, 0]]))), ba * q / ((1 - pa) * ha), u
+print("  Fr     qs/qw      velocidades exactas (m/s)              onda de fondo: exacta    cuasiestacionaria con Fr    sin Fr")
+for Fr, c in ((0.2, 1e-5), (0.5, 1e-4), (0.8, 1e-3), (0.98, 1e-3), (1.0, 1e-3), (1.02, 1e-3), (1.5, 1e-3)):
+    l, cb, u = raices(Fr, c); real = l[np.abs(l).argmin()].real; print(f" {Fr:.2f}    {c:.0e}    " + "  ".join(f"{x.real:8.4f}" for x in l) + f"              {real:9.5f}               " + (f"{cb / (1 - Fr**2):9.5f}" if Fr != 1 else "  infinito") + f"           {cb:.5f}")
+</textarea></div>
+
+<p>Hasta \(Fr=0.5\), donde están casi todos los ríos y estuarios de llanura, la fórmula simple con la corrección de Froude es exacta. Sin ella, el error ya es del 25 %. Con \(Fr=0.8\) la aproximación falla un 10 %, y cerca de 1 no sirve. Las raíces siguen siendo reales y distintas al pasar por \(Fr=1\), así que el problema está bien planteado. Lo que deja de funcionar es resolver el agua y el fondo por separado: un modelo desacoplado puede volverse inestable en flujo casi crítico, por pequeño que sea el paso de tiempo.</p>
 
 <h2 id="escalas">Escalas de tiempo y espacio</h2>
 <p>De Vriend (1991) planteó el problema de fondo de la morfodinámica costera: los procesos que mueven el sedimento actúan a escalas cortas (olas, mareas, tormentas), pero lo que interesa a la gestión costera es el comportamiento a escalas de decenas de kilómetros y de décadas o siglos (p. 727). Las escalas de tiempo involucradas cubren por lo menos diez órdenes de magnitud, desde la turbulencia hasta la evolución geológica (fig. 2, p. 729), y no es evidente cómo los procesos cortos producen el comportamiento largo (p. 728). El efecto que interesa suele ser un residuo débil de una señal muy ruidosa (p. 729).</p>

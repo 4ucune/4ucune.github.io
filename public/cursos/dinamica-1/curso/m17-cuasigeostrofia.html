@@ -24,12 +24,14 @@
     <li><a href="#unacapa">Cuasigeostrofía en aguas someras</a></li>
     <li><a href="#inversion">La vorticidad potencial y su inversión</a></li>
     <li><a href="#continua">Estratificación continua y dos capas</a></li>
+    <li><a href="#omega">La ecuación omega</a></li>
     <li><a href="#ondas">Ondas de Rossby en un fluido estratificado</a></li>
     <li><a href="#mecanismo">Inestabilidad baroclínica: el mecanismo</a></li>
     <li><a href="#phillips">El problema de Phillips</a></li>
     <li><a href="#beta">El efecto beta y la cizalla mínima</a></li>
     <li><a href="#eady">El problema de Eady</a></li>
     <li><a href="#simulacion">Una simulación de dos capas</a></li>
+    <li><a href="#turbulencia">Turbulencia geostrófica</a></li>
     <li><a href="#oceano">Escalas en el océano y en la atmósfera</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas analíticos</a></li>
@@ -141,6 +143,38 @@ $$\frac{\partial^2\psi}{\partial z^2}\bigg|_1 \approx \frac{\psi_0 - 2\psi_1 + \
 <p>La estratificación discretizada es \(N^2 \approx (g/\rho_0)(\rho_2 - \rho_1)/(H/2) = 2g'/H\). Con el radio de deformación baroclínico \(R = \sqrt{g'H}/(2f_0)\) (C-R, ec. 17.34), el coeficiente vale \(4f_0^2/(N^2H^2) = 1/(2R^2)\), y las vorticidades potenciales de cada capa son (C-R, ec. 17.36)</p>
 $$q_1 = \nabla^2\psi_1 + \frac{\psi_2 - \psi_1}{2R^2} + \beta y, \qquad q_2 = \nabla^2\psi_2 - \frac{\psi_2 - \psi_1}{2R^2} + \beta y,$$
 <p>cada una conservada por el flujo geostrófico de su capa. Es la versión cuasigeostrófica del modelo de dos capas del módulo 10; para espesores distintos, el coeficiente de la capa \(i\) es \(f_0^2/(g'H_i)\) (Vallis, ec. 5.85). La interfase se desplaza \(a = f_0(\psi_2 - \psi_1)/g'\) (C-R, ec. 17.38).</p>
+
+<h2 id="omega">La velocidad vertical que la geostrofía exige: ecuación omega</h2>
+
+<p>En la teoría cuasigeostrófica la velocidad vertical no desaparece: es pequeña y está determinada. La advección geostrófica rompe por sí sola el viento térmico, y \(w\) es exactamente la que lo restablece. Se ve bien sin \(\beta\). El momento y la flotabilidad cumplen</p>
+
+$$D_gu=f_0v_a, \quad D_gv=-f_0u_a, \quad D_gb=-N^2w, \qquad D_g=\partial_t+\vec u_g\cdot\nabla.$$
+
+<p>Se deriva la tercera respecto de \(x\) y la segunda respecto de \(z\), multiplicada por \(f_0\). El viento térmico, \(f_0\partial_zv=\partial_xb\), dice que los dos resultados deben ser iguales. La advección produce \(Q_1\) en uno y \(-Q_1\) en el otro, y queda</p>
+
+$$N^2\partial_xw-f_0^2\partial_zu_a=2Q_1, \qquad N^2\partial_yw-f_0^2\partial_zv_a=2Q_2, \qquad \vec Q=-\left(\partial_x\vec u_g\cdot\nabla b,\ \partial_y\vec u_g\cdot\nabla b\right).$$
+
+<p>La divergencia, con \(\nabla\cdot\vec u_a=-\partial_zw\), da la <strong>ecuación omega</strong>:</p>
+
+$$\boxed{\;N^2\nabla_h^2w+f_0^2\,\partial_{zz}w=2\nabla\cdot\vec Q\;}$$
+
+<p>Es una ecuación elíptica: basta una fotografía de la densidad para calcular \(w\), sin derivadas en el tiempo. Así se estima en el mar la velocidad vertical, que no se puede medir directamente. El vector \(\vec Q\) también mide la <strong>frontogénesis</strong>: \(D_g|\nabla b|^2/2=\vec Q\cdot\nabla b\), sin contar el efecto de \(w\).</p>
+
+<div class="py" data-titulo="circulación vertical en un frente que se intensifica"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+fo, N2o, al_, db, Lo_, Do = 1e-4, 1e-5, 1e-5, 2e-3, 8e3, 100.0                                       # confluencia u = −αx, v = αy; frente b(x, z)
+nxo, nzo, Lx_, Hz = 256, 121, 240e3, 600.0; xo = (np.arange(nxo) - nxo // 2) * Lx_ / nxo; zo_ = np.linspace(-Hz, 0, nzo); dz_ = zo_[1] - zo_[0]; k_ = 2 * np.pi * np.fft.rfftfreq(nxo, Lx_ / nxo)
+bx = db / (2 * Lo_) / np.cosh(xo[:, None] / Lo_)**2 * np.exp(zo_ / Do); Q1 = al_ * bx; der = lambda q: np.fft.irfft(1j * k_[:, None] * np.fft.rfft(q, axis=0), nxo, axis=0)
+D2 = (np.eye(nzo - 2, k=1) + np.eye(nzo - 2, k=-1) - 2 * np.eye(nzo - 2)) / dz_**2; R = np.fft.rfft(2 * der(Q1), axis=0)[:, 1:-1]
+Wk = np.linalg.solve(fo**2 * D2 - N2o * k_[:, None, None]**2 * np.eye(nzo - 2), R[..., None])[..., 0]; wo = np.zeros((nxo, nzo)); wo[:, 1:-1] = np.fft.irfft(Wk, nxo, axis=0)
+i, j = np.unravel_index(wo.argmax(), wo.shape); print(f"w máxima {wo.max() * 86400:.0f} m/día a {xo[i] / 1e3:.0f} km en el lado ligero, a {-zo_[j]:.0f} m; mínima {wo.min() * 86400:.0f} m/día en el lado denso")
+wz = np.gradient(wo, dz_, axis=1); ua = np.fft.irfft(np.where(k_[:, None] &gt; 0, np.fft.rfft(-wz, axis=0) / (1j * np.maximum(k_, 1e-12)[:, None]), 0), nxo, axis=0); res = N2o * der(wo) - fo**2 * np.gradient(ua, dz_, axis=1) - 2 * (Q1 - Q1.mean(0))
+print(f"comprobación del viento térmico (residuo / 2Q): {np.abs(res[:, 5:-5]).max() / np.abs(2 * Q1).max():.3f}"); print(f"el gradiente en superficie (w = 0) se duplica en {np.log(2) / al_ / 86400:.1f} días · a {-zo_[j]:.0f} m, w compensa el {100 * (N2o * der(wo))[nxo // 2, j] / Q1[nxo // 2, j]:.0f} % de la frontogénesis")
+plt.figure(figsize=(6.6, 3.4)); c = plt.contourf(xo / 1e3, zo_, wo.T * 86400, 21, cmap="RdBu_r"); plt.colorbar(c, label="w (m/día)"); plt.contour(xo / 1e3, zo_, (np.cumsum(bx, 0) * Lx_ / nxo + N2o * zo_).T, 12, colors="k", linewidths=0.6); plt.xlim(-60, 60); plt.xlabel("km (agua ligera a la derecha)"); plt.ylabel("m"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El agua ligera sube y la densa baja, a unos 6 m por día. La circulación es directa: convierte energía potencial en cinética y se opone a la frontogénesis. A 130 m compensa cerca de la mitad, pero en la superficie \(w=0\), así que nada la frena, y el gradiente se duplica en menos de un día. Por eso los frentes más intensos están en la superficie. Cuando el número de Rossby del frente llega a 1, la teoría cuasigeostrófica deja de ser válida, y la circulación real es más intensa y asimétrica: el hundimiento se concentra en el lado denso. Esta es una de las vías por las que el agua de la superficie y sus nutrientes se comunican con la termoclina.</p>
 
 <h2 id="ondas">Ondas de Rossby en un fluido estratificado</h2>
 <p><strong>Linealizamos</strong> la ecuación continua alrededor del reposo, con \(N\) constante (C-R, ec. 16.35):</p>
@@ -406,6 +440,40 @@ for j, (pp, nom) in enumerate([(p1, 'ψ1 (arriba)'), (p2, 'ψ2 (abajo)')]):
 plt.tight_layout(); plt.show()
 </textarea></div>
 <p>Los modos 3 a 6 crecen a la tasa que predice la teoría lineal hasta la tercera o cuarta cifra: el modo \(n = 4\), en el máximo teórico, crece con \(\sigma = 0.4142\). El modo \(n = 7\), con \(kR = 1.13 > 1\), no crece por sí mismo: mientras es pequeño, su energía solo oscila, porque sus dos ondas son neutras y su suma bate; en \(t = 10\) es 2.4 veces la inicial, mientras que la del modo 4 se ha multiplicado por \(e^{2\times0.414\times10} \approx 4000\). Más tarde sí aumenta, pero no por inestabilidad: cuando los modos 3 y 4 ya son grandes, el término no lineal \(J(\psi, q)\) los combina y transfiere energía al número de onda \(3 + 4 = 7\). Es el comienzo de la fase no lineal, que la teoría lineal no describe. El desfase entre las capas del modo \(n = 4\) sale de \(65.5^\circ\), el mismo que da la teoría. En los mapas, los remolinos de la capa superior aparecen desplazados respecto a los de abajo, y su tamaño es de algunos radios de deformación.</p>
+
+<h2 id="turbulencia">Lo que pasa después: turbulencia geostrófica</h2>
+
+<p>La inestabilidad crea remolinos del tamaño del radio de deformación, y los remolinos interactúan. En tres dimensiones la energía baja hacia escalas pequeñas (módulo 13). Aquí va al revés. La razón es que el flujo cuasibidimensional conserva dos cantidades: la energía y la <strong>enstrofia</strong>, \(\tfrac12\overline{\zeta^2}\), porque no hay estiramiento de vórtices. En términos del número de onda, la segunda es \(K^2\) veces la primera.</p>
+
+<p>Supongamos que la energía \(E\) está en \(K\) y se reparte entre \(K/2\) y \(2K\). Las dos conservaciones dan</p>
+
+$$E_1+E_2=E, \qquad \frac{K^2}{4}E_1+4K^2E_2=K^2E \quad\Rightarrow\quad E_1=\tfrac45E, \quad E_2=\tfrac15E.$$
+
+<p>El 80 % de la energía pasa a la escala grande, y el 80 % de la enstrofia, a la pequeña. Es la <strong>cascada inversa</strong> de energía. ¿Hasta dónde llega? Los remolinos crecen y se vuelven lentos, hasta que su frecuencia, \(UK\), se iguala con la de las ondas de Rossby, \(\beta/K\). Eso ocurre en la <strong>escala de Rhines</strong>:</p>
+
+$$K_\beta=\sqrt{\beta/U}.$$
+
+<p>Las ondas de Rossby no tienen frecuencia cuando \(k=0\), así que la energía escapa de ellas hacia los flujos zonales. El resultado son <strong>chorros</strong> alternados hacia el este y el oeste, como los de Júpiter y los que se detectan en el océano (Cushman-Roisin y Beckers, 2011, secc. 18.3).</p>
+
+<div class="py" data-titulo="turbulencia bidimensional con y sin β"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+nt_ = 96; kx = np.fft.rfftfreq(nt_, 1 / nt_); ky = np.fft.fftfreq(nt_, 1 / nt_)[:, None]; K2 = kx**2 + ky**2; iK2 = np.where(K2 &gt; 0, 1 / np.maximum(K2, 1), 0); filtro = (np.abs(kx) &lt; nt_ / 3) &amp; (np.abs(ky) &lt; nt_ / 3); peso = np.where((kx == 0) | (kx == nt_ / 2), 1, 2)
+def corre2(beta, T=12, dt=0.004, K0=14):
+    rng = np.random.default_rng(4); z = np.fft.rfft2(rng.normal(size=(nt_, nt_))) * np.exp(-(np.sqrt(K2) - K0)**2 / 8); en = lambda z: (peso * np.abs(z)**2 * iK2).sum() / nt_**4; z *= 1 / np.sqrt(en(z)); z0 = z
+    visc = np.exp(-15 * (K2 / (nt_ / 3)**2)**3 * dt); lin = np.exp(1j * beta * kx * iK2 * dt); g1 = None; inv = np.fft.irfft2
+    for i in range(int(T / dt)):
+        p = -z * iK2; u, v = inv(-1j * ky * p), inv(1j * kx * p); q = inv(z); g = -1.0 * filtro * (1j * kx * np.fft.rfft2(u * q) + 1j * ky * np.fft.rfft2(v * q))
+        z = lin * visc * (z + dt * (1.5 * g - 0.5 * lin * g1 if i else g)); g1 = g                        # β y viscosidad, exactas; advección, Adams–Bashforth
+    E = lambda z: peso * np.abs(z)**2 * iK2; kc = lambda z: (E(z) * np.sqrt(K2)).sum() / E(z).sum(); zonal = E(z)[:, 0].sum() / E(z).sum(); ens = lambda z: (peso * np.abs(z)**2).sum()
+    return inv(z), inv(-1j * ky * -z * iK2).mean(1), kc(z0), kc(z), en(z), ens(z) / ens(z0), zonal
+fig, ax = plt.subplots(1, 3, figsize=(10.5, 3.4)); print("  β     K medio: inicial → final    energía restante   enstrofia restante   energía en flujo zonal    K de Rhines")
+for a, be_ in zip(ax, (0.0, 30.0)):
+    q, U, k0, k1, e, s, zo = corre2(be_); print(f" {be_:4.0f}          {k0:4.1f} → {k1:4.1f}                {100 * e:.0f} %               {100 * s:.0f} %                  {100 * zo:.0f} %               " + (f"{np.sqrt(be_ / np.sqrt(e)):.1f}" if be_ else "—")); m = 3 * q.std(); a.imshow(q, cmap="RdBu_r", vmin=-m, vmax=m, origin="lower"); a.set_title(f"vorticidad, β = {be_:.0f}"); a.axis("off"); ax[2].plot(U, np.arange(nt_), label=f"β = {be_:.0f}")
+ax[2].legend(); ax[2].set_title("flujo zonal medio"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Sin \(\beta\), el número de onda medio baja de 14 a menos de 3: los remolinos se fusionan hasta llenar la cuenca. La energía se conserva en más de la mitad, mientras que la enstrofia se pierde casi toda, porque va a escalas pequeñas donde actúa la viscosidad. Con \(\beta\), el crecimiento se detiene antes, en 4.6, del orden de la escala de Rhines, y la fracción de energía en el flujo zonal es mayor. En una simulación que decae los chorros son débiles. Con un forzamiento continuo, como el de la inestabilidad baroclínica, se vuelven persistentes.</p>
 
 <h2 id="oceano">Escalas en el océano y en la atmósfera</h2>
 <p><strong>Ejemplos.</strong> Tomamos un océano de dos capas iguales con \(H = 1000\) m y \(g' = 0.01\) m/s² a 35° (\(N = \sqrt{2g'/H} = 4.5\times10^{-3}\) s\(^{-1}\)), con una diferencia de velocidad de 10 cm/s. Para la atmósfera, \(H = 10\) km y \(N = 10^{-2}\) s\(^{-1}\), es decir \(g' = N^2H/2 = 0.5\) m/s², a 45°, con 20 m/s. Son valores ilustrativos; con ellos (bloque de abajo):</p>

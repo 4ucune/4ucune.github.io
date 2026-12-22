@@ -25,7 +25,9 @@
     <li><a href="#pdf">Densidad y distribución</a></li>
     <li><a href="#normal">La distribución normal</a></li>
     <li><a href="#rayleigh">Alturas de ola: Rayleigh</a></li>
+    <li><a href="#verosimilitud">Máxima verosimilitud</a></li>
     <li><a href="#conjunta">Dos variables: covarianza y correlación</a></li>
+    <li><a href="#extremos">Valores extremos</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
 </nav>
@@ -189,6 +191,40 @@ plt.show()
 
 <p>¿Y la ola más alta? En un registro de \(N\) olas, la altura máxima esperada crece lentamente con \(N\): aproximadamente \(H_{max} \approx H_s\sqrt{\ln N / 2}\). Para unas mil olas (unas tres horas de oleaje de 10 s) da \(H_{max} \approx 1.86\,H_s\), un factor muy usado en diseño de estructuras. Pero el máximo de una muestra es a su vez una variable aleatoria, y con mucha dispersión: en un registro concreto puede quedar bastante por debajo o por encima. El ejercicio 3 lo comprueba.</p>
 
+<h2 id="verosimilitud">Ajustar una distribución: máxima verosimilitud</h2>
+
+<p>¿Cómo se eligen los parámetros \(\theta\) de una distribución a partir de los datos? El método general es buscar los que hacen más probable lo que se observó. Con datos independientes, la <strong>verosimilitud</strong> es \(L(\theta)=\prod p(x_i;\theta)\), y se maximiza su logaritmo \(\ell\) (Thomson y Emery, 2014, secc. 3.11). Para la Rayleigh de la sección anterior,</p>
+
+$$\ell(\sigma)=\sum_i\left[\ln\frac{H_i}{4\sigma^2}-\frac{H_i^2}{8\sigma^2}\right], \qquad \frac{d\ell}{d\sigma}=0 \;\Rightarrow\; \hat\sigma^2=\frac{1}{8N}\sum H_i^2.$$
+
+<p>El estimador resulta ser la altura cuadrática media, no la altura media ni la significante. Lo que hace valioso al método es que también da el error. Cerca del máximo, \(\ell\) es una parábola, y cuanto más aguda sea, mejor definido queda el parámetro. Para \(N\) grande,</p>
+
+$$\operatorname{var}(\hat\theta)\to\frac{1}{I(\theta)}, \qquad I(\theta)=-E\!\left[\frac{d^2\ell}{d\theta^2}\right].$$
+
+<p>\(I\) es la <strong>información de Fisher</strong>, y \(1/I\) es la <strong>cota de Cramér y Rao</strong>: ningún estimador insesgado puede tener menor varianza. Para la Rayleigh, \(I=4N/\sigma^2\), de modo que el error relativo de \(\hat\sigma\) es \(1/(2\sqrt N)\).</p>
+
+<div class="py" data-titulo="eficiencia de tres estimadores y ajuste de una Weibull"><textarea>
+import numpy as np
+from scipy.optimize import minimize_scalar
+rng = np.random.default_rng(11); sg = 0.5; Nv, rep = 200, 4000
+Hv = sg * 2 * np.sqrt(-2 * np.log(rng.uniform(size=(rep, Nv))))            # Rayleigh con H = 2a
+ests = {"máxima verosimilitud": np.sqrt((Hv**2).mean(1) / 8), "de la altura media": Hv.mean(1) / np.sqrt(2 * np.pi),
+        "de la mediana": np.median(Hv, 1) / np.sqrt(8 * np.log(2))}
+cota = sg / (2 * np.sqrt(Nv)); print(f"cota de Cramér–Rao para N = {Nv}: {cota:.4f}")
+for n, e in ests.items(): print(f"  {n:22s} media {e.mean():.4f} · desviación {e.std():.4f} · eficiencia {(cota / e.std())**2:.2f}")
+# Weibull: F = 1 − exp[−(H/b)^k]; para cada k, el mejor b es (⟨H^k⟩)^(1/k)
+def ajuste(H):
+    ell = lambda k: -(len(H) * (np.log(k) - np.log(np.mean(H**k))) + (k - 1) * np.log(H).sum() - len(H))
+    k = minimize_scalar(ell, bounds=(0.5, 5), method="bounded").x; return k, np.mean(H**k)**(1 / k), -ell(k)
+k_, b_, l_ = ajuste(Hv[0]); l_R = np.sum(np.log(Hv[0] / (4 * ests["máxima verosimilitud"][0]**2)) - Hv[0]**2 / (8 * ests["máxima verosimilitud"][0]**2))
+print(f"Weibull ajustada a una muestra: k = {k_:.2f}, b = {b_:.3f} (Rayleigh: k = 2) · razón de verosimilitudes 2Δℓ = {2 * (l_ - l_R):.2f} (rechazar Rayleigh al 5 % si &gt; 3.84)")
+fr = np.mean([2 * (ajuste(h)[2] - np.sum(np.log(h / (np.mean(h**2) / 2)) - 1 * h**2 / np.mean(h**2))) &gt; 3.84 for h in Hv[:600]])
+print(f"rechazos falsos en 600 muestras de Rayleigh: {100 * fr:.1f} % (esperado, 5 %)")
+</textarea></div>
+
+<p>El estimador de máxima verosimilitud alcanza la cota: su eficiencia es 1 dentro del error de la simulación. El que usa la altura media necesita un 10 % más de datos para igualarlo, y el de la mediana, el doble. La mediana tiene otra virtud, la resistencia a valores erróneos, y es ese el compromiso que se está eligiendo.</p>
+<p>La Weibull generaliza la Rayleigh con un parámetro más. Siempre ajustará mejor, así que la pregunta es si mejora lo suficiente. La <strong>razón de verosimilitudes</strong> lo decide: si el modelo simple es cierto, \(2\Delta\ell\) se distribuye como \(\chi^2\) con tantos grados de libertad como parámetros añadidos. La prueba rechaza por error el 5 % de las veces, como debe.</p>
+
 <h2 id="conjunta">Dos variables: covarianza y correlación</h2>
 
 <p>Con dos variables, como las componentes \(u\) y \(v\) de una corriente, la <strong>densidad conjunta</strong> \(p(x,y)\) da la probabilidad de que el par caiga en una región del plano. Integrando sobre una de las variables se recupera la densidad <strong>marginal</strong> de la otra, \(p(x) = \int p(x,y)\,dy\). Las variables son <strong>independientes</strong> si la conjunta se factoriza: \(p(x,y) = p(x)\,p(y)\).</p>
@@ -227,6 +263,46 @@ print("matriz de covarianza:\n", np.round(C, 4))
 print(f"r(viento, corriente)       = {np.corrcoef(viento, corriente)[0, 1]:+.3f}")
 print(f"r(viento, (viento - 6)^2)  = {np.corrcoef(viento, y_cuadrado)[0, 1]:+.3f}   ← dependencia total, correlación ~0")
 </textarea></div>
+
+<h2 id="extremos">Valores extremos y periodos de retorno</h2>
+
+<p>El diseño de un muelle no depende de la media, sino de un valor que quizá nunca se haya medido. El <strong>teorema de los valores extremos</strong> juega aquí el papel del teorema del límite central. Si \(M_n\) es el máximo de \(n\) datos independientes con distribución \(F\), entonces \(P(M_n\le x)=F(x)^n\). Al crecer \(n\), y con la escala adecuada, ese límite solo puede tener una forma, la <strong>distribución generalizada de valores extremos</strong>:</p>
+
+$$G(x)=\exp\left\{-\left[1+\xi\,\frac{x-\mu}{\sigma}\right]^{-1/\xi}\right\}, \qquad \xi\to0:\ \exp\!\left[-e^{-(x-\mu)/\sigma}\right].$$
+
+<p>El signo de \(\xi\) decide la física del extremo: con \(\xi<0\) hay un tope que no se puede superar, con \(\xi=0\) (Gumbel) la cola decae como una exponencial, y con \(\xi>0\) decae como una potencia. El <strong>nivel de retorno</strong> \(x_T\), que se supera en promedio una vez cada \(T\) años, cumple \(G(x_T)=1-1/T\). La probabilidad de que se supere al menos una vez en \(n\) años es \(1-(1-1/T)^n\): el evento de 100 años tiene un 63 % de probabilidad de ocurrir en un siglo, no la certeza.</p>
+
+<p>Se ajusta a los máximos anuales por máxima verosimilitud. La dificultad es de información: treinta años de datos son treinta números.</p>
+
+<div class="py" data-titulo="nivel de retorno de 100 años con 30 años de datos"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.optimize import minimize
+rng = np.random.default_rng(21); mu_e, sg_e, xi_e = 4.0, 0.6, -0.05
+inv = lambda p, m, s, x: m + s * ((-np.log(p))**(-x) - 1) / x if abs(x) &gt; 1e-6 else m - s * np.log(-np.log(p))
+def mlog(q, x, fijo=None):
+    m, ls, xi = (q[0], q[1], q[2]) if fijo is None else (q[0], q[1], fijo); s = np.exp(ls); y = (x - m) / s
+    if abs(xi) &lt; 1e-6: return np.sum(ls + y + np.exp(-y))
+    t = 1 + xi * y
+    return 1e6 if t.min() &lt;= 0 else np.sum(ls + (1 + 1 / xi) * np.log(t) + t**(-1 / xi)) + 0.5 * (xi / 0.2)**2     # penaliza |ξ| irreal
+def gev(x, gumbel=False):
+    s = x.std() * np.sqrt(6) / np.pi; q0 = [x.mean() - 0.577 * s, np.log(s)] + ([] if gumbel else [-0.05])
+    q = minimize(mlog, q0, args=(x, 0.0 if gumbel else None), method="Nelder-Mead", options=dict(maxiter=600)).x
+    return (q[0], np.exp(q[1]), 0.0 if gumbel else q[2])
+real = inv(1 - 1 / 100, mu_e, sg_e, xi_e); print(f"nivel de 100 años verdadero: {real:.2f} m")
+for Ny in (30, 100):
+    x = inv(rng.uniform(size=Ny), mu_e, sg_e, xi_e); g = gev(x); gu = gev(x, True)
+    boot = np.array([inv(0.99, *gev(inv(rng.uniform(size=Ny), *g))) for i in range(150)])                # bootstrap paramétrico
+    print(f"{Ny:4d} años: GEV x100 = {inv(0.99, *g):.2f} (ξ = {g[2]:+.2f}) · IC 95 % [{np.percentile(boot, 2.5):.2f}, {np.percentile(boot, 97.5):.2f}] · Gumbel x100 = {inv(0.99, *gu):.2f}")
+    if Ny == 30:
+        Tr = np.logspace(0.05, 3, 80); fig, ax = plt.subplots(figsize=(6.4, 3.6)); ax.semilogx(Tr, inv(1 - 1 / Tr, *g), label="GEV"); ax.semilogx(Tr, inv(1 - 1 / Tr, *gu), "--", label="Gumbel")
+        ax.semilogx(Tr, inv(1 - 1 / Tr, mu_e, sg_e, xi_e), "k:", label="verdadera"); ax.semilogx(1 / (1 - np.arange(1, 31) / 31), np.sort(x), "o", ms=3)
+        ax.set_xlabel("periodo de retorno (años)"); ax.set_ylabel("m"); ax.legend(fontsize=8); plt.tight_layout(); plt.show()
+print("probabilidad de superar el nivel de 100 años en 50 años:", f"{1 - 0.99**50:.2f}")
+</textarea></div>
+
+<p>Con 30 años, el nivel de 100 años queda entre 5.7 y 7.8 m: dos metros de incertidumbre en una cantidad cuyo valor central es 6.8. Con un siglo de datos el intervalo se reduce, pero sigue por encima de un metro. Las dos familias ajustan igual de bien los datos y difieren al extrapolar. Publicar un periodo de retorno sin su intervalo es omitir la parte más importante del resultado.</p>
+<p>Hay dos supuestos que revisar siempre. Los máximos deben ser independientes, uno por año, y el proceso, estacionario: con un nivel del mar que sube, \(\mu\) depende del tiempo, y "el evento de 100 años" cambia de tamaño. Tomar solo el máximo anual desperdicia datos. La alternativa es usar todos los excesos sobre un umbral, que siguen una distribución de Pareto generalizada con el mismo \(\xi\).</p>
 
 <h2 id="practica">Práctica</h2>
 

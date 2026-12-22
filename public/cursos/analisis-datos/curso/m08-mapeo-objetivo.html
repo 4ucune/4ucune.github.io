@@ -24,7 +24,9 @@
     <li><a href="#estim">Estimación lineal óptima</a></li>
     <li><a href="#ruido">El ruido</a></li>
     <li><a href="#mapa">Un mapa con su error</a></li>
+    <li><a href="#corrientes">Mapear una función de corriente</a></li>
     <li><a href="#cov">¿De dónde sale la covarianza?</a></li>
+    <li><a href="#escala">Estimar la escala por verosimilitud</a></li>
     <li><a href="#escasos">Datos escasos, kriging y asimilación</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
@@ -122,6 +124,46 @@ fig.colorbar(im, ax=ax[:2], shrink=0.8); fig.colorbar(im2, ax=ax[2], shrink=0.8)
 <div class="caja"><span class="t">Diseño de experimentos</span>
 <p>Observa la fórmula del error: depende de \(\mathbf Q\) y \(\mathbf R\), que solo dependen de las posiciones de las estaciones y de la covarianza supuesta, no de los valores medidos. Por eso el error se puede calcular <em>antes</em> de medir, y sirve para diseñar dónde poner las estaciones (Gille, SIOC 221B, clase 17; Pallàs, 2013, p. 78). Lo harás en el ejercicio 2.</p></div>
 
+<h2 id="corrientes">Mapear corrientes que conserven la masa</h2>
+
+<p>Si las observaciones son velocidades, mapear \(u\) y \(v\) por separado da un campo con divergencias que el océano geostrófico no tiene. Se evita eligiendo bien la variable. Como \(u=-\partial\psi/\partial y\) y \(v=\partial\psi/\partial x\), y derivar es una operación lineal, todas las covarianzas salen de la de \(\psi\). Con \(\langle\psi\psi'\rangle=F(x-x',y-y')\) homogénea y \(\vec r=(X,Y)\) la separación,</p>
+
+$$\langle uu'\rangle=-F_{YY}, \quad \langle vv'\rangle=-F_{XX}, \quad \langle uv'\rangle=F_{XY}, \quad \langle\psi u'\rangle=F_Y, \quad \langle\psi v'\rangle=-F_X.$$
+
+<p>El signo menos de las dos primeras aparece porque una de las derivadas es respecto de \(x'\), y \(\partial/\partial x'=-\partial/\partial X\). Para \(F=\sigma_\psi^2e^{-r^2/2L^2}\),</p>
+
+$$\langle uu'\rangle=\frac{\sigma_\psi^2}{L^2}\left(1-\frac{Y^2}{L^2}\right)e^{-r^2/2L^2}.$$
+
+<p>La correlación de \(u\) es distinta a lo largo y a través de la corriente: a través se vuelve negativa a la distancia \(L\), porque el agua que pasa debe regresar. El estimador es el mismo de la sección de estimación, \(\hat\psi=\mathbf C_{\psi d}\mathbf C_{dd}^{-1}\mathbf d\), con velocidades en \(\mathbf d\). El mapa no tiene divergencia por construcción, y los datos de altura (altimetría) y de velocidad (derivadores) se combinan en un solo sistema.</p>
+
+<div class="py" data-titulo="velocidades de derivadores en un mapa sin divergencia"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+rng = np.random.default_rng(17); Lm, sp = 60.0, 1.0                                   # km; σ_ψ = 1 (unidades de ψ)
+def bloques(a, b):                                                                     # covarianzas entre (ψ, u, v) en a y en b
+    X, Y = a[:, None, 0] - b[None, :, 0], a[:, None, 1] - b[None, :, 1]; F = sp**2 * np.exp(-(X**2 + Y**2) / (2 * Lm**2))
+    FX, FY = -X / Lm**2 * F, -Y / Lm**2 * F
+    return {"pp": F, "uu": (1 / Lm**2 - Y**2 / Lm**4) * F, "vv": (1 / Lm**2 - X**2 / Lm**4) * F, "uv": X * Y / Lm**4 * F, "pu": FY, "pv": -FX}
+gx = np.linspace(0, 400, 21); XX, YY = np.meshgrid(gx, gx); red = np.column_stack([XX.ravel(), YY.ravel()]); na = len(red); nd = 45
+obs = rng.uniform(20, 380, (nd, 2)); todo = np.vstack([red, obs]); b = bloques(todo, todo)
+C_ = np.block([[b["pp"], b["pu"], b["pv"]], [b["pu"].T, b["uu"], b["uv"]], [b["pv"].T, b["uv"].T, b["vv"]]]); n3 = len(todo)
+q_ = np.linalg.cholesky(C_ + 1e-7 * np.diag(np.diag(C_))) @ rng.normal(size=3 * n3); psi, uu_, vv_ = q_[:n3], q_[n3:2 * n3], q_[2 * n3:]
+su = sp / Lm; ru = 0.2 * su; d_ = np.r_[uu_[na:], vv_[na:]] + rng.normal(0, ru, 2 * nd)
+o, g = bloques(obs, obs), bloques(red, obs)
+Cdd = np.block([[o["uu"], o["uv"]], [o["uv"].T, o["vv"]]]) + ru**2 * np.eye(2 * nd); al = np.linalg.solve(Cdd, d_)
+um = np.hstack([g["uu"], g["uv"]]) @ al; vm_ = np.hstack([g["uv"], g["vv"]]) @ al; pm_ = np.hstack([g["pu"], g["pv"]]) @ al
+sep = np.exp(-((red[:, None] - obs)**2).sum(-1) / (2 * Lm**2)); so = np.exp(-((obs[:, None] - obs)**2).sum(-1) / (2 * Lm**2)) + (ru / su)**2 * np.eye(nd)
+us, vs = sep @ np.linalg.solve(so, d_[:nd]), sep @ np.linalg.solve(so, d_[nd:])       # cada componente por separado
+f = lambda q: q.reshape(XX.shape); div = lambda u, v: (np.gradient(f(u), gx, axis=1) + np.gradient(f(v), gx, axis=0))[1:-1, 1:-1]; rot = lambda u, v: (np.gradient(f(v), gx, axis=1) - np.gradient(f(u), gx, axis=0))[1:-1, 1:-1]
+for n, u, v in [("campo verdadero", uu_[:na], vv_[:na]), ("con función de corriente", um, vm_), ("componentes por separado", us, vs)]:
+    e = np.sqrt(np.mean((u - uu_[:na])**2 + (v - vv_[:na])**2) / 2) / su; print(f"  {n:26s} error de velocidad {e:.2f} σ · divergencia/vorticidad (rms) = {div(u, v).std() / rot(u, v).std():.2f}")
+pc = pm_ - pm_.mean() + psi[:na].mean(); print(f"ψ solo a partir de velocidades: correlación con la verdadera {np.corrcoef(pm_, psi[:na])[0, 1]:.2f}")
+fig, ax = plt.subplots(1, 2, figsize=(8.2, 3.9), sharey=True); ni = np.linspace(-2.5, 2.5, 11)
+ax[0].contourf(gx, gx, f(psi[:na]), ni, cmap="RdBu_r", extend="both"); ax[0].set_title("ψ verdadera"); ax[1].contourf(gx, gx, f(pm_), ni, cmap="RdBu_r", extend="both"); ax[1].quiver(obs[:, 0], obs[:, 1], d_[:nd], d_[nd:], scale=0.6); ax[1].set_title("ψ mapeada con 45 velocidades"); ax[0].set_ylabel("km"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Con los mismos 45 datos, imponer la geometría del flujo reduce el error de 0.61 a 0.37 desviaciones. Cada componente informa sobre la otra. Por separado, el campo tiene una divergencia que alcanza un tercio de la vorticidad, y cualquier cálculo de velocidad vertical con él sería ficticio. La altura del mar se recupera con una correlación de 0.96 sin haberla medido, salvo una constante. El mismo procedimiento sirve para combinar altimetría y derivadores.</p>
+
 <h2 id="cov">¿De dónde sale la covarianza?</h2>
 
 <p>Todo depende de la covarianza supuesta. Gille (SIOC 221B, clase 17) describe varias formas de obtenerla:</p>
@@ -154,6 +196,36 @@ print(f"varianza en r = 0: {var0:.2f} (señal {A} + ruido {ruido})")
 </textarea></div>
 
 <p>Con solo 60 estaciones de una única realización del campo, la covarianza estimada cae con la separación como la verdadera, pero queda por debajo de ella y se vuelve negativa a separaciones de 90 a 170 km, donde la verdadera es prácticamente cero. Hay pocos pares a separaciones pequeñas (23 en el primer intervalo) y al restar la media de los propios datos se quita parte de la varianza. El valor en \(r = 0\) incluye el ruido, mientras que los pares separados solo ven la señal; pero aquí el salto entre ambos (de 1.05 a 0.74) es mayor que la varianza del ruido (0.1), así que no sirve para estimarla con precisión. Es un ejemplo del problema que Gille describe: con pocos datos, las estadísticas estimadas son inciertas, y el mapa hereda esa incertidumbre.</p>
+
+<h2 id="escala">Dejar que los datos elijan la covarianza</h2>
+
+<p>Ajustar a ojo una curva a las covarianzas de pares funciona con muchos datos. Con pocos, es mejor preguntar qué escala \(L\), varianza \(\sigma^2\) y ruido \(\sigma_r^2\) hacen más probables los datos que se tienen. Si el campo es gaussiano,</p>
+
+$$-2\ln p(\mathbf d|L,\sigma,\sigma_r)=\mathbf d^T\mathbf C^{-1}\mathbf d+\ln\det\mathbf C+N\ln2\pi, \qquad \mathbf C=\sigma^2\boldsymbol\rho(L)+\sigma_r^2\mathbf I.$$
+
+<p>El primer término premia el ajuste. El segundo castiga las covarianzas demasiado flexibles, que asignan probabilidad a casi cualquier conjunto de datos. El equilibrio aparece sin añadir una penalización. En la literatura de aprendizaje automático este mismo cálculo se llama <em>proceso gaussiano</em>, y \(L,\sigma,\sigma_r\) son sus hiperparámetros.</p>
+
+<div class="py" data-titulo="escala de correlación por máxima verosimilitud"><textarea>
+import numpy as np
+rng = np.random.default_rng(23); Lv, sv, rv = 40.0, 1.0, 0.3; nL = 60; Ls = np.linspace(8, 120, 57); rs = np.array([0.1, 0.2, 0.3, 0.4, 0.6, 0.8])
+def verosim(p, d):
+    D2 = ((p[:, None] - p)**2).sum(-1); V = np.zeros((len(Ls), len(rs))); S2 = V.copy()
+    for i, L in enumerate(Ls):
+        lam, Q = np.linalg.eigh(np.exp(-D2 / (2 * L**2))); a = (Q.T @ d)**2
+        for j, r in enumerate(rs):                                   # r = σ_r/σ; la varianza σ² se despeja: σ² = dᵀC⁻¹d/N
+            l = np.maximum(lam, 0) + r**2; s2 = np.mean(a / l); V[i, j] = nL * np.log(s2) + np.log(l).sum(); S2[i, j] = s2
+    return V, S2
+est = []
+for k in range(80):
+    p = rng.uniform(0, 300, (nL, 2)); D2 = ((p[:, None] - p)**2).sum(-1)
+    d = np.linalg.cholesky(sv**2 * np.exp(-D2 / (2 * Lv**2)) + 1e-9 * np.eye(nL)) @ rng.normal(size=nL) + rng.normal(0, rv, nL)
+    V, S2 = verosim(p, d); i, j = np.unravel_index(V.argmin(), V.shape); perfil = V.min(1); dentro = Ls[perfil &lt; perfil.min() + 3.84]; est.append((Ls[i], np.sqrt(S2[i, j]), rs[j], dentro[0] &lt;= Lv &lt;= dentro[-1], dentro[-1] - dentro[0]))
+est = np.array(est, float); print(f"verdaderos: L = {Lv:.0f} km, σ = {sv}, σ_r/σ = {rv} · {nL} datos en 300 × 300 km, 80 experimentos")
+print(f"L estimada: mediana {np.median(est[:, 0]):.0f} km, 90 % central entre {np.percentile(est[:, 0], 5):.0f} y {np.percentile(est[:, 0], 95):.0f} km"); print(f"σ: {np.median(est[:, 1]):.2f} · σ_r/σ: {np.median(est[:, 2]):.2f}")
+print(f"el intervalo de verosimilitud (Δ &lt; 3.84) contiene la L verdadera en el {100 * est[:, 3].mean():.0f} % de los casos; ancho medio {est[:, 4].mean():.0f} km")
+</textarea></div>
+
+<p>Con 60 datos se recuperan las tres cantidades sin sesgo apreciable. Más útil todavía es el intervalo: la curva de verosimilitud indica qué escalas son compatibles con los datos, y contiene la verdadera en el 96 % de los experimentos. Un mapa hecho con una sola \(L\) ignora esa incertidumbre, y por eso su error de mapeo suele ser optimista.</p>
 
 <h2 id="escasos">Datos escasos, kriging y asimilación</h2>
 

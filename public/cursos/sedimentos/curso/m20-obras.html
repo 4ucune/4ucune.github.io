@@ -23,6 +23,7 @@
     <li><a href="#intro">Ninguna obra crea arena</a></li>
     <li><a href="#tipos">Dos familias de obras</a></li>
     <li><a href="#espigones">Espigones y campos de espigones</a></li>
+    <li><a href="#sobrepaso">El sobrepaso de un espigón</a></li>
     <li><a href="#rompeolas">Rompeolas exentos</a></li>
     <li><a href="#muros">Muros y revestimientos</a></li>
     <li><a href="#tajamares">Tajamares en bocas y desembocaduras</a></li>
@@ -50,6 +51,29 @@ $$L_{morph} = \frac{1}{2}L_{space}\tan\theta_{cl},$$
 <p>con \(L_{space}\) el espaciamiento y \(\theta_{cl}\) el ángulo de incidencia de las olas en la profundidad de cierre. Con \(L_g\) la longitud de los espigones, el transporte de equilibrio se ajusta a (ec. 9, p. 21)</p>
 $$\frac{Q_{eq}}{Q_0} = 1 - \left(1 - Q_{geo}^*\right)\exp\left(-0.8\,\frac{L_{morph}}{L_g}\right).$$
 <p>Espigones cortos respecto del ancho de la zona de rompientes (\(Q_{geo}^*\) alto) dejan pasar casi todo el transporte, y su efecto apenas depende del espaciamiento. Espigones largos (\(Q_{geo}^*\) bajo) lo bloquean, y su efecto depende mucho del espaciamiento y del ángulo de las olas: la sensibilidad es inversamente proporcional a \(Q_{geo}^*\) (p. 13). Para que un campo existente deje pasar más arena se pueden acortar los espigones o aumentar su espaciamiento (p. 21). Los autores advierten que la relación viene de casos idealizados, sin barras, con oleaje constante y sin un gradiente de erosión previo, y que debe usarse con cautela para diseñar (p. 21).</p>
+
+<h2 id="sobrepaso">Un espigón que se llena: la arena que pasa</h2>
+
+<p>La solución de Pelnard-Considère deja de valer cuando la arena llega a la punta. En la práctica empieza a pasar mucho antes, porque parte del transporte ocurre más afuera del extremo. GENESIS (Hanson, 1989) lo representa con la profundidad en la punta, \(D_G\), frente a la profundidad hasta la que hay transporte, \(D_{LT}\): la fracción que rodea la obra es</p>
+
+$$BYP=1-\frac{D_G}{D_{LT}} \quad (D_G\lt D_{LT}), \qquad D_G=A\,(\ell-y_0)^{2/3},$$
+
+<p>con el perfil de equilibrio del módulo 11 y \(y_0\) la posición de la orilla junto al espigón. Al avanzar la orilla, \(D_G\) disminuye y pasa más arena. A largo plazo el espigón deja de retener, pero la erosión aguas abajo ya ocurrió, y no se recupera sola: el transporte que llega vuelve a ser el inicial, y nadie repone lo que faltó.</p>
+
+<div class="py" data-titulo="evolución con sobrepaso a los dos lados del espigón"><textarea>
+import numpy as np
+def espigon(ell, anios, G=0.004, al=np.radians(8), hB=8.0, A=0.1, DLT=4.0, n=240, dx=50.0):
+    y = np.zeros(2 * n); Q0 = G * hB * np.tan(al); dt = 0.4 * dx**2 / G; sal = {}; perd = 0
+    for k in range(int(anios * 365.25 * 86400 / dt) + 1):
+        Q = np.r_[Q0, Q0 - G * hB * np.diff(y) / dx, Q0]; DG = A * max(ell - y[n - 1], 0)**(2 / 3); by = max(0, 1 - DG / DLT); Q[n] = by * Q0; y = y - dt / hB * np.diff(Q) / dx; t = (k + 1) * dt / (365.25 * 86400); perd += (Q0 - Q[n]) * dt; sal[t] = (by, y[n - 1], y[n], perd)
+    return sal
+print("espigón (m)   años    sobrepaso    orilla aguas arriba / abajo (m)    arena retenida acumulada (miles de m³)    Pelnard-Considère (m)")
+for ell in (100, 200, 400):
+    s = espigon(ell, 41); tt = np.array(list(s))
+    for a in (1, 5, 15, 40): b, y1, y2, V = s[tt[np.abs(tt - a).argmin()]]; print(f"    {ell}        {a:3d}       {100 * b:3.0f} %            {y1:+5.0f} / {y2:+5.0f}                          {V / 1e3:6.0f}                               {np.sqrt(4 * 0.004 * a * 3.156e7 / np.pi) * np.tan(np.radians(8)):.0f}")
+</textarea></div>
+
+<p>Un espigón de 100 m deja pasar la mitad de la arena desde el primer año, y nunca llega a llenarse: la orilla se acerca a la punta cada vez más despacio. La solución clásica daría 356 m de avance a los 40 años, más de tres veces la longitud de la obra. El de 400 m bloquea todo durante años, y en ese tiempo la costa vecina retrocede más de 100 m. El sobrepaso no elimina el daño. Al cabo de 40 años faltan aguas abajo 1.5 millones de metros cúbicos con el espigón corto y 4.7 con el largo.</p>
 
 <h2 id="rompeolas">Rompeolas exentos</h2>
 <p>Un rompeolas exento, paralelo a la costa y fuera de la zona de rompientes, no bloquea el transporte: reduce la energía que llega a la orilla. Detrás de él, el transporte disminuye y la arena se acumula en un saliente que crece hasta que la orientación de la orilla equilibra el transporte de un lado al otro (Dean y Dalrymple, 2002, pp. 394-395). Si el saliente llega al rompeolas, se forma un <strong>tómbolo</strong>. Un análisis simple de difracción da la condición: con olas normales, el tómbolo se forma si la distancia del rompeolas a la orilla \(y_B\) es menor que la mitad de su longitud \(L_B\) (p. 395):</p>

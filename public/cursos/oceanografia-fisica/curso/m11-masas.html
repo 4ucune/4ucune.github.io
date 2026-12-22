@@ -26,9 +26,11 @@
     <li><a href="#ts">El diagrama T–S</a></li>
     <li><a href="#mezcla">Mezcla y densificación</a></li>
     <li><a href="#fracciones">Cuánto hay de cada fuente</a></li>
+    <li><a href="#omp">Análisis multiparámetro</a></li>
     <li><a href="#isopicno">Método del núcleo y análisis isopicno</a></li>
     <li><a href="#censo">El censo de las aguas del océano</a></li>
     <li><a href="#trazadores">Trazadores</a></li>
+    <li><a href="#walin">Cuánta agua se forma</a></li>
     <li><a href="#formacion">Agua Profunda del Atlántico Norte y Agua de Fondo Antártica</a></li>
     <li><a href="#oceanos">Las masas de agua de cada océano</a></li>
     <li><a href="#practica">Práctica</a></li>
@@ -156,6 +158,44 @@ for k in ["est61", "est64"]:
 
 <p>Entre unos 1400 y 1800 dbar en la estación 61, y entre 1000 y 1400 en la 64, el agua sale como NADW casi pura. Pero a 1000 dbar en la estación 61, la fracción de NADW pasa de 1 y la de AABW es negativa, y en el fondo la de AAIW es negativa, de −0.1. Una fracción negativa no tiene sentido físico: indica que la muestra cae fuera del triángulo de los tipos elegidos. DPO (secc. 6.7.3) discute exactamente esto: unas pocas fracciones negativas no obligan a cambiar las fuentes, pero si aparecen muchas, la elección es inadecuada. Aquí lo es: los tipos de Defant describen el Atlántico sur, y en el Atlántico noroeste la NADW es más fría y menos salada que 4.0 °C y 35.00, y hay aguas que el triángulo no incluye, como el Agua del Mar de Labrador. El ejercicio 2 repite el cálculo con otro triángulo.</p>
 
+<h2 id="omp">Análisis multiparámetro óptimo</h2>
+
+<p>Con temperatura y salinidad caben tres tipos de agua. Si se añaden trazadores, caben más, y cuando hay más ecuaciones que fuentes se puede además estimar el error. Es el <strong>análisis multiparámetro óptimo</strong>, OMP (DPO, secc. 6.7). Para una muestra con propiedades \(\vec d\) y \(n\) fuentes en las columnas de \(\mathbf G\),</p>
+
+$$\min_{\vec x}\ (\mathbf G\vec x-\vec d)^{T}\,\mathbf W\,(\mathbf G\vec x-\vec d), \qquad x_i\ge0, \qquad \sum_i x_i=1.$$
+
+<p>La matriz \(\mathbf W\) hace comparables grados, salinidades y µmol/kg: cada renglón se divide por su incertidumbre, que incluye la del valor de la fuente, casi siempre mayor que la del instrumento. La conservación de la masa se añade como un renglón con peso muy grande. La restricción de signo hace que el problema deje de ser lineal, pero los mínimos cuadrados no negativos lo resuelven de forma exacta.</p>
+
+<p>Los nutrientes y el oxígeno no se conservan. La versión extendida añade una incógnita, la cantidad de fósforo remineralizado \(\Delta P\), con proporciones fijas entre elementos (los cocientes de Redfield): respirar suma 1 de fosfato y 16 de nitrato, y resta alrededor de 170 de oxígeno.</p>
+
+<div class="py" data-titulo="OMP con cuatro fuentes y respiración"><textarea>
+import numpy as np
+from scipy.optimize import nnls
+fuentes = ["AABW", "NADW", "AAIW", "termoclina"]
+#              Θ     S       O2     NO3   PO4   Si        (valores representativos para el ejercicio)
+Go = np.array([[-0.5, 34.68, 225.0, 32.5, 2.25, 120.0], [2.8, 34.93, 250.0, 19.0, 1.25, 20.0],
+               [4.5, 34.25, 240.0, 28.0, 1.95, 18.0], [15.0, 35.60, 220.0, 5.0, 0.40, 3.0]]).T
+sig = np.array([0.15, 0.02, 6.0, 0.8, 0.06, 4.0]); red = np.array([0, 0, -170.0, 16.0, 1.0, 0.0])
+def omp(d, resp=True):
+    A = np.column_stack([Go, red]) if resp else Go
+    A = np.vstack([A / sig[:, None], np.r_[np.ones(4), np.zeros(int(resp))] * 1e3]); b = np.r_[d / sig, 1e3]
+    x, r = nnls(A, b); return x, np.sqrt(np.sum((A[:6] @ x - b[:6])**2) / 6)
+x_v = np.array([0.15, 0.55, 0.20, 0.10]); dP = 0.25
+d_v = Go @ x_v + dP * red
+print("condición de la matriz sin escalar y escalada:", f"{np.linalg.cond(Go):.0f} y {np.linalg.cond(Go / sig[:, None]):.0f}")
+rng = np.random.default_rng(7); err_m = np.array([0.01, 0.005, 2.0, 0.3, 0.03, 1.5])
+print("                      " + "  ".join(f"{f:&gt;12s}" for f in fuentes) + "      ΔP     residuo")
+print("verdadero             " + "  ".join(f"{x:12.2f}" for x in x_v) + f"    {dP:.2f}")
+for nombre, resp in [("OMP clásico", False), ("OMP extendido", True)]:
+    R = []; q = []
+    for k in range(600):
+        Gk = Go + rng.normal(0, 1, Go.shape) * sig[:, None] * 0.5                   # las fuentes tampoco se conocen exactamente
+        x, e = omp(Gk @ x_v + dP * red + rng.normal(0, err_m), resp); R.append(x); q.append(e)
+    R = np.array(R); print(f"{nombre:20s}  " + "  ".join(f"{m:5.2f} ± {s:.2f}" for m, s in zip(R[:, :4].mean(0), R[:, :4].std(0))) + (f"    {R[:, 4].mean():.2f}" if resp else "      — ") + f"     {np.mean(q):.1f}")
+</textarea></div>
+
+<p>Ignorar la respiración no solo añade error: cambia la conclusión. El método clásico reparte el nitrato y el oxígeno que sobran entre las fuentes, y casi duplica la fracción de agua antártica de fondo mientras reduce a la mitad la del Atlántico Norte. Su barra de error es pequeña, porque mide la dispersión y no el sesgo. Lo que delata el problema es el residuo: 3 desviaciones estándar, frente a 0.2 en la versión extendida. En cualquier OMP hay que informar los residuos junto a las fracciones.</p>
+
 <h2 id="isopicno">Método del núcleo y análisis isopicno</h2>
 
 <p>Las notas de OCN 620 (secc. 17.2.3) distinguen dos maneras clásicas de inferir el flujo con trazadores, que parten de supuestos opuestos:</p>
@@ -208,6 +248,40 @@ for oceano, edad in [("Pacífico", 510), ("Índico", 250), ("Atlántico", 275)]:
 </textarea></div>
 
 <p>Sesenta años después de las pruebas nucleares queda un 3 % del tritio, y por eso las notas de OCN 620 dicen que la señal se está agotando, compensada en parte por técnicas de análisis más sensibles. El carbono 14 tiene el problema opuesto: con las edades medias del agua profunda (OCN 620), apenas ha decaído entre un 3 y un 6 %. Hay que medir con mucha precisión, y además las partículas que se hunden y se disuelven aportan carbono que complica la cuenta (OCN 620, secc. 17.2.4).</p>
+
+<h2 id="walin">Cuánta agua se forma: la cuenta de Walin</h2>
+
+<p>¿Cuántos sverdrups de una masa de agua produce la atmósfera? Walin (1982) lo reformuló como un presupuesto en el espacio de densidad en lugar del geográfico (DPO, cap. 4). Para que el agua cruce la isopicna \(\sigma\) hacia densidades mayores hay que quitarle flotabilidad justo donde aflora, de modo que la <strong>transformación</strong> es</p>
+
+$$F(\sigma) = \frac{1}{\delta\sigma}\int_{\sigma<\sigma_s<\sigma+\delta\sigma}\mathcal D\,dA, \qquad \mathcal D = -\frac{\alpha\,Q}{c_p}-\beta S\,(P-E)\rho_0,$$
+
+<p>con \(\mathcal D\) el flujo de densidad hacia el mar (kg m<sup>−2</sup> s<sup>−1</sup>) y \(Q>0\) si el mar gana calor. La <strong>formación</strong> entre dos densidades es la convergencia, \(M=F(\sigma_1)-F(\sigma_2)\): lo que entra por la isopicna ligera menos lo que sale por la densa. Donde \(F\) es máxima, se transforma mucha agua pero no se acumula. Las masas de agua se forman donde \(F\) <em>decrece</em> con la densidad.</p>
+
+<div class="py" data-titulo="transformación y formación en un Atlántico Norte idealizado"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+latw = np.linspace(20, 70, 1001); anchow = 5.0e6 * np.cos(np.radians(latw)) / np.cos(np.radians(45))
+dAw = anchow * np.gradient(latw) * 111.2e3
+Tw = 25 - 23 * (latw - 20) / 50; Sw = 36.8 - 1.9 * ((latw - 20) / 50)**2                       # temperatura y salinidad de superficie
+import gsw
+sigw = gsw.sigma0(gsw.SA_from_SP(Sw, 0, -30, 45), gsw.CT_from_t(Sw, Tw, 0))
+Qw = -10 - 80 * np.exp(-((latw - 38) / 6)**2) - 55 * np.exp(-((latw - 60) / 7)**2)             # W/m², negativo: pierde calor
+PEw = (-2.0 + 4.0 * (latw - 20) / 50) / 86400                                                   # mm/día → kg m⁻² s⁻¹
+SAw = gsw.SA_from_SP(Sw, 0, -30, 45); CTw = gsw.CT_from_t(SAw, Tw, 0)
+Dq = -gsw.alpha(SAw, CTw, 0) * Qw / 3990; Ds = -gsw.beta(SAw, CTw, 0) * SAw * PEw
+bor = np.arange(24.4, 28.01, 0.2); cen = 0.5 * (bor[1:] + bor[:-1])
+Fw_ = np.array([np.sum(((Dq + Ds) * dAw)[(sigw &gt;= a) &amp; (sigw &lt; b)]) / (b - a) for a, b in zip(bor[:-1], bor[1:])]) / 1e6
+Fq = np.array([np.sum((Dq * dAw)[(sigw &gt;= a) &amp; (sigw &lt; b)]) / (b - a) for a, b in zip(bor[:-1], bor[1:])]) / 1e6
+Mw = -np.diff(Fw_)
+print(f"densidad de superficie: de {sigw.min():.1f} a {sigw.max():.1f} kg/m³"); print(f"transformación máxima: {Fw_.max():.1f} Sv en σ0 = {cen[Fw_.argmax()]:.1f} (solo por calor: {Fq.max():.1f} Sv)")
+for a, c_ in [(24.4, 26.7), (26.7, 27.3), (27.3, 28.1)]:
+    m = (bor[1:-1] &gt; a) &amp; (bor[1:-1] &lt; c_); print(f"formación neta entre σ0 = {a} y {c_}: {Mw[m].sum() + (Fw_[-1] if c_ &gt; 28 else 0) - (Fw_[0] if a &lt; 24.5 else 0):+.1f} Sv")
+fig, ax = plt.subplots(figsize=(7, 3.6)); ax.plot(cen, Fw_, "o-", ms=3, label="transformación F"); ax.bar(bor[1:-1], Mw, 0.16, alpha=0.5, color="C1", label="formación M (por clase de 0.2)")
+ax.axhline(0, color="k", lw=0.6); ax.set_xlabel("σ0 (kg/m³)"); ax.set_ylabel("Sv"); ax.legend(fontsize=8); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>La transformación alcanza su máximo en \(\sigma_0=26.7\), donde afloran las aguas que más calor pierden. Desde ahí se lee la formación. Se destruyen 37 Sv de agua más ligera, y ese volumen reaparece en dos clases: 22 Sv de agua modal y 14.5 Sv de agua densa. La suma es cero porque la atmósfera no crea agua, solo la cambia de clase. La lluvia de latitudes altas aligera el agua y resta unos 7 Sv a la transformación que haría el enfriamiento solo.</p>
+<p>El campo es idealizado y las cifras no describen el Atlántico. Con flujos reales, el método da la formación <em>por la atmósfera</em>. La diferencia con lo que se observa salir de la cuenca es una medida de la mezcla interior.</p>
 
 <h2 id="formacion">Agua Profunda del Atlántico Norte y Agua de Fondo Antártica</h2>
 

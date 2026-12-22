@@ -26,6 +26,7 @@
     <li><a href="#modelo">Un modelo numérico del arranque</a></li>
     <li><a href="#periodico">Un viento que oscila</a></li>
     <li><a href="#finita">Surgencia de amplitud finita: el frente</a></li>
+    <li><a href="#plataforma">Ondas de plataforma</a></li>
     <li><a href="#variabilidad">Más allá de una costa recta y uniforme</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas analíticos</a></li>
@@ -242,6 +243,35 @@ ax.set_xlabel('x (km)'); ax.set_ylabel('profundidad de la interfaz (m)'); ax.leg
 print(f"impulso crítico c = {cn:.2f} m/s; con τ = 0.1 Pa equivale a {cn * r0n * Hn / taun / 86400:.1f} días de viento")
 </textarea></div>
 <p>El impulso crítico, \(\tau t/(\rho_0H) = c\), corresponde a un tiempo \(t = \rho_0cH/\tau\): exactamente el tiempo en el que la solución lineal hace llegar la interfaz a la superficie. Las dos teorías coinciden en cuándo se forma el frente.</p>
+
+<h2 id="plataforma">Ondas de plataforma: el talud como efecto β</h2>
+
+<p>La señal de una surgencia local viaja a lo largo de la costa. Además de la onda de Kelvin, existe otra que debe su existencia a la pendiente del fondo. En una capa homogénea con tapa rígida se conserva \((f+\zeta)/h\). Pongamos la costa en \(x=0\), el mar hacia \(x>0\) y \(h=h(x)\). El transporte sale de una función de corriente, \(hu=-\psi_y\), \(hv=\psi_x\), y la conservación linealizada es</p>
+
+$$\frac{\partial}{\partial t}\nabla\cdot\left(\frac{\nabla\psi}{h}\right)+f\,\frac{h'}{h^2}\,\frac{\partial\psi}{\partial y}=0.$$
+
+<p>El talud ocupa el lugar de \(\beta\). Una columna que se desplaza hacia aguas profundas se estira y adquiere vorticidad ciclónica, y el patrón se propaga con la costa a la derecha en el hemisferio norte. Con un perfil exponencial, \(h=h_0e^{2bx}\) hasta el borde \(x=L_s\) y fondo plano más afuera, hay solución cerrada. Con \(\psi=e^{bx}\sin(mx)\,e^{i(ly-\omega t)}\),</p>
+
+$$\omega=-\frac{2bfl}{l^2+m^2+b^2}, \qquad \tan(mL_s)=-\frac{m}{b+|l|}.$$
+
+<p>La segunda ecuación empalma con la solución exterior \(e^{-|l|x}\), y tiene una raíz por modo. La relación es la de las ondas de Rossby con \(\beta_\text{ef}=2bf\) (Gill, 1982, secc. 10.12). Para ondas largas la velocidad es constante, y el viento a lo largo de la costa las genera con facilidad. Para ondas cortas la velocidad de grupo cambia de signo. Cuando se añade la estratificación, estas ondas y la de Kelvin interna se funden en una sola familia, las <strong>ondas atrapadas a la costa</strong> (Gill, secc. 10.13).</p>
+
+<div class="py" data-titulo="modos de plataforma: fórmula y cálculo numérico"><textarea>
+import numpy as np
+from scipy.linalg import eigh
+from scipy.optimize import brentq
+fs_, h0_, h1_, Ls_ = 7.3e-5, 50.0, 2000.0, 80e3; b = np.log(h1_ / h0_) / (2 * Ls_)
+def analitico(l, n): m = brentq(lambda m: np.sin(m * Ls_) * (b + l) + m * np.cos(m * Ls_), (n - 0.5) * np.pi / Ls_ + 1e-12, n * np.pi / Ls_); return 2 * b * fs_ * l / (l * l + m * m + b * b)
+def numerico(l, nx=700, X=700e3):
+    s = np.linspace(0, 1, nx + 1); x = X * (0.12 * s + 0.88 * s**3); xm = (x[1:] + x[:-1]) / 2; h = lambda x: h0_ * np.exp(2 * b * np.minimum(x, Ls_)); g = 1 / (h(xm) * np.diff(x)); xi = x[1:-1]; an = np.diff(xm)
+    fluj = -fs_ * np.diff(1 / h(xm)); B = np.diag(g[:-1] + g[1:] + l * l * an / h(xi)) - np.diag(g[1:-1], 1) - np.diag(g[1:-1], -1); return eigh(np.diag(l * fluj), B, eigvals_only=True, subset_by_index=(nx - 5, nx - 2))[::-1]
+print("longitud (km)    periodo en días, modo 1: fórmula  numérico      modo 2: fórmula  numérico    velocidad de fase del modo 1 (m/s)")
+for Lo in (4000, 1500, 600, 300, 150):
+    l = 2 * np.pi / (Lo * 1e3); w = numerico(l); a1, a2 = analitico(l, 1), analitico(l, 2); T = lambda w: 2 * np.pi / w / 86400; print(f"   {Lo:5d}                          {T(a1):6.2f}    {T(w[0]):6.2f}                    {T(a2):6.2f}    {T(w[1]):6.2f}               {a1 / l:.2f}")
+ls = np.linspace(1e-7, 1.5e-4, 4000); ws = np.array([analitico(l, 1) for l in ls]); i = ws.argmax(); print(f"frecuencia máxima del modo 1: {ws[i] / fs_:.2f} f (periodo {2 * np.pi / ws[i] / 86400:.1f} días), con longitud {2 * np.pi / ls[i] / 1e3:.0f} km; ondas más cortas llevan la energía en sentido contrario")
+</textarea></div>
+
+<p>Las dos columnas coinciden. Para longitudes de miles de kilómetros, el modo 1 viaja a 2.5 m/s, comparable a una onda de Kelvin interna, y llega a lugares donde no sopló viento varios días después. Con longitudes menores que unos 170 km la frecuencia deja de crecer. En ese punto la velocidad de grupo es cero y la energía se acumula, lo que favorece la respuesta a los vientos con ese periodo. Todo el cálculo depende de la forma del talud, así que en una costa real conviene resolverlo con la batimetría medida.</p>
 
 <h2 id="variabilidad">Más allá de una costa recta y uniforme</h2>
 <p>Hasta aquí la surgencia era uniforme a lo largo de la costa. En realidad, el viento suele estar localizado y la costa no es recta. Una surgencia local manda una señal a lo largo de la costa en forma de onda de Kelvin interna, que en el hemisferio norte se propaga con la costa a su derecha (módulo 08). Esa redistribución reduce la surgencia en la región forzada y la produce en zonas donde no sopla el viento, así que los modelos de surgencia necesitan un tramo largo de costa y las variaciones del viento en el espacio y el tiempo (C-R, p. 452). Gill extiende el tratamiento en las secciones 10.12 y 10.13, con las ondas de plataforma y las ondas atrapadas en la costa.</p>

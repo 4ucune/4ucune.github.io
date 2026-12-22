@@ -26,7 +26,9 @@
     <li><a href="#descomposicion">Fase, amplitud y media</a></li>
     <li><a href="#medicion">El error de medición</a></li>
     <li><a href="#calibrar">Calibrar sin engañarse</a></li>
+    <li><a href="#bayes">Calibración bayesiana y GLUE</a></li>
     <li><a href="#incertidumbre">Incertidumbre</a></li>
+    <li><a href="#sobol">Sensibilidad global: Sobol</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas</a></li>
     <li><a href="#fuentes">Fuentes del módulo</a></li>
@@ -116,9 +118,63 @@ $$BSS_{vR} = 1 - \frac{\langle(|Y - X| - \delta)^2\rangle}{\langle(B - X)^2\rang
 </ol>
 <p>La calibración clásica es el caso extremo: el óptimo recibe verosimilitud 1 y todos los demás, 0 (p. 281).</p>
 
+<h2 id="bayes">De calibrar a inferir: Bayes y GLUE</h2>
+
+<p>Calibrar da un valor de cada parámetro. La pregunta correcta es qué <em>conjunto</em> de valores es compatible con los datos. El teorema de Bayes la responde:</p>
+
+$$p(\theta|\text{datos})\propto p(\text{datos}|\theta)\,p(\theta).$$
+
+<p>La verosimilitud \(p(\text{datos}|\theta)\) exige un modelo del error. En el transporte de sedimento, lo razonable es un error multiplicativo: \(\ln q_\text{med}=\ln q_\text{mod}(\theta)+\epsilon\), con \(\epsilon\) normal. El resultado es una distribución conjunta, que muestra qué parámetros se compensan entre sí.</p>
+
+<p>GLUE (Beven y Binley, 1992) parte de otra idea. Se generan muchos conjuntos de parámetros, se calcula una medida de ajuste para cada uno, y se conservan los que superan un umbral, ponderados por ella. No necesita un modelo del error, y se aplica a cualquier modelo. A cambio, la medida y el umbral son decisiones de quien lo usa, y los intervalos no tienen una probabilidad garantizada. Se puede comprobar: se fabrican muchos conjuntos de datos con parámetros conocidos y se cuenta cuántas veces el intervalo del 90 % contiene el valor verdadero.</p>
+
+<div class="py" data-titulo="cobertura de los intervalos bayesiano y GLUE"><textarea>
+import numpy as np
+rng = np.random.default_rng(10); Uo = np.linspace(0.45, 1.0, 12); ver = (1.0, 0.35, 3.0); sig = 0.5                         # q = a (U − Uc)^3, error lognormal
+la = np.linspace(-2.5, 2.5, 121); Uc = np.linspace(0.0, 0.44, 89); mod = la[:, None, None] + 3 * np.log(Uo - Uc[None, :, None]); up = 1.3; pred = la[:, None] + 3 * np.log(up - Uc); vp = 3 * np.log(up - 0.35)
+def intervalo(p, v): o = np.argsort(v.ravel()); a = np.cumsum(p.ravel()[o]); a /= a[-1]; return np.interp([0.05, 0.95], a, v.ravel()[o])
+AA, UU = np.meshgrid(la, Uc, indexing="ij"); R = {k: [] for k in ("Bayes", "GLUE, umbral 0.3", "GLUE, umbral 0.7")}
+for i in range(400):
+    y = 3 * np.log(Uo - 0.35) + rng.normal(0, sig, 12); ss = ((y - mod)**2).sum(-1); ns = 1 - ss / np.sum((y - y.mean())**2); P = {"Bayes": np.exp(-0.5 * (ss - ss.min()) / sig**2)}
+    for u in (0.3, 0.7): P[f"GLUE, umbral {u}"] = np.where(ns &gt; min(u, ns.max() - 1e-9), ns, 0)
+    for k, p in P.items(): I = [intervalo(p, v) for v in (AA, UU, pred)]; R[k].append([I[0][0] &lt;= 0 &lt;= I[0][1], I[1][0] &lt;= 0.35 &lt;= I[1][1], I[2][0] &lt;= vp &lt;= I[2][1], np.exp(I[2][1] - I[2][0])])
+    if i == 0: p = P["Bayes"] / P["Bayes"].sum(); m = (p * AA).sum(), (p * UU).sum(); print(f"un caso: correlación entre ln a y la velocidad crítica en la distribución a posteriori: {(p * (AA - m[0]) * (UU - m[1])).sum() / np.sqrt((p * (AA - m[0])**2).sum() * (p * (UU - m[1])**2).sum()):.2f}")
+print("cobertura de los intervalos del 90 %:   ln a    Uc     transporte a 1.3 m/s (extrapolado)    razón entre sus extremos")
+for k, r in R.items(): r = np.array(r, float); print(f"   {k:20s}                {100 * r[:, 0].mean():3.0f} %  {100 * r[:, 1].mean():3.0f} %              {100 * r[:, 2].mean():3.0f} %                           {np.median(r[:, 3]):.1f}")
+</textarea></div>
+
+<p>Los intervalos bayesianos del 90 % contienen el valor verdadero el 90 % de las veces, también al extrapolar a una velocidad que no se midió. Los de GLUE lo contienen siempre, porque son demasiado anchos: los extremos difieren en un factor 7 o 14, según el umbral, frente a 2. En este ejemplo Bayes tiene ventaja, porque se le dio el modelo de error correcto. Con uno equivocado, por ejemplo si los errores de medidas sucesivas están correlacionados, sus intervalos salen demasiado estrechos y dan una confianza falsa. Conviene revisar los residuos antes de creerlos.</p>
+<p>La correlación de 0.81 entre el coeficiente y la velocidad crítica es la equifinalidad vista desde dentro. Los datos fijan bien una combinación de los dos, y no cada uno.</p>
+
 <h2 id="incertidumbre">Incertidumbre</h2>
 <p>Una predicción morfológica tiene al menos cuatro fuentes de incertidumbre. La primera son los <strong>forzamientos futuros</strong>: el clima de olas, las tormentas, los caudales de los ríos, el nivel del mar. La segunda son los <strong>parámetros</strong>: la rugosidad, el diámetro, los coeficientes de transporte. La tercera es la <strong>estructura del modelo</strong>: los procesos que omite o representa mal. La cuarta son las <strong>condiciones iniciales</strong>, que incluyen el error de la batimetría. Las fórmulas de transporte, por sí solas, tienen errores de un factor 2 o más (módulos 05 y 08).</p>
 <p>La herramienta básica para propagar las dos primeras fuentes es el <strong>método de Monte Carlo</strong>, que ya se usó con la regla de Bruun en el módulo 13. Se describe cada entrada incierta con una distribución, se corre el modelo muchas veces y se analiza la distribución de los resultados. Con modelos costosos, en lugar de miles de corridas se usan pocos escenarios bien elegidos, o un modelo simplificado calibrado con el modelo completo. La incertidumbre estructural no se resuelve con Monte Carlo: se explora comparando modelos o formulaciones distintas. El resultado de una evaluación honesta no es un mapa de erosión, sino un rango con su probabilidad, y la decisión de ingeniería se toma sobre ese rango.</p>
+
+<h2 id="sobol">¿Qué parámetro importa? Índices de Sobol</h2>
+
+<p>Cambiar los parámetros de uno en uno, alrededor de un caso base, ignora las interacciones y depende del caso elegido. El análisis <strong>global</strong> reparte la varianza de la salida, \(Y=f(X_1,\dots,X_k)\), entre las entradas. El índice de primer orden y el total son</p>
+
+$$S_i=\frac{\operatorname{Var}\left[E(Y|X_i)\right]}{\operatorname{Var}(Y)}, \qquad S_{Ti}=1-\frac{\operatorname{Var}\left[E(Y|X_{\sim i})\right]}{\operatorname{Var}(Y)}.$$
+
+<p>\(S_i\) es la fracción de varianza que desaparecería si se conociera \(X_i\): dice qué conviene medir. \(S_{Ti}\) incluye sus interacciones: si es casi cero, el parámetro se puede fijar. No hace falta calcular las esperanzas anidadas. Con dos matrices de muestras independientes, \(\mathbf A\) y \(\mathbf B\), y \(\mathbf A_B^{(i)}\) igual a \(\mathbf A\) con la columna \(i\) de \(\mathbf B\),</p>
+
+$$S_i\approx\frac{\overline{f(\mathbf B)\left[f(\mathbf A_B^{(i)})-f(\mathbf A)\right]}}{\operatorname{Var}Y}, \qquad S_{Ti}\approx\frac{\overline{\left[f(\mathbf A)-f(\mathbf A_B^{(i)})\right]^2}}{2\operatorname{Var}Y}.$$
+
+<div class="py" data-titulo="qué conviene medir para predecir el transporte de una marea"><textarea>
+import numpy as np
+from scipy.stats import norm, qmc
+nombres = ["velocidad de la marea", "diámetro", "profundidad", "coeficiente de la fórmula"]; fase = np.sin(np.linspace(0, np.pi, 40)[1:-1])
+def salida(x):                                                            # x uniforme en [0, 1]; aproximación de van Rijn (Soulsby, 1997)
+    g = norm.ppf(np.clip(x, 1e-6, 1 - 1e-6)); U = 0.9 * (1 + 0.10 * g[:, 0]); d = 2.0e-4 * np.exp(0.3 * g[:, 1]); h = 8 + 0.4 * g[:, 2]; k = np.exp(0.69 / 1.645 * g[:, 3])
+    Ds = d * (1.65 * 9.81 / 1e-12)**(1 / 3); Uc = 0.19 * d**0.1 * np.log10(4 * h / (2 * d)); u = U[:, None] * fase; M = np.maximum(u - Uc[:, None], 0) / np.sqrt(1.65 * 9.81 * d)[:, None]; q = u * M**2.4 * (0.005 * h * (d / h)**1.2 + 0.012 * h * (d / h) * Ds**-0.6)[:, None]; return k * q.mean(1)
+m = qmc.Sobol(8, seed=3).random_base2(14); A, B = m[:, :4], m[:, 4:]; fA, fB = salida(A), salida(B); esc = lambda v: v
+for nom, T in (("transporte", lambda v: v), ("logaritmo del transporte", np.log)):
+    a, b = T(fA), T(fB); V = np.var(np.r_[a, b]); print(f"{nom} (coeficiente de variación {np.std(fA) / fA.mean():.2f}):" if nom == "transporte" else nom + ":"); suma = 0
+    for i, n in enumerate(nombres): C = A.copy(); C[:, i] = B[:, i]; c = T(salida(C)); S = np.mean(b * (c - a)) / V; ST = np.mean((a - c)**2) / (2 * V); suma += S; print(f"   {n:28s} S = {S:5.2f}    S total = {ST:5.2f}")
+    print(f"   suma de los de primer orden: {suma:.2f}")
+</textarea></div>
+
+<p>Con un 10 % de incertidumbre, la velocidad explica la mitad de la varianza del transporte: más que el coeficiente de la fórmula, que se conoce con un factor 2. La causa es la potencia, cercana a 5 cuando se incluye el umbral. La profundidad se puede fijar sin consecuencias. Los índices de primer orden suman 0.87, y el resto son interacciones. Con el logaritmo suman 1, porque el modelo es casi un producto de potencias, y en esa escala los efectos se suman. Antes de invertir en más muestras de sedimento, en este caso conviene medir mejor la corriente.</p>
 
 <h2 id="practica">Práctica</h2>
 

@@ -25,6 +25,7 @@
     <li><a href="#calidad">Exactitud, precisión y resolución</a></li>
     <li><a href="#ruido">Señal más ruido</a></li>
     <li><a href="#muestreo">Muestreo y aliasing</a></li>
+    <li><a href="#sensor">El tiempo de respuesta</a></li>
     <li><a href="#qc">Huecos y control de calidad</a></li>
     <li><a href="#formatos">Formatos y datos reales</a></li>
     <li><a href="#practica">Práctica</a></li>
@@ -180,6 +181,44 @@ print(f"\nAltímetro (cada 9.9156 días): M2 aparece con periodo de {periodo_apa
   <button data-ok data-fb="La frecuencia de Nyquist es 1/(2·2 h) = 0.25 ciclos por hora, equivalente a un periodo de 4 h. Las mareas semidiurnas (~0.08 ciclos/h) se resuelven sin problema; lo que haya por encima de 0.25 ciclos/h, como ondas internas de alta frecuencia, sí se pliega.">Se resuelven: la frecuencia de Nyquist corresponde a un periodo de 4 h</button>
   <button data-fb="Hacen falta al menos dos muestras por ciclo, no una: con Δt = 2 h hay unas seis muestras por ciclo semidiurno.">Se resuelven solo si hay una muestra por ciclo</button>
 </div>
+
+<h2 id="sensor">El sensor también filtra: tiempo de respuesta</h2>
+
+<p>Un termómetro no mide la temperatura del agua, sino la suya. Si intercambia calor con el agua a un ritmo proporcional a la diferencia, su lectura \(T_s\) cumple</p>
+
+$$\tau\frac{dT_s}{dt}+T_s=T(t) \quad\Rightarrow\quad H(\omega)=\frac{1}{1+i\omega\tau}, \qquad |H|=\frac{1}{\sqrt{1+\omega^2\tau^2}}, \quad \phi=-\arctan\omega\tau.$$
+
+<p>Es un filtro pasa-bajas: atenúa y retrasa. En un perfil a velocidad \(V\), un cambio de espesor \(\ell\) se ve como una frecuencia \(2\pi V/\ell\), así que la resolución vertical la fijan \(V\tau\) y no la frecuencia de muestreo. La ecuación también dice cómo corregir: \(T=T_s+\tau\,dT_s/dt\). La corrección amplifica el ruido en el mismo factor \(\sqrt{1+\omega^2\tau^2}\) con que el sensor atenuó la señal, y por eso hay que suavizar antes.</p>
+
+<p>El caso que más problemas da es la salinidad, que se calcula con la conductividad y la temperatura. Si los dos sensores tienen tiempos de respuesta distintos, en cada gradiente se combinan valores de profundidades diferentes y aparecen <strong>picos de salinidad</strong> que no existen en el mar.</p>
+
+<div class="py" data-titulo="picos de salinidad por sensores desajustados"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+dt_q, V_q = 1 / 24, 1.0                                        # CTD a 24 Hz que baja a 1 m/s
+z_q = np.arange(0, 100, V_q * dt_q); T_q = 20 - 4 * np.tanh((z_q - 50) / 0.5); S_q = 35.0 + 0 * z_q
+C_q = 0.0906 * T_q + 0.0906 * 10 + (S_q - 35) * 0.105           # conductividad linealizada (S/m), suficiente para el ejemplo
+sal = lambda C, T: 35 + (C - 0.0906 * T - 0.906) / 0.105
+def lento(x, tau):
+    a = 1 - np.exp(-dt_q / tau); y = x.copy()
+    for i in range(1, len(x)): y[i] = y[i - 1] + a * (x[i] - y[i - 1])
+    return y
+rng = np.random.default_rng(0)
+T_s = lento(T_q, 0.20) + rng.normal(0, 5e-4, len(T_q)); C_s = lento(C_q, 0.05) + rng.normal(0, 5e-5, len(T_q))
+Sal0 = sal(C_s, T_s); med = slice(100, -100)
+suav = lambda x: np.convolve(np.pad(x, 4, mode="edge"), np.ones(9) / 9, "valid")
+Sal1 = sal(suav(C_s) + 0.05 * np.gradient(suav(C_s), dt_q), suav(T_s) + 0.20 * np.gradient(suav(T_s), dt_q))   # se corrige cada sensor
+Sal2 = sal(lento(C_s, 0.15), T_s)                                                                              # se hace lento al rápido
+print("salinidad verdadera: 35.000 en toda la columna")
+for n, s in [("sin corregir", Sal0), ("derivada (cada sensor)", Sal1), ("igualar al más lento", Sal2)]:
+    print(f"  {n:24s} error máximo {np.abs(s[med] - 35).max():.3f} · ruido lejos del gradiente {s[200:900].std():.4f}")
+fig, ax = plt.subplots(1, 2, figsize=(7.6, 3.8), sharey=True); m = (z_q &gt; 46) &amp; (z_q &lt; 54)
+ax[0].plot(T_q[m], z_q[m], "k", lw=0.8, label="agua"); ax[0].plot(T_s[m], z_q[m], label="sensor"); ax[0].legend(); ax[0].set_xlabel("°C"); ax[0].set_ylabel("profundidad (m)"); ax[0].invert_yaxis()
+for n, s in [("sin corregir", Sal0), ("derivada", Sal1), ("igualada", Sal2)]: ax[1].plot(s[m], z_q[m], label=n)
+ax[1].legend(fontsize=8); ax[1].set_xlabel("salinidad"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Sin corregir, un escalón de temperatura fabrica un pico de salinidad de casi 1 unidad donde el agua es perfectamente homogénea. Corregir cada sensor con su derivada, después de suavizar, reduce el error a 0.014. Igualar el sensor rápido al lento es más simple y no amplifica ruido, pero deja un error diez veces mayor en el gradiente, porque dos filtros en cascada no equivalen a uno solo. En los dos casos hace falta conocer \(\tau\). Si no se conoce, se elige el valor que minimiza los picos en un tramo de gradiente fuerte.</p>
 
 <h2 id="qc">Huecos y control de calidad</h2>
 

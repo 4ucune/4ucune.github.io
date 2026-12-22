@@ -27,6 +27,7 @@
     <li><a href="#derivadas">Derivadas con matrices</a></li>
     <li><a href="#propios">Valores y vectores propios</a></li>
     <li><a href="#svd">Descomposición en valores singulares</a></li>
+    <li><a href="#condicion">El número de condición</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
 </nav>
@@ -210,6 +211,30 @@ print("otra solución igual de buena:", (m_min + 3*Vt[-1]).round(4),
 </textarea></div>
 
 <p>Con dos columnas idénticas, el tercer valor singular es cero y el rango es 2. El vector del espacio nulo es proporcional a \((0, 1, -1)\): subir el parámetro 2 y bajar el 3 en la misma cantidad no cambia nada en los datos. Cualquier múltiplo de ese vector sumado a la solución da el mismo ajuste; la seudoinversa elige la de norma mínima.</p>
+
+<h2 id="condicion">Cuánto amplifica el error un sistema lineal</h2>
+
+<p>Una matriz puede ser invertible y aun así inútil. Sea \(\mathbf A\mathbf x=\mathbf b\) y supongamos un error \(\delta\mathbf b\) en los datos. Entonces \(\delta\mathbf x=\mathbf A^{-1}\delta\mathbf b\), y como \(\|\mathbf b\|\le\|\mathbf A\|\|\mathbf x\|\),</p>
+
+$$\frac{\|\delta\mathbf x\|}{\|\mathbf x\|}\le\underbrace{\|\mathbf A\|\,\|\mathbf A^{-1}\|}_{\kappa(\mathbf A)}\,\frac{\|\delta\mathbf b\|}{\|\mathbf b\|}, \qquad \kappa=\frac{s_1}{s_n}.$$
+
+<p>El <strong>número de condición</strong> es el cociente entre el mayor y el menor valor singular. Con \(\kappa=10^3\), un error del 0.1 % en los datos puede volverse del 100 % en la solución. La precisión doble tiene unas 16 cifras, y se pierden \(\log_{10}\kappa\) de ellas.</p>
+
+<p>Al formar \(\mathbf A^T\mathbf A\) los valores singulares se elevan al cuadrado, y la condición también: \(\kappa(\mathbf A^T\mathbf A)=\kappa^2\). Por eso los mínimos cuadrados no se resuelven con las ecuaciones normales, sino con la <strong>factorización QR</strong>, que es Gram–Schmidt organizado como producto de matrices: \(\mathbf A=\mathbf Q\mathbf R\), con columnas ortonormales en \(\mathbf Q\) y \(\mathbf R\) triangular. Como \(\mathbf Q\) no cambia longitudes, \(\|\mathbf A\mathbf x-\mathbf b\|\) es mínimo cuando \(\mathbf R\mathbf x=\mathbf Q^T\mathbf b\).</p>
+
+<div class="py" data-titulo="ajustar un polinomio de tres maneras"><textarea>
+import numpy as np
+t_k = np.linspace(2000, 2020, 200); print("grado   variable          κ(A)      error: ecs. normales    QR")
+for g in (2, 4, 6):
+    for nombre, s in [("año", t_k), ("año − 2010", t_k - 2010), ("(año − 2010)/10", (t_k - 2010) / 10)]:
+        A = np.vander(s, g + 1); x_v_ = 1 / np.abs(A).max(0); b = A @ x_v_                # datos sin ruido: todo error es de redondeo
+        try: xn = np.linalg.solve(A.T @ A, A.T @ b)
+        except np.linalg.LinAlgError: xn = np.full(g + 1, np.nan)
+        Q, R = np.linalg.qr(A); xq = np.linalg.solve(R, Q.T @ b); e = lambda x: np.linalg.norm((x - x_v_) / x_v_) / np.sqrt(g + 1)
+        print(f"  {g}     {nombre:16s} {np.linalg.cond(A):.1e}      {e(xn):.1e}            {e(xq):.1e}")
+</textarea></div>
+
+<p>Con el año como variable, un polinomio de grado 4 es irrecuperable por las ecuaciones normales, y el de grado 6 lo es por cualquier método: \(\kappa\) supera \(10^{16}\), y no queda ninguna cifra. Restar 2010 arregla el problema, y dividir por 10 baja la condición a menos de 100. El orden de las medidas importa: primero elegir bien las variables, después elegir el algoritmo. QR es la segunda línea de defensa.</p>
 
 <h2 id="practica">Práctica</h2>
 

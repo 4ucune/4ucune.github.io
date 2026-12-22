@@ -24,6 +24,7 @@
     <li><a href="#sub">Problemas subdeterminados</a></li>
     <li><a href="#amort">Error y tamaño del modelo</a></li>
     <li><a href="#svd">La inversa generalizada</a></li>
+    <li><a href="#bayes">Regularizar es suponer</a></li>
     <li><a href="#resol">Matrices de resolución</a></li>
     <li><a href="#vref">La velocidad de referencia</a></li>
     <li><a href="#nolineal">Problemas no lineales</a></li>
@@ -153,6 +154,45 @@ plt.xlabel("profundidad (índice)"); plt.tight_layout(); plt.show()
 </textarea></div>
 
 <p>El "espectro" de valores singulares (así lo llaman Rudnick y Gille) cae unos seis órdenes de magnitud, de 0.8 a 2 × 10⁻⁷. Usar los 25 valores ajusta los datos exactamente, pero el perfil tiene un tamaño de más de 100 000: el ruido, dividido por valores singulares diminutos, lo domina todo (por eso queda fuera de la gráfica). Quedarse con los primeros 12 o 6 da perfiles razonables a cambio de un error algo mayor. Truncar en \(K\) y elegir \(\gamma\) son dos formas de tomar la misma decisión.</p>
+
+<h2 id="bayes">Lo que se supone al regularizar</h2>
+
+<p>El amortiguamiento parece un truco para evitar divisiones entre números pequeños. En realidad es una hipótesis sobre la solución. Si antes de medir se cree que \(\mathbf m\) es gaussiano con media cero y covarianza \(\mathbf P\), y el error de los datos tiene covarianza \(\mathbf W\), el teorema de Bayes da</p>
+
+$$p(\mathbf m|\mathbf d)\propto\exp\left\{-\tfrac12(\mathbf G\mathbf m-\mathbf d)^T\mathbf W^{-1}(\mathbf G\mathbf m-\mathbf d)-\tfrac12\mathbf m^T\mathbf P^{-1}\mathbf m\right\}.$$
+
+<p>El exponente es una función cuadrática. Su máximo y su curvatura son</p>
+
+$$\hat{\mathbf m}=(\mathbf G^T\mathbf W^{-1}\mathbf G+\mathbf P^{-1})^{-1}\mathbf G^T\mathbf W^{-1}\mathbf d, \qquad \mathbf C_{\hat m}=(\mathbf G^T\mathbf W^{-1}\mathbf G+\mathbf P^{-1})^{-1}.$$
+
+<p>Con \(\mathbf W=\sigma^2\mathbf I\) y \(\mathbf P=\sigma_m^2\mathbf I\) es exactamente el amortiguamiento, con parámetro \(\gamma=\sigma^2/\sigma_m^2\): la varianza del ruido entre la varianza esperada de la solución. Si se conocen, \(\gamma\) no se ajusta: se calcula. Y si se cree que la solución es suave, lo correcto es ponerlo en \(\mathbf P\), con covarianzas entre parámetros vecinos.</p>
+
+<p>Cuando no se conocen, los datos ayudan a elegir. La <strong>curva L</strong> dibuja \(\|\hat{\mathbf m}\|\) contra \(\|\mathbf G\hat{\mathbf m}-\mathbf d\|\) y toma la esquina. La <strong>validación cruzada generalizada</strong> minimiza el error estimado al predecir un dato que se deja fuera:</p>
+
+$$\text{GCV}(\gamma)=\frac{\|\mathbf G\hat{\mathbf m}_\gamma-\mathbf d\|^2/N}{\left[1-\operatorname{tr}(\mathbf H_\gamma)/N\right]^2}, \qquad \operatorname{tr}\mathbf H_\gamma=\sum_i\frac{s_i^2}{s_i^2+\gamma}.$$
+
+<div class="py" data-titulo="elegir el amortiguamiento de cuatro maneras"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+rng = np.random.default_rng(9); M_, N_ = 60, 40; zz = np.linspace(0, 1, M_); zo = np.linspace(0, 1, N_)
+K_ = np.exp(-0.5 * ((zo[:, None] - zz) / 0.08)**2); K_ /= K_.sum(1, keepdims=True)                    # cada dato es un promedio borroso
+P = np.exp(-0.5 * (np.subtract.outer(zz, zz) / 0.10)**2) + 1e-8 * np.eye(M_); Lp = np.linalg.cholesky(P); sn = 0.05
+Ug, sg_, Vg = np.linalg.svd(K_, full_matrices=False); gs = np.logspace(-6, 1, 141); E = {k: [] for k in ("curva L", "GCV", "γ = σ²/σ_m²", "óptimo", "covarianza correcta", "sin regularizar")}; g_e = {k: [] for k in E}
+for r in range(200):
+    mv = Lp @ rng.normal(size=M_); dg_ = K_ @ mv + rng.normal(0, sn, N_); b = Ug.T @ dg_
+    sol = Vg.T @ ((sg_ / (sg_**2 + gs[:, None])) * b).T; res = np.sum((K_ @ sol - dg_[:, None])**2, 0); nor = np.sum(sol**2, 0); err = np.sqrt(np.mean((sol - mv[:, None])**2, 0))
+    gcv = res / N_ / (1 - (sg_**2 / (sg_**2 + gs[:, None])).sum(1) / N_)**2
+    x, y = 0.5 * np.log(res), 0.5 * np.log(nor); d1 = lambda q: np.gradient(q); k_c_ = (d1(x) * d1(d1(y)) - d1(y) * d1(d1(x))) / (d1(x)**2 + d1(y)**2)**1.5
+    for n, i in [("curva L", 5 + int(np.argmax(k_c_[5:-5]))), ("GCV", int(np.argmin(gcv))), ("γ = σ²/σ_m²", int(np.argmin(abs(gs - sn**2)))), ("óptimo", int(np.argmin(err)))]: E[n].append(err[i]); g_e[n].append(gs[i])
+    E["covarianza correcta"].append(np.sqrt(np.mean((P @ K_.T @ np.linalg.solve(K_ @ P @ K_.T + sn**2 * np.eye(N_), dg_) - mv)**2))); E["sin regularizar"].append(err[0])
+print("criterio                 γ mediano     error de la solución: mediana   percentil 95")
+for n, v in E.items(): print(f"  {n:22s} {(f'{np.median(g_e[n]):.1e}' if g_e[n] else '   —   '):&gt;8s}        {np.median(v):.3f}        {np.percentile(v, 95):.3f}")
+Cp = P - P @ K_.T @ np.linalg.solve(K_ @ P @ K_.T + sn**2 * np.eye(N_), K_ @ P); print(f"error que predice la covarianza a posteriori: {np.sqrt(np.mean(np.diag(Cp))):.3f}")
+fig, ax = plt.subplots(figsize=(6.6, 3.6)); ax.plot(zz, mv, "k", label="verdadera"); ax.plot(zz, sol[:, int(np.argmin(gcv))], label="GCV"); ax.plot(zz, P @ K_.T @ np.linalg.solve(K_ @ P @ K_.T + sn**2 * np.eye(N_), dg_), "--", label="covarianza correcta"); ax.legend(); ax.set_xlabel("z"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Con \(\gamma=\sigma^2/\sigma_m^2\) no hay nada que ajustar, y el error queda cerca del óptimo. La validación cruzada generalizada acierta en la mediana, pero en algunos casos falla por completo: el percentil 95 de su error es casi 2, porque su curva es muy plana y a veces elige un amortiguamiento mínimo. La curva L es más estable y algo peor en promedio. Conviene calcular las dos y desconfiar si difieren mucho.</p>
+<p>La covarianza correcta iguala al mejor amortiguamiento posible, que solo se puede elegir conociendo la respuesta, y además predice su propio error: 0.11 esperado y 0.10 obtenido. Es el caso ideal. Si \(\mathbf P\) está mal elegida, esa predicción de error también lo estará, y nada en los datos lo avisará.</p>
 
 <h2 id="resol">Matrices de resolución</h2>
 

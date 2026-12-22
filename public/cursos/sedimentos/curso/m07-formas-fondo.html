@@ -28,6 +28,7 @@
     <li><a href="#rizos-oleaje">Rizos de oleaje</a></li>
     <li><a href="#rugosidad">Rugosidad de grano y de forma</a></li>
     <li><a href="#ondulado">El flujo sobre un fondo ondulado</a></li>
+    <li><a href="#inestabilidad">La inestabilidad del fondo plano</a></li>
     <li><a href="#marea">Formas de fondo en el mar</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas</a></li>
@@ -144,6 +145,31 @@ $$F_D = \rho\,\frac{C_D}{2}\,U_r^2\,H,$$
 <p>con \(U_r\) la velocidad de referencia en el nivel de empalme. Del Columbia sacaron \(C_D = 0.212\) para dunas asimétricas con separación del flujo y 0.84 para ondas más sinusoidales sin separación (tabla 3, p. 1738). Repartiendo esa fuerza sobre la longitud de onda, la relación entre las velocidades de corte de las capas sucesivas queda (ec. 11, p. 1739)</p>
 $$\frac{(u_*)_{n+1}}{(u_*)_n} = \left\{1 + \frac{C_D}{2\kappa^2}\frac{H}{\lambda}\left[\ln\left(a_1\left(\frac{\lambda}{(z_0)_n}\right)^{4/5}\right)\right]^2\right\}^{1/2}.$$
 <p>Esta es la base física de la partición entre piel y forma que usan los modelos. Y hay un segundo resultado que ya apareció en el módulo 06: cuando hay transporte, la rugosidad de la capa más baja crece con el exceso de esfuerzo, \(z_0 = \alpha_0(\tau_b - \tau_c)/[(\rho_s - \rho)g] + z_N\), con \(\alpha_0 = 26.3\) ajustado en el Columbia (ec. 6b, p. 1739). Es el mismo coeficiente que Soulsby usa para el tope de la capa de saltación en la concentración de referencia de Smith y McLean.</p>
+
+<h2 id="inestabilidad">Por qué el fondo no se queda plano</h2>
+
+<p>Una duna aparece porque el fondo plano es inestable. Sea una ondulación pequeña \(\eta=\hat\eta(t)\cos kx\) bajo una corriente. El flujo se acelera al subir, y el esfuerzo es máximo un poco <em>antes</em> de la cresta, por la inercia del agua cerca del lecho. Para ondulaciones suaves, la perturbación relativa del esfuerzo es proporcional a la pendiente:</p>
+
+$$\frac{\tau'}{\tau_0}=k\hat\eta\,\left(\mathcal A\cos kx-\mathcal B\sin kx\right), \qquad \mathcal A,\mathcal B\gt0.$$
+
+<p>\(\mathcal A\) mueve la forma aguas abajo. \(\mathcal B\), la parte adelantada, transporta más en la ladera de subida que en la de bajada: deposita en la cresta y la hace crecer. Hay dos efectos en contra. La gravedad frena el transporte cuesta arriba, en proporción \(\gamma\) a la pendiente. Y el transporte tarda una distancia \(L_\text{sat}\) en ajustarse al esfuerzo local, \(L_\text{sat}\,\partial_xq+q=q_\text{eq}\), lo que lo retrasa. Al sustituir en la ecuación de Exner (módulo 13), la tasa de crecimiento es</p>
+
+$$\sigma=\frac{q_0k^2}{1-p}\,\frac{b(\mathcal B-\mathcal A\,kL_\text{sat})-\gamma}{1+(kL_\text{sat})^2},$$
+
+<p>con \(q\propto\tau^b\). Las ondas largas crecen, porque el adelanto gana. Las cortas se borran, porque el transporte no alcanza a seguirlas. Hay una longitud que crece más rápido, proporcional a \(L_\text{sat}\): es la que se ve primero en un lecho recién alisado.</p>
+
+<div class="py" data-titulo="la longitud de onda que crece más rápido"><textarea>
+import numpy as np
+def sigma(kL, A, B, b, g): return kL**2 * (b * (B - A * kL) - g) / (1 + kL**2)            # en unidades de q0/[(1−p) L_sat²]
+kL = np.linspace(1e-3, 1.5, 20000); print("caso                                   corte: λ/L_sat    la más rápida: λ/L_sat"); A, B = 3.5, 2.0
+for nom, b, g in (("sin efecto de la pendiente", 1.5, 0.0), ("transporte intenso, γ = 0.5", 1.5, 0.5), ("cerca del umbral, b = 5, γ = 3", 5.0, 3.0), ("γ &gt; bB: gana la gravedad", 1.5, 3.5)):
+    s = sigma(kL, A, B, b, g); i = s.argmax(); print(f"{nom:34s}   " + (f"{2 * np.pi / kL[s &gt; 0].max():8.1f}            {2 * np.pi / kL[i]:8.1f}" if s.max() &gt; 0 else "      estable para toda longitud"))
+n, L = 512, 200.0; x = np.arange(n) * L / n; k = 2 * np.pi * np.fft.rfftfreq(n, L / n); eta = np.random.default_rng(1).normal(0, 1e-3, n); F = np.fft.rfft(eta)            # lecho al azar, en unidades de L_sat
+q = 1.5 * k * (A + 1j * B) - 0.5 * 1j * k; w = -1j * k * q / (1 + 1j * k)
+for t in (0, 20, 60, 120): E = np.abs(F * np.exp(w * t))**2; e = np.sqrt(E[1:].sum()) * np.sqrt(2) / n; print(f"t = {t:3d}: amplitud rms {e:.4f} · longitud media de las formas {2 * np.pi * E[1:].sum() / (E[1:] * k[1:]).sum():.1f} L_sat")
+</textarea></div>
+
+<p>El lecho al azar pierde primero sus irregularidades pequeñas, y luego emerge una longitud cercana a la que predice el máximo. Al acercarse al umbral, la pendiente pesa más y las formas son más largas. Si la gravedad gana, el fondo queda plano. Los valores de \(\mathcal A\), \(\mathcal B\) y \(\gamma\) son ilustrativos, y dependen del flujo. La teoría solo vale mientras la amplitud es pequeña. Cuando la ladera de sotavento llega al ángulo de reposo y el flujo se separa, las formas siguen creciendo y fusionándose hasta que las limita la profundidad.</p>
 
 <h2 id="marea">Formas de fondo en el mar</h2>
 <p>En el mar la nomenclatura no está bien asentada. Muchos oceanógrafos llaman <em>ondas de arena</em> (<em>sandwaves</em>) a todas las formas grandes transversales al flujo, incluidas las equivalentes a las dunas de los ríos; los ingenieros reservan ese nombre para las formas más grandes, de cientos o miles de metros, y llaman dunas a las intermedias que suelen ir montadas sobre ellas (Soulsby, 1997, p. 113). Las ondas de arena se forman en cualquier tamaño de grano; en grava se llaman ondas de grava (p. 115).</p>

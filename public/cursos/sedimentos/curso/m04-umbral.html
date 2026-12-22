@@ -27,6 +27,7 @@
     <li><a href="#formulas">La curva en fórmulas</a></li>
     <li><a href="#definicion">¿Qué significa "empezar a moverse"?</a></li>
     <li><a href="#pendiente">Lechos con pendiente</a></li>
+    <li><a href="#probabilidad">El umbral como probabilidad</a></li>
     <li><a href="#mezclas">Mezclas de tamaños y olas</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas</a></li>
@@ -124,6 +125,25 @@ $$\frac{\tau_{\beta cr}}{\tau_{cr}} = \frac{\cos\psi\sin\beta + \left(\cos^2\bet
 $$\frac{d}{2}F_D\cos\phi = \frac{d}{2}F_W\sin(\phi + \beta) \quad\Longrightarrow\quad \frac{F_D(\beta)}{F_D(0)} = \frac{\sin(\phi + \beta)}{\sin\phi}.$$
 <p>Con \(F_D\) proporcional al esfuerzo, se recupera la ec. 80b. El caso pendiente abajo se obtiene cambiando \(\beta\) por \(-\beta\). Esta deducción geométrica es propia del curso; Soulsby (1997) da la fórmula general, que se obtiene sumando vectorialmente la gravedad y el esfuerzo del flujo (p. 107).</p>
 <p>Las pendientes importan en los flancos de canales de navegación y en las paredes de fosas de dragado, en los taludes de las barras y en los lados de las dunas. El ejemplo 6.4 de Soulsby (1997, p. 110), con \(\beta = 20°\), \(\psi = 45°\) y \(\phi_i = 32°\), da \(\tau_{\beta cr}/\tau_{cr} = 1.24\); la práctica lo verifica.</p>
+
+<h2 id="probabilidad">El umbral como probabilidad</h2>
+
+<p>El esfuerzo del fondo fluctúa. En la pared de un flujo turbulento, su desviación estándar es de alrededor del 40 % de la media. Las fluctuaciones del oleaje se suman a eso. Un grano se mueve cuando el esfuerzo <em>instantáneo</em> supera su umbral propio, que también varía de un grano a otro, porque unos sobresalen y otros están escondidos. Si las dos cantidades son independientes, la fracción del tiempo en movimiento es la probabilidad de que su diferencia sea positiva:</p>
+
+$$P=\int_0^\infty p_\tau(\tau)\,F_c(\tau)\,d\tau,$$
+
+<p>con \(p_\tau\) la densidad del esfuerzo y \(F_c\) la distribución acumulada de los umbrales. No hay un valor en el que \(P\) pase de cero a uno. El "umbral" depende de qué probabilidad se decida llamar movimiento, y eso explica buena parte de la dispersión del diagrama de Shields: observadores distintos usaron definiciones distintas. También explica por qué hay transporte medible con esfuerzos medios menores que el crítico.</p>
+
+<div class="py" data-titulo="fracción de granos en movimiento y umbral aparente"><textarea>
+import numpy as np
+rng = np.random.default_rng(6); n = 400000; ln = lambda m, cv: np.exp(rng.normal(-0.5 * np.log(1 + cv**2), np.sqrt(np.log(1 + cv**2)), n)) * m
+fl, uc = ln(1, 0.4), ln(1, 0.3)                                                                  # fluctuación del esfuerzo y del umbral, de media 1
+print("θ medio / θcr    probabilidad de movimiento    transporte medio / Meyer-Peter y Müller con el esfuerzo medio"); tc = 0.047
+for r in (0.4, 0.6, 0.8, 1.0, 1.5, 2.0, 4.0): t = r * tc * fl; q = 8 * np.maximum(t - tc * uc, 0)**1.5; m = 8 * max(r * tc - tc, 0)**1.5; print(f"    {r:.1f}                {100 * np.mean(t &gt; tc * uc):6.2f} %                     " + (f"{q.mean() / m:.2f}" if m else f"Φ = {q.mean():.1e} (la fórmula da cero)"))
+rs = np.linspace(0.2, 1.5, 131); P = np.array([np.mean(r * fl &gt; uc) for r in rs]); print("umbral aparente según el criterio de movimiento: " + ", ".join(f"{100 * p:g} % → {rs[np.argmax(P &gt; p)]:.2f} θcr" for p in (0.001, 0.01, 0.1, 0.5)))
+</textarea></div>
+
+<p>Con el esfuerzo medio en el umbral, los granos se mueven el 48 % del tiempo. Con el 60 % del umbral, todavía el 13 %, y hay un transporte pequeño que la fórmula determinista da como cero. Según se exija que se mueva uno de cada mil granos o la mitad, el umbral aparente pasa de 0.24 a 1.04 veces el nominal. Muy por encima del umbral, promediar el esfuerzo solo causa un error del 11 %. Cerca de él, la turbulencia es la que transporta.</p>
 
 <h2 id="mezclas">Mezclas de tamaños y olas</h2>
 <p><strong>Mezclas.</strong> En una mezcla, los granos grandes sobresalen y reciben más fuerza de la que les correspondería por su tamaño; los pequeños quedan escondidos entre ellos. El resultado es que los tamaños se mueven con esfuerzos más parecidos de lo que indicaría la curva de Shields para granos uniformes. Wiberg y Smith (1987, p. 1471) lo explican con su modelo: el ángulo de reposo de la partícula disminuye cuando el grano es mayor que la rugosidad del lecho (\(d/k_s \gt 1\)), y aumenta en el caso contrario. Usaron la relación experimental de Miller y Byrne (1966) entre \(d/k_s\) y el ángulo de reposo, y obtuvieron un buen acuerdo con los datos de lechos heterogéneos (pp. 1471 y 1474-1476). Para lechos de grava, el umbral de la mediana debe calcularse con el material superficial, que suele estar acorazado, no con el subsuperficial (Buffington y Montgomery, 1997, p. 1995). El transporte de mezclas se retoma en el módulo 05.</p>

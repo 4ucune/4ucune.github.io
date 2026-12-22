@@ -26,7 +26,9 @@
     <li><a href="#intervalos">Intervalos de confianza</a></li>
     <li><a href="#hipotesis">Pruebas de hipótesis</a></li>
     <li><a href="#correlacion">¿Es significativa una correlación?</a></li>
+    <li><a href="#remuestreo">Remuestreo (bootstrap)</a></li>
     <li><a href="#propagacion">Propagación de errores</a></li>
+    <li><a href="#multiples">Muchas pruebas a la vez</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
 </nav>
@@ -232,6 +234,32 @@ for ruido in [0.0, 0.5, 1.0]:
 
 <p>Si \(x\) y \(y\) tienen varianza 1 y se les suma ruido independiente de varianza \(\sigma_e^2\), la covarianza no cambia y cada varianza pasa a \(1 + \sigma_e^2\), de modo que la correlación esperada es \(\rho/(1+\sigma_e^2)\): con ruido de la misma magnitud que la señal, una correlación verdadera de 0.9 se mide como 0.45.</p>
 
+<h2 id="remuestreo">Cuando no hay fórmula: remuestreo</h2>
+
+<p>Las fórmulas de error existen para la media, la correlación y poco más. Para una mediana, un percentil o un cociente de varianzas hace falta otro camino. El <strong>bootstrap</strong> usa los propios datos como población: se sortean \(N\) valores <em>con reemplazo</em>, se calcula el estadístico, y se repite muchas veces. La dispersión de esos valores estima el error (Thomson y Emery, 2014, secc. 3.19).</p>
+
+<p>Funciona porque la distribución empírica \(\hat F\) tiende a la verdadera \(F\), y con ella la distribución de \(\hat\theta^*-\hat\theta\) tiende a la de \(\hat\theta-\theta\). El razonamiento da dos advertencias. Primera: supone datos independientes. Sortear valores sueltos destruye la autocorrelación, y el error sale tan optimista como el de \(\sigma/\sqrt N\). La solución es sortear <strong>bloques</strong> contiguos, más largos que la escala de decorrelación (módulo 03). Segunda: no puede inventar información que no está en la muestra, y falla con el máximo.</p>
+
+<div class="py" data-titulo="cobertura del bootstrap simple y por bloques"><textarea>
+import numpy as np
+rng = np.random.default_rng(8); a1, Nb_ = 0.8, 400
+def ar1(n, reps):
+    x = np.zeros((reps, n)); x[:, 0] = rng.normal(size=reps) / np.sqrt(1 - a1**2)
+    for i in range(1, n): x[:, i] = a1 * x[:, i - 1] + rng.normal(size=reps)
+    return x
+def interv(x, L, est, B=300):
+    n = len(x); k = int(np.ceil(n / L)); ini = rng.integers(0, n, size=(B, k)); idx = ((ini[:, :, None] + np.arange(L)) % n).reshape(B, -1)[:, :n]
+    return np.percentile(est(x[idx]), [2.5, 97.5])
+X = ar1(Nb_, 400); ests = {"media": (lambda y: y.mean(-1), 0.0), "percentil 90": (lambda y: np.percentile(y, 90, axis=-1), 1.2816 / np.sqrt(1 - a1**2))}
+print(f"serie AR(1) con a = {a1}, N = {Nb_}, N* = {Nb_ * (1 - a1) / (1 + a1):.0f} · cobertura del intervalo del 95 %")
+for nombre, (est, ver) in ests.items():
+    for L in (1, 10, 40):
+        c = [interv(x, L, est) for x in X]; print(f"  {nombre:13s} bloques de {L:2d}: {100 * np.mean([lo &lt;= ver &lt;= hi for lo, hi in c]):4.0f} %  (ancho medio {np.mean([hi - lo for lo, hi in c]):.2f})")
+u = rng.uniform(size=(300, 50)); fr = np.mean([(np.max(v[rng.integers(0, 50, (300, 50))], 1) == v.max()).mean() for v in u]); print(f"máximo de 50 datos: el {100 * fr:.0f} % de las réplicas repite exactamente el máximo de la muestra")
+</textarea></div>
+
+<p>El bootstrap simple promete un 95 % de cobertura y entrega un 46 % para la media. Los bloques lo corrigen casi por completo, aunque no del todo: con \(N^*\approx44\) quedan pocos bloques independientes. La última línea muestra el caso que no tiene arreglo. En el 63 % de las réplicas el máximo es el mismo número, \(1-1/e\), así que el histograma no dice nada del error. Para extremos se usa el bootstrap paramétrico del módulo 01.</p>
+
 <h2 id="propagacion">Propagación de errores</h2>
 
 <p>Muchas cantidades no se miden: se calculan a partir de otras que tienen error. Si \(q = f(x_1, \dots, x_n)\) y las \(x_i\) tienen errores aleatorios independientes \(\delta x_i\) pequeños, una expansión de Taylor a primer orden da (Pallàs, 2013, pp. 68–69)</p>
@@ -272,6 +300,33 @@ print(f"error por Monte Carlo        : {Q_mc.std():.0f} m³/s")
 </textarea></div>
 
 <p>Con errores relativos moderados (17 %, 2.5 % y 8 %), la fórmula lineal y la simulación coinciden muy bien. La aproximación empeora cuando algún error relativo es grande, porque la expansión de Taylor a primer orden deja de ser válida; el ejercicio 3 lo explora.</p>
+
+<h2 id="multiples">Mil pruebas a la vez</h2>
+
+<p>Un mapa de correlaciones entre un índice climático y la temperatura en 1000 puntos son 1000 pruebas de hipótesis. Con \(\alpha=0.05\) se esperan 50 puntos "significativos" aunque no haya ninguna relación. Si son independientes, la probabilidad de no tener ningún falso positivo es \(0.95^{1000}\), prácticamente cero.</p>
+
+<p>Hay dos respuestas. <strong>Bonferroni</strong> controla la probabilidad de cometer <em>algún</em> error: exige \(p<\alpha/m\), y pierde casi toda la potencia. Benjamini y Hochberg propusieron controlar otra cosa, la <strong>tasa de falsos descubrimientos</strong>: la fracción esperada de errores entre los puntos que se declaran significativos. Se ordenan los valores \(p_{(1)}\le\dots\le p_{(m)}\) y se aceptan todos hasta el último que cumple</p>
+
+$$p_{(i)}\le\frac{i}{m}\,q.$$
+
+<p>La lógica es directa. Si \(m_0\) hipótesis nulas son ciertas, sus valores \(p\) son uniformes, y con un umbral \(t\) se esperan \(m_0t\) falsos positivos. Si se declararon \(i\) puntos, la fracción de falsos es a lo sumo \(mt/i\). Exigir que sea menor que \(q\) da la recta de la fórmula.</p>
+
+<div class="py" data-titulo="un mapa con señal en el 10 % de los puntos"><textarea>
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(4); m_, n_, rep_ = 1000, 40, 300; señal = np.arange(m_) &lt; 100
+res = {k: [] for k in ("sin corregir", "Bonferroni", "falsos descubrimientos")}
+for r_ in range(rep_):
+    ind = rng.normal(size=n_); Y = rng.normal(size=(m_, n_)) + 0.7 * señal[:, None] * ind
+    zi = (ind - ind.mean()) / ind.std(); r = ((Y - Y.mean(1, keepdims=True)) * zi).mean(1) / Y.std(1)
+    p = 2 * stats.t.sf(np.abs(r) * np.sqrt((n_ - 2) / (1 - r**2)), n_ - 2); ps = np.sort(p)
+    ok = np.flatnonzero(ps &lt;= 0.05 * np.arange(1, m_ + 1) / m_); lim = ps[ok[-1]] if len(ok) else 0
+    for k, s in zip(res, (p &lt; 0.05, p &lt; 0.05 / m_, p &lt;= lim)): res[k].append((s.sum(), (s &amp; ~señal).sum() / max(s.sum(), 1), s[señal].mean()))
+print("criterio                   puntos declarados   fracción falsa   señal detectada")
+for k, v in res.items(): a, b, c = np.mean(v, 0); print(f"  {k:24s}    {a:6.1f}            {100 * b:4.0f} %            {100 * c:4.0f} %")
+</textarea></div>
+
+<p>Sin corregir, un tercio de los puntos marcados es falso. Bonferroni no comete errores, pero pierde más de la mitad de la señal. El control de falsos descubrimientos detecta el 88 % con un 4 % de errores, cerca del 5 % pedido. En un campo geofísico los puntos vecinos están correlacionados. El método sigue siendo válido con correlación positiva, pero las manchas de falsos positivos tienen el tamaño de la escala de correlación y parecen patrones coherentes.</p>
 
 <h2 id="practica">Práctica</h2>
 

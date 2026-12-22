@@ -26,6 +26,7 @@
     <li><a href="#autocov">Autocovarianza y autocorrelación</a></li>
     <li><a href="#escala">Escala de decorrelación y N*</a></li>
     <li><a href="#rojo">Ruido blanco y ruido rojo</a></li>
+    <li><a href="#dosseries">Correlación entre series rojas</a></li>
     <li><a href="#real">Un caso real: temperatura en San Diego</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
@@ -170,6 +171,39 @@ for a in [0.0, 0.5, 0.9, 0.98]:
 </textarea></div>
 
 <p>La dispersión real de la media coincide con \(\sigma/\sqrt{N^*}\), no con \(\sigma/\sqrt N\). Con \(a = 0.98\), usar \(N\) en lugar de \(N^*\) subestimaría el error de la media en un factor de casi 10, y cualquier intervalo de confianza o prueba de hipótesis del módulo 02 saldría falsamente estrecho.</p>
+
+<h2 id="dosseries">La correlación entre dos series rojas</h2>
+
+<p>El módulo 02 da el valor crítico de la correlación para \(N\) datos independientes. Con dos series con memoria hace falta otro \(N^*\), y no es el de la media. Bajo la hipótesis de que \(x\) y \(y\) son independientes entre sí, con media cero,</p>
+
+$$\operatorname{var}(r)\approx\frac{1}{\sigma_x^2\sigma_y^2N^2}\sum_{n,m}\langle x_nx_m\rangle\langle y_ny_m\rangle=\frac1N\sum_j\left(1-\frac{|j|}{N}\right)\rho_x(j)\,\rho_y(j) \quad\Rightarrow\quad N^*=\frac{N}{\sum_j\rho_x(j)\rho_y(j)}.$$
+
+<p>Aparece el <em>producto</em> de las autocorrelaciones, porque los errores solo se acumulan si las dos series tienen memoria a la vez. Si una es ruido blanco, \(N^*=N\) aunque la otra sea muy roja. Para dos AR(1), la suma es \((1+a_xa_y)/(1-a_xa_y)\).</p>
+
+<p>Una alternativa sin fórmulas son los <strong>sustitutos de fase aleatoria</strong>: se toma la transformada de Fourier de una serie, se conservan las amplitudes, se sortean las fases y se vuelve al tiempo. El resultado tiene el mismo espectro, y por lo tanto la misma autocorrelación, pero ninguna relación con la otra serie. La correlación observada se compara con las de cientos de sustitutos.</p>
+
+<div class="py" data-titulo="falsos positivos al correlacionar series con memoria"><textarea>
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(12); Nr_, rp = 300, 1500
+def rojo(a, reps):
+    x = np.zeros((reps, Nr_)); x[:, 0] = rng.normal(size=reps) / np.sqrt(1 - a * a)
+    for i in range(1, Nr_): x[:, i] = a * x[:, i - 1] + rng.normal(size=reps)
+    return x - x.mean(1, keepdims=True)
+crit = lambda n: (lambda t: t / np.sqrt(n - 2 + t * t))(stats.t.ppf(0.975, n - 2))
+cor = lambda x, y: (x * y).sum(-1) / np.sqrt((x**2).sum(-1) * (y**2).sum(-1))
+print("  a_x   a_y    N*     falsos positivos con N    con N*    (nominal 5 %)")
+for ax_, ay_ in [(0.0, 0.0), (0.95, 0.0), (0.7, 0.7), (0.95, 0.95)]:
+    r = np.abs(cor(rojo(ax_, rp), rojo(ay_, rp))); q = ax_ * ay_; Ne = Nr_ * (1 - q) / (1 + q)
+    print(f"  {ax_:.2f}  {ay_:.2f}  {Ne:5.0f}        {100 * np.mean(r &gt; crit(Nr_)):5.1f} %               {100 * np.mean(r &gt; crit(Ne)):4.1f} %")
+def sustitutos(x, B):
+    F = np.fft.rfft(x); f = np.exp(2j * np.pi * rng.uniform(size=(B, len(F)))); f[:, 0] = 1; f[:, -1] = 1
+    return np.fft.irfft(F * f, len(x))
+fp = np.mean([np.mean(np.abs(cor(sustitutos(x, 199), y)) &gt;= abs(cor(x, y))) &lt; 0.05 for x, y in zip(rojo(0.95, 400), rojo(0.95, 400))])
+print(f"sustitutos de fase aleatoria, a = 0.95: {100 * fp:.1f} % de falsos positivos")
+</textarea></div>
+
+<p>Con dos series de \(a=0.95\), típicas de anomalías diarias de temperatura, más del 60 % de los pares <em>sin relación alguna</em> resulta "significativo" si se usa \(N\). Con \(N^*\) la prueba vuelve a su nivel, y en el caso más rojo se queda corta porque la aproximación falla con tan pocos grados de libertad. Los sustitutos de fase aleatoria dan un 6 % sin suponer un AR(1), así que sirven también con espectros que tienen picos. La segunda fila confirma la teoría: una serie roja frente a una blanca no necesita corrección.</p>
 
 <h2 id="real">Un caso real: temperatura en San Diego</h2>
 

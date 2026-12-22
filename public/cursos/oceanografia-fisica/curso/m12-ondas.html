@@ -23,10 +23,12 @@
   <ol>
     <li><a href="#intro">Qué es una onda en el océano</a></li>
     <li><a href="#superficiales">Ondas superficiales de gravedad</a></li>
+    <li><a href="#laplace">La relación de dispersión, deducida</a></li>
     <li><a href="#grupo">Velocidad de grupo</a></li>
     <li><a href="#espectro">El oleaje real: espectros y pronóstico</a></li>
     <li><a href="#costa">Llegada a la costa, mareas de tormenta y tsunamis</a></li>
     <li><a href="#internas">Ondas internas</a></li>
+    <li><a href="#haces">La dirección de las ondas internas</a></li>
     <li><a href="#rotacion">Rotación: ondas de Poincaré y ajuste geostrófico</a></li>
     <li><a href="#kelvin">Ondas de Kelvin y modos verticales</a></li>
     <li><a href="#rossby">Ondas de Rossby</a></li>
@@ -119,6 +121,40 @@ plt.tight_layout(); plt.show()
 </textarea></div>
 
 <p>Una onda de 10 s tiene 156 m de longitud en aguas profundas y avanza a 15.6 m/s. Al llegar a 10 m de profundidad su longitud se reduce a 92 m y su velocidad a 9.2 m/s, ya cerca de \(\sqrt{gd} = 9.9\) m/s. La de 20 s ya «siente» el fondo a 50 m. Las ondas capilares y de gravedad no pueden ir más despacio de 0.23 m/s, y eso ocurre con unos 1.7 cm de longitud, el valor que dan las notas de OCN 620. La fórmula de \(c_g\) del bloque, \(c_g = \tfrac{c}{2}\left(1 + 2kd/\sinh 2kd\right)\), sale de derivar la relación de dispersión; la explica la sección siguiente.</p>
+
+<h2 id="laplace">De dónde sale la relación de dispersión</h2>
+
+<p>El agua en reposo que el viento pone en movimiento casi no tiene vorticidad, así que \(\vec u=\nabla\phi\), y la incompresibilidad da la ecuación de Laplace. Toda la dinámica está en las fronteras (Vallis, secc. 7.1). Para olas de poca pendiente las condiciones se aplican en \(z=0\):</p>
+
+$$\nabla^2\phi=0, \qquad \phi_z\big|_{-H}=0, \qquad \eta_t=\phi_z\big|_0, \qquad \phi_t\big|_0+g\eta=0.$$
+
+<p>La última es la ecuación de Bernoulli con presión constante en la superficie. Con \(\eta=a\cos(kx-\omega t)\), la solución que cumple Laplace y el fondo es \(\phi=C\cosh k(z+H)\sin(kx-\omega t)\). Las dos condiciones de superficie dan \(C=a\omega/(k\sinh kH)\) y \(C\omega\cosh kH=ga\). Las dos a la vez solo son posibles si</p>
+
+$$\omega^2=gk\tanh kH.$$
+
+<p>La energía por unidad de área es \(E=\tfrac12\rho ga^2\), mitad cinética y mitad potencial. El flujo de energía es el trabajo de la presión de la ola, \(\overline{p'u}\), integrado en la columna:</p>
+
+$$\overline{\int_{-H}^0 p'u\,dz}=\tfrac12\rho ga^2\cdot\frac{\omega}{k}\cdot\frac12\left(1+\frac{2kH}{\sinh2kH}\right)=E\,c_g, \qquad c_g=\frac{d\omega}{dk}.$$
+
+<p>Que la energía viaje con \(d\omega/dk\) no es una definición: aquí sale de calcular el trabajo de la presión. El bloque lo comprueba por integración numérica, sin usar la fórmula final.</p>
+
+<div class="py" data-titulo="energía, flujo y velocidad de grupo por integración"><textarea>
+import numpy as np
+gw, row, aw = 9.81, 1025.0, 1.0
+fase = np.linspace(0, 2 * np.pi, 400, endpoint=False)
+print("   H/λ    cinética/potencial    flujo/E (m/s)    dω/dk (m/s)    c (m/s)    c_g/c")
+for Hw, lw in [(4000, 200.0), (20, 100.0), (5, 100.0), (4000, 200e3)]:
+    kw = 2 * np.pi / lw; om = np.sqrt(gw * kw * np.tanh(kw * Hw)); zz = np.linspace(-min(Hw, 3 * lw), 0, 6001); zf = zz[:, None]
+    a_ = np.minimum(kw * (zf + Hw), 700) - np.minimum(kw * Hw, 700)
+    ch = np.exp(kw * zf) * (1 + np.exp(-2 * kw * (zf + Hw))) / (1 - np.exp(-2 * kw * Hw)); sh = np.exp(kw * zf) * (1 - np.exp(-2 * kw * (zf + Hw))) / (1 - np.exp(-2 * kw * Hw))
+    u = aw * om * ch * np.cos(fase); w = aw * om * sh * np.sin(fase); p = row * om / kw * u                 # p' = −ρ φ_t
+    inte = lambda q: np.sum(0.5 * (q[1:] + q[:-1]) * np.diff(zz))
+    Ec = inte(0.5 * row * (u**2 + w**2).mean(1)); Ep = 0.5 * row * gw * np.mean((aw * np.cos(fase))**2); Fl = inte((p * u).mean(1))
+    om_ = lambda k: np.sqrt(gw * k * np.tanh(k * Hw)); cg = (om_(kw * 1.0001) - om_(kw * 0.9999)) / (kw * 0.0002)
+    print(f"  {Hw / lw:6.3f}      {Ec / Ep:8.4f}          {Fl / (Ec + Ep):9.3f}       {cg:9.3f}     {om / kw:8.3f}    {cg * kw / om:.3f}")
+</textarea></div>
+
+<p>Las columnas del flujo y de \(d\omega/dk\) coinciden, desde olas de viento hasta un tsunami de 200 km. La energía cinética y la potencial son iguales en todos los casos. El cociente \(c_g/c\) va de 1/2 en agua profunda a 1 en agua somera, y mide cuán dispersiva es la onda.</p>
 
 <h2 id="grupo">Velocidad de grupo</h2>
 
@@ -269,6 +305,38 @@ $$\omega^2 = N^2\cos^2\theta + f^2\sin^2\theta,\qquad\text{es decir,}\qquad \fra
 </ul>
 
 <p><strong>De dónde vienen y adónde van.</strong> Las fuentes principales son la marea que pasa sobre la topografía y genera <strong>mareas internas</strong>, y el viento, que agita la capa de mezcla y genera ondas casi inerciales. También las generan la convección y las inestabilidades del flujo (OCN 620, secc. 21.4; DPO, secc. 8.4.3). Las interacciones entre ellas reparten la energía, y el espectro resultante es tan parecido en todas partes que Garrett y Munk (1972, 1975) lo describieron con una forma empírica, el espectro GM, que sigue en uso. Se disipan al romper, sobre todo cerca de los bordes (OCN 620, secc. 21.5).</p>
+
+<h2 id="haces">Las ondas internas viajan en haces</h2>
+
+<p>En la superficie, la frecuencia determina la longitud de onda. En el interior del océano determina la <em>dirección</em>. Con \(N\) constante, sin rotación y en dos dimensiones, las ecuaciones linealizadas se reducen a una sola para \(w\) (Vallis, secc. 7.3):</p>
+
+$$\frac{\partial^2}{\partial t^2}\nabla^2w+N^2\frac{\partial^2w}{\partial x^2}=0 \quad\Rightarrow\quad \omega^2=N^2\frac{k^2}{k^2+m^2}=N^2\cos^2\vartheta,$$
+
+<p>con \(\vartheta\) el ángulo del vector de onda con la horizontal. Con rotación, \(\omega^2=(N^2k^2+f^2m^2)/(k^2+m^2)\), y solo hay ondas entre \(f\) y \(N\). Dos consecuencias poco intuitivas:</p>
+<ul>
+  <li>La incompresibilidad exige \(\vec k\cdot\vec u=0\): las partículas se mueven a lo largo de las crestas. La velocidad de grupo también es perpendicular a \(\vec k\). La fase sube cuando la energía baja.</li>
+  <li>La energía viaja por rayos con pendiente fija, \(\tan\mu=\sqrt{(\omega^2-f^2)/(N^2-\omega^2)}\). Al reflejarse en un talud, el rayo conserva el ángulo con la <em>vertical</em>, no con el talud (Vallis, secc. 7.4). Si el talud tiene justo esa pendiente, llamada <strong>crítica</strong>, la energía reflejada queda atrapada junto al fondo y rompe.</li>
+</ul>
+
+<div class="py" data-titulo="pendiente de los rayos de la marea interna"><textarea>
+import numpy as np
+import gsw
+from js import ARGO_PERFILES
+q = ARGO_PERFILES.pacifico_tropical.to_py(); p_i, t_i, s_i = (np.array(q[k], float) for k in ("p", "t", "sp"))
+SAi = gsw.SA_from_SP(s_i, p_i, q["lon"], q["lat"]); CTi = gsw.CT_from_t(SAi, t_i, p_i); pi_ = np.arange(20, 1950, 25.0)
+N2i, pmi = gsw.Nsquared(np.interp(pi_, p_i, SAi), np.interp(pi_, p_i, CTi), pi_, q["lat"]); wM2 = 2 * np.pi / (12.4206 * 3600)
+print("prof. (dbar)    N (s⁻¹)     pendiente del rayo M2 (con f a 1.4° y a 30°)")
+for P in (100, 500, 1000, 1800):
+    Ni = np.sqrt(np.interp(P, pmi, N2i)); pe = [np.sqrt((wM2**2 - f_**2) / (Ni**2 - wM2**2)) for f_ in (2 * 7.292e-5 * np.sin(np.radians(1.4)), 7.292e-5)]
+    print(f"   {P:5d}       {Ni:.2e}     {pe[0]:.3f} ({np.degrees(np.arctan(pe[0])):.1f}°)     {pe[1]:.3f} ({np.degrees(np.arctan(pe[1])):.1f}°)")
+Ni = np.sqrt(np.maximum(N2i, 1e-7)); print(f"distancia horizontal para bajar de 50 a 1900 m a 1.4° de latitud: {np.sum(25 / np.sqrt((wM2**2 - (3.56e-6)**2) / (Ni**2 - wM2**2))) / 1e3:.0f} km")
+# reflexión en un talud: amplificación del número de onda
+mu = 0.05
+for s in (0.01, 0.03, 0.045, 0.07, 0.2):
+    a = np.arctan(mu); b = np.arctan(s); print(f"talud {s:.3f} con rayo de 0.05: {'subcrítico' if s &lt; mu else 'supercrítico':12s} amplificación de la amplitud = {abs(np.sin(a + b) / np.sin(a - b)):.1f}")
+</textarea></div>
+
+<p>Los rayos de la marea interna son casi horizontales, de 1° a 5°, y se empinan en el fondo, donde \(N\) es menor. La mayoría de los taludes continentales tienen pendientes de ese mismo orden, así que las pendientes críticas son comunes. La última tabla muestra la consecuencia: cerca del valor crítico la amplitud reflejada se multiplica por 19 en la teoría lineal, lo que en la práctica significa rotura y mezcla cerca del fondo.</p>
 
 <h2 id="rotacion">Rotación: ondas de Poincaré y ajuste geostrófico</h2>
 

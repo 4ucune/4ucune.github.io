@@ -25,8 +25,10 @@
     <li><a href="#hidrostatica">Equilibrio hidrostático</a></li>
     <li><a href="#perfiles">Dos perfiles reales</a></li>
     <li><a href="#estabilidad">Estabilidad y frecuencia de flotabilidad</a></li>
+    <li><a href="#doble">Doble difusión</a></li>
     <li><a href="#capamezcla">Capa de mezcla y termoclina</a></li>
     <li><a href="#sonido">El sonido en el mar</a></li>
+    <li><a href="#rayos">Trazado de rayos</a></li>
     <li><a href="#hielo">Congelación y hielo marino</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
@@ -129,6 +131,43 @@ ax[1].set(xlabel="N (ciclos por hora)"); plt.tight_layout(); plt.show()
 
 <p>El perfil tropical tiene una picnoclina muy intensa justo debajo de la capa superficial: a 25 dbar, \(N\) llega a unos 30 ciclos por hora, un período de 2 minutos, más rápido aún que el ciclo cada 5 minutos que las notas de OCN 620 dan para la termoclina ecuatorial. A 100 dbar el período es de 9 minutos, y entre 500 y 1500 dbar, de 35 a 40 minutos, dentro del intervalo de DPO. En el mar de Labrador, \(E\) vale entre 4 y 9×10<sup>−8</sup> m<sup>−1</sup> en toda la columna, cien veces menos que en la termoclina tropical, con períodos de 2 a casi 3 horas, y casi un tercio de los intervalos tiene \(N^2\) ligeramente negativo. Una columna así casi no opone resistencia a la mezcla vertical: es lo que permite la convección profunda.</p>
 
+<h2 id="doble">Estable, pero no del todo: la doble difusión</h2>
+
+<p>\(N^2>0\) asegura que una parcela desplazada vuelve. Sin embargo, la estratificación tiene dos partes que se difunden a ritmos distintos: el calor, cien veces más rápido que la sal (módulo 04). Con la ecuación de estado lineal,</p>
+
+$$N^2 = g\left(\alpha\frac{\partial\Theta}{\partial z} - \beta\frac{\partial S_A}{\partial z}\right),$$
+
+<p>y una columna puede ser estable aunque uno de los dos términos sea desestabilizador. Si el agua cálida y salada está arriba, la sal es el término inestable. Una parcela que baja pierde pronto su calor pero no su sal, queda más densa que sus alrededores y sigue bajando: son los <strong>dedos de sal</strong>. Si el agua fría y dulce está arriba, el inestable es el calor, y se forman capas separadas por escalones: es la <strong>convección difusiva</strong>. DPO describe los dos regímenes y los escalones que producen (secc. 3.5.6; también Stewart, secc. 8.5).</p>
+
+<p>El cociente \(R_\rho=\alpha\Theta_z/(\beta S_z)\) mide la competencia, pero se vuelve infinito si \(S_z=0\). El <strong>ángulo de Turner</strong> evita el problema porque usa el plano de los dos gradientes:</p>
+
+$$\mathrm{Tu} = \operatorname{atan2}\!\left(\alpha\Theta_z+\beta S_z,\ \alpha\Theta_z-\beta S_z\right).$$
+
+<p>Entre −45° y 45° los dos gradientes estabilizan. De 45° a 90° puede haber dedos de sal, de −90° a −45° convección difusiva, y fuera de ±90° la columna es inestable.</p>
+
+<div class="py" data-titulo="el ángulo de Turner en los dos perfiles Argo"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import gsw
+from js import ARGO_PERFILES
+fig, ejes = plt.subplots(1, 2, figsize=(8.2, 4.4), sharex=True)
+for ax_t, (clave, titulo) in zip(ejes, [("pacifico_tropical", "Pacífico tropical"), ("labrador", "mar de Labrador")]):
+    q = getattr(ARGO_PERFILES, clave).to_py()
+    p_t, t_t, s_t = (np.array(q[k], float) for k in ("p", "t", "sp"))
+    SA_t = gsw.SA_from_SP(s_t, p_t, q["lon"], q["lat"]); CT_t = gsw.CT_from_t(SA_t, t_t, p_t)
+    pr = np.arange(20, p_t.max() - 20, 20.0)                       # promedios de 20 dbar para reducir el ruido
+    SA_t, CT_t = np.interp(pr, p_t, SA_t), np.interp(pr, p_t, CT_t)
+    Tu, Rr, pm = gsw.Turner_Rsubrho(SA_t, CT_t, pr)
+    clases = [("estable en ambos", (np.abs(Tu) &lt;= 45)), ("dedos de sal", (Tu &gt; 45) &amp; (Tu &lt; 90)),
+              ("convección difusiva", (Tu &lt; -45) &amp; (Tu &gt; -90)), ("inestable", np.abs(Tu) &gt;= 90)]
+    print(f"{titulo:18s} " + " · ".join(f"{n}: {100 * m.mean():.0f} %" for n, m in clases))
+    ax_t.plot(Tu, pm, ".", ms=4); ax_t.invert_yaxis(); ax_t.set_title(titulo); ax_t.set_xlabel("ángulo de Turner (°)")
+    ax_t.axvspan(45, 90, alpha=0.15, color="C1"); ax_t.axvspan(-90, -45, alpha=0.15, color="C0"); ax_t.set_xlim(-180, 180)
+ejes[0].set_ylabel("presión (dbar)"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>En el Pacífico tropical, el 43 % de los niveles permite dedos de sal, y ninguno la convección difusiva: arriba hay agua cálida y salada, y debajo agua intermedia más dulce. En el mar de Labrador en invierno aparece lo contrario en un tercio de los niveles, y un 7 % resulta inestable, algo esperable en una columna que se está mezclando y con diferencias cercanas al error del sensor. Que el ángulo permita la doble difusión no asegura que domine: con \(R_\rho\) lejos de 1, la turbulencia mecánica suele mezclar más.</p>
+
 <h2 id="capamezcla">Capa de mezcla y termoclina</h2>
 
 <p>El viento revuelve las capas superiores y forma una <strong>capa de mezcla</strong>: una capa delgada con temperatura y salinidad casi constantes desde la superficie (Stewart, secc. 6.4). Su base se define con un criterio arbitrario: por ejemplo, la profundidad donde la temperatura es entre 0.02 y 0.1 °C menor que en la superficie. En la mayor parte de los trópicos y las latitudes medias tiene de 10 a 200 m de espesor, y su profundidad cambia de un día a otro y entre estaciones por dos procesos: los flujos de calor en la superficie, que cambian el contraste de densidad con el agua de abajo, y la turbulencia, que depende del viento y de las olas.</p>
@@ -185,6 +224,44 @@ plt.tight_layout(); plt.show()
 </textarea></div>
 
 <p>El perfil tropical muestra el canal SOFAR típico: velocidad alta en la superficie cálida, un mínimo a mitad de columna y un aumento hacia abajo por la presión. En el mar de Labrador, con agua fría y casi uniforme, la velocidad crece con la profundidad desde la superficie: el mínimo está arriba, como dice DPO para latitudes altas. La fórmula simplificada sigue a TEOS-10 con una diferencia media de menos de 1 m/s en estos perfiles: sirve para entender la física, aunque la acústica de precisión usa las fórmulas completas.</p>
+
+<h2 id="rayos">El canal SOFAR como guía: trazado de rayos</h2>
+
+<p>El mínimo de velocidad del sonido atrapa la energía. Para ver por qué, se usa la aproximación de rayos, válida cuando la longitud de onda es mucho menor que la escala en que cambia \(c\). En un medio que solo varía con la profundidad, la fase a lo largo de la horizontal no puede cambiar de una capa a otra, y eso da la <strong>ley de Snell</strong>:</p>
+
+$$\frac{\cos\theta}{c(z)} = \text{constante}, \qquad \frac{dx}{ds}=\cos\theta,\quad \frac{dz}{ds}=\sin\theta,\quad \frac{d\theta}{ds} = -\frac{\cos\theta}{c}\frac{dc}{dz},$$
+
+<p>con \(\theta\) medido desde la horizontal. La tercera ecuación es la derivada de la primera. El rayo se curva siempre hacia donde \(c\) es menor. Si sale del eje, donde \(c=c_0\), con ángulo \(\theta_0\), regresa en la profundidad donde \(c = c_0/\cos\theta_0\). Queda atrapado si esa velocidad se alcanza antes de llegar a la superficie o al fondo.</p>
+
+<div class="py" data-titulo="rayos acústicos en el perfil del Pacífico tropical"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import gsw
+from js import ARGO_PERFILES
+q = ARGO_PERFILES.pacifico_tropical.to_py()
+p_r, t_r, s_r = (np.array(q[k], float) for k in ("p", "t", "sp"))
+SA_r = gsw.SA_from_SP(s_r, p_r, q["lon"], q["lat"]); CT_r = gsw.CT_from_t(SA_r, t_r, p_r)
+zg = np.arange(0, 1900.0, 10.0)                                    # profundidad positiva hacia abajo
+c_r = np.interp(zg, -gsw.z_from_p(p_r, q["lat"]), gsw.sound_speed(SA_r, CT_r, p_r))
+c_r = np.convolve(np.pad(c_r, 10, mode="edge"), np.ones(21) / 21, "valid")   # suavizado de 200 m
+dc = np.gradient(c_r, zg); eje = zg[c_r.argmin()]; c0 = c_r.min()
+print(f"eje del canal: {eje:.0f} m, c = {c0:.1f} m/s · c en la superficie = {c_r[0]:.1f} · a {zg[-1]:.0f} m = {c_r[-1]:.1f} m/s")
+print(f"ángulo máximo atrapado: {np.degrees(np.arccos(c0 / c_r[-1])):.1f}° (limita el fondo del perfil)")
+ds_r, n_r = 25.0, 6000
+fig, ax = plt.subplots(figsize=(8, 3.6))
+for th0 in (1, 2, 3, 4, 5):
+    x, z, th, tr = 0.0, eje, np.radians(th0), 0.0; X, Z = [x], [z]
+    F = lambda z, th: (np.cos(th), np.sin(th), -np.cos(th) * np.interp(z, zg, dc) / np.interp(z, zg, c_r))
+    while x &lt; 1e5:
+        k1 = F(z, th); k2 = F(z + ds_r / 2 * k1[1], th + ds_r / 2 * k1[2])
+        x += ds_r * k2[0]; z += ds_r * k2[1]; tr += ds_r / np.interp(z, zg, c_r); th += ds_r * k2[2]; X.append(x); Z.append(z)
+    Z = np.array(Z)
+    print(f"θ0 = {th0}°: entre {Z.min():5.0f} y {Z.max():5.0f} m · velocidad media horizontal = {x / tr:.2f} m/s · cos θ/c varía {100 * abs(np.cos(th) / np.interp(z, zg, c_r) / (np.cos(np.radians(th0)) / c0) - 1):.4f} %")
+    ax.plot(np.array(X) / 1e3, Z, lw=1, label=f"{th0}°")
+ax.invert_yaxis(); ax.set_xlabel("distancia (km)"); ax.set_ylabel("profundidad (m)"); ax.legend(ncol=5, fontsize=8); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Los rayos de poco ángulo recorren un camino corto junto al eje, y los de mayor ángulo uno más largo. Sin embargo, los segundos viajan un poco más rápido en promedio, porque pasan parte del tiempo en aguas donde \(c\) es mayor. Por eso, un pulso lejano llega como una secuencia: primero los rayos empinados y al final, con la mayor intensidad, los del eje. Los tiempos de llegada de cada rayo dependen de la temperatura en el camino que recorrió, y esa es la base de la tomografía acústica.</p>
 
 <h2 id="hielo">Congelación y hielo marino</h2>
 
@@ -246,6 +323,14 @@ p_cen = 9.81 * (r1 * (eta + h0 + dh) + r2 * (D - h0 - dh))
 print(f"presión a {D:.0f} m: periferia {p_per / 1e4:.3f} dbar, centro {p_cen / 1e4:.3f} dbar")
 </textarea></div>
 <p>La interfaz baja unos 51 m en el centro: 0.2 m × 1023 / 4. Una subida de la superficie de solo 20 cm se compensa con un hundimiento de la interfaz 250 veces mayor, porque la diferencia de densidad entre capas es pequeña. El resultado no depende del espesor medio de la capa superior porque la presión en la capa inferior solo depende de la diferencia de masa sobre ella: el agua cálida de más en el centro (los 0.2 m de superficie más el hundimiento de la interfaz) debe pesar lo mismo que el agua fría que reemplaza. Es la razón por la que los remolinos cálidos se ven en la altimetría como pequeñas lomas de la superficie del mar (módulo 06).</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · La frecuencia de flotabilidad, sin olvidar la compresión</span>
+<p>Una parcela que sube \(\delta\) desde \(z_0\) conserva su salinidad y su entropía, pero se expande. Demuestra que \(N^2 = -\dfrac{g}{\rho}\dfrac{d\rho}{dz} - \dfrac{g^2}{c^2}\), y calcula el error que se comete en el océano profundo si se omite el segundo término.</p>
+<details><summary>Ver solución</summary>
+<p>La densidad de la parcela cambia en \((\partial\rho/\partial p)_\eta\,\delta p = -\rho g\delta/c^2\). La del entorno cambia en \((d\rho/dz)\,\delta\). La fuerza por unidad de masa sobre la parcela es \(-g(\rho_\text{parcela}-\rho_\text{entorno})/\rho = g\left(\tfrac{1}{\rho}\tfrac{d\rho}{dz}+\tfrac{g}{c^2}\right)\delta\). Como \(\ddot\delta=-N^2\delta\), queda la expresión pedida.</p>
+<p>Con \(c=1500\) m/s, \(g^2/c^2 = 4.3\times10^{-5}\) s<sup>−2</sup>. En la termoclina, donde \(N^2\sim10^{-4}\) s<sup>−2</sup>, ya no es despreciable. En el fondo, donde \(N^2\sim10^{-6}\) s<sup>−2</sup>, el término de compresión es unas 40 veces mayor que el resultado: calcular la estabilidad con la densidad in situ, sin corregir, no tiene sentido. Por eso se usan \(\alpha\) y \(\beta\) locales o la densidad potencial con una referencia cercana.</p>
 </details>
 </div>
 

@@ -28,6 +28,7 @@
     <li><a href="#irregular">Oleaje irregular: el modelo de Battjes y Janssen</a></li>
     <li><a href="#orbital">La velocidad orbital en el fondo</a></li>
     <li><a href="#capa">La capa límite del oleaje y el factor de fricción</a></li>
+    <li><a href="#oscilatoria">La capa límite oscilatoria, resuelta</a></li>
     <li><a href="#radiacion">El tensor de radiación y la sobreelevación</a></li>
     <li><a href="#corrientes">Olas con corriente</a></li>
     <li><a href="#practica">Práctica</a></li>
@@ -127,6 +128,29 @@ $$\tau_w = \tfrac12\rho\,f_w\,U_w^2,$$
 </ul>
 <p>La de Soulsby dejó el 19 % de las predicciones dentro del 10 % de lo medido y el 42 % dentro del 50 %; la de Swart, el 5 % y el 39 % (tabla 8, p. 79). Ninguna es precisa: un error del 50 % en \(f_w\) es normal. Para lecho liso, \(f_{ws} = B\,R_w^{-N}\), con \(B = 2\) y \(N = 0.5\) en régimen laminar (\(R_w \lt 5\times10^5\)) y \(B = 0.0521\), \(N = 0.187\) en régimen turbulento liso (ec. 63, p. 79). El procedimiento de Soulsby es tomar el mayor de \(f_{wr}\) y \(f_{ws}\) (p. 79).</p>
 <p>El régimen laminar tiene solución exacta: es la capa de Stokes sobre una placa oscilante, y da \(f_w = 2/\sqrt{R_w}\), el valor de \(B\) y \(N\) laminares.</p>
+
+<h2 id="oscilatoria">La capa límite del oleaje, resuelta</h2>
+
+<p>El factor de fricción se puede calcular en lugar de ajustar. Fuera de la capa límite, la velocidad es \(U_we^{i\omega t}\), y su aceleración la produce el gradiente de presión. Dentro se añade el esfuerzo. Con una viscosidad turbulenta \(\nu_t=\kappa u_{*m}z\), el déficit \(\hat u-U_w\) cumple</p>
+
+$$i\omega\,(\hat u-U_w)=\frac{d}{dz}\left(\kappa u_{*m}z\,\frac{d\hat u}{dz}\right), \qquad \hat u(z_0)=0, \quad \hat u(\infty)=U_w.$$
+
+<p>Es la misma ecuación del módulo 02 más la inercia. La escala vertical sale de comparar los dos lados: \(\delta=\kappa u_{*m}/\omega\), unos centímetros. La ecuación es lineal, y tiene solución con funciones de Kelvin. El esfuerzo del fondo es \(\tau/\rho=\nu_t\,d\hat u/dz\), un número complejo: su módulo da \(f_w\) y su fase, el adelanto respecto de la velocidad. Como \(u_{*m}\) aparece en la viscosidad y en el resultado, se itera hasta que coinciden (Grant y Madsen, 1979, usan este cierre).</p>
+
+<div class="py" data-titulo="factor de fricción y desfase del esfuerzo"><textarea>
+import numpy as np
+from scipy.special import kv
+def capa(A_z0, kap=0.4):                                    # u = U[1 − K0(ξ)/K0(ξ0)], con ξ = 2 sqrt(i z/δ)
+    us = 0.1                                                # u*/U
+    for _ in range(80): d = kap * us * A_z0; x0 = 2 * np.sqrt(1j / d); t = kap * us * x0 / 2 * kv(1, x0) / kv(0, x0); us = 0.5 * us + 0.5 * np.sqrt(abs(t))
+    return 2 * abs(t), np.degrees(np.angle(t)), d, x0
+print("A/z0      f_w calculado    Soulsby 1.39(A/z0)^−0.52    adelanto del esfuerzo    espesor δ/A")
+for q in (30, 100, 1000, 1e4, 1e5): f, g, d, _ = capa(q); print(f"{q:7.0f}      {f:.4f}              {1.39 * q**-0.52:.4f}                   {g:4.1f}°               {d / q:.4f}")
+Uw, Tw, z0w = 1.0, 8.0, 0.2e-3 / 12; Aw = Uw * Tw / 2 / np.pi; f, g, d, x0 = capa(Aw / z0w); z = np.geomspace(1, 30 * d, 4000); u = np.abs(1 - kv(0, 2 * np.sqrt(1j * z / d)) / kv(0, x0)); i = u.argmax()
+print(f"U = 1 m/s, T = 8 s, arena de 0.2 mm: u*max = {100 * Uw * np.sqrt(f / 2):.1f} cm/s, δ = {100 * d * z0w:.1f} cm; la velocidad supera a la exterior en un {100 * (u[i] - 1):.0f} % a {100 * z[i] * z0w:.1f} cm del fondo")
+</textarea></div>
+
+<p>El factor calculado sigue la tendencia de la fórmula empírica, con diferencias de 20 a 30 % para rugosidades relativas usuales. Se separa por completo en \(A/z_0=10^5\), que está fuera del intervalo de los datos con que se ajustó. El esfuerzo se adelanta a la velocidad entre 13 y 34 grados, más cuanto más rugoso es el fondo. Ese adelanto es el mismo efecto que hace crecer las formas del lecho (módulo 07) y que influye en el transporte bajo olas asimétricas (módulo 08).</p>
 
 <h2 id="radiacion">El tensor de radiación y la sobreelevación</h2>
 <p>Las olas transportan cantidad de movimiento. Longuet-Higgins y Stewart llamaron <strong>tensor de radiación</strong> al exceso de flujo de cantidad de movimiento debido a las olas, promediado en el periodo. Para olas que se propagan en la dirección \(x\) (Longuet-Higgins y Stewart, 1964, ec. 36, p. 536):</p>

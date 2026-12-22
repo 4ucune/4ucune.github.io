@@ -19,6 +19,10 @@ window.TEMARIO = {
      "Dos números sin dimensiones"
     ],
     [
+     "pi",
+     "Análisis dimensional"
+    ],
+    [
      "dimensiones",
      "Un océano delgado"
     ],
@@ -59,6 +63,10 @@ window.TEMARIO = {
     [
      "potencial",
      "Temperatura potencial y conservativa"
+    ],
+    [
+     "adiabatico",
+     "El gradiente adiabático"
     ],
     [
      "salinidad",
@@ -103,12 +111,20 @@ window.TEMARIO = {
      "Estabilidad y frecuencia de flotabilidad"
     ],
     [
+     "doble",
+     "Doble difusión"
+    ],
+    [
      "capamezcla",
      "Capa de mezcla y termoclina"
     ],
     [
      "sonido",
      "El sonido en el mar"
+    ],
+    [
+     "rayos",
+     "Trazado de rayos"
     ],
     [
      "hielo",
@@ -145,12 +161,20 @@ window.TEMARIO = {
      "La derivada material"
     ],
     [
+     "tensor",
+     "El tensor de gradientes"
+    ],
+    [
      "medir",
      "Cómo se mide la velocidad"
     ],
     [
      "muestreo",
      "Problemas de muestreo"
+    ],
+    [
+     "stokes",
+     "La deriva de Stokes"
     ],
     [
      "practica",
@@ -179,12 +203,20 @@ window.TEMARIO = {
      "Sal, agua dulce y Knudsen"
     ],
     [
+     "transitorio",
+     "Balances que cambian en el tiempo"
+    ],
+    [
      "flujos",
      "Advección y difusión"
     ],
     [
      "turbulencia",
      "Turbulencia y difusión de remolinos"
+    ],
+    [
+     "varianza",
+     "Medir la mezcla"
     ],
     [
      "newton",
@@ -225,6 +257,10 @@ window.TEMARIO = {
      "Oscilaciones inerciales"
     ],
     [
+     "energia",
+     "El balance de energía"
+    ],
+    [
      "escala",
      "Análisis de escala"
     ],
@@ -259,6 +295,10 @@ window.TEMARIO = {
      "Altura dinámica: el cálculo práctico"
     ],
     [
+     "espiral",
+     "La espiral beta"
+    ],
+    [
      "limites",
      "Barotrópico, baroclínico y nivel de no movimiento"
     ],
@@ -291,6 +331,10 @@ window.TEMARIO = {
     [
      "espiral",
      "La espiral de Ekman"
+    ],
+    [
+     "variable",
+     "Mezcla variable y tiempo"
     ],
     [
      "observaciones",
@@ -359,6 +403,10 @@ window.TEMARIO = {
      "La termoclina ventilada"
     ],
     [
+     "ventilada",
+     "El modelo de Luyten, Pedlosky y Stommel"
+    ],
+    [
      "practica",
      "Práctica"
     ]
@@ -385,6 +433,10 @@ window.TEMARIO = {
      "Los cuatro flujos en la superficie del mar"
     ],
     [
+     "bulk",
+     "Estabilidad del aire y coeficientes"
+    ],
+    [
      "luz",
      "La luz dentro del agua"
     ],
@@ -399,6 +451,10 @@ window.TEMARIO = {
     [
      "capa",
      "Balance local y capa de mezcla"
+    ],
+    [
+     "kt",
+     "Un modelo de capa de mezcla"
     ],
     [
      "practica",
@@ -435,8 +491,16 @@ window.TEMARIO = {
      "La circulación de vuelco y el clima"
     ],
     [
+     "cajas",
+     "El modelo de dos cajas"
+    ],
+    [
      "acc",
      "La Corriente Circumpolar Antártica"
+    ],
+    [
+     "residual",
+     "El momento de la Circumpolar"
     ],
     [
      "practica",
@@ -465,6 +529,10 @@ window.TEMARIO = {
      "Cuánto hay de cada fuente"
     ],
     [
+     "omp",
+     "Análisis multiparámetro"
+    ],
+    [
      "isopicno",
      "Método del núcleo y análisis isopicno"
     ],
@@ -475,6 +543,10 @@ window.TEMARIO = {
     [
      "trazadores",
      "Trazadores"
+    ],
+    [
+     "walin",
+     "Cuánta agua se forma"
     ],
     [
      "formacion",
@@ -503,6 +575,10 @@ window.TEMARIO = {
      "Ondas superficiales de gravedad"
     ],
     [
+     "laplace",
+     "La relación de dispersión, deducida"
+    ],
+    [
      "grupo",
      "Velocidad de grupo"
     ],
@@ -517,6 +593,10 @@ window.TEMARIO = {
     [
      "internas",
      "Ondas internas"
+    ],
+    [
+     "haces",
+     "La dirección de las ondas internas"
     ],
     [
      "rotacion",
@@ -549,6 +629,10 @@ window.TEMARIO = {
      "La marea de equilibrio"
     ],
     [
+     "potencial",
+     "El potencial, deducido"
+    ],
+    [
      "constituyentes",
      "Constituyentes y frecuencias"
     ],
@@ -565,12 +649,20 @@ window.TEMARIO = {
      "Estuarios"
     ],
     [
+     "gravitacional",
+     "La circulación estuarina, resuelta"
+    ],
+    [
      "ecuador",
      "La dinámica ecuatorial"
     ],
     [
      "nino",
      "El Niño–Oscilación del Sur"
+    ],
+    [
+     "recarga",
+     "El oscilador de recarga"
     ],
     [
      "nino-tumaco",

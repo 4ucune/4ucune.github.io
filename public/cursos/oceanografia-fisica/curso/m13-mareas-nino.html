@@ -23,12 +23,15 @@
   <ol>
     <li><a href="#intro">Tres ritmos del nivel del mar</a></li>
     <li><a href="#equilibrio">La marea de equilibrio</a></li>
+    <li><a href="#potencial">El potencial, deducido</a></li>
     <li><a href="#constituyentes">Constituyentes y frecuencias</a></li>
     <li><a href="#real">La marea real</a></li>
     <li><a href="#tumaco">La marea de Tumaco</a></li>
     <li><a href="#estuarios">Estuarios</a></li>
+    <li><a href="#gravitacional">La circulación estuarina, resuelta</a></li>
     <li><a href="#ecuador">La dinámica ecuatorial</a></li>
     <li><a href="#nino">El Niño–Oscilación del Sur</a></li>
+    <li><a href="#recarga">El oscilador de recarga</a></li>
     <li><a href="#nino-tumaco">El Niño en el mareógrafo de Tumaco</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
@@ -52,6 +55,37 @@ $$V = -\frac{\gamma M r^2}{2R^3}\left(3\cos^2\varphi - 1\right),$$
 <li><strong>Desigualdad diurna.</strong> Cuando la Luna está fuera del plano del ecuador terrestre, un observador queda más cerca de un abultamiento que del otro, y las dos pleamares del día son distintas. La desigualdad desaparece cuando la Luna cruza el ecuador, dos veces al mes. Lo mismo ocurre con el Sol, cuya declinación cambia a lo largo del año.</li>
 <li><strong>Perigeo y apogeo.</strong> La órbita de la Luna es elíptica: una vez al mes está más cerca y la marea es mayor. Y como el plano de la órbita lunar rota con un período de 18.6 años, la desigualdad diurna varía con ese período.</li>
 </ul>
+
+<h2 id="potencial">El potencial de marea, término a término</h2>
+
+<p>El bosquejo del abultamiento doble se convierte en una fórmula que explica por qué hay especies de marea. Un punto de la superficie, a distancia \(a\) del centro de la Tierra, está a \(R_1\) de la Luna, de masa \(M\). Si \(R\) es la distancia entre los centros y \(\psi\) el ángulo cenital de la Luna,</p>
+
+$$\frac{GM}{R_1}=\frac{GM}{R}\left[1+\frac aR\cos\psi+\left(\frac aR\right)^2\frac{3\cos^2\psi-1}{2}+\left(\frac aR\right)^3P_3(\cos\psi)+\dots\right].$$
+
+<p>El primer término es constante y no ejerce fuerza. El segundo da una aceleración uniforme, la que mantiene a la Tierra en su órbita. El tercero es el <strong>potencial de marea</strong>. Su equilibrio con la gravedad es \(\bar\eta=V_2/g\), y la fuerza decae con el cubo de la distancia (Pugh, 1987, secc. 3:2). El cuarto es unas 60 veces menor, porque \(a/R\approx1/60\).</p>
+
+<p>El ángulo cenital cambia con la rotación. Con la latitud \(\varphi\), la declinación \(d\) y el ángulo horario \(H\), \(\cos\psi=\sin\varphi\sin d+\cos\varphi\cos d\cos H\). Al elevar al cuadrado y agrupar aparecen tres familias:</p>
+
+$$\bar\eta=a\frac{M}{M_T}\left(\frac aR\right)^3\Big[\underbrace{\tfrac{(3\sin^2\varphi-1)(3\sin^2d-1)}{4}}_{\text{largo periodo}}+\underbrace{\tfrac34\sin2\varphi\sin2d\cos H}_{\text{diurna}}+\underbrace{\tfrac34\cos^2\varphi\cos^2d\cos2H}_{\text{semidiurna}}\Big].$$
+
+<p>Sin fórmulas de astronomía se leen tres hechos: la marea diurna no existe en el ecuador y se anula cuando la Luna cruza el plano ecuatorial; la semidiurna es máxima justo ahí, y ninguna de las dos existe en los polos.</p>
+
+<div class="py" data-titulo="las tres especies del potencial de marea"><textarea>
+import numpy as np
+aT, RL, RS = 6.371e6, 3.844e8, 1.496e11; mL, mS = 1 / 81.3, 332946.0
+eq = lambda m, R: aT * m * (aT / R)**3
+print(f"factor a(M/M_T)(a/R)³: Luna {eq(mL, RL):.3f} m · Sol {eq(mS, RS):.3f} m · razón {eq(mS, RS) / eq(mL, RL):.2f}")
+H_t = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+print(" latitud  declinación   largo periodo   diurna   semidiurna (cm)   residuo de la suma (cm)")
+for fi, d in [(0, 0), (0, 23), (30, 23), (45, 0), (60, 28), (80, 28)]:
+    f_, d_ = np.radians(fi), np.radians(d); c = np.sin(f_) * np.sin(d_) + np.cos(f_) * np.cos(d_) * np.cos(H_t)
+    total = eq(mL, RL) * (3 * c**2 - 1) / 2
+    L0 = eq(mL, RL) * (3 * np.sin(f_)**2 - 1) * (3 * np.sin(d_)**2 - 1) / 4; L1 = eq(mL, RL) * 0.75 * np.sin(2 * f_) * np.sin(2 * d_); L2 = eq(mL, RL) * 0.75 * np.cos(f_)**2 * np.cos(d_)**2
+    print(f"   {fi:3d}°      {d:3d}°        {100 * L0:+7.1f}       {100 * L1:6.1f}      {100 * L2:6.1f}              {100 * np.abs(total - L0 - L1 * np.cos(H_t) - L2 * np.cos(2 * H_t)).max():.1e}")
+e = 0.0549; print(f"perigeo frente a apogeo: la marea lunar cambia en un factor {((1 + e) / (1 - e))**3:.2f}")
+</textarea></div>
+
+<p>La suma de las tres especies reproduce el potencial completo hasta el error de redondeo: no es una aproximación, sino una identidad trigonométrica. El Sol, 27 millones de veces más masivo que la Luna, produce menos de la mitad de su marea, por el cubo de la distancia. La marea diurna y la semidiurna son comparables a 30° cuando la Luna está en su declinación máxima, y ahí es donde el potencial favorece las mareas mixtas. La excentricidad de la órbita cambia la marea lunar en un 39 % entre el apogeo y el perigeo.</p>
 
 <h2 id="constituyentes">Constituyentes y frecuencias</h2>
 
@@ -223,6 +257,34 @@ for Smed in [25, 30, 33]:
 
 <p>Con agua de salida de 31 a 33, el caudal de la capa superior es de 11 a 34 veces el del río: el intervalo de DPO. Los números de caudal y volumen son ilustrativos; para un estuario real se necesitan sus mediciones. En el Pacífico colombiano, con ríos caudalosos y mareas de 3 m, la competencia entre el agua dulce y la mezcla por marea cambia a lo largo del ciclo de vivas y muertas, como señala DPO.</p>
 
+<h2 id="gravitacional">El perfil de la circulación estuarina</h2>
+
+<p>El balance de sal dice cuánta agua entra y sale, no por qué. En un canal estrecho, el agua más salada del mar crea un gradiente de presión que crece con la profundidad. La superficie se inclina en sentido contrario para cerrar el balance, y la fricción vertical, con viscosidad \(A\), equilibra a los dos:</p>
+
+$$0=-g\frac{\partial\eta}{\partial x}+\frac{g}{\rho_0}\frac{\partial\rho}{\partial x}\,z+A\frac{\partial^2u}{\partial z^2}, \qquad u_z(0)=0,\quad u(-H)=0,\quad \int_{-H}^0u\,dz=u_RH.$$
+
+<p>Se integra dos veces y se elige la pendiente de la superficie para que el transporte sea el del río. Con \(\zeta=z/H\) y el eje \(x\) hacia el mar,</p>
+
+$$u=\tfrac32u_R(1-\zeta^2)+U_g\,(1-9\zeta^2-8\zeta^3), \qquad U_g=\frac{g\,\beta S_x\,H^3}{48A}.$$
+
+<p>El primer término es el río. El segundo es la <strong>circulación gravitacional</strong>, de transporte nulo: sale por arriba y entra por el fondo. Es la solución de Hansen y Rattray (1965). El exponente de \(H\) tiene consecuencias prácticas: profundizar un canal de navegación de 10 a 12 m aumenta la circulación en un 73 %, y con ella la entrada de sal.</p>
+
+<div class="py" data-titulo="circulación gravitacional e intrusión salina"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+def est(Hh, Sx, A, uR): return 9.81 * 7.6e-4 * Sx * Hh**3 / (48 * A)
+zeta = np.linspace(-1, 0, 401); fig, ax = plt.subplots(figsize=(5.4, 3.8))
+print("  H (m)   A (m²/s)   U_g (cm/s)   superficie   fondo (cm/s, mínimo)   entra por el fondo / río")
+for Hh, A in [(10, 3e-3), (12, 3e-3), (10, 1.5e-3)]:
+    Sx, uR = 30 / 60e3, 0.02; Ug = est(Hh, Sx, A, uR); u = 1.5 * uR * (1 - zeta**2) + Ug * (1 - 9 * zeta**2 - 8 * zeta**3)
+    pre = np.sum(0.5 * (u[1:] + u[:-1]) * np.diff(zeta)); ent = -np.sum(np.minimum(u, 0)) * (zeta[1] - zeta[0])
+    print(f"   {Hh:3d}     {A:.1e}      {100 * Ug:5.1f}         {100 * u[-1]:5.1f}       {100 * u.min():6.1f}                 {ent / uR:.2f}      (transporte/río = {pre / uR:.3f})")
+    ax.plot(100 * u, zeta, label=f"H = {Hh} m, A = {A:.1e}")
+ax.axvline(0, color="k", lw=0.6); ax.set_xlabel("u (cm/s), positivo hacia el mar"); ax.set_ylabel("z/H"); ax.legend(fontsize=8); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El transporte neto es siempre el del río, pero al profundizar dos metros la entrada por el fondo se triplica, porque compite con la salida del río. Reducir la mezcla a la mitad, como ocurre en mareas muertas, tiene un efecto parecido: por eso muchos estuarios se estratifican y se salinizan más en mareas muertas que en vivas. El modelo toma \(S_x\) como dato. En la realidad la circulación modifica ese gradiente, y la longitud de la intrusión salina es parte de la solución.</p>
+
 <h2 id="ecuador">La dinámica ecuatorial</h2>
 
 <p>En el ecuador, \(f = 0\). ¿Se vuelven infinitas las corrientes geostróficas y de Ekman, que van como \(1/f\)? No, pero la dinámica cambia (OCN 620, secc. 24.1). Cerca del ecuador se usa el <strong>plano β ecuatorial</strong>, \(f = \beta y\), y el balance geostrófico falla a distancias del ecuador del orden de \(\sqrt{U/\beta}\): unos 200 km, o 2° de latitud, para \(U = 1\) m/s. Lagerloef et al. (1999) mostraron con corrientes medidas que la geostrofía funciona a más de 2.2° del ecuador (Stewart, p. 239).</p>
@@ -285,6 +347,39 @@ print(f"la escala de 350 km de OCN 620 corresponde a c = β L² = {beta * 350e3*
 <p><strong>Teleconexiones.</strong> Como la lluvia tropical es la principal fuente de calor de la atmósfera, su desplazamiento cambia la circulación atmosférica lejos del Pacífico: sequías en Indonesia y el norte de Australia, e <strong>inundaciones en el occidente de Sudamérica tropical</strong> (Stewart, secc. 14.3 y fig. 14.11). Esas correlaciones dan algo de capacidad de predecir el clima con una estación de anticipación.</p>
 
 <p><strong>Observación y pronóstico.</strong> El arreglo TAO, de unos 70 anclajes entre 8°N y 8°S, mide desde 1994 viento, temperatura superficial y de los primeros 500 m, y corrientes en el ecuador; con la altimetría se siguieron casi en tiempo real las ondas de Kelvin del evento de 1997–98 (Stewart, secc. 14.4). Los pronósticos se hacen con modelos acoplados océano–atmósfera y con modelos estadísticos. Stewart (secc. 14.5) advierte que ningún modelo pronosticó el inicio del fuerte evento de 1997–98 y que los dinámicos no fueron claramente mejores que los estadísticos; los pronósticos son útiles con 3 a 6 meses de anticipación, sobre todo después de que el evento empieza.</p>
+
+<h2 id="recarga">Por qué termina El Niño: el oscilador de recarga</h2>
+
+<p>La retroalimentación de Bjerknes explica por qué crece una anomalía, no por qué se detiene ni por qué cambia de signo. Hace falta una variable lenta. En el <strong>oscilador de recarga</strong> es el contenido de calor de la franja ecuatorial (DPO, secc. 10.8.2; Vallis, secc. 22.9). Sean \(T\) la anomalía de temperatura del este y \(h\) la profundidad de la termoclina en el oeste:</p>
+
+$$\frac{dT}{dt}=R\,T+\gamma\,h, \qquad \frac{dh}{dt}=-r\,h-\alpha b\,T.$$
+
+<p>El calentamiento del este debilita los alisios, el viento anómalo del oeste impulsa un transporte de Sverdrup que <em>descarga</em> agua cálida del ecuador (\(-\alpha bT\)), la termoclina sube, y el agua que aflora en el este es más fría. Los valores propios del sistema cumplen</p>
+
+$$\lambda=\frac{R-r}{2}\pm\sqrt{\frac{(R+r)^2}{4}-\gamma\alpha b}.$$
+
+<p>Hay oscilación si \(\gamma\alpha b>(R+r)^2/4\), y crece si \(R>r\). El acoplamiento con el viento, \(b\), aparece dentro de \(R\) y en la descarga: un mismo parámetro decide si el sistema decae, oscila o se dispara.</p>
+
+<div class="py" data-titulo="el oscilador de recarga con ruido"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+# parámetros adimensionales de Jin (1997): unidad de tiempo 2 meses, de T 7.5 °C, de h 150 m
+c_j, g_j, r_j, a_j, b0 = 1.0, 0.75, 0.25, 0.125, 2.5
+print("  μ     R       parte real (1/años)   periodo (años)")
+for mu in (0.4, 0.6, 2 / 3, 0.75, 0.9):
+    b_j = b0 * mu; R = g_j * b_j - c_j; M = np.array([[R, g_j], [-a_j * b_j, -r_j]]); l = np.linalg.eigvals(M)[0]
+    print(f" {mu:.2f}  {R:+.3f}      {l.real * 6:+7.3f}              " + (f"{2 * np.pi / abs(l.imag) / 6:.1f}" if abs(l.imag) &gt; 1e-9 else "sin oscilación"))
+rng = np.random.default_rng(5); mu = 0.6; b_j = b0 * mu; dt_j = 0.05; n = int(200 * 6 / dt_j); x = np.zeros((n, 2)); M = np.array([[g_j * b_j - c_j, g_j], [-a_j * b_j, -r_j]])
+for i in range(1, n): x[i] = x[i - 1] + dt_j * (M @ x[i - 1]) + np.array([0.035 * np.sqrt(dt_j) * rng.normal(), 0])
+T_ = 7.5 * x[:, 0]; h_ = 150 * x[:, 1]; pas = int(6 / dt_j / 12)
+Tm, hm = T_[::pas], h_[::pas]; lags = np.arange(-24, 25); cc = [np.corrcoef(Tm[max(0, l):len(Tm) + min(0, l)], hm[max(0, -l):len(hm) - max(0, l)])[0, 1] for l in lags]
+print(f"con ruido, μ = 0.6: desviación de T = {T_.std():.2f} °C · h adelanta a T en {lags[int(np.argmax(cc))]} meses con correlación {max(cc):.2f}")
+fig, ax = plt.subplots(1, 2, figsize=(8.4, 3.4), width_ratios=[2, 1]); tj = np.arange(n) * dt_j / 6
+ax[0].plot(tj, T_, label="T (°C)"); ax[0].plot(tj, h_ / 10, label="h (10 m)", lw=0.9); ax[0].set_xlim(100, 140); ax[0].set_xlabel("años"); ax[0].legend(fontsize=8)
+ax[1].plot(T_[::20], h_[::20], ".", ms=1.5); ax[1].set_xlabel("T (°C)"); ax[1].set_ylabel("h (m)"); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El periodo de unos tres a cuatro años no se impone: sale de los tiempos de ajuste del océano. Con acoplamiento débil, la oscilación está amortiguada y necesita el ruido atmosférico para mantenerse. Por encima de \(\mu=2/3\) crece sola, y con acoplamiento muy fuerte deja de oscilar. En la simulación con ruido, el contenido de calor adelanta a la temperatura unos doce meses, y esa es la base física del pronóstico de El Niño: el estado del océano ecuatorial informa con meses de anticipación, aunque el ruido limita la confianza. En el diagrama de fase, las trayectorias giran siempre en el mismo sentido: carga, evento, descarga.</p>
 
 <h2 id="nino-tumaco">El Niño en el mareógrafo de Tumaco</h2>
 

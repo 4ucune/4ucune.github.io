@@ -24,6 +24,7 @@
     <li><a href="#presion">Presión</a></li>
     <li><a href="#temperatura">Temperatura y calor</a></li>
     <li><a href="#potencial">Temperatura potencial y conservativa</a></li>
+    <li><a href="#adiabatico">El gradiente adiabático</a></li>
     <li><a href="#salinidad">Salinidad</a></li>
     <li><a href="#densidad">Densidad y ecuación de estado</a></li>
     <li><a href="#densidadpot">Densidad potencial y neutral</a></li>
@@ -104,6 +105,44 @@ for S, th in [(35, 25), (35, 0), (5, 25), (40, 30)]:
 </textarea></div>
 
 <p>TEOS-10 da 5.44 y 4.57 °C, a una centésima de los valores de DPO, que usa los algoritmos anteriores (UNESCO, 1983). La temperatura conservativa casi coincide con la potencial en el agua de mar típica, pero se aparta en el agua poco salina y caliente: en estuarios y mares marginales la diferencia importa.</p>
+
+<h2 id="adiabatico">El gradiente adiabático, deducido</h2>
+
+<p>La temperatura potencial supone que se sabe cuánto se calienta el agua al comprimirla sin intercambiar calor. Esa cantidad se deduce de la termodinámica. En equilibrio, todas las propiedades del agua de mar salen de una sola función, la <strong>función de Gibbs</strong> \(g(S_A,T,p)\), que es la base de TEOS-10. Sus derivadas primeras son el volumen específico y la entropía:</p>
+
+$$dg = v\,dp - \eta\,dT \quad(S_A\text{ constante}), \qquad v = \frac{\partial g}{\partial p}, \qquad \eta = -\frac{\partial g}{\partial T}.$$
+
+<p>Como el orden de las derivadas segundas no importa, \(\partial\eta/\partial p = -\partial v/\partial T\) (una relación de Maxwell). En un desplazamiento adiabático y reversible la entropía no cambia:</p>
+
+$$0 = d\eta = \frac{\partial\eta}{\partial T}dT + \frac{\partial\eta}{\partial p}dp = \frac{c_p}{T}\,dT - \frac{\partial v}{\partial T}\,dp.$$
+
+<p>Con el coeficiente de expansión térmica \(\alpha = v^{-1}\partial v/\partial T\), resulta el <strong>gradiente adiabático</strong></p>
+
+$$\Gamma \equiv \left(\frac{dT}{dp}\right)_\eta = \frac{\alpha\,T}{\rho\,c_p}, \qquad\text{con } T \text{ en kelvin.}$$
+
+<p>El agua se calienta al comprimirse <em>porque</em> se expande al calentarse. Si \(\alpha\) fuera cero, como en agua dulce a 4 °C, no se calentaría nada. El bloque integra esta ecuación desde el fondo hasta la superficie y la compara con la temperatura potencial de TEOS-10.</p>
+
+<div class="py" data-titulo="el gradiente adiabático a partir de α, ρ y c_p"><textarea>
+import numpy as np
+import gsw
+SA_g = 34.9
+print("  p (dbar)  T (°C)   Γ = αT/(ρc_p)   Γ de GSW    (°C por 1000 dbar)")
+for p_g, T_g in [(0, 2.0), (0, 25.0), (4000, 2.0), (10000, 2.0)]:
+    CT_g = gsw.CT_from_t(SA_g, T_g, p_g)
+    G1 = gsw.alpha_wrt_t_exact(SA_g, T_g, p_g) * (T_g + 273.15) / (gsw.rho_t_exact(SA_g, T_g, p_g) * gsw.cp_t_exact(SA_g, T_g, p_g))
+    G2 = gsw.adiabatic_lapse_rate_from_CT(SA_g, CT_g, p_g)
+    print(f"  {p_g:6d}   {T_g:5.1f}      {G1 * 1e7:8.4f}      {G2 * 1e7:8.4f}")      # de K/Pa a K por 1000 dbar
+# subir una parcela de 10000 dbar a la superficie, integrando dT/dp = Γ
+T_g, n_g = 2.0, 2000; dp_g = 10000 / n_g
+gam = lambda T, p: gsw.alpha_wrt_t_exact(SA_g, T, p) * (T + 273.15) / (gsw.rho_t_exact(SA_g, T, p) * gsw.cp_t_exact(SA_g, T, p)) * 1e4
+for i in range(n_g):
+    p_g = 10000 - i * dp_g
+    medio = T_g - 0.5 * dp_g * gam(T_g, p_g)
+    T_g -= dp_g * gam(medio, p_g - dp_g / 2)
+print(f"\nT in situ 2 °C a 10000 dbar → integrando Γ: {T_g:.4f} °C · θ de GSW: {gsw.pt0_from_t(SA_g, 2.0, 10000):.4f} °C")
+</textarea></div>
+
+<p>Los dos cálculos coinciden. El calentamiento por compresión crece con la temperatura y con la presión, porque \(\alpha\) crece con ambas. Por eso la temperatura potencial no es una corrección fija: la misma compresión calienta el triple en agua tropical que en agua fría de superficie.</p>
 
 <h2 id="salinidad">Salinidad</h2>
 
@@ -281,6 +320,22 @@ plt.clabel(cs, fmt="%.2f", fontsize=7); plt.xlabel("salinidad práctica"); plt.y
 plt.title("Θ − θ (°C)"); plt.tight_layout(); plt.show()
 </textarea></div>
 <p>La diferencia más grande aparece en agua caliente y casi dulce, con \(\Theta\) mayor que \(\theta\). En la malla llega a 1.75 °C en la esquina de agua dulce a 35 °C, una combinación extrema que va más allá del valor de 1.4 °C que citan McDougall y Barker. En agua caliente y muy salada la diferencia es negativa, de unas décimas. En el rango de salinidad del océano abierto la diferencia es de pocas centésimas de grado. Donde importa es en estuarios, desembocaduras de ríos y mares poco salinos, como el Báltico o las costas del Pacífico colombiano con mucha lluvia y descarga de ríos.</p>
+</details>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 3 · La velocidad del sonido y la compresión adiabática</span>
+<p>La velocidad del sonido cumple \(c^{-2} = (\partial\rho/\partial p)_\eta\), con la entropía constante. (a) Demuestra que las compresibilidades isoterma y adiabática difieren en \(\kappa_T-\kappa_\eta = \alpha^2T/(\rho c_p)\). (b) ¿Qué error se comete en \(c\) al usar la compresibilidad isoterma, como hizo Newton con el aire?</p>
+<details><summary>Ver solución</summary>
+<p>(a) Con \(\kappa=\rho^{-1}\partial\rho/\partial p\) y \(\rho=\rho(T,p)\), la derivada a lo largo de una adiabática es \(\kappa_\eta = \kappa_T - \alpha\,\Gamma\). Al sustituir \(\Gamma=\alpha T/(\rho c_p)\) sale el resultado.</p>
+<div class="py" data-titulo="solución: compresibilidad isoterma y adiabática"><textarea>
+import gsw
+for t_s in (2.0, 25.0):
+    r_s = gsw.rho_t_exact(35.0, t_s, 0); a_s = gsw.alpha_wrt_t_exact(35.0, t_s, 0); cp_s = gsw.cp_t_exact(35.0, t_s, 0)
+    c_s = gsw.sound_speed_t_exact(35.0, t_s, 0)
+    k_ad = 1 / (r_s * c_s**2); k_is = k_ad + a_s**2 * (t_s + 273.15) / (r_s * cp_s)
+    print(f"T = {t_s:4.1f} °C: κ_ad = {k_ad:.4e} Pa⁻¹ · κ_iso = {k_is:.4e} Pa⁻¹ · c = {c_s:.1f} m/s · c isoterma = {(r_s * k_is)**-0.5:.1f} m/s")
+</textarea></div>
+<p>(b) En el agua de mar la diferencia es pequeña, menor que el 1 %, porque \(\alpha\) es pequeña. En el aire es del 18 %, que fue el error de Newton.</p>
 </details>
 </div>
 

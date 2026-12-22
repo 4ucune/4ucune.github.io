@@ -437,12 +437,20 @@ window.TEMARIO = {
      "Ondas topográficas"
     ],
     [
+     "cuenca",
+     "Reflexión y modos de cuenca"
+    ],
+    [
      "oceano",
      "Ondas de Rossby en el océano"
     ],
     [
      "numerico",
      "Un remolino que se dispersa"
+    ],
+    [
+     "ecuatoriales",
+     "Ondas ecuatoriales"
     ],
     [
      "practica",
@@ -539,6 +547,10 @@ window.TEMARIO = {
     [
      "nconstante",
      "Modos con N constante"
+    ],
+    [
+     "wkb",
+     "N variable: WKB"
     ],
     [
      "horizontal",
@@ -721,6 +733,10 @@ window.TEMARIO = {
      "Surgencia de amplitud finita: el frente"
     ],
     [
+     "plataforma",
+     "Ondas de plataforma"
+    ],
+    [
      "variabilidad",
      "Más allá de una costa recta y uniforme"
     ],
@@ -763,6 +779,10 @@ window.TEMARIO = {
      "El modelo de Munk"
     ],
     [
+     "inercia",
+     "Inercia y giro de Fofonoff"
+    ],
+    [
      "alcance",
      "Lo que estos modelos explican y lo que no"
     ],
@@ -797,6 +817,10 @@ window.TEMARIO = {
      "Estratificación continua y dos capas"
     ],
     [
+     "omega",
+     "La ecuación omega"
+    ],
+    [
      "ondas",
      "Ondas de Rossby en un fluido estratificado"
     ],
@@ -819,6 +843,10 @@ window.TEMARIO = {
     [
      "simulacion",
      "Una simulación de dos capas"
+    ],
+    [
+     "turbulencia",
+     "Turbulencia geostrófica"
     ],
     [
      "oceano",
@@ -865,6 +893,10 @@ window.TEMARIO = {
     [
      "chorro",
      "Un chorro en el plano beta"
+    ],
+    [
+     "richardson",
+     "El teorema de Miles y Howard"
     ],
     [
      "inercial",

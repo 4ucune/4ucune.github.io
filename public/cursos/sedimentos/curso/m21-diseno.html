@@ -26,6 +26,7 @@
     <li><a href="#rebase">Rebase: EurOtop</a></li>
     <li><a href="#socavacion">Socavación y pie</a></li>
     <li><a href="#probabilistico">Diseño probabilístico</a></li>
+    <li><a href="#fiabilidad">Fiabilidad: el método FORM</a></li>
     <li><a href="#practica">Práctica</a></li>
     <li><a href="#problemas">Problemas</a></li>
     <li><a href="#fuentes">Fuentes del módulo</a></li>
@@ -125,6 +126,35 @@ for nv, L in vidas.items():
 
 <p><strong>Un régimen extremal para el Caribe colombiano.</strong> Agudelo et al. (2005) estimaron el oleaje de las tormentas tropicales en aguas profundas, desde 1985, a partir del viento máximo medido por satélite. La altura significativa es de 6.63 m para 36.57 años de período de retorno y de 6.85 m para 50 años, y el período de pico sigue \(T_p = 5.7\,H_s^{0.36}\) (p. 44). El régimen medio, con observaciones de barcos corregidas con una boya, da 1.5 m como altura superada la mitad del tiempo y 3.6 m para una probabilidad del 99.5 %; el oleaje dominante viene del NE, con el 32 % de los casos (p. 42).</p>
 <p>Una obra con 50 años de vida útil y \(p_f = 0.10\) pide un período de retorno de 475 años. La recta de Gumbel que pasa por los dos valores del artículo, una extrapolación propia, daría \(H_s \approx 8.4\) m y \(T_p \approx 12\) s. Son unos 20 años de datos para estimar un evento de 475, así que el número vale como orden de magnitud. Además, es oleaje de mar abierto: para diseñar hay que propagarlo hasta el pie de la obra, donde la profundidad puede limitar la ola (módulo 3).</p>
+
+<h2 id="fiabilidad">Fiabilidad: ¿qué incertidumbre manda?</h2>
+
+<p>Monte Carlo da la probabilidad de fallo, pero no dice qué variable la causa. Se define una <strong>función de estado límite</strong>, resistencia menos solicitación, \(g(\mathbf X)=R-S\), con fallo si \(g\lt0\). Cada variable se transforma en una normal estándar, \(X_i=F_i^{-1}[\Phi(u_i)]\). En ese espacio, la densidad solo depende de la distancia al origen, y el punto de fallo más probable es el más cercano:</p>
+
+$$\beta=\min_{g(\mathbf u)=0}\|\mathbf u\|, \qquad P_f\approx\Phi(-\beta).$$
+
+<p>\(\beta\) es el <strong>índice de fiabilidad</strong>. La aproximación reemplaza la superficie de fallo por su plano tangente en ese punto; de ahí el nombre del método, FORM (de primer orden). El vector unitario hacia el punto, \(\boldsymbol\alpha=\mathbf u^*/\beta\), da la respuesta que faltaba: \(\alpha_i^2\) es la fracción de la incertidumbre que aporta cada variable. El mínimo se busca iterando, \(\mathbf u\leftarrow\dfrac{\nabla g\cdot\mathbf u-g}{|\nabla g|^2}\nabla g\).</p>
+
+<p>Se aplica al manto de escollera con van der Meer para olas de tipo <em>plunging</em>: \(g=c\,P^{0.18}(S/\sqrt N)^{0.2}\,\xi^{-0.5}\,\Delta D_{n50}-H_s\).</p>
+
+<div class="py" data-titulo="índice de fiabilidad de un manto y peso de cada variable"><textarea>
+import numpy as np
+from scipy.stats import norm
+vida = 50; nom = ["altura de ola máxima en 50 años", "coeficiente 6.2", "tamaño Dn50", "densidad relativa Δ", "peralte de la ola"]
+def fisico(u, Dn):                                                       # de normales estándar a variables físicas
+    H = 3.0 + 0.45 * (-np.log(-np.log(norm.cdf(u[0])) / vida)); return H, 6.2 + 0.4 * u[1], Dn * (1 + 0.04 * u[2]), 1.58 + 0.04 * u[3], 0.035 * np.exp(0.2 * u[4])
+def g(u, Dn, S): H, c, D, De, s = fisico(u, Dn); return c * 0.4**0.18 * (S / np.sqrt(3000))**0.2 * (0.5 / np.sqrt(s))**-0.5 * De * D - H
+def form(Dn, S):
+    u = np.zeros(5)
+    for _ in range(60): J = np.array([(g(u + e, Dn, S) - g(u - e, Dn, S)) / 2e-4 for e in 1e-4 * np.eye(5)]); u = 0.5 * u + 0.5 * (J @ u - g(u, Dn, S)) / (J @ J) * J
+    b = np.linalg.norm(u) * np.sign(g(np.zeros(5), Dn, S)); return b, u
+Z = np.random.default_rng(33).normal(size=(5, 1000000)); print("Dn50 (m)   peso medio (t)    β      P de fallo FORM    Monte Carlo (10⁶)     [daño S &gt; 8, talud 1:2, 50 años]")
+for Dn in (1.3, 1.5, 1.7, 1.9): b, u = form(Dn, 8); print(f"  {Dn:.1f}         {2.65 * Dn**3:5.1f}         {b:5.2f}        {norm.cdf(-b):.4f}              {np.mean(g(Z, Dn, 8) &lt; 0):.4f}")
+b, u = form(1.7, 8); print("Dn50 = 1.7 m: punto de fallo más probable y peso de cada variable")
+for n, x, a in zip(nom, fisico(u, 1.7), (u / b)**2): print(f"   {n:34s} {x:6.3f}     {100 * a:3.0f} %")
+</textarea></div>
+
+<p>El método lineal acierta la probabilidad con un error menor que el 10 %, con unas decenas de evaluaciones de la fórmula en lugar de un millón. Dos tercios de la incertidumbre vienen del oleaje extremo, y una sexta parte, del coeficiente de van der Meer. Mejorar el control de la cantera casi no cambia nada. Alargar el registro de olas, sí. El punto de fallo más probable también informa: no es una ola gigantesca sobre un manto normal, sino una de 5.5 m junto con piezas y coeficiente algo peores que la media.</p>
 
 <h2 id="practica">Práctica</h2>
 <p>Se diseña el manto de un rompeolas hipotético frente a una costa del Pacífico colombiano. El oleaje de diseño es hipotético: \(H_s = 3.0\) m y \(T_m = 8\) s en aguas profundas al pie. Las condiciones reales deben venir de un estudio de clima marítimo (módulo 3) con datos locales.</p>

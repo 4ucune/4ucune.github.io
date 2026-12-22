@@ -24,8 +24,10 @@
     <li><a href="#masa">Conservación de la masa</a></li>
     <li><a href="#caja">Presupuestos en una caja</a></li>
     <li><a href="#knudsen">Sal, agua dulce y Knudsen</a></li>
+    <li><a href="#transitorio">Balances que cambian en el tiempo</a></li>
     <li><a href="#flujos">Advección y difusión</a></li>
     <li><a href="#turbulencia">Turbulencia y difusión de remolinos</a></li>
+    <li><a href="#varianza">Medir la mezcla</a></li>
     <li><a href="#newton">De la conservación a la dinámica</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
@@ -106,6 +108,38 @@ for V, nombre in [(Vi, "entrada"), (Vo, "salida")]:
   <button data-fb="Las relaciones de Knudsen dependen precisamente de las salinidades.">No depende de las salinidades</button>
 </div>
 
+<h2 id="transitorio">Cuando el balance no está cerrado</h2>
+
+<p>Knudsen supone un estado estacionario. Si el aporte de agua dulce cambia, la cuenca responde con un tiempo propio, que sale de la misma contabilidad. Para una caja bien mezclada de volumen \(\mathcal V\) y salinidad \(S\), que recibe agua oceánica \(S_i\) con un transporte \(V_i\),</p>
+
+$$\mathcal V\frac{dS}{dt} = V_iS_i - (V_i+F)\,S.$$
+
+<p>Con \(V_i\) fijo la ecuación es lineal: \(S\) tiende a \(S_iV_i/(V_i+F)\), el valor de Knudsen, con el tiempo \(\tau=\mathcal V/(V_i+F)\), que es el de renovación. Pero el intercambio no es fijo: lo impulsa la diferencia de densidad. Si \(V_i=\gamma\,(S_i-S)\), con \(\gamma\) constante, el equilibrio cumple \(\gamma\,(S_i-S_*)^2\approx F S_i\) (para \(F\ll V_i\)), de donde</p>
+
+$$S_i-S_* \propto F^{1/2}, \qquad V_i\propto F^{1/2}, \qquad \tau_\text{no lineal}\approx\frac{\mathcal V}{2V_i}.$$
+
+<p>El factor 2 aparece al linealizar: una anomalía cambia a la vez la salinidad que sale y el propio intercambio, y las dos cosas la corrigen. Una cuenca con intercambio gravitacional es más estable que lo que sugiere su tiempo de renovación.</p>
+
+<div class="py" data-titulo="una cuenca que recibe el doble de agua dulce"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+Vol, Si_b, F_b, S_eq = 1.0e12, 35.0, 1.0e4, 33.0                    # m³, —, m³/s, salinidad de equilibrio inicial
+Vi_b = F_b * S_eq / (Si_b - S_eq); gam_b = Vi_b / (Si_b - S_eq); dia = 86400.0
+print(f"entrada inicial = {Vi_b:.2e} m³/s · renovación V/(V_i+F) = {Vol / (Vi_b + F_b) / dia:.0f} días")
+fig, ax = plt.subplots(figsize=(7, 3.4))
+for nombre, inter in [("intercambio fijo", lambda S: Vi_b), ("intercambio gravitacional", lambda S: gam_b * (Si_b - S))]:
+    S, serie = S_eq, []
+    for i in range(6000):                                           # pasos de 0.05 días
+        S += 0.05 * dia * (inter(S) * Si_b - (inter(S) + 2 * F_b) * S) / Vol; serie.append(S)
+    serie = np.array(serie); fin = serie[-1]
+    te = 0.05 * (np.argmax(np.abs(serie - fin) &lt; np.exp(-1) * abs(S_eq - fin)) + 1)
+    print(f"{nombre:26s}: salinidad final {fin:.2f} · cambio {fin - S_eq:+.2f} · tiempo de ajuste (1/e) {te:.0f} días · V_i final / inicial = {inter(fin) / Vi_b:.2f}")
+    ax.plot(0.05 * np.arange(6000), serie, label=nombre)
+ax.set_xlabel("días desde que se duplica F"); ax.set_ylabel("salinidad"); ax.legend(); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Al duplicar el agua dulce, el intercambio fijo deja caer la salinidad 1.8 unidades en unos dos meses. Con intercambio gravitacional baja menos de la mitad, en menos de la mitad del tiempo, y la entrada de agua oceánica aumenta un 40 %, el factor \(\sqrt2\) que predice la teoría. La consecuencia para la interpretación de datos es directa: usar las relaciones de Knudsen con salinidades de una campaña exige que el forzamiento haya sido estable durante varias veces \(\tau\).</p>
+
 <h2 id="flujos">Advección y difusión</h2>
 
 <p>Las propiedades del agua se transportan de dos maneras (OCN 620, cap. 6; DPO, secc. 5.1.3):</p>
@@ -169,6 +203,42 @@ print(f"difusividad equivalente A_H = −⟨S'v'⟩ / (∂S/∂y) = {-flujo / dS
 </textarea></div>
 
 <p>Las perturbaciones tienen media cero, pero su producto no: las parcelas que vienen del sur traen agua más salada y se mueven hacia el norte, así que el flujo neto de sal va hacia el norte, bajando por el gradiente. La difusividad equivalente sale de unos 1000 m²/s, dentro del intervalo horizontal de DPO (10² a 10⁴ m²/s). Este es el sentido de las notas de OCN 620: lo que en gran escala llamamos difusión de remolinos es el resultado neto de la advección en escalas pequeñas.</p>
+
+<h2 id="varianza">Medir la mezcla: el balance de varianza</h2>
+
+<p>¿Cómo se mide una difusividad turbulenta sin medir a la vez \(w'\) y \(T'\)? Con el balance de la varianza. Se resta la ecuación media de la total, se multiplica por \(2T'\) y se promedia. Para una estratificación media \(\overline T(z)\),</p>
+
+$$\frac{\partial\overline{T'^2}}{\partial t} + \nabla\cdot(\ldots) = \underbrace{-2\,\overline{w'T'}\,\frac{\partial\overline T}{\partial z}}_{\text{producción}} - \underbrace{2\kappa_T\overline{|\nabla T'|^2}}_{\chi}.$$
+
+<p>La turbulencia crea varianza al revolver el gradiente medio, y la difusión molecular la destruye. En estado estacionario, y sin transporte neto de varianza, los dos términos se igualan. Con \(\overline{w'T'}=-K\,\partial\overline T/\partial z\) queda la <strong>relación de Osborn y Cox</strong>:</p>
+
+$$K = \frac{\chi}{2\,(\partial\overline T/\partial z)^2} = \kappa_T\,\frac{\overline{|\nabla T'|^2}}{(\partial\overline T/\partial z)^2}.$$
+
+<p>La difusividad turbulenta es la molecular multiplicada por el aumento de la varianza del gradiente (el <em>número de Cox</em>). La turbulencia no sustituye a la difusión molecular: le fabrica gradientes. El mismo razonamiento con la energía cinética turbulenta, si una fracción fija \(\Gamma\approx0.2\) de lo disipado se gasta en subir agua densa, da la <strong>relación de Osborn</strong>, \(K_\rho=\Gamma\,\varepsilon/N^2\). Con ella trabajan los perfiladores de microestructura.</p>
+
+<div class="py" data-titulo="difusividad a partir de la microestructura"><textarea>
+import numpy as np
+kT = 1.4e-7                                                          # m²/s
+# 1) difusión molecular del calor en un campo revuelto por celdas periódicas: se mide K de dos maneras
+n_c = 64; Lc = 0.10; h_c = Lc / n_c; xg = (np.arange(n_c) + 0.5) * h_c; Xc, Zc = np.meshgrid(xg, xg, indexing="ij"); kc = 2 * np.pi / Lc
+Gz = 0.02                                                            # gradiente medio, °C/m
+D = lambda q, e: (np.roll(q, -1, e) - np.roll(q, 1, e)) / (2 * h_c)
+lap = lambda q: (np.roll(q, -1, 0) + np.roll(q, 1, 0) + np.roll(q, -1, 1) + np.roll(q, 1, 1) - 4 * q) / h_c**2
+print("  velocidad (m/s)   K = −⟨w'T'⟩/T_z     K = χ/(2T_z²)     K/κ_T")
+for Uc in (2e-5, 1e-4):
+    uc, wc = Uc * np.sin(kc * Xc) * np.cos(kc * Zc), -Uc * np.cos(kc * Xc) * np.sin(kc * Zc)
+    Tc = np.zeros((n_c, n_c)); dt_c = 0.2 * h_c**2 / kT
+    for i in range(6000):
+        Tc += dt_c * (-uc * D(Tc, 0) - wc * D(Tc, 1) - wc * Gz + kT * lap(Tc))
+    K1 = -np.mean(wc * Tc) / Gz
+    chi = 2 * kT * np.mean(((np.roll(Tc, -1, 0) - Tc)**2 + (np.roll(Tc, -1, 1) - Tc)**2) / h_c**2); K2 = chi / (2 * Gz**2)
+    print(f"  {Uc:.0e}           {K1:.3e}          {K2:.3e}       {K1 / kT:.2f}")
+# 2) valores del océano con la relación de Osborn
+for lugar, eps, N2 in [("termoclina tranquila", 1e-10, 2e-5), ("sobre topografía abrupta", 1e-9, 1e-6), ("capa mezclada", 1e-7, 1e-6)]:
+    print(f"{lugar:26s} ε = {eps:.0e} W/kg, N² = {N2:.0e} s⁻²  →  K = {0.2 * eps / N2:.0e} m²/s")
+</textarea></div>
+
+<p>Las dos estimaciones de \(K\) coinciden, aunque una usa el flujo y la otra solo los gradientes de temperatura. El segundo método es el que se puede aplicar en el mar, donde \(w'\) es difícil de medir. La relación de Osborn muestra el contraste del océano: del orden de 10<sup>−6</sup> m²/s en una termoclina tranquila, cien veces más sobre topografía abrupta y diez mil veces más en la capa mezclada. El valor \(\Gamma=0.2\) es empírico y no universal, y suele ser la mayor fuente de incertidumbre.</p>
 
 <h2 id="newton">De la conservación a la dinámica</h2>
 

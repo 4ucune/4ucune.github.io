@@ -23,6 +23,7 @@
     <li><a href="#intro">Qué hay que saber de un grano</a></li>
     <li><a href="#escalas">El tamaño: escalas y unidades φ</a></li>
     <li><a href="#distribucion">La distribución de tamaños</a></li>
+    <li><a href="#muestra">El tamaño de la muestra</a></li>
     <li><a href="#densidad">Densidad, porosidad y concentración</a></li>
     <li><a href="#stokes">La ley de Stokes</a></li>
     <li><a href="#arrastre">Más allá de Stokes: el coeficiente de arrastre</a></li>
@@ -148,6 +149,32 @@ plt.tight_layout(); plt.show()
 </textarea></div>
 
 <p>La cola de arena muy fina da una asimetría positiva con los dos métodos. Las medidas no coinciden exactamente: los parámetros gráficos son aproximaciones a los momentos. Folk y Ward (1957, p. 12) lo comprobaron en las muestras de la barra del Brazos, casi todas fuertemente bimodales. Su media gráfica se apartó de la media por momentos 0.12 φ en promedio cuadrático, la mitad que la media de Inman (1952), \((\varphi_{16}+\varphi_{84})/2\), que se apartó 0.25 φ.</p>
+
+<h2 id="muestra">¿Cuánta muestra hace falta?</h2>
+
+<p>Un percentil granulométrico es una estimación, y tiene error. Si se miden \(n\) granos al azar, el número de granos más finos que el verdadero \(d_p\) es binomial, con desviación \(\sqrt{np(1-p)}\). La fracción acumulada tiene entonces un error \(\sqrt{p(1-p)/n}\), que se traduce en tamaño con la pendiente de la curva, \(g(\phi)\):</p>
+
+$$\sigma_{\phi_p}=\frac{1}{g(\phi_p)}\sqrt{\frac{p(1-p)}{n}}.$$
+
+<p>Para una distribución normal en \(\phi\), de desviación \(\sigma_\phi\), la mediana tiene un error \(1.25\,\sigma_\phi/\sqrt n\), y el percentil 95, de \(2.1\,\sigma_\phi/\sqrt n\). Con arena, un gramo contiene miles de granos y este error es despreciable; domina la variabilidad entre muestras. Con grava es el que manda, tanto en los conteos de superficie como en los tamizados.</p>
+
+<p>En un tamizado, además, cada grano cuenta por su <em>peso</em>, y pocos granos grandes deciden el resultado. Para pasar de una distribución por número a otra por peso se multiplica por \(d^3\). Si la primera es lognormal, la segunda también, con la misma \(\sigma\) y la mediana desplazada: \(\ln d_{50,\text{peso}}=\ln d_{50,\text{núm}}+3\sigma_{\ln}^2\).</p>
+
+<div class="py" data-titulo="error de los percentiles y conteo frente a peso"><textarea>
+import numpy as np
+from scipy.stats import norm
+rng = np.random.default_rng(12); sig = 1.0; print("granos    error de φ50: simulado, fórmula       error de φ95: simulado, fórmula      d50 de 32 mm: intervalo del 95 % (mm)")
+for n in (50, 100, 400, 1600):
+    m = rng.normal(0, sig, (3000, n)); e = [np.percentile(m, q, axis=1).std() for q in (50, 95)]; t = [np.sqrt(p * (1 - p) / n) / norm.pdf(norm.ppf(p)) * sig for p in (0.5, 0.95)]
+    print(f" {n:5d}          {e[0]:.3f}, {t[0]:.3f}                       {e[1]:.3f}, {t[1]:.3f}                      {32 * 2**(-1.96 * t[0]):.0f} – {32 * 2**(1.96 * t[0]):.0f}")
+sl = 0.7 * sig; dn = np.exp(rng.normal(np.log(20), sl, 400000)); o = np.sort(dn); acum = np.cumsum(o**3) / np.sum(o**3); print(f"mediana por número {np.median(dn):.1f} mm · por peso {o[np.searchsorted(acum, 0.5)]:.1f} mm · fórmula {20 * np.exp(3 * sl**2):.1f} mm")
+for kg in (5, 50, 500):
+    N = max(5, int(kg / (2650 * np.pi / 6 * np.mean((dn * 1e-3)**3)))); d5 = []
+    for _ in range(200): q = np.sort(rng.choice(dn, N)); a = np.cumsum(q**3); d5.append(q[np.searchsorted(a, a[-1] / 2)])
+    print(f"  tamizado de {kg:3d} kg ({N} granos): d50 por peso entre {np.percentile(d5, 5):.0f} y {np.percentile(d5, 95):.0f} mm")
+</textarea></div>
+
+<p>Con 100 granos, el conteo habitual de superficie, un \(d_{50}\) de 32 mm tiene un intervalo de 27 a 38 mm, y el percentil 95 es casi el doble de incierto. El segundo resultado sorprende más: la misma población tiene una mediana de 20 mm por número y de 87 mm por peso. Comparar un conteo con un tamizado sin convertirlos es un error grave. Y con grava gruesa, un tamizado de 50 kg todavía deja el \(d_{50}\) entre 63 y 147 mm.</p>
 
 <h2 id="densidad">Densidad, porosidad y concentración</h2>
 <p>La mayoría de las arenas son sobre todo de cuarzo, con densidad cercana a 2650 kg/m³ (Soulsby, 1997, p. 31). Esa es la densidad por defecto si no se mide. Pero las arenas de playa pueden tener minerales pesados o fragmentos de conchas, y los sedimentos volcánicos, como los de algunas costas del Pacífico colombiano, pueden tener densidades distintas: conviene medirla. La densidad del agua es típicamente 1000 kg/m³ para agua dulce y 1027 kg/m³ para agua de mar (Soulsby, 1997, p. 34).</p>

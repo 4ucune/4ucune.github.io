@@ -26,6 +26,7 @@
     <li><a href="#coriolis">La aceleración de Coriolis</a></li>
     <li><a href="#ecuaciones">Las ecuaciones de movimiento</a></li>
     <li><a href="#inerciales">Oscilaciones inerciales</a></li>
+    <li><a href="#energia">El balance de energía</a></li>
     <li><a href="#escala">Análisis de escala</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
@@ -148,6 +149,42 @@ plt.title("trayectoria inercial a 35°N con decaimiento"); plt.tight_layout(); p
 </textarea></div>
 
 <p>Los períodos y diámetros coinciden con la tabla 9.1 de Stewart. A 4° de latitud, cerca de Tumaco, el período inercial es de una semana y el diámetro para 20 cm/s, de unos 40 km: tan cerca del ecuador, la rotación actúa con mucha lentitud y los vientos y las mareas cambian antes de que una oscilación inercial complete su giro. La trayectoria con un amortiguamiento lineal se enrolla en sentido horario y se va cerrando, como las de la figura 9.1 de Stewart, que muestra derivadores en el Pacífico norte después de una tormenta. (El método numérico de Euler, con pasos de 10 minutos, es suficiente aquí; para integraciones largas acumula errores.)</p>
+
+<h2 id="energia">Quién trabaja: el balance de energía mecánica</h2>
+
+<p>Multiplicar la ecuación de movimiento por la velocidad responde una pregunta que la ecuación misma esconde: qué fuerzas dan energía. Con \(\rho_0\) constante y \(\nabla\cdot\vec u=0\),</p>
+
+$$\frac{\partial}{\partial t}\frac{\rho_0|\vec u|^2}{2} + \nabla\cdot\left[\vec u\left(\frac{\rho_0|\vec u|^2}{2}+p\right)\right] = \underbrace{-\,g\rho w}_{\text{flotabilidad}} + \underbrace{\nabla\cdot(\vec u\cdot\boldsymbol\tau)}_{\text{trabajo de los esfuerzos}} - \underbrace{\rho_0\varepsilon}_{\text{disipación}}.$$
+
+<p>Tres lecturas: (1) Coriolis no aparece, porque \(\vec u\cdot(2\vec\Omega\times\vec u)=0\): desvía, pero no acelera. (2) La presión y la advección están dentro de una divergencia: mueven la energía de un lugar a otro sin crearla. (3) El viento entrega \(\vec\tau\cdot\vec u_s\) por unidad de área. Depende de la velocidad del agua, no solo de la fuerza del viento: un viento contrario a la corriente le <em>quita</em> energía.</p>
+
+<p>La tercera lectura explica por qué unas tormentas dejan oscilaciones inerciales y otras no. En una capa mezclada de espesor \(H\) que se mueve como un bloque, con velocidad compleja \(U=u+iv\) y un freno lineal \(r\),</p>
+
+$$\frac{dU}{dt} + (if+r)\,U = \frac{T}{\rho_0H}, \qquad \frac{d}{dt}\frac{\rho_0H|U|^2}{2} = \operatorname{Re}(T\,U^*) - r\rho_0H|U|^2.$$
+
+<p>Con un esfuerzo que gira, \(T=T_0e^{-i\sigma t}\), la respuesta es resonante cuando \(\sigma=f\): el viento empuja siempre en la dirección en que la corriente ya se mueve.</p>
+
+<div class="py" data-titulo="el viento trabaja según cómo gira"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+ro, He, fe, re_, T0 = 1025.0, 40.0, 1e-4, 1 / (5 * 86400), 0.2
+dt_e = 300.0; ne = int(6 * 86400 / dt_e); te_ = np.arange(ne) * dt_e
+fig, ax = plt.subplots(figsize=(7, 3.6)); print("  giro del viento      trabajo (kJ/m²)  disipado  almacenado  cierre    rapidez máx. (cm/s)")
+for nombre, sg in [("horario, σ = f", fe), ("fijo, σ = 0", 0.0), ("antihorario, σ = −f", -fe)]:
+    U = 0j; W = Dis = 0.0; vel_e = []
+    for tt in te_:
+        T = lambda t: T0 * np.exp(-1j * sg * t) * (t &lt; 86400)       # sopla un día
+        F = lambda U, t: T(t) / (ro * He) - (1j * fe + re_) * U
+        k1 = F(U, tt); Um = U + dt_e / 2 * k1; k2 = F(Um, tt + dt_e / 2)
+        W += dt_e * (T(tt + dt_e / 2) * np.conj(Um)).real; Dis += dt_e * re_ * ro * He * abs(Um)**2
+        U += dt_e * k2; vel_e.append(abs(U))
+    E = 0.5 * ro * He * abs(U)**2
+    print(f"  {nombre:20s} {W / 1e3:9.2f}      {Dis / 1e3:7.2f}   {E / 1e3:7.2f}    {(W - Dis - E) / max(W, 1) * 100:+.2f} %     {100 * max(vel_e):6.1f}")
+    ax.plot(te_ / 86400, 100 * np.array(vel_e), label=nombre)
+ax.set_xlabel("días"); ax.set_ylabel("rapidez (cm/s)"); ax.legend(fontsize=8); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Con el mismo esfuerzo y la misma duración, el viento que gira al ritmo de la oscilación inercial entrega 20 veces más energía que uno de dirección fija, y más de 100 veces más que uno que gira al revés. En el hemisferio norte eso ocurre a la derecha de la trayectoria de un huracán. El cierre del balance, mejor que 0.1 %, es una prueba útil de cualquier modelo: si no cierra, el esquema numérico crea o destruye energía.</p>
 
 <h2 id="escala">Análisis de escala</h2>
 

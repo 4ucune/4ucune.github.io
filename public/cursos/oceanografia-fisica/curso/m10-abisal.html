@@ -27,7 +27,9 @@
     <li><a href="#stommel-arons">El modelo de Stommel y Arons</a></li>
     <li><a href="#observaciones">Lo que muestran las observaciones</a></li>
     <li><a href="#vuelco">La circulación de vuelco y el clima</a></li>
+    <li><a href="#cajas">El modelo de dos cajas</a></li>
     <li><a href="#acc">La Corriente Circumpolar Antártica</a></li>
+    <li><a href="#residual">El momento de la Circumpolar</a></li>
     <li><a href="#practica">Práctica</a></li>
   </ol>
 </nav>
@@ -253,6 +255,44 @@ plt.tight_layout(); plt.show()
   <button data-fb="En el modelo, el flujo depende de la diferencia de densidad entre las cajas, que puede cambiar de signo y de magnitud.">Que el flujo siempre es proporcional a la diferencia de temperatura</button>
 </div>
 
+<h2 id="cajas">El vuelco puede tener dos estados: las dos cajas de Stommel</h2>
+
+<p>El agua polar es fría, lo que la hace densa, y dulce, lo que la hace ligera. Stommel (1961) mostró con dos cajas que esta competencia basta para que haya más de un equilibrio (Vallis, secc. 21.3; DPO, secc. S7.10.4). La caja tropical y la polar mantienen una diferencia de temperatura \(\Delta T\) fija, impuesta por la atmósfera, y una diferencia de salinidad \(\Delta S\) variable. El vuelco es proporcional a la diferencia de densidad, y el agua dulce \(F\) (escrita como flujo equivalente de sal \(F_S\)) aumenta \(\Delta S\):</p>
+
+$$q=k\,(\alpha\Delta T-\beta\Delta S), \qquad \frac{d\Delta S}{dt}=2F_S-2|q|\,\Delta S.$$
+
+<p>El valor absoluto es toda la física del problema: la mezcla entre las cajas es la misma cualquiera que sea el sentido del giro. Con \(x=\beta\Delta S/(\alpha\Delta T)\) y \(E=\beta F_S/(k\alpha^2\Delta T^2)\), los equilibrios cumplen</p>
+
+$$E=|1-x|\,x.$$
+
+<p>Para \(x<1\) (domina la temperatura, el agua se hunde en el polo), \(E=x(1-x)\), que tiene un máximo de \(1/4\) en \(x=1/2\). Si \(E<1/4\) hay dos soluciones en esa rama y una tercera con \(x>1\), donde el vuelco va al revés. Al linealizar en torno a un equilibrio, la perturbación crece si \(d(|1-x|x)/dx<0\): la solución con \(1/2<x<1\) es inestable. Lo que la desestabiliza es una retroalimentación: menos vuelco trae menos sal al polo, lo que debilita más el vuelco.</p>
+
+<div class="py" data-titulo="histéresis del vuelco al variar el agua dulce"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+print("   E      equilibrios x = βΔS/αΔT   →  q/(kαΔT) = 1 − x")
+for E in (0.10, 0.20, 0.24, 0.26):
+    r = np.sqrt(np.maximum(1 - 4 * E, 0)); xs = ([(1 - r) / 2, (1 + r) / 2] if E &lt; 0.25 else []) + [(1 + np.sqrt(1 + 4 * E)) / 2]
+    print(f"  {E:.2f}   " + "   ".join(f"{x:.3f} ({'estable' if (x &lt; 0.5 or x &gt; 1) else 'inestable'}, q = {1 - x:+.3f})" for x in xs))
+x, dt_s = 0.05, 0.02; ida, vuelta = [], []; Es = np.linspace(0, 0.35, 351)
+for lista, orden in ((ida, Es), (vuelta, Es[::-1])):
+    for E in orden:
+        for i in range(1500): x += dt_s * (E - abs(1 - x) * x)
+        lista.append(1 - x)
+ida, vuelta = np.array(ida), np.array(vuelta)[::-1]
+print(f"al aumentar E, el vuelco se invierte en E = {Es[np.argmax(ida &lt; 0)]:.3f} · al disminuirlo, se recupera en E = {Es[np.argmax(vuelta &lt; 0)]:.3f}")
+# en unidades: q = 18 Sv en un estado con x = 0.3
+q0, x0, aT, bS = 18e6, 0.3, 1.7e-4 * 15, 7.6e-4
+kc = q0 / (aT * (1 - x0)); Fs = x0 * (1 - x0) * kc * aT**2 / bS; Fw = Fs / 35
+print(f"estado de 18 Sv con x = 0.3: E = {x0 * (1 - x0):.2f} · agua dulce = {Fw / 1e6:.2f} Sv · umbral = {0.25 / (x0 * (1 - x0)) * Fw / 1e6:.2f} Sv")
+fig, ax = plt.subplots(figsize=(6.4, 3.8)); ax.plot(Es, ida, label="E aumenta"); ax.plot(Es, vuelta, "--", label="E disminuye")
+xx = np.linspace(0.5, 1, 100); ax.plot(xx * (1 - xx), 1 - xx, "k:", label="inestable"); ax.axhline(0, color="0.6", lw=0.6)
+ax.set_xlabel("agua dulce E"); ax.set_ylabel("vuelco q/(kαΔT)"); ax.legend(); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El ciclo de histéresis es completo. Al aumentar el agua dulce, el vuelco disminuye poco a poco y colapsa al pasar \(E=1/4\), cuando todavía conserva la mitad de su intensidad máxima. Para recuperarlo no basta volver a ese valor: hay que llegar casi a \(E=0\). Stewart (cap. 13) describe esta histéresis para el Atlántico Norte. En las unidades del ejemplo, un vuelco de 18 Sv estaría a 0.1 Sv de agua dulce del umbral.</p>
+<p>Esos números no son un pronóstico. El modelo omite los giros, que llevan sal al norte aunque no haya vuelco, el viento del océano Austral y la respuesta de la atmósfera. Su valor es mostrar el mecanismo y la forma de la bifurcación.</p>
+
 <h2 id="acc">La Corriente Circumpolar Antártica</h2>
 
 <p>La Corriente Circumpolar Antártica une los océanos Atlántico, Índico y Pacífico, y es una pieza central de la circulación profunda (Stewart, secc. 13.5). Una sección de densidad a través del paso de Drake muestra tres frentes, del norte al sur: el Subantártico, el Polar y el frente sur de la corriente. Cada uno rodea toda la Antártida, y las isopicnas están inclinadas hasta el fondo, así que la corriente llega al fondo. Sus velocidades típicas son de unos 10 cm/s, con hasta 50 cm/s en los frentes, pero como es tan ancha y profunda transporta más que cualquier corriente de frontera oeste: Whitworth y Peterson (1985), con 91 correntómetros en 24 anclajes, midieron 125 ± 11 Sv en el paso de Drake, con valores entre 95 y 158 Sv.</p>
@@ -260,6 +300,37 @@ plt.tight_layout(); plt.show()
 <p>La corriente la mueve el viento. Los vientos del oeste tienen su máximo cerca de 50°S, y la variación del viento con la latitud hace que el transporte de Ekman diverja al sur del máximo y converja al norte (módulo 07). Al sur, la divergencia sube a la superficie el Agua Circumpolar Profunda; al norte, la convergencia hunde el Agua Intermedia Antártica (Stewart, p. 232). Así, el viento del océano Austral también impulsa la circulación profunda: cuanto mejor alineado está el máximo del viento con la corriente, más agua profunda sube (Toggweiler y Russell, 2008, citados por Stewart). La corriente es además una gran mezcladora: toma agua profunda de cada océano, la mezcla con la de los otros y la devuelve a cada uno (Stewart, p. 230).</p>
 
 <p>Queda una pregunta: si el viento le transmite cantidad de movimiento sin parar, ¿qué impide que se acelere? Munk y Palmén (1951, citados por Stewart) propusieron el <strong>arrastre de forma</strong>: al cruzar dorsales como la del paso de Drake, la corriente se desvía y deja una zona de baja presión aguas abajo, y esa diferencia de presión transmite la cantidad de movimiento a la Tierra sólida.</p>
+
+<h2 id="residual">Qué frena a la Circumpolar y cuánto vuelca</h2>
+
+<p>En el paso de Drake no hay costas: ningún gradiente de presión zonal medio puede equilibrar el viento, y el balance de Sverdrup no sirve. Al integrar el momento zonal en una franja que rodea el planeta, y desde la superficie hasta una isopicna de profundidad \(\eta\),</p>
+
+$$\tau_x + \overline{p\,\frac{\partial\eta}{\partial x}} \approx 0.$$
+
+<p>El segundo término es el <strong>esfuerzo de forma</strong>: la presión de una capa empuja a la de abajo por las ondulaciones de la interfase, sin fricción (Vallis, seccs. 3.6 y 21.7). Los remolinos bajan el momento del viento de isopicna en isopicna hasta las cordilleras del fondo, y ahí lo recibe la Tierra.</p>
+
+<p>Los mismos remolinos aplanan las isopicnas. Se representan con un transporte \(\psi_r=K\,s\), con \(s\) la pendiente y \(K\) una difusividad. El viento, con su transporte de Ekman, las empina con \(\psi_E=-\tau/(\rho_0f)\). El agua se mueve con la suma, la <strong>circulación residual</strong> (Vallis, secc. 21.8):</p>
+
+$$\psi_{res} = -\frac{\tau}{\rho_0f} - K\,|s|.$$
+
+<p>En el límite \(\psi_{res}\approx0\) la pendiente queda determinada, \(|s|=\tau/(\rho_0|f|K)\), y el viento térmico da el transporte de la corriente.</p>
+
+<div class="py" data-titulo="pendiente, transporte y vuelco residual en el océano Austral"><textarea>
+import numpy as np
+ro_a, f_a, L_a, Lon = 1035.0, -1.25e-4, 2.0e6, 2.0e7                        # ancho de la corriente y longitud del circuito
+def acc(tau, K, he=1000.0, N0=2.2e-3, H=4000.0):
+    s = tau / (ro_a * abs(f_a) * K)                                          # pendiente con circulación residual nula
+    z = np.linspace(-H, 0, 401); N2 = N0**2 * np.exp(z / he)
+    uz = N2 * s / abs(f_a); u = np.concatenate([[0], np.cumsum(0.5 * (uz[1:] + uz[:-1]) * np.diff(z))])
+    return s, u[-1], np.sum(0.5 * (u[1:] + u[:-1]) * np.diff(z)) * L_a / 1e6
+print("  τ (N/m²)  K (m²/s)   pendiente    u superficial (cm/s)   transporte (Sv)")
+for tau, K in [(0.15, 1000), (0.15, 2000), (0.20, 1000), (0.20, 1333)]:
+    s, u, T = acc(tau, K); print(f"  {tau:.2f}      {K:5d}     {s:.1e}      {100 * u:6.1f}               {T:6.0f}")
+E_k = 0.15 / (ro_a * abs(f_a)) * Lon / 1e6; print(f"\nEkman hacia el norte en todo el circuito: {E_k:.0f} Sv")
+for frac in (1.0, 0.8, 0.5): print(f"  remolinos que compensan el {100 * frac:3.0f} %: vuelco residual = {E_k * (1 - frac):4.1f} Sv")
+</textarea></div>
+
+<p>El transporte sale del orden de los 100 Sv, el tamaño correcto. Depende tanto de la difusividad de los remolinos como del viento, y esa es la dificultad: las dos últimas filas muestran que, si \(K\) aumenta en la misma proporción que \(\tau\), la corriente no cambia. Es la <em>saturación por remolinos</em>. En el vuelco ocurre algo parecido: los 23 Sv del transporte de Ekman se reducen a unos pocos cuando los remolinos compensan la mayor parte. Suponer que todo el transporte de Ekman del océano Austral se convierte en vuelco es un error frecuente.</p>
 
 <h2 id="practica">Práctica</h2>
 
