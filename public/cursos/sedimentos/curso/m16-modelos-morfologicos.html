@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 · Transporte y morfología en los modelos · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">16 · Transporte y morfología en los modelos</div>
+  <ol>
+    <li><a href="#intro">Del transporte al fondo</a></li>
+    <li><a href="#estrategias">Estrategias de acoplamiento</a></li>
+    <li><a href="#morfac">El factor morfológico</a></li>
+    <li><a href="#transporte">El transporte dentro del modelo</a></li>
+    <li><a href="#pendiente">Efectos de la pendiente del fondo</a></li>
+    <li><a href="#xbeach">Tormentas: XBeach y las avalanchas</a></li>
+    <li><a href="#sistemas">Los sistemas en uso</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 16</span><h1 id="intro">Transporte y morfología en los modelos</h1></div>
+
+<p class="lead">Un modelo morfológico une tres piezas que el curso ha estudiado por separado: la hidrodinámica (módulos 14 y 15), las fórmulas de transporte (módulos 05, 06 y 08) y la ecuación de Exner (módulo 13). El problema es de escalas: el flujo cambia en minutos y el fondo en meses o años. Este módulo explica cómo los modelos resuelven esa diferencia, sobre todo con el factor morfológico. También muestra cómo introducen el transporte y los efectos de la pendiente, y qué hace XBeach para las tormentas. Al final, el lector debería poder leer un archivo de configuración de Delft3D o de GAIA y saber qué significa cada parámetro morfológico.</p>
+
+<h2 id="estrategias">Estrategias de acoplamiento</h2>
+<p>Roelvink (2006) resume la evolución de las técnicas de actualización morfológica. La clásica es el <strong>promedio sobre la marea</strong>: se calcula el flujo y el oleaje durante un ciclo de marea, con ellos el transporte, se promedia y se actualiza el fondo con un paso de tiempo morfológico largo (fig. 1, p. 278). Como en cualquier esquema explícito, ese paso está limitado por un número de Courant del fondo (ecs. 1-2, p. 278):</p>
+$$\frac{c\,\Delta t}{\Delta s} \le 1, \qquad c \approx \frac{b\,S}{h},$$
+<p>con \(c\) la celeridad del fondo, \(S\) el transporte promediado, \(h\) la profundidad y \(b\) el exponente de la fórmula de transporte respecto de la velocidad. Es la celeridad que derivamos en el módulo 13.</p>
+<p>Para no recalcular la hidrodinámica en cada paso morfológico, se usa la <strong>corrección por continuidad</strong>: se supone que el caudal por unidad de ancho \(q = hu\) no cambia cuando el fondo cambia poco, de modo que la velocidad se ajusta como \(u = q/h\) y el oleaje solo cambia su velocidad orbital (ecs. 4-8, p. 278). Típicamente, al cabo de 5 a 20 pasos con corrección hay que volver a correr el modelo hidrodinámico completo (p. 279). La limitación es física: sobre un bajo que se hace más somero, la corrección hace crecer la velocidad sin límite, cuando en realidad el flujo lo rodearía por la fricción (p. 279). El método RAM extiende la idea con una relación entre transporte y profundidad, \(|S| = A(x, y)\,h^{b(x, y)}\) (ec. 12, p. 279).</p>
+<p>La alternativa moderna es la <strong>actualización en línea</strong> (<em>online</em>): el flujo, el transporte y el fondo se resuelven juntos con el mismo paso de tiempo pequeño del flujo, y el fondo realimenta la hidrodinámica en cada paso (fig. 3, p. 280). Delft3D trabaja así: los cambios del fondo se calculan cada medio paso de tiempo, con una contabilidad simple del sedimento en cada celda (Lesser et al., 2004, p. 895), y la profundidad se actualiza también cada medio paso (p. 896).</p>
+
+<h2 id="morfac">El factor morfológico</h2>
+<p>Resolver el fondo con el paso de tiempo del flujo es preciso, pero lento: simular un año de marea con pasos de un minuto es mucho cálculo. El <strong>factor de aceleración morfológica</strong> \(f_{MOR}\) (MORFAC) resuelve el problema multiplicando los cambios del fondo por una constante (Lesser et al., 2004, ec. 45, p. 896):</p>
+$$\Delta t_{morfología} = f_{MOR}\,\Delta t_{hidrodinámica}.$$
+<p>Así, una simulación de un ciclo de marea representa \(f_{MOR}\) ciclos de cambio morfológico. Con \(n = 60\), doce ciclos de marea simulados cubren aproximadamente un año, y con un paso de flujo de un minuto el fondo se sigue actualizando cada hora morfológica (Roelvink, 2006, p. 280). La hipótesis de fondo es que <em>nada irreversible ocurre dentro de una fase de llenante o de vaciante</em>, aunque los cambios se multipliquen por \(n\). Por eso los resultados deben evaluarse tras un número entero de ciclos (p. 280). Lesser et al. reconocen que hay límites al factor que se puede usar, que dependen del lugar, y que su elección "sigue siendo cuestión de criterio y de pruebas de sensibilidad" (p. 896). En GAIA, el factor se aplica a la divergencia del transporte de fondo en la ecuación de Exner y, para la suspensión, al flujo neto de intercambio entre el agua y el fondo (Tassi et al., 2023, p. 7).</p>
+<p>Roelvink (2006) cuantifica esos límites. El error relativo del promedio sobre la marea es del orden de (ec. 17, p. 282)</p>
+$$e_{rel} \approx \frac{1}{2}\,\frac{b\,\Delta z_b}{h},$$
+<p>proporcional al cambio del fondo en un paso morfológico relativo a la profundidad. Con el factor morfológico, el error depende de cuánto se aparta la evolución del fondo de una tendencia lineal dentro de cada ciclo (ec. 19, p. 282), y es mucho menor que el del promedio sobre la marea para el mismo \(n\). La condición de estabilidad del método en línea es (tabla 1, p. 283)</p>
+$$n \lt \frac{h\,\Delta x}{b\,S_{max}\,\Delta t_{flujo}},$$
+<p>el mismo número de Courant del fondo, ahora con el transporte máximo dentro del ciclo y el paso de tiempo del flujo multiplicado por \(n\). Para combinar muchas condiciones de oleaje y viento en pocos ciclos, Roelvink propone el método <strong>en línea paralelo</strong>: varias simulaciones, una por condición, corren a la vez sobre un fondo común, que se actualiza con el promedio ponderado de sus cambios (p. 281). Asignando fases de marea distintas a las condiciones, los transportes de llenante y vaciante se compensan en cada momento, y se pueden usar factores mayores (p. 282).</p>
+
+<div class="quiz">
+  <div class="q">Un modelo usa \(f_{MOR} = 50\) y se corre durante 14 ciclos de marea semidiurna. ¿Cuánto tiempo morfológico representa?</div>
+  <button data-fb="Eso es solo el tiempo hidrodinámico simulado.">7 días</button>
+  <button data-ok data-fb="14 × 50 = 700 ciclos, unos 362 días: aproximadamente un año, que es la equivalencia que usa Roelvink (2006, p. 283) para un año de mareas.">Aproximadamente un año</button>
+  <button data-fb="Habría que multiplicar por 50, no por 5.">Aproximadamente un mes</button>
+</div>
+
+<h2 id="transporte">El transporte dentro del modelo</h2>
+<p>En Delft3D, el transporte por arrastre y el suspendido cerca del fondo por la asimetría de las olas se calculan con las fórmulas de van Rijn y se combinan en un vector (Lesser et al., 2004, ec. 37, p. 894):</p>
+$$S_{b,u} = f_{BED}\,\frac{u_b}{|\vec u_b|}\,|S_{b,c}| + \left(f_{BEDW}\,S_{b,w} + f_{SUSW}\,S_{s,w}\right)\cos\varphi,$$
+<p>y la análoga para la componente \(v\). La parte debida a la corriente sigue la dirección de la corriente cerca del fondo, y la debida a las olas sigue la dirección de propagación. \(f_{BED}\), \(f_{BEDW}\) y \(f_{SUSW}\) son factores de calibración: los dos primeros valen 1 por defecto, y para \(f_{SUSW}\) se recomienda 0.5 en casos de campo y 1 en canales de laboratorio (p. 894). Esos tres factores son los primeros que se ajustan cuando un modelo erosiona o acumula demasiado en la playa.</p>
+<p>El sedimento en suspensión se resuelve con la ecuación de advección-difusión del módulo 14, con fuentes y sumideros en el fondo, y el cambio del fondo por la suspensión se multiplica también por \(f_{MOR}\) (ec. 42, p. 895). El transporte por arrastre se calcula en los puntos de nivel de la malla alternada y se traslada a las caras desde el lado de donde viene: es el <strong>desplazamiento contracorriente</strong>. Si los vectores de dos celdas vecinas apuntan en sentidos opuestos, se usa un esquema centrado (p. 895). Lesser et al. subrayan que ese desplazamiento es lo que asegura la estabilidad y permite un esquema de actualización del fondo extremadamente simple, mucho más barato que el de Lax-Wendroff que usan otros modelos (p. 895). Es la aplicación directa del módulo 14: el esquema contracorriente es estable, a costa de algo de difusión numérica del fondo.</p>
+<p>GAIA, el módulo de sedimentos de TELEMAC, ofrece varias fórmulas de arrastre en función del número de Shields corregido por la fricción de grano: Meyer-Peter y Müller (la opción por defecto), Einstein-Brown, Engelund-Hansen, van Rijn y Wilcock-Crowe, entre otras (manual de usuario de GAIA v9.1, p. 22). Su factor morfológico se activa con la palabra clave <code>MORPHOLOGICAL FACTOR</code> y multiplica la divergencia del transporte en la ecuación de Exner y los flujos de erosión y depósito de la suspensión (p. 42).</p>
+
+<h2 id="pendiente">Efectos de la pendiente del fondo</h2>
+<p>El arrastre está en contacto con el fondo, así que la pendiente cambia su magnitud y su dirección. En Delft3D, una pendiente longitudinal \(\partial z/\partial s\), positiva cuesta abajo, multiplica el transporte por (Lesser et al., 2004, ecs. 38-39, p. 895)</p>
+$$\alpha_s = 1 + f_{ALFABS}\left[\frac{\tan\phi}{\cos\left(\tan^{-1}\frac{\partial z}{\partial s}\right)\left(\tan\phi - \frac{\partial z}{\partial s}\right)} - 1\right],$$
+<p>con \(\phi\) el ángulo de fricción interna del sedimento, que se supone de 30°. Cuesta abajo el transporte aumenta, y crece sin límite al acercarse la pendiente al ángulo de reposo. Cuesta arriba disminuye. Una pendiente transversal desvía el transporte hacia abajo, con una corrección basada en Ikeda (1982) (ecs. 40-41, p. 895):</p>
+$$\alpha_n = f_{ALFABN}\left(\frac{\tau_{b,cr}}{\tau_{b,cw}}\right)^{0.5}\frac{\partial z}{\partial n},$$
+<p>con \(f_{ALFABN} = 1.5\) por defecto. La desviación es mayor cuanto más cerca del umbral está el flujo, porque entonces la gravedad compite mejor con el arrastre del flujo.</p>
+<p>GAIA ofrece, entre otras, la corrección de Koch y Flokstra, que modifica la magnitud del transporte con un factor que "actúa como un término de difusión en la ecuación de evolución del fondo", con \(\beta = 1.3\) por defecto. El artículo de referencia de GAIA la escribe así (Tassi et al., 2023, ec. 8, p. 4):</p>
+$$Q_b^* = Q_b\left(1 - \beta\,\frac{\partial z_b}{\partial s}\right) = Q_b\left[1 - \beta\left(\frac{\partial z_b}{\partial x}\cos\alpha + \frac{\partial z_b}{\partial y}\sin\alpha\right)\right],$$
+<p>donde \(s\) es la dirección del flujo y \(\alpha\) el ángulo del flujo con el eje \(x\).</p>
+<div class="caja"><span class="t">Una advertencia sobre el signo</span>
+<p>Para que el término actúe como difusión, la corrección debe reducir el transporte cuesta arriba y aumentarlo cuesta abajo. Con \(z_b\) la cota del fondo y \(s\) la dirección del flujo, eso pide justamente \(1 - \beta\,\partial z_b/\partial s\). Al sustituir en la ecuación de Exner, el término \(-\beta Q_b\,\partial z_b/\partial s\) da \(+\beta Q_b\,\partial^2 z_b/\partial s^2\), que es una difusión. Así la escriben Tassi et al. (2023, ec. 8). El manual de usuario de GAIA v9.1, en cambio, imprime la misma corrección con signo + (ec. 3.12, p. 28). Lo más probable es que sea una errata del manual, o que este tome la pendiente positiva cuesta abajo, como Lesser et al. Es un buen ejemplo de por qué un modelo no se usa sin contrastar su documentación: dos documentos oficiales del mismo código difieren en un signo que invierte el efecto físico.</p>
+</div>
+<p>Los efectos de pendiente no son un detalle: son el principal mecanismo que impide que los canales de un modelo se profundicen sin límite y que las barras crezcan indefinidamente. Y como añaden difusión al fondo, también controlan la estabilidad numérica. Por eso \(f_{ALFABS}\), \(f_{ALFABN}\) y \(\beta\) son parámetros de calibración frecuentes, a veces con valores muy alejados de los recomendados.</p>
+
+<div class="demo" id="demo-pendiente">
+  <div class="t">Factor de pendiente longitudinal: Delft3D (ec. 39 de Lesser et al.) y una corrección lineal</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>f<sub>ALFABS</sub> <input type="range" id="pe-f" min="0" max="3" step="0.1" value="1"> <span id="pe-f-v"></span></label>
+    <label>β (lineal) <input type="range" id="pe-b" min="0" max="3" step="0.1" value="1.3"> <span id="pe-b-v"></span></label>
+    <label>φ (°) <input type="range" id="pe-p" min="25" max="40" step="1" value="30"> <span id="pe-p-v"></span></label>
+  </div>
+  <div class="lect" id="pe-lect"></div>
+</div>
+<p class="nota">El eje horizontal es la pendiente en la dirección del transporte, positiva cuesta abajo. La corrección lineal se dibuja como \(1 + \beta\,\partial z/\partial s\) con esa misma convención (aumenta cuesta abajo).</p>
+
+<h2 id="xbeach">Tormentas: XBeach y las avalanchas</h2>
+<p>XBeach fue diseñado para el impacto de las tormentas en playas, dunas e islas barrera, y se organiza alrededor de los cuatro regímenes de Sallenger (2000) del módulo 11: rebase del <em>swash</em>, colisión, sobrelavado e inundación (Roelvink et al., 2009, p. 1134). Su idea central es resolver los grupos de olas y las ondas infragravitatorias que generan, porque son ellas las que llevan el <em>swash</em> hasta el pie de la duna (p. 1133). Las olas cortas se representan con una ecuación de acción variable en la escala de los grupos, con un modelo de rodillo (p. 1134), y las ondas largas y las corrientes con las ecuaciones de aguas someras en formulación lagrangiana media, que incluye el transporte de masa de las olas (p. 1136).</p>
+<p>El sedimento se resuelve con una ecuación de advección-difusión promediada en la vertical, en la que la concentración tiende a la de equilibrio con un tiempo de adaptación (ec. 26, p. 1137)</p>
+$$T_s = \max\left(0.05\,\frac{h}{w_s},\ 0.2\right)\ \mathrm{s},$$
+<p>y la concentración de equilibrio se calcula con la fórmula de Soulsby-van Rijn (ec. 30, p. 1137), la misma del módulo 08. El fondo se actualiza con la ecuación de Exner con un factor morfológico (ec. 27, p. 1137):</p>
+$$\frac{\partial z_b}{\partial t} + \frac{f_{mor}}{1 - p}\left(\frac{\partial q_x}{\partial x} + \frac{\partial q_y}{\partial y}\right) = 0,$$
+<p>donde \(f_{mor}\) es del orden de 1 a 10, mucho menor que en los modelos de marea: en una tormenta, los cambios son rápidos y las condiciones no se repiten (p. 1137). En una aplicación de campo del mismo artículo se usó \(f_{mor} = 5\) (p. 1143).</p>
+<p>La erosión de una duna avanza por desplomes: el oleaje socava el pie, el frente se empina y se derrumba. XBeach lo representa con un mecanismo de <strong>avalancha</strong>: cuando la pendiente entre dos celdas supera una pendiente crítica (ec. 31, p. 1137),</p>
+$$\left|\frac{\partial z_b}{\partial x}\right| \gt m_{cr},$$
+<p>se intercambia sedimento entre ellas lo justo para volver a la pendiente crítica. Las pendientes críticas por defecto son 1 en las celdas secas y 0.3 en las húmedas. La primera es mayor que el ángulo de reposo, pero representa el promedio de un frente de duna con tramos verticales. La segunda se basa en las mayores pendientes sumergidas observadas en experimentos (p. 1137). El mecanismo provoca una reacción en cadena: cuando una onda infragravitatoria alcanza el frente y lo humedece, la pendiente crítica baja de 1 a 0.3, la celda se desploma y el sedimento de la duna pasa a la zona húmeda, de donde la resaca lo lleva mar adentro (p. 1137).</p>
+
+<h2 id="sistemas">Los sistemas en uso</h2>
+<table class="tabla">
+<thead><tr><th>Sistema</th><th>Malla y método</th><th>Morfología</th><th>Uso típico</th></tr></thead>
+<tbody>
+<tr><td>Delft3D 4 (FLOW + WAVE)</td><td>Estructurada curvilínea, diferencias finitas, ADI</td><td>En línea, \(f_{MOR}\), desplazamiento contracorriente</td><td>Estuarios, bocas, puertos, costas a escala de años</td></tr>
+<tr><td>Delft3D FM (D-Flow FM + D-Morphology)</td><td>No estructurada, volúmenes finitos</td><td>Igual en concepto</td><td>Lo mismo, con mallas flexibles</td></tr>
+<tr><td>TELEMAC-MASCARET (GAIA)</td><td>No estructurada, elementos finitos o volúmenes finitos</td><td>Exner con <code>MORPHOLOGICAL FACTOR</code></td><td>Ríos, estuarios, costas</td></tr>
+<tr><td>XBeach</td><td>Estructurada, explícito</td><td>En línea, \(f_{mor}\) de 1 a 10, avalanchas</td><td>Tormentas, dunas, sobrelavado, brechas</td></tr>
+<tr><td>ROMS + CSTMS</td><td>Estructurada curvilínea, coordenadas verticales que siguen el terreno</td><td>Lecho estratificado de varias capas</td><td>Plataforma, estuarios, sedimento fino</td></tr>
+</tbody></table>
+<p>Todos comparten la estructura de este módulo: hidrodinámica, transporte, Exner y un acelerador morfológico. Difieren en la malla, en las fórmulas por defecto y en el tratamiento del lecho. Quien use uno de ellos en el proyecto final debe partir de su manual y comprobar esas opciones.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="py" data-titulo="el factor morfológico: precisión y estabilidad"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+def corre(fmor, ciclos_mor=200, dx=10.0, L=3000.0, h0=5.0, T=12.42*3600, U0=1.0, Ur=0.15, a=2e-4, dt=60.0, p=0.4):
+    """Montículo bajo una marea con flujo residual (canal periódico, caudal uniforme).
+    Transporte qs = a u³, esquema contracorriente, Exner acelerado por fmor.
+    Se simulan ciclos_mor/fmor ciclos hidrodinámicos."""
+    x = np.arange(0, L, dx)
+    zb = 0.6*np.exp(-((x - 1000)/150)**2)
+    q0 = U0*h0; nt = int(round(ciclos_mor/fmor*T/dt)); Cb = 0.0
+    for k in range(nt):
+        q = q0*(np.sin(2*np.pi*k*dt/T) + Ur/U0)
+        u = q/(h0 - zb); qs = a*u**3
+        F = qs if q >= 0 else np.roll(qs, -1)               # transporte desde aguas arriba
+        zb = zb - fmor*dt/(1 - p)*(F - np.roll(F, 1))/dx
+        if not np.isfinite(zb).all() or zb.max() > h0:
+            return x, None, Cb
+        Cb = max(Cb, np.max(3*np.abs(qs)/((1 - p)*(h0 - zb)))*fmor*dt/dx)   # Courant del fondo, b = 3
+    return x, zb, Cb
+
+x, ref, Cb = corre(1)
+print(f"referencia (fmor = 1, 200 ciclos): cresta {ref.max():.3f} m en x = {x[ref.argmax()]:.0f} m; Courant del fondo máx. {Cb:.3f}")
+plt.figure(figsize=(7, 3.6))
+plt.plot(x, 0.6*np.exp(-((x - 1000)/150)**2), "k:", label="inicial")
+plt.plot(x, ref, "k", lw=2, label="fmor = 1")
+for f in (50, 100, 200, 80, 400):
+    x, z, Cb = corre(f)
+    if z is None:
+        print(f"fmor = {f:3d}: inestable (Courant del fondo {Cb:.2f} al explotar)")
+        continue
+    err = np.sqrt(np.mean((z - ref)**2))*100
+    entero = "" if (200/f).is_integer() else "  <- no es un número entero de ciclos"
+    print(f"fmor = {f:3d}: {200/f:5.2f} ciclos simulados{entero}; cresta {z.max():.3f} m en x = {x[z.argmax()]:.0f} m; "
+          f"error rms {err:.2f} cm; Courant del fondo máx. {Cb:.2f}")
+    plt.plot(x, z, label=f"fmor = {f}")
+plt.xlabel("x (m)"); plt.ylabel("z_b (m)"); plt.legend(fontsize=8); plt.grid(alpha=0.3); plt.show()
+</textarea></div>
+
+<p>Con un número entero de ciclos, los factores 50, 100 y 200 reproducen los 200 ciclos de la referencia con errores de menos de un centímetro. En este caso, un solo ciclo simulado bastaría, porque los cambios dentro de cada ciclo son pequeños frente a la profundidad. El error crece con el factor (0.18, 0.36 y 0.76 cm), al ritmo del Courant del fondo. Con \(f_{MOR} = 80\), en cambio, la simulación termina a mitad de un ciclo (2.5 ciclos) y el error salta a 11 cm. El montículo no está mal calculado: está en el punto de una llenante multiplicada por 80, desplazado unos 200 m. Es la razón por la que Roelvink (2006, p. 280) insiste en evaluar los resultados tras ciclos completos. Con 400, el Courant del fondo pasa de 1 y el cálculo explota, como predice el criterio de estabilidad. La lección práctica: el factor se elige con pruebas de sensibilidad, comparando con una corrida de factor menor, y los resultados se leen siempre en la misma fase de la marea.</p>
+
+<div class="py" data-titulo="avalanchas: el desplome del frente de una duna"><textarea>
+def avalanchas(x, zb, nivel=0.0, m_seco=1.0, m_humedo=0.3, iter_max=5000):
+    """Algoritmo de avalancha al estilo XBeach (Roelvink et al., 2009, ec. 31):
+    donde la pendiente entre dos celdas supera la crítica, se intercambia sedimento
+    entre ellas para devolverla a la crítica, conservando el volumen."""
+    z = zb.copy(); dx = x[1] - x[0]
+    for it in range(iter_max):
+        cambio = False
+        for i in range(len(z) - 1):
+            pend = (z[i + 1] - z[i])/dx
+            humedo = min(z[i], z[i + 1]) < nivel
+            mcr = m_humedo if humedo else m_seco
+            if abs(pend) > mcr + 1e-3:
+                dz = 0.5*(abs(pend) - mcr)*dx*0.5          # mover la mitad del exceso (suaviza la cadena)
+                s = np.sign(pend)
+                z[i + 1] -= s*dz; z[i] += s*dz
+                cambio = True
+        if not cambio:
+            break
+    return z, it
+
+xd = np.arange(0, 60, 0.5)
+# perfil: playa 1:20 bajo el agua, duna con frente vertical socavado (escarpe de 3 m)
+z0 = np.where(xd < 30, -2 + xd/20, np.nan)
+z0[xd >= 30] = 3.0
+z0[(xd >= 30) & (xd < 31)] = -0.5                     # pie socavado por el oleaje
+nivel = 0.0
+zf, it = avalanchas(xd, z0, nivel)
+print(f"iteraciones: {it}; volumen inicial {np.sum(z0)*0.5:.2f} m³/m, final {np.sum(zf)*0.5:.2f} m³/m")
+pend = np.diff(zf)/0.5
+print(f"pendiente máxima en la parte seca: {np.max(np.abs(pend[zf[1:] > nivel])):.2f}; en la parte húmeda: {np.max(np.abs(pend[zf[:-1] < nivel])):.2f}")
+zf2, _ = avalanchas(xd, z0, nivel=1.5)                 # con sobreelevación de tormenta: el frente se humedece
+print(f"retroceso del borde de la duna (cota 2.9 m): {xd[np.argmax(zf > 2.9)] - 30:.1f} m con nivel 0; "
+      f"{xd[np.argmax(zf2 > 2.9)] - 30:.1f} m con nivel 1.5 m")
+plt.figure(figsize=(7, 3.4))
+plt.plot(xd, z0, "k:", label="socavado"); plt.plot(xd, zf, label="tras las avalanchas, nivel 0 m")
+plt.plot(xd, zf2, label="nivel de tormenta 1.5 m"); plt.axhline(0, color="C0", lw=0.6); plt.axhline(1.5, color="C1", lw=0.6, ls="--")
+plt.xlabel("x (m)"); plt.ylabel("z (m)"); plt.xlim(15, 50); plt.legend(fontsize=8); plt.grid(alpha=0.3); plt.show()
+</textarea></div>
+
+<p>El algoritmo conserva el volumen y deja exactamente las pendientes críticas: 1 en la parte seca y 0.3 en la húmeda. El escarpe socavado se desploma y el borde superior de la duna retrocede 3 m. Con una sobreelevación de tormenta de 1.5 m, una parte mayor del frente queda húmeda, con la pendiente crítica menor, y el retroceso llega a 4 m. En XBeach, lo que humedece el frente no es un nivel fijo sino las ondas infragravitatorias del <em>swash</em>, y el sedimento desplomado se lo lleva la resaca, lo que vuelve a socavar el pie: la cadena se repite durante toda la tormenta. Con una celda de 0.5 m, el retroceso se resuelve solo de medio metro en medio metro; los modelos de dunas usan mallas finas cerca del frente por esa razón.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · ¿Qué factor morfológico admite una boca de marea?</span>
+<p>En el canal de una boca de marea con 6 m de profundidad, celdas de 50 m y un paso de flujo de 30 s, el transporte máximo dentro del ciclo es \(S_{max} = 2\times10^{-4}\) m²/s (volumen de sedimento sin poros) y \(b = 3\). Usa el criterio de estabilidad de Roelvink (2006) corregido por la porosidad (\(p = 0.4\)) para estimar el factor máximo. ¿Cuántos ciclos de marea hay que simular para 20 años con la mitad de ese factor?</p>
+<details><summary>Ver solución</summary>
+<p>\(n \lt (1 - p)\,h\,\Delta x/(b\,S_{max}\,\Delta t) = 0.6\times6\times50/(3\times2\times10^{-4}\times30) = 180/0.018 = 10\,000\). Con \(n = 5000\), 20 años son \(20\times705 = 14\,100\) ciclos, que se simulan en menos de 3 ciclos hidrodinámicos. El criterio de estabilidad casi nunca es el que limita en un canal profundo; lo que limita es la precisión. Por eso en la práctica se usan factores de decenas a pocos cientos, y se corre la marea con una secuencia representativa de mareas vivas y muertas, que no puede comprimirse en un ciclo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El factor de pendiente</span>
+<p>Con \(f_{ALFABS} = 1\) y \(\phi = 30°\), calcula \(\alpha_s\) para pendientes cuesta abajo de 0.05 y 0.3, y cuesta arriba de 0.05. ¿Qué pasa cuando la pendiente se acerca a \(\tan 30° = 0.577\)?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(\tan\phi = 0.577\): para 0.05 cuesta abajo, \(\cos(\tan^{-1}0.05) = 0.9988\) y \(\alpha_s = 1 + [0.577/(0.9988\times0.527) - 1] = 1.096\). Para 0.3, \(\cos(\tan^{-1}0.3) = 0.958\) y \(\alpha_s = 0.577/(0.958\times0.277) = 2.17\). Cuesta arriba, con \(\partial z/\partial s = -0.05\): \(\alpha_s = 0.577/(0.9988\times0.627) = 0.921\). Cerca de 0.577 el denominador tiende a cero y el transporte cuesta abajo crece sin límite: el fondo no puede sostener pendientes mayores que el ángulo de reposo. La demostración permite verlo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Un año de cambios en dos condiciones de oleaje</span>
+<p>Modifica la función <code>corre</code> para que la amplitud de la marea cambie entre ciclos: la mitad de los ciclos con \(U_0 = 1.0\) m/s y la otra mitad con 1.3 m/s, en secuencia (primero todos los débiles y luego los fuertes). Compara con la referencia alternada (débil, fuerte, débil...) a factor 1 y con factores 20 y 100 en secuencia. ¿Qué enseña sobre el orden de las condiciones cuando el factor es grande?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+def corre_secuencia(fmor, orden, ciclos_mor=200, dx=10.0, L=3000.0, h0=5.0, T=12.42*3600, Ur=0.15, a=2e-4, dt=60.0, p=0.4):
+    """orden: lista de amplitudes U0 por ciclo hidrodinámico simulado."""
+    x = np.arange(0, L, dx); zb = 0.6*np.exp(-((x - 1000)/150)**2)
+    pasos = int(round(T/dt))
+    for U0 in orden:
+        q0 = U0*h0
+        for k in range(pasos):
+            q = q0*np.sin(2*np.pi*k*dt/T) + Ur*h0
+            u = q/(h0 - zb); qs = a*u**3
+            F = qs if q >= 0 else np.roll(qs, -1)
+            zb = zb - fmor*dt/(1 - p)*(F - np.roll(F, 1))/dx
+    return x, zb
+
+x, ref = corre_secuencia(1, [1.0, 1.3]*100)
+for f in (20, 100):
+    nc = 200//f
+    seq = [1.0]*(nc//2) + [1.3]*(nc//2)
+    alt = [1.0, 1.3]*(nc//2)
+    _, zs = corre_secuencia(f, seq); _, za = corre_secuencia(f, alt)
+    print(f"fmor = {f:3d} ({nc} ciclos): error rms en secuencia {np.sqrt(np.mean((zs - ref)**2))*100:.2f} cm, "
+          f"alternado {np.sqrt(np.mean((za - ref)**2))*100:.2f} cm")
+</textarea></div>
+<p>En este caso, el orden casi no importa: los errores en secuencia y alternado son prácticamente iguales (0.16 y 0.14 cm con factor 20; 0.66 cm en ambos con factor 100). El montículo responde casi linealmente a cada condición, y la suma de los cambios no depende del orden. La advertencia de Roelvink (2006, p. 281) se aplica cuando una condición mantenida demasiado tiempo lleva una zona del modelo a un cuasiequilibrio que no alcanzaría si las condiciones se alternaran, es decir, cuando la respuesta del fondo es fuertemente no lineal. Una barra que migra hacia la costa con el oleaje suave y vuelve con las tormentas es el ejemplo típico. Comprobarlo en cada aplicación es parte de las pruebas de sensibilidad.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Lesser, G. R., Roelvink, J. A., van Kester, J. A. T. M. y Stelling, G. S. (2004). Development and validation of a three-dimensional morphological model. <em>Coastal Engineering</em> 51, 883-915.</li>
+  <li>Roelvink, J. A. (2006). Coastal morphodynamic evolution techniques. <em>Coastal Engineering</em> 53, 277-287.</li>
+  <li>Roelvink, D., Reniers, A., van Dongeren, A., van Thiel de Vries, J., McCall, R. y Lescinski, J. (2009). Modelling storm impacts on beaches, dunes and barrier islands. <em>Coastal Engineering</em> 56, 1133-1152.</li>
+  <li>Tassi, P., Benson, T., Delinares, M., Fontaine, J., Huybrechts, N., Kopmann, R., Pavan, S., Pham, C.-T., Taccone, F. y Walther, R. (2023). GAIA - a unified framework for sediment transport and bed evolution in rivers, coastal seas and transitional waters in the TELEMAC-MASCARET modelling system. <em>Environmental Modelling &amp; Software</em> 159, 105544.</li>
+  <li>TELEMAC-MASCARET. <em>GAIA User Manual</em>, versión 9.1 (sin fecha en la portada consultada).</li>
+</ul>
+<p class="nota">En Roelvink (2006), la página impresa es la del PDF más 276. En Roelvink et al. (2009), es la del PDF más 1132. En Lesser et al. (2004), es la del PDF más 882. En el manual de GAIA coinciden. Latteux (1995), Ikeda (1982), Bagnold (1966), Koch y Flokstra y Sallenger (2000) en el contexto de XBeach se citan a través de esas fuentes. La corrección del criterio de estabilidad por la porosidad en el ejercicio 1 es propia: la tabla 1 de Roelvink lo da sin ella. En Tassi et al. (2023), la página impresa coincide con la del PDF; ahí la corrección de Koch y Flokstra lleva fecha de 1980. La diferencia de signo entre la ec. 3.12 del manual y la ec. 8 de Tassi et al. se resolvió a favor de esta última, que es la que tiene sentido físico; la comparación es entre documentos, no con el código fuente.</p>
+
+<div class="pie-mod"><a href="m15-turbulencia.html">← 15 · Cierres de turbulencia</a><a href="m17-calibracion.html">17 · Calibración, validación e incertidumbre →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-pendiente canvas');
+  const sf = document.getElementById('pe-f'), sb = document.getElementById('pe-b'), sp = document.getElementById('pe-p');
+  function dibujar() {
+    const f = +sf.value, b = +sb.value, phi = +sp.value * Math.PI / 180, tp = Math.tan(phi);
+    document.getElementById('pe-f-v').textContent = f.toFixed(1);
+    document.getElementById('pe-b-v').textContent = b.toFixed(1);
+    document.getElementById('pe-p-v').textContent = sp.value;
+    const xs = [], al = [], li = [];
+    for (let i = 0; i <= 400; i++) {
+      const s = -0.6 + 1.2 * i / 400;
+      xs.push(s);
+      const d = Math.cos(Math.atan(s)) * (tp - s);
+      const a = (s < tp - 1e-3) ? 1 + f * (tp / d - 1) : NaN;
+      al.push(a > 6 ? NaN : a);
+      li.push(1 + b * s);
+    }
+    Curso.graf(cv, [
+      { x: xs, y: al, nombre: 'Delft3D, ec. 39' },
+      { x: xs, y: li, nombre: 'lineal 1 + β ∂z/∂s', color: 2, guiones: [6, 4] },
+    ], { xlim: [-0.6, 0.6], ylim: [0, 5], xlab: '∂z/∂s (positiva cuesta abajo)', ylab: 'factor de transporte', aspecto: 0.48 });
+    const a = (s) => 1 + f * (tp / (Math.cos(Math.atan(s)) * (tp - s)) - 1);
+    document.getElementById('pe-lect').textContent =
+      `α_s(−0.1) = ${a(-0.1).toFixed(3)} · α_s(0.1) = ${a(0.1).toFixed(3)} · α_s(0.3) = ${(0.3 < tp) ? a(0.3).toFixed(2) : '∞'} · tan φ = ${tp.toFixed(3)}`;
+  }
+  [sf, sb, sp].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

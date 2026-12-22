@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · El inicio del movimiento · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">04 · El inicio del movimiento</div>
+  <ol>
+    <li><a href="#intro">La pregunta del umbral</a></li>
+    <li><a href="#fuerzas">Las fuerzas sobre un grano</a></li>
+    <li><a href="#shields">El parámetro de Shields</a></li>
+    <li><a href="#dstar">Del Re* al D*: una curva sin iteraciones</a></li>
+    <li><a href="#formulas">La curva en fórmulas</a></li>
+    <li><a href="#definicion">¿Qué significa "empezar a moverse"?</a></li>
+    <li><a href="#pendiente">Lechos con pendiente</a></li>
+    <li><a href="#mezclas">Mezclas de tamaños y olas</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 04</span><h1 id="intro">El inicio del movimiento</h1></div>
+
+<p class="lead">¿Con qué esfuerzo empieza a moverse un grano? La respuesta, el esfuerzo crítico o umbral, entra en casi todas las fórmulas de transporte, que lo usan como el cero a partir del cual se mide el exceso de esfuerzo. Es especialmente importante en la costa: allí las olas y las corrientes suelen estar cerca del umbral, de modo que el transporte calculado depende mucho del valor elegido (Soulsby y Whitehouse, 1997, resumen). Este módulo deduce el umbral de un balance de fuerzas sobre un grano, presenta el diagrama de Shields en sus dos formas, las fórmulas que lo representan y sus límites, y trata los efectos de la pendiente del lecho. La historia del diagrama está en el módulo 00; la capa límite que produce el esfuerzo, en el 02.</p>
+
+<h2 id="fuerzas">Las fuerzas sobre un grano</h2>
+<p>Sobre un grano expuesto en la superficie de un lecho plano actúan su peso sumergido \(F_W\), el arrastre del flujo \(F_D\) y, en general, una sustentación \(F_L\) hacia arriba. El grano descansa en un "bolsillo" formado por sus vecinos y, para moverse, tiene que girar sobre el punto de apoyo aguas abajo.</p>
+
+<p><strong>El balance de Soulsby y Whitehouse.</strong> Soulsby y Whitehouse (1997, pp. 1-2) desprecian la sustentación, por la incertidumbre en su valor, y toman momentos respecto del punto de apoyo \(O\). Si la recta que une el centro del grano con \(O\) forma un ángulo \(\phi\) con la vertical, los brazos de palanca son \((d/2)\cos\phi\) para el arrastre y \((d/2)\sin\phi\) para el peso:</p>
+$$\frac{d}{2}F_D\cos\phi = \frac{d}{2}F_W\sin\phi \quad\Longrightarrow\quad \frac{F_D}{F_W} = \tan\phi.$$
+<p>El ángulo \(\phi\) es el ángulo de reposo o de fricción interna del sedimento, típicamente unos 32°. La ecuación equivale a decir que el cociente entre la fuerza de fricción y la normal es el coeficiente de fricción \(\tan\phi\).</p>
+<p><em>Paso 1.</em> El arrastre sobre el grano se escribe en términos del esfuerzo medio en el fondo, \(F_D = A\,d^2\,\tau_{cr}\), donde el coeficiente \(A\) expresa la parte del esfuerzo que recae sobre los granos más expuestos. Depende de la forma de los granos y de los parámetros del flujo.</p>
+<p><em>Paso 2.</em> El peso sumergido es \(F_W = \alpha\,(\rho_s - \rho)\,g\,\pi d^3/6\), donde \(\alpha\) es el cociente entre el volumen de un grano natural de diámetro de tamiz \(d\) y el de una esfera del mismo diámetro. De mediciones de Engelund y Hansen (1976), los autores deducen \(\alpha = 1.24\).</p>
+<p><em>Paso 3.</em> Sustituyendo,</p>
+$$\theta_{cr} = \frac{\tau_{cr}}{g(\rho_s - \rho)\,d} = \frac{\alpha\pi}{6A}\tan\phi.$$
+<p>(Soulsby y Whitehouse, 1997, ecs. 3-7, p. 2.) El umbral, escrito como cociente adimensional entre la fuerza del flujo y el peso del grano, es una constante si \(\alpha\), \(\phi\) y \(A\) lo son. Pero \(A\) depende del cociente entre el diámetro y el espesor de la subcapa viscosa (\(\propto \nu/u_*\)), es decir, de \(\mathrm{Re}_* = u_*d/\nu\). Esa es la conclusión de Shields: \(\theta_{cr}\) es función de \(\mathrm{Re}_*\).</p>
+<p><strong>Qué dice el número \(A\).</strong> Con \(\theta_{cr} = 0.055\), \(\phi = 32°\) y \(\alpha = 1.24\) resulta \(A = 7.4\): el grano que se mueve recibe una fuerza 7.4 veces mayor que si todos los granos de la superficie, dispuestos en una retícula cuadrada, la recibieran por igual. Es un efecto parecido al gran arrastre sobre las cabezas de remaches que sobresalen de una superficie plana (Soulsby y Whitehouse, 1997, p. 2). Con el mínimo \(\theta_{cr} \approx 0.03\), \(A = 13.5\). Para granos más finos, \(A\) disminuye, pero no puede ser menor que 1, cuando todos los granos de la superficie están igualmente expuestos y todo el lecho se mueve a la vez. Eso pone un máximo a \(\theta_{cr}\), que los datos sitúan cerca de 0.30, con \(A = 1.35\) (p. 2).</p>
+
+<p><strong>El modelo de Wiberg y Smith (1987).</strong> Wiberg y Smith hicieron el mismo balance, pero con sustentación y con un lecho de pendiente \(\beta\). La fuerza que resiste el movimiento es la fricción de la fuerza normal, \((F_W\cos\beta - F_L)\tan\phi_0\), donde \(\phi_0\) es el <em>ángulo de reposo de la partícula</em>, una medida de lo difícil que es sacarla del bolsillo (ec. 4, p. 1472). El movimiento empieza cuando esa fuerza iguala al arrastre más la componente del peso a lo largo de la pendiente (ec. 5):</p>
+$$(F_W\cos\beta - F_L)\tan\phi_0 = F_D + F_W\sin\beta.$$
+<p>El arrastre se calcula con el perfil de velocidad promediado sobre la sección del grano, \(F_D = \tfrac12\rho\,C_D\,u_*^2\,\langle f^2(z/z_0)\rangle A_x\), con \(u(z) = u_* f(z/z_0)\); la sustentación, con la diferencia de velocidad entre la parte superior y la inferior del grano, \(F_L = \tfrac12\rho\,C_L\,u_*^2\,[f^2(z_T/z_0) - f^2(z_B/z_0)]A_x\), con \(C_L = 0.2\) (pp. 1471-1472). Despejando (ec. 8, p. 1472):</p>
+$$\theta_{cr} = \frac{2}{C_D\,\alpha'}\,\frac{1}{\langle f^2(z/z_0)\rangle}\,\frac{\tan\phi_0\cos\beta - \sin\beta}{1 + (F_L/F_D)\tan\phi_0},$$
+<p>donde \(\alpha' = A_x d/V\) depende de la forma del grano (1.5 para una esfera). El umbral es inversamente proporcional al coeficiente de arrastre y al cuadrado de la velocidad promedio sobre el grano, y aumenta con el ángulo de reposo de la partícula. Los autores reprodujen la curva de Shields con \(\phi_0 = 60°\) y una subcapa viscosa reducida al 60 % de su espesor medio, para tener en cuenta que las fluctuaciones turbulentas la adelgazan por momentos (pp. 1473-1474). El problema 1 programa una versión simplificada del modelo para flujo rugoso.</p>
+
+<h2 id="shields">El parámetro de Shields</h2>
+<p>El cociente que apareció en el balance de fuerzas es el <strong>parámetro de Shields</strong>:</p>
+$$\theta = \frac{\tau_b}{g(\rho_s - \rho)\,d} = \frac{u_*^2}{R\,g\,d},$$
+<p>con \(R = s - 1\). Cuando \(\tau_b = \tau_{cr}\) se escribe \(\theta_{cr}\) (Soulsby, 1997, ec. 74, p. 104). Shields (1936) graficó \(\theta_{cr}\) contra el número de Reynolds del grano, \(\mathrm{Re}_* = u_{*cr}\,d/\nu\). El módulo 00 mostró que el análisis dimensional lleva a esa relación y que la curva que suele atribuírsele es, en realidad, una banda que Rouse convirtió en curva. Los datos tienen tres rasgos:</p>
+<ul>
+  <li>Para \(\mathrm{Re}_*\) grande, el grano atraviesa la subcapa viscosa y \(\theta_{cr}\) tiende a una constante. Shields propuso 0.06; los valores más usados hoy están entre 0.045 y 0.055.</li>
+  <li>Hay un mínimo, alrededor de 0.03, en la transición. Ahí los granos sobresalen apenas de la subcapa viscosa y reciben la fuerza de los remolinos sin estar protegidos por los vecinos.</li>
+  <li>Para \(\mathrm{Re}_*\) pequeño, \(\theta_{cr}\) crece: los granos quedan dentro de la subcapa viscosa, donde la velocidad es menor.</li>
+</ul>
+<p>Miller, McCave y Komar (1977) reunieron los datos disponibles después de Shields y encontraron una dispersión inmanejable si no se restringían a canales de paredes paralelas, con flujo permanente y uniforme sobre lechos aplanados de granos redondeados y de tamaño casi uniforme, estudiados por cada autor con un criterio de movimiento consistente (pp. 507-509). Con esos datos extendieron el diagrama tres órdenes de magnitud en \(\mathrm{Re}_*\) (p. 507).</p>
+
+<div class="caja aviso"><span class="t">El esfuerzo de grano</span>
+<p>El umbral se refiere al esfuerzo sobre un lecho plano y horizontal. Si el lecho tiene ondulaciones, las ecuaciones de umbral se aplican solo al componente de piel o de grano del esfuerzo (Soulsby, 1997, p. 106). Usar el esfuerzo total de un lecho con ondulaciones (módulo 02, tabla de \(z_0\)) predice movimiento cuando no lo hay.</p></div>
+
+<h2 id="dstar">Del Re* al D*: una curva sin iteraciones</h2>
+<p>El diagrama de Shields tiene un inconveniente práctico: la velocidad de fricción crítica \(u_{*cr}\), que es la incógnita, aparece en los dos ejes. Para leer el umbral de un grano dado hay que iterar (Soulsby, 1997, p. 104). La salida es combinar los dos números para eliminar \(u_*\):</p>
+$$\frac{\mathrm{Re}_*^2}{\theta} = \frac{u_*^2d^2/\nu^2}{u_*^2/(Rgd)} = \frac{Rgd^3}{\nu^2} = D_*^3,$$
+<p>que es el cubo del diámetro adimensional del módulo 01 (Soulsby y Whitehouse, 1997, ec. 8, p. 2). Yalin (1972) propuso graficar el umbral contra esta combinación; Miller et al. (1977, p. 515) la llamaron "parámetro de Yalin" y consideraron el diagrama de Yalin el más útil de los diagramas generales, porque el umbral se lee directamente, sin iteraciones. Para cuarzo en agua de mar, una conversión aproximada es \(d\,(\mu\mathrm m) \approx 50\,D_*\). Así, el limo corresponde aproximadamente a \(D_* \lt 1.2\), la arena a \(1.2 \lt D_* \lt 40\) y la grava a \(D_* \gt 40\) (Soulsby y Whitehouse, 1997, p. 2).</p>
+<p>Cada punto del diagrama de Shields se traslada al de \(D_*\) con \(D_* = (\mathrm{Re}_*^2/\theta)^{1/3}\). Las rectas de \(D_*\) constante en el diagrama de Shields tienen pendiente 2 en escala logarítmica: \(\theta = \mathrm{Re}_*^2/D_*^3\). Un grano dado se mueve sobre una de esas rectas cuando aumenta el esfuerzo, y empieza a moverse donde la recta corta la curva.</p>
+
+<h2 id="formulas">La curva en fórmulas</h2>
+<p><strong>Soulsby y Whitehouse (1997).</strong> Ajustaron una expresión a la curva de Shields dibujada a mano (Soulsby y Whitehouse, 1997, ec. 9, p. 2; Soulsby, 1997, ec. 76, p. 105):</p>
+$$\theta_{cr} = \frac{0.24}{D_*} + 0.055\left[1 - \exp(-0.020\,D_*)\right].$$
+<p>Tiene las asíntotas de Shields: para granos pequeños, \(\tau_{cr}\) se vuelve independiente de \(d\); para granos grandes, independiente de \(\nu\), con \(\theta_{cr} \to 0.055\). Entre ambas, baja a un mínimo de 0.03 alrededor de \(D_* = 15\). Es más simple que la fórmula de cinco tramos de van Rijn (1993) y es continua (p. 2).</p>
+<p>La curva pasa bien por los datos de tamaños intermedios. Para granos grandes (\(D_* \gt 100\)) queda por encima de la mayoría de los datos de corrientes, porque los datos más recientes están por debajo de los de Shields; con los datos de olas en ese rango, en cambio, queda por debajo, así que se adoptó como compromiso (Soulsby y Whitehouse, 1997, p. 2). Para granos muy finos (\(D_* \lt 1\)), sobrestima mucho el umbral (Soulsby, 1997, p. 106).</p>
+<p><strong>La corrección para granos finos.</strong> Como \(\theta_{cr}\) no puede superar unos 0.30, cuando todo el lecho superficial se mueve a la vez, Soulsby y Whitehouse modificaron el primer término (ec. 10, p. 2; Soulsby, 1997, ec. 77, p. 106):</p>
+$$\theta_{cr} = \frac{0.30}{1 + 1.2\,D_*} + 0.055\left[1 - \exp(-0.020\,D_*)\right].$$
+<p>Soulsby (1997, p. 106) atribuye el argumento del máximo a consideraciones de fuerzas de Bagnold. Miller et al. (1977, p. 514) citan a Bagnold (1956) con un máximo de \(C\tan\alpha\), donde \(C\) es la concentración volumétrica estática de los granos y \(\alpha\) el ángulo de fricción; con \(\alpha = 32°\) eso da unos 0.4. Las dos fórmulas dan valores parecidos (diferencias del orden del 10 %) para granos de más de unos 200 μm; para los más finos, la ec. 77 se ajusta mejor a los datos (Soulsby, 1997, p. 110). Para \(D_* \gt 200\) (granos de más de unos 10 mm), ambas dan \(\theta_{cr} \approx 0.055\) (p. 107).</p>
+
+<div class="demo" id="demo-umbral">
+  <div class="t">¿Se mueve el grano? El diagrama de umbral en función de D*</div>
+  <canvas width="700" height="330"></canvas>
+  <div class="ctl">
+    <label>d (mm) <input type="range" id="um-d" min="-2" max="1.7" step="0.01" value="-0.7"> <span id="um-d-v"></span></label>
+    <label>ρs (kg/m³) <input type="range" id="um-r" min="1050" max="5000" step="10" value="2650"> <span id="um-r-v"></span></label>
+    <label>τb (Pa) <input type="range" id="um-t" min="-2" max="2" step="0.01" value="-0.7"> <span id="um-t-v"></span></label>
+  </div>
+  <div class="lect" id="um-lect"></div>
+</div>
+<p class="nota">Agua de mar a 10 °C: \(\rho = 1027\) kg/m³ y \(\nu = 1.36\times10^{-6}\) m²/s (Soulsby, 1997, p. 34). Las curvas son las ecs. 76 y 77 de Soulsby (1997). El punto es el estado del grano; si queda por encima de la curva, el grano se mueve.</p>
+
+<h2 id="definicion">¿Qué significa "empezar a moverse"?</h2>
+<p>No hay un esfuerzo por debajo del cual ningún grano se mueva. La turbulencia produce fluctuaciones de esfuerzo, y algunos granos están mucho más expuestos que otros; Paintal (1971), citado por Buffington y Montgomery (1997, p. 1994), argumentó que siempre hay alguna probabilidad de movimiento mientras haya flujo. El umbral es, por eso, una convención, y depende de cómo se defina. Buffington y Montgomery (1997, p. 1994) distinguen cuatro métodos:</p>
+<ol>
+  <li><strong>Transporte de referencia.</strong> Se mide la tasa de transporte para varios esfuerzos y se extrapola a cero o a una tasa de referencia pequeña. Es el método de Shields.</li>
+  <li><strong>Observación visual.</strong> Se observa el lecho y se registra cuándo se mueven los granos. Kramer (1935) definió tres grados, movimiento débil, medio y general, que corresponden a valores de \(\theta_{cr}\) que difieren en un factor de dos (p. 1999).</li>
+  <li><strong>Competencia.</strong> Se relaciona el esfuerzo con el tamaño del grano más grande que se mueve.</li>
+  <li><strong>Teoría.</strong> Se usan balances de fuerzas como los de la sección anterior, sensibles a la exposición, el empaquetamiento y el ángulo de fricción.</li>
+</ol>
+<p>Los métodos no dan lo mismo. Para ríos de grava con números de Reynolds altos y rugosidad relativa baja, los estudios basados en transporte de referencia dan \(\theta_{cr}\) entre 0.052 y 0.086, y los basados en observación visual, entre 0.030 y 0.073 (Buffington y Montgomery, 1997, p. 1993). Incluso dentro de un mismo método, la elección de la tasa de referencia puede triplicar el valor (p. 1999). Ninguno de los cuatro métodos es claramente superior. Los basados en transporte son más adecuados cuando el umbral se usa en una fórmula de transporte (p. 1999). El valor de 0.045 para flujo turbulento rugoso, citado a menudo a partir de Miller et al. (1977), es un promedio de datos muy dispersos: los valores individuales van de 0.02 a 0.065 (pp. 1993-1994).</p>
+<div class="caja"><span class="t">Consecuencia práctica</span>
+<p>Un error del 20 % en \(\theta_{cr}\) es normal, no excepcional. En fórmulas del tipo \(q_* \propto (\theta - \theta_{cr})^{1.5}\) (módulo 05), ese error pesa poco cuando \(\theta\) es varias veces el umbral, pero domina el resultado cuando \(\theta\) está cerca de él, que es lo habitual en la plataforma y en muchos estuarios. Conviene propagar esa incertidumbre (módulo 17).</p></div>
+
+<h2 id="pendiente">Lechos con pendiente</h2>
+<p>En un lecho inclinado, la gravedad tiene una componente a lo largo del lecho que ayuda o se opone al flujo. Para un lecho de pendiente \(\beta\), con el flujo formando un ángulo \(\psi\) con la dirección pendiente arriba, el umbral relativo al de un lecho horizontal es (Soulsby, 1997, ec. 80a, p. 107)</p>
+$$\frac{\tau_{\beta cr}}{\tau_{cr}} = \frac{\cos\psi\sin\beta + \left(\cos^2\beta\tan^2\phi_i - \sin^2\psi\sin^2\beta\right)^{1/2}}{\tan\phi_i},$$
+<p>con \(\phi_i\) el ángulo de reposo. Si \(\beta \gt \phi_i\), el sedimento se desliza aunque no haya flujo. Los casos particulares son (ecs. 80b-d, pp. 108-109):</p>
+<ul>
+  <li>flujo pendiente arriba (\(\psi = 0\)): \(\tau_{\beta cr}/\tau_{cr} = \sin(\phi_i + \beta)/\sin\phi_i\), mayor que 1;</li>
+  <li>flujo pendiente abajo (\(\psi = 180°\)): \(\tau_{\beta cr}/\tau_{cr} = \sin(\phi_i - \beta)/\sin\phi_i\), menor que 1, y nulo cuando \(\beta = \phi_i\);</li>
+  <li>flujo transversal a la pendiente (\(\psi = \pm90°\)): \(\tau_{\beta cr}/\tau_{cr} = \cos\beta\,(1 - \tan^2\beta/\tan^2\phi_i)^{1/2}\).</li>
+</ul>
+<p><strong>Deducción del caso pendiente arriba.</strong> Con la notación de Soulsby y Whitehouse, en un lecho inclinado un ángulo \(\beta\) hacia arriba en la dirección del flujo, el peso forma con la normal al lecho un ángulo \(\beta\), y el brazo del peso respecto del punto de apoyo corresponde al ángulo \(\phi + \beta\) en lugar de \(\phi\):</p>
+$$\frac{d}{2}F_D\cos\phi = \frac{d}{2}F_W\sin(\phi + \beta) \quad\Longrightarrow\quad \frac{F_D(\beta)}{F_D(0)} = \frac{\sin(\phi + \beta)}{\sin\phi}.$$
+<p>Con \(F_D\) proporcional al esfuerzo, se recupera la ec. 80b. El caso pendiente abajo se obtiene cambiando \(\beta\) por \(-\beta\). Esta deducción geométrica es propia del curso; Soulsby (1997) da la fórmula general, que se obtiene sumando vectorialmente la gravedad y el esfuerzo del flujo (p. 107).</p>
+<p>Las pendientes importan en los flancos de canales de navegación y en las paredes de fosas de dragado, en los taludes de las barras y en los lados de las dunas. El ejemplo 6.4 de Soulsby (1997, p. 110), con \(\beta = 20°\), \(\psi = 45°\) y \(\phi_i = 32°\), da \(\tau_{\beta cr}/\tau_{cr} = 1.24\); la práctica lo verifica.</p>
+
+<h2 id="mezclas">Mezclas de tamaños y olas</h2>
+<p><strong>Mezclas.</strong> En una mezcla, los granos grandes sobresalen y reciben más fuerza de la que les correspondería por su tamaño; los pequeños quedan escondidos entre ellos. El resultado es que los tamaños se mueven con esfuerzos más parecidos de lo que indicaría la curva de Shields para granos uniformes. Wiberg y Smith (1987, p. 1471) lo explican con su modelo: el ángulo de reposo de la partícula disminuye cuando el grano es mayor que la rugosidad del lecho (\(d/k_s \gt 1\)), y aumenta en el caso contrario. Usaron la relación experimental de Miller y Byrne (1966) entre \(d/k_s\) y el ángulo de reposo, y obtuvieron un buen acuerdo con los datos de lechos heterogéneos (pp. 1471 y 1474-1476). Para lechos de grava, el umbral de la mediana debe calcularse con el material superficial, que suele estar acorazado, no con el subsuperficial (Buffington y Montgomery, 1997, p. 1995). El transporte de mezclas se retoma en el módulo 05.</p>
+<p><strong>Olas.</strong> La curva de umbral se extiende a las olas usando como \(\theta\) la amplitud del parámetro de Shields oscilatorio, y a las olas con corriente usando el máximo en el ciclo. Los datos de corrientes, olas y olas con corriente se agrupan bien en el diagrama de \(D_*\). Para gravas, sin embargo, los valores de umbral bajo olas son claramente mayores que bajo corrientes, quizás porque convendría usar un esfuerzo promedio en vez del pico (Soulsby, 1997, p. 105; Soulsby y Whitehouse, 1997, figs. 2-4). Para usar estas curvas hace falta el esfuerzo de fondo bajo las olas, que se calcula en los módulos 03 y 08.</p>
+<p><strong>Sedimentos cohesivos.</strong> Para fangos, el umbral depende de la consolidación, la composición y la actividad biológica más que del tamaño de las partículas, y ninguna de estas curvas se aplica. Hjulström (1935) ya había notado que los finos cohesivos resisten la erosión más de lo que indicaría su tamaño (módulo 00). Se trata en el módulo 09.</p>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-umbral canvas');
+  const sd = document.getElementById('um-d'), sr = document.getElementById('um-r'), st = document.getElementById('um-t');
+  const g = 9.81, rho = 1027, nu = 1.36e-6;
+  const sw76 = (D) => 0.24 / D + 0.055 * (1 - Math.exp(-0.020 * D));
+  const sw77 = (D) => 0.30 / (1 + 1.2 * D) + 0.055 * (1 - Math.exp(-0.020 * D));
+  function dibujar() {
+    const d = Math.pow(10, +sd.value) / 1000, rs = +sr.value, tau = Math.pow(10, +st.value), R = (rs - rho) / rho;
+    document.getElementById('um-d-v').textContent = (d * 1000).toPrecision(3);
+    document.getElementById('um-r-v').textContent = rs.toFixed(0);
+    document.getElementById('um-t-v').textContent = tau.toPrecision(3);
+    const Ds = Math.cbrt(g * R / (nu * nu)) * d, th = tau / (g * (rs - rho) * d);
+    const x = []; for (let i = 0; i <= 200; i++) x.push(Math.pow(10, -1 + i / 200 * 4));
+    Curso.graf(cv, [
+      { x, y: x.map(sw76), nombre: 'ec. 76', guiones: [5, 4] },
+      { x, y: x.map(sw77), nombre: 'ec. 77 (corrección para finos)' },
+      { x: [Ds], y: [th], puntos: 5, soloPuntos: true, color: 1 },
+    ], { logx: true, logy: true, xlim: [0.1, 1000], ylim: [0.01, 3], xlab: 'D*', ylab: 'θ', aspecto: 0.47 });
+    const tc = sw77(Ds), taucr = tc * g * (rs - rho) * d;
+    const se = th > tc ? 'se mueve' : 'no se mueve';
+    document.getElementById('um-lect').textContent =
+      `D* = ${Ds.toFixed(2)} · θ = ${th.toPrecision(3)} · θcr = ${tc.toFixed(4)} → τcr = ${taucr.toPrecision(3)} Pa · θ/θcr = ${(th / tc).toFixed(2)}: el grano ${se}`;
+  }
+  [sd, sr, st].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+
+<h2 id="practica">Práctica</h2>
+
+<p>Primero, los puntos de Shields del módulo 00 (tabla 3 de Buffington, 1999, p. 384) trasladados al diagrama de \(D_*\) y comparados con las fórmulas de Soulsby y Whitehouse.</p>
+
+<div class="py" data-titulo="los puntos de Shields en el diagrama de D*"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+def sw76(D): return 0.24/D + 0.055*(1 - np.exp(-0.020*D))
+def sw77(D): return 0.30/(1 + 1.2*D) + 0.055*(1 - np.exp(-0.020*D))
+
+# Buffington (1999), tabla 3, p. 384: (theta_c, Re*_c) de los materiales de la figura de Shields
+datos = {
+    "ámbar":   [(0.037, 8.6), (0.040, 8.7), (0.042, 9.1)],
+    "lignito": [(0.029, 14.3), (0.037, 19.3), (0.038, 21.3), (0.049, 37.4)],
+    "granito": [(0.029, 14.9), (0.034, 28.5), (0.048, 100)],
+    "barita":  [(0.036, 6.1), (0.035, 54.5), (0.041, 121), (0.043, 140), (0.046, 216)],
+    "arena (Kramer)": [(0.032, 6.5), (0.038, 7.6), (0.033, 7.7)],
+    "arena (Casey)":  [(0.067, 1.9), (0.051, 3.1), (0.034, 10.4), (0.034, 15.8), (0.037, 18.1),
+                       (0.040, 30.2), (0.041, 49.2), (0.038, 79.6)],
+}
+D = np.logspace(-1, 3, 300)
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.6))
+for n, f in datos.items():
+    a = np.array(f); th, Re = a[:, 0], a[:, 1]
+    ax[0].loglog(Re, th, "o", label=n)
+    ax[1].loglog((Re**2/th)**(1/3), th, "o", label=n)
+for t in (1, 10, 100):                                 # rectas de D* constante en el plano de Shields
+    Re = np.logspace(-0.5, 3, 50); ax[0].loglog(Re, Re**2/t**3, ":", color="0.6", lw=0.8)
+    ax[0].text(t**1.5*0.6, 0.012*(1 if t < 50 else 1), f"D*={t}", fontsize=7, color="0.4")
+ax[0].set_xlim(0.5, 500); ax[0].set_ylim(0.01, 0.3); ax[0].set_xlabel("Re* = u*c d/ν"); ax[0].set_ylabel("θc")
+ax[1].loglog(D, sw76(D), "--", label="ec. 76"); ax[1].loglog(D, sw77(D), label="ec. 77")
+ax[1].set_xlim(0.1, 1000); ax[1].set_ylim(0.01, 0.3); ax[1].set_xlabel("D*"); ax[1].legend(fontsize=6, ncol=2)
+plt.tight_layout(); plt.show()
+
+i = np.argmin(sw77(D)); print(f"mínimo de la ec. 77: θcr = {sw77(D)[i]:.4f} en D* = {D[i]:.1f}")
+todos = np.concatenate([np.array(f) for f in datos.values()])
+Ds = (todos[:,1]**2/todos[:,0])**(1/3)
+r = todos[:,0]/sw77(Ds)
+print(f"θc medido / ec. 77 para los {len(r)} puntos: mediana {np.median(r):.2f}, rango {r.min():.2f}-{r.max():.2f}")
+</textarea></div>
+
+<p>En mediana, los puntos de Shields quedan un 13 % por encima de la ec. 77, con desviaciones entre −9 % y +48 %. Es una dispersión del mismo orden que la que producen los distintos criterios de movimiento, que se discuten más abajo. La fórmula no se ajustó a estos puntos, sino a la curva trazada a mano y, en el rango de las gravas, a un compromiso con los datos de olas.</p>
+
+<p>Ahora el esfuerzo crítico en función del diámetro para cuarzo en agua de mar y en agua dulce, con la comprobación del ejemplo 6.3 de Soulsby (1997, pp. 109-110): para \(d = 0.2\) mm en agua de mar a 10 °C, \(D_* = 4.06\), \(\theta_{cr} = 0.0553\) y \(\tau_{cr} = 0.176\) Pa con la ec. 77; con la ec. 76, \(\theta_{cr} = 0.0633\) y \(\tau_{cr} = 0.201\) Pa.</p>
+
+<div class="py" data-titulo="esfuerzo crítico en función del diámetro"><textarea>
+g = 9.81
+def umbral(d, rho_s=2650, rho=1027, nu=1.36e-6, f=sw77):
+    R = rho_s/rho - 1
+    Ds = (g*R/nu**2)**(1/3) * d
+    th = f(Ds)
+    tau = th * g * (rho_s - rho) * d
+    return Ds, th, tau, np.sqrt(tau/rho)
+
+Ds, th, tau, us = umbral(0.2e-3)
+print(f"ec. 77: D* = {Ds:.2f}, θcr = {th:.4f}, τcr = {tau:.3f} Pa, u*cr = {us*100:.2f} cm/s   (libro: 4.06, 0.0553, 0.176)")
+Ds, th, tau, us = umbral(0.2e-3, f=sw76)
+print(f"ec. 76: θcr = {th:.4f}, τcr = {tau:.3f} Pa   (libro: 0.0633, 0.201)")
+
+d = np.logspace(-5, -1.3, 300)
+plt.figure(figsize=(6.5, 3.8))
+plt.loglog(d*1e3, umbral(d)[2], label="agua de mar, 10 °C")
+plt.loglog(d*1e3, umbral(d, rho=1000, nu=1.0e-6)[2], "--", label="agua dulce, 20 °C")
+plt.xlabel("d (mm)"); plt.ylabel("τcr (Pa)"); plt.legend(); plt.grid(alpha=0.3, which="both"); plt.show()
+
+print("\n d (mm)    D*     θcr     τcr (Pa)   u*cr (cm/s)")
+for dm in (0.063, 0.125, 0.25, 0.5, 1, 2, 4, 16, 64):
+    Ds, th, tau, us = umbral(dm/1000)
+    print(f"{dm:7.3f}  {Ds:7.2f}  {th:.4f}  {tau:8.3f}    {us*100:6.2f}")
+</textarea></div>
+
+<p>Para arenas, \(\tau_{cr}\) va de unos 0.15 Pa (arena fina) a cerca de 0.5 Pa (arena muy gruesa). Para gravas crece casi linealmente con el diámetro, porque \(\theta_{cr}\) se vuelve constante. En esta curva, \(\tau_{cr}\) disminuye siempre al disminuir el tamaño. El mínimo que Hjulström dibujó en las arenas finas (módulo 00) no aparece, porque se debe a la cohesión de los finos, que estas fórmulas no incluyen. El mínimo de \(\theta_{cr}\) es otra cosa: refleja la protección de la subcapa viscosa, no un mínimo del esfuerzo.</p>
+
+<p>Por último, la pendiente y el diámetro estable de una protección de roca.</p>
+
+<div class="py" data-titulo="pendiente del lecho y diámetro de protección"><textarea>
+def factor_pendiente(beta, psi, phi=32.0):          # Soulsby (1997), ec. 80a; ángulos en grados
+    b, p, f = np.radians(beta), np.radians(psi), np.radians(phi)
+    return (np.cos(p)*np.sin(b) + np.sqrt(np.cos(b)**2*np.tan(f)**2 - np.sin(p)**2*np.sin(b)**2)) / np.tan(f)
+
+print(f"Ejemplo 6.4: β = 20°, ψ = 45°, φ = 32°: τβcr/τcr = {factor_pendiente(20, 45):.3f}  (libro: 1.24)")
+
+beta = np.linspace(0, 31.9, 200)
+plt.figure(figsize=(6, 3.4))
+for psi, n in ((0, "pendiente arriba"), (45, "ψ = 45°"), (90, "transversal"), (135, "ψ = 135°"), (180, "pendiente abajo")):
+    plt.plot(beta, factor_pendiente(beta, psi), label=n)
+plt.axhline(1, color="0.6", lw=0.8); plt.xlabel("β (grados)"); plt.ylabel("τβcr / τcr"); plt.legend(fontsize=8); plt.show()
+
+# Diámetro inmóvil para una corriente: Soulsby (1997), ec. 78, válida para d > 10 mm
+def d_cr(U, h, s=2650/1027):
+    return 0.250 * U**2.8 / (h**0.4 * (g*(s - 1))**1.4)
+for U, h in ((1.0, 5.0), (2.0, 5.0), (3.0, 10.0)):
+    dc = d_cr(U, h)
+    print(f"U = {U} m/s, h = {h} m: d_cr = {dc*1000:6.1f} mm" + ("" if dc > 0.01 else "   (menor que 10 mm: fuera del rango de validez)"))
+</textarea></div>
+
+<div class="quiz">
+  <div class="q">Dos granos tienen el mismo diámetro, uno de cuarzo (2650 kg/m³) y otro de magnetita (5200 kg/m³), en agua dulce. Si ambos están en el régimen de θcr constante, el esfuerzo crítico de la magnetita es…</div>
+  <button data-fb="τcr = θcr g (ρs − ρ) d: depende de la densidad sumergida.">igual al del cuarzo</button>
+  <button data-ok data-fb="(5200 − 1000)/(2650 − 1000) = 2.5: unas 2.5 veces el del cuarzo.">unas 2.5 veces el del cuarzo</button>
+  <button data-fb="La relación es con ρs − ρ, no con ρs: (5200 − 1000)/(2650 − 1000) ≈ 2.5.">unas 2 veces el del cuarzo</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Por qué es más práctico el diagrama de θcr contra D* que el de θcr contra Re*?</div>
+  <button data-ok data-fb="D* solo depende de las propiedades del grano y del fluido. En Re* aparece u*cr, que es la incógnita, así que con el diagrama de Shields hay que iterar.">porque D* no contiene la velocidad de fricción, que es la incógnita</button>
+  <button data-fb="Ambos contienen la viscosidad.">porque D* no depende de la viscosidad</button>
+  <button data-fb="Los dos diagramas contienen la misma información; se puede pasar de uno a otro con D*³ = Re*²/θ.">porque representa datos distintos</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Sobre un lecho con ondulaciones, ¿qué esfuerzo se compara con τcr para decidir si los granos se mueven?</div>
+  <button data-fb="El esfuerzo total incluye el arrastre de forma sobre las ondulaciones, que no actúa sobre los granos individuales.">el esfuerzo total</button>
+  <button data-ok data-fb="Las ecuaciones de umbral valen para el componente de piel o de grano (Soulsby, 1997, p. 106).">el esfuerzo de piel o de grano</button>
+  <button data-fb="El arrastre de forma actúa sobre las ondulaciones como cuerpos, no sobre los granos.">el arrastre de forma</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · La arena de una playa</span>
+<p>La arena de una playa tiene \(d_{50} = 0.25\) mm y es de cuarzo. ¿Qué velocidad media de corriente hace falta para moverla en 3 m de profundidad? Usa la ec. 77 para el umbral y el coeficiente de arrastre de grano del módulo 02, \(C_D = [0.40/(\ln(h/z_0) - 1)]^2\) con \(z_0 = d_{50}/12\). Repite para 15 m de profundidad.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+d = 0.25e-3
+Ds, th, tau, us = umbral(d)
+for h in (3.0, 15.0):
+    CD = (0.40/(np.log(h/(d/12)) - 1))**2
+    Ucr = np.sqrt(tau/(1027*CD))
+    print(f"h = {h:4.1f} m: θcr = {th:.4f}, τcr = {tau:.3f} Pa, CD = {CD:.5f}, U crítica = {Ucr:.2f} m/s")
+</textarea></div>
+<p>El esfuerzo crítico es 0.19 Pa. Con 3 m de profundidad, la velocidad media crítica es de unos 0.37 m/s; con 15 m, de unos 0.42 m/s. Hace falta más velocidad media en aguas más profundas porque, para la misma velocidad media, la velocidad cerca del fondo es menor. Por eso el umbral expresado en velocidad depende de la profundidad, y el esfuerzo no.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El ángulo de exposición</span>
+<p>Con la expresión de Soulsby y Whitehouse, \(\theta_{cr} = \alpha\pi\tan\phi/(6A)\), calcula el coeficiente de exposición \(A\) para \(\theta_{cr} = 0.055\), 0.03 y 0.30, con \(\alpha = 1.24\) y \(\phi = 32°\). Comprueba los valores 7.4, 13.5 y 1.35 del artículo.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+for tc in (0.055, 0.03, 0.30):
+    A = 1.24*np.pi*np.tan(np.radians(32))/(6*tc)
+    print(f"θcr = {tc}: A = {A:.2f}")
+</textarea></div>
+</details></div>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Problema 1 · Un modelo de fuerzas para flujo rugoso</span>
+<p>Programa una versión simplificada del modelo de Wiberg y Smith (1987, ec. 8) para un lecho rugoso de esferas iguales: \(k_s = d\), \(z_0 = k_s/30\), \(u = (u_*/\kappa)\ln(z/z_0)\), el grano entre \(z_B = z_0\) y \(z_T = z_0 + d\), \(C_D = 0.4\) (el coeficiente de arrastre asintótico de una esfera; Ferguson y Church, 2004, p. 933), \(C_L = 0.2\) y \(\alpha' = 1.5\). Calcula \(\theta_{cr}\) para \(\phi_0 = 50°\) y 60°. ¿Qué parámetro controla más el resultado? ¿Cuánto cambia si se desprecia la sustentación?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+kap = 0.40
+def theta_ws(phi0, CL=0.2, CD=0.4, alfa=1.5, beta=0.0, n=400):
+    d = 1.0; z0 = d/30; zB, zT = z0, z0 + d
+    zc = (zB + zT)/2
+    y = np.linspace(-d/2, d/2, n)                       # promedio de f² sobre la sección circular
+    ancho = 2*np.sqrt(np.maximum((d/2)**2 - y**2, 0))
+    f2 = (np.log((zc + y)/z0)/kap)**2
+    f2m = np.trapezoid(f2*ancho, y) / np.trapezoid(ancho, y)
+    FL_FD = CL*((np.log(zT/z0)/kap)**2 - 0) / (CD*f2m)
+    t, b = np.tan(np.radians(phi0)), np.radians(beta)
+    return 2/(CD*alfa) / f2m * (t*np.cos(b) - np.sin(b)) / (1 + FL_FD*t), f2m, FL_FD
+
+for phi0 in (50, 60):
+    th, f2m, r = theta_ws(phi0)
+    th0, _, _ = theta_ws(phi0, CL=0.0)
+    print(f"φ0 = {phi0}°: <f²> = {f2m:.1f}, FL/FD = {r:.2f}, θcr = {th:.4f}; sin sustentación θcr = {th0:.4f}")
+</textarea></div>
+<p>Con estos supuestos, \(\theta_{cr}\) queda entre 0.04 y 0.06, en el rango de los datos para granos gruesos. La sustentación resulta comparable al arrastre (\(F_L/F_D \approx 0.8\)) y reduce el umbral a la mitad o menos del valor sin ella; el ángulo \(\phi_0\) también pesa mucho, a través de \(\tan\phi_0\). La lección de Wiberg y Smith es que el umbral depende de cantidades difíciles de medir (exposición, ángulo de reposo de la partícula, coeficientes de arrastre y sustentación), y por eso la curva de Shields se determina con experimentos y no solo con teoría. Esta versión simplificada es un ejercicio del curso; el modelo original trata además la subcapa viscosa y la transición.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Sensibilidad del transporte al umbral</span>
+<p>Con una fórmula de carga de fondo del tipo \(q_* = 8(\theta - \theta_{cr})^{1.5}\) (módulo 05), calcula cuánto cambia \(q_*\) si \(\theta_{cr}\) pasa de 0.047 a 0.056, para \(\theta = 0.06\), 0.1, 0.3 y 1.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 2"><textarea>
+for th in (0.06, 0.1, 0.3, 1.0):
+    q1 = 8*max(th - 0.047, 0)**1.5; q2 = 8*max(th - 0.056, 0)**1.5
+    print(f"θ = {th:4.2f}: q* = {q1:.5f} con 0.047 y {q2:.5f} con 0.056  (cociente {q2/q1:.2f})")
+</textarea></div>
+<p>Cerca del umbral (\(\theta = 0.06\)), el transporte cambia en un factor de casi 6; con \(\theta = 1\), en poco más del 1 %. En una plataforma o un estuario, donde \(\theta\) suele estar cerca del umbral durante gran parte del tiempo, la elección de \(\theta_{cr}\) puede dominar el transporte acumulado.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Un canal dragado</span>
+<p>Un canal de acceso a un puerto se draga en arena de 0.2 mm, con taludes de 1:4 (unos 14°). Una corriente de marea cruza el canal formando un ángulo de 60° con su eje. Calcula el factor de umbral en el talud cuando el flujo baja por él (la corriente pasa del borde al fondo del canal) y cuando sube, con \(\phi_i = 32°\). ¿En qué talud empezará antes el movimiento?</p>
+<details><summary>Ver solución</summary>
+<p>Si la corriente forma 60° con el eje del canal, su componente transversal es la que sube o baja por el talud. En el talud de entrada, el flujo baja con un ángulo de 30° respecto de la dirección pendiente abajo (\(\psi = 150°\)); en el de salida, sube (\(\psi = 30°\)).</p>
+<div class="py" data-titulo="solución, problema 3"><textarea>
+beta = np.degrees(np.arctan(1/4))
+for psi, n in ((150, "talud de entrada (flujo bajando)"), (30, "talud de salida (flujo subiendo)")):
+    print(f"{n}: β = {beta:.1f}°, τβcr/τcr = {factor_pendiente(beta, psi):.3f}")
+</textarea></div>
+<p>En el talud por donde el flujo baja, el umbral es un 39 % menor que en el lecho horizontal; en el que sube, un 29 % mayor. El movimiento empieza antes en el primero, que tiende a erosionarse hacia el canal. Junto con el transporte por gravedad en los taludes (módulo 05), este es uno de los mecanismos del relleno de los canales dragados.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Buffington, J. M. (1999). The legend of A. F. Shields. <em>Journal of Hydraulic Engineering</em> 125(4), 376-387.</li>
+  <li>Buffington, J. M. y Montgomery, D. R. (1997). A systematic analysis of eight decades of incipient motion studies, with special reference to gravel-bedded rivers. <em>Water Resources Research</em> 33(8), 1993-2029.</li>
+  <li>Ferguson, R. I. y Church, M. (2004). A simple universal equation for grain settling velocity. <em>Journal of Sedimentary Research</em> 74(6), 933-937.</li>
+  <li>Miller, M. C., McCave, I. N. y Komar, P. D. (1977). Threshold of sediment motion under unidirectional currents. <em>Sedimentology</em> 24, 507-527.</li>
+  <li>Soulsby, R. (1997). <em>Dynamics of Marine Sands</em>. Thomas Telford, Londres.</li>
+  <li>Soulsby, R. L. y Whitehouse, R. J. S. (1997). Threshold of sediment motion in coastal environments. En <em>Pacific Coasts and Ports '97: Proceedings of the 13th Australasian Coastal and Ocean Engineering Conference and the 6th Australasian Port and Harbour Conference</em>. Se citan las páginas del artículo (1 a 6), no las del volumen.</li>
+  <li>Wiberg, P. L. y Smith, J. D. (1987). Calculations of the critical shear stress for motion of uniform and heterogeneous sediments. <em>Water Resources Research</em> 23(8), 1471-1480.</li>
+</ul>
+<p class="nota">Citados por otras fuentes, sin consulta directa: Shields (1936, a través de Buffington, 1999, y Kennedy, 1995), Kramer (1935), Bagnold (1956), Miller y Byrne (1966), Paintal (1971), Yalin (1972), Engelund y Hansen (1976) y van Rijn (1993).</p>
+
+<div class="pie-mod"><a href="m03-oleaje.html">← 03 · El oleaje en la costa</a><a href="m05-carga-fondo.html">05 · La carga de fondo →</a></div>
+</main>
+</div>
+</body>
+</html>

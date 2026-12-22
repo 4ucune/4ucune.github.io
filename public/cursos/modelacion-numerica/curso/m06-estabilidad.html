@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 · Consistencia, estabilidad, convergencia y error · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">06 · Consistencia, estabilidad, convergencia y error</div>
+  <ol>
+    <li><a href="#intro">Tres preguntas</a></li>
+    <li><a href="#lax">El teorema de equivalencia de Lax</a></li>
+    <li><a href="#vonneumann">Análisis de Von Neumann</a></li>
+    <li><a href="#cfl">La condición CFL y los números adimensionales</a></li>
+    <li><a href="#energia">Método matricial y método de la energía</a></li>
+    <li><a href="#modificada">La ecuación modificada</a></li>
+    <li><a href="#anisotropia">Anisotropía numérica en 2D</a></li>
+    <li><a href="#richardson">Orden observado y extrapolación de Richardson</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 06</span><h1 id="intro">Consistencia, estabilidad, convergencia y error</h1></div>
+
+<p class="lead">Un esquema numérico se juzga con tres preguntas. ¿Es <strong>consistente</strong>, es decir, se parece a la ecuación cuando la malla se refina? ¿Es <strong>estable</strong>, es decir, mantiene acotados los errores que se cometen en cada paso? ¿Es <strong>convergente</strong>, es decir, su solución se acerca a la verdadera? La tercera es la que importa, pero es la más difícil de comprobar directamente. El teorema de Lax dice que, para problemas lineales bien planteados, basta con las dos primeras. Este módulo da las herramientas para responderlas (el análisis de Von Neumann, la condición CFL, el método de la energía), muestra cómo leer el error de un esquema como un término físico de difusión o dispersión, y termina con cómo medir el orden de convergencia en la práctica.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Enunciar el teorema de equivalencia de Lax y sus hipótesis.</li>
+  <li>Calcular el factor de amplificación de un esquema lineal y su condición de estabilidad, y reconocer las hipótesis del análisis de Von Neumann.</li>
+  <li>Aplicar la condición CFL como condición necesaria y calcular los números de Courant, de Fourier y de Péclet de malla.</li>
+  <li>Deducir la ecuación modificada de un esquema y predecir si suaviza (difusión numérica) o crea oscilaciones (dispersión numérica).</li>
+  <li>Medir el orden de convergencia observado con o sin solución exacta y estimar el error con la extrapolación de Richardson.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m02-edo.html">02</a> (estabilidad absoluta), <a href="m03-edp.html">03</a> (Fourier, problemas bien planteados) y <a href="m04-diferencias-finitas.html">04</a> (esquemas para la difusión).</p>
+</div>
+
+<h2 id="lax">El teorema de equivalencia de Lax</h2>
+<p>Un esquema lineal de dos niveles se puede escribir \(U^{n+1} = B(k)U^n + b^n(k)\), con \(k\) y \(h\) ligados por alguna regla al refinar (LeVeque, 2007, ec. 9.16, p. 189). Las tres propiedades son:</p>
+<ul>
+  <li><strong>Consistencia:</strong> el error de truncamiento local \(\tau\) tiende a cero con \(k\) y \(h\) (p. 184).</li>
+  <li><strong>Estabilidad</strong> (en el sentido de Lax y Richtmyer): las potencias \(\|B(k)^n\|\) están acotadas por una constante para todo \(nk \le T\) (def. 9.1, p. 189). Una condición suficiente es \(\|B(k)\| \le 1 + \alpha k\) (ec. 9.22, p. 190).</li>
+  <li><strong>Convergencia:</strong> el error global en un tiempo fijo tiende a cero al refinar.</li>
+</ul>
+<p>La prueba de que consistencia y estabilidad implican convergencia es la misma que para Euler en una EDO: el error global es la suma de los errores locales propagados por potencias de \(B\), y si esas potencias están acotadas, \(\|E^N\| \le C_T\|E^0\| + TC_T\max\|\tau^n\|\) (ec. 9.21, p. 190). Lax y Richtmyer (1956, p. 267) enunciaron el resultado en su forma general: para problemas lineales de valores iniciales bien planteados, y esquemas consistentes, la estabilidad es <em>necesaria y suficiente</em> para la convergencia. Morton y Mayers (2005, teorema 5.1, p. 159) lo dan con normas discretas. Las hipótesis importan: el problema debe ser lineal y bien planteado (módulo 03).</p>
+<p>La diferencia con las EDO es sutil e importante (LeVeque, 2007, sec. 9.5.1, p. 191). En una EDO de dimensión fija bastaba la estabilidad en cero, porque los productos \(k\lambda\) tienden a cero. En una EDP la matriz crece al refinar y sus autovalores crecen como \(1/h\) o \(1/h^2\); con \(k/h^2\) fijo, los productos \(k\lambda\) no tienden a cero, y deben quedar dentro de la región de estabilidad absoluta. Por eso la estabilidad de un esquema para EDP liga \(k\) con \(h\).</p>
+<p>La consistencia tampoco es automática. El esquema de Du Fort y Frankel para la ecuación del calor es explícito e incondicionalmente estable, pero su error de truncamiento contiene el término \((\Delta t/\Delta x)^2u_{tt}\): solo es consistente si \(\Delta t/\Delta x \to 0\). Con \(\Delta t/\Delta x\) fijo converge a la solución de <em>otra</em> ecuación (Morton y Mayers, 2005, ecs. 5.26-5.27, p. 160).</p>
+
+<div class="py" data-titulo="consistencia más estabilidad: refinamiento con esquemas estables e inestables"><textarea>
+import numpy as np
+
+def calor_explicito(J, mu, T=0.1):
+    dx = 1/J; dt = mu*dx*dx; n = int(round(T/dt)); x = np.linspace(0, 1, J + 1)
+    U = np.sin(np.pi*x)
+    for _ in range(n):
+        U[1:-1] = U[1:-1] + mu*(U[2:] - 2*U[1:-1] + U[:-2])
+    return np.max(abs(U - np.exp(-np.pi**2*n*dt)*np.sin(np.pi*x)))
+
+def adveccion(J, nu, metodo, T=1.0):
+    h = 1/J; k = nu*h; n = int(round(T/k)); x = np.arange(J)*h
+    U = np.sin(2*np.pi*x)
+    for _ in range(n):
+        Up, Um = np.roll(U, -1), np.roll(U, 1)
+        if metodo == "centrado":   U = U - nu/2*(Up - Um)
+        elif metodo == "upwind":   U = U - nu*(U - Um)
+        elif metodo == "Lax-Wendroff": U = U - nu/2*(Up - Um) + nu**2/2*(Up - 2*U + Um)
+        elif metodo == "Lax-Friedrichs": U = 0.5*(Up + Um) - nu/2*(Up - Um)
+    return np.max(abs(U - np.sin(2*np.pi*(x - n*k))))
+
+Js = (20, 40, 80, 160, 320)
+np.seterr(all="ignore")
+fmt = lambda e: f"  {e:.1e} " if np.isfinite(e) and e < 1e300 else "  desborde"
+print("error máximo al refinar con el número de Courant o de Fourier fijo")
+print("esquema                      " + "".join(f"  J={J:<6d}" for J in Js))
+for mu in (0.4, 0.6):
+    print(f"calor explícito, μ = {mu}      " + "".join(fmt(calor_explicito(J, mu)) for J in Js))
+for metodo, nu in (("centrado", 0.5), ("upwind", 0.8), ("upwind", 1.2), ("Lax-Friedrichs", 0.8), ("Lax-Wendroff", 0.8)):
+    print(f"{metodo + ', ν = ' + str(nu):28s} " + "".join(fmt(adveccion(J, nu, metodo)) for J in Js))
+</textarea></div>
+<p>Todos los esquemas de la tabla son consistentes. Los estables (calor con \(\mu = 0.4\), upwind con \(\nu = 0.8\), Lax-Friedrichs y Lax-Wendroff) convergen: el error se divide por 2 (primer orden) o por 4 (segundo orden) en cada refinamiento. Los inestables pueden parecer correctos en mallas gruesas y explotan al refinar: calor con \(\mu = 0.6\) y upwind con \(\nu = 1.2\) dan errores enormes en las mallas finas. El esquema centrado de la advección (adelante en el tiempo, centrado en el espacio) es inestable para cualquier \(\nu\), aunque cumple la condición CFL (LeVeque, 2007, ej. 10.5, p. 217): su error deja de bajar y termina explotando. La causa no es el modo de la solución, sino los errores de redondeo en los modos cortos, que el esquema amplifica en cada paso.</p>
+
+<h2 id="vonneumann">Análisis de Von Neumann</h2>
+<p>El análisis de Fourier del módulo 03 se aplica también a los esquemas. La función de malla \(W_j = e^{ij\xi h}\) es un vector propio de cualquier operador de diferencias invariante por traslación (LeVeque, 2007, sec. 9.6, ec. 9.23, p. 192). Si se sustituye \(U_j^n = g(\xi)^ne^{ij\xi h}\) en el esquema, se cancelan los factores comunes y queda el <strong>factor de amplificación</strong> \(g(\xi)\), que dice cuánto se multiplica cada modo en cada paso. Por la relación de Parseval, el esquema es estable en la norma 2 si \(|g(\xi)| \le 1 + \alpha k\) para todo \(\xi\) (p. 193). Con \(\theta = \xi h\) y \(\nu = ak/h\):</p>
+<ul>
+  <li><strong>Upwind:</strong> \(g = (1 - \nu) + \nu e^{-i\theta}\), un círculo de radio \(\nu\) centrado en \(1 - \nu\), dentro del círculo unidad si y solo si \(0 \le \nu \le 1\) (ec. 10.28, p. 213).</li>
+  <li><strong>Lax-Friedrichs:</strong> \(g = \cos\theta - i\nu\sin\theta\), estable si \(|\nu| \le 1\) (ec. 10.29).</li>
+  <li><strong>Lax-Wendroff:</strong> \(|g|^2 = 1 - 4\nu^2(1 - \nu^2)\sin^4(\theta/2)\), estable si \(|\nu| \le 1\) (ec. 10.32, p. 213).</li>
+  <li><strong>Leapfrog:</strong> \(g\) cumple una ecuación de segundo grado, \(g^2 = 1 - 2i\nu\sin\theta\,g\), y el esquema es estable si \(|\nu| \lt 1\) (ec. 10.34).</li>
+  <li><strong>Difusión explícita:</strong> \(g = 1 - 4\mu\sin^2(\theta/2)\), estable si \(\mu \le \tfrac12\) (módulo 04); Crank-Nicolson, estable para todo \(\mu\) (ecs. 9.27-9.28, p. 195).</li>
+</ul>
+<p>Las hipótesis del método son estrictas: coeficientes constantes, problema lineal, dominio infinito o periódico. Las condiciones de frontera quedan fuera (p. 192; Cushman-Roisin y Beckers, 2011, p. 136). Con coeficientes variables se "congelan" los coeficientes en sus valores locales y se exige la condición en cada punto, lo que suele dar buenas estimaciones; con no linealidades, se linealiza (Cushman-Roisin y Beckers, 2011, p. 136). Para sistemas, \(g\) se convierte en una matriz de amplificación y la condición necesaria es que su radio espectral sea a lo sumo \(1 + O(k)\) (Morton y Mayers, 2005, p. 109).</p>
+
+<div class="py" data-titulo="factores de amplificación con SymPy"><textarea>
+import numpy as np, sympy as sp
+
+nu, mu, th = sp.symbols("nu mu theta", real=True)
+E = sp.exp(sp.I*th)
+esquemas = {
+    "difusión explícita (μ)":     1 + mu*(E - 2 + 1/E),
+    "upwind":                     1 - nu*(1 - 1/E),
+    "centrado (adelante en t)":   1 - nu/2*(E - 1/E),
+    "Lax-Friedrichs":             (E + 1/E)/2 - nu/2*(E - 1/E),
+    "Lax-Wendroff":               1 - nu/2*(E - 1/E) + nu**2/2*(E - 2 + 1/E),
+}
+for nombre, g in esquemas.items():
+    gc = sp.expand_complex(g)
+    print(f"{nombre:28s} |g|² = {sp.simplify(sp.re(gc)**2 + sp.im(gc)**2)}")
+
+g = sp.expand_complex(esquemas["Lax-Wendroff"])
+dif = sp.re(g)**2 + sp.im(g)**2 - (1 - 4*nu**2*(1 - nu**2)*sp.sin(th/2)**4)
+dif = sp.simplify(sp.expand(sp.expand_trig(dif.subs(th, 2*sp.Symbol("s", real=True)))))
+print("\n|g|² de Lax-Wendroff menos la ec. 10.32 de LeVeque:", dif)
+
+tv = np.linspace(0, np.pi, 2001)
+print("\nmáx |g| sobre θ ∈ [0, π]      ν o μ = 0.4    0.6     1.0     1.2")
+for nombre, g in esquemas.items():
+    f = sp.lambdify((nu, mu, th), sp.Abs(g), "numpy")
+    print(f"{nombre:28s}  " + "  ".join(f"{float(np.max(np.abs(f(v, v, tv)))):.4f}" for v in (0.4, 0.6, 1.0, 1.2)))
+</textarea></div>
+<p>La diferencia con la fórmula de LeVeque se simplifica a cero: SymPy confirma la ec. 10.32. El esquema centrado tiene \(|g|^2 = 1 + \nu^2\sin^2\theta \gt 1\) para cualquier \(\nu \gt 0\): incondicionalmente inestable. Upwind, Lax-Friedrichs y Lax-Wendroff tienen \(\max|g| = 1\) hasta \(\nu = 1\) y lo superan con \(\nu = 1.2\). La difusión explícita es estable con \(\mu = 0.4\) y no con 0.6 (con \(\mu = 0.6\), \(\max|g| = |1 - 2.4| = 1.4\)).</p>
+
+<div class="demo" id="demo-vn">
+  <div class="t">Factor de amplificación g(θ) en el plano complejo, para θ = ξh entre −π y π</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>esquema <input type="range" id="dv-e" min="0" max="4" step="1" value="0"> <span id="dv-e-v"></span></label>
+    <label>ν (o μ) <input type="range" id="dv-n" min="0.05" max="1.4" step="0.01" value="0.8"> <span id="dv-n-v"></span></label>
+  </div>
+  <div class="lect" id="dv-lect"></div>
+</div>
+
+<h2 id="cfl">La condición CFL y los números adimensionales</h2>
+<p>Courant, Friedrichs y Lewy (1928) escribieron el primer trabajo sobre estabilidad y convergencia de esquemas de diferencias (LeVeque, 2007, p. 216). Ya en su introducción advierten que, para problemas hiperbólicos de valores iniciales, la convergencia se obtiene solo si la razón entre los pasos de la malla en distintas direcciones cumple desigualdades que dependen de la posición de las características respecto de la malla (Courant y otros, 1928; traducción de 1967, p. 215). El argumento usa el dominio de dependencia del módulo 03 (p. 228): si la solución exacta en un punto depende de datos que el esquema nunca usa, cambiar esos datos cambia la solución sin cambiar la numérica, y no puede haber convergencia.</p>
+<div class="caja"><span class="t">Condición CFL</span>
+<p>Un método numérico solo puede ser convergente si su dominio de dependencia numérico contiene el dominio de dependencia de la EDP, al menos en el límite \(k, h \to 0\) (LeVeque, 2007, p. 217).</p>
+</div>
+<p>Para un esquema explícito de tres puntos y la advección, la condición es \(|\nu| = |a|k/h \le 1\): en un paso, la característica no puede recorrer más de una celda. Es una condición <em>necesaria</em>, no suficiente: el esquema centrado la cumple y es inestable (ej. 10.5, p. 217). Para la difusión, el dominio de dependencia es todo el eje; un esquema explícito la cumple en el límite solo si \(k/h \to 0\), lo que ocurre con \(k \propto h^2\), y un esquema implícito la cumple siempre, porque la inversa de una matriz tridiagonal es densa (ej. 10.8, p. 218).</p>
+<p>Tres números adimensionales resumen las restricciones de los esquemas del curso:</p>
+<ul>
+  <li><strong>Número de Courant,</strong> \(\nu = |a|\Delta t/\Delta x\): fracción de celda que recorre la señal en un paso (LeVeque, 2007, p. 216). Límite típico de los explícitos: 1.</li>
+  <li><strong>Número de Fourier de malla,</strong> \(\mu = \kappa\Delta t/\Delta x^2\): el \(\mu\) de Morton y Mayers y el \(D\) de Cushman-Roisin y Beckers. Límite de la difusión explícita: 1/2 en 1D, 1/4 en 2D con \(\Delta x = \Delta y\).</li>
+  <li><strong>Número de Péclet de malla,</strong> \(Pe_h = |a|\Delta x/\kappa\): razón entre advección y difusión a la escala de la celda. Controla si la diferencia centrada en advección-difusión produce oscilaciones (módulo 07).</li>
+</ul>
+
+<div class="quiz">
+  <div class="q">Un modelo explícito de aguas someras tiene Δx = 500 m y profundidad 20 m (c = √(gH) ≈ 14 m/s). ¿Cuál es aproximadamente el paso máximo según la condición CFL?</div>
+  <button data-fb="Con ese paso la onda recorre 14 × 360 ≈ 5000 m, diez celdas.">6 minutos</button>
+  <button data-ok data-fb="Δt ≤ Δx/c = 500/14 ≈ 36 s. La velocidad relevante es la de las ondas de gravedad, no la de la corriente.">unos 35 segundos</button>
+  <button data-fb="La condición CFL depende de la velocidad de la señal más rápida, que aquí es la onda de gravedad, no de la corriente de 1 m/s.">unos 8 minutos, con una corriente de 1 m/s</button>
+</div>
+
+<h2 id="energia">Método matricial y método de la energía</h2>
+<p>El análisis de Von Neumann no ve las fronteras. Dos alternativas sí las ven. El <strong>método matricial</strong> estudia directamente las potencias de la matriz \(B\) del esquema con sus condiciones de frontera, como se hizo con el método de líneas (LeVeque, 2007, sec. 9.5, p. 190); su dificultad es que \(B\) crece al refinar, y para matrices no normales los autovalores no bastan (Cushman-Roisin y Beckers, 2011, p. 136, lo mencionan como la vía para coeficientes variables y mallas no uniformes). El <strong>método de la energía</strong> imita, a nivel discreto, la prueba de que \(\int u^2\,dx\) no crece: para el calor, \(\tfrac12\tfrac{d}{dt}\int u^2 = -\int u_x^2 \le 0\), integrando por partes (Morton y Mayers, 2005, sec. 5.9, ecs. 5.91-5.94, pp. 177-178). En el caso discreto se usan sumas por partes. Morton y Mayers (teorema 5.3, ecs. 5.96-5.98, p. 179) lo aplican a los esquemas de Runge-Kutta de hasta cuarto orden: si el operador espacial es "coercitivo", el esquema es estable con un paso acotado por una constante de ese operador. Su ventaja es que admite coeficientes variables, fronteras y algunas no linealidades; su desventaja, que hay que encontrar la "energía" adecuada.</p>
+
+<h2 id="modificada">La ecuación modificada</h2>
+<p>El error de truncamiento dice cuánto falla la solución exacta en el esquema. La <strong>ecuación modificada</strong> responde la pregunta inversa: ¿qué EDP satisface la solución numérica con más precisión que la original? Se obtiene insertando una función suave \(v(x, t)\) que cumple exactamente el esquema, desarrollando en Taylor y reemplazando las derivadas temporales por espaciales (LeVeque, 2007, sec. 10.9, pp. 218-220). Para upwind con \(a \gt 0\) da</p>
+$$v_t + av_x = \tfrac12 ah\left(1 - \nu\right)v_{xx}$$
+<p>(ec. 10.44, p. 220): una ecuación de <strong>advección-difusión</strong>. La solución numérica se traslada a la velocidad correcta pero se difunde, con un coeficiente de difusión numérica proporcional a \(h\). El coeficiente se anula con \(\nu = 1\) (upwind es exacto) y se vuelve negativo con \(\nu \gt 1\): una ecuación del calor hacia atrás, mal planteada, que es otra manera de ver la inestabilidad (p. 221). Para Lax-Wendroff, los términos de orden \(k\) se cancelan y queda</p>
+$$v_t + av_x + \tfrac16ah^2\left(1 - \nu^2\right)v_{xxx} = 0$$
+<p>(ec. 10.45, p. 221): una ecuación <strong>dispersiva</strong>, como la del módulo 03. Los modos cortos viajan más despacio que los largos, la solución queda con oscilaciones detrás de los frentes y el pico se retrasa. Morton y Mayers (2005, sec. 5.8, p. 169) dedican una sección al método.</p>
+<p>El bloque reproduce el experimento de LeVeque (sec. 10.8, ec. 10.41, p. 218): dos gaussianas, una estrecha y otra ancha, en \([0, 25]\) periódico, \(h = 0.05\), \(\nu = 0.8\), hasta \(t = 17\). Compara la solución numérica con la exacta de la advección y con la exacta de la ecuación modificada, calculada por Fourier.</p>
+
+<div class="py" data-titulo="la ecuación modificada comprobada con una simulación"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+L, h, a, nu, T = 25.0, 0.05, 1.0, 0.8, 17.0
+J = int(L/h); x = np.arange(J)*h; k = nu*h; n = int(round(T/k)); t = n*k
+phi = lambda x: np.exp(-20*(x - 2)**2) + np.exp(-(x - 5)**2)         # ec. 10.41 de LeVeque
+U = phi(x); V = phi(x)
+for _ in range(n):
+    U = U - nu*(U - np.roll(U, 1))                                      # upwind
+    Up, Um = np.roll(V, -1), np.roll(V, 1)
+    V = V - nu/2*(Up - Um) + nu**2/2*(Up - 2*V + Um)                    # Lax-Wendroff
+
+xi = 2*np.pi*np.fft.fftfreq(J, d=h); u0 = np.fft.fft(phi(x))
+sol = lambda fase: np.real(np.fft.ifft(u0*np.exp(fase)))
+exacta = sol(-1j*a*xi*t)
+D = a*h/2*(1 - nu)                                                      # ec. 10.44
+mod_upwind = sol(-1j*a*xi*t - D*xi**2*t)
+B = a*h**2/6*(1 - nu**2)                                                # ec. 10.45
+mod_lw = sol(-1j*a*xi*t + 1j*B*xi**3*t)
+
+print(f"difusión numérica de upwind: D = ah(1 - ν)/2 = {D:.4f}")
+print(f"upwind:        error frente a la advección {np.max(abs(U - exacta)):.3f};  frente a la ecuación modificada {np.max(abs(U - mod_upwind)):.4f}")
+print(f"Lax-Wendroff:  error frente a la advección {np.max(abs(V - exacta)):.3f};  frente a la ecuación modificada {np.max(abs(V - mod_lw)):.3f}")
+
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.4), sharey=True)
+for a_, num, mod, nombre in ((ax[0], U, mod_upwind, "upwind"), (ax[1], V, mod_lw, "Lax-Wendroff")):
+    a_.plot(x, exacta, "k--", lw=1, label="advección exacta")
+    a_.plot(x, mod, lw=3, alpha=0.4, label="ecuación modificada")
+    a_.plot(x, num, lw=1.2, label=nombre)
+    a_.set_xlim(15, 25); a_.set_xlabel("x"); a_.legend(fontsize=8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Upwind difiere de la solución de la advección en 0.64 (el pico estrecho se aplana a 0.86), pero de la solución de la ecuación modificada en solo 0.005: la "difusión numérica" es, literalmente, una difusión con \(D = 0.005\). Lax-Wendroff difiere de la advección en 0.38 y de su ecuación modificada en 0.11: la dispersión explica la mayor parte del error, y lo que queda se debe al siguiente término del desarrollo, de cuarto orden y disipativo, que la ecuación truncada omite.</p>
+
+<h2 id="anisotropia">Anisotropía numérica en 2D</h2>
+<p>En dos dimensiones, el error de un esquema depende también de la dirección. Para un modo \(e^{i(k_xx + k_yy)}\) con \(k_x = k\cos\alpha\), \(k_y = k\sin\alpha\), el laplaciano de cinco puntos da \(-(4/h^2)[\sin^2(k_xh/2) + \sin^2(k_yh/2)]\) en lugar de \(-k^2\), y la diferencia centrada de la advección da una velocidad de fase que depende de \(\alpha\). El resultado es que la malla no es isótropa: una perturbación circular se deforma, y las ondas que viajan en diagonal tienen un error distinto de las que viajan a lo largo de los ejes. LeVeque (2007, sec. 3.5, p. 64) presenta el laplaciano de nueve puntos, que reduce este efecto.</p>
+
+<div class="py" data-titulo="anisotropía del laplaciano de cinco puntos y de la advección centrada"><textarea>
+import numpy as np
+kh = np.pi/4                      # ocho puntos por longitud de onda
+print(" dirección   laplaciano discreto / exacto   velocidad de fase discreta / exacta")
+for ang in (0, 15, 30, 45):
+    al = np.radians(ang); kx, ky = kh*np.cos(al), kh*np.sin(al)
+    lap = (4*np.sin(kx/2)**2 + 4*np.sin(ky/2)**2)/kh**2
+    fase = (np.sin(kx)*np.cos(al) + np.sin(ky)*np.sin(al))/kh
+    print(f"   {ang:3d}°            {lap:.4f}                          {fase:.4f}")
+</textarea></div>
+<p>Con ocho puntos por longitud de onda, el laplaciano subestima la tasa de difusión en un 5 % a lo largo de los ejes y en un 2.5 % en la diagonal; la advección centrada retrasa las ondas un 10 % a lo largo de los ejes y un 5 % en la diagonal. Las ondas a 45° "ven" una malla más fina, de paso \(h\sqrt2\) en su dirección pero con dos direcciones que contribuyen.</p>
+
+<h2 id="richardson">Orden observado y extrapolación de Richardson</h2>
+<p>El orden formal de un esquema sale de su error de truncamiento; el <strong>orden observado</strong> sale de las soluciones. Si el error se comporta como \(\varepsilon_h \approx g_ph^p\), con dos mallas de pasos \(rh\) y \(h\) y una solución exacta conocida,</p>
+$$\hat p = \frac{\ln(\varepsilon_{rh}/\varepsilon_h)}{\ln r}$$
+<p>(Oberkampf y Roy, 2010, ecs. 5.20-5.22, pp. 183-184). Si el orden observado coincide con el formal, hay evidencia de que el código está bien implementado; es la base de la verificación de código del módulo 22. Si no hay solución exacta, hacen falta tres mallas, porque la incógnita adicional es el propio valor exacto (ec. 8.65, p. 318):</p>
+$$\hat p = \frac{\ln\left[(f_{r^2h} - f_{rh})/(f_{rh} - f_h)\right]}{\ln r}.$$
+<p>La <strong>extrapolación de Richardson</strong> usa el orden conocido para combinar dos soluciones y estimar la exacta: \(\bar f = f_h + (f_h - f_{rh})/(r^p - 1)\), que para \(p = 2\) y \(r = 2\) es \(\bar f = f_h + (f_h - f_{2h})/3\) (ec. 8.56, p. 310; sec. 8.3.2, pp. 311-312). La estimación es de orden \(p + 1\), o \(p + 2\) si el esquema es centrado, como en el cálculo original de Richardson para una presa de mampostería (p. 311). La misma fórmula da una estimación del error de la solución fina, \(\bar\varepsilon_h = -(f_h - f_{rh})/(r^p - 1)\) (ec. 8.64, p. 315). Todo vale solo en el <strong>rango asintótico</strong>, cuando el término dominante del error domina de verdad.</p>
+
+<div class="py" data-titulo="orden observado sin solución exacta y extrapolación de Richardson"><textarea>
+import numpy as np
+
+def problema(m):
+    """u'' = e^x en [0, 1], u(0) = u(1) = 0; devuelve U en x = 1/2."""
+    h = 1/(m + 1); x = np.linspace(h, 1 - h, m)
+    A = (np.diag(-2*np.ones(m)) + np.diag(np.ones(m - 1), 1) + np.diag(np.ones(m - 1), -1))/h**2
+    return np.linalg.solve(A, np.exp(x))[m//2]
+
+exacta = np.exp(0.5) - 1 - (np.e - 1)*0.5
+hs = (1/10, 1/20, 1/40, 1/80)
+f = [problema(int(round(1/h)) - 1) for h in hs]
+print("    h        U(1/2)          error real")
+for h, v in zip(hs, f):
+    print(f"  1/{int(1/h):<4d} {v:.10f}   {v - exacta:.3e}")
+print("\norden observado con tres mallas, sin usar la solución exacta:")
+for i in range(2, len(f)):
+    p = np.log((f[i-2] - f[i-1])/(f[i-1] - f[i]))/np.log(2)
+    print(f"  mallas 1/{int(1/hs[i-2])}, 1/{int(1/hs[i-1])}, 1/{int(1/hs[i])}:  p = {p:.4f}")
+print("\nextrapolación de Richardson con p = 2:")
+for i in range(1, len(f)):
+    R = f[i] + (f[i] - f[i-1])/3
+    print(f"  mallas 1/{int(1/hs[i-1])} y 1/{int(1/hs[i])}:  estimación {R:.12f} (error {R - exacta:.1e});"
+          f"  error estimado de la fina {-(f[i] - f[i-1])/3:.3e}, real {f[i] - exacta:.3e}")
+</textarea></div>
+<p>El orden observado con tres mallas es 1.9993 y 1.9998, sin conocer la solución. La extrapolación con las mallas 1/40 y 1/80 tiene un error de \(8.6\times10^{-11}\), contra \(2.7\times10^{-6}\) de la malla más fina: con el esquema centrado los términos impares se cancelan y la estimación es de cuarto orden. El error estimado de la malla fina coincide con el real en tres cifras.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Upwind en la dirección equivocada</span>
+<p>Calcula el factor de amplificación del esquema \(U_j^{n+1} = U_j^n - \nu(U_{j+1}^n - U_j^n)\) para \(a \gt 0\) (diferencia "aguas abajo"). ¿Para qué \(\nu\) es estable? Interprétalo con la condición CFL.</p>
+<details><summary>Ver solución</summary>
+<p>\(g = 1 - \nu(e^{i\theta} - 1) = (1 + \nu) - \nu e^{i\theta}\): un círculo de radio \(\nu\) centrado en \(1 + \nu\), que sale del círculo unidad para cualquier \(\nu \gt 0\). Es incondicionalmente inestable. La CFL lo explica: el esquema usa \(x_j\) y \(x_{j+1}\), pero la información llega desde \(x_j - ak\), a la izquierda; el dominio de dependencia numérico nunca contiene al verdadero (LeVeque, 2007, ej. 10.6, p. 217).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Energía del esquema centrado semidiscreto</span>
+<p>Muestra que el sistema semidiscreto \(U_j' = -\tfrac{a}{2h}(U_{j+1} - U_{j-1})\) con condiciones periódicas conserva \(\sum_jU_j^2\), y que el semidiscreto upwind la disminuye. Compruébalo numéricamente con un integrador muy preciso.</p>
+<details><summary>Ver solución</summary>
+<p>\(\tfrac{d}{dt}\sum U_j^2 = 2\mathbf{U}^TD\mathbf{U}\), y con \(D\) antisimétrica (la diferencia centrada periódica, módulo 01), \(\mathbf{U}^TD\mathbf{U} = 0\). Upwind tiene una parte simétrica negativa semidefinida, igual a la difusión numérica \(\tfrac{ah}{2}\partial_{xx}\) de la ecuación modificada, y la energía decae. Es el método de la energía en su forma más simple.</p>
+<div class="py" data-titulo="solución, ejercicio 2"><textarea>
+import numpy as np
+from scipy.integrate import solve_ivp
+J = 100; h = 1/J; a = 1.0; x = np.arange(J)*h
+U0 = np.exp(-100*(x - 0.5)**2)
+centrado = lambda t, U: -a/(2*h)*(np.roll(U, -1) - np.roll(U, 1))
+upwind = lambda t, U: -a/h*(U - np.roll(U, 1))
+for nombre, f in (("centrado", centrado), ("upwind", upwind)):
+    s = solve_ivp(f, (0, 1), U0, rtol=1e-11, atol=1e-13, method="DOP853")
+    print(f"{nombre:9s}: Σ U² inicial {np.sum(U0**2):.8f}, final {np.sum(s.y[:, -1]**2):.8f}")
+</textarea></div>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · La CFL en 2D</span>
+<p>Para la advección \(u_t + au_x + bu_y = 0\) con upwind en ambas direcciones y \(\Delta x = \Delta y = h\), el factor de amplificación es \(g = 1 - \nu_x(1 - e^{-i\theta_x}) - \nu_y(1 - e^{-i\theta_y})\). Encuentra numéricamente la condición de estabilidad y compárala con la de 1D. ¿Qué pasa con una velocidad en diagonal, \(a = b\)?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+t = np.linspace(-np.pi, np.pi, 241); TX, TY = np.meshgrid(t, t)
+def maxg(nx, ny):
+    return np.max(abs(1 - nx*(1 - np.exp(-1j*TX)) - ny*(1 - np.exp(-1j*TY))))
+for nx, ny in ((0.9, 0.0), (0.5, 0.5), (0.6, 0.5), (0.7, 0.7)):
+    print(f"νx = {nx}, νy = {ny}:  νx + νy = {nx + ny:.1f}   máx |g| = {maxg(nx, ny):.4f}")
+</textarea></div>
+<p>La condición es \(\nu_x + \nu_y \le 1\). Con una velocidad diagonal \(a = b\), cada número de Courant debe ser menor que 1/2: el paso es la mitad del de 1D con la misma velocidad por componente. Con la rapidez \(|\mathbf{u}| = a\sqrt2\), el límite es \(|\mathbf{u}|\Delta t/h \le 1/\sqrt2\). Es la versión 2D de la condición CFL, y otra manifestación de la anisotropía de la malla.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Courant, R., Friedrichs, K. y Lewy, H. (1928). Über die partiellen Differenzengleichungen der mathematischen Physik. <em>Mathematische Annalen</em>, 100, 32-74. Traducción: On the partial difference equations of mathematical physics. <em>IBM Journal of Research and Development</em>, 11, 215-234 (1967).</li>
+  <li>Cushman-Roisin, B. y Beckers, J.-M. (2011). <em>Introduction to Geophysical Fluid Dynamics: Physical and Numerical Aspects</em>, 2.ª ed. Academic Press, Waltham.</li>
+  <li>Lax, P. D. y Richtmyer, R. D. (1956). Survey of the stability of linear finite difference equations. <em>Communications on Pure and Applied Mathematics</em>, 9, 267-293.</li>
+  <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations</em>. SIAM, Filadelfia. Caps. 9 y 10.</li>
+  <li>Morton, K. W. y Mayers, D. F. (2005). <em>Numerical Solution of Partial Differential Equations: An Introduction</em>, 2.ª ed. Cambridge University Press, Cambridge. Cap. 5.</li>
+  <li>Oberkampf, W. L. y Roy, C. J. (2010). <em>Verification and Validation in Scientific Computing</em>. Cambridge University Press, Cambridge. Caps. 5 y 8.</li>
+</ul>
+
+<div class="pie-mod"><a href="m05-sistemas.html">← 05 · Sistemas algebraicos</a><a href="m07-adveccion.html">07 · Advección y transporte →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-vn canvas');
+  const se = document.getElementById('dv-e'), sn = document.getElementById('dv-n');
+  const esq = [
+    { nom: 'upwind', g: (t, v) => [1 - v + v * Math.cos(t), -v * Math.sin(t)] },
+    { nom: 'centrado (inestable)', g: (t, v) => [1, -v * Math.sin(t)] },
+    { nom: 'Lax-Friedrichs', g: (t, v) => [Math.cos(t), -v * Math.sin(t)] },
+    { nom: 'Lax-Wendroff', g: (t, v) => [1 + v * v * (Math.cos(t) - 1), -v * Math.sin(t)] },
+    { nom: 'difusión explícita (μ)', g: (t, v) => [1 - 4 * v * Math.sin(t / 2) ** 2, 0] },
+  ];
+  const cx = [], cy = [];
+  for (let i = 0; i <= 200; i++) { cx.push(Math.cos(2 * Math.PI * i / 200)); cy.push(Math.sin(2 * Math.PI * i / 200)); }
+  function dibujar() {
+    const e = esq[+se.value], v = +sn.value, gx = [], gy = [];
+    let gmax = 0;
+    for (let i = 0; i <= 400; i++) {
+      const t = -Math.PI + 2 * Math.PI * i / 400, [re, im] = e.g(t, v);
+      gx.push(re); gy.push(im); gmax = Math.max(gmax, Math.hypot(re, im));
+    }
+    document.getElementById('dv-e-v').textContent = e.nom;
+    document.getElementById('dv-n-v').textContent = v.toFixed(2);
+    Curso.graf(cv, [
+      { x: cx, y: cy, nombre: '|g| = 1', color: 2, guiones: [5, 4] },
+      { x: gx, y: gy, nombre: 'g(θ)', color: 0, ancho: 2.5 },
+      { x: [1], y: [0], nombre: 'θ = 0', color: 1, puntos: 5, soloPuntos: true },
+    ], { xlim: [-3.2, 3.2], ylim: [-1.5, 1.5], xlab: 'Re g', ylab: 'Im g', aspecto: 0.48 });
+    document.getElementById('dv-lect').textContent = `máx |g| = ${gmax.toFixed(4)}  →  ${gmax <= 1 + 1e-12 ? 'estable' : 'inestable'}`;
+  }
+  [se, sn].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

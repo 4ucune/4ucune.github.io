@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 · Métodos numéricos para flujo incompresible · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">13 · Flujo incompresible</div>
+  <ol>
+    <li><a href="#intro">La presión que no tiene ecuación</a></li>
+    <li><a href="#malla">Dónde poner la presión</a></li>
+    <li><a href="#proyeccion">El método de proyección</a></li>
+    <li><a href="#cavidad">La cavidad con tapa móvil</a></li>
+    <li><a href="#simple">SIMPLE y PISO</a></li>
+    <li><a href="#canal">Entradas, salidas y balance de masa</a></li>
+    <li><a href="#superficie">De la presión a la superficie libre</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 13</span><h1 id="intro">Métodos numéricos para flujo incompresible</h1></div>
+
+<p class="lead">En las ecuaciones incompresibles hay tres incógnitas en 2D, \(u\), \(v\) y \(p\), y solo dos ecuaciones de evolución. La tercera, \(\nabla\cdot\mathbf{u} = 0\), no contiene ni la presión ni una derivada temporal: es una restricción que la presión debe hacer cumplir en cada instante. Este módulo trata las dos decisiones que resuelven ese acoplamiento: dónde se colocan las variables en la malla y en qué orden se calculan. Las mismas ideas reaparecen en los modelos costeros, con la elevación de la superficie en el papel de la presión.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Explicar por qué una malla colocada admite presiones en tablero de ajedrez y cómo lo evita la malla escalonada.</li>
+  <li>Deducir el método de proyección y programarlo con divergencia nula hasta el redondeo.</li>
+  <li>Describir SIMPLE y PISO, y decir cuándo conviene cada familia.</li>
+  <li>Imponer paredes, entradas y salidas sin romper el balance de masa.</li>
+  <li>Comparar un resultado con datos publicados, distinguiendo el error de malla de un error de programación.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m05-sistemas.html">05</a> (ecuación de Poisson), <a href="m07-adveccion.html">07</a> (advección) y <a href="m12-fluidos.html">12</a> (Navier-Stokes). Se usa \(p\) para la presión dividida por la densidad.</p>
+</div>
+
+<h2 id="malla">Dónde poner la presión</h2>
+<p>Si \(u\), \(v\) y \(p\) se guardan en los mismos puntos, la diferencia centrada del gradiente en el punto \(j\) usa \(p_{j+1}\) y \(p_{j-1}\), pero no \(p_j\). Una presión que alterna entre dos valores tiene entonces gradiente cero en todos los puntos, y el esquema no la ve: es el modo en <strong>tablero de ajedrez</strong> (Ferziger y otros, 2020, fig. 8.3, p. 239).</p>
+<p>Harlow y Welch (1965, fig. 2, p. 2185) propusieron la <strong>malla escalonada</strong>, conocida como MAC por el nombre de su método: la presión en el centro de la celda y cada componente de la velocidad en las caras que le son normales. El gradiente de presión en una cara usa las dos celdas contiguas, y la divergencia de una celda, sus cuatro caras. No hace falta interpolar ninguna de las dos, y la velocidad queda fuertemente acoplada con la presión (Ferziger y otros, p. 193). En la nomenclatura del módulo 15, es la retícula C.</p>
+<p>El inconveniente está en las geometrías complejas, donde las componentes normales a las caras complican las ecuaciones. Por eso los códigos industriales usan hoy mallas colocadas con una interpolación especial de la velocidad en las caras (p. 192).</p>
+
+<div class="py" data-titulo="qué presiones no ve cada malla"><textarea>
+import numpy as np
+
+N = 8; h = 1/N
+def periodica(desplazamientos):                       # matriz circulante N x N
+    A = np.zeros((N, N))
+    for d, c in desplazamientos.items(): A[np.arange(N), (np.arange(N) + d) % N] += c
+    return A
+I = np.eye(N)
+Gcol = periodica({1: 1/(2*h), -1: -1/(2*h)})            # centrada: p en los mismos puntos que u
+Gmac = periodica({0: 1/h, -1: -1/h})                    # compacta: u en las caras
+Dcol, Dmac = Gcol, -Gmac.T
+
+i, j = np.meshgrid(np.arange(N), np.arange(N), indexing="ij")
+tablero = (-1.0)**(i + j)
+for nombre, G, D in (("colocada", Gcol, Dcol), ("escalonada", Gmac, Dmac)):
+    L = np.kron(D @ G, I) + np.kron(I, D @ G)           # div(grad p), la matriz de la ecuación de Poisson
+    val = np.linalg.eigvalsh(L)
+    print(f"malla {nombre:10s}: gradiente máximo del tablero = {abs(G @ tablero).max():6.1f}   "
+          f"presiones con gradiente nulo: {np.sum(abs(val) < 1e-9)} de {N*N}")
+</textarea></div>
+<p>Con la malla escalonada, la única presión invisible es la constante, que no tiene efecto físico. Con la colocada hay cuatro: la constante, dos alternantes por filas o por columnas y el tablero. Un código colocado puede converger con una velocidad razonable y una presión sin sentido.</p>
+
+<h2 id="proyeccion">El método de proyección</h2>
+<p>Chorin (1968, pp. 745-747) parte de que todo campo vectorial se descompone en una parte sin divergencia y un gradiente. El paso de tiempo se hace en dos etapas:</p>
+<ol>
+  <li><strong>Predicción.</strong> Se avanza la cantidad de movimiento sin la presión: \(\mathbf{u}^* = \mathbf{u}^n + \Delta t\,(-\mathbf{u}\cdot\nabla\mathbf{u} + \nu\nabla^2\mathbf{u})\).</li>
+  <li><strong>Proyección.</strong> Se busca \(p\) tal que \(\mathbf{u}^{n+1} = \mathbf{u}^* - \Delta t\nabla p\) no tenga divergencia. Tomando la divergencia resulta una ecuación de Poisson:
+  $$\nabla^2p = \frac{1}{\Delta t}\nabla\cdot\mathbf{u}^*.$$</li>
+</ol>
+<p>Si la divergencia, el gradiente y el laplaciano discretos cumplen exactamente \(L = DG\), la velocidad final tiene divergencia nula hasta el redondeo. En una malla escalonada, ese \(L\) es el laplaciano de cinco puntos del módulo 05. En las paredes, la velocidad normal ya es la correcta, así que la corrección debe ser nula: \(\partial p/\partial n = 0\).</p>
+<div class="nota"><strong>Qué orden tiene la presión.</strong> La versión que omite la presión en la predicción se conoce como P1; la que usa la presión del paso anterior y corrige la diferencia, como P2 (Ferziger y otros, 2020, p. 205). Las dos dan velocidades sin divergencia, pero difieren en el error que introduce separar las dos etapas. En un estado estacionario, ese error de P1 depende de \(\Delta t\) cerca de las paredes.</div>
+<p>El bloque verifica el método con el <strong>vórtice de Taylor-Green</strong>, una solución exacta de Navier-Stokes en un dominio periódico: \(u = \sin x\cos y\,e^{-2\nu t}\), \(v = -\cos x\sin y\,e^{-2\nu t}\).</p>
+
+<div class="py" data-titulo="proyección en malla escalonada: verificación con Taylor-Green"><textarea>
+import numpy as np
+
+def taylor_green(N, nu=0.05, T=1.0):
+    h = 2*np.pi/N; n = int(np.ceil(T/(0.1*h**2/nu*0.5))); dt = T/n
+    xf = np.arange(N)*h; xc = xf + h/2                              # caras y centros
+    u = np.sin(xf)[:, None]*np.cos(xc)[None, :]; v = -np.cos(xc)[:, None]*np.sin(xf)[None, :]
+    k = 2*(np.cos(2*np.pi*np.arange(N)/N) - 1)/h**2; L = k[:, None] + k[None, :]; L[0, 0] = 1
+    E, W = lambda f: np.roll(f, -1, 0), lambda f: np.roll(f, 1, 0)  # vecinos este y oeste
+    Nn, Ss = lambda f: np.roll(f, -1, 1), lambda f: np.roll(f, 1, 1)
+    lap = lambda f: (E(f) + W(f) + Nn(f) + Ss(f) - 4*f)/h**2
+    viejo = None
+    for _ in range(n):
+        uc, vc = (u + E(u))/2, (v + Nn(v))/2                        # en centros
+        uv = (u + Ss(u))*(v + W(v))/4                               # en esquinas
+        Ru = -(uc**2 - W(uc**2))/h - (Nn(uv) - uv)/h + nu*lap(u)
+        Rv = -(vc**2 - Ss(vc**2))/h - (E(uv) - uv)/h + nu*lap(v)
+        if viejo is None: viejo = (Ru, Rv)
+        us, vs = u + dt*(1.5*Ru - 0.5*viejo[0]), v + dt*(1.5*Rv - 0.5*viejo[1]); viejo = (Ru, Rv)
+        div = (E(us) - us + Nn(vs) - vs)/h
+        ph = np.fft.fft2(div/dt)/L; ph[0, 0] = 0; p = np.real(np.fft.ifft2(ph))
+        u, v = us - dt*(p - W(p))/h, vs - dt*(p - Ss(p))/h
+    d = np.exp(-2*nu*T)
+    eu = abs(u - np.sin(xf)[:, None]*np.cos(xc)[None, :]*d).max()
+    pex = (np.cos(2*xc)[:, None] + np.cos(2*xc)[None, :])/4*d**2     # presión exacta, media nula
+    return eu, abs(p - pex).max(), abs(E(u) - u + Nn(v) - v).max()/h
+
+print("   N    error u     orden   error p     orden   divergencia máxima"); a = None
+for N in (16, 32, 64):
+    e = taylor_green(N)
+    o = ("", "") if a is None else tuple(f"{np.log2(a[i]/e[i]):.2f}" for i in (0, 1))
+    print(f"  {N:3d}   {e[0]:.2e}   {o[0]:5s}   {e[1]:.2e}   {o[1]:5s}   {e[2]:.1e}"); a = e
+</textarea></div>
+<p>La velocidad y la presión convergen con orden 2, y la divergencia es nula hasta el redondeo en todas las mallas, incluso donde la velocidad todavía tiene un error de \(10^{-3}\). Son dos propiedades distintas. Una divergencia de \(10^{-15}\) dice que la ecuación de Poisson se resolvió bien, no que el flujo sea correcto.</p>
+
+<h2 id="cavidad">La cavidad con tapa móvil</h2>
+<p>Una caja cuadrada llena de fluido cuya tapa se mueve con velocidad 1. La geometría y las condiciones de frontera son triviales, pero el flujo no: un vórtice principal, remolinos en las esquinas y capas junto a las paredes que se adelgazan con el Reynolds. No hay solución exacta. La comparación habitual son las tablas de Ghia, Ghia y Shin (1982, tablas I y II, pp. 398-399), calculadas con una malla de \(129\times129\) puntos.</p>
+<p>La <strong>pared</strong> se impone de dos formas en una malla escalonada. La velocidad normal está sobre la pared y vale cero. La tangencial está a media celda, y se usa un valor fantasma al otro lado de modo que el promedio sea la velocidad de la pared: \(u_{\text{fantasma}} = 2U_{\text{pared}} - u\).</p>
+
+<div class="py" data-titulo="cavidad con tapa móvil: proyección y comparación con Ghia y otros"><textarea>
+import numpy as np, time
+import matplotlib.pyplot as plt
+from scipy.fft import dctn, idctn
+
+def cavidad(N, Re, tmax=60, tol=1e-5):
+    h, nu = 1/N, 1/Re; dt = min(0.1*h*h/nu, 0.4*h)                   # límites difusivo y advectivo (Adams-Bashforth 2)
+    k = 2*(np.cos(np.pi*np.arange(N)/N) - 1)/h**2; L = k[:, None] + k[None, :]; L[0, 0] = 1
+    u, v = np.zeros((N + 1, N)), np.zeros((N, N + 1)); viejo = None
+    for n in range(1, int(tmax/dt) + 1):
+        ue = np.hstack([-u[:, :1], u, 2 - u[:, -1:]]); ve = np.vstack([-v[:1], v, -v[-1:]])     # valores fantasma
+        uc, vc = (u[1:] + u[:-1])/2, (v[:, 1:] + v[:, :-1])/2
+        uv = (ue[:, 1:] + ue[:, :-1])*(ve[1:] + ve[:-1])/4
+        Ru = (-(uc[1:]**2 - uc[:-1]**2)/h - (uv[1:-1, 1:] - uv[1:-1, :-1])/h
+              + nu*(u[2:] + u[:-2] + ue[1:-1, 2:] + ue[1:-1, :-2] - 4*u[1:-1])/h**2)
+        Rv = (-(vc[:, 1:]**2 - vc[:, :-1]**2)/h - (uv[1:, 1:-1] - uv[:-1, 1:-1])/h
+              + nu*(v[:, 2:] + v[:, :-2] + ve[2:, 1:-1] + ve[:-2, 1:-1] - 4*v[:, 1:-1])/h**2)
+        if viejo is None: viejo = (Ru, Rv)
+        antes = u.copy()
+        u[1:-1] += dt*(1.5*Ru - 0.5*viejo[0]); v[:, 1:-1] += dt*(1.5*Rv - 0.5*viejo[1]); viejo = (Ru, Rv)
+        div = (u[1:] - u[:-1] + v[:, 1:] - v[:, :-1])/h
+        ph = dctn(div/dt, norm="ortho")/L; ph[0, 0] = 0; p = idctn(ph, norm="ortho")            # Poisson con ∂p/∂n = 0
+        u[1:-1] -= dt*(p[1:] - p[:-1])/h; v[:, 1:-1] -= dt*(p[:, 1:] - p[:, :-1])/h
+        if not abs(u - antes).max()/dt > tol: break
+    return u, v, p, n*dt, abs(u[1:] - u[:-1] + v[:, 1:] - v[:, :-1]).max()/h
+
+# Ghia, Ghia y Shin (1982), tabla I (u en x = 0.5) y tabla II (v en y = 0.5)
+yg = np.array([.9766, .9688, .9609, .9531, .8516, .7344, .6172, .5, .4531, .2813, .1719, .1016, .0703, .0625, .0547])
+ug = {100: np.array([.84123, .78871, .73722, .68717, .23151, .00332, -.13641, -.20581, -.21090, -.15662, -.10150, -.06434, -.04775, -.04192, -.03717]),
+      400: np.array([.75837, .68439, .61756, .55892, .29093, .16256, .02135, -.11477, -.17119, -.32726, -.24299, -.14612, -.10338, -.09266, -.08186])}
+xg = np.array([.9688, .9609, .9531, .9453, .9063, .8594, .8047, .5, .2344, .2266, .1563, .0938, .0781, .0703, .0625])
+vg = {100: np.array([-.05906, -.07391, -.08864, -.10313, -.16914, -.22445, -.24533, .05454, .17527, .17507, .16077, .12317, .10890, .10091, .09233]),
+      400: np.array([-.12146, -.15663, -.19254, -.22847, -.23827, -.44993, -.38598, .05186, .30174, .30203, .28124, .22965, .20920, .19713, .18360])}
+
+from scipy.interpolate import CubicSpline
+fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+print("  Re    N   t final   divergencia   dif. máx u   dif. máx v   mín u     (Ghia)")
+for Re in (100, 400):
+    for N in (16, 32, 64):
+        t0 = time.time(); u, v, p, t, div = cavidad(N, Re); s = (np.arange(N) + 0.5)/N
+        fu = CubicSpline(np.r_[0, s, 1], np.r_[0, u[N//2], 1]); fv = CubicSpline(np.r_[0, s, 1], np.r_[0, v[:, N//2], 0])
+        du, dv = fu(yg) - ug[Re], fv(xg) - vg[Re]
+        print(f" {Re:4d}  {N:3d}   {t:5.1f}      {div:.0e}       {abs(du).max():.4f}       {abs(dv).max():.4f}     {fu(np.linspace(0, 1, 2001)).min():.4f}   ({ug[Re].min():.4f})")
+    ax[0].plot(fu(np.linspace(0, 1, 200)), np.linspace(0, 1, 200), label=f"Re = {Re}"); ax[0].plot(ug[Re], yg, "k.", ms=5)
+i = abs(dv).argmax()
+print(f"\nmayor diferencia en v, Re = 400: x = {xg[i]}, tabla {vg[400][i]:.5f}, cálculo {fv(xg[i]):.5f}")
+print("valores vecinos de la tabla:", dict(zip(xg[i-1:i+2].tolist(), vg[400][i-1:i+2].tolist())))
+print(f"diferencia máxima en v sin ese punto: {np.delete(abs(dv), i).max():.4f}")
+ax[0].set_xlabel("u en x = 0.5"); ax[0].set_ylabel("y"); ax[0].legend()
+psi = np.vstack([np.zeros(N + 1), -np.cumsum(v[:, :], axis=0)/N])                                # función de corriente en las esquinas
+g = np.linspace(0, 1, N + 1)
+ax[1].contour(g, g, psi.T, np.r_[np.linspace(psi.min(), -1e-3, 12), 1e-5, 1e-4, 3e-4], colors="C0", linewidths=0.8, linestyles="solid")
+ax[1].set_aspect("equal"); ax[1].set_title("líneas de corriente, Re = 400"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Con Re = 100, el cálculo ya está cerca de las tablas con \(N = 32\), y refinar más no acerca los resultados: las diferencias se quedan en 0.004 en \(u\) y 0.009 en \(v\). El problema 1 examina por qué. Con Re = 400 la diferencia en \(u\) baja de 0.081 a 0.007 al refinar, como se espera de un error de malla.</p>
+<p>En \(v\) con Re = 400 ocurre algo distinto: la diferencia máxima ronda 0.13 y no baja. Está toda en un solo punto de la tabla II, \(x = 0.9063\). El valor publicado, −0.23827, es casi igual al de su vecino de la derecha, y queda muy lejos del cálculo, −0.384. En los demás puntos la diferencia máxima es 0.008. Lo más probable es una errata de la tabla. Los datos de referencia también se verifican.</p>
+
+<div class="demo" id="demo-cavidad">
+  <div class="t">Cavidad con tapa móvil calculada en vivo con proyección, malla de 32 × 32</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>Re <input type="range" id="dv-re" min="1" max="3" step="0.05" value="2"> <span id="dv-re-v"></span></label>
+    <button type="button" id="dv-ini">Reiniciar</button>
+  </div>
+  <div class="lect" id="dv-lect"></div>
+</div>
+
+<h2 id="simple">SIMPLE y PISO</h2>
+<p>El método de proyección avanza en el tiempo aunque solo interese el estado final. La familia <strong>SIMPLE</strong> trata la cantidad de movimiento de forma implícita e itera hasta que las dos ecuaciones se cumplen a la vez (Ferziger y otros, 2020, sec. 7.2.2, pp. 210-215). Cada iteración externa hace lo siguiente:</p>
+<ol>
+  <li>Con la presión de la iteración anterior, resuelve la cantidad de movimiento linealizada, \(A\,\mathbf{u}^* = \mathbf{b} - \nabla p\).</li>
+  <li>Relaciona la corrección de velocidad con la de presión usando solo la diagonal de \(A\): \(\mathbf{u}' = -A_D^{-1}\nabla p'\) (ec. 7.74, p. 213). Aquí se desprecia la contribución de los vecinos.</li>
+  <li>Exige continuidad y obtiene una ecuación de Poisson para \(p'\) (ec. 7.76, p. 214).</li>
+  <li>Corrige \(\mathbf{u}\) y \(p\), y repite.</li>
+</ol>
+<p>Lo que se desprecia en el paso 2 tiende a cero al converger, así que no afecta a la solución final, pero sobrestima la corrección de presión. Por eso se aplica una <strong>subrelajación</strong>: se suma solo una fracción \(\alpha_p\) de \(p'\) y se limita con \(\alpha_u\) el cambio de la velocidad. <strong>PISO</strong> resuelve la cantidad de movimiento una vez por paso y añade más correcciones de presión, que recuperan parte de lo despreciado. Está pensado para flujos que cambian con el tiempo.</p>
+
+<div class="py" data-titulo="SIMPLE en la cavidad: mismo resultado, otro camino"><textarea>
+import numpy as np
+import scipy.sparse as sps, scipy.sparse.linalg as spla
+
+def simple(N, Re, au, ap, itmax=1500, tol=1e-6):
+    h, nu = 1/N, 1/Re; u, v, p = np.zeros((N + 1, N)), np.zeros((N, N + 1)), np.zeros((N, N))
+    def momento(f, g, pr, tapa):
+        """ecuación de f en sus caras interiores (eje 0 normal); g es la otra componente; tapa = velocidad de la pared superior"""
+        Fe = (f[1:-1] + f[2:])/2*h; Fw = (f[1:-1] + f[:-2])/2*h                       # flujos por las caras del volumen
+        Fn = (g[1:, 1:] + g[:-1, 1:])/2*h; Fs = (g[1:, :-1] + g[:-1, :-1])/2*h
+        aE, aW, aN, aS = nu - Fe/2, nu + Fw/2, nu - Fn/2, nu + Fs/2                    # difusión y advección centradas
+        aP = aE + aW + aN + aS + Fe - Fw + Fn - Fs
+        b = -(pr[1:] - pr[:-1])*h
+        aP[:, 0] += aS[:, 0]*1.0; aP[:, -1] += aN[:, -1]*1.0; b[:, -1] += 2*aN[:, -1]*tapa   # fantasma = 2 U - f
+        aS[:, 0] = 0; aN[:, -1] = 0
+        aPr = aP/au; b = b + (1 - au)*aPr*f[1:-1]                                      # subrelajación implícita
+        n = aP.size; m = aP.shape[1]
+        E, W = aE.copy(), aW.copy(); E[-1] = 0; W[0] = 0
+        A = sps.diags([aPr.ravel(), -E.ravel()[:-m], -W.ravel()[m:], -aN.ravel()[:-1], -aS.ravel()[1:]], [0, m, -m, 1, -1], format="csc")
+        return spla.spsolve(A, b.ravel()).reshape(aP.shape), h/aPr
+    for it in range(1, itmax + 1):
+        us, du = momento(u, v, p, 1.0)
+        vs, dv = momento(v.T, u.T, p.T, 0.0)
+        u2, v2 = u.copy(), v.copy(); u2[1:-1] = us; v2[:, 1:-1] = vs.T; dv = dv.T
+        div = (u2[1:] - u2[:-1] + v2[:, 1:] - v2[:, :-1])*h
+        cE = np.vstack([du, np.zeros((1, N))])*h; cN = np.hstack([dv, np.zeros((N, 1))])*h  # coeficientes de la ecuación de p'
+        cW = np.vstack([np.zeros((1, N)), du])*h; cS = np.hstack([np.zeros((N, 1)), dv])*h
+        D = (cE + cW + cN + cS).ravel(); D[0] *= 2                                           # fija el nivel de presión
+        A = sps.diags([D, -cE.ravel()[:-N], -cW.ravel()[N:], -cN.ravel()[:-1], -cS.ravel()[1:]], [0, N, -N, 1, -1], format="csc")
+        pp = spla.spsolve(A, -div.ravel()).reshape(N, N)
+        u2[1:-1] -= du*(pp[1:] - pp[:-1]); v2[:, 1:-1] -= dv*(pp[:, 1:] - pp[:, :-1])
+        cambio = max(abs(u2 - u).max(), abs(v2 - v).max()); u, v = u2, v2; p = p + ap*pp
+        if not np.isfinite(cambio) or cambio > 1e3: return None, it
+        if cambio < tol: break
+    return u, it
+
+ref = cavidad(32, 100, tol=1e-7)[0]                                                         # del bloque anterior
+print("cavidad, Re = 100, N = 32\n  α_u    α_p    iteraciones    diferencia máxima en u con el método de proyección")
+for au, ap in ((0.7, 0.1), (0.7, 0.3), (0.7, 0.6), (0.7, 1.0), (0.9, 0.1), (0.9, 0.3), (1.0, 1.0)):
+    u, it = simple(32, 100, au, ap, itmax=400)
+    r = "diverge" if u is None else (f"{abs(u - ref).max():.1e}" if it < 400 else "sin converger en 400 iteraciones")
+    print(f"  {au:.1f}    {ap:.1f}      {it:4d}          {r}")
+</textarea></div>
+<p>Cuando converge, SIMPLE llega al mismo campo que la proyección: las diferencias, de \(10^{-5}\), son las de los criterios de parada. El número de iteraciones depende sobre todo de \(\alpha_u\). Pasar de 0.7 a 0.9 lo reduce a la tercera parte, pero solo si se baja \(\alpha_p\) a 0.1; con 0.3 las iteraciones ya no convergen. Sin subrelajación, el método diverge en tres iteraciones. Los valores adecuados dependen del problema y de la malla.</p>
+
+<h2 id="canal">Entradas, salidas y balance de masa</h2>
+<p>En un canal hay además una entrada y una salida. En la entrada se da la velocidad. En la salida se extrapola, por ejemplo con gradiente nulo, siempre que quede lejos de la zona de interés. Pero la velocidad extrapolada no conserva la masa, y con \(\partial p/\partial n = 0\) en todo el contorno el problema de Poisson solo tiene solución si el caudal neto es cero (es la condición de compatibilidad de un problema de Neumann). La solución habitual es corregir la velocidad de salida para que su caudal iguale al de entrada (Ferziger y otros, 2020, p. 200).</p>
+
+<div class="py" data-titulo="canal 2D: desarrollo hasta Poiseuille y balance de masa"><textarea>
+import numpy as np
+from scipy.fft import dctn, idctn
+
+def canal(Ny, Re=50, L=6, corregir=True, tmax=40, tol=1e-5):
+    """canal de altura 1 y longitud L, entrada uniforme U = 1."""
+    h, nu = 1/Ny, 1/Re; Nx = L*Ny; dt = min(0.1*h*h/nu, 0.2*h)
+    kx = 2*(np.cos(np.pi*np.arange(Nx)/Nx) - 1)/h**2; ky = 2*(np.cos(np.pi*np.arange(Ny)/Ny) - 1)/h**2
+    Lk = kx[:, None] + ky[None, :]; Lk[0, 0] = 1
+    u, v = np.ones((Nx + 1, Ny)), np.zeros((Nx, Ny + 1)); viejo = None
+    for n in range(1, int(tmax/dt) + 1):
+        ue = np.hstack([-u[:, :1], u, -u[:, -1:]]); ve = np.vstack([-v[:1], v, v[-1:]])
+        uc, vc = (u[1:] + u[:-1])/2, (v[:, 1:] + v[:, :-1])/2
+        uv = (ue[:, 1:] + ue[:, :-1])*(ve[1:] + ve[:-1])/4
+        Ru = (-(uc[1:]**2 - uc[:-1]**2)/h - (uv[1:-1, 1:] - uv[1:-1, :-1])/h
+              + nu*(u[2:] + u[:-2] + ue[1:-1, 2:] + ue[1:-1, :-2] - 4*u[1:-1])/h**2)
+        Rv = (-(vc[:, 1:]**2 - vc[:, :-1]**2)/h - (uv[1:, 1:-1] - uv[:-1, 1:-1])/h
+              + nu*(v[:, 2:] + v[:, :-2] + ve[2:, 1:-1] + ve[:-2, 1:-1] - 4*v[:, 1:-1])/h**2)
+        if viejo is None: viejo = (Ru, Rv)
+        antes = u.copy()
+        u[1:-1] += dt*(1.5*Ru - 0.5*viejo[0]); v[:, 1:-1] += dt*(1.5*Rv - 0.5*viejo[1]); viejo = (Ru, Rv)
+        u[-1] = u[-2]                                                    # salida: gradiente nulo
+        if corregir: u[-1] *= u[0].sum()/u[-1].sum()                     # caudal de salida = caudal de entrada
+        div = (u[1:] - u[:-1] + v[:, 1:] - v[:, :-1])/h
+        ph = dctn(div/dt, norm="ortho")/Lk; ph[0, 0] = 0; p = idctn(ph, norm="ortho")
+        u[1:-1] -= dt*(p[1:] - p[:-1])/h; v[:, 1:-1] -= dt*(p[:, 1:] - p[:, :-1])/h
+        if not abs(u - antes).max()/dt > tol: break
+    return u, v, p, h, nu, abs(u[1:] - u[:-1] + v[:, 1:] - v[:, :-1]).max()/h
+
+print(" Ny   corrige salida   div. máxima   caudal a mitad/entrada   u central (exacto 1.5)   -dp/dx·Re/12 (exacto 1)")
+for Ny, c in ((8, True), (16, True), (24, True), (16, False)):
+    u, v, p, h, nu, div = canal(Ny, corregir=c); m = u.shape[0]
+    i = int(0.75*m); y = (np.arange(Ny) + 0.5)*h
+    centro = np.polyval(np.polyfit(y[Ny//2-1:Ny//2+2] - 0.5, u[i, Ny//2-1:Ny//2+2], 2), 0)
+    dpdx = (p[i, Ny//2] - p[i - Ny, Ny//2])/(Ny*h)
+    print(f" {Ny:3d}       {'sí' if c else 'no'}            {div:.0e}          {u[m//2].sum()/u[0].sum():.6f}                {centro:.4f}                 {-dpdx/(12*nu):.4f}")
+</textarea></div>
+<p>Con la corrección, el caudal que pasa por la mitad del canal es el de entrada, y el flujo desarrollado se acerca al de Poiseuille: velocidad central 1.5 y gradiente de presión \(-12\nu\). Sin ella, la ecuación de Poisson no tiene solución. El programa no avisa: devuelve un campo con una divergencia de 0.03, pierde un 8 % del caudal a mitad del canal y se equivoca en un 41 % en el gradiente de presión.</p>
+<p>En el mar, casi todas las fronteras del dominio son abiertas, y por ellas entran y salen ondas. Extrapolar ya no basta: los módulos 16, 17 y 19 tratan las condiciones de radiación, de Flather y de relajación.</p>
+
+<h2 id="superficie">De la presión a la superficie libre</h2>
+<p>En un modelo costero hidrostático, el gradiente de presión horizontal depende de la elevación \(\eta\), y la continuidad integrada en la vertical da una ecuación de evolución para ella. La estructura algebraica es la misma: se predice el transporte sin el gradiente de \(\eta\), se resuelve una ecuación elíptica para \(\eta\) y se corrige la velocidad. Lo que cambia es que la restricción lleva una derivada temporal, y la matriz gana un término diagonal que la hace definida positiva y más fácil de resolver. Es el método semiimplícito del módulo 17.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Un campo inicial que no sirve</span>
+<p>Interpola en una malla escalonada un campo de velocidad con ruido, como si viniera de observaciones, y proyéctalo sobre el espacio de campos sin divergencia. ¿Qué pasa si lo proyectas dos veces? ¿Puede la proyección aumentar la energía cinética?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import numpy as np
+from scipy.fft import dctn, idctn
+rng = np.random.default_rng(3); N = 32; h = 1/N
+xf, xc = np.arange(N + 1)*h, (np.arange(N) + 0.5)*h
+u = np.sin(np.pi*xf)[:, None]*np.cos(np.pi*xc)[None, :] + 0.2*rng.standard_normal((N + 1, N)); u[0] = u[-1] = 0
+v = -np.cos(np.pi*xc)[:, None]*np.sin(np.pi*xf)[None, :] + 0.2*rng.standard_normal((N, N + 1)); v[:, 0] = v[:, -1] = 0
+k = 2*(np.cos(np.pi*np.arange(N)/N) - 1)/h**2; L = k[:, None] + k[None, :]; L[0, 0] = 1
+def div(u, v): return (u[1:] - u[:-1] + v[:, 1:] - v[:, :-1])/h
+def proyectar(u, v):
+    q = dctn(div(u, v), norm="ortho")/L; q[0, 0] = 0; q = idctn(q, norm="ortho"); u, v = u.copy(), v.copy()
+    u[1:-1] -= (q[1:] - q[:-1])/h; v[:, 1:-1] -= (q[:, 1:] - q[:, :-1])/h
+    return u, v
+E = lambda u, v: 0.5*h*h*(np.sum(u**2) + np.sum(v**2))
+u1, v1 = proyectar(u, v); u2, v2 = proyectar(u1, v1)
+print(f"divergencia máxima: antes {abs(div(u, v)).max():.2f}, después {abs(div(u1, v1)).max():.1e}")
+print(f"cambio al proyectar otra vez: {abs(u2 - u1).max():.1e}")
+print(f"energía: antes {E(u, v):.5f}, después {E(u1, v1):.5f}, de la parte retirada {E(u - u1, v - v1):.5f}, suma {E(u1, v1) + E(u - u1, v - v1):.5f}")
+</textarea></div>
+<p>Proyectar dos veces no cambia nada: es lo que define una proyección. La parte retirada es un gradiente, ortogonal al resultado, de modo que las energías se suman y la proyección nunca aumenta la energía cinética. Esa ortogonalidad discreta se debe a que \(D = -G^T\), propiedad que la malla escalonada cumple exactamente.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Un error de programación o un error de malla</span>
+<p>En la cavidad con Re = 100, el mínimo de \(u\) en la línea central es \(-0.21090\) según Ghia y otros. Calcula ese mínimo con \(N = 16, 32, 64\) y extrapola con Richardson (<a href="m06-estabilidad.html">módulo 06</a>). ¿Las diferencias se explican por la malla?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+from scipy.interpolate import CubicSpline
+m = []
+for N in (16, 32, 64):
+    u = cavidad(N, 100, tol=1e-6)[0]; s = (np.arange(N) + 0.5)/N                  # función del bloque de la cavidad
+    m.append(CubicSpline(np.r_[0, s, 1], np.r_[0, u[N//2], 1])(np.linspace(0.3, 0.6, 3001)).min())
+p = np.log2((m[0] - m[1])/(m[1] - m[2])); ext = m[2] + (m[2] - m[1])/(2**p - 1)
+print("mínimo de u con N = 16, 32, 64:", np.round(m, 5).tolist())
+print(f"orden observado {p:.2f}; extrapolado {ext:.5f}; tabla de Ghia y otros -0.21090; diferencia {abs(ext + 0.21090)/0.21090*100:.1f} %")
+</textarea></div>
+<p>El orden observado, 1.83, es compatible con el esquema de segundo orden, y el valor extrapolado difiere un 1.6 % del publicado. La diferencia entre las dos últimas mallas es 0.004, y la extrapolación se aleja de la tabla en vez de acercarse. La discrepancia no se explica por el error de malla de este cálculo; es coherente con que la tabla, obtenida con una malla de \(129\times129\) y otra formulación, tenga su propio error de ese orden. Una comparación con datos publicados no puede ser más precisa que los datos.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Chorin, A. J. (1968). Numerical solution of the Navier-Stokes equations. <em>Mathematics of Computation</em>, 22(104), 745-762.</li>
+  <li>Ferziger, J. H., Perić, M. y Street, R. L. (2020). <em>Computational Methods for Fluid Dynamics</em>, 4.ª ed. Springer, Cham. Caps. 7 y 8.</li>
+  <li>Ghia, U., Ghia, K. N. y Shin, C. T. (1982). High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method. <em>Journal of Computational Physics</em>, 48, 387-411.</li>
+  <li>Harlow, F. H. y Welch, J. E. (1965). Numerical calculation of time-dependent viscous incompressible flow of fluid with free surface. <em>The Physics of Fluids</em>, 8(12), 2182-2189.</li>
+</ul>
+
+<div class="pie-mod"><a href="m12-fluidos.html">← 12 · Mecánica de fluidos</a><a href="m14-turbulencia.html">14 · Turbulencia y cierres →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-cavidad canvas');
+  const sr = document.getElementById('dv-re');
+  const N = 32, h = 1 / N;
+  // Ghia, Ghia y Shin (1982), tabla I
+  const yg = [0.9766, 0.9531, 0.8516, 0.7344, 0.6172, 0.5, 0.4531, 0.2813, 0.1719, 0.1016, 0.0547];
+  const gh = {
+    100: [0.84123, 0.68717, 0.23151, 0.00332, -0.13641, -0.20581, -0.2109, -0.15662, -0.1015, -0.06434, -0.03717],
+    400: [0.75837, 0.55892, 0.29093, 0.16256, 0.02135, -0.11477, -0.17119, -0.32726, -0.24299, -0.14612, -0.08186],
+    1000: [0.65928, 0.46604, 0.33304, 0.18719, 0.05702, -0.0608, -0.10648, -0.27805, -0.38289, -0.2973, -0.18109],
+  };
+  let u, v, p, t, cambio, reloj = 0;
+  const M = N + 2, id = (i, j) => i * M + j;
+  function iniciar() {
+    u = new Float64Array(M * M); v = new Float64Array(M * M); p = new Float64Array(M * M); t = 0; cambio = 1;
+    clearTimeout(reloj); avanzar();
+  }
+  // u[i,j]: cara oeste de la celda i (1..N); v[i,j]: cara sur de la celda j; celdas fantasma en 0 y N+1
+  function paso(nu, dt) {
+    for (let i = 1; i <= N + 1; i++) { u[id(i, 0)] = -u[id(i, 1)]; u[id(i, N + 1)] = 2 - u[id(i, N)]; }
+    for (let j = 1; j <= N + 1; j++) { v[id(0, j)] = -v[id(1, j)]; v[id(N + 1, j)] = -v[id(N, j)]; }
+    const a = u.slice(), b = v.slice(); cambio = 0;
+    for (let i = 2; i <= N; i++) for (let j = 1; j <= N; j++) {
+      const k = id(i, j), e = u[k] + u[k + M], w = u[k] + u[k - M];
+      const n = (u[k] + u[k + 1]) * (v[k + 1] + v[k + 1 - M]), s = (u[k] + u[k - 1]) * (v[k] + v[k - M]);
+      a[k] = u[k] + dt * (-(e * e - w * w + n - s) / (4 * h) + nu * (u[k + M] + u[k - M] + u[k + 1] + u[k - 1] - 4 * u[k]) / (h * h));
+    }
+    for (let i = 1; i <= N; i++) for (let j = 2; j <= N; j++) {
+      const k = id(i, j), n = v[k] + v[k + 1], s = v[k] + v[k - 1];
+      const e = (v[k] + v[k + M]) * (u[k + M] + u[k + M - 1]), w = (v[k] + v[k - M]) * (u[k] + u[k - 1]);
+      b[k] = v[k] + dt * (-(n * n - s * s + e - w) / (4 * h) + nu * (v[k + M] + v[k - M] + v[k + 1] + v[k - 1] - 4 * v[k]) / (h * h));
+    }
+    for (let q = 0; q < 25; q++) for (let i = 1; i <= N; i++) for (let j = 1; j <= N; j++) {
+      const k = id(i, j); let s = 0, c = 0;
+      if (i > 1) { s += p[k - M]; c++; } if (i < N) { s += p[k + M]; c++; }
+      if (j > 1) { s += p[k - 1]; c++; } if (j < N) { s += p[k + 1]; c++; }
+      const d = (a[k + M] - a[k] + b[k + 1] - b[k]) * h / dt;
+      p[k] += 1.7 * ((s - d) / c - p[k]);
+    }
+    for (let i = 2; i <= N; i++) for (let j = 1; j <= N; j++) { const k = id(i, j), x = a[k] - dt * (p[k] - p[k - M]) / h; cambio = Math.max(cambio, Math.abs(x - u[k]) / dt); u[k] = x; }
+    for (let i = 1; i <= N; i++) for (let j = 2; j <= N; j++) { const k = id(i, j); v[k] = b[k] - dt * (p[k] - p[k - 1]) / h; }
+    t += dt;
+  }
+  function dibujar() {
+    const Re = Math.pow(10, +sr.value), x = [0], y = [0], c = N / 2 + 1;
+    for (let j = 1; j <= N; j++) { x.push(u[id(c, j)]); y.push((j - 0.5) * h); }
+    x.push(1); y.push(1);
+    const s = [{ x, y, nombre: 'u en x = 0.5', color: 0, ancho: 2.2 }];
+    const cerca = [100, 400, 1000].find((r) => Math.abs(Re / r - 1) < 0.06);
+    if (cerca) s.push({ x: gh[cerca], y: yg, nombre: `Ghia y otros, Re = ${cerca}`, color: 1, soloPuntos: true, puntos: 4 });
+    Curso.graf(cv, s, { xlim: [-0.45, 1.05], ylim: [0, 1], xlab: 'u', ylab: 'y' });
+    let d = 0; for (let i = 1; i <= N; i++) for (let j = 1; j <= N; j++) { const k = id(i, j); d = Math.max(d, Math.abs(u[k + M] - u[k] + v[k + 1] - v[k]) / h); }
+    document.getElementById('dv-re-v').textContent = Re.toFixed(0);
+    document.getElementById('dv-lect').textContent = `t = ${t.toFixed(1)} · mínimo de u ${Math.min(...x).toFixed(3)} · divergencia máxima ${d.toExponential(0)}${cambio < 1e-3 ? ' · estacionario' : ''}`;
+  }
+  function avanzar() {
+    const nu = 1 / Math.pow(10, +sr.value), dt = Math.min(0.2 * h * h / nu, 1.5 * nu, 0.4 * h);
+    for (let q = 0; q < 12; q++) paso(nu, dt);
+    dibujar();
+    if (cambio > 1e-3 && t < 80) reloj = setTimeout(avanzar, 16);
+  }
+  sr.addEventListener('input', iniciar);
+  document.getElementById('dv-ini').addEventListener('click', iniciar);
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  iniciar();
+});
+</script>
+</body>
+</html>

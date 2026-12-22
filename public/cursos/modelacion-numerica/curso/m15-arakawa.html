@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 · Retículas de Arakawa y ondas en mallas geofísicas · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">15 · Retículas de Arakawa</div>
+  <ol>
+    <li><a href="#intro">La misma malla, cinco repartos</a></li>
+    <li><a href="#topologia">Topología y ubicación de variables</a></li>
+    <li><a href="#operadores">Gradiente, divergencia y vorticidad</a></li>
+    <li><a href="#dispersion">Ondas de gravedad-inerciales en cada retícula</a></li>
+    <li><a href="#modos">Modos computacionales</a></li>
+    <li><a href="#ajuste">Práctica: ajuste geostrófico</a></li>
+    <li><a href="#eleccion">Qué retícula elegir</a></li>
+    <li><a href="#jacobiano">Energía, enstrofía y el jacobiano de Arakawa</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 15</span><h1 id="intro">Retículas de Arakawa y ondas en mallas geofísicas</h1></div>
+
+<p class="lead">Dos modelos pueden usar la misma malla de cuadrados, el mismo orden de precisión y el mismo paso, y dar respuestas distintas solo porque guardan la velocidad en lugares diferentes de la celda. Este módulo explica por qué. Analiza cómo se propagan las ondas de gravedad-inerciales en las cinco retículas de Arakawa, muestra qué modos espurios admite cada una y termina con la conservación de energía y enstrofía, que decide si una simulación larga de remolinos sobrevive.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Distinguir la topología de una malla de la ubicación de las variables en ella.</li>
+  <li>Escribir gradiente, divergencia y vorticidad en las retículas A, B y C.</li>
+  <li>Obtener la relación de dispersión discreta de cada retícula y leer en ella la velocidad de grupo.</li>
+  <li>Elegir una retícula según el radio de deformación y el tamaño de celda.</li>
+  <li>Explicar qué conserva el jacobiano de Arakawa y para qué sirve.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m06-estabilidad.html">06</a> (análisis de Fourier de un esquema) y <a href="m13-incompresible.html">13</a> (malla escalonada). De <em>Oceanografía dinámica I</em> se usan las aguas someras con rotación, el radio de deformación y el ajuste geostrófico. El modelo del proyecto de aquel curso emplea una malla C; aquí se justifica esa elección.</p>
+</div>
+
+<h2 id="topologia">Topología y ubicación de variables</h2>
+<p>La <strong>topología</strong> dice qué celdas existen y cuáles son vecinas (módulo 08). La <strong>retícula</strong> dice dónde vive cada variable dentro de la celda. Son decisiones independientes: hay retículas C sobre cuadrados, sobre triángulos y sobre hexágonos.</p>
+<p>En una malla cuadrada de lado \(d\), Arakawa y Lamb (1977, fig. 3, p. 181) distinguen cinco repartos para el nivel \(\eta\) y las velocidades \(u\) y \(v\):</p>
+<table class="tabla">
+<tr><th>Retícula</th><th>Nivel \(\eta\)</th><th>Velocidad</th><th>Qué hay que promediar</th></tr>
+<tr><td>A</td><td>centro</td><td>\(u\) y \(v\) en el centro</td><td>nada, pero las derivadas abarcan \(2d\)</td></tr>
+<tr><td>B</td><td>centro</td><td>\(u\) y \(v\) en las esquinas</td><td>el gradiente de \(\eta\) y la divergencia</td></tr>
+<tr><td>C</td><td>centro</td><td>\(u\) en las caras este y oeste; \(v\) en las norte y sur</td><td>el término de Coriolis</td></tr>
+<tr><td>D</td><td>centro</td><td>\(v\) en las caras este y oeste; \(u\) en las norte y sur</td><td>todo</td></tr>
+<tr><td>E</td><td>centros y esquinas</td><td>\(u\) y \(v\) en los puntos restantes</td><td>es una B girada 45°</td></tr>
+</table>
+<p>En las aguas someras linealizadas,</p>
+$$\frac{\partial u}{\partial t} - fv = -g\frac{\partial\eta}{\partial x},\qquad \frac{\partial v}{\partial t} + fu = -g\frac{\partial\eta}{\partial y},\qquad \frac{\partial\eta}{\partial t} + H\left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right) = 0,$$
+<p>los términos piden cosas incompatibles. El gradiente de \(\eta\) y la divergencia quieren la velocidad en las caras. Coriolis quiere \(u\) y \(v\) en el mismo punto. No hay un reparto que satisfaga a ambos: cada retícula elige a quién favorecer.</p>
+
+<h2 id="operadores">Gradiente, divergencia y vorticidad</h2>
+<p>En la C, las tres operaciones usan diferencias entre vecinos inmediatos:</p>
+$$(\partial_x\eta)_{i+\frac12,j} = \frac{\eta_{i+1,j} - \eta_{i,j}}{d},\qquad (\nabla\cdot\mathbf{u})_{i,j} = \frac{u_{i+\frac12,j} - u_{i-\frac12,j} + v_{i,j+\frac12} - v_{i,j-\frac12}}{d},$$
+<p>y la vorticidad queda de forma natural en las esquinas. Coriolis necesita \(v\) en el punto de \(u\), y usa el promedio de las cuatro vecinas. El bloque compara el error de cada retícula y comprueba dos identidades que conviene heredar del continuo: el rotacional de un gradiente es cero, y Coriolis no hace trabajo.</p>
+
+<div class="py" data-titulo="operadores en las retículas A, B y C"><textarea>
+import numpy as np, sympy as sp
+d, k, l = sp.symbols("d k l", positive=True)
+Dx = {"A": sp.sin(k*d)/d, "B": 2/d*sp.sin(k*d/2)*sp.cos(l*d/2), "C": 2/d*sp.sin(k*d/2)}      # ∂x de exp(i(kx+ly)), dividida por i
+Co = {"A": sp.Integer(1), "B": sp.Integer(1), "C": sp.cos(k*d/2)*sp.cos(l*d/2)}               # factor sobre f
+for r in "ABC":
+    print(f"{r}:  gradiente / exacto = {sp.series(Dx[r]/k, d, 0, 4).removeO()}      Coriolis / exacto = {sp.series(Co[r], d, 0, 4).removeO()}")
+
+# retícula C sobre un dominio periódico, con campos al azar
+E = lambda a: np.roll(a, -1, 0); W = lambda a: np.roll(a, 1, 0); N = lambda a: np.roll(a, -1, 1); S = lambda a: np.roll(a, 1, 1)
+rng = np.random.default_rng(0); eta, u, v = rng.standard_normal((3, 32, 32))
+gx, gy = E(eta) - eta, N(eta) - eta
+rot = (E(gy) - gy) - (N(gx) - gx)                                     # en las esquinas
+div = (u - W(u)) + (v - S(v))
+v_en_u = (v + E(v) + S(v) + E(S(v)))/4; u_en_v = (u + W(u) + N(u) + W(N(u)))/4
+print(f"\nretícula C: máx |rot(grad η)| = {abs(rot).max():.1e}")
+print(f"suma de u·grad η + η·div u = {np.sum(u*gx + v*gy) + np.sum(eta*div):.1e}   (presión y divergencia intercambian la misma energía)")
+print(f"trabajo de Coriolis = {np.sum(u*v_en_u - v*u_en_v):.1e}")
+</textarea></div>
+<p>Las tres retículas son de segundo orden, pero no equivalentes. El error del gradiente en la C es cuatro veces menor que en la A, porque la diferencia abarca una celda y no dos. A cambio, la C paga en Coriolis un error que las otras no tienen. Las identidades se cumplen hasta el redondeo: no dependen de la resolución.</p>
+
+<h2 id="dispersion">Ondas de gravedad-inerciales en cada retícula</h2>
+<p>En el continuo, una onda \(e^{i(kx + ly - \omega t)}\) cumple \(\omega^2 = f^2 + gH(k^2 + l^2)\). La frecuencia crece siempre con el número de onda, y por eso la energía de cualquier perturbación se aleja. En una retícula, cada derivada y cada promedio se sustituye por su factor de Fourier. En una dimensión, con \(R = \sqrt{gH}/f\) (Arakawa y Lamb, 1977, ecs. 28-31, pp. 183-184):</p>
+$$\begin{aligned}
+\text{A:}\quad (\omega/f)^2 &= 1 + (R/d)^2\sin^2 kd, & \text{B:}\quad (\omega/f)^2 &= 1 + 4(R/d)^2\sin^2\tfrac{kd}{2},\\
+\text{C:}\quad (\omega/f)^2 &= \cos^2\tfrac{kd}{2} + 4(R/d)^2\sin^2\tfrac{kd}{2}, & \text{D:}\quad (\omega/f)^2 &= \cos^2\tfrac{kd}{2} + (R/d)^2\sin^2 kd.
+\end{aligned}$$
+<p>Lo decisivo es la pendiente de la curva, la <strong>velocidad de grupo</strong> \(\partial\omega/\partial k\). Donde vale cero, la energía se queda quieta; donde es negativa, viaja al revés.</p>
+
+<div class="demo" id="demo-disp">
+  <div class="t">Frecuencia de las ondas de gravedad-inerciales según la retícula, en una dimensión</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>radio de deformación entre tamaño de celda, R/d <input type="range" id="dd-r" min="-1" max="0.7" step="0.02" value="0.3"> <span id="dd-r-v"></span></label>
+  </div>
+  <div class="lect" id="dd-lect"></div>
+</div>
+
+<div class="py" data-titulo="dispersión en dos dimensiones: qué parte de las ondas se propaga mal"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+q = np.linspace(0.01, np.pi, 200); K, L = np.meshgrid(q, q, indexing="ij")              # kd y ld
+s, c = lambda a: np.sin(a/2), lambda a: np.cos(a/2)
+def omega2(ret, R):
+    """(ω/f)² con R = radio de deformación / d"""
+    if ret == "exacta": return 1 + R**2*(K**2 + L**2)
+    dx, dy, co = {"A": (np.sin(K), np.sin(L), 1.0),
+                  "B": (2*s(K)*c(L), 2*s(L)*c(K), 1.0),
+                  "C": (2*s(K), 2*s(L), c(K)*c(L)),
+                  "D": (np.sin(K)*c(L), np.sin(L)*c(K), c(K)*c(L))}[ret]
+    return co**2 + R**2*(dx**2 + dy**2)
+
+print("  R/d   retícula   error cuadrático de ω   ondas con velocidad de grupo en sentido contrario    ω/f en la onda 2d diagonal")
+fig, ax = plt.subplots(2, 5, figsize=(13, 5.4), sharex=True, sharey=True)
+for fila, R in enumerate((2.0, 0.25)):
+    ex = np.sqrt(omega2("exacta", R))
+    for col, r in enumerate(("exacta", "A", "B", "C", "D")):
+        w = np.sqrt(omega2(r, R)); gk, gl = np.gradient(w, q, q)
+        ax[fila, col].contour(K/np.pi, L/np.pi, w, 12); ax[fila, col].set_title(f"{r}, R/d = {R}")
+        if r != "exacta":
+            print(f"  {R:4.2f}      {r}            {np.sqrt(np.mean((w/ex - 1)**2)):.2f}                              {100*np.mean(gk*K + gl*L < -1e-9):3.0f} %                               {w[-1, -1]:.2f}  (exacta {ex[-1, -1]:.2f})")
+ax[1, 0].set_xlabel("kd/π"); ax[1, 0].set_ylabel("ld/π"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Con el radio de deformación bien resuelto (\(R/d = 2\)), la C es la única sin velocidades de grupo invertidas y la de menor error. En una dimensión la B parecía igual de buena; en dos, un 41 % de las ondas viaja al revés, porque el promedio del gradiente anula la onda diagonal más corta. Con \(R/d = 0.25\) se invierten los papeles: la C se equivoca más que A y B, porque el término que promedia, Coriolis, pasa a dominar. La D es mala siempre.</p>
+
+<h2 id="modos">Modos computacionales</h2>
+<p>Un modo computacional es una estructura que el esquema no ve. No tiene tendencia, así que nada la elimina una vez creada. Cada retícula tiene el suyo:</p>
+<ul>
+  <li><strong>A.</strong> Un tablero de ajedrez en \(\eta\) tiene gradiente centrado nulo en las dos direcciones. En realidad son cuatro mallas independientes entrelazadas.</li>
+  <li><strong>B.</strong> El tablero diagonal en \(\eta\) también desaparece al promediar el gradiente.</li>
+  <li><strong>C.</strong> La presión no tiene modo nulo. Lo tiene Coriolis: un tablero en la velocidad se anula al promediar las cuatro vecinas.</li>
+</ul>
+<p>El módulo 13 encontró el primero de estos modos en la presión de un flujo incompresible. Es el mismo problema.</p>
+
+<h2 id="ajuste">Práctica: ajuste geostrófico</h2>
+<p>Se eleva el nivel en una zona pequeña, con el agua en reposo. Parte de la energía se va como ondas y queda un remolino en equilibrio geostrófico. El problema lineal tiene solución exacta en Fourier, y su estado final es \(\hat\eta_g = \hat\eta_0/(1 + R^2(k^2 + l^2))\). La zona elevada es un cuadrado de \(2\times2\) celdas, para excitar todas las escalas de la malla. El tiempo se integra con Runge-Kutta de orden cuatro y paso corto, de modo que el error que se ve es el del espacio.</p>
+
+<div class="py" data-titulo="ajuste geostrófico en las retículas A, B y C"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+f = g = d = 1.0; n = 96                                                                  # unidades: celda y 1/f
+E = lambda a: np.roll(a, -1, 0); W = lambda a: np.roll(a, 1, 0); N = lambda a: np.roll(a, -1, 1); S = lambda a: np.roll(a, 1, 1)
+def ret_A(u, v, h, H):
+    return f*v - g*(E(h) - W(h))/(2*d), -f*u - g*(N(h) - S(h))/(2*d), -H*(E(u) - W(u) + N(v) - S(v))/(2*d)
+def ret_B(u, v, h, H):                                                                    # velocidades en la esquina noreste
+    gx, gy = E(h) - h, N(h) - h; ux, vy = u - W(u), v - S(v)
+    return f*v - g*(gx + N(gx))/(2*d), -f*u - g*(gy + E(gy))/(2*d), -H*(ux + S(ux) + vy + W(vy))/(2*d)
+def ret_C(u, v, h, H):                                                                    # u en la cara este, v en la norte
+    return (f*(v + E(v) + S(v) + E(S(v)))/4 - g*(E(h) - h)/d, -f*(u + W(u) + N(u) + W(N(u)))/4 - g*(N(h) - h)/d, -H*(u - W(u) + v - S(v))/d)
+
+def integra(ret, h0, H, T):
+    nt = int(np.ceil(T/min(0.4*d/np.sqrt(g*H), 0.2))); dt = T/nt; q = np.array([0*h0, 0*h0, h0]); media = 0*h0; m = 0
+    for it in range(nt):
+        k1 = np.array(ret(*q, H)); k2 = np.array(ret(*(q + dt/2*k1), H)); k3 = np.array(ret(*(q + dt/2*k2), H)); k4 = np.array(ret(*(q + dt*k3), H))
+        q = q + dt/6*(k1 + 2*k2 + 2*k3 + k4)
+        if it >= nt/2: media += q[2]; m += 1                                              # promedio de la segunda mitad: filtra las ondas
+    return media/m
+
+k = 2*np.pi*np.fft.fftfreq(n, d); K2 = k[:, None]**2 + k[None, :]**2
+h0 = np.zeros((n, n)); h0[n//2-1:n//2+1, n//2-1:n//2+1] = 1.0
+suave = lambda h: (4*h + 2*(E(h) + W(h) + N(h) + S(h)) + E(N(h)) + E(S(h)) + W(N(h)) + W(S(h)))/16
+fig, ax = plt.subplots(2, 4, figsize=(12, 6)); z = slice(n//2 - 10, n//2 + 10)
+print("  R/d   retícula    error del remolino final    ruido de escala de malla    (relativos a la norma de la solución exacta)")
+for fila, R in enumerate((2.0, 0.25)):
+    H = (R*d*f)**2/g; geo = np.fft.ifft2(np.fft.fft2(h0)/(1 + R**2*K2)).real; norma = np.sqrt(np.sum(geo**2))
+    casos = {"exacta": geo, **{nombre: integra(r, h0, H, 40.0) for nombre, r in (("A", ret_A), ("B", ret_B), ("C", ret_C))}}
+    for col, (nombre, h) in enumerate(casos.items()):
+        ax[fila, col].pcolormesh(h[z, z].T, cmap="RdBu_r", vmin=-abs(geo).max(), vmax=abs(geo).max()); ax[fila, col].set_title(f"{nombre}, R/d = {R}"); ax[fila, col].set_aspect("equal")
+        ruido = np.sqrt(np.sum((h - suave(h) - geo + suave(geo))**2))/norma
+        if nombre != "exacta": print(f"  {R:4.2f}      {nombre}              {np.sqrt(np.sum((h - geo)**2))/norma:5.2f}                        {ruido:5.2f}")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>La tabla reproduce el análisis lineal con un modelo completo. Con \(R/d = 2\), la A deja un error del 37 % y casi todo es ruido de tablero, visible en la figura: cada una de las cuatro submallas se ajusta por su cuenta, y el remolino queda escalonado en bloques de dos celdas. B y C dejan 15 % y 13 %. Con \(R/d = 0.25\) la peor es la C, con un 21 %, y la mejor es la B.</p>
+
+<h2 id="eleccion">Qué retícula elegir</h2>
+<p>El criterio es el cociente entre el radio de deformación y el tamaño de celda. Con \(R/d\) por encima de 1/2, la C es tan buena como la B (Arakawa y Lamb, 1977, p. 185) y no tiene ruido de presión. Con \(R/d\) menor, la B representa mejor las ondas. No hay un umbral brusco: entre 0.5 y 2 las dos se comportan de forma parecida (Haidvogel y Beckmann, 1999, p. 99). Por eso los modelos oceánicos globales de malla gruesa, que no resolvían el radio baroclínico, usaron la B, y los costeros y de alta resolución usan la C. Haidvogel y Beckmann (1999, p. 93) señalan que ambas son las más usadas en modelos de ecuaciones primitivas.</p>
+<p>En la costa hay una razón más. En la C, la velocidad normal está en la cara: la condición de no flujo se impone poniendo un cero, y el volumen se conserva exactamente, como en los volúmenes finitos del módulo 09.</p>
+
+<h2 id="jacobiano">Energía, enstrofía y el jacobiano de Arakawa</h2>
+<p>Lo anterior es lineal. Para el movimiento lento y no lineal, el modelo mínimo es la ecuación de vorticidad de un flujo no divergente:</p>
+$$\frac{\partial\zeta}{\partial t} + J(\psi, \zeta) = 0,\qquad \zeta = \nabla^2\psi,\qquad J(\psi, \zeta) = \frac{\partial\psi}{\partial x}\frac{\partial\zeta}{\partial y} - \frac{\partial\psi}{\partial y}\frac{\partial\zeta}{\partial x}.$$
+<p>Conserva la energía cinética y la <strong>enstrofía</strong> \(\tfrac12\overline{\zeta^2}\). Conservar ambas fija el número de onda medio e impide que la energía se acumule en las escalas pequeñas (Mesinger y Arakawa, 1976, p. 40). El jacobiano se puede escribir de tres formas idénticas en el continuo, que al discretizarse con diferencias centradas dejan de serlo:</p>
+$$J = \psi_x\zeta_y - \psi_y\zeta_x = (\psi\zeta_y)_x - (\psi\zeta_x)_y = (\zeta\psi_x)_y - (\zeta\psi_y)_x.$$
+<p>Arakawa mostró que el promedio de las tres conserva las dos cantidades a la vez (Durran, 2010, p. 196, ecs. 4.115-4.116; Haidvogel y Beckmann, 1999, p. 117).</p>
+
+<div class="py" data-titulo="las tres formas del jacobiano y su promedio en una simulación larga"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+n = 32; d = 2*np.pi/n; kk = np.fft.fftfreq(n, 1/n); KX, KY = np.meshgrid(kk, kk, indexing="ij")
+lam = (4 - 2*np.cos(KX*d) - 2*np.cos(KY*d))/d**2; lam[0, 0] = np.inf                       # laplaciano de cinco puntos en Fourier
+psi_de = lambda z: np.fft.ifft2(-np.fft.fft2(z)/lam).real
+R = lambda a, i, j: np.roll(a, (-i, -j), (0, 1))
+def J1(p, q): return ((R(p,1,0) - R(p,-1,0))*(R(q,0,1) - R(q,0,-1)) - (R(p,0,1) - R(p,0,-1))*(R(q,1,0) - R(q,-1,0)))/(4*d*d)
+def J2(p, q): a, b = p*(R(q,0,1) - R(q,0,-1)), p*(R(q,1,0) - R(q,-1,0)); return (R(a,1,0) - R(a,-1,0) - R(b,0,1) + R(b,0,-1))/(4*d*d)
+def J3(p, q): return -J2(q, p)
+formas = {"ψx ζy - ψy ζx": J1, "(ψ ζy)x - (ψ ζx)y": J2, "(ζ ψx)y - (ζ ψy)x": J3, "Arakawa": lambda p, q: (J1(p, q) + J2(p, q) + J3(p, q))/3}
+
+rng = np.random.default_rng(1); banda = np.exp(-((np.hypot(KX, KY) - 4)/1.5)**2)
+z0 = np.fft.ifft2(np.fft.fft2(rng.standard_normal((n, n)))*banda).real; z0 *= 3/z0.std(); p0 = psi_de(z0)
+print("forma                     Σ J      Σ ψJ      Σ ζJ        energía y enstrofía finales / iniciales (t = 20)")
+fig, ax = plt.subplots(1, 4, figsize=(13, 3.4))
+for a, (nombre, J) in zip(ax, formas.items()):
+    j = J(p0, z0); rel = lambda x: abs(np.sum(x))/np.sum(abs(x)); txt = "   ".join("cero   " if rel(x) < 1e-12 else f"{rel(x):.1e}" for x in (j, p0*j, z0*j))
+    z, dt, t = z0.copy(), 0.02, 0.0; F = lambda z: -J(psi_de(z), z)
+    while t < 20 and abs(z).max() < 200:
+        k1 = F(z); k2 = F(z + dt/2*k1); k3 = F(z + dt/2*k2); z = z + dt/6*(k1 + 2*k2 + 2*k3 + F(z + dt*k3)); t += dt
+    fin = f"{np.sum(psi_de(z)*z)/np.sum(p0*z0):.3f}   {np.sum(z*z)/np.sum(z0*z0):.3f}" if abs(z).max() < 200 else f"explota en t = {t:.1f}"
+    print(f"{nombre:20s}  {txt}     {fin}"); a.pcolormesh(np.clip(z, -10, 10).T, cmap="RdBu_r"); a.set_title(nombre); a.set_aspect("equal")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Las tres primeras columnas anticipan el resultado. La forma directa no conserva nada y explota en el tiempo 13.4, aunque el paso es pequeño: la inestabilidad es no lineal y reducir \(\Delta t\) no la evita. La segunda conserva la enstrofía y pierde un 21 % de la energía. La tercera conserva la energía, pero la enstrofía se multiplica por seis, señal de que se está acumulando ruido en las escalas de la malla. El promedio de Arakawa conserva las dos y sigue estable sin ninguna viscosidad.</p>
+<p>En un modelo de aguas someras se busca lo mismo con esquemas para el término de vorticidad que conservan energía, enstrofía o ambas. La advección disipativa de los módulos 07 y 09 es la alternativa: también es estable, pero gasta energía donde hay gradientes fuertes. En simulaciones de días con fricción importante, la diferencia es menor. En simulaciones de remolinos durante meses, decide el resultado.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Coriolis con f variable</span>
+<p>En la retícula C, si \(f\) cambia con la latitud, hay que decidir dónde evaluarla. Compara dos opciones: \(f\) en el punto de cada velocidad, multiplicando el promedio; o \(f\) en las esquinas, dentro del promedio. ¿Cuál no hace trabajo?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import numpy as np
+E = lambda a: np.roll(a, -1, 0); W = lambda a: np.roll(a, 1, 0); N = lambda a: np.roll(a, -1, 1); S = lambda a: np.roll(a, 1, 1)
+n = 64; rng = np.random.default_rng(3); u, v = rng.standard_normal((2, n, n)); y = np.arange(n)
+f = lambda y: 1 + 0.5*np.sin(2*np.pi*y/n)                                  # periódica para que no intervengan los bordes
+cu = f(y)*(v + E(v) + S(v) + E(S(v)))/4; cv = f(y + 0.5)*(u + W(u) + N(u) + W(N(u)))/4
+print(f"f en los puntos de velocidad: trabajo = {np.sum(u*cu - v*cv):.2e}")
+fe = f(y + 0.5)*np.ones((n, n)); a, b = fe*(v + E(v))/2, fe*(u + N(u))/2    # esquina noreste
+print(f"f en las esquinas:            trabajo = {np.sum(u*(a + S(a))/2 - v*(b + W(b))/2):.2e}")
+</textarea></div>
+<p>Con \(f\) en las esquinas, cada pareja \((u, v)\) aparece con el mismo coeficiente en las dos ecuaciones y el trabajo se cancela. Con la otra opción, no. Es un error pequeño en cada paso, pero actúa como una fuente de energía.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Radio de deformación y tamaño de celda</span>
+<p>Calcula, a 11° N, el tamaño de celda máximo con el que \(R/d \ge 1/2\) para tres casos: el modo barotrópico en 20 m de agua, el primer modo baroclínico del océano profundo con una celeridad de 2.5 m/s, y una plataforma de 20 m con dos capas de 10 m cuya densidad difiere en 3 kg/m³. ¿Qué indica sobre la retícula de un modelo costero con celdas de 500 m?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+f = 2*7.2921e-5*np.sin(np.radians(11)); print(f"f = {f:.2e} 1/s")
+casos = {"barotrópico, H = 20 m": np.sqrt(9.81*20), "baroclínico oceánico, c = 2.5 m/s": 2.5, "dos capas de 10 m, Δρ = 3 kg/m³": np.sqrt(9.81*3/1025*10*10/20)}
+for nombre, c in casos.items(): print(f"{nombre:36s} c = {c:5.2f} m/s   R = {c/f/1e3:6.1f} km   d máximo = {2*c/f/1e3:6.1f} km   R/d con 500 m = {c/f/500:.0f}")
+</textarea></div>
+<p>Con celdas de 500 m, el cociente es al menos 27 en los tres casos. La C es la elección natural para un modelo costero, y sus defectos con Coriolis no se notan. El océano global con celdas de 1° (unos 110 km) está en otra situación: en latitudes altas, donde \(f\) es mayor y la celeridad menor, el primer modo baroclínico no se resuelve.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Arakawa, A. y Lamb, V. R. (1977). Computational design of the basic dynamical processes of the UCLA general circulation model. <em>Methods in Computational Physics</em>, 17, 173-265.</li>
+  <li>Cushman-Roisin, B. y Beckers, J.-M. (2011). <em>Introduction to Geophysical Fluid Dynamics: Physical and Numerical Aspects</em>. Academic Press. Sección 9.7.</li>
+  <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics with Applications to Geophysics</em>, 2.ª ed. Springer. Cap. 4.</li>
+  <li>Haidvogel, D. B. y Beckmann, A. (1999). <em>Numerical Ocean Circulation Modeling</em>. Imperial College Press. Cap. 3.</li>
+  <li>Mesinger, F. y Arakawa, A. (1976). <em>Numerical Methods Used in Atmospheric Models</em>. GARP Publications Series 17, vol. I. Cap. 3.</li>
+</ul>
+
+<div class="pie-mod"><a href="m14-turbulencia.html">← 14 · Turbulencia y cierres</a><a href="m16-ondas.html">16 · Ondas y propagación →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-disp canvas'), sr = document.getElementById('dd-r');
+  const F = {
+    'exacta': (q, R) => 1 + R * R * q * q,
+    'A': (q, R) => 1 + (R * Math.sin(q)) ** 2,
+    'B': (q, R) => 1 + (2 * R * Math.sin(q / 2)) ** 2,
+    'C': (q, R) => Math.cos(q / 2) ** 2 + (2 * R * Math.sin(q / 2)) ** 2,
+    'D': (q, R) => Math.cos(q / 2) ** 2 + (R * Math.sin(q)) ** 2,
+  };
+  function dibujar() {
+    const R = Math.pow(10, +sr.value); document.getElementById('dd-r-v').textContent = R.toFixed(2);
+    const x = []; for (let i = 0; i <= 120; i++) x.push(i / 120);
+    const nombres = Object.keys(F); let tope = 1; const malas = [];
+    const series = nombres.map((r, k) => { const y = x.map((q) => Math.sqrt(Math.max(F[r](q * Math.PI, R), 0))); if (r !== 'exacta') tope = Math.max(tope, ...y);
+      let m = 0; for (let i = 1; i < y.length; i++) if (y[i] < y[i - 1] - 1e-9) m++; if (r !== 'exacta') malas.push(`${r} ${(100 * m / 120).toFixed(0)} %`);
+      return { x, y, nombre: r, color: k, ancho: r === 'exacta' ? 2.6 : 1.6, guiones: r === 'exacta' ? undefined : [[], [6, 4], [2, 3], [], [8, 3, 2, 3]][k] }; });
+    Curso.graf(cv, series, { xlim: [0, 1], ylim: [0, tope * 1.35], xlab: 'kd/π', ylab: 'ω/f' });
+    document.getElementById('dd-lect').textContent = 'intervalo de k con velocidad de grupo negativa: ' + malas.join(' · ');
+  }
+  sr.addEventListener('input', dibujar);
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

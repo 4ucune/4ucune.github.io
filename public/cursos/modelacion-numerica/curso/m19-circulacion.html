@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · Circulación costera y estuarina 3D · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">19 · Circulación costera 3D</div>
+  <ol>
+    <li><a href="#intro">La tercera dimensión</a></li>
+    <li><a href="#hidrostatica">Ecuaciones hidrostáticas y sus dos presiones</a></li>
+    <li><a href="#coordenadas">Coordenadas verticales</a></li>
+    <li><a href="#presion">El error de presión sobre pendientes</a></li>
+    <li><a href="#modos">Separación de modos</a></li>
+    <li><a href="#estuarina">Circulación estuarina</a></li>
+    <li><a href="#practica">Práctica: un estuario en el plano vertical</a></li>
+    <li><a href="#fronteras">Fronteras abiertas y anidamiento</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 19</span><h1 id="intro">Circulación costera y estuarina 3D</h1></div>
+
+<p class="lead">En un estuario, el agua del río sale por arriba y la del mar entra por abajo. Un modelo promediado en la vertical no puede verlo: solo conoce el caudal neto. Este módulo añade la vertical. Explica cómo se elige la coordenada y qué error introduce sobre las pendientes, por qué se separan los movimientos rápidos de los lentos, y termina con un modelo de estuario en el plano vertical en el que la circulación de dos capas aparece sola.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Decir qué supone la aproximación hidrostática y cuándo hay que abandonarla.</li>
+  <li>Separar los gradientes de presión barotrópico y baroclínico.</li>
+  <li>Comparar las coordenadas z, sigma, s e isopicnas, y medir el error de presión sobre una pendiente.</li>
+  <li>Justificar la separación de modos y calcular cuánto ahorra.</li>
+  <li>Explicar la circulación estuarina y su respuesta a la marea con un modelo.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m14-turbulencia.html">14</a> (mezcla vertical) y <a href="m17-mareas.html">17</a> (superficie libre semiimplícita).</p>
+</div>
+
+<h2 id="hidrostatica">Ecuaciones hidrostáticas y sus dos presiones</h2>
+<p>Si los movimientos son mucho más anchos que profundos, la aceleración vertical es despreciable y la presión es el peso del agua que hay encima. La velocidad vertical deja de tener ecuación propia: sale de la continuidad. El gradiente horizontal de presión se divide entonces en dos:</p>
+$$-\frac{1}{\rho_0}\frac{\partial p}{\partial x} = \underbrace{-g\frac{\partial\eta}{\partial x}}_{\text{barotrópico}}\;\underbrace{-\frac{g}{\rho_0}\int_z^{\eta}\frac{\partial\rho}{\partial x}\,dz'}_{\text{baroclínico}}.$$
+<p>El primero es igual en toda la columna. El segundo es cero en la superficie y crece hacia el fondo. En un estuario, con el agua más densa del lado del mar, empuja el agua profunda hacia dentro.</p>
+<p>La hipótesis hidrostática falla cuando las escalas horizontal y vertical se parecen: ondas internas cortas, plumas al salir de un emisario, flujo sobre escalones. Los modelos no hidrostáticos añaden entonces una presión dinámica, que se calcula con una ecuación de Poisson como la del módulo 13, ahora en tres dimensiones. Es lo que más tiempo consume.</p>
+
+<h2 id="coordenadas">Coordenadas verticales</h2>
+<table class="tabla">
+<tr><th>Coordenada</th><th>Ventaja</th><th>Problema</th></tr>
+<tr><td>\(z\), niveles fijos</td><td>presión exacta en reposo, sencilla</td><td>el fondo queda en escalones; mala resolución de la capa de fondo</td></tr>
+<tr><td>\(\sigma = (z - \eta)/(H + \eta)\)</td><td>sigue el fondo y la superficie; mismas capas en todas partes</td><td>error de presión sobre pendientes; capas gruesas en agua honda</td></tr>
+<tr><td>\(s\), sigma estirada</td><td>concentra capas donde interesa</td><td>el mismo error de presión</td></tr>
+<tr><td>isopicnas</td><td>sin mezcla numérica entre masas de agua</td><td>capas que desaparecen; mala en agua mezclada</td></tr>
+</table>
+<p>No hay una mejor en todas partes. Cushman-Roisin y Beckers (2011, p. 643) lo resumen así: junto a la superficie conviene una coordenada horizontal; en el interior, la densidad; y junto al fondo, una que siga el terreno. Los modelos costeros usan casi siempre \(\sigma\) o \(s\), porque la capa de fondo manda.</p>
+
+<div class="demo" id="demo-coord">
+  <div class="t">Capas de un modelo sobre una plataforma y un talud</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>coordenada <select id="dc-t"><option value="s">s, estirada</option><option value="sigma">sigma</option><option value="z">z, escalones</option></select></label>
+    <label>capas <input type="range" id="dc-n" min="5" max="30" step="1" value="14"> <span id="dc-n-v"></span></label>
+    <label>θ<sub>s</sub>, hacia la superficie <input type="range" id="dc-s" min="0.1" max="8" step="0.1" value="5"> <span id="dc-s-v"></span></label>
+    <label>θ<sub>b</sub>, hacia el fondo <input type="range" id="dc-b" min="0" max="1" step="0.05" value="0.6"> <span id="dc-b-v"></span></label>
+  </div>
+  <div class="lect" id="dc-lect"></div>
+</div>
+
+<h2 id="presion">El error de presión sobre pendientes</h2>
+<p>En coordenadas que siguen el terreno, el gradiente horizontal se obtiene restando dos términos grandes:</p>
+$$\left.\frac{\partial p}{\partial x}\right|_z = \left.\frac{\partial p}{\partial x}\right|_\sigma - \frac{\partial p}{\partial z}\left.\frac{\partial z}{\partial x}\right|_\sigma.$$
+<p>Con el agua en reposo y la densidad función solo de \(z\), la diferencia debería ser cero. Discretizada, no lo es, y el modelo inventa corrientes (Haidvogel y Beckmann, 1999, p. 138). El bloque hace la prueba habitual: un talud, una estratificación en reposo y ninguna fuerza. Traduce el error a la velocidad geostrófica que lo equilibraría a 11° N.</p>
+
+<div class="py" data-titulo="corrientes espurias sobre un talud en reposo"><textarea>
+import numpy as np
+g, rho0, f = 9.81, 1025.0, 2*7.2921e-5*np.sin(np.radians(11))
+perfil = lambda z, zp=-80.0, w=40.0: -1.5*np.tanh((z - zp)/w)                          # densidad (kg/m³) con una picnoclina a 80 m
+
+def error(nx, nz, ancho=20e3, resta=None, metodo="estándar"):
+    """máxima velocidad geostrófica espuria (m/s) y parámetro r; talud de 100 a 500 m"""
+    dx = 200e3/nx; x = (np.arange(nx) + 0.5)*dx; H = 300 + 200*np.tanh((x - 100e3)/ancho); s = (np.arange(nz) + 0.5)/nz - 1
+    z = H[:, None]*s; rho = perfil(z) - (resta(z) if resta else 0); dz = (H/nz)[:, None]
+    if metodo == "estándar":                                                          # p por integración desde la superficie; luego la resta de los dos términos
+        p = g*(np.cumsum(rho[:, ::-1], axis=1)[:, ::-1] - rho/2)*dz; rm = (rho[1:] + rho[:-1])/2
+        G = np.diff(p, axis=0)/dx + g*rm*np.diff(z, axis=0)/dx
+    else:                                                                             # jacobiano: se resta en la densidad y luego se integra
+        rm, zm = (rho[1:] + rho[:-1])/2, (z[1:] + z[:-1])/2; drx, dzx = np.diff(rho, axis=0)/dx, np.diff(z, axis=0)/dx
+        a = lambda q: (q[:, 1:] + q[:, :-1])/2; J = a(drx)*np.diff(zm, axis=1) - np.diff(rm, axis=1)*a(dzx)      # en las interfaces
+        sup = (drx[:, -1] - (rm[:, -1] - rm[:, -2])/(zm[:, -1] - zm[:, -2])*dzx[:, -1])*(-zm[:, -1]); G = np.zeros_like(rm); G[:, -1] = g*sup
+        G[:, :-1] = g*(sup[:, None] + np.cumsum(J[:, ::-1], axis=1)[:, ::-1])
+    return abs(G).max()/(rho0*f), (abs(np.diff(H))/(H[1:] + H[:-1])).max()
+
+print("  Δx (km)   capas      r      estándar     jacobiano    estándar, restando un perfil medio (m/s)")
+parecido = lambda z: perfil(z, -90.0, 50.0)                                            # perfil de referencia parecido, no idéntico
+for nx, nz in ((25, 10), (50, 10), (100, 10), (100, 20), (100, 40), (200, 20)):
+    e, r = error(nx, nz); print(f"  {200/nx:5.1f}      {nz:3d}      {r:.3f}     {e:.3f}        {error(nx, nz, metodo='jacobiano')[0]:.3f}          {error(nx, nz, resta=parecido)[0]:.3f}")
+print("talud más suave (ancho de 40 km), 4 km y 10 capas: " + "%.3f m/s, r = %.3f" % error(50, 10, 40e3))
+</textarea></div>
+<p>Con diez capas, el agua que debería estar quieta se mueve a 9 cm/s, comparable a muchas corrientes de plataforma. La tabla corrige una idea común. Afinar la malla horizontal de 8 a 2 km reduce \(r\) cuatro veces y no baja el error, porque aquí domina la resolución vertical: pasar de 10 a 20 capas lo divide por más de tres. Restar un perfil de referencia parecido al real lo reduce a la mitad. Un talud el doble de ancho también. La forma en que se restan los términos, el jacobiano de la densidad (Cushman-Roisin y Beckers, 2011, ec. 20.55, p. 641), ayuda menos de lo que se espera con un esquema de segundo orden.</p>
+<p>La prueba cuesta minutos y se puede repetir con la batimetría y la estratificación de cualquier aplicación: se arranca el modelo en reposo, sin forzamientos, y se mira qué velocidad aparece. Esa es la corriente mínima en la que se puede creer.</p>
+
+<h2 id="modos">Separación de modos</h2>
+<p>La superficie libre viaja a \(\sqrt{gH}\); las ondas internas, a pocos metros por segundo o menos. Con un esquema explícito, la primera fija el paso para todo el modelo tridimensional. La <strong>separación de modos</strong> resuelve aparte las ecuaciones promediadas en la vertical, con un paso corto, y el resto con un paso largo (Cushman-Roisin y Beckers, 2011, p. 357). ROMS lo hace así (Shchepetkin y McWilliams, 2005, p. 354). La alternativa es la superficie libre implícita de Casulli, que es la que usa el modelo de este módulo.</p>
+<div class="py" data-titulo="velocidad de los modos verticales y ahorro"><textarea>
+import numpy as np
+from scipy.linalg import eigh
+def modos(H, N2, n=200):
+    """celeridades de los modos verticales con superficie libre: -(1/N²) p_zz = p/c² en forma variacional"""
+    dz = H/n; zf = -H + np.arange(1, n)*dz; A, B = np.zeros((n, n)), np.eye(n)*dz                        # p en los centros; w en las caras
+    for i, a in enumerate(1/(N2(zf)*dz)): A[i, i] += a; A[i+1, i+1] += a; A[i, i+1] -= a; A[i+1, i] -= a
+    A[-1, -1] += 1/9.81; return 1/np.sqrt(eigh(A, B, eigvals_only=True)[:3])
+print("caso                                  modo 0     modo 1     modo 2 (m/s)    c0/c1    pasos barotrópicos por paso baroclínico")
+for nombre, H, N2, U in (("plataforma, 30 m, N = 0.02 1/s", 30.0, lambda z: 4e-4 + 0*z, 0.5), ("estuario, 10 m, N = 0.08 1/s", 10.0, lambda z: 6.4e-3 + 0*z, 1.0), ("océano, 4000 m, N decreciente", 4000.0, lambda z: (6e-3*np.exp(z/1000) + 5e-4)**2, 0.5)):
+    c = modos(H, N2); print(f"{nombre:36s} {c[0]:7.2f}   {c[1]:7.3f}    {c[2]:7.3f}         {c[0]/c[1]:5.0f}        {(c[0] + U)/(c[1] + U):5.0f}")
+</textarea></div>
+<p>En una plataforma, la onda superficial es 90 veces más rápida que la interna. Contando la velocidad del agua, el modelo tridimensional puede dar un paso cada 26 pasos del barotrópico; en el océano profundo, cada 65. Como el barotrópico es bidimensional, su costo es el de una capa más. Hay que cuidar que los dos modos transporten el mismo volumen. Si no, el modelo no conserva los trazadores.</p>
+
+<h2 id="estuarina">Circulación estuarina</h2>
+<p>El modelo más sencillo tiene un gradiente longitudinal de salinidad constante \(S_x\), viscosidad vertical constante \(K\), sin esfuerzo en la superficie y sin deslizamiento en el fondo. El nivel se inclina lo necesario para que el caudal neto sea el del río. SymPy da la solución, que se usará para comprobar la discretización vertical.</p>
+
+<div class="py" data-titulo="solución analítica de la circulación gravitacional"><textarea>
+import sympy as sp, numpy as np
+z, h, K, G, ur, ex, a, b = sp.symbols("z h K G u_r eta_x a b"); s = sp.symbols("s")            # G = gβ S_x; z de -h a 0; x hacia el río
+u = sp.integrate(sp.integrate((ex + G*(-z))/K, z) + a, z) + b                            # K u_zz = g η_x + G·(-z); ex = g η_x
+sol = sp.solve([sp.diff(u, z).subs(z, 0), u.subs(z, -h), sp.integrate(u, (z, -h, 0)) - ur*h], [a, b, ex], dict=True)[0]
+u = sp.expand(sp.simplify(u.subs(sol).subs(z, s*h))); print("u =", sp.factor(sp.nsimplify(u.coeff(G)))*G, "+", sp.factor(sp.nsimplify(u.coeff(ur)))*ur, "    con s = z/h")
+U = sp.lambdify((s, h, K, G, ur), u)
+v = [float(U(q, 10.0, 1e-3, 9.81*7.7e-4*(-35/60e3), -0.02)) for q in (0, -0.5, -0.75)]; print(f"ejemplo (10 m, K = 1e-3 m²/s, 35 de salinidad en 60 km): superficie {v[0]:.3f}, media profundidad {v[1]:.3f}, cerca del fondo {v[2]:.3f} m/s (positivo: hacia tierra)")
+
+def columna(nz, H=10.0, K=1e-3, G=9.81*7.7e-4*(-35/60e3), ur=-0.02):                             # la misma ecuación con el esquema de volúmenes
+    d = H/nz; zc = (np.arange(nz) + 0.5)*d - H; A = (np.diag(-2*np.ones(nz)) + np.diag(np.ones(nz-1), 1) + np.diag(np.ones(nz-1), -1))*K/d**2
+    A[0, 0] = -3*K/d**2; A[-1, -1] = -K/d**2; p, q = np.linalg.solve(A, G*(-zc)), np.linalg.solve(A, np.ones(nz)); return zc/H, p + (ur - p.mean())/q.mean()*q
+for nz in (5, 10, 20, 40): sc, un = columna(nz); print(f"  {nz:3d} capas: error máximo {abs(un - U(sc, 10.0, 1e-3, 9.81*7.7e-4*(-35/60e3), -0.02)).max():.2e} m/s")
+</textarea></div>
+<p>La solución tiene la forma conocida: hacia el mar arriba, hacia tierra abajo, con intensidad proporcional a \(S_xh^3/K\). Dos consecuencias son útiles. Un canal dragado, más profundo, refuerza la circulación con el cubo de la profundidad, y la sal entra más lejos. Y una marea fuerte, que aumenta \(K\), la debilita. El esquema converge a segundo orden, con 3 mm/s de error con 10 capas.</p>
+
+<h2 id="practica">Práctica: un estuario en el plano vertical</h2>
+<p>El estuario tiene 40 km de largo y un fondo que sube de 10 m en la boca a 7 m en la cabecera. Entran una marea M2 y un río. El modelo usa coordenada \(\sigma\), malla C, superficie libre semiimplícita y viscosidad vertical implícita. La salinidad se transporta con un esquema conservativo con limitador en la horizontal. La mezcla es una longitud parabólica amortiguada con el número de Richardson, una versión simplificada de los cierres del módulo 14.</p>
+<p>El orden de cada paso es: presión baroclínica y advección, explícitas; dos sistemas tridiagonales por columna, uno para la velocidad sin pendiente y otro para la respuesta a una pendiente unitaria; un sistema tridiagonal para el nivel; continuidad para la velocidad vertical; y transporte y mezcla de la sal.</p>
+
+<div class="py" data-titulo="estuario hidrostático en coordenada sigma"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+from scipy.linalg import solve_banded
+g, BETA, M2 = 9.81, 7.7e-4, 12.4206*3600                                      # ρ = ρ0 (1 + BETA S)
+
+def tri(a, d, c, f):
+    """un sistema tridiagonal por fila (Thomas en el eje 1); a, d, c: diagonales inferior, principal y superior"""
+    cp, x = np.empty_like(d), np.empty_like(d); cp[:, 0] = c[:, 0]/d[:, 0]; x[:, 0] = f[:, 0]/d[:, 0]
+    for k in range(1, d.shape[1]): m = d[:, k] - a[:, k]*cp[:, k-1]; cp[:, k] = c[:, k]/m; x[:, k] = (f[:, k] - a[:, k]*x[:, k-1])/m
+    for k in range(d.shape[1] - 2, -1, -1): x[:, k] -= cp[:, k]*x[:, k+1]
+    return x
+
+def difusion(K, dt, dz):
+    """diagonales de 1 - dt ∂z(K ∂z) con flujo nulo en los extremos"""
+    r = dt*K/dz[:, None]**2; o = np.zeros((len(dz), 1)); a, c = np.hstack([o, -r]), np.hstack([-r, o]); return a, 1 - a - c, c
+
+def estuario(A=0.6, rio=0.03, L=40e3, nx=40, nz=10, H0=10.0, H1=7.0, dt=450.0, ciclos=16, S0=35.0, z0=0.003, densidad=1.0, uniforme=False):
+    """x = 0 en la boca, x = L en la cabecera; capa 0 en el fondo; u en las caras, s en los centros. Devuelve promedios del último ciclo"""
+    dx, ds = L/nx, 1/nz; m = int(round(M2/dt)); dt = M2/m; xf = np.arange(nx + 1)*dx; xc = xf[1:] - dx/2; gb = densidad*g*BETA
+    hf = H0 + (H1 - H0)*xf/L; hc = (hf[1:] + hf[:-1])/2; sc = (np.arange(nz) + 0.5)*ds; zi = np.arange(1, nz)*ds
+    s = S0*np.clip(1 - xc/20e3, 0, 1)[:, None]*np.ones(nz) if not uniforme else np.full((nx, nz), S0)
+    eta, u, KM, KH = np.zeros(nx), np.zeros((nx + 1, nz)), np.full((nx + 1, nz - 1), 1e-3), np.full((nx + 1, nz - 1), 1e-4)
+    med = [0.0]*4; umax = entra = 0.0; sal0 = ((hc + eta)*s.mean(1)).sum()*dx; med_caras = lambda q: np.vstack([q[:1], (q[1:] + q[:-1])/2, q[-1:]])
+    for it in range(1, m*ciclos + 1):
+        D = hc + eta; Df = np.r_[hf[0] + A*np.sin(2*np.pi*(it - 1)/m), (D[1:] + D[:-1])/2, D[-1]]; dzf = Df*ds
+        # gradiente baroclínico: ∂s/∂x a z constante, integrado desde la superficie
+        sf = med_caras(s); sx, zx = np.zeros_like(u), np.zeros_like(u); sx[1:-1] = np.diff(s, axis=0)/dx; zx[1:-1] = np.diff(D)[:, None]/dx*sc - (np.diff(hc)/dx)[:, None]
+        gz = sx - np.gradient(sf, ds, axis=1)*zx/Df[:, None]; gz[0] = gz[1]; pg = -gb*dzf[:, None]*(np.cumsum(gz[:, ::-1], axis=1)[:, ::-1] - gz/2)
+        du = np.diff(u, axis=0)/dx; adv = np.zeros_like(u); adv[1:-1] = u[1:-1]*np.where(u[1:-1] > 0, du[:-1], du[1:])
+        # viscosidad y fricción implícitas; respuesta a una pendiente unitaria; nivel
+        a, d, c = difusion(KM, dt, dzf); d[:, 0] += dt*(0.41/np.log((dzf/2 + z0)/z0))**2*abs(u[:, 0])/dzf
+        us, ui = tri(a, d, c, u + dt*(pg - adv)), tri(a, d, c, np.ones_like(u)); q = g*dt/dx*np.r_[2.0, np.ones(nx - 1), 0]
+        fl = Df*us.mean(1); fl[-1] = -rio*hf[-1]; al = dt/dx*Df*q*ui.mean(1); boca = A*np.sin(2*np.pi*it/m); b = eta - dt/dx*np.diff(fl); b[0] += al[0]*boca
+        M = np.zeros((3, nx)); M[1] = 1 + al[1:] + al[:-1]; M[0, 1:] = M[2, :-1] = -al[1:-1]; nuevo = solve_banded((1, 1), M, b)
+        u = us; u[:-1] -= (q[:-1]*np.diff(np.r_[boca, nuevo]))[:, None]*ui[:-1]; u[-1] = -rio*hf[-1]/Df[-1]
+        # continuidad y transporte conservativo de sal
+        F = Df[:, None]*u; Dn = hc + nuevo; w = -np.cumsum((np.diff(F, axis=0)/dx + ((Dn - D)/dt)[:, None])*ds, axis=1)[:, :-1]
+        e = np.diff(s, axis=0); p = np.zeros((nx + 1, nz)); p[1:-1] = e; pr = p[1:]*p[:-1]; lim = np.where(pr > 0, pr/np.where(pr > 0, p[1:] + p[:-1], 1), 0)
+        cara = np.vstack([np.where(u[0] > 0, S0, s[0]), np.where(u[1:-1] > 0, s[:-1] + lim[:-1], s[1:] - lim[1:]), np.full((1, nz), S0 if uniforme else 0.0)])
+        fw = np.zeros((nx, nz + 1)); fw[:, 1:-1] = w*np.where(w > 0, s[:, :-1], s[:, 1:]); entra += dt*(F[0]*cara[0] - F[-1]*cara[-1]).sum()*ds
+        ds_ = D[:, None]*s - dt*(np.diff(F*cara, axis=0)/dx + np.diff(fw, axis=1)/ds)
+        # mezcla vertical amortiguada con el número de Richardson
+        uz = np.diff(u, axis=1)/dzf[:, None]; N2 = np.maximum(-gb*np.diff(med_caras(s), axis=1)/dzf[:, None], 0); Ri = N2/(uz**2 + 1e-6)
+        Kn = (0.41*Df[:, None]*zi)**2*(1 - zi)*np.sqrt(uz**2 + 1e-8); KM = (KM + Kn*(1 + 10*Ri)**-0.5 + 1e-5)/2; KH = (KH + Kn*(1 + 3.33*Ri)**-1.5 + 1e-6)/2
+        s = tri(*difusion((KH[1:] + KH[:-1])/2, dt, Dn*ds), ds_/Dn[:, None]); eta = nuevo
+        if it > m*(ciclos - 1): med = [x + y/m for x, y in zip(med, (F, s, Df, F*cara))]; umax = max(umax, abs(u.mean(1)).max())
+    return dict(xc=xc, sc=sc, hc=hc, ds=ds, F=med[0], s=med[1], sal=med[3], u=med[0]/med[2][:, None], umax=umax, est=(eta, u, s), entra=entra, cambio=((hc + eta)*s.mean(1)).sum()*dx - sal0)
+
+def informe(nombre, r):
+    e = r["s"][:, 0] - r["s"][:, -1]; print(f"{nombre:26s} {r['s'][1, 0]:7.1f} {r['s'][1, -1]:7.1f}   {e.max():8.1f}    {r['xc'][r['s'][:, 0] > 2].max()/1e3:8.1f}        {r['u'][4, 0]:6.3f}   {r['u'][4, -1]:6.3f}     {r['umax']:.2f}")
+cabeza = "caso                       S fondo  S sup.  (boca)  máx. S fondo - S sup.  intrusión (km)   u residual fondo, sup. (m/s)   u de marea"
+base = estuario(A=0.6); print(cabeza); informe("marea de 0.6 m", base)
+print(f"\nbalance de sal: cambio del contenido {base['cambio']:.6e}, flujo acumulado en la boca {base['entra']:.6e} (salinidad x m²)")
+print("caudal residual por unidad de ancho (m²/s) en la boca, el centro y la cabecera:", base["F"][[0, 20, 40]].mean(1).round(4))
+prueba = estuario(A=0.6, ciclos=1, S0=20.0, uniforme=True); print(f"prueba de constancia: salinidad uniforme de 20 después de un ciclo, entre {prueba['est'][2].min():.12f} y {prueba['est'][2].max():.12f}")
+fig, ax = plt.subplots(1, 2, figsize=(12, 3.6)); X = np.repeat(base["xc"][:, None]/1e3, 10, 1); Z = -base["hc"][:, None]*(1 - base["sc"])
+c = ax[0].contourf(X, Z, base["s"], 12); plt.colorbar(c, ax=ax[0]); ax[0].set_title("salinidad media de un ciclo"); um = (base["u"][1:] + base["u"][:-1])/2
+c = ax[1].contourf(X, Z, um, np.linspace(-0.14, 0.14, 15), cmap="RdBu_r", extend="both"); plt.colorbar(c, ax=ax[1]); ax[1].set_title("velocidad residual (m/s), positiva hacia tierra")
+for a in ax: a.set_xlabel("distancia desde la boca (km)")
+ax[0].set_ylabel("z (m)"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>El modelo no recibe ninguna instrucción sobre dos capas y las produce: 14 cm/s hacia el mar en la superficie y 5 cm/s hacia tierra en el fondo, mientras la marea mueve toda la columna a 40 cm/s. La corriente residual es varias veces menor que la de marea, pero es la que decide a dónde va a parar el agua, y también el sedimento fino que viaja cerca del fondo.</p>
+<p>Las tres comprobaciones son las que hay que pedirle a cualquier modelo de transporte. El contenido de sal cambia exactamente en lo que entra por la boca. El caudal residual es el del río en todas las secciones. Y una salinidad uniforme sigue uniforme, lo que solo ocurre si la continuidad y el transporte usan los mismos flujos.</p>
+
+<div class="py" data-titulo="cuadratura, sicigia y agua sin contraste de densidad"><textarea>
+print(cabeza)                                                                              # usa estuario() del bloque anterior
+for nombre, kw in (("marea de 0.3 m", dict(A=0.3)), ("marea de 1.0 m", dict(A=1.0)), ("0.6 m, sin baroclínica", dict(A=0.6, densidad=0.0))): informe(nombre, estuario(**kw))
+</textarea></div>
+<p>Con marea débil, la estratificación supera las 28 unidades y la sal penetra 32 km. Con marea fuerte baja a 11 unidades y la cuña se acorta a menos de 12 km, porque la mezcla debilita la circulación que la alimenta. Es el cambio entre cuadratura y sicigia que se observa en muchos estuarios. Sin gradiente baroclínico no hay dos capas: el residual va hacia el mar en toda la columna y la sal casi no entra.</p>
+
+<h2 id="fronteras">Fronteras abiertas y anidamiento</h2>
+<p>Un modelo costero tridimensional necesita en su borde nivel, velocidad, temperatura y salinidad, y cada una pide un tratamiento distinto. Para el modo barotrópico se usa Flather (módulo 17). Para la velocidad baroclínica, radiación combinada con una relajación hacia los datos externos, más fuerte cuando el flujo entra que cuando sale. Para los trazadores, a contracorriente: si el agua entra, trae el valor externo; si sale, se lleva el interno. Es lo que hace la boca del modelo anterior.</p>
+<p>El <strong>anidamiento</strong> toma esos datos de un modelo regional más grueso. Conviene que el cociente de resoluciones sea pequeño, de 3 a 5, que la batimetría coincida en el borde y que el volumen que entra y sale se corrija para que cierre. Un borde mal colocado, sobre un cañón o en la boca de un río, no se arregla con ninguna condición.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Suavizar la batimetría</span>
+<p>La regla empírica para modelos que siguen el terreno es \(r = |H_{i+1} - H_i|/(H_{i+1} + H_i) \lesssim 0.2\) (Haidvogel y Beckmann, 1999, p. 139). Para un talud que pasa de 100 a 1000 m en 15 km, ¿qué tamaño de celda la cumple? ¿Y si el modelo usa celdas de 5 km?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import numpy as np
+def rmax(H): return (abs(np.diff(H))/(H[1:] + H[:-1])).max()
+H = lambda x: np.interp(x, [30e3, 45e3], [100, 1000])
+for dx in (500, 1000, 2000, 5000): print(f"celdas de {dx:5d} m: r = {rmax(H(np.arange(dx/2, 75e3, dx))):.2f}")
+x = np.arange(2500, 75e3, 5000); h = H(x); n = 0
+while rmax(h) > 0.201:                                                      # suavizado que solo actúa donde r > 0.2 y conserva el volumen
+    for i in range(len(h) - 1):
+        r = (h[i+1] - h[i])/(h[i+1] + h[i])
+        if abs(r) > 0.2: c = (abs(r) - 0.2)*(h[i+1] + h[i])/2*np.sign(r); h[i] += c; h[i+1] -= c
+    n += 1
+print(f"con 5 km, después de {n} pasadas: r = {rmax(h):.3f}"); print("  original  ", H(x)[3:12].round(0)); print("  suavizada ", h[3:12].round(0))
+</textarea></div>
+<p>Con 1 km la regla se cumple por poco; con 5 km, no. El suavizado baja la plataforma externa de 100 a 210 m en una de las celdas y sube el pie del talud de 850 a 711 m. El modelo será más estable, pero ya no tiene el mismo talud, y las corrientes que dependen de él cambiarán. Conviene informar siempre de la batimetría usada, no de la original.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Las relaciones de Knudsen</span>
+<p>En régimen estacionario, el volumen y la sal se conservan: \(Q_{sale} - Q_{entra} = Q_r\) y \(Q_{sale}S_{sale} = Q_{entra}S_{entra}\). Deduce los dos caudales, y compáralos con los del modelo para la marea de 0.3 m en la sección a 4 km de la boca.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import sympy as sp
+Qs, Qe, Qr, Ss, Se = sp.symbols("Q_s Q_e Q_r S_s S_e", positive=True)
+sol = sp.solve([Qs - Qe - Qr, Qs*Ss - Qe*Se], [Qs, Qe], dict=True)[0]; print("Q_sale =", sp.factor(sol[Qs]), "   Q_entra =", sp.factor(sol[Qe]))
+r = estuario(A=0.3); i = 4; F = r["F"][i]*r["ds"]; S = (r["s"][i-1] + r["s"][i])/2            # residual por capa (m²/s); usa estuario()
+e, s_ = F > 0, F < 0; qe, qs = F[e].sum(), -F[s_].sum(); se, ss = (F[e]*S[e]).sum()/qe, (F[s_]*S[s_]).sum()/F[s_].sum()
+print(f"modelo: entra {qe:.3f} m²/s con {se:.1f};  sale {qs:.3f} m²/s con {ss:.1f};  río {qs - qe:.3f}")
+v = {Qr: qs - qe, Ss: ss, Se: se}; print(f"Knudsen con esas salinidades: entra {float(sol[Qe].subs(v)):.3f}, sale {float(sol[Qs].subs(v)):.3f} m²/s")
+tot = r["sal"][i].sum()*r["ds"]; res = qe*se - qs*ss; print(f"flujo de sal: por la circulación residual {res:.2f}, por la marea {tot - res:.2f}, neto {tot:.2f} (hacia tierra)")
+</textarea></div>
+<p>Las fórmulas dan menos de lo que circula en el modelo: 0.10 frente a 0.18 m²/s de entrada. La última línea explica por qué. Después de 16 ciclos todavía entra sal en la sección, así que el estuario no ha llegado al equilibrio y falta una de las hipótesis. La marea casi no aporta flujo de sal en este punto. Comprobar si el estado es estacionario va antes de aplicar una relación que lo supone.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Cushman-Roisin, B. y Beckers, J.-M. (2011). <em>Introduction to Geophysical Fluid Dynamics: Physical and Numerical Aspects</em>. Academic Press. Caps. 12 y 20.</li>
+  <li>Haidvogel, D. B. y Beckmann, A. (1999). <em>Numerical Ocean Circulation Modeling</em>. Imperial College Press. Cap. 4.</li>
+  <li>Marchesiello, P., McWilliams, J. C. y Shchepetkin, A. (2001). Open boundary conditions for long-term integration of regional oceanic models. <em>Ocean Modelling</em>, 3, 1-20.</li>
+  <li>Shchepetkin, A. F. y McWilliams, J. C. (2005). The regional oceanic modeling system (ROMS): a split-explicit, free-surface, topography-following-coordinate oceanic model. <em>Ocean Modelling</em>, 9, 347-404.</li>
+</ul>
+
+<div class="pie-mod"><a href="m18-oleaje.html">← 18 · Oleaje espectral</a><a href="m20-sedimentos.html">20 · Transporte de sedimentos →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-coord canvas'), id = (s) => document.getElementById(s);
+  const Hf = (x) => 210 + 180 * Math.tanh((x - 0.55) / 0.13);
+  function dibujar() {
+    const c = cv.getContext('2d'), W = cv.width, A = cv.height, tipo = id('dc-t').value, n = +id('dc-n').value, ts = +id('dc-s').value, tb = +id('dc-b').value;
+    id('dc-n-v').textContent = n; id('dc-s-v').textContent = ts.toFixed(1); id('dc-b-v').textContent = tb.toFixed(2);
+    const tinta = getComputedStyle(cv).color, x0 = 55, x1 = W - 15, y0 = 15, y1 = A - 30, X = (q) => x0 + (x1 - x0) * q, Y = (h) => y0 + (y1 - y0) * h / 400;
+    c.clearRect(0, 0, W, A); c.font = Math.round(W / 58) + 'px sans-serif'; c.fillStyle = tinta; c.strokeStyle = tinta;
+    for (const h of [0, 100, 200, 300, 400]) c.fillText(h + ' m', 8, Y(h) + 4);
+    const C = (s) => tipo === 'sigma' ? s : (1 - tb) * Math.sinh(ts * s) / Math.sinh(ts) + tb * (Math.tanh(ts * (s + 0.5)) / (2 * Math.tanh(ts / 2)) - 0.5);
+    const hc = tipo === 'sigma' ? 0 : 20, prof = (s, H) => -(hc * s + (H - hc) * C(s));
+    c.strokeStyle = '#5aa9c7'; c.lineWidth = 1.2;
+    if (tipo === 'z') { const nx = 60; for (let i = 0; i < nx; i++) { const H = Hf((i + 0.5) / nx), m = Math.max(1, Math.round(H / (400 / n))); for (let k = 0; k <= m; k++) { c.beginPath(); c.moveTo(X(i / nx), Y(k * 400 / n)); c.lineTo(X((i + 1) / nx), Y(k * 400 / n)); c.stroke(); } } }
+    else for (let k = 0; k <= n; k++) { c.beginPath(); for (let i = 0; i <= 120; i++) { const q = i / 120, y = Y(prof(-k / n, Hf(q))); i ? c.lineTo(X(q), y) : c.moveTo(X(q), y); } c.stroke(); }
+    c.beginPath(); c.moveTo(X(0), y1); for (let i = 0; i <= 120; i++) c.lineTo(X(i / 120), Y(Hf(i / 120))); c.lineTo(X(1), y1); c.closePath(); c.globalAlpha = tipo === 'z' ? 0.12 : 0.25; c.fillStyle = '#b08a5a'; c.fill(); c.globalAlpha = 1;
+    c.beginPath(); for (let i = 0; i <= 120; i++) { const q = i / 120; i ? c.lineTo(X(q), Y(Hf(q))) : c.moveTo(X(q), Y(Hf(q))); } c.strokeStyle = '#e08a4f'; c.lineWidth = 2; c.stroke();
+    const esp = (H) => { if (tipo === 'z') return [400 / n, 400 / n]; return [prof(-1 / n, H), H - prof(-1 + 1 / n, H)]; }, a = esp(Hf(0)), b = esp(Hf(1));
+    id('dc-lect').textContent = `espesor de la capa superior y de la inferior: ${a[0].toFixed(1)} y ${a[1].toFixed(1)} m en la plataforma (${Hf(0).toFixed(0)} m) · ${b[0].toFixed(1)} y ${b[1].toFixed(1)} m en el talud (${Hf(1).toFixed(0)} m)`;
+  }
+  ['dc-t', 'dc-n', 'dc-s', 'dc-b'].forEach((s) => id(s).addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

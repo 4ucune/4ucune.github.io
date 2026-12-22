@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · Teledetección · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">19 · Teledetección</div>
+  <ol>
+    <li><a href="#intro">La costa vista desde arriba</a></li>
+    <li><a href="#linea">Líneas de costa desde satélite</a></li>
+    <li><a href="#batimetria">Batimetría desde satélite</a></li>
+    <li><a href="#turbidez">Sedimento en suspensión y turbidez</a></li>
+    <li><a href="#atmosfera">La atmósfera y otros límites</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 19</span><h1 id="intro">Teledetección</h1></div>
+
+<p class="lead">Los instrumentos del módulo 18 miden con detalle en un punto. Los satélites miden con menos detalle, pero en todas partes y desde hace décadas: las imágenes de Landsat cubren la costa desde los años ochenta, y las de Sentinel-2 cada pocos días desde 2015. Para una costa con pocos datos, como la colombiana, eso cambia todo: la evolución de la línea de costa de Tumaco, la extensión de la pluma del Magdalena o la batimetría somera de una bahía pueden estimarse sin una campaña de campo. Este módulo estudia tres productos (líneas de costa, batimetría y turbidez), cómo se obtienen y cuánto se puede confiar en ellos.</p>
+
+<h2 id="linea">Líneas de costa desde satélite</h2>
+<p>CoastSat es una herramienta abierta en Python que obtiene series de tiempo de la posición de la línea de costa en cualquier playa arenosa del mundo, a partir de más de 30 años de imágenes públicas de Landsat y Sentinel-2 (Vos et al., 2019, p. 1). El método tiene dos pasos. Primero, una red neuronal clasifica cada píxel en cuatro clases: arena, agua, espuma de rompiente y otros (vegetación, edificios, roca) (p. 3). Segundo, el borde entre arena y agua se traza con el <strong>índice de agua de diferencia normalizada modificado</strong> (MNDWI) (ec. 1, p. 3):</p>
+$$MNDWI = \frac{SWIR1 - G}{SWIR1 + G},$$
+<p>con \(SWIR1\) y \(G\) las intensidades en el infrarrojo de onda corta y en el verde. Vale entre −1 y 1: la arena da valores positivos y el agua, negativos. El umbral entre ambas se calcula con el método de Otsu, que busca el valor que maximiza la varianza entre las dos clases. La espuma se excluye del cálculo, porque desplaza la línea mar adentro hasta 40 m (p. 4). La línea se traza con resolución menor que un píxel, interpolando el contorno del umbral. La exactitud es de unos 10 m (p. 1). En una playa de validación, la comparación con mediciones de campo dio un RMSE de 7.2 m, un sesgo de 1.4 m hacia el mar y el 90 % de los errores por debajo de 11.2 m (p. 5).</p>
+<p>Vos et al. (2019b) lo probaron en cinco playas con décadas de mediciones. El error cuadrático medio fue de 7.3 a 12.7 m (p. 2), y la corrección por marea redujo el error medio entre 5 m en Narrabeen, micromareal, y 15 m en Truc Vert, meso-macromareal (p. 16). Con esa precisión se distinguen los cambios de seis meses o más, salvo en playas muy estables, donde solo se ven los de décadas (p. 2). Para el Pacífico colombiano, la referencia es Truc Vert: allí la marea pesa más que en las otras cuatro.</p>
+<p>Con la misma idea a escala global, Luijendijk et al. (2018) clasificaron las imágenes desde 1984 y encontraron que el 31 % de las costas sin hielo del mundo son arenosas. Calculando las tasas de cambio en transectos cada 500 m para 1984-2016, el 24 % de las playas arenosas se erosionan a más de 0.5 m/año, el 28 % avanzan y el 48 % son estables (p. 1-2). Es la primera evaluación global de la erosión costera, y sus datos están disponibles para cualquier costa, incluida la colombiana.</p>
+<div class="caja"><span class="t">La marea: el error que no se ve</span>
+<p>La línea agua-arena en una imagen es la del nivel del agua en el momento de la toma, no una línea de referencia fija. En una playa con pendiente \(\tan\beta\), una diferencia de nivel \(\Delta\eta\) desplaza la línea horizontalmente \(\Delta x = \Delta\eta/\tan\beta\). En una costa de marea grande como la del Pacífico colombiano, dos imágenes tomadas con 3 m de diferencia de nivel sobre una playa de pendiente 1:30 muestran líneas separadas 90 m solo por la marea. Antes de calcular tendencias hay que llevar cada línea a un nivel de referencia, con el nivel de la marea en el momento de la imagen y una pendiente estimada. Con oleaje grande, la sobreelevación y el <em>swash</em> (módulo 11) añaden otra fuente de dispersión que no se corrige tan fácilmente.</p>
+</div>
+
+<p>En Tumaco, el problema es grande. La serie horaria del mareógrafo del CCCP en su muelle, entre 1952 y 2014 (con un 15 % de datos faltantes), da una carrera de marea de 3.45 ± 0.27 m, con percentiles 10 y 90 de 3.1 y 3.8 m (Uninorte-CCCP, 2021, p. 74). Otras fuentes dan cifras distintas. El mismo informe recoge un rango mesomareal de 2.6 a 3.0 m (Restrepo y López, 2008, y Restrepo y Otero, 2008, citados en p. 53) y una "amplitud media" de hasta 4.5 m (IDEAM, 2007, citado en p. 55). Las diferencias vienen de lo que cada uno mide: carrera media, rango de sicigia o cuadratura, o un máximo. Antes de corregir una línea de costa hay que saber cuál se está usando, y la serie permite averiguarlo. A esa variación se suma la interanual: en Tumaco, El Niño de 1982 y el de 1998 elevaron el nivel medio del mar unos 0.28 y 0.32 m (Restrepo y López, 2008, citado en p. 54; el informe escribe "cm", pero por el contexto se trata de metros).</p>
+<p>Las constantes armónicas del mismo mareógrafo permiten reconstruir los rangos (DIMAR-CCCP, 2006a, tabla 2, sección 5.1.4). Las amplitudes son: M₂ 1.19 m, S₂ 0.34 m, N₂ 0.27 m y K₁ 0.12 m. Con ellas, el número de forma \(F = (K_1 + O_1)/(M_2 + S_2) = 0.09\) indica una marea semidiurna. El rango medio, estimado como \(2.2\,M_2\), es de 2.6 m; el de sicigia, \(2(M_2 + S_2)\), 3.1 m; y el de cuadratura, \(2(M_2 - S_2)\), 1.7 m. La serie horaria de 1951 a 2018 lo confirma (Caldwell et al., 2015): M₂ 1.22 m y S₂ 0.32 m, con 3.1 m en sicigia y 1.8 m en cuadratura. Medido entre cada pleamar y la bajamar siguiente, el rango medio es de 2.5 m, con percentiles 10 y 90 de 1.7 y 3.4 m. La cifra de 3.45 m no es, por tanto, el rango de una marea media. Coincide con la media del rango <em>máximo de cada quincena</em> entre 1952 y 2014, que también da 3.45 m, aunque con más dispersión (percentiles de 2.9 y 3.9 m); el informe no explica su definición, así que la coincidencia es un indicio, no una prueba. Para corregir una imagen conviene usar la serie o una predicción armónica, no un rango publicado. El mismo informe da una tendencia del nivel relativo del mar de −1.14 mm/año entre 1953 y 2000, a pesar del ascenso global de 1.5 a 2.0 mm/año. Lo atribuye, como hipótesis, al levantamiento tectónico de este tramo de costa. Las anomalías de los años de El Niño fueron de 10 a 40 cm (figs. 11 y 12).</p>
+<p>El mismo informe resume dos estudios multitemporales de la bahía, hechos con fotografías aéreas e imágenes de satélite. Niño y Oviedo (2018) analizaron 780 km de borde costero entre 1993 y 2006: en el 24.18 % predominó la erosión, en el 31.14 % la acreción y el 43.16 % se mantuvo relativamente estable. El 1.2 % restante avanzó por rellenos y construcciones (citado en p. 24). Vargas (2015) siguió las barras de arena entre 1958 y 2015, y encontró que la isla El Guano ya había casi desaparecido en 1978, antes del tsunami de 1979 al que se le atribuía su pérdida. También encontró que la espiga de Bocagrande creció hacia el noreste y que las barras de la bahía migran en conjunto hacia el oriente (citado en pp. 26-27). Son justamente los productos que CoastSat permite actualizar y extender de forma sistemática, con la corrección por marea de arriba.</p>
+
+<h2 id="batimetria">Batimetría desde satélite</h2>
+<p>En aguas claras y someras, la luz que vuelve del agua incluye la reflejada por el fondo, atenuada en su camino de ida y vuelta. Lyzenga (1978, ec. 1, p. 379) lo expresa así:</p>
+$$L_i = L_{si} + k_i\,r_{Bi}\,e^{-K_i f z},$$
+<p>donde \(L_i\) es la radiancia en la banda \(i\), \(L_{si}\) la radiancia sobre aguas profundas, \(k_i\) una constante que incluye la irradiancia solar y las transmitancias, \(r_{Bi}\) la reflectancia del fondo, \(K_i\) el coeficiente de atenuación efectivo, \(f\) un factor geométrico del camino de la luz y \(z\) la profundidad. Linealizando con \(X_i = \ln(L_i - L_{si})\) (ec. 7, p. 380), la profundidad es una función lineal de \(X_i\)... siempre que el fondo sea uniforme. El problema es que un fondo oscuro (pastos, fango) en aguas someras se confunde con un fondo claro en aguas más profundas. Lyzenga propuso combinar dos bandas para separar la profundidad del tipo de fondo.</p>
+<p>Stumpf, Holderied y Sinclair (2003) simplificaron la idea con el <strong>cociente de bandas</strong>. Como las dos bandas se atenúan de forma distinta, el cociente de las reflectancias cambia con la profundidad, mientras que un cambio del albedo del fondo afecta a ambas casi por igual y apenas cambia el cociente (p. 550). La profundidad se estima como (ec. 9, p. 550)</p>
+$$Z = m_1\,\frac{\ln(nR_w(\lambda_i))}{\ln(nR_w(\lambda_j))} - m_0,$$
+<p>con \(R_w\) la reflectancia del agua en dos bandas (normalmente azul y verde), \(n\) una constante fija que asegura que los logaritmos sean positivos, y \(m_1\), \(m_0\) dos constantes que se calibran con algunas profundidades conocidas. El método lineal solo distingue profundidades de hasta 10 a 15 m, mientras que el del cociente llega hasta unos 25 m en agua clara, es más estable entre zonas y se comporta algo mejor con turbidez, aunque es más ruidoso (p. 547).</p>
+<p>La limitación es severa para Colombia: el método necesita agua clara. En la bahía de Buenaventura o en la desembocadura del Magdalena, la turbidez impide que la luz llegue al fondo a más de unos pocos metros, y el satélite ve el sedimento en suspensión, no la batimetría. En aguas claras del Caribe (San Andrés, el golfo de Morrosquillo en épocas secas) puede funcionar bien.</p>
+
+<div class="demo" id="demo-lyzenga">
+  <div class="t">Reflectancia de dos bandas sobre fondos claro y oscuro (modelo de Lyzenga)</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>atenuación azul K<sub>a</sub> (1/m) <input type="range" id="ly-ka" min="0.02" max="0.5" step="0.01" value="0.06"> <span id="ly-ka-v"></span></label>
+    <label>atenuación verde K<sub>v</sub> (1/m) <input type="range" id="ly-kv" min="0.04" max="0.8" step="0.01" value="0.12"> <span id="ly-kv-v"></span></label>
+    <label>albedo del fondo oscuro <input type="range" id="ly-r" min="0.05" max="0.5" step="0.01" value="0.15"> <span id="ly-r-v"></span></label>
+  </div>
+  <div class="lect" id="ly-lect"></div>
+</div>
+<p class="nota">Reflectancia \(R = R_\infty + r_B e^{-2Kz}\) con \(R_\infty = 0.005\) y un fondo claro de albedo 0.4. Línea continua: banda verde; discontinua: cociente \(\ln(1000R_{azul})/\ln(1000R_{verde})\) (eje derecho reescalado). Si el cociente de los dos fondos coincide, el método separa la profundidad del tipo de fondo.</p>
+
+<h2 id="turbidez">Sedimento en suspensión y turbidez</h2>
+<p>En aguas turbias, la luz que sale del agua la devuelven sobre todo las partículas en suspensión, y eso permite estimar su concentración. Nechad, Ruddick y Park (2010) derivaron un algoritmo de una sola banda a partir de un modelo simple de reflectancia (ec. 12, p. 856):</p>
+$$S = \frac{A^\rho\,\rho_w}{1 - \rho_w/C^\rho},$$
+<p>donde \(S\) es la concentración de materia en suspensión, \(\rho_w\) la reflectancia del agua y \(A^\rho\), \(C^\rho\) dos coeficientes que dependen de la longitud de onda. Para reflectancias bajas, la relación es lineal, \(S \approx A\rho_w\). Al crecer la concentración, la reflectancia se acerca a un límite que depende del tipo de partículas y no de su cantidad: es la "saturación" óptica, a partir de la cual la estimación deja de ser confiable en esa banda (p. 856). La solución es pasar a longitudes de onda más largas, donde el agua absorbe más y la saturación llega más tarde.</p>
+<p>Dogliotti et al. (2015) aplicaron la misma forma a la turbidez \(T\), en FNU (ec. 1, p. 159), con dos bandas: la roja de 645 nm para aguas de turbidez baja o media y la del infrarrojo cercano de 859 nm para aguas muy turbias. En esta última, la alta absorción del agua pura (unos 4.4 m⁻¹) evita la saturación (p. 159). Los coeficientes son (tabla 2, p. 159):</p>
+<table class="tabla">
+<thead><tr><th>λ (nm)</th><th>\(A_T\) (FNU)</th><th>\(C_T\)</th></tr></thead>
+<tbody><tr><td>645</td><td>228.1</td><td>0.1641</td></tr><tr><td>859</td><td>3078.9</td><td>0.2112</td></tr></tbody>
+</table>
+<p>Se usa 645 nm cuando \(\rho_w(645) \lt 0.05\), 859 nm cuando \(\rho_w(645) \gt 0.07\), y una mezcla lineal entre ambos valores (p. 159). Los autores muestran que el algoritmo, calibrado en el sur del mar del Norte, funciona en estuarios europeos y sudamericanos muy distintos, incluido el Río de la Plata (p. 158-159). Por eso es un buen candidato para la pluma del Magdalena y los esteros del Pacífico colombiano, aunque cualquier aplicación local debería validarse con muestras. Una advertencia de fondo: la turbidez, como la señal del OBS del módulo 18, es una propiedad óptica sensible al tamaño de las partículas. Para pasar a concentración de masa hace falta una relación local entre turbidez y concentración (p. 158).</p>
+
+<h2 id="atmosfera">La atmósfera y otros límites</h2>
+<p>Sobre el agua, la mayor parte de la señal que recibe el satélite viene de la atmósfera, no del mar. Antes de usar cualquiera de los algoritmos anteriores, hay que hacer la <strong>corrección atmosférica</strong> para obtener la reflectancia del agua. En aguas costeras turbias, los métodos diseñados para el océano abierto fallan, porque suponen que el agua no refleja en el infrarrojo cercano. Vanhellemont y Ruddick (2018) proponen el método de "espectro oscuro" de ACOLITE, pensado para aguas costeras y continentales con satélites de alta resolución como Landsat 8 y Sentinel-2. Es la herramienta habitual para los productos de turbidez de este módulo. Otros límites prácticos son la nubosidad, crónica en el Pacífico colombiano y que reduce el número de imágenes útiles; el reflejo del sol en el agua; y la hora fija de paso del satélite, que muestrea siempre la misma fase de la marea diurna. Laignel et al. (2023) y Cavalli (2024) revisan el estado actual de la observación costera desde el espacio, con otros sensores (radar, altimetría, lídar) que no se tratan aquí.</p>
+
+<p>En Colombia hay un antecedente temprano. Andrade y Thomas (1988) siguieron la pluma del Magdalena con imágenes SPOT del 27 de marzo de 1986, con la banda verde, de 0.50 a 0.59 µm, sensible al material en suspensión (p. 29). Describieron una pluma desviada en su parte externa, separada de la costa por la contracorriente del Darién, y una franja turbia continua a lo largo del litoral, que atribuyeron al oleaje y la deriva (pp. 27 y 30). El análisis es cualitativo: no convierte la señal en concentración, así que no sirve para validar los algoritmos de arriba.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="py" data-titulo="línea de costa con MNDWI, Otsu y corrección de marea"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+rng = np.random.default_rng(5)
+
+def otsu(v, nb=200):
+    """Umbral de Otsu: maximiza la varianza entre clases."""
+    h, e = np.histogram(v, bins=nb); c = 0.5*(e[1:] + e[:-1]); p = h/h.sum()
+    w0 = np.cumsum(p); w1 = 1 - w0
+    m0 = np.cumsum(p*c)/np.maximum(w0, 1e-12); m1 = (np.sum(p*c) - np.cumsum(p*c))/np.maximum(w1, 1e-12)
+    return c[np.argmax(w0*w1*(m0 - m1)**2)]
+
+# Imagen sintética de 10 m de píxel: playa recta de pendiente 1:30, línea real (nivel medio) en y = 600 m
+dx = 10.0; ny, nx = 120, 60
+y = (np.arange(ny) + 0.5)*dx
+tanb = 1/30
+def imagen(eta):
+    """MNDWI con ruido; la línea agua-arena está donde la cota de la playa iguala el nivel eta."""
+    y_linea = 600 - eta/tanb                       # sube la marea: la línea retrocede (y menor = tierra)
+    frac = np.clip((y_linea - (y - dx/2))/dx, 0, 1)   # fracción de arena en cada píxel (mezcla en el borde)
+    mndwi = 0.35*frac - 0.45*(1 - frac)
+    return mndwi[:, None] + rng.normal(0, 0.06, (ny, nx)), y_linea
+
+eta_imgs = rng.uniform(-1.725, 1.725, 40)             # nivel de la marea en cada imagen (m): rango de 3.45 m, marea viva en Tumaco
+detect = []
+for eta in eta_imgs:
+    img, y_real = imagen(eta)
+    th = otsu(img.ravel())
+    perfil = img.mean(axis=1)
+    i = np.where((perfil[:-1] > th) & (perfil[1:] <= th))[0][0]        # cruce arena → agua
+    y_sub = y[i] + (perfil[i] - th)/(perfil[i] - perfil[i + 1])*dx      # interpolación subpíxel
+    detect.append((eta, y_sub, y_real))
+detect = np.array(detect)
+err_bruto = detect[:, 1] - 600
+corr = detect[:, 1] + detect[:, 0]/tanb             # llevar cada línea al nivel medio
+err_corr = corr - 600
+print(f"error frente a la línea en nivel medio: sin corregir RMSE {np.sqrt(np.mean(err_bruto**2)):.1f} m "
+      f"(rango {err_bruto.min():.0f} a {err_bruto.max():.0f} m)")
+print(f"con corrección de marea: RMSE {np.sqrt(np.mean(err_corr**2)):.1f} m; "
+      f"detección frente a la línea real del momento: RMSE {np.sqrt(np.mean((detect[:,1] - detect[:,2])**2)):.1f} m")
+plt.figure(figsize=(6.5, 3.4))
+plt.plot(detect[:, 0], err_bruto, "o", ms=4, label="sin corregir"); plt.plot(detect[:, 0], err_corr, "s", ms=4, label="corregida")
+plt.xlabel("nivel de la marea en la imagen (m)"); plt.ylabel("error de posición (m)"); plt.legend(); plt.grid(alpha=0.3); plt.show()
+</textarea></div>
+
+<p>Con 40 imágenes tomadas con niveles de marea entre −1.73 y +1.73 m (un rango de 3.45 m, propio de mareas vivas en Tumaco), sobre una playa de pendiente 1:30, las líneas detectadas se dispersan entre −48 y +53 m alrededor de la línea de nivel medio, con un RMSE de 32 m. Sin embargo, el algoritmo detecta muy bien la línea del momento: su error respecto de la orilla real en cada imagen es de solo 2.5 m, gracias a la interpolación subpíxel. Al llevar cada línea al nivel medio con el nivel de marea y la pendiente, el error baja a 2.5 m. El RMSE se reduce en un 92 %: casi todo el error era marea, no detección. Con imágenes reales, la detección tiene errores mayores (los 7 a 10 m de Vos et al.) y la pendiente no se conoce con exactitud. Un error del 20 % en la pendiente deja un error residual de \(0.2\times\Delta\eta/\tan\beta\), unos 10 m para un nivel de 1.7 m. Además, en Tumaco el rango varía de una marea a otra entre 1.7 y 3.4 m (percentiles 10 y 90; Caldwell et al., 2015), así que el nivel de cada imagen debe tomarse de la serie medida o de una predicción armónica, no de un valor medio.</p>
+
+<div class="py" data-titulo="batimetría: método lineal frente al cociente de bandas"><textarea>
+# Fondo sintético: profundidad de 0.5 a 20 m, con manchas de pasto (oscuro) sobre arena (clara)
+nz = 4000
+z = rng.uniform(0.5, 20, nz)
+oscuro = rng.random(nz) < 0.4
+rB_azul = np.where(oscuro, 0.08, 0.35); rB_verde = np.where(oscuro, 0.10, 0.40)
+Ka, Kv = 0.06, 0.12                                            # 1/m
+R_azul = 0.005 + rB_azul*np.exp(-2*Ka*z)*(1 + rng.normal(0, 0.03, nz))
+R_verde = 0.004 + rB_verde*np.exp(-2*Kv*z)*(1 + rng.normal(0, 0.03, nz))
+
+cal = rng.choice(nz, 40, replace=False)                         # 40 puntos de control con ecosonda
+mask = np.ones(nz, bool); mask[cal] = False
+# Lineal en la banda verde (Lyzenga, una banda): z = a0 + a1 ln(R − R∞)
+Xv = np.log(np.maximum(R_verde - 0.004, 1e-5))
+a1, a0 = np.polyfit(Xv[cal], z[cal], 1)
+z_lin = a0 + a1*Xv
+# Cociente (Stumpf et al., 2003, ec. 9)
+n = 1000
+razon = np.log(n*R_azul)/np.log(n*R_verde)
+m1, m0n = np.polyfit(razon[cal], z[cal], 1)
+z_rat = m1*razon + m0n
+for nom, zz in (("lineal (verde)", z_lin), ("cociente azul/verde", z_rat)):
+    e = zz[mask] - z[mask]
+    print(f"{nom:20s}: RMSE {np.sqrt(np.mean(e**2)):.2f} m; sesgo en fondo oscuro {e[oscuro[mask]].mean():+.2f} m, en fondo claro {e[~oscuro[mask]].mean():+.2f} m")
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.6), sharey=True)
+for a, zz, t_ in ((ax[0], z_lin, "lineal"), (ax[1], z_rat, "cociente")):
+    a.plot(z[mask & ~oscuro], zz[mask & ~oscuro], ".", ms=2, label="arena"); a.plot(z[mask & oscuro], zz[mask & oscuro], ".", ms=2, label="pasto")
+    a.plot([0, 20], [0, 20], "k--"); a.set_title(t_); a.set_xlabel("profundidad real (m)"); a.grid(alpha=0.3)
+ax[0].set_ylabel("estimada (m)"); ax[0].legend(); plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El método lineal de una banda, calibrado con 40 puntos mezclados de arena y pasto, no puede distinguir un fondo oscuro somero de uno claro profundo. Por eso ubica los pastos 1.5 m demasiado hondos y la arena 3 m demasiado somera, con un RMSE de 2.8 m. El cociente de bandas reduce los sesgos a −0.3 y +0.15 m y el RMSE a 1.0 m, porque el cambio de albedo afecta a las dos bandas casi por igual. El cociente no es perfecto: aquí los albedos de pasto y arena tienen proporciones algo distintas en azul y verde, y eso deja un sesgo residual. La demostración permite ver cuándo el cociente de los dos fondos coincide y cuándo no.</p>
+
+<div class="py" data-titulo="turbidez con el algoritmo de Dogliotti et al. (2015)"><textarea>
+A645, C645, A859, C859 = 228.1, 0.1641, 3078.9, 0.2112      # tabla 2
+def T_banda(rho, A, C):
+    return A*rho/(1 - rho/C)
+def T_dogliotti(r645, r859):
+    w = np.clip((r645 - 0.05)/(0.07 - 0.05), 0, 1)             # mezcla entre 0.05 y 0.07
+    return (1 - w)*T_banda(r645, A645, C645) + w*T_banda(r859, A859, C859)
+
+# Reflectancia "verdadera" a partir de una turbidez conocida (inversa del modelo, con ruido del 5 % en la reflectancia)
+T_real = np.geomspace(1, 1000, 25)
+r645 = T_real/(A645 + T_real/C645); r859 = T_real/(A859 + T_real/C859)
+r645n = r645*(1 + rng.normal(0, 0.05, T_real.size)); r859n = r859*(1 + rng.normal(0, 0.05, T_real.size))
+T645 = T_banda(r645n, A645, C645); T859 = T_banda(r859n, A859, C859); Tmix = T_dogliotti(r645n, r859n)
+print(f"{'T real':>7s} {'ρ645':>7s} {'ρ859':>8s} {'T(645)':>8s} {'T(859)':>8s} {'mezcla':>8s}")
+for i in range(0, T_real.size, 3):
+    print(f"{T_real[i]:7.1f} {r645[i]:7.4f} {r859[i]:8.5f} {T645[i]:8.1f} {T859[i]:8.1f} {Tmix[i]:8.1f}")
+</textarea></div>
+
+<p>Hasta unos 30 FNU las dos bandas dan resultados parecidos. A 645 nm, la reflectancia apenas cambia entre 180 y 1000 FNU (de 0.136 a 0.158). Un error del 5 % en la reflectancia se convierte entonces en un error enorme: 398 FNU para una turbidez real de 178, y un valor negativo, sin sentido físico, para 1000 FNU, cuando el ruido empuja la reflectancia por encima de la asíntota \(C_T\). A 859 nm la banda sigue lejos de su saturación y los errores se mantienen entre el 5 y el 10 %. El esquema de mezcla de Dogliotti et al. elige la banda adecuada según \(\rho_w(645)\) y da resultados razonables en todo el intervalo. Es el diseño que hace al algoritmo aplicable desde aguas claras hasta la pluma de un río muy turbio.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · ¿Se detecta la erosión?</span>
+<p>Una playa de Tumaco retrocede 1.5 m/año. Con líneas de costa de satélite con un error aleatorio de 10 m (desviación típica) y una imagen útil al mes, ¿cuántos años de datos hacen falta para que la tendencia estimada tenga un error estándar de 0.5 m/año? ¿Y con una imagen al año?</p>
+<details><summary>Ver solución</summary>
+<p>Para \(N\) puntos equiespaciados en un intervalo \(T_d\), el error estándar de la pendiente de una regresión es \(\sigma/\sqrt{\sum(t_i - \bar t)^2} \approx \sigma\sqrt{12/(N T_d^2)}\). Con 12 imágenes al año, \(N = 12T_d\) y el error es \(10\sqrt{12/(12T_d^3)} = 10/T_d^{1.5}\). Para que sea 0.5 m/año, \(T_d^{1.5} = 20\) y \(T_d = 7.4\) años. Con una imagen al año, \(N = T_d\) y el error es \(10\sqrt{12}/T_d^{1.5}\); hacen falta \(T_d^{1.5} = 69\), \(T_d = 17\) años. La frecuencia de las imágenes importa, y la nubosidad del Pacífico, que reduce las imágenes útiles, alarga el tiempo necesario. Además, si los errores no son independientes (por ejemplo, porque todas las imágenes se toman en la misma fase de la marea), la regresión subestima la incertidumbre.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La saturación en la pluma del Magdalena</span>
+<p>Usa el modelo de la ec. 1 de Dogliotti et al. con los coeficientes de 645 nm. ¿Qué reflectancia corresponde a 100 y a 500 FNU? ¿Cuánto cambia la reflectancia entre las dos? Haz lo mismo con 859 nm.</p>
+<details><summary>Ver solución</summary>
+<p>Invirtiendo, \(\rho = T/(A + T/C)\). A 645 nm, con 100 FNU: \(100/(228.1 + 609.4) = 0.119\); con 500 FNU: \(500/(228.1 + 3047) = 0.153\). Multiplicar la turbidez por 5 aumenta la reflectancia solo un 28 %: la banda está saturada, y un error del 5 % en la reflectancia se convierte en un error enorme en la turbidez. A 859 nm: con 100 FNU, \(100/(3078.9 + 473.5) = 0.0282\); con 500 FNU, \(500/(3078.9 + 2367) = 0.0918\). La reflectancia se multiplica por 3.3: la banda sigue siendo sensible. Es la razón para usar el infrarrojo cercano en aguas muy turbias como la pluma del Magdalena.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · ¿Cuánto mar ve el satélite?</span>
+<p>Con el modelo de la práctica de batimetría, calcula hasta qué profundidad la señal del fondo en la banda verde supera el 5 % de la reflectancia de aguas profundas, para fondos claro y oscuro y para \(K_v\) = 0.1, 0.3 y 1.0 m⁻¹. ¿Qué implica para la bahía de Buenaventura, donde la atenuación puede ser de varios m⁻¹?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+Rinf = 0.004
+for K in (0.1, 0.3, 1.0, 3.0):
+    for rB, nom in ((0.40, "claro"), (0.10, "oscuro")):
+        zmax = np.log(rB/(0.05*Rinf))/(2*K)
+        print(f"K = {K:.1f} 1/m, fondo {nom:6s}: señal del fondo > 5 % de R∞ hasta {zmax:5.1f} m")
+</textarea></div>
+<p>La profundidad máxima es \(z = \ln(r_B/(0.05R_\infty))/(2K)\). Con \(K = 0.1\) m⁻¹ (agua clara), el fondo claro se "ve" hasta unos 38 m y el oscuro hasta 31 m. Con \(K = 1\) m⁻¹, hasta 3.8 y 3.1 m, y con \(K = 3\) m⁻¹, apenas 1.0 a 1.3 m. Con ruido y errores de corrección atmosférica, los límites prácticos son bastante menores. En la bahía de Buenaventura, la batimetría por satélite óptico solo es posible en los bajos intermareales. Para el resto hacen falta ecosondas, o métodos indirectos como la inversión de la celeridad de las olas, que este curso no trata.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Andrade Amaya, C. y Thomas, Y. F. (1988). Sedimentos en suspensión e hidrodinámica al sureste del delta del río Magdalena, mar Caribe (Colombia). <em>Boletín Científico CIOH</em> 8, 27-34.</li>
+  <li>Vos, K., Harley, M. D., Splinter, K. D., Simmons, J. A. y Turner, I. L. (2019b). Sub-annual to multi-decadal shoreline variability from publicly available satellite imagery. <em>Coastal Engineering</em> 150, 160-174. doi:10.1016/j.coastaleng.2019.04.004.</li>
+  <li>Dogliotti, A. I., Ruddick, K. G., Nechad, B., Doxaran, D. y Knaeps, E. (2015). A single algorithm to retrieve turbidity from remotely-sensed data in all coastal and estuarine waters. <em>Remote Sensing of Environment</em> 156, 157-168.</li>
+  <li>Luijendijk, A., Hagenaars, G., Ranasinghe, R., Baart, F., Donchyts, G. y Aarninkhof, S. (2018). The state of the world's beaches. <em>Scientific Reports</em> 8, 6641.</li>
+  <li>Lyzenga, D. R. (1978). Passive remote sensing techniques for mapping water depth and bottom features. <em>Applied Optics</em> 17(3), 379-383.</li>
+  <li>Nechad, B., Ruddick, K. G. y Park, Y. (2010). Calibration and validation of a generic multisensor algorithm for mapping of total suspended matter in turbid waters. <em>Remote Sensing of Environment</em> 114, 854-866.</li>
+  <li>Stumpf, R. P., Holderied, K. y Sinclair, M. (2003). Determination of water depth with high-resolution satellite imagery over variable bottom types. <em>Limnology and Oceanography</em> 48(1, parte 2), 547-556.</li>
+  <li>Uninorte-CCCP (2021). <em>Estudios para implementación de acciones para mitigar los efectos por amenaza de tsunami y cambio climático en los municipios de Tumaco y Francisco Pizarro (Salahonda), Nariño. Informe final: documento científico-técnico de definición de obras o alternativas blandas y fuertes</em>. Universidad del Norte, CCCP y DIMAR, Tumaco. Licencia CC BY-NC-SA 4.0.</li>
+  <li>Vos, K., Splinter, K. D., Harley, M. D., Simmons, J. A. y Turner, I. L. (2019). CoastSat: a Google Earth Engine-enabled Python toolkit to extract shorelines from publicly available satellite imagery. <em>Environmental Modelling and Software</em> 122, 104528.</li>
+  <li>Caldwell, P. C., Merrifield, M. A. y Thompson, P. R. (2015). <em>Sea level measured by tide gauges from global oceans — the Joint Archive for Sea Level holdings (NCEI Accession 0019568)</em>, versión 5.5. NOAA National Centers for Environmental Information. Conjunto de datos, doi:10.7289/V5V40S7W. Series 303A (Tumaco, 1951-2018) y 085A (Buenaventura, 1953-2014).</li>
+  <li>DIMAR-CCCP (2006a). <em>Modelos de morfodinámica litoral para definir escenarios de vulnerabilidad ante amenazas naturales: bahía de Tumaco – delta del río Mira (Fase I de II)</em>. Informe técnico, Área de Modelado Integral de Zonas Costeras, Centro Control Contaminación del Pacífico, Tumaco.</li>
+</ul>
+<p class="nota">Las cifras atribuidas a Caldwell et al. (2015) son cálculos propios con sus series horarias (análisis armónico año a año, con mediana de los años buenos, y rangos entre pleamares y bajamares consecutivas). El programa se puede consultar: <a href="assets/codigo/analisis_mareas.py">analisis_mareas.py</a>. Las notas de calidad de las series advierten de desfases de reloj, huecos y cambios del nivel de referencia.</p>
+<p class="nota">Los informes DIMAR-CCCP (2006a y 2006b) no tienen paginación fija: se citan por sección, tabla y figura.</p>
+<p class="nota">En Uninorte-CCCP (2021), la página impresa coincide con la del PDF. Es una publicación institucional del CCCP y la DIMAR, con licencia CC BY-NC-SA 4.0. Restrepo y López (2008), Restrepo y Otero (2008), IDEAM (2007), Niño y Oviedo (2018) y Vargas (2015) se citan a través de ese informe. Páginas impresas respecto del PDF: Stumpf et al., PDF + 546; Nechad et al., PDF + 853; Dogliotti et al., PDF + 156; Lyzenga, PDF + 378. Vos et al. (2019) y Luijendijk et al. se citan por la página del PDF (artículos con número de artículo). Vos et al. (2019b) se cita por la página del manuscrito aceptado, no por la impresa. Xu (2006) para el MNDWI y Otsu (1979) se citan a través de Vos et al. De Vanhellemont y Ruddick (2018), Laignel et al. (2023) y Cavalli (2024) no se citan resultados concretos; se incluyen como lectura complementaria. La corrección de la línea por marea y la estadística del ejercicio 1 son derivaciones propias.</p>
+
+<div class="pie-mod"><a href="m18-instrumentacion.html">← 18 · Instrumentación</a><a href="m20-obras.html">20 · Obras costeras y sus efectos →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-lyzenga canvas');
+  const ska = document.getElementById('ly-ka'), skv = document.getElementById('ly-kv'), sr = document.getElementById('ly-r');
+  function dibujar() {
+    const Ka = +ska.value, Kv = +skv.value, ro = +sr.value, rc = 0.4, Rinf = 0.005;
+    document.getElementById('ly-ka-v').textContent = Ka.toFixed(2);
+    document.getElementById('ly-kv-v').textContent = Kv.toFixed(2);
+    document.getElementById('ly-r-v').textContent = ro.toFixed(2);
+    const zs = [], vc = [], vo = [], qc = [], qo = [];
+    for (let i = 0; i <= 200; i++) {
+      const z = 0.1 + 29.9 * i / 200; zs.push(z);
+      const ac = Rinf + rc * Math.exp(-2 * Ka * z), vcl = Rinf + rc * Math.exp(-2 * Kv * z);
+      const ao = Rinf + ro * Math.exp(-2 * Ka * z), vos = Rinf + ro * Math.exp(-2 * Kv * z);
+      vc.push(vcl); vo.push(vos);
+      qc.push(Math.log(1000 * ac) / Math.log(1000 * vcl)); qo.push(Math.log(1000 * ao) / Math.log(1000 * vos));
+    }
+    const esc = (q) => q.map((v) => 0.4 * (v - 0.9) / 0.6);   // reescala del cociente al eje de reflectancia
+    Curso.graf(cv, [
+      { x: zs, y: vc, nombre: 'R verde, fondo claro' },
+      { x: zs, y: vo, nombre: 'R verde, fondo oscuro', color: 2 },
+      { x: zs, y: esc(qc), nombre: 'cociente, claro', guiones: [6, 4] },
+      { x: zs, y: esc(qo), nombre: 'cociente, oscuro', color: 2, guiones: [6, 4] },
+    ], { xlim: [0, 30], ylim: [0, 0.42], xlab: 'profundidad (m)', ylab: 'reflectancia', aspecto: 0.48 });
+    // profundidad aparente del fondo oscuro con el método lineal calibrado en fondo claro
+    const z0 = 5, Rv = Rinf + ro * Math.exp(-2 * Kv * z0);
+    const zlin = Math.log(rc / (Rv - Rinf)) / (2 * Kv);
+    const iq = Math.round((z0 - 0.1) / 29.9 * 200), qob = qo[iq];
+    let zq = NaN; for (let i = 1; i < qc.length; i++) { if ((qc[i - 1] - qob) * (qc[i] - qob) <= 0) { zq = zs[i]; break; } }
+    document.getElementById('ly-lect').textContent =
+      `fondo oscuro a 5 m: el método de una banda (calibrado en arena) lo ubica a ${zlin.toFixed(1)} m; el cociente, a ${isNaN(zq) ? 'fuera de rango' : zq.toFixed(1) + ' m'}`;
+  }
+  [ska, skv, sr].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 · Geometría computacional y mallas · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">08 · Geometría computacional y mallas</div>
+  <ol>
+    <li><a href="#intro">La malla como parte del modelo</a></li>
+    <li><a href="#tipos">Tipos de malla y vocabulario</a></li>
+    <li><a href="#metricas">Transformación de coordenadas y métricas</a></li>
+    <li><a href="#generacion">Mallas estructuradas: TFI y generación elíptica</a></li>
+    <li><a href="#delaunay">Mallas no estructuradas y conectividad</a></li>
+    <li><a href="#calidad">Calidad de la malla y sus consecuencias</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 08</span><h1 id="intro">Geometría computacional y mallas</h1></div>
+
+<p class="lead">Hasta ahora los dominios han sido intervalos y rectángulos. Una bahía, un estuario o una plataforma continental tienen costas irregulares, islas y canales estrechos, y la malla es la forma en que el modelo "ve" esa geometría. La malla no es un detalle previo al cálculo: decide qué se resuelve y qué no, cuánto cuesta el modelo y cuánto error introduce la discretización. Este módulo presenta los tipos de malla, la transformación de coordenadas que permite usar diferencias finitas en dominios curvos, dos maneras de construir mallas estructuradas (interpolación transfinita y generación elíptica), las triangulaciones de Delaunay con su conectividad, y las medidas de calidad que más afectan la precisión.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Distinguir mallas estructuradas, por bloques, superpuestas y no estructuradas, y nombrar sus ventajas.</li>
+  <li>Transformar derivadas a coordenadas curvilíneas usando las métricas y el jacobiano de la transformación.</li>
+  <li>Construir una malla estructurada por interpolación transfinita y suavizarla con el sistema elíptico de Winslow.</li>
+  <li>Generar una triangulación de Delaunay, construir su conectividad (caras, dueño y vecino) y verificar la fórmula de Euler.</li>
+  <li>Medir la calidad de una malla (ortogonalidad, sesgo, ángulos, relación de aspecto) y explicar cómo afecta a cada método.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m04-diferencias-finitas.html">04</a> (diferencias en mallas no uniformes) y <a href="m05-sistemas.html">05</a> (iteraciones de punto).</p>
+</div>
+
+<h2 id="tipos">Tipos de malla y vocabulario</h2>
+<p>Una malla divide el dominio físico en <strong>celdas</strong> (o elementos) delimitadas por <strong>caras</strong> (aristas en 2D) que se unen en <strong>nodos</strong>. La <strong>conectividad</strong> dice qué nodos forman cada celda y qué celdas comparten cada cara. Ferziger y otros (2020, sec. 2.4, pp. 29-32) distinguen:</p>
+<ul>
+  <li><strong>Estructuradas:</strong> cada nodo se identifica por índices \((i, j)\) y sus vecinos son \((i \pm 1, j)\), \((i, j \pm 1)\). La conectividad es implícita, la matriz del sistema tiene una estructura regular y hay muchos solucionadores eficientes para ella. Su desventaja es que solo se adaptan a geometrías simples, y concentrar puntos en una zona los concentra también en zonas donde no hacen falta (p. 29).</li>
+  <li><strong>Por bloques:</strong> el dominio se divide en bloques, cada uno con su malla estructurada. Las interfaces pueden ser <em>conformes</em> (los nodos coinciden) o <em>no conformes</em>; cuando los bloques se superponen se habla de mallas compuestas o <em>quimera</em>, que intercambian información por interpolación (pp. 30-31).</li>
+  <li><strong>No estructuradas:</strong> triángulos, cuadriláteros, tetraedros, prismas o poliedros arbitrarios. Se adaptan a cualquier geometría y se refinan localmente con facilidad, pero la conectividad debe guardarse explícitamente y la matriz del sistema pierde su estructura regular (p. 32).</li>
+</ul>
+<p>Thompson y otros (1999, cap. 1, sec. 1.2) resumen el compromiso: las mallas no estructuradas son más fáciles de generar y adaptar, pero exigen estructuras de datos más complejas; las estructuradas representan mejor las condiciones de frontera normales y las direcciones dominantes, como la normal a una pared. Otros adjetivos describen la geometría de las celdas: cartesianas o curvilíneas, uniformes o no uniformes, ortogonales o no. Las <strong>mallas móviles</strong> cambian con el tiempo (por ejemplo, las coordenadas sigma que siguen la superficie libre, módulo 19), y el <strong>refinamiento adaptativo</strong> añade celdas donde la solución lo requiere.</p>
+<p>En oceanografía costera los tres tipos conviven. Los modelos regionales como ROMS usan mallas estructuradas curvilíneas ortogonales; Delft3D usa mallas curvilíneas y, en su versión más reciente, no estructuradas; los modelos de oleaje y de mareas de gran escala, como SWAN o ADCIRC, usan triángulos que siguen la costa y se refinan cerca de ella.</p>
+
+<h2 id="metricas">Transformación de coordenadas y métricas</h2>
+<p>La idea de las mallas estructuradas curvilíneas es que el dominio físico, de forma arbitraria, es la imagen de un rectángulo lógico en las coordenadas \((\xi, \eta)\), donde la malla es uniforme. Thompson y otros (1999, introducción) lo comparan con una esponja que se deforma para llenar la región: el programa trabaja siempre en el rectángulo, y la forma de la región entra en las ecuaciones a través de los coeficientes de la transformación. Si \(x = x(\xi, \eta)\), \(y = y(\xi, \eta)\), la regla de la cadena da</p>
+$$f_x = \frac{y_\eta f_\xi - y_\xi f_\eta}{J},\qquad f_y = \frac{-x_\eta f_\xi + x_\xi f_\eta}{J},\qquad J = x_\xi y_\eta - x_\eta y_\xi.$$
+<p>Las derivadas \(x_\xi\), \(x_\eta\), \(y_\xi\), \(y_\eta\) son las <strong>métricas</strong> y \(J\) es el <strong>jacobiano</strong>, el área de la celda en unidades del rectángulo lógico. Si \(J\) cambia de signo, la malla se dobla sobre sí misma y la transformación deja de ser invertible. Las relaciones de transformación generales están en Thompson y otros (1999, cap. 2). El bloque las deduce con SymPy y las usa en una malla polar.</p>
+
+<div class="py" data-titulo="derivadas en coordenadas curvilíneas"><textarea>
+import numpy as np, sympy as sp
+
+# 1. deducción simbólica: invertir la matriz jacobiana de la transformación
+xi, eta = sp.symbols("xi eta")
+x = sp.Function("x")(xi, eta); y = sp.Function("y")(xi, eta)
+Jm = sp.Matrix([[x.diff(xi), x.diff(eta)], [y.diff(xi), y.diff(eta)]])
+inv = sp.simplify(Jm.inv())           # [[ξ_x, ξ_y], [η_x, η_y]]
+J = sp.simplify(Jm.det())
+print("J =", J)
+print("ξ_x =", sp.simplify(inv[0, 0]*J), "/ J;   η_x =", sp.simplify(inv[1, 0]*J), "/ J")
+
+# 2. comprobación numérica en un cuarto de anillo: ξ radial, η angular
+f  = lambda x, y: np.sin(x)*np.cos(y)
+fx = lambda x, y: np.cos(x)*np.cos(y)
+print("\n  N    error máx de f_x    J mín     J máx")
+errores = []
+for N in (10, 20, 40, 80):
+    d = 1/N; XI, ETA = np.meshgrid(np.linspace(0, 1, N + 1), np.linspace(0, 1, N + 1), indexing="ij")
+    r, th = 1 + XI, 0.5*np.pi*ETA
+    X, Y = r*np.cos(th), r*np.sin(th)
+    Dxi  = lambda A: (A[2:, 1:-1] - A[:-2, 1:-1])/(2*d)       # diferencias centradas en el rectángulo lógico
+    Deta = lambda A: (A[1:-1, 2:] - A[1:-1, :-2])/(2*d)
+    x_xi, x_eta, y_xi, y_eta = Dxi(X), Deta(X), Dxi(Y), Deta(Y)
+    Jn = x_xi*y_eta - x_eta*y_xi
+    F = f(X, Y)
+    Fx = (y_eta*Dxi(F) - y_xi*Deta(F))/Jn
+    e = np.max(abs(Fx - fx(X[1:-1, 1:-1], Y[1:-1, 1:-1]))); errores.append(e)
+    print(f"{N:4d}     {e:.3e}       {Jn.min():.3f}    {Jn.max():.3f}")
+errores = np.array(errores)
+print("orden observado:", np.round(np.log2(errores[:-1]/errores[1:]), 2))
+</textarea></div>
+<p>SymPy recupera \(\xi_x = y_\eta/J\) y \(\eta_x = -y_\xi/J\). En la malla polar el jacobiano es positivo y varía con el radio, y la derivada transformada converge con orden 2, el de las diferencias centradas en el rectángulo lógico. El costo es que cada derivada en coordenadas físicas involucra las dos direcciones lógicas: el laplaciano en coordenadas curvilíneas no ortogonales tiene derivadas cruzadas \(f_{\xi\eta}\), y su molécula pasa de cinco a nueve puntos.</p>
+
+<h2 id="generacion">Mallas estructuradas: TFI y generación elíptica</h2>
+<p>Construir la transformación es el problema de generar la malla. Se fijan los puntos en las cuatro fronteras y se llena el interior. La forma más directa es la <strong>interpolación transfinita</strong> (TFI): se interpola en una dirección entre dos fronteras opuestas, se interpola en la otra entre las otras dos, y se resta el producto tensorial de las esquinas para no contarlas dos veces (Thompson y otros, 1999, cap. 3, ec. 3.9). En 2D, con interpolación lineal,</p>
+$$\mathbf{X}(s, t) = (1 - s)\mathbf{X}(0, t) + s\mathbf{X}(1, t) + (1 - t)\mathbf{X}(s, 0) + t\mathbf{X}(s, 1) - \text{[término bilineal de las cuatro esquinas]}.$$
+<p>La TFI es rápida y respeta los puntos de todas las fronteras, pero no controla el sesgo de las celdas, y con fronteras cóncavas la malla puede salirse del dominio o doblarse (Thompson y otros, 1999, introducción). La alternativa es resolver una EDP elíptica: se pide que las coordenadas lógicas \(\xi\) y \(\eta\) sean funciones <strong>armónicas</strong> de \(x\) e \(y\). Invirtiendo los papeles, para que las incógnitas sean \(x\) e \(y\), queda el sistema cuasilineal de Winslow,</p>
+$$a_{22}\,\mathbf{x}_{\xi\xi} - 2a_{12}\,\mathbf{x}_{\xi\eta} + a_{11}\,\mathbf{x}_{\eta\eta} = 0,\qquad a_{11} = x_\xi^2 + y_\xi^2,\quad a_{12} = x_\xi x_\eta + y_\xi y_\eta,\quad a_{22} = x_\eta^2 + y_\eta^2$$
+<p>(Thompson y otros, 1999, cap. 4, sec. 4.2.3.1). El laplaciano es un suavizador: las mallas de Laplace son las más suaves posibles, y la malla de TFI es un buen valor inicial para iterar (introducción). El bloque lo aplica a una costa con una ensenada estrecha, con los puntos de la costa repartidos uniformemente en longitud de arco.</p>
+
+<div class="py" data-titulo="TFI y suavizado elíptico de Winslow para una costa con ensenada"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+def fronteras(N, M, prof, ancho=0.06):
+    u = np.linspace(0, 1, 4000)
+    xc, yc = 4*u, -prof*np.exp(-((u - 0.5)/ancho)**2)                  # costa con una ensenada
+    L = np.r_[0, np.cumsum(np.hypot(np.diff(xc), np.diff(yc)))]; L /= L[-1]
+    s, t = np.linspace(0, 1, N + 1), np.linspace(0, 1, M + 1)
+    costa = np.c_[np.interp(s, L, xc), np.interp(s, L, yc)]              # puntos uniformes en longitud de arco
+    return costa, np.c_[4*s, 2 + 0*s], np.c_[0*t, 2*t], np.c_[4 + 0*t, 2*t]
+
+def tfi(abajo, arriba, izq, der):
+    s = np.linspace(0, 1, len(abajo))[:, None]; t = np.linspace(0, 1, len(izq))[None, :]
+    P = []
+    for k in range(2):
+        U = (1 - s)*izq[None, :, k] + s*der[None, :, k]
+        V = (1 - t)*abajo[:, None, k] + t*arriba[:, None, k]
+        UV = (1 - s)*(1 - t)*abajo[0, k] + s*(1 - t)*abajo[-1, k] + (1 - s)*t*arriba[0, k] + s*t*arriba[-1, k]
+        P.append(U + V - UV)
+    return P
+
+def winslow(X, Y, iteraciones):
+    X, Y = X.copy(), Y.copy()
+    for _ in range(iteraciones):
+        x_xi = (X[2:, 1:-1] - X[:-2, 1:-1])/2; x_eta = (X[1:-1, 2:] - X[1:-1, :-2])/2
+        y_xi = (Y[2:, 1:-1] - Y[:-2, 1:-1])/2; y_eta = (Y[1:-1, 2:] - Y[1:-1, :-2])/2
+        a22, a12, a11 = x_eta**2 + y_eta**2, x_xi*x_eta + y_xi*y_eta, x_xi**2 + y_xi**2
+        for A in (X, Y):
+            cruz = (A[2:, 2:] - A[2:, :-2] - A[:-2, 2:] + A[:-2, :-2])/4
+            A[1:-1, 1:-1] = (a22*(A[2:, 1:-1] + A[:-2, 1:-1]) + a11*(A[1:-1, 2:] + A[1:-1, :-2]) - 2*a12*cruz)/(2*(a11 + a22))
+    return X, Y
+
+def calidad(X, Y):
+    """Celdas inválidas (algún jacobiano de esquina ≤ 0) y desviación del ángulo recto en la esquina (i, j)."""
+    cr = lambda u, v: u[..., 0]*v[..., 1] - u[..., 1]*v[..., 0]
+    a = np.stack([X[1:, :-1] - X[:-1, :-1], Y[1:, :-1] - Y[:-1, :-1]], -1)
+    b = np.stack([X[:-1, 1:] - X[:-1, :-1], Y[:-1, 1:] - Y[:-1, :-1]], -1)
+    c = np.stack([X[1:, 1:] - X[1:, :-1], Y[1:, 1:] - Y[1:, :-1]], -1)
+    d = np.stack([X[1:, 1:] - X[:-1, 1:], Y[1:, 1:] - Y[:-1, 1:]], -1)
+    malas = (np.minimum.reduce([cr(a, b), cr(a, c), cr(d, b), cr(d, c)]) <= 0).sum()
+    cosang = np.sum(a*b, -1)/np.linalg.norm(a, axis=-1)/np.linalg.norm(b, axis=-1)
+    dev = abs(90 - np.degrees(np.arccos(np.clip(cosang, -1, 1))))
+    return malas, dev.mean(), np.percentile(dev, 95)
+
+fig, ax = plt.subplots(2, 2, figsize=(10, 6))
+for fila, prof in enumerate((1.0, 2.0)):
+    X0, Y0 = tfi(*fronteras(40, 20, prof))
+    print(f"ensenada de profundidad {prof}:   iteraciones   celdas inválidas   desviación media   percentil 95")
+    for it in (0, 20, 100, 500, 2000):
+        X, Y = winslow(X0, Y0, it)
+        m, dm, d95 = calidad(X, Y)
+        print(f"{'TFI' if it == 0 else 'Winslow':>30s} {it:5d}        {m:5d}            {dm:5.1f}°          {d95:5.1f}°")
+        if it in (0, 2000):
+            a_ = ax[fila, 0 if it == 0 else 1]
+            a_.plot(X, Y, "k", lw=0.4); a_.plot(X.T, Y.T, "k", lw=0.4); a_.set_aspect("equal")
+            a_.set_title(f"{'TFI' if it == 0 else 'Winslow, 2000 iteraciones'} (prof. {prof})", fontsize=9)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Con la ensenada moderada (profundidad 1), la TFI ya es válida, pero muy sesgada: la desviación media del ángulo recto es de 21° y el 5 % de las esquinas se desvía más de 69°. Winslow reduce esos valores a 7.9° y 28°. Con la ensenada profunda (profundidad 2), la TFI dobla la malla: 12 celdas inválidas y una desviación media de 36°. El suavizado reduce la desviación media a 11.5°, pero quedan entre 4 y 8 celdas inválidas junto a las esquinas agudas de la boca de la ensenada, donde la propia frontera discreta obliga a celdas no convexas. Ahí la solución es repartir mejor los puntos de la frontera o dividir el dominio en bloques. Las iteraciones de punto que usa el bloque son lentas (cientos); Thompson y otros (1999, cap. 4, algoritmo 1) resuelven el sistema por iteraciones de Picard con un solucionador lineal completo y obtienen una malla suficientemente convergida en unas diez.</p>
+
+<div class="demo" id="demo-malla">
+  <div class="t">Malla de una costa con ensenada: interpolación transfinita seguida de suavizado de Winslow</div>
+  <canvas width="700" height="360"></canvas>
+  <div class="ctl">
+    <label>profundidad de la ensenada <input type="range" id="dm2-p" min="0" max="2.2" step="0.1" value="1.6"> <span id="dm2-p-v"></span></label>
+    <label>iteraciones de Winslow <input type="range" id="dm2-i" min="0" max="600" step="10" value="0"> <span id="dm2-i-v"></span></label>
+  </div>
+  <div class="lect" id="dm2-lect"></div>
+</div>
+
+<h2 id="delaunay">Mallas no estructuradas y conectividad</h2>
+<p>Dado un conjunto de puntos, hay muchas maneras de unirlos en triángulos. La <strong>triangulación de Delaunay</strong> es la única en la que el círculo circunscrito a cada triángulo no contiene ningún otro punto, y es la dual del diagrama de Voronoi, que asigna a cada punto la región del plano más cercana a él que a cualquier otro (Thompson y otros, 1999, cap. 16, sec. 16.2). En 2D, el criterio del círculo equivale a la propiedad equiangular: en cada cuadrilátero convexo formado por dos triángulos, la diagonal elegida maximiza el menor de los seis ángulos (Sibson, 1978, citado por Thompson y otros). Los triángulos muy agudos aumentan el error de interpolación y empeoran el condicionamiento, así que la propiedad importa. Los generadores reales combinan Delaunay con la inserción de puntos o con el avance de un frente desde la frontera (caps. 16-18).</p>
+<p>En una malla no estructurada la conectividad se guarda explícitamente. Para volúmenes finitos, lo esencial es la lista de caras: cada cara interior separa una celda <strong>dueña</strong> y una <strong>vecina</strong>, y su normal apunta de la dueña a la vecina; las caras de frontera solo tienen dueña. Con esa lista, los flujos se calculan con un solo recorrido por las caras, sumando a la dueña y restando a la vecina (Moukalled y otros, 2016, sec. 6.4.1, pp. 149-150). Una comprobación útil es la fórmula de Euler para una malla plana sin huecos: nodos − aristas + triángulos = 1.</p>
+
+<div class="py" data-titulo="Delaunay, el criterio del círculo y la conectividad"><textarea>
+import numpy as np
+from scipy.spatial import Delaunay
+
+rng = np.random.default_rng(3)
+def angulo_minimo(P, T):
+    A, B, C = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]
+    def ang(u, v, w):
+        a, b = v - u, w - u
+        return np.degrees(np.arccos(np.clip(np.sum(a*b, 1)/np.linalg.norm(a, axis=1)/np.linalg.norm(b, axis=1), -1, 1)))
+    return np.minimum.reduce([ang(A, B, C), ang(B, C, A), ang(C, A, B)])
+
+def violan_circulo(P, T):
+    n = 0
+    for A, B, C in P[T]:
+        d = 2*(A[0]*(B[1] - C[1]) + B[0]*(C[1] - A[1]) + C[0]*(A[1] - B[1]))
+        ux = ((A@A)*(B[1] - C[1]) + (B@B)*(C[1] - A[1]) + (C@C)*(A[1] - B[1]))/d
+        uy = ((A@A)*(C[0] - B[0]) + (B@B)*(A[0] - C[0]) + (C@C)*(B[0] - A[0]))/d
+        r = np.hypot(A[0] - ux, A[1] - uy)
+        n += np.any(np.hypot(P[:, 0] - ux, P[:, 1] - uy) < r*(1 - 1e-9))
+    return n
+
+# retícula de 20 × 20 puntos con los interiores perturbados
+n = 20
+I, J = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
+P = np.c_[I.ravel(), J.ravel()].astype(float)/(n - 1)
+interior = (I.ravel() > 0) & (I.ravel() < n - 1) & (J.ravel() > 0) & (J.ravel() < n - 1)
+P[interior] += 0.25/(n - 1)*rng.uniform(-1, 1, (interior.sum(), 2))
+
+T_del = Delaunay(P).simplices
+k = lambda i, j: i*n + j                                       # alternativa: siempre la misma diagonal
+T_fija = np.array([t for i in range(n - 1) for j in range(n - 1)
+                   for t in ([k(i, j), k(i+1, j), k(i+1, j+1)], [k(i, j), k(i+1, j+1), k(i, j+1)])])
+for nombre, T in (("Delaunay", T_del), ("diagonal fija", T_fija)):
+    a = angulo_minimo(P, T)
+    print(f"{nombre:14s}: {len(T)} triángulos, ángulo mínimo {a.min():5.1f}°, mediana {np.median(a):5.1f}°, "
+          f"triángulos que violan el criterio del círculo: {violan_circulo(P, T)}")
+
+# conectividad: caras (aristas) con dueño y vecino
+caras = {}
+for c, t in enumerate(T_del):
+    for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+        caras.setdefault((min(a, b), max(a, b)), []).append(c)
+interiores = {e: v for e, v in caras.items() if len(v) == 2}
+frontera = {e: v for e, v in caras.items() if len(v) == 1}
+print(f"\nnodos {len(P)}, aristas {len(caras)} ({len(interiores)} interiores, {len(frontera)} de frontera), triángulos {len(T_del)}")
+print(f"fórmula de Euler: nodos - aristas + triángulos = {len(P) - len(caras) + len(T_del)}")
+e, (dueno, vecino) = next(iter(interiores.items()))
+print(f"ejemplo: la arista entre los nodos {e} tiene dueña {dueno} y vecina {vecino}")
+</textarea></div>
+<p>Con los mismos 400 puntos, Delaunay da un ángulo mínimo de 21.6° y ningún triángulo viola el criterio del círculo; la triangulación con la diagonal fija tiene el mismo número de triángulos, un ángulo mínimo de 14.5° y 358 triángulos que lo violan. La malla tiene 400 nodos, 1121 aristas (1045 interiores y 76 de frontera, 19 por lado) y 722 triángulos, y la fórmula de Euler da 1.</p>
+
+<h2 id="calidad">Calidad de la malla y sus consecuencias</h2>
+<p>La calidad de una malla se mide celda a celda. Las medidas más usadas son:</p>
+<ul>
+  <li><strong>Ortogonalidad.</strong> En volúmenes finitos lo que importa no es el ángulo de las esquinas, sino el ángulo \(\theta\) entre la línea que une los centros de dos celdas vecinas y la normal a su cara común. Si es grande, la aproximación del flujo difusivo pierde precisión y la convergencia se dificulta (Ferziger y otros, 2020, sec. 12.3, pp. 469-470). Moukalled y otros (2016, sec. 8.6) tratan la corrección de no ortogonalidad.</li>
+  <li><strong>Sesgo.</strong> La distancia entre el centro de la cara \(k\) y el punto \(k'\) donde la línea entre centros la atraviesa, relativa al tamaño de la cara. Si es grande, el valor en \(k'\) no representa el promedio de la cara y la integral del flujo pierde el segundo orden (p. 469).</li>
+  <li><strong>Relación de aspecto.</strong> La razón entre la longitud mayor y la menor de la celda. Las celdas muy alargadas son legítimas donde la solución varía en una sola dirección (capas límite, la vertical del océano), pero empeoran la convergencia de algunos solucionadores iterativos (Ferziger y otros, 2020, p. 155).</li>
+  <li><strong>Suavidad o razón de crecimiento.</strong> El cambio del tamaño entre celdas vecinas. Thompson y otros (1999, cap. 32, ec. 32.9) muestran que, si la malla se obtiene de una función de distribución suave fija, la diferencia centrada sigue siendo de segundo orden aunque no sea uniforme; un salto brusco de tamaño, en cambio, introduce un error de primer orden en ese punto (módulo 04).</li>
+  <li><strong>Ángulos de los triángulos.</strong> Los triángulos aplanados, con un ángulo cercano a 0° o a 180°, dan malas aproximaciones del gradiente y pueden hacer oscilar la solución; el remedio usual es imponer el criterio de Delaunay y usar capas de prismas junto a las paredes (Ferziger y otros, 2020, p. 471).</li>
+</ul>
+<p>El bloque genera una malla triangular para una costa con un cabo y una ensenada, como en la práctica del módulo, y mide sus ángulos, su no ortogonalidad y su sesgo en el sentido de Ferziger.</p>
+
+<div class="py" data-titulo="malla triangular de una costa y su calidad"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.spatial import Delaunay
+from matplotlib.path import Path
+
+h = 4/80                                                      # tamaño objetivo de las aristas
+s = np.linspace(0, 1, 81)[:-1]
+cx, cy = 4*s, 0.6*np.exp(-((s - 0.3)/0.06)**2) - 0.8*np.exp(-((s - 0.7)/0.05)**2) + 0.1*np.sin(9*np.pi*s)
+def lado(p, q):
+    m = max(1, int(round(np.hypot(*(q - p))/h)))
+    return p + np.linspace(0, 1, m + 1)[:-1, None]*(q - p)
+borde = np.r_[np.c_[cx, cy], lado(np.array([4.0, 0.0]), np.array([4.0, 2.0])),
+              lado(np.array([4.0, 2.0]), np.array([0.0, 2.0])), lado(np.array([0.0, 2.0]), np.array([0.0, cy[0]]))]
+camino = Path(borde)
+gx, gy = np.meshgrid(np.arange(0, 4, h), np.arange(-1, 2, h*np.sqrt(3)/2))
+gx = gx + (np.arange(gx.shape[0])[:, None] % 2)*h/2           # puntos interiores en retícula triangular
+Q = np.c_[gx.ravel(), gy.ravel()]
+dist = np.min(np.hypot(Q[:, None, 0] - borde[None, :, 0], Q[:, None, 1] - borde[None, :, 1]), axis=1)
+Q = Q[camino.contains_points(Q) & (dist > 0.6*h)]
+P = np.r_[borde, Q]
+T = Delaunay(P).simplices
+T = T[camino.contains_points(P[T].mean(1))]                    # se descartan los triángulos fuera del agua
+cen = P[T].mean(1)
+
+caras = {}
+for c, t in enumerate(T):
+    for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+        caras.setdefault((min(a, b), max(a, b)), []).append(c)
+no_ort, sesgo = [], []
+for (a, b), v in caras.items():
+    if len(v) != 2: continue
+    o, nb = v; t = P[b] - P[a]; nrm = np.array([t[1], -t[0]])/np.linalg.norm(t)
+    d = cen[nb] - cen[o]
+    no_ort.append(np.degrees(np.arccos(min(1.0, abs(d @ nrm)/np.linalg.norm(d)))))
+    s_ = np.linalg.solve(np.c_[d, -t], P[a] - cen[o])          # punto k' donde la línea entre centros corta la cara
+    sesgo.append(np.linalg.norm(P[a] + s_[1]*t - 0.5*(P[a] + P[b]))/np.linalg.norm(t))
+no_ort, sesgo = np.array(no_ort), np.array(sesgo)
+
+A, B, C = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]
+ang = lambda u, v, w: np.degrees(np.arccos(np.sum((v - u)*(w - u), 1)/np.linalg.norm(v - u, axis=1)/np.linalg.norm(w - u, axis=1)))
+amin = np.minimum.reduce([ang(A, B, C), ang(B, C, A), ang(C, A, B)])
+print(f"{len(P)} nodos, {len(T)} triángulos")
+print(f"ángulo mínimo: peor {amin.min():.1f}°, mediana {np.median(amin):.1f}°, triángulos con algún ángulo < 30°: {np.mean(amin < 30)*100:.1f} %")
+print(f"no ortogonalidad: mediana {np.median(no_ort):.1f}°, máximo {no_ort.max():.1f}°")
+print(f"sesgo |k - k'|/|cara|: mediana {np.median(sesgo):.3f}, máximo {sesgo.max():.3f}")
+
+fig, ax = plt.subplots(1, 2, figsize=(11, 3.6))
+ax[0].triplot(P[:, 0], P[:, 1], T, lw=0.3, color="k"); ax[0].set_aspect("equal"); ax[0].set_title("malla")
+ax[1].hist(amin, bins=40); ax[1].set_xlabel("ángulo mínimo de cada triángulo (°)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Los triángulos interiores, generados sobre una retícula triangular, son casi equiláteros: la mediana del ángulo mínimo es de 60° y la mediana de la no ortogonalidad y del sesgo es 0. Los problemas se concentran en la transición entre los puntos de la costa y los interiores: allí está el 0.5 % de triángulos con algún ángulo menor de 30°, el peor (2.5°), una no ortogonalidad de hasta 81.5° y un sesgo de hasta la mitad de la cara. Es una regla general: la calidad se pierde junto a las fronteras, que es justamente donde suelen estar los gradientes fuertes. Los generadores de mallas dedican la mayor parte de su esfuerzo a esa zona, con suavizado, intercambio de diagonales y capas de celdas que siguen la frontera (Thompson y otros, 1999, cap. 17).</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Malla estirada hacia una pared</span>
+<p>Una malla vertical se concentra cerca del fondo con \(x(\xi) = 1 - \tanh(\beta(1 - \xi))/\tanh\beta\), \(\xi \in [0, 1]\). Calcula la razón de crecimiento máxima entre celdas vecinas para \(\beta = 1, 2, 3\) con 40 celdas, y comprueba que la derivada centrada de \(e^{x}\) mantiene el orden 2 al refinar con \(\beta\) fijo.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import numpy as np
+dist = lambda xi, b: 1 - np.tanh(b*(1 - xi))/np.tanh(b)
+for b in (1, 2, 3):
+    x = dist(np.linspace(0, 1, 41), b); dx = np.diff(x)
+    err = []
+    for N in (40, 80, 160, 320):
+        x = dist(np.linspace(0, 1, N + 1), b)
+        dm, dp = x[1:-1] - x[:-2], x[2:] - x[1:-1]
+        d = (np.exp(x[2:]) - np.exp(x[:-2]))/(dm + dp)        # diferencia centrada en malla no uniforme
+        err.append(np.max(abs(d - np.exp(x[1:-1]))))
+    err = np.array(err)
+    print(f"β = {b}: celda menor {dx.min():.4f}, mayor {dx.max():.4f}, razón de crecimiento máx {np.max(dx[1:]/dx[:-1]):.3f}; "
+          f"órdenes {np.round(np.log2(err[:-1]/err[1:]), 2)}")
+</textarea></div>
+<p>La razón de crecimiento crece con \(\beta\), pero el orden se mantiene cerca de 2, como predice Thompson y otros (1999, ec. 32.9): con una función de distribución suave fija, al refinar las celdas vecinas tienden a tener el mismo tamaño.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Una placa con un agujero</span>
+<p>Construye una malla tipo O alrededor de un cilindro de radio 0.5 dentro de un dominio circular de radio 5, con 64 puntos en el ángulo y 32 en el radio, primero con espaciado radial uniforme y luego geométrico (cada celda 10 % mayor que la anterior). Compara la relación de aspecto de la primera y la última capa de celdas y la desviación de la ortogonalidad.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+Nth, Nr = 64, 32
+th = np.linspace(0, 2*np.pi, Nth + 1)
+for nombre, r in (("uniforme", np.linspace(0.5, 5, Nr + 1)),
+                  ("geométrico", 0.5 + 4.5*(1.1**np.arange(Nr + 1) - 1)/(1.1**Nr - 1))):
+    dr = np.diff(r); rc = 0.5*(r[1:] + r[:-1]); ds = rc*(2*np.pi/Nth)
+    ar = np.maximum(dr, ds)/np.minimum(dr, ds)
+    R, TH = np.meshgrid(r, th, indexing="ij"); X, Y = R*np.cos(TH), R*np.sin(TH)
+    a = np.stack([X[1:, :-1] - X[:-1, :-1], Y[1:, :-1] - Y[:-1, :-1]], -1)
+    b = np.stack([X[:-1, 1:] - X[:-1, :-1], Y[:-1, 1:] - Y[:-1, :-1]], -1)
+    dev = abs(90 - np.degrees(np.arccos(np.sum(a*b, -1)/np.linalg.norm(a, axis=-1)/np.linalg.norm(b, axis=-1))))
+    print(f"{nombre:10s}: primera capa dr = {dr[0]:.4f}, AR {ar[0]:.2f};  última capa dr = {dr[-1]:.4f}, AR {ar[-1]:.2f};  "
+          f"desviación máx de la ortogonalidad {dev.max():.1f}°")
+</textarea></div>
+<p>La malla polar es ortogonal: la desviación es la del ángulo de cada celda finita, que tiende a cero al refinar en el ángulo. Con espaciado uniforme, las celdas son alargadas en la dirección angular lejos del cilindro y en la radial junto a él; el espaciado geométrico concentra puntos junto a la pared, donde están los gradientes (la primera celda pasa de 0.14 a 0.022), y lleva la relación de aspecto de la última capa a 1.09. Es el tipo de malla que se usa para el flujo alrededor de un pilote o una isla circular.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Ferziger, J. H., Perić, M. y Street, R. L. (2020). <em>Computational Methods for Fluid Dynamics</em>, 4.ª ed. Springer, Cham. Secs. 2.4 y 12.3.</li>
+  <li>Moukalled, F., Mangani, L. y Darwish, M. (2016). <em>The Finite Volume Method in Computational Fluid Dynamics</em>. Springer, Cham. Caps. 6 y 8.</li>
+  <li>Thompson, J. F., Soni, B. K. y Weatherill, N. P. (Eds.) (1999). <em>Handbook of Grid Generation</em>. CRC Press, Boca Raton. Introducción y caps. 1-4, 16, 17 y 32.</li>
+</ul>
+
+<div class="pie-mod"><a href="m07-adveccion.html">← 07 · Advección y transporte</a><a href="m09-volumenes-finitos.html">09 · Volúmenes finitos →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-malla canvas');
+  const sp = document.getElementById('dm2-p'), si = document.getElementById('dm2-i');
+  const N = 40, M = 20;
+  function fronteras(prof) {
+    const n = 4000, xc = [], yc = [], L = [0];
+    for (let k = 0; k < n; k++) { const u = k / (n - 1); xc.push(4 * u); yc.push(-prof * Math.exp(-(((u - 0.5) / 0.06) ** 2))); }
+    for (let k = 1; k < n; k++) L.push(L[k - 1] + Math.hypot(xc[k] - xc[k - 1], yc[k] - yc[k - 1]));
+    const Lt = L[n - 1], ab = [];
+    let k = 0;
+    for (let i = 0; i <= N; i++) {
+      const s = (i / N) * Lt;
+      while (k < n - 2 && L[k + 1] < s) k++;
+      const w = (s - L[k]) / (L[k + 1] - L[k] || 1);
+      ab.push([xc[k] + w * (xc[k + 1] - xc[k]), yc[k] + w * (yc[k + 1] - yc[k])]);
+    }
+    return ab;
+  }
+  function malla(prof, it) {
+    const ab = fronteras(prof), X = [], Y = [];
+    for (let i = 0; i <= N; i++) {
+      X.push([]); Y.push([]);
+      const s = i / N;
+      for (let j = 0; j <= M; j++) {
+        const t = j / M;
+        const izq = [0, 2 * t], der = [4, 2 * t], arr = [4 * s, 2];
+        const c00 = ab[0], c10 = ab[N], c01 = [0, 2], c11 = [4, 2];
+        const f = (q) => (1 - s) * izq[q] + s * der[q] + (1 - t) * ab[i][q] + t * arr[q]
+          - ((1 - s) * (1 - t) * c00[q] + s * (1 - t) * c10[q] + (1 - s) * t * c01[q] + s * t * c11[q]);
+        X[i].push(f(0)); Y[i].push(f(1));
+      }
+    }
+    for (let k = 0; k < it; k++) {
+      const Xn = X.map((r) => r.slice()), Yn = Y.map((r) => r.slice());
+      for (let i = 1; i < N; i++) for (let j = 1; j < M; j++) {
+        const xx = (X[i + 1][j] - X[i - 1][j]) / 2, xe = (X[i][j + 1] - X[i][j - 1]) / 2;
+        const yx = (Y[i + 1][j] - Y[i - 1][j]) / 2, ye = (Y[i][j + 1] - Y[i][j - 1]) / 2;
+        const a22 = xe * xe + ye * ye, a12 = xx * xe + yx * ye, a11 = xx * xx + yx * yx;
+        for (const [A, An] of [[X, Xn], [Y, Yn]]) {
+          const cr = (A[i + 1][j + 1] - A[i + 1][j - 1] - A[i - 1][j + 1] + A[i - 1][j - 1]) / 4;
+          An[i][j] = (a22 * (A[i + 1][j] + A[i - 1][j]) + a11 * (A[i][j + 1] + A[i][j - 1]) - 2 * a12 * cr) / (2 * (a11 + a22));
+        }
+      }
+      for (let i = 1; i < N; i++) for (let j = 1; j < M; j++) { X[i][j] = Xn[i][j]; Y[i][j] = Yn[i][j]; }
+    }
+    return [X, Y];
+  }
+  function dibujar() {
+    const prof = +sp.value, it = +si.value;
+    document.getElementById('dm2-p-v').textContent = prof.toFixed(1);
+    document.getElementById('dm2-i-v').textContent = it;
+    const [X, Y] = malla(prof, it), series = [];
+    let malas = 0, dev = 0, nd = 0;
+    const cr = (ax, ay, bx, by) => ax * by - ay * bx;
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
+      const ax = X[i + 1][j] - X[i][j], ay = Y[i + 1][j] - Y[i][j], bx = X[i][j + 1] - X[i][j], by = Y[i][j + 1] - Y[i][j];
+      const cx = X[i + 1][j + 1] - X[i + 1][j], cy = Y[i + 1][j + 1] - Y[i + 1][j], dx = X[i + 1][j + 1] - X[i][j + 1], dy = Y[i + 1][j + 1] - Y[i][j + 1];
+      if (Math.min(cr(ax, ay, bx, by), cr(ax, ay, cx, cy), cr(dx, dy, bx, by), cr(dx, dy, cx, cy)) <= 0) malas++;
+      const c = (ax * bx + ay * by) / Math.hypot(ax, ay) / Math.hypot(bx, by);
+      dev += Math.abs(90 - Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI); nd++;
+    }
+    for (let i = 0; i <= N; i++) series.push({ x: X[i], y: Y[i], color: 0, ancho: 0.8 });
+    for (let j = 0; j <= M; j++) series.push({ x: X.map((r) => r[j]), y: Y.map((r) => r[j]), color: 0, ancho: 0.8 });
+    Curso.graf(cv, series, { xlim: [-0.1, 4.1], ylim: [-2.4, 2.1], xlab: 'x', ylab: 'y', aspecto: 1 });
+    document.getElementById('dm2-lect').textContent =
+      `${it === 0 ? 'TFI' : 'Winslow'} · celdas inválidas: ${malas} · desviación media del ángulo recto: ${(dev / nd).toFixed(1)}°`;
+  }
+  [sp, si].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

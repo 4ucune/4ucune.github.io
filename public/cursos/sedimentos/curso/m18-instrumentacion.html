@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18 · Instrumentación · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">18 · Instrumentación</div>
+  <ol>
+    <li><a href="#intro">Medir el sedimento</a></li>
+    <li><a href="#muestras">Muestras directas</a></li>
+    <li><a href="#optica">Retrodispersión óptica (OBS)</a></li>
+    <li><a href="#laser">Difracción láser (LISST)</a></li>
+    <li><a href="#acustica">Retrodispersión acústica</a></li>
+    <li><a href="#adv">Velocímetros y turbulencia</a></li>
+    <li><a href="#campana">Diseñar una campaña</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 18</span><h1 id="intro">Instrumentación</h1></div>
+
+<p class="lead">Todo el curso descansa en mediciones: los perfiles de Rouse se probaron con concentraciones medidas, las fórmulas de transporte se calibraron con datos y los modelos se validan con levantamientos. Este módulo abre el bloque de observación con los instrumentos que miden el sedimento en suspensión y el flujo que lo mueve. Ningún sensor mide directamente la concentración de masa: todos miden otra cosa (luz, sonido, difracción) que depende también del tamaño, la forma y la composición de las partículas. Entender esa dependencia es la diferencia entre un dato y un número.</p>
+
+<h2 id="muestras">Muestras directas</h2>
+<p>La única medición directa de la concentración de masa es la gravimétrica: tomar una muestra de agua, filtrarla, secar el filtro y pesarlo. Es la referencia con la que se calibran todos los demás instrumentos. Sus limitaciones son prácticas: cada muestra es un punto en el espacio y el tiempo, y como la concentración varía mucho en ambos, el muestreo tiende a perder la variabilidad. Por eso Gartner (2004, p. 169) busca alternativas en un estuario donde las muestras "submuestrean" la naturaleza muy variable del sedimento en suspensión. Las muestras siguen siendo indispensables, pero como calibración, no como serie de datos.</p>
+
+<h2 id="optica">Retrodispersión óptica (OBS)</h2>
+<p>El sensor de retrodispersión óptica (OBS, por <em>optical backscatter sensor</em>) se desarrolló hace más de 25 años para estudiar el transporte de arena en la zona de rompientes. Ilumina el agua con luz infrarroja cercana y mide la luz que las partículas devuelven. La señal depende sobre todo del área iluminada de las partículas, que a diámetro constante es proporcional a la concentración (Downing, 2006, p. 2299). La relación es casi lineal hasta unos 5000 mg/l de lodo y 50 000 mg/l de arena (p. 2301). Esa linealidad es su mayor virtud. Su mayor problema es que la señal depende de las propiedades de las partículas con una jerarquía clara de órdenes de magnitud (p. 2307):</p>
+<table class="tabla">
+<thead><tr><th>Factor</th><th>Efecto sobre la señal</th></tr></thead>
+<tbody>
+<tr><td>Concentración</td><td>O(1000)</td></tr>
+<tr><td>Tamaño</td><td>O(100)</td></tr>
+<tr><td>Forma</td><td>O(10)</td></tr>
+<tr><td>Reflectividad infrarroja (color)</td><td>O(10)</td></tr>
+<tr><td>Floculación y desagregación</td><td>O(2)</td></tr>
+</tbody></table>
+<p>El efecto del tamaño es el más peligroso. La sensibilidad es aproximadamente inversamente proporcional al diámetro, como predice la teoría de Mie para esferas (fig. 8, p. 2308). Como regla práctica, un gramo de limo de 10 µm por litro puede dar una señal de 1 V, mientras que un gramo de arena de 100 µm da solo 0.1 V. En unas 50 calibraciones con sedimentos de 1 a 500 µm, el autor encontró sensibilidades que variaban en un factor de 200 (p. 2309). Las situaciones en que el tamaño cambia durante una campaña son comunes. Las corrientes que se aceleran resuspenden material más grueso. Cerca del fondo, la turbulencia mantiene en suspensión partículas más gruesas. En un estuario, la floculación cambia con la salinidad, la concentración y la corriente. Y en la zona de rompientes la escorrentía fangosa de una tormenta se mezcla con arena (p. 2309). La forma también importa: las partículas en forma de placa dispersan unas ocho veces más luz que las esferas en el ángulo del sensor (p. 2310). En una suspensión cohesiva muy turbulenta, la señal puede ser un 50 % mayor que en una poco turbulenta con la misma concentración (p. 2310). Y unos granos de magnetita dan un décimo de la señal que darían granos de calcita iguales (p. 2311).</p>
+<p>La conclusión de Downing es tajante: las variaciones de tamaño o de floculación que no se conocen, y la incrustación biológica, darán casi siempre datos inexactos (p. 2299). Un OBS debe calibrarse con el sedimento del lugar, idealmente con muestras tomadas junto al sensor durante la campaña (p. 2310).</p>
+
+<h2 id="laser">Difracción láser (LISST)</h2>
+<p>Los sensores de un solo parámetro (transmisión óptica, retrodispersión óptica o acústica) dan una suma ponderada de las concentraciones de todas las clases de tamaño, con pesos que dependen del tamaño (Agrawal y Pottsmith, 2000, p. 90). El LISST mide la luz de un láser dispersada a ángulos pequeños sobre un detector de anillos, y la invierte para obtener la distribución de tamaños. La dispersión a ángulos pequeños es poco sensible a la composición de las partículas, de modo que la inversión no necesita el índice de refracción (p. 89). Conociendo la distribución de tamaños, se obtiene la concentración en volumen de cada clase, y la calibración no se altera cuando la distribución cambia (p. 89). Los instrumentos cubren intervalos como 1.2-250 µm o 2.5-500 µm (p. 91). Una variante del instrumento mide además la distribución de velocidades de caída, que es lo que necesita un modelo de transporte (p. 89).</p>
+<p>Dos advertencias prácticas. Primero, el LISST da concentración en <em>volumen</em>: para pasar a masa hace falta la densidad efectiva, que en flóculos es mucho menor que la del mineral (módulo 09). Segundo, las partículas fuera del intervalo de tamaños contaminan las clases extremas. Con arena gruesa o flóculos muy grandes, los extremos de la distribución no son fiables.</p>
+
+<h2 id="acustica">Retrodispersión acústica</h2>
+<p>El sonido penetra donde la luz no llega: en aguas muy turbias, a varios metros del sensor y sin perturbar el flujo. Un perfilador acústico de efecto Doppler (ADCP) mide la velocidad con el desplazamiento de frecuencia del eco y, de paso, la intensidad del eco, que depende del sedimento en suspensión. Gartner (2004) estima la concentración con una fórmula basada en la ecuación del sonar (ec. 1, p. 171):</p>
+$$SSC_{est} = 10^{A + B\cdot RB},$$
+<p>donde \(A\) y \(B\) se ajustan por regresión de \(\log SSC\) medida contra la retrodispersión relativa \(RB\). Esta es el nivel del eco más las pérdidas de transmisión de ida y vuelta. La ecuación del sonar simplificada para la reverberación es (ec. 2, p. 171)</p>
+$$RL = SL - 2TL + TS,$$
+<p>con \(RL\) el nivel de reverberación, \(SL\) el nivel de la fuente, \(TS\) la intensidad del blanco, que depende de la relación entre la longitud de onda y el diámetro de las partículas, y la pérdida de transmisión (ec. 3, p. 171)</p>
+$$2TL = 20\log R + 2\alpha R.$$
+<p>El primer término es la divergencia esférica y el segundo la absorción. En unidades del ADCP, \(RL = K_c(E - E_r)\), con \(E\) la intensidad del eco en cuentas, \(E_r\) el nivel de referencia sin señal y \(K_c\) un factor de escala, entre 0.35 y 0.55 dB por cuenta según el instrumento (p. 171). En la bahía de San Francisco, las estimaciones de ADCP de 1200 y 2400 kHz difirieron de las de los OBS entre un 8 y un 10 % del intervalo de variación, y entre un 35 y un 40 % de la media (p. 185). Entre las fuentes de error que señala están la calibración de los OBS, el factor \(K_c\) y las pérdidas de transmisión, en especial la atenuación por el propio sedimento (p. 185).</p>
+<p>Thorne y Hanes (2002) revisan la física de los sensores acústicos de alta frecuencia que miden perfiles a pocos centímetros del fondo. La respuesta de una partícula de radio \(a_s\) depende del producto \(x = ka_s\), con \(k\) el número de onda del sonido. Para partículas pequeñas frente a la longitud de onda (\(x \ll 1\), régimen de Rayleigh), la función de forma crece como \(x^2\), y para partículas grandes tiende a una constante (ec. 10a, p. 607):</p>
+$$f = C_0\,\frac{k_f x^2}{1 + k_f x^2}, \qquad k_f \approx 1.1,$$
+<p>con \(C_0\) una función de corrección cercana a 1.1. Como la sensibilidad depende del tamaño de forma distinta en cada frecuencia, usar varias frecuencias permite estimar a la vez el tamaño y la concentración. La señal de cada eco individual es aleatoria (sigue una distribución de Rayleigh) por las fases aleatorias de los ecos de muchas partículas. Un perfil aislado no informa nada sobre la suspensión: hay que promediar \(n\) ecos, y el error estándar de la señal es aproximadamente (ec. 11c, p. 607)</p>
+$$\sigma_e(V) \approx \frac{V_{rms}}{2\sqrt n}.$$
+
+<div class="demo" id="demo-acustica">
+  <div class="t">Función de forma acústica: ¿qué tamaños "ve" cada frecuencia?</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>frecuencia (MHz) <input type="range" id="ac-f" min="0.3" max="5" step="0.1" value="1.2"> <span id="ac-f-v"></span></label>
+    <label>diámetro de referencia (µm) <input type="range" id="ac-d" min="10" max="500" step="10" value="200"> <span id="ac-d-v"></span></label>
+  </div>
+  <div class="lect" id="ac-lect"></div>
+</div>
+<p class="nota">Se usa la ec. 10a de Thorne y Hanes (2002) con \(C_0 = 1.1\) y \(c = 1500\) m/s. La intensidad retrodispersada por unidad de masa en suspensión es proporcional a \(f^2/a_s\); se grafica normalizada por su máximo. La línea vertical marca el diámetro de referencia.</p>
+
+<h2 id="adv">Velocímetros y turbulencia</h2>
+<p>El velocímetro acústico Doppler (ADV) mide las tres componentes de la velocidad en un volumen de pocos centímetros cúbicos, a decenas de muestras por segundo. Permite estimar los esfuerzos de Reynolds y la energía turbulenta cerca del fondo (módulos 02 y 15). Sus registros tienen picos espurios, por burbujas, partículas grandes o ambigüedades de fase, que distorsionan cualquier estadístico de la turbulencia. Goring y Nikora (2002) propusieron un método para detectarlos que se volvió estándar. Combina tres ideas: la derivada realza las altas frecuencias, donde están los picos; el máximo esperado de \(n\) variables normales independientes es el <strong>umbral universal</strong> \(\lambda_U\sigma\), con (ec. 1, p. 118)</p>
+$$\lambda_U = \sqrt{2\ln n};$$
+<p>y los datos buenos forman una nube densa en el espacio de fases \((u, \Delta u, \Delta^2u)\) (p. 118). El algoritmo calcula las derivadas como diferencias centradas, sin dividir por el paso de tiempo, para que todas tengan las mismas unidades (ecs. 7-8, p. 120). Después construye un elipsoide con semiejes \(\lambda_U\sigma\) de cada variable, girado en el plano \((u, \Delta^2u)\) un ángulo \(\theta = \tan^{-1}(\sum u_i\Delta^2u_i/\sum u_i^2)\) (ec. 9, p. 120). Los puntos fuera del elipsoide se marcan como picos y se reemplazan, y el proceso se repite hasta que no se detectan más (p. 120). Los autores prefieren reemplazar con un polinomio ajustado a los datos buenos de ambos lados (p. 117). El método no tiene parámetros que ajustar.</p>
+
+<h2 id="campana">Diseñar una campaña</h2>
+<p>Las lecciones de los sensores se traducen en reglas para una campaña de campo en Tumaco, Buenaventura o Bocas de Ceniza:</p>
+<ul>
+  <li><strong>Tomar muestras de agua y de fondo junto a cada sensor</strong>, en distintas fases de la marea y del caudal, para calibrar con el sedimento local y en las condiciones reales.</li>
+  <li><strong>Medir el tamaño</strong>, con un LISST o con muestras, al menos en algunos momentos. Sin él, no se puede saber si un cambio de señal es un cambio de concentración o de tamaño.</li>
+  <li><strong>Combinar sensores.</strong> El OBS da series puntuales lineales, el ADCP da perfiles de velocidad y de concentración en toda la columna, y el ADV da turbulencia. Las diferencias entre ellos son información.</li>
+  <li><strong>Repetir los transectos con un ADCP remolcado.</strong> Valle-Levinson (2024) resume cómo planear y procesar una campaña con un ADCP en una embarcación. La trayectoria se diseña para repetirla al menos 8 veces en un ciclo de marea, es decir, cada 1.5 h si la marea es semidiurna, como en Tumaco y Buenaventura, o cada 3 h si es diurna (p. 208). La salinidad que se configura en el equipo define la velocidad del sonido, y por eso es crítica en estuarios (p. 209). Los perfiles crudos, tomados cada 0.5 a 2 s, son ruidosos: hay que promediarlos (en su ejemplo, de a 15) antes de ver la estructura (p. 210, figs. 2 y 3). El procesamiento sigue una jerarquía de matrices:
+    <ul>
+      <li><em>bronce</em>: depurada, con fecha, posición, profundidad y velocidad de rastreo del fondo (p. 212);</li>
+      <li><em>plata</em>: con la brújula calibrada en cada repetición, comparando la velocidad del rastreo del fondo con la del GPS (ec. 3, pp. 213-214);</li>
+      <li><em>oro</em>: interpolada a una malla regular por triangulación de Delaunay (p. 215);</li>
+      <li><em>platino</em>: ajuste por mínimos cuadrados de bandas armónicas en cada punto de la malla, que separa la marea del flujo residual (ecs. 4-5, p. 216).</li>
+    </ul>
+    En su ejemplo, la banda semidiurna explica cerca del 92 % de la varianza en un punto (p. 218). El flujo residual que queda es el que se compara con la circulación estuarina del módulo 12, y la señal de eco que se procesa igual es la que la práctica convierte en concentración.</li>
+  <li><strong>Limpiar y documentar.</strong> La incrustación biológica en aguas tropicales cálidas, como las del Pacífico colombiano, puede inutilizar un sensor óptico en días. Hay que registrar las limpiezas y comparar antes y después.</li>
+  <li><strong>Estimar el error.</strong> Cada calibración tiene una dispersión, y esa dispersión es el error que se propagará a los flujos de sedimento y, al final, al BSS del modelo (módulo 17).</li>
+</ul>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="py" data-titulo="un OBS calibrado con limo que mide arena"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+rng = np.random.default_rng(1)
+
+# Sensibilidad ~ 1/D (Downing, 2006, fig. 8): S(D) = S10 * (10 µm / D), en mV por mg/l
+S10 = 1.0
+def senal(C, D):                     # C en mg/l, D en µm
+    return S10*(10.0/D)*C
+
+# Calibración en laboratorio con el limo del lugar (D = 20 µm)
+Ccal = np.linspace(20, 800, 12)
+Vcal = senal(Ccal, 20.0)*(1 + rng.normal(0, 0.05, Ccal.size))
+pend = np.sum(Ccal*Vcal)/np.sum(Ccal**2)
+print(f"calibración: {pend:.3f} mV por mg/l (real {S10*10/20:.3f})")
+
+# Campo: un ciclo de marea; en las corrientes fuertes se resuspende arena fina (100 µm)
+t = np.linspace(0, 12.42, 300)
+u = np.abs(np.sin(2*np.pi*t/12.42))
+C_limo = 150 + 250*u**2
+C_arena = np.where(u > 0.6, 600*(u - 0.6)**1.5, 0.0)
+V = senal(C_limo, 20.0) + senal(C_arena, 100.0)
+C_obs = V/pend
+C_real = C_limo + C_arena
+plt.figure(figsize=(7, 3.4))
+plt.plot(t, C_real, "k", lw=2, label="concentración real")
+plt.plot(t, C_obs, label="OBS calibrado con limo")
+plt.plot(t, C_limo, ":", label="solo limo")
+plt.xlabel("t (h)"); plt.ylabel("SSC (mg/l)"); plt.legend(fontsize=8); plt.grid(alpha=0.3); plt.show()
+i = np.argmax(C_real)
+print(f"en el máximo: real {C_real[i]:.0f} mg/l (arena {C_arena[i]:.0f}), OBS {C_obs[i]:.0f} mg/l: error {100*(C_obs[i]/C_real[i] - 1):.0f} %")
+print(f"carga media en el ciclo: real {C_real.mean():.0f} mg/l, OBS {C_obs.mean():.0f} mg/l")
+</textarea></div>
+
+<p>La calibración en laboratorio es excelente (0.507 frente a 0.500 mV por mg/l), y aun así el sensor se equivoca en el campo. Mientras solo hay limo en suspensión, mide bien. Cuando las corrientes fuertes levantan arena fina, el OBS casi no la ve, porque cada miligramo de arena de 100 µm da una quinta parte de la señal del limo de 20 µm. En el máximo de concentración, el sensor indica 424 mg/l cuando hay 552 (−23 %), y la carga media del ciclo sale un 14 % baja (281 frente a 326 mg/l). Lo grave es que el error no es constante: es mayor justo cuando el transporte es mayor. Con un OBS calibrado así, la relación entre la corriente y la concentración, que es lo que se quiere aprender, queda deformada.</p>
+
+<div class="py" data-titulo="concentración a partir del eco de un ADCP (Gartner, 2004)"><textarea>
+# Perfil sintético: un ADCP de 1200 kHz mirando hacia abajo desde la superficie
+R = np.arange(1.0, 12.0, 0.5)                      # distancia al transductor (m)
+SSC_real = 30*np.exp(0.25*R)                       # mg/l, aumenta hacia el fondo
+def absorcion(f, T=25.0, S=35.0, z=0.0, pH=8.0):
+    """Absorción en dB/km; f en kHz, z en km (Ainslie y McColm, 1998, ecs. 1-3, p. 1671)."""
+    f1 = 0.78*np.sqrt(S/35)*np.exp(T/26); f2 = 42*np.exp(T/17)
+    return (0.106*f1*f**2/(f**2 + f1**2)*np.exp((pH - 8)/0.56)
+            + 0.52*(1 + T/43)*(S/35)*f2*f**2/(f**2 + f2**2)*np.exp(-z/6)
+            + 0.00049*f**2*np.exp(-(T/27 + z/17)))
+alfa_agua = absorcion(1200.0)/1000                 # dB/m, agua de mar a 25 °C
+print(f"absorción a 1200 kHz y 25 °C: {alfa_agua:.2f} dB/m en agua de mar, {absorcion(1200.0, S=0.0)/1000:.2f} dB/m en agua dulce")
+Kc, Er = 0.45, 40
+# "Instrumento": nivel recibido = constante + 10 log SSC − 2TL  (TS proporcional a la concentración)
+def eco(SSC, alfa):
+    RL = 60 + 10*np.log10(SSC) - (20*np.log10(R) + 2*alfa*R)
+    return np.round(RL/Kc + Er + rng.normal(0, 1.0, R.size))   # cuentas, con ruido
+
+campañas = [eco(SSC_real*f, alfa_agua) for f in (0.5, 1.0, 2.0, 4.0)]
+# Calibración: muestras en tres profundidades de cada perfil
+RB_cal, logC_cal = [], []
+for f, E in zip((0.5, 1.0, 2.0, 4.0), campañas):
+    RB = Kc*(E - Er) + 20*np.log10(R) + 2*alfa_agua*R     # ecs. 2-3
+    for j in (2, 10, 18):
+        RB_cal.append(RB[j]); logC_cal.append(np.log10(SSC_real[j]*f*(1 + rng.normal(0, 0.1))))
+B, A = np.polyfit(RB_cal, logC_cal, 1)
+print(f"regresión log10(SSC) = A + B·RB: A = {A:.2f}, B = {B:.3f} (teórico 0.1)")
+
+E_nuevo = eco(SSC_real*1.5, alfa_agua)
+for alfa_usado, nom in ((alfa_agua, "α correcto"), (0.0, "sin absorción")):
+    RB = Kc*(E_nuevo - Er) + 20*np.log10(R) + 2*alfa_usado*R
+    est = 10**(A + B*RB)
+    err = 100*(est/(SSC_real*1.5) - 1)
+    print(f"{nom:14s}: error a 2 m {err[2]:+.0f} %, a 10 m {err[18]:+.0f} %; error cuadrático medio del perfil {np.sqrt(np.mean(err**2)):.0f} %")
+</textarea></div>
+
+<p>La regresión de Gartner recupera la pendiente teórica (\(B = 0.099\): con el blanco proporcional a la concentración, cada 10 dB son un factor 10). Con la absorción correcta, el perfil de una campaña nueva se estima con un error cuadrático medio del 13 %, sin tendencia con la distancia: es sobre todo el ruido del instrumento, porque un conteo equivale a 0.45 dB, cerca de un 10 % en la concentración. Si se omite la absorción del agua, el error crece con la distancia al transductor: −31 % a 2 m y −87 % a 10 m (69 % en todo el perfil), porque el término \(2\alpha R\) que falta crece linealmente. En la realidad hay que sumar la atenuación por el propio sedimento, que crece con la concentración y que Gartner señala como fuente de error (p. 185). En aguas muy turbias, como la pluma del Magdalena, la atenuación por sedimento puede dominar, y la inversión deja de ser explícita: la concentración en cada celda depende de la atenuación acumulada por las celdas anteriores.</p>
+<p>La absorción del agua sale de la fórmula de Ainslie y McColm (1998), que reproduce la de Francois y Garrison con menos de un 10 % de diferencia entre 100 Hz y 1 MHz (p. 1671); usarla a 1200 kHz es una pequeña extrapolación. A 25 °C da 0.43 dB/m en agua de mar y 0.28 dB/m en agua dulce. En una desembocadura, donde la salinidad cambia en pocos metros, un solo valor no basta: la diferencia de 0.15 dB/m son 3 dB a 10 m, un factor 2 en la concentración.</p>
+
+<div class="py" data-titulo="eliminar picos de un ADV (Goring y Nikora, 2002)"><textarea>
+def despike_gn(u, max_iter=20):
+    """Umbral en el espacio de fases de Goring y Nikora (2002), ecs. 1 y 7-11.
+    Devuelve la serie limpia y una máscara de picos."""
+    u = u.copy(); n = u.size; lam = np.sqrt(2*np.log(n)); picos = np.zeros(n, bool)
+    for _ in range(max_iter):
+        um = u - np.median(u)
+        du = np.gradient(um); d2u = np.gradient(du)           # diferencias centradas (ecs. 7-8)
+        su, sdu, sd2u = um.std(), du.std(), d2u.std()
+        th = np.arctan2(np.sum(um*d2u), np.sum(um**2))          # ec. 9
+        # elipse en (u, d2u) girada: semiejes a, b de las ecs. 10-11
+        c2, s2 = np.cos(th)**2, np.sin(th)**2
+        M = np.array([[c2, s2], [s2, c2]])
+        a2, b2 = np.linalg.solve(M, [(lam*su)**2, (lam*sd2u)**2])
+        a, b = np.sqrt(abs(a2)), np.sqrt(abs(b2))
+        fuera = ((um/(lam*su))**2 + (du/(lam*sdu))**2 > 1) | \
+                ((du/(lam*sdu))**2 + (d2u/(lam*sd2u))**2 > 1)
+        xr = um*np.cos(th) + d2u*np.sin(th); yr = -um*np.sin(th) + d2u*np.cos(th)
+        fuera |= (xr/a)**2 + (yr/b)**2 > 1
+        nuevos = fuera & ~picos
+        if not nuevos.any():
+            break
+        picos |= fuera
+        buenos = np.where(~picos)[0]
+        u[picos] = np.interp(np.where(picos)[0], buenos, u[buenos])   # reemplazo por interpolación
+    return u, picos
+
+fs = 25.0
+t = np.arange(0, 120, 1/fs)
+u_real = 0.5 + 0.08*np.sin(2*np.pi*t/30) + 0.05*rng.standard_normal(t.size)
+u_real = np.convolve(u_real, np.ones(3)/3, mode="same")            # algo de correlación temporal
+u_med = u_real.copy()
+idx = rng.choice(t.size, 60, replace=False)
+u_med[idx] += rng.choice([-1, 1], 60)*rng.uniform(0.3, 1.0, 60)   # 2 % de picos
+u_limpia, picos = despike_gn(u_med)
+det = picos[idx].sum()
+vecinos = np.zeros(t.size, bool)
+for k in (-2, -1, 1, 2):
+    vecinos[np.clip(idx + k, 0, t.size - 1)] = True
+vecinos[idx] = False
+print(f"λ_U = {np.sqrt(2*np.log(t.size)):.2f}; picos introducidos 60, detectados {det}")
+print(f"otros puntos marcados: {(picos & vecinos).sum()} vecinos inmediatos de un pico (hasta 2 muestras), "
+      f"{(picos & ~vecinos).sum() - det} lejos de los picos, de {t.size} datos")
+print(f"varianza (cm²/s²): real {1e4*u_real.var():.1f}, con picos {1e4*u_med.var():.1f}, limpia {1e4*u_limpia.var():.1f}")
+plt.figure(figsize=(7, 3.2))
+plt.plot(t[:750], u_med[:750], color="0.7", label="medida")
+plt.plot(t[:750], u_limpia[:750], label="limpia"); plt.plot(t[picos][:40], u_med[picos][:40], "rx", ms=5)
+plt.xlabel("t (s)"); plt.ylabel("u (m/s)"); plt.legend(fontsize=8); plt.grid(alpha=0.3); plt.show()
+</textarea></div>
+
+<p>El método detecta los 60 picos introducidos, sin ningún parámetro ajustado, y devuelve una varianza (42.1 cm²/s²) prácticamente igual a la real (41.9), cuando la serie con picos tenía más del triple (136). También marca unos 150 puntos vecinos de los picos: una diferencia centrada en la muestra contigua a un pico es grande aunque esa muestra sea buena. Al reemplazarlos por interpolación se pierde algo de señal alrededor de cada pico, el precio del método. Lejos de los picos marca solo 6 de 3000 datos, del orden de lo que se espera de un umbral basado en el máximo esperado de una serie normal. Con un 2 % de picos, la diferencia entre limpiar y no limpiar es una varianza turbulenta tres veces mayor, y con ella un esfuerzo de Reynolds y una energía turbulenta completamente equivocados.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · ¿Cuántos ecos promediar?</span>
+<p>Un perfilador acústico emite 64 pulsos por segundo. ¿Cuántos hay que promediar para que el error estándar de la señal sea del 5 % de \(V_{rms}\)? Si la concentración es proporcional a \(V_{rms}^2\), ¿qué error relativo tiene la concentración? ¿Qué resolución temporal queda?</p>
+<details><summary>Ver solución</summary>
+<p>Con la ec. 11c, \(\sigma_e/V_{rms} = 1/(2\sqrt n) = 0.05\) da \(\sqrt n = 10\) y \(n = 100\) ecos, es decir, 1.6 s de datos. Como \(C \propto V^2\), el error relativo de la concentración es el doble, 10 %. Para un 5 % en la concentración hacen falta 400 ecos, unos 6 s. Hay un compromiso entre la precisión y la resolución temporal: con 6 s no se resuelven los eventos de suspensión de una ola individual, que duran un par de segundos.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El OBS en Bocas de Ceniza</span>
+<p>Un OBS calibrado con lodo de la pluma del Magdalena (\(D \approx 8\) µm) se instala cerca del fondo en la desembocadura, donde durante las crecientes se suspende arena fina de 120 µm. Si la arena aporta el 40 % de la masa suspendida, ¿qué concentración indicará el sensor respecto de la real, usando la regla \(S \propto 1/D\)?</p>
+<details><summary>Ver solución</summary>
+<p>La señal relativa a la calibración es \(0.6\times1 + 0.4\times(8/120) = 0.6 + 0.027 = 0.627\). El sensor indicará el 63 % de la concentración real: subestima en un 37 %, y toda la arena es casi invisible. Peor aún, si la proporción de arena cambia con el caudal, el error cambia también, y la relación entre caudal y carga en suspensión saldrá deformada. La solución es tomar muestras durante las crecientes y calibrar con ellas, o usar un sensor acústico, que con la frecuencia adecuada es más sensible a la arena (demostración de la sección de acústica).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Dos frecuencias para el tamaño</span>
+<p>Con la función de forma de la ec. 10a, calcula la razón de las intensidades retrodispersadas por unidad de masa (\(\propto f^2/a_s\)) entre 2 MHz y 0.5 MHz para diámetros de 50 a 500 µm. ¿Puede esa razón usarse para estimar el tamaño? ¿En qué intervalo?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+def f_forma(x, kf=1.1, C0=1.1):
+    return C0*kf*x**2/(1 + kf*x**2)
+D = np.linspace(50, 500, 10)*1e-6; a = D/2
+for fr in (0.5e6, 2e6):
+    print(f"{fr/1e6:.1f} MHz: ka = ", np.round(2*np.pi*fr/1500*a, 2))
+razon = (f_forma(2*np.pi*2e6/1500*a)**2)/(f_forma(2*np.pi*0.5e6/1500*a)**2)
+for d, r in zip(D*1e6, razon):
+    print(f"D = {d:4.0f} µm: I(2 MHz)/I(0.5 MHz) = {r:6.2f}")
+</textarea></div>
+<p>A 0.5 MHz, los granos de 50 a 500 µm tienen \(ka\) de 0.05 a 0.5, en el régimen de Rayleigh, donde \(f \propto x^2\). A 2 MHz, \(ka\) va de 0.2 a 2, y los granos grandes salen de ese régimen. Mientras ambas frecuencias estén en el régimen de Rayleigh, la razón es \((2/0.5)^4 = 256\), independiente del tamaño, y no sirve para medirlo. Cuando la frecuencia alta sale del régimen, la razón baja con el diámetro: es sensible al tamaño, sobre todo entre 100 y 500 µm, donde cae de 184 a 13. Con la razón se estima el tamaño, y con el tamaño se convierte la intensidad en concentración. Es el principio de los sistemas multifrecuencia que describen Thorne y Hanes (2002).</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Ainslie, M. A. y McColm, J. G. (1998). A simplified formula for viscous and chemical absorption in sea water. <em>Journal of the Acoustical Society of America</em> 103(3), 1671-1672.</li>
+  <li>Agrawal, Y. C. y Pottsmith, H. C. (2000). Instruments for particle size and settling velocity observations in sediment transport. <em>Marine Geology</em> 168, 89-114.</li>
+  <li>Downing, J. (2006). Twenty-five years with OBS sensors: the good, the bad, and the ugly. <em>Continental Shelf Research</em> 26, 2299-2318.</li>
+  <li>Gartner, J. W. (2004). Estimating suspended solids concentrations from backscatter intensity measured by acoustic Doppler current profiler in San Francisco Bay, California. <em>Marine Geology</em> 211, 169-187.</li>
+  <li>Goring, D. G. y Nikora, V. I. (2002). Despiking acoustic Doppler velocimeter data. <em>Journal of Hydraulic Engineering</em> 128(1), 117-126.</li>
+  <li>Thorne, P. D. y Hanes, D. M. (2002). A review of acoustic measurement of small-scale sediment processes. <em>Continental Shelf Research</em> 22, 603-632.</li>
+  <li>Valle-Levinson, A. (2024). Collection and processing of underway, bottom-tracking ADCP data. En Baird, D. y Elliott, M. (eds.), <em>Treatise on Estuarine and Coastal Science</em>, 2.ª ed., vol. 2, pp. 207-218. Elsevier. doi:10.1016/B978-0-323-90798-9.00023-8.</li>
+</ul>
+<p class="nota">Páginas impresas respecto del PDF: Valle-Levinson (2024), PDF + 205; Downing, PDF + 2298; Agrawal y Pottsmith, PDF + 88; Gartner, PDF + 168; Thorne y Hanes, PDF + 602; Goring y Nikora, PDF + 116. La teoría de Mie, Gibbs (1978), Gibbs y Wolanski (1992) y Urick (1975) se citan a través de esas fuentes. En la práctica del ADCP, el modelo del "instrumento" es sintético y solo ilustra el método; la absorción es la de Ainslie y McColm (1998). La regla \(S \propto 1/D\) es la tendencia de la fig. 8 de Downing, no una ley exacta.</p>
+
+<div class="pie-mod"><a href="m17-calibracion.html">← 17 · Calibración, validación e incertidumbre</a><a href="m19-teledeteccion.html">19 · Teledetección →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-acustica canvas');
+  const sf = document.getElementById('ac-f'), sd = document.getElementById('ac-d');
+  const f = (x) => 1.1 * 1.1 * x * x / (1 + 1.1 * x * x);
+  function dibujar() {
+    const fr = +sf.value * 1e6, dref = +sd.value;
+    document.getElementById('ac-f-v').textContent = (+sf.value).toFixed(1);
+    document.getElementById('ac-d-v').textContent = dref;
+    const k = 2 * Math.PI * fr / 1500;
+    const ds = [], I = [];
+    let imax = 0;
+    for (let i = 0; i <= 300; i++) {
+      const d = Math.pow(10, 0.5 + 3 * i / 300);       // 3 a 3000 µm
+      const a = d * 1e-6 / 2, x = k * a;
+      const v = f(x) ** 2 / a;
+      ds.push(d); I.push(v); if (v > imax) imax = v;
+    }
+    const In = I.map((v) => v / imax);
+    Curso.graf(cv, [
+      { x: ds, y: In, nombre: `${(+sf.value).toFixed(1)} MHz` },
+      { x: [dref, dref], y: [0, 1.05], nombre: 'diámetro de referencia', color: 4, guiones: [4, 4] },
+    ], { xlim: [3, 3000], ylim: [0, 1.05], logx: true, xlab: 'diámetro (µm)', ylab: 'intensidad por unidad de masa (norm.)', aspecto: 0.48 });
+    let dmax = ds[In.indexOf(1)];
+    const xr = k * dref * 1e-6 / 2;
+    document.getElementById('ac-lect').textContent =
+      `máxima sensibilidad en D ≈ ${dmax.toFixed(0)} µm · ka del diámetro de referencia = ${xr.toFixed(2)} · longitud de onda = ${(1500 / fr * 1000).toFixed(2)} mm`;
+  }
+  [sf, sd].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 · Perfiles de playa · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">11 · Perfiles de playa</div>
+  <ol>
+    <li><a href="#intro">La otra dirección</a></li>
+    <li><a href="#equilibrio">El perfil de equilibrio</a></li>
+    <li><a href="#cierre">La profundidad de cierre</a></li>
+    <li><a href="#estados">Estados morfodinámicos</a></li>
+    <li><a href="#barras">Perfil de tormenta y perfil de calma</a></li>
+    <li><a href="#respuesta">La respuesta a una tormenta</a></li>
+    <li><a href="#sallenger">La escala de impacto de Sallenger</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 11</span><h1 id="intro">Perfiles de playa</h1></div>
+
+<p class="lead">El módulo 10 siguió la arena a lo largo de la costa suponiendo que el perfil de la playa no cambia. Este módulo mira la otra dirección: cómo se reparte la arena entre la berma, la zona de rompientes y el fondo cercano, por qué una playa de arena fina es tendida y una de grava es empinada, hasta qué profundidad llega el intercambio, y qué hace una tormenta con un perfil que estaba en equilibrio. Las herramientas son empíricas, pero con un fundamento físico sencillo que vale la pena entender.</p>
+
+<h2 id="equilibrio">El perfil de equilibrio</h2>
+<p>Bruun (1954) analizó perfiles de la costa danesa del mar del Norte y de Mission Bay, en California, y encontró que seguían una relación sencilla (Dean, 1991, ec. 1, p. 54):</p>
+$$h(y) = A\,y^{2/3},$$
+<p>donde \(h\) es la profundidad a una distancia \(y\) de la orilla y \(A\) es un parámetro de escala que depende sobre todo del sedimento. Dean (1977) ajustó la forma \(h = Ay^n\) a 504 perfiles de las costas del Atlántico y del golfo de México de los Estados Unidos, y encontró un valor central \(n = 2/3\) (Dean, 1991, p. 54).</p>
+<p>El exponente 2/3 tiene una explicación. Supongamos que una playa está en equilibrio cuando la disipación de energía del oleaje por unidad de volumen de agua es uniforme en toda la zona de rompientes, porque esa turbulencia es la que desestabiliza los granos:</p>
+$$\mathcal{D}_* = \frac{1}{h}\frac{d}{dy}(EC_g).$$
+<p>En la zona de rompientes, con \(H = \kappa h\), \(E = \rho gH^2/8\) y \(C_g = \sqrt{gh}\), el flujo de energía es \(EC_g = \rho g^{3/2}\kappa^2h^{5/2}/8\). Si \(\mathcal{D}_*\) es constante, integrando sale exactamente \(h = Ay^{2/3}\), con (Dean, 1991, ecs. 3-5, p. 54)</p>
+$$A = \left[\frac{24\,\mathcal{D}_*}{5\rho g^{3/2}\kappa^2}\right]^{2/3}.$$
+<div class="caja"><span class="t">Derivación</span>
+<p>Con \(EC_g = \tfrac18\rho g^{3/2}\kappa^2h^{5/2}\), la condición \(\tfrac1h\tfrac{d}{dy}(EC_g) = \mathcal{D}_*\) queda \(\tfrac{5}{16}\rho g^{3/2}\kappa^2h^{1/2}\tfrac{dh}{dy} = \mathcal{D}_*\), es decir, \(\tfrac{d}{dy}\big(h^{3/2}\big) = \tfrac{24\mathcal{D}_*}{5\rho g^{3/2}\kappa^2}\). Integrando desde la orilla, \(h^{3/2} = \tfrac{24\mathcal{D}_*}{5\rho g^{3/2}\kappa^2}\,y\), y elevando a 2/3 sale el resultado.</p>
+</div>
+<p>Moore (1982) reunió perfiles publicados y relacionó \(A\) con el tamaño del grano: cuanto más grueso el sedimento, mayor \(A\) y más empinada la playa. Dean (1987a) mostró que, escrito en función de la velocidad de caída \(w\), la relación es casi una recta en escala logarítmica, \(A = 0.067\,w^{0.44}\), con \(w\) en cm/s y \(A\) en m<sup>1/3</sup> (Dean, 1991, fig. 1, p. 55). Para el uso práctico, Dean y Dalrymple (2002, tabla 7.2, p. 174) tabulan \(A\) para arenas de 0.10 a 1.09 mm: por ejemplo, 0.100 para 0.20 mm, 0.125 para 0.30 mm y 0.161 para 0.50 mm.</p>
+<p>El perfil tiene un defecto evidente: su pendiente \(dh/dy = \tfrac23Ay^{-1/3}\) es infinita en la orilla. En la práctica, el error está confinado a unos pocos metros: con \(A = 0.1\), la pendiente ya es 1/20 a 2.4 m de la orilla, a 0.18 m de profundidad (Dean y Dalrymple, 2002, p. 175). Y tiene una limitación de fondo: \(A\) depende solo del sedimento, pero los perfiles reales cambian con el clima de oleaje. En el mar Báltico, en 28 años de mediciones con arena de 0.22 mm, \(A\) varió cíclicamente entre 0.053 y 0.097 (Pruszak, 1993, citado por Dean y Dalrymple, 2002, p. 174).</p>
+
+<div class="demo" id="demo-perfil">
+  <div class="t">Perfil de equilibrio, profundidad de cierre y estado de la playa</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>D<sub>50</sub> (mm) <input type="range" id="pf-d" min="0.1" max="1.0" step="0.01" value="0.2"> <span id="pf-d-v"></span></label>
+    <label>H<sub>b</sub> (m) <input type="range" id="pf-h" min="0.3" max="3" step="0.05" value="1.2"> <span id="pf-h-v"></span></label>
+    <label>T (s) <input type="range" id="pf-t" min="4" max="18" step="0.5" value="12"> <span id="pf-t-v"></span></label>
+    <label>H<sub>e</sub> (m) <input type="range" id="pf-he" min="1" max="6" step="0.1" value="3"> <span id="pf-he-v"></span></label>
+  </div>
+  <div class="lect" id="pf-lect"></div>
+</div>
+<p class="nota">\(A = 0.067\,w^{0.44}\) (Dean, 1991), con \(w\) por la fórmula de Soulsby (módulo 01) a 20 °C en agua de mar. La profundidad de cierre usa la ec. 8.11 de Dean y Dalrymple (2002), con \(H_e\) la altura significativa excedida 12 horas al año y el mismo período \(T\). El estado de la playa sigue los umbrales de Wright y Short (1984) para \(\Omega = H_b/(w T)\).</p>
+
+<h2 id="cierre">La profundidad de cierre</h2>
+<p>Si se miden perfiles de playa repetidamente durante años, se ve que todos coinciden a partir de cierta profundidad. Esa es la <strong>profundidad de cierre</strong>: más allá, el oleaje todavía mueve sedimento, pero el transporte neto no cambia apreciablemente la profundidad media (Dean y Dalrymple, 2002, p. 216). Es la profundidad \(h_*\) que aparece en el modelo de una línea y en la regla de Bruun (módulo 13).</p>
+<p>Hallermeier (1978) la relacionó con el número de Shields de la velocidad orbital en el fondo, \(\rho u_b^2/[(\rho_s - \rho)gh_c] = 0.03\) (ec. 8.8, p. 216), que con la teoría lineal de ondas y el asomeramiento se convierte en una ecuación implícita en \(kh_c\) (ec. 8.10, p. 217). Para la costa abierta, propuso usar la altura significativa excedida solo 12 horas al año, \(H_e\), y llegó a la forma explícita (ec. 8.11, p. 217)</p>
+$$h_c = 2.28\,H_e - 68.5\,\frac{H_e^2}{gT_e^2},$$
+<p>con \((\rho_s - \rho)/\rho = 1.65\). El primer término domina: la profundidad de cierre es aproximadamente el doble de la altura de las olas extremas del año.</p>
+<p><strong>No hay un solo límite, sino dos.</strong> Hallermeier (1981) llamó \(d_l\) a esa profundidad, el límite de los cambios fuertes de cada año, y definió otra mayor, \(d_i\), hasta donde la ola mediana todavía mueve la arena. Entre las dos hay una franja de transición, con cambios moderados (pp. 258-259). Con arena de cuarzo y las estadísticas anuales del oleaje (ecs. 6 y 7, p. 263):</p>
+$$d_l \approx 2\overline{H}_s + 11\,\sigma, \qquad d_i \approx (\overline{H}_s - 0.3\,\sigma)\,\overline{T}_s\sqrt{\frac{g}{5000\,D}},$$
+<p>con \(\overline{H}_s\) y \(\sigma\) la media y la desviación estándar de la altura significativa, \(\overline{T}_s\) el período medio y \(D\) el grano. Con \(\overline{H}_s = 1\) m, \(\sigma = 0.5\) m, 8 s y 0.2 mm, \(d_l = 7.5\) m y \(d_i = 21\) m. Los datos de California que revisó apoyan \(d_l\), y sugieren que \(d_i\) exagera cuando pasa de unos 20 m (pp. 267-268). Las profundidades se miden desde el nivel medio de la bajamar (p. 262), un detalle que importa en el Pacífico colombiano, con más de 3 m de marea.</p>
+
+<h2 id="estados">Estados morfodinámicos</h2>
+<p>Wright y Short (1984) sintetizaron años de mediciones en playas australianas en una clasificación de seis <strong>estados morfodinámicos</strong>. Los dos extremos son la playa <strong>disipativa</strong>, tendida, con una zona de rompientes ancha, mucho sedimento sumergido y olas que rompen en voluta; y la playa <strong>reflectiva</strong>, empinada, con poco sedimento sumergido, donde las olas llegan casi sin romper y se reflejan (p. 98). Entre ambos hay cuatro estados intermedios con barras y canales: barra y canal longitudinales, barra rítmica, barra transversal con corrientes de resaca, y terraza de bajamar.</p>
+<p>Para clasificar una playa, Wright y Short usaron el parámetro de Dean (ec. 2, p. 108)</p>
+$$\Omega = \frac{H_b}{w_s\,T},$$
+<p>que compara el tiempo que tarda un grano en caer una altura de ola con el período de las olas. Encontraron que la playa es reflectiva cuando \(\Omega \lesssim 1\), disipativa cuando \(\Omega \gtrsim 6\), e intermedia entre ambos valores, que es donde más cambia en el tiempo (p. 108). El valor que importa es el modal, el más frecuente del clima de oleaje, porque la playa necesita tiempo para cambiar de estado: el tiempo de ajuste es proporcional a la masa de sedimento que hay que redistribuir e inversamente proporcional a la energía disponible, y por eso la respuesta a la calma es más lenta que a la tormenta (p. 114).</p>
+<p>La clasificación de Wright y Short se hizo en playas micromareales. En costas con mareas grandes, como el Pacífico colombiano, la línea de rotura recorre todo el perfil en cada ciclo de marea y ningún sector está expuesto mucho tiempo al mismo proceso. Masselink y Short (1993) agregaron un segundo parámetro, el <strong>rango relativo de marea</strong> \(RTR = MSR/H_b\), con \(MSR\) el rango medio de marea de sicigia (Masselink et al., 2011, ec. 8.12, p. 233). La marea es poco importante cuando \(RTR \lt 3\) y domina el transporte y la morfología cuando \(RTR \gt 15\). Entre esos valores aparecen tres tipos mixtos: la playa con terraza de bajamar (\(\Omega \lt 2\)), la de barra y resaca de bajamar (\(2 \lt \Omega \lt 5\), \(3 \lt RTR \lt 7\)) y la ultradisipativa (\(\Omega \gt 5\)). Con \(RTR\) aún mayores, las playas pasan a planos de marea (Masselink et al., 2011, p. 241). Una playa de Tumaco con olas de 1 m y una marea de sicigia de varios metros tiene un \(RTR\) mayor que 3, así que necesita esta clasificación y no la de Wright y Short.</p>
+
+<div class="quiz">
+  <div class="q">Una playa de arena de 0.2 mm (\(w_s \approx 2.5\) cm/s) recibe olas de 1.2 m y 12 s. ¿En qué estado debería estar?</div>
+  <button data-fb="Ω = 1.2/(0.025 × 12) = 4, entre 1 y 6.">reflectivo</button>
+  <button data-ok data-fb="Ω = 4: intermedio, con barras y probablemente corrientes de resaca.">intermedio</button>
+  <button data-fb="Haría falta Ω > 6: olas más altas, más cortas o arena más fina.">disipativo</button>
+</div>
+
+<h2 id="barras">Perfil de tormenta y perfil de calma</h2>
+<p>Con olas de tormenta, peraltadas, la arena sale de la berma y forma una barra sumergida; con olas largas de calma, vuelve lentamente a la playa. Dean y Dalrymple (2002, pp. 234-236) reúnen varios criterios empíricos para saber qué perfil se forma. Kriebel, Dally y Dean (1986) encontraron que el perfil es de tormenta cuando \(H_0/L_0 \gt c_1\,w/(gT)\), con \(c_1\) entre 4 y 5, y los valores altos valen para ensayos a escala real y playas naturales (ec. 8.52, p. 235). Kraus y Mason (1993) mostraron que el criterio de Kraus y Larson, escrito con la altura significativa en aguas profundas, separa en el campo los perfiles con barra (ec. 8.55, p. 236):</p>
+$$P_s = \frac{gH_{s0}^2}{w^3T} \gt 26\,500.$$
+<p>Los dos criterios se citan aquí a través de Dean y Dalrymple; no se consultaron los artículos originales.</p>
+
+<h2 id="respuesta">La respuesta a una tormenta</h2>
+<p>Si el perfil de equilibrio es el que tiene disipación uniforme, un perfil fuera de equilibrio tendrá zonas con más disipación (más empinadas o más profundas de lo debido) y zonas con menos. Moore (1982), Kriebel (1982) y Kriebel y Dean (1985) propusieron que el transporte transversal es proporcional a ese exceso de disipación (Dean, 1991, ec. 6, p. 55; Dean y Dalrymple, 2002, ec. 8.56, p. 236):</p>
+$$q_s = K\,(\mathcal{D} - \mathcal{D}_*), \qquad \mathcal{D} = \frac{5}{16}\rho g^{3/2}\kappa^2\sqrt h\,\frac{dh}{dy},$$
+<p>positivo mar adentro. Con la conservación de la arena, escrita para la posición \(y\) de cada curva de nivel \(h\) (ec. 10.54, p. 329),</p>
+$$\frac{\partial y}{\partial t} = -\frac{\partial q_s}{\partial h},$$
+<p>se obtiene un modelo numérico de la erosión de la berma y la duna durante una tormenta. El modelo de Kriebel se llama EDUNE; su constante se calibró con los ensayos en tanque grande de Saville (1957) y con perfiles medidos antes y después del huracán Eloise (1975), y quedó en \(K = 8.7\times10^{-6}\) m⁴/N (Dean y Dalrymple, 2002, p. 329).</p>
+<p>La lección más importante de este modelo es temporal. Si el nivel del mar sube una altura \(S\) por la marea de tormenta y se mantiene, el perfil termina retrocediendo una distancia del orden de la que da la regla de Bruun (módulo 13), \(R_\infty \approx S\,W_*/(h_* + B)\), con \(W_*\) el ancho activo del perfil (Dean y Dalrymple, 2002, ec. 7.44, p. 187). Pero una tormenta dura horas o pocos días, y el perfil tarda más en alcanzar ese equilibrio: la erosión real es solo una fracción del retroceso de equilibrio. La práctica lo cuantifica.</p>
+<p>Kriebel y Dean (1993) lo resolvieron con una fórmula. Suponen que la playa tiende al equilibrio de forma exponencial, con un tiempo característico \(T_s\) (ec. 2, p. 206), y que la marea de tormenta sube y baja como \(S\,\mathrm{sen}^2(\pi t/T_D)\), con \(T_D\) su duración total (ec. 8, p. 208). El retroceso de equilibrio y el tiempo característico son (ec. 22, p. 216, y ec. 31, p. 222)</p>
+$$R_\infty = \frac{S\,(x_b - h_b/m)}{B + h_b - S/2}, \qquad T_s = 320\,\frac{H_b^{3/2}}{g^{1/2}A^3}\left(1 + \frac{h_b}{B} + \frac{m\,x_b}{h_b}\right)^{-1},$$
+<p>con \(m\) la pendiente de la cara de la playa y \(x_b\) el ancho de la zona de rompientes. La fracción de \(R_\infty\) que alcanza la tormenta depende solo de \(\beta = 2\pi T_s/T_D\) (ecs. 10 y 11, p. 208). Los huracanes, cortos, llegan al 20-40 %; los temporales extratropicales, largos, al 40-90 % (p. 210). El coeficiente 320 sale de 60 corridas de un modelo numérico, no de mediciones (pp. 220-222).</p>
+
+<h2 id="sallenger">La escala de impacto de Sallenger</h2>
+<p>Para islas barrera y playas con dunas, Sallenger (2000) propuso clasificar el impacto de una tormenta comparando la elevación que alcanza el agua con la geometría de la playa. Define \(R_{high}\), la elevación del ascenso del oleaje excedido por el 2 % de las olas, sumada al nivel medio de la tormenta (marea astronómica más marea meteorológica), y \(R_{low} = R_{high} - S_{2\%}\), la elevación por debajo de la cual la playa está casi siempre sumergida, con \(S_{2\%}\) la amplitud del lavado (ecs. 2-4, p. 892). Para el ascenso usa las relaciones de Holman (1986) (ecs. 1 y 3, pp. 891-892):</p>
+$$R_{2\%} = H_0\,(0.83\,\xi_0 + 0.2), \qquad S_{2\%} = H_0\,(0.85\,\xi_0 + 0.06), \qquad \xi_0 = \frac{\tan\beta}{\sqrt{H_0/L_0}},$$
+<p>con \(\xi_0\) el número de Iribarren, \(\tan\beta\) la pendiente local de la playa y \(H_0\), \(L_0\) la altura significativa y la longitud de onda en aguas profundas. Con \(D_{high}\), la elevación de la cresta de la duna (o de la berma, si no hay duna), y \(D_{low}\), la de su pie, los cuatro regímenes son (pp. 892-893):</p>
+<ul>
+  <li><strong>Lavado</strong> (\(R_{high} \lt D_{low}\)): el agua no pasa de la playa frontal. La playa se erosiona durante la tormenta y se recupera después: no hay cambio neto.</li>
+  <li><strong>Colisión</strong> (\(D_{low} \le R_{high} \lt D_{high}\)): el oleaje golpea el pie de la duna y la erosiona. Esa arena no vuelve sola: hay pérdida neta de duna.</li>
+  <li><strong>Sobrelavado</strong> (\(R_{high} \gt D_{high}\)): el agua pasa por encima de la cresta y deposita arena tierra adentro. La isla barrera migra hacia tierra.</li>
+  <li><strong>Inundación</strong> (\(R_{low} \gt D_{high}\)): la isla queda sumergida y su superficie pasa a comportarse como una zona de rompientes (ec. 7, p. 893).</li>
+</ul>
+<p>La escala no depende solo de la tormenta, sino de su relación con la geometría: la misma tormenta de invierno que en Duck, Carolina del Norte, con una duna alta, queda en el régimen de lavado, en las islas Dernieres de Luisiana, bajas y sin duna, produce sobrelavado (p. 893). En el Pacífico colombiano, las islas barrera bajas de la ensenada de Tumaco son un caso natural para aplicarla.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="py" data-titulo="perfil de equilibrio, Ω y profundidad de cierre"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.optimize import brentq
+g, rho, rhos, nu = 9.81, 1025.0, 2650.0, 1.05e-6
+s = rhos/rho
+
+def w_soulsby(d):
+    """Velocidad de caída (Soulsby, 1997, ec. 102), m/s."""
+    Ds = (g*(s - 1)/nu**2)**(1/3)*d
+    return nu/d*(np.sqrt(10.36**2 + 1.049*Ds**3) - 10.36)
+
+def A_dean(d):
+    """A = 0.067 w^0.44 (Dean, 1991, fig. 1), w en cm/s, A en m^(1/3)."""
+    return 0.067*(100*w_soulsby(d))**0.44
+
+tabla = {0.20: 0.100, 0.30: 0.125, 0.50: 0.161, 0.80: 0.194, 1.00: 0.210}   # Dean y Dalrymple, tabla 7.2
+for dmm, At in tabla.items():
+    print(f"D = {dmm:.2f} mm: w = {100*w_soulsby(dmm*1e-3):5.2f} cm/s, A (0.067 w^0.44) = {A_dean(dmm*1e-3):.3f}, tabla 7.2 = {At:.3f}")
+
+# Hallermeier: ejemplo 1 de Dean y Dalrymple (2002, p. 217)
+def hc_implicita(H0, T, d_s=1.65):
+    L0 = g*T**2/(2*np.pi)
+    rhs = 329*H0**2/(d_s*L0**2)
+    f = lambda kh: kh*np.sinh(kh)**2*np.tanh(kh)**2*(1 + 2*kh/np.sinh(2*kh)) - rhs
+    kh = brentq(f, 1e-3, 10)
+    return kh*np.tanh(kh)/(2*np.pi/L0), kh                          # h = kh/k, con k = k0/tanh(kh)
+hc, kh = hc_implicita(0.5, 8.0)
+print(f"\nHallermeier implícito, H0 = 0.5 m, T = 8 s: kh_c = {kh:.3f}, h_c = {hc:.2f} m (libro: 0.305 y 1.44 m)")
+
+def hc_explicita(He, Te):
+    return 2.28*He - 68.5*He**2/(g*Te**2)
+print(f"Hallermeier explícito, He = 3 m, Te = 12 s: h_c = {hc_explicita(3, 12):.2f} m")
+
+# Perfiles de equilibrio y estado de la playa
+plt.figure(figsize=(7, 3.8))
+for dmm in (0.15, 0.25, 0.5, 1.0):
+    A = A_dean(dmm*1e-3); y = np.linspace(0, 800, 400)
+    plt.plot(y, -A*y**(2/3), label=f"D = {dmm} mm, A = {A:.3f}")
+plt.axhline(-hc_explicita(3, 12), color="0.5", ls=":", label="h_c (He = 3 m, T = 12 s)")
+plt.xlabel("distancia a la orilla y (m)"); plt.ylabel("z (m)"); plt.legend(fontsize=8); plt.grid(alpha=0.3); plt.show()
+
+for dmm in (0.15, 0.25, 0.5, 1.0):
+    Om = 1.2/(w_soulsby(dmm*1e-3)*12)
+    estado = "reflectivo" if Om < 1 else ("disipativo" if Om > 6 else "intermedio")
+    print(f"Hb = 1.2 m, T = 12 s, D = {dmm} mm: Ω = {Om:5.2f} → {estado}")
+</textarea></div>
+
+<p>La relación \(A = 0.067w^{0.44}\) con la velocidad de caída de Soulsby reproduce la tabla 7.2 con errores de pocos por ciento para la arena fina y media; para la gruesa se queda corta. El ejemplo de Hallermeier del libro se reproduce: \(kh_c = 0.305\) y \(h_c = 1.44\) m. Con olas de 1.2 m y 12 s, la arena de 0.15 mm da una playa disipativa, la de 0.25 mm una intermedia, y la de 1 mm una reflectiva, como se espera del ordenamiento de las playas reales por grano.</p>
+
+<div class="py" data-titulo="un modelo de perfil tipo Kriebel y Dean para una marea de tormenta"><textarea>
+kap = 0.78
+def perfil_kd(horas, S=1.0, A=0.1, B=2.0, hb=4.0, K=8.7e-6, dh=0.1, dt=10.0, tanmax=0.5, cara=0.1):
+    """Curvas de nivel y(h) con h positiva hacia abajo desde el nivel medio original.
+    Nivel de tormenta S; transporte q = K(D − D*) solo en la zona de rompientes (0 < h + S < hb);
+    la cara de la berma (pendiente 1:10) se derrumba si supera tanmax."""
+    Dstar = 5*rho*g**1.5*kap**2*A**1.5/24                 # Dean (1991), ec. 5 despejada
+    h = np.arange(-B, 8.0 + dh/2, dh)
+    y0 = np.where(h <= 0, h/cara, (np.clip(h, 0, None)/A)**1.5); y = y0.copy()
+    hm = 0.5*(h[1:] + h[:-1]) + S                          # profundidad en las caras, desde el nivel de tormenta
+    act = (hm > 0) & (hm < hb); hp = np.clip(hm, 1e-6, None)
+    dmin = dh/tanmax
+    for _ in range(int(horas*3600/dt)):
+        pend = dh/np.clip(np.diff(y), 1e-4, None)          # dh/dy
+        q = np.where(act, K*(5/16*rho*g**1.5*kap**2*np.sqrt(hp)*pend - Dstar), 0.0)
+        y[1:-1] -= dt*np.diff(q)/dh                        # ∂y/∂t = −∂q/∂h
+        for par in (0, 1, 0, 1):                           # derrumbe de pendientes mayores que tanmax
+            j = np.arange(par, len(y) - 1, 2); d = y[j + 1] - y[j]; m = d < dmin
+            c = 0.5*(y[j] + y[j + 1]); jj = j[m]
+            y[jj] = c[m] - dmin/2; y[jj + 1] = c[m] + dmin/2
+    return h, y0, y
+
+S, A, B, hb = 1.0, 0.1, 2.0, 4.0
+plt.figure(figsize=(7, 3.8))
+for horas in (6, 24, 72, 240):
+    h, y0, y = perfil_kd(horas, S=S)
+    ret = np.interp(-S, h, y) - np.interp(-S, h, y0)
+    print(f"{horas:4d} h: retroceso de la orilla de tormenta {ret:6.1f} m; volumen conservado: {np.sum(y - y0)*0.1:+.4f} m³/m")
+    plt.plot(y, -h, label=f"{horas} h")
+plt.plot(y0, -h, "k--", label="inicial")
+plt.axhline(S, color="0.6", ls=":"); plt.xlim(-60, 300); plt.ylim(-6, 2.5)
+plt.xlabel("y (m)"); plt.ylabel("z (m)"); plt.legend(fontsize=8); plt.grid(alpha=0.3); plt.show()
+W = (hb/A)**1.5
+print(f"Retroceso de equilibrio aproximado S·W*/(h* + B) = {S*W/(hb + B):.1f} m (W* = {W:.0f} m)")
+</textarea></div>
+
+<p>El modelo conserva la arena y muestra cómo responde el perfil: la cara de la berma retrocede, la arena se deposita en la zona de rompientes y el fondo se levanta frente a la orilla. Con una marea de tormenta de 1 m sostenida, en 6 horas la orilla retrocede 13 m; en un día, 24 m; en tres días, 33 m; y se estabiliza hacia 37 m. La estimación de equilibrio de la regla de Bruun da 42 m. La diferencia viene de que el modelo tiene la cara de la berma más tendida y mide el retroceso en el nivel de tormenta, no en el original. Con el nivel sostenido, 6 a 12 horas producen entre un tercio y la mitad del retroceso de equilibrio. Por eso las estimaciones de erosión por tormenta que usan solo la regla de Bruun son conservadoras, y por eso importa la duración de la tormenta, no solo su pico.</p>
+
+<p>Esas horas son de marea de tormenta <em>sostenida en su máximo</em>. Una tormenta real sube y baja, y el bloque siguiente lo tiene en cuenta con la solución de Kriebel y Dean.</p>
+
+<div class="py" data-titulo="la erosión de una tormenta que sube y baja (Kriebel y Dean, 1993)"><textarea>
+def kriebel_dean(S, TD, A, B, hb, m):
+    """R de equilibrio (m), Ts (h), beta y fracción máxima alcanzada. Ecs. 10, 11, 22, 23 y 31."""
+    x0 = 4*A**3/(9*m**2)/(3*m)                              # origen virtual, p. 213
+    xb = x0 + (hb/A)**1.5
+    Rinf = S*(xb - hb/m)/(B + hb - S/2)
+    Ts = 320*(0.78*hb)**1.5/(np.sqrt(9.81)*A**3)/(1 + hb/B + m*xb/hb)/3600
+    beta = 2*np.pi*Ts/TD
+    x = np.linspace(0, np.pi, 5000)                         # sigma·t
+    r = 0.5*(1 - beta**2/(1 + beta**2)*np.exp(-2*x/beta) - (np.cos(2*x) + beta*np.sin(2*x))/(1 + beta**2))
+    return Rinf, Ts, beta, r.max()
+
+print("casos del artículo (tabla 1, p. 223):      R_inf    Ts     beta   fracción")
+for nom, arg, libro in (("huracán Eloise, 8 h", (2.74, 8, 0.135, 5.5, 4.9, 0.10), "51.8 m, 13.5 h, 10.6, 0.24"),
+                        ("temporal de 1984, 66 h", (1.83, 66, 0.175, 3.4, 6.1, 0.12), "33.5 m, 8 h, 0.76, 0.91")):
+    print("  {:24s} {:6.1f} m {:5.1f} h {:6.2f} {:6.2f}".format(nom, *kriebel_dean(*arg)), "  artículo:", libro)
+print("playa de la práctica anterior (S = 1 m, A = 0.1, B = 2 m, hb = 4 m, cara 1:10):")
+for TD in (6, 12, 24, 48, 96):
+    Rinf, Ts, beta, fr = kriebel_dean(1.0, TD, 0.1, 2.0, 4.0, 0.1)
+    print(f"  tormenta de {TD:2d} h: {100*fr:3.0f} % del equilibrio, {fr*Rinf:4.1f} m   (R_inf = {Rinf:.1f} m, Ts = {Ts:.1f} h)")
+</textarea></div>
+
+<p>La función reproduce los dos casos del artículo; la única diferencia apreciable es la fracción del temporal, 0.90 frente a 0.91. Para nuestra playa, el retroceso de equilibrio es de 38.8 m, muy cerca de los 37 m del modelo numérico, aunque los dos cálculos comparten la misma teoría del perfil y no son del todo independientes. Con una marea que sube y baja, la erosión es bastante menor que con la sostenida: una tormenta de 12 horas en total alcanza el 27 % del equilibrio, unos 11 m, y una de 6 horas, el 15 %. En el huracán Eloise, la fórmula da 12.4 m de erosión de la duna y se midieron entre 12.2 y 15.2 m; el volumen, en cambio, sale muy por encima de la media medida, en parte porque la playa ya se había recuperado cuando se midió (pp. 223-224).</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Volumen de un relleno</span>
+<p>Se quiere avanzar 30 m una playa de arena de 0.3 mm con berma de 2 m y profundidad de cierre de 6 m, colocando arena del mismo tamaño. Si el perfil se traslada entero, ¿cuántos metros cúbicos por metro de playa hacen falta? ¿Dónde estará la arena al cabo de un año?</p>
+<details><summary>Ver solución</summary>
+<p>Si el perfil de equilibrio se traslada 30 m hacia el mar sin cambiar de forma, el volumen por metro de playa es el avance por la altura activa: \(30\times(2 + 6) = 240\) m³/m. Al colocarla, la arena suele quedar en la berma y la playa seca, con un perfil más empinado que el de equilibrio. En pocos meses las olas la redistribuyen hacia la zona de rompientes, y la playa seca pierde buena parte del ancho inicial aunque la arena siga en el perfil. Para el observador en la playa, parece que el relleno "se perdió". Dean (1991) estudia este caso y los rellenos con arena más fina o más gruesa que la nativa.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · ¿Cambia el estado con las estaciones?</span>
+<p>Una playa de arena de 0.25 mm recibe en la temporada de mar de leva olas de 2.0 m y 14 s, y en la de calma olas de 0.6 m y 8 s. Calcula \(\Omega\) en cada caso y el criterio \(P_s\) de Kraus y Mason con \(H_{s0}\) igual a la altura de rotura. ¿Qué se espera?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(w = 3.38\) cm/s (fórmula de Soulsby, \(w^3 = 3.85\times10^{-5}\) m³/s³): en mar de leva, \(\Omega = 2.0/(0.0338\times14) = 4.2\), intermedio, y \(P_s = 9.81\times4/(3.85\times10^{-5}\times14) = 7.3\times10^4 \gt 26\,500\): perfil con barra. En calma, \(\Omega = 0.6/(0.0338\times8) = 2.2\), intermedio bajo, y \(P_s = 9.81\times0.36/(3.85\times10^{-5}\times8) = 1.1\times10^4 \lt 26\,500\): perfil sin barra, con la arena volviendo a la playa. Se espera un ciclo estacional entre un perfil con barra y uno con berma. Los números exactos dependen de \(w\); el bloque de la práctica permite rehacerlos.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Escala de Sallenger para una isla barrera</span>
+<p>Una isla barrera tiene la cresta de la duna a 3.2 m y el pie de la duna a 2.0 m sobre el nivel medio, con una playa frontal de pendiente 0.04. Clasifica el impacto de una tormenta con \(H_0 = 2.5\) m, \(T = 12\) s y una marea de tormenta más astronómica de 1.2 m. ¿Qué nivel de marea llevaría la misma tormenta al sobrelavado? Los números son hipotéticos; en un caso real se toman de un levantamiento topográfico. La marea sí se conoce: el rango de sicigia en Tumaco es de unos 3.1 m y el de cuadratura de 1.7 m, así que la pleamar astronómica llega a unos 1.55 m sobre el nivel medio en sicigia y a 0.85 m en cuadratura (DIMAR-CCCP, 2006a, tabla 2), antes de sumar la marea meteorológica o las anomalías de El Niño, de 10 a 40 cm. En la serie medida de 1951 a 2018, una de cada diez pleamares supera 1.7 m sobre el nivel medio (Caldwell et al., 2015).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+def sallenger(H0, T, tanb, eta, Dhigh, Dlow):
+    L0 = g*T**2/(2*np.pi); xi = tanb/np.sqrt(H0/L0)
+    R2 = H0*(0.83*xi + 0.2); S2 = H0*(0.85*xi + 0.06)
+    Rhigh = R2 + eta; Rlow = Rhigh - S2
+    if Rlow > Dhigh: reg = "inundación"
+    elif Rhigh > Dhigh: reg = "sobrelavado"
+    elif Rhigh >= Dlow: reg = "colisión"
+    else: reg = "lavado"
+    return xi, R2, Rhigh, Rlow, reg
+xi, R2, Rh, Rl, reg = sallenger(2.5, 12, 0.04, 1.2, 3.2, 2.0)
+print(f"ξ0 = {xi:.3f}, R2% = {R2:.2f} m, Rhigh = {Rh:.2f} m, Rlow = {Rl:.2f} m → {reg}")
+eta_ow = brentq(lambda e: sallenger(2.5, 12, 0.04, e, 3.2, 2.0)[2] - 3.2, -2, 5)
+eta_in = brentq(lambda e: sallenger(2.5, 12, 0.04, e, 3.2, 2.0)[3] - 3.2, -2, 8)
+print(f"Sobrelavado a partir de un nivel de {eta_ow:.2f} m; inundación a partir de {eta_in:.2f} m")
+</textarea></div>
+<p>Con \(\xi_0 = 0.38\), el ascenso del 2 % es 1.3 m, y sumado al nivel de 1.2 m da \(R_{high} = 2.5\) m: por encima del pie de la duna y por debajo de la cresta, régimen de colisión. La duna pierde arena de forma neta. La misma tormenta con un nivel 0.7 m más alto (1.9 m) pasaría al sobrelavado; en una costa macromareal como la de Tumaco, la diferencia entre la pleamar de cuadratura y la de sicigia puede ser de ese orden, y entonces basta con que la tormenta coincida con la sicigia (hay que comprobarlo con los datos de marea del sitio). La inundación exigiría un nivel de 2.9 m. La sensibilidad al nivel de marea es la razón por la que, en costas macromareales como la de Tumaco, la coincidencia de un mar de leva con la sicigia es la condición crítica.</p>
+<p><strong>Una comprobación con otra fórmula.</strong> Stockdon et al. (2006) reunieron datos de diez campañas en playas naturales y trataron por separado la sobreelevación media y el lavado, y en este la banda incidente y la infragravitatoria (p. 573). Su expresión general es (ec. 19, p. 586)</p>
+$$R_{2\%} = 1.1\left(0.35\,\beta_f\sqrt{H_0L_0} + \frac{\sqrt{H_0L_0\,(0.563\,\beta_f^2 + 0.004)}}{2}\right),$$
+<p>con \(\beta_f\) la pendiente de la playa frontal. Para playas muy disipativas, \(\xi_0 \lt 0.3\), recomiendan \(R_{2\%} = 0.043\sqrt{H_0L_0}\), sin la pendiente (ec. 18, p. 586). En promedio subestima 17 cm, con un error cuadrático medio de 38 cm frente a un ascenso medio observado de 144 cm (p. 573). En este ejercicio da 1.28 m, igual que la relación de Holman, y la clasificación no cambia. En una playa más tendida sí se separan: con pendiente 0.01, Holman da 0.70 m y la ec. 18, 1.02 m. Allí domina el lavado infragravitatorio, que no depende de la pendiente (pp. 573 y 585), y usar Holman sería poco conservador.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Hallermeier, R. J. (1981). A profile zonation for seasonal sand beaches from wave climate. <em>Coastal Engineering</em> 4, 253-277.</li>
+  <li>Kriebel, D. L. y Dean, R. G. (1993). Convolution method for time-dependent beach-profile response. <em>Journal of Waterway, Port, Coastal, and Ocean Engineering</em> 119(2), 204-226.</li>
+  <li>Stockdon, H. F., Holman, R. A., Howd, P. A. y Sallenger, A. H. (2006). Empirical parameterization of setup, swash, and runup. <em>Coastal Engineering</em> 53, 573-588. doi:10.1016/j.coastaleng.2005.12.005.</li>
+  <li>Dean, R. G. (1991). Equilibrium beach profiles: characteristics and applications. <em>Journal of Coastal Research</em> 7(1), 53-84.</li>
+  <li>Dean, R. G. y Dalrymple, R. A. (2002). <em>Coastal Processes with Engineering Applications</em>. Cambridge University Press. Capítulos 7, 8 y 10.</li>
+  <li>Sallenger, A. H. (2000). Storm impact scale for barrier islands. <em>Journal of Coastal Research</em> 16(3), 890-895.</li>
+  <li>Wright, L. D. y Short, A. D. (1984). Morphodynamic variability of surf zones and beaches: a synthesis. <em>Marine Geology</em> 56, 93-118.</li>
+  <li>Masselink, G., Hughes, M. G. y Knight, J. (2011). <em>Introduction to Coastal Processes and Geomorphology</em>, 2.ª ed. Hodder Education. Capítulo 8.</li>
+  <li>Soulsby, R. L. (1997). <em>Dynamics of Marine Sands</em>. Thomas Telford. (Velocidad de caída, ec. 102.)</li>
+  <li>Caldwell, P. C., Merrifield, M. A. y Thompson, P. R. (2015). <em>Sea level measured by tide gauges from global oceans — the Joint Archive for Sea Level holdings (NCEI Accession 0019568)</em>, versión 5.5. NOAA National Centers for Environmental Information. Conjunto de datos, doi:10.7289/V5V40S7W. Series 303A (Tumaco, 1951-2018) y 085A (Buenaventura, 1953-2014).</li>
+  <li>DIMAR-CCCP (2006a). <em>Modelos de morfodinámica litoral para definir escenarios de vulnerabilidad ante amenazas naturales: bahía de Tumaco – delta del río Mira (Fase I de II)</em>. Informe técnico, Área de Modelado Integral de Zonas Costeras, Centro Control Contaminación del Pacífico, Tumaco.</li>
+</ul>
+<p class="nota">Las cifras atribuidas a Caldwell et al. (2015) son cálculos propios con sus series horarias (análisis armónico año a año, con mediana de los años buenos, y rangos entre pleamares y bajamares consecutivas). El programa se puede consultar: <a href="assets/codigo/analisis_mareas.py">analisis_mareas.py</a>. Las notas de calidad de las series advierten de desfases de reloj, huecos y cambios del nivel de referencia.</p>
+<p class="nota">Los informes DIMAR-CCCP (2006a y 2006b) no tienen paginación fija: se citan por sección, tabla y figura.</p>
+<p class="nota">Citados por otras fuentes, sin consulta directa: Bruun (1954), Dean (1977, 1987a) y Moore (1982), a través de Dean (1991); Hallermeier (1978), Kriebel, Dally y Dean (1986), Kraus y Larson (1988), Kraus y Mason (1993), Kriebel (1982, 1986), Kriebel y Dean (1985), Saville (1957) y Pruszak (1993), a través de Dean y Dalrymple (2002); Holman (1986), a través de Sallenger (2000); Masselink y Short (1993), a través de Masselink et al. (2011), donde la página impresa es la del PDF menos 18. En Dean y Dalrymple, la página impresa es la del PDF menos 14; en Hallermeier (1981), la del PDF más 252, y en Kriebel y Dean (1993), más 203. El modelo de perfil de la práctica es una implementación propia y simplificada de la ec. 10.53-10.54; no es EDUNE.</p>
+
+<div class="pie-mod"><a href="m10-transporte-litoral.html">← 10 · Transporte litoral</a><a href="m12-estuarios-bocas.html">12 · Estuarios, bocas, deltas y manglares →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-perfil canvas');
+  const sd = document.getElementById('pf-d'), sh = document.getElementById('pf-h'), st = document.getElementById('pf-t'), she = document.getElementById('pf-he');
+  const g = 9.81, nu = 1.05e-6, s = 2650 / 1025;
+  function wS(d) { const Ds = Math.cbrt(g * (s - 1) / (nu * nu)) * d; return nu / d * (Math.sqrt(10.36 * 10.36 + 1.049 * Ds * Ds * Ds) - 10.36); }
+  function dibujar() {
+    const d = +sd.value * 1e-3, Hb = +sh.value, T = +st.value, He = +she.value;
+    document.getElementById('pf-d-v').textContent = (+sd.value).toFixed(2);
+    document.getElementById('pf-h-v').textContent = Hb.toFixed(2);
+    document.getElementById('pf-t-v').textContent = T.toFixed(1);
+    document.getElementById('pf-he-v').textContent = He.toFixed(1);
+    const w = wS(d), A = 0.067 * Math.pow(100 * w, 0.44);
+    const hc = 2.28 * He - 68.5 * He * He / (g * T * T);
+    const W = Math.pow(hc / A, 1.5);
+    const hbk = Hb / 0.78, Wb = Math.pow(hbk / A, 1.5);
+    const ymax = Math.max(W * 1.15, 200);
+    const xs = [], zs = [];
+    for (let i = 0; i <= 300; i++) { const y = ymax * i / 300; xs.push(y); zs.push(-A * Math.pow(y, 2 / 3)); }
+    const Om = Hb / (w * T);
+    const est = Om < 1 ? 'reflectivo' : (Om > 6 ? 'disipativo' : 'intermedio');
+    Curso.graf(cv, [
+      { x: xs, y: zs, nombre: `h = A y^(2/3), A = ${A.toFixed(3)}` },
+      { x: [0, ymax], y: [-hc, -hc], nombre: 'profundidad de cierre', color: 2, guiones: [6, 4] },
+      { x: [Wb, Wb], y: [-hbk, 0.5], nombre: 'línea de rotura', color: 3, guiones: [2, 3] },
+      { x: [0, ymax], y: [0, 0], color: 4, ancho: 0.6 },
+    ], { xlim: [0, ymax], ylim: [-Math.max(hc, hbk) * 1.25, 1], xlab: 'distancia a la orilla (m)', ylab: 'z (m)', aspecto: 0.48 });
+    document.getElementById('pf-lect').textContent =
+      `w = ${(100 * w).toFixed(2)} cm/s · A = ${A.toFixed(3)} m^1/3 · Ω = ${Om.toFixed(2)} → ${est} · ` +
+      `h_c = ${hc.toFixed(2)} m a ${W.toFixed(0)} m de la orilla · rotura a ${Wb.toFixed(0)} m (h_b = ${hbk.toFixed(2)} m)`;
+  }
+  [sd, sh, st, she].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

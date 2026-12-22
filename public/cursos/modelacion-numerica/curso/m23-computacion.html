@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>23 · Aspectos computacionales · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">23 · Aspectos computacionales</div>
+  <ol>
+    <li><a href="#intro">Lo que cuesta un cálculo</a></li>
+    <li><a href="#costo">El costo de refinar</a></li>
+    <li><a href="#memoria">La memoria manda</a></li>
+    <li><a href="#salida">La salida: cuánto, cada cuánto y en qué formato</a></li>
+    <li><a href="#paralelo">Repartir el dominio</a></li>
+    <li><a href="#escala">Hasta dónde se gana</a></li>
+    <li><a href="#reproducible">Que otra persona pueda repetirlo</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 23</span><h1 id="intro">Aspectos computacionales</h1></div>
+
+<p class="lead">Un modelo que tarda tres meses en simular un mes no sirve para pronosticar, y uno que llena el disco a mitad de camino tampoco. Este módulo enseña a estimar el costo antes de empezar: cuántas operaciones, cuánta memoria, cuántos datos de salida y cuánto se gana al repartir el trabajo entre procesadores. Las mediciones se hacen aquí mismo, en tu computador, así que tus tiempos serán distintos de los de otra persona. Las proporciones, no.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Predecir cómo crece el costo al refinar la malla, y medirlo.</li>
+  <li>Explicar por qué el orden en que se recorre la memoria cambia el tiempo.</li>
+  <li>Calcular el tamaño de la salida de una simulación y reducirlo sin perder información útil.</li>
+  <li>Dividir un dominio en partes con celdas de borde y comprobar que el resultado no cambia.</li>
+  <li>Estimar el tiempo de un caso real con las leyes de escalamiento.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m15-arakawa.html">15</a> y <a href="m17-mareas.html">17</a>.</p>
+</div>
+
+<h2 id="costo">El costo de refinar</h2>
+<p>En un modelo explícito, el tiempo de cálculo es</p>
+$$T \approx N_xN_yN_z\;\frac{T_{sim}}{\Delta t}\;\tau,$$
+<p>donde \(\tau\) es el tiempo por celda y por paso. Reducir a la mitad la celda horizontal multiplica por cuatro el número de celdas y, por la condición CFL, por dos el número de pasos: ocho veces más. Con \(\tau\) medido en una prueba corta se predice cualquier otro caso.</p>
+<p>El bloque mide \(\tau\) en un modelo lineal de aguas someras en retícula C, escrito con operaciones sobre arreglos completos.</p>
+
+<div class="py" data-titulo="costo medido de un modelo de aguas someras frente a la resolución"><textarea>
+import numpy as np, time
+g, H, L = 9.81, 50.0, 200e3
+def crear(n, tipo=np.float64):
+    x = (np.arange(n) + 0.5)/n - 0.5; X, Y = np.meshgrid(x, x, indexing="ij"); return np.exp(-(X**2 + Y**2)/0.01).astype(tipo), np.zeros((n + 1, n), tipo), np.zeros((n, n + 1), tipo)
+def avanzar(h, u, v, c, pasos):
+    """retícula C, esquema adelante-atrás; c = Δt/Δx; actualiza en el sitio para no crear arreglos permanentes"""
+    a, b = h.dtype.type(g*c), h.dtype.type(H*c)
+    for _ in range(pasos):
+        u[1:-1] -= a*(h[1:] - h[:-1]); v[:, 1:-1] -= a*(h[:, 1:] - h[:, :-1]); h -= b*(u[1:] - u[:-1] + v[:, 1:] - v[:, :-1])
+def tiempo(f, rep=3):
+    m = 1e9
+    for _ in range(rep): t0 = time.perf_counter(); f(); m = min(m, time.perf_counter() - t0)
+    return m
+cg = np.sqrt(g*H); print("celdas por lado   Δx (km)   Δt (s)   pasos por hora simulada    ns por celda y paso    segundos por día simulado")
+for n in (50, 100, 200, 400, 800):
+    s = crear(n); dx = L/n; dt = 0.6*dx/cg/np.sqrt(2); k = max(4, int(4e5/n**2)); avanzar(*s, dt/dx, 2); tau = tiempo(lambda: avanzar(*s, dt/dx, k))/k/n**2
+    print(f"     {n:4d}          {dx/1e3:6.2f}    {dt:6.1f}        {3600/dt:8.0f}                 {tau*1e9:8.1f}                 {tau*n*n*86400/dt:10.2f}")
+</textarea></div>
+<p>La última columna debería multiplicarse por ocho en cada fila. No ocurre exactamente así, y las dos desviaciones son instructivas. Con mallas pequeñas, \(\tau\) es mayor porque pesa el costo fijo de cada llamada a NumPy. Con mallas grandes puede volver a subir, cuando los arreglos dejan de caber en la memoria caché del procesador y hay que traerlos de la memoria principal.</p>
+
+<h2 id="memoria">La memoria manda</h2>
+<p>Un procesador actual hace una suma en una fracción de nanosegundo, pero esperar un dato de la memoria principal cuesta cientos de ciclos (Eijkhout, 2022, vol. 1, p. 21). Por eso los datos se traen en bloques, las líneas de caché. Recorrer la memoria en el orden en que está guardada aprovecha cada bloque completo; saltar de fila en fila usa un solo número de cada uno (p. 30). En un modelo costero, que hace pocas operaciones con cada dato, el límite casi siempre es la memoria y no la aritmética.</p>
+
+<div class="py" data-titulo="bucles, arreglos, orden de recorrido y precisión"><textarea>
+import numpy as np, time   # usa crear, avanzar y tiempo del bloque anterior
+def lento(h, u, v, c):
+    n = h.shape[0]
+    for i in range(1, n):
+        for j in range(n): u[i, j] -= g*c*(h[i, j] - h[i-1, j])
+    for i in range(n):
+        for j in range(1, n): v[i, j] -= g*c*(h[i, j] - h[i, j-1])
+    for i in range(n):
+        for j in range(n): h[i, j] -= H*c*(u[i+1, j] - u[i, j] + v[i, j+1] - v[i, j])
+n = 120; c = 0.4/cg; A, B = crear(n), crear(n); t1 = tiempo(lambda: lento(*A, c), 1); avanzar(*B, c, 1); t2 = tiempo(lambda: avanzar(*crear(n), c, 50))/50
+print(f"bucles de Python frente a arreglos: {t1/t2:.0f} veces más lentos;  diferencia entre los resultados {abs(A[0] - B[0]).max():.1e}")
+M = np.ones((3000, 3000)); filas = lambda: [M[i].sum() for i in range(3000)]; columnas = lambda: [M[:, j].sum() for j in range(3000)]
+print(f"sumar 9 millones de números por columnas en lugar de por filas: {tiempo(columnas)/tiempo(filas):.1f} veces más lento")
+r = [crear(500, t) for t in (np.float64, np.float32)]; t = [tiempo(lambda: avanzar(*s, c, 40)) for s in r]; r = [crear(200, t) for t in (np.float64, np.float32)]
+for s in r: avanzar(*s, c, 1000)
+print(f"precisión simple: {t[0]/t[1]:.1f} veces más rápida y la mitad de memoria;  diferencia tras 1000 pasos {abs(r[0][0] - r[1][0]).max():.1e} (ola de 1);  error de masa {abs(r[1][0].astype(float).sum()/r[0][0].sum() - 1):.1e}")
+</textarea></div>
+<p>Escribir el modelo con bucles de Python lo hace decenas o cientos de veces más lento. En Fortran o C los bucles son rápidos, pero el orden sigue importando, y es distinto: Fortran guarda juntas las columnas, y C y NumPy, las filas.</p>
+<p>La precisión simple ahorra memoria y tiempo. En este caso la diferencia es insignificante frente al error de discretización. El peligro está en sumar cantidades pequeñas a otras grandes, como los cambios del fondo en cada paso o el calor acumulado: esas variables se guardan en doble precisión.</p>
+
+<h2 id="salida">La salida: cuánto, cada cuánto y en qué formato</h2>
+<p>Los modelos escriben en <strong>NetCDF</strong>, un formato que guarda juntos los datos, las dimensiones, las unidades y la descripción. Un archivo así se entiende años después y sin el programa que lo creó. El volumen se calcula antes de empezar.</p>
+
+<div class="py" data-titulo="tamaño de la salida y un archivo NetCDF que se explica solo"><textarea>
+import numpy as np, zlib, io
+from scipy.io import netcdf_file
+def gb(nx, ny, nz, v3, v2, horas, cada, bytes_=4): return nx*ny*(v3*nz + v2)*(horas/cada + 1)*bytes_/1e9
+print("400 x 200 celdas, 20 capas, 5 variables 3D y 4 en 2D, un año:")
+for cada in (1/6, 1.0, 3.0, 24.8412): print(f"   cada {cada:6.2f} h: {gb(400, 200, 20, 5, 4, 8766, cada):9.1f} GB")
+n, nt = 120, 24; x = np.arange(n)*500.0; t = np.arange(nt)*3600.0; ruido = np.random.default_rng(0).normal(0, 1e-3, (nt, n, n))
+eta = np.cos(2*np.pi*t/44714)[:, None, None]*np.exp(-x/3e4)[None, :, None]*np.ones(n) + ruido
+esc = 1e-3; ent = np.round(eta/esc).astype(">i2"); print("\nun campo de nivel de", eta.shape, ":")
+for nombre, d in (("doble precisión", eta), ("precisión simple", eta.astype("f4")), ("enteros de 16 bits, resolución 1 mm", ent)): print(f"   {nombre:38s} {d.nbytes/1e6:6.2f} MB   comprimido {len(zlib.compress(d.tobytes(), 4))/1e6:6.2f} MB")
+print(f"   error máximo de los enteros: {1e3*abs(ent*esc - eta).max():.2f} mm")
+buf = io.BytesIO(); f = netcdf_file(buf, "w"); f.title = "Marea de prueba"; f.Conventions = "CF-1.8"; f.history = "creado en el modulo 23"          # esta biblioteca solo admite ASCII en los atributos
+for d, k in (("time", nt), ("y", n), ("x", n)): f.createDimension(d, k)
+vt = f.createVariable("time", "d", ("time",)); vt[:] = t; vt.units = "seconds since 2026-01-01 00:00:00"; vx = f.createVariable("x", "f", ("x",)); vx[:] = x; vx.units = "m"
+z = f.createVariable("zeta", "h", ("time", "y", "x")); z[:] = ent.transpose(0, 2, 1); z.units = "m"; z.scale_factor = esc; z.long_name = "nivel del mar respecto al nivel medio"; f.flush(); datos = buf.getvalue()
+q = netcdf_file(io.BytesIO(datos), "r", mmap=False); v = q.variables["zeta"]; print(f"\narchivo NetCDF de {len(datos)/1e6:.2f} MB: variable {v.long_name.decode()}, dimensiones {v.dimensions}, unidades {v.units.decode()}, máximo {v[:].max()*v.scale_factor:.3f}")
+</textarea></div>
+<p>Un año completo con salida horaria ocupa casi 300 GB. Con salida cada 10 minutos, 1.7 TB. Hay tres maneras de reducirlo: guardar promedios de dos ciclos de marea para el campo completo, 12 GB; guardar series de alta frecuencia solo en las estaciones que interesan; y guardar enteros de 16 bits con un factor de escala. En el ejemplo, los enteros con resolución de 1 mm ocupan, comprimidos, trece veces menos que la doble precisión, con un error de medio milímetro. Los decimales sobrantes son ruido, y el ruido no se comprime.</p>
+<p>Las cantidades que dependen de productos, como el flujo residual de sal o de sedimento, deben acumularse durante el cálculo. No se pueden reconstruir después a partir de promedios de la velocidad y la concentración.</p>
+
+<h2 id="paralelo">Repartir el dominio</h2>
+<p>Los modelos grandes dividen la malla en subdominios, uno por procesador. Cada uno guarda además una franja de <strong>celdas de borde</strong> con copias de las celdas vecinas, y la actualiza en cada paso. Hay tres formas de organizarlo, que suelen combinarse:</p>
+<ul>
+  <li><strong>MPI</strong>: procesos con memoria separada que se envían mensajes. Funciona entre computadores distintos.</li>
+  <li><strong>OpenMP</strong>: varios hilos que comparten la memoria de un mismo computador.</li>
+  <li><strong>GPU</strong>: miles de unidades simples que hacen la misma operación. Rinden mucho si los datos se quedan en la tarjeta.</li>
+</ul>
+<p>El bloque reproduce el esquema de MPI en un solo proceso: divide el dominio, intercambia bordes copiando arreglos y compara con el cálculo sin dividir. Una comprobación así es la primera prueba de cualquier versión paralela.</p>
+
+<div class="py" data-titulo="descomposición del dominio con celdas de borde"><textarea>
+import numpy as np   # usa crear, avanzar, g, H y c de los bloques anteriores
+def paralelo(n, px, py, pasos, olvidar=False):
+    h0, _, _ = crear(n); bx, by = np.linspace(0, n, px + 1).astype(int), np.linspace(0, n, py + 1).astype(int); S, enviados = {}, 0
+    for a in range(px):
+        for b in range(py):
+            s = np.zeros((bx[a+1] - bx[a] + 2, by[b+1] - by[b] + 2)); s[1:-1, 1:-1] = h0[bx[a]:bx[a+1], by[b]:by[b+1]]; S[a, b] = [s, np.zeros((s.shape[0] - 1, s.shape[1])), np.zeros((s.shape[0], s.shape[1] - 1))]   # u y v en todas las caras propias
+    def bordes():                                                                         # los "mensajes"; aquí, copias entre arreglos
+        nonlocal enviados
+        for (a, b), s in S.items():
+            h, (m, k) = s[0], (s[0].shape[0] - 2, s[0].shape[1] - 2)
+            if a > 0: h[0] = S[a-1, b][0][-2]; enviados += k
+            if a < px - 1: h[-1] = S[a+1, b][0][1]; enviados += k
+            if b > 0: h[:, 0] = S[a, b-1][0][:, -2]; enviados += m
+            if b < py - 1: h[:, -1] = S[a, b+1][0][:, 1]; enviados += m
+    for it in range(pasos):
+        if not (olvidar and it % 10 == 9): bordes()
+        for (a, b), (h, u, v) in S.items():
+            du = g*c*(h[1:] - h[:-1]); dv = g*c*(h[:, 1:] - h[:, :-1])
+            if a == 0: du[0] = 0
+            if a == px - 1: du[-1] = 0
+            if b == 0: dv[:, 0] = 0
+            if b == py - 1: dv[:, -1] = 0
+            u -= du; v -= dv; h[1:-1, 1:-1] -= H*c*(u[1:, 1:-1] - u[:-1, 1:-1] + v[1:-1, 1:] - v[1:-1, :-1])
+    return np.block([[S[a, b][0][1:-1, 1:-1] for b in range(py)] for a in range(px)]), enviados/pasos
+n = 192; ref = crear(n); avanzar(*ref, c, 200); print("dominio de 192 x 192, 200 pasos\n reparto    subdominio   valores enviados por paso    comunicación / cálculo    diferencia con el cálculo sin dividir")
+for px, py in ((1, 1), (4, 1), (2, 2), (16, 1), (4, 4), (8, 8)): r, e = paralelo(n, px, py, 200); print(f"  {px:2d} x {py:2d}     {n//px:3d} x {n//py:3d}            {e:7.0f}                    {e/n**2:6.3f}                       {abs(r - ref[0]).max():.1e}")
+r, e = paralelo(n, 2, 2, 200, True); print(f"\nsi se olvida actualizar los bordes uno de cada diez pasos: diferencia {abs(r - ref[0]).max():.1e}, y ningún mensaje de error")
+</textarea></div>
+<p>El resultado es idéntico bit a bit con cualquier reparto. La comunicación crece con el perímetro de los subdominios y el cálculo con su área (Eijkhout, 2022, vol. 1, p. 85). Por eso 4 × 4 envía menos de la mitad que 16 × 1 con el mismo número de procesadores.</p>
+<p>La última línea muestra el error típico de una versión paralela. Olvidar un intercambio de vez en cuando no detiene el programa ni produce valores absurdos: cambia la ola en un 3 % de su altura inicial. Solo la comparación con el cálculo de un procesador lo descubre.</p>
+<p>Con mallas costeras hay otra dificultad. Muchas celdas son tierra, o se secan, y repartir áreas iguales no reparte trabajo igual. Con mallas no estructuradas el reparto se calcula con un programa de partición de grafos.</p>
+
+<h2 id="escala">Hasta dónde se gana</h2>
+<p>Si una fracción \(f\) del programa no se puede repartir, la aceleración con \(P\) procesadores está limitada por la <strong>ley de Amdahl</strong> (Eijkhout, 2022, vol. 1, p. 65):</p>
+$$S_P = \frac{1}{f + (1 - f)/P} \lt \frac{1}{f}.$$
+<p>A eso se suma la comunicación, que la ley no incluye (p. 66). Se distinguen dos preguntas (p. 70). El <strong>escalamiento fuerte</strong> mide cuánto más rápido va el mismo problema con más procesadores. El <strong>débil</strong> mide si un problema que crece con el número de procesadores tarda lo mismo. En un modelo explícito, el débil tiene una trampa: al refinar la malla también crece el número de pasos.</p>
+
+<div class="demo" id="demo-amd">
+  <div class="t">Aceleración con comunicación y parte secuencial</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>parte secuencial (%) <input type="range" id="da-f" min="0" max="5" step="0.1" value="1"> <span id="da-f-v"></span></label>
+    <label>celdas por lado <input type="range" id="da-n" min="100" max="4000" step="100" value="800"> <span id="da-n-v"></span></label>
+    <label>costo de enviar un valor / calcular una celda <input type="range" id="da-c" min="0" max="20" step="0.5" value="4"> <span id="da-c-v"></span></label>
+  </div>
+  <div class="lect" id="da-lect"></div>
+</div>
+
+<div class="py" data-titulo="escalamiento fuerte y débil de un modelo con comunicación"><textarea>
+import numpy as np
+def tiempo_paso(N, P, tau=20e-9, lat=2e-6, valor=8/5e9, f=0.0, nz=20):
+    """segundos por paso: cálculo, cuatro mensajes con 5 campos de nz capas (latencia + tamaño) y parte secuencial"""
+    s = N*N*nz*tau; lado = N/np.sqrt(P); com = 4*(lat + lado*nz*5*valor) if P > 1 else 0; return f*s + (1 - f)*s/P + com
+P = (1, 4, 16, 64, 256, 1024, 4096); print(f"{'procesadores':>43s}" + "".join(f"{p:9d}" for p in P))
+for N, f in ((400, 0.0), (400, 0.002), (2000, 0.0), (2000, 0.002)):
+    S = [tiempo_paso(N, 1)/tiempo_paso(N, p, f=f) for p in P]; print(f"fuerte, {N:4d}², secuencial {100*f:.1f} %: aceleración" + "".join(f"{v:9.1f}" for v in S)); print(f"{'eficiencia':>43s}" + "".join(f"{100*v/p:8.0f}%" for v, p in zip(S, P)))
+print("\ndébil, 100² por procesador, sin parte secuencial")
+t = [tiempo_paso(100*np.sqrt(p), p) for p in P]; print(f"{'tiempo por paso / 1 procesador':>43s}" + "".join(f"{a/t[0]:9.2f}" for a in t)); print(f"{'tiempo por día simulado / 1 procesador':>43s}" + "".join(f"{a/t[0]*np.sqrt(p):9.2f}" for a, p in zip(t, P)))
+</textarea></div>
+<p>En este modelo de costos, una parte secuencial de solo el 0.2 % deja la eficiencia con 1024 procesadores en un tercio, y agrandar el problema apenas ayuda. Sin ella, el problema grande conserva el 97 % y el pequeño, que ya solo tiene 156 columnas por procesador, el 80 %. Las partes secuenciales habituales son la lectura y la escritura de archivos y las sumas globales de los métodos implícitos.</p>
+<p>La última línea es la que interesa a quien planifica. Con cuatro veces más procesadores se puede reducir la celda a la mitad con el mismo tiempo por paso, pero cada día simulado tarda el doble. Los procesadores permiten problemas más grandes; no permiten, por sí solos, series más largas con mallas más finas.</p>
+
+<h2 id="reproducible">Que otra persona pueda repetirlo</h2>
+<p>La suma en punto flotante no es asociativa. El mismo programa, repartido entre un número distinto de procesadores, suma en otro orden y da resultados que difieren en la última cifra. En un sistema caótico, como un modelo con remolinos, esa diferencia crece.</p>
+
+<div class="py" data-titulo="el orden de la suma y una huella del resultado"><textarea>
+import numpy as np, hashlib, math
+rng = np.random.default_rng(12); a = rng.normal(0, 1, 100000)*10.0**rng.integers(-6, 6, 100000)
+print("suma repartida entre P procesadores:")
+for P in (1, 2, 3, 8, 64): print(f"   P = {P:2d}: {sum(float(np.add.reduce(b)) for b in np.array_split(a, P)):.10f}")
+print(f"   exacta: {math.fsum(a):.10f}")
+def lorenz(e, T=30, dt=0.002):
+    x = np.array([1.0 + e, 1, 20])
+    for _ in range(int(T/dt)): f = lambda x: np.array([10*(x[1] - x[0]), x[0]*(28 - x[2]) - x[1], x[0]*x[1] - 8/3*x[2]]); k = f(x); x = x + dt*f(x + dt/2*k)
+    return x[0]
+print("\nun sistema caótico con dos inicios que difieren en 1e-12: x(10), x(20), x(30), x(40) =", ", ".join(f"{lorenz(0, T):.3f} | {lorenz(1e-12, T):.3f}" for T in (10, 20, 30, 40)))
+datos = dict(dx=500.0, dt=20.0, version="1.2.0", semilla=12); print("\nhuella de la configuración:", hashlib.sha256(repr(sorted(datos.items())).encode()).hexdigest()[:16], " versión de numpy:", np.__version__)
+</textarea></div>
+<p>Las sumas difieren a partir de la decimoquinta cifra. En el sistema caótico, una diferencia de \(10^{-12}\) no se nota hasta el tiempo 20, y al llegar a 40 las dos soluciones no se parecen. Exigir resultados idénticos bit a bit entre máquinas distintas no es realista. Lo que se exige es que coincidan las estadísticas, y que se pueda repetir todo el proceso. En la práctica:</p>
+<ul>
+  <li>El código va en un repositorio con control de versiones, y cada resultado guarda la versión que lo produjo.</li>
+  <li>Los parámetros están en un archivo de configuración, no repartidos por el programa.</li>
+  <li>Las figuras se generan con programas a partir de la salida, nunca a mano.</li>
+  <li>Se registran las versiones de las bibliotecas, el compilador y las semillas aleatorias.</li>
+  <li>Hay pruebas automáticas cortas, como las de los módulos anteriores: constancia, balance de masa, orden observado.</li>
+</ul>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Presupuesto de un caso real</span>
+<p>Se quiere simular un año de circulación en 100 km × 50 km con 20 capas, celdas de 200 m y profundidad máxima de 1000 m. El modelo tiene modos separados: el paso baroclínico cumple \(c_1\Delta t/\Delta x \le 0.5\) con \(c_1 = 2.5\) m/s, y el barotrópico, el mismo límite con la onda superficial. Usa \(\tau = 1\) µs por celda tridimensional y paso, 0.05 µs por celda y paso barotrópico y 64 procesadores con una eficiencia del 70 %. ¿Cuánto tarda? ¿Y con celdas de 50 m?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import numpy as np
+for dx in (200.0, 100.0, 50.0):
+    n = 100e3/dx*50e3/dx; dt3, dt2 = 0.5*dx/2.5, 0.5*dx/np.sqrt(9.81*1000); a = 3.156e7; t3, t2 = n*20*a/dt3*1e-6, n*a/dt2*0.05e-6
+    print(f"celdas de {dx:3.0f} m: {n:9.0f} columnas, Δt = {dt3:4.0f} s y {dt2:4.1f} s; un procesador {(t3 + t2)/86400:7.1f} días (barotrópico {100*t2/(t3 + t2):.0f} %); 64 procesadores {(t3 + t2)/86400/64/0.7*24:7.1f} h")
+</textarea></div>
+<p>Con 200 m, un año tarda medio día. Con 50 m tarda 36: dieciséis veces más celdas y cuatro veces más pasos. Antes de comprar más procesadores conviene preguntarse si hacen falta 50 m en todo el dominio, o si basta una malla variable o anidada en la zona de interés.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Encontrar la parte secuencial</span>
+<p>Un modelo tarda 1000, 262, 78, 33 y 22 s con 1, 4, 16, 64 y 256 procesadores. Estima la fracción secuencial con la ley de Amdahl, y el número de procesadores a partir del cual la eficiencia baja del 50 %.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+P, T = np.array([1, 4, 16, 64, 256]), np.array([1000, 262, 78, 33, 22.0]); S = T[0]/T; f = (P[1:]/S[1:] - 1)/(P[1:] - 1)
+print("aceleración:", np.round(S, 1), "  eficiencia (%):", np.round(100*S/P).astype(int)); print("fracción secuencial con cada medida (%):", np.round(100*f, 2)); m = f.mean(); print(f"media {100*m:.2f} %: aceleración máxima {1/m:.0f};  eficiencia del 50 % con P = {1 + 1/m:.0f}")
+</textarea></div>
+<p>La fracción estimada crece con el número de procesadores, de 1.60 a 1.82 %. Si la ley de Amdahl describiera bien el programa, sería constante. El aumento indica que hay además un costo de comunicación. La eficiencia del 50 % se alcanza con unos 60 procesadores, y usar 256 desperdicia más del 80 % del tiempo pagado.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Eijkhout, V. (2022). <em>The Art of HPC, vol. 1: The Science of Computing</em>. Caps. 1 y 2.</li>
+  <li>Eijkhout, V. (2022). <em>The Art of HPC, vol. 2: Parallel Programming for Science and Engineering</em>. Parte I (MPI) y parte II (OpenMP).</li>
+</ul>
+
+<div class="pie-mod"><a href="m22-verificacion.html">← 22 · Verificación y validación</a><a href="m24-arquitectura.html">24 · Modelos operacionales →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-amd canvas'), id = (s) => document.getElementById(s);
+  function dibujar() {
+    const f = +id('da-f').value / 100, n = +id('da-n').value, c = +id('da-c').value, x = [], y = [], a = [], ide = [];
+    id('da-f-v').textContent = (100 * f).toFixed(1); id('da-n-v').textContent = n; id('da-c-v').textContent = c.toFixed(1);
+    const S = (P) => 1 / (f + (1 - f) / P + (P > 1 ? 4 * c / (n * Math.sqrt(P)) : 0)); let mitad = 1;
+    for (let k = 0; k <= 120; k++) { const P = Math.pow(10, 4 * k / 120); x.push(P); y.push(S(P)); a.push(1 / (f + (1 - f) / P)); ide.push(P); if (S(P) / P >= 0.5) mitad = P; }
+    Curso.graf(cv, [{ x, y: ide, nombre: 'ideal', color: 2, ancho: 1.2, guiones: [5, 4] }, { x, y: a, nombre: 'Amdahl', color: 0, ancho: 1.8 }, { x, y, nombre: 'con comunicación', color: 1, ancho: 2.4 }], { xlim: [1, 1e4], ylim: [1, 1e4], logx: true, logy: true, xlab: 'procesadores', ylab: 'aceleración' });
+    id('da-lect').textContent = `con 100 procesadores: aceleración ${S(100).toFixed(0)} · con 1000: ${S(1000).toFixed(0)} · eficiencia del 50 % hasta unos ${Number(mitad.toPrecision(2))} procesadores` + (f > 0 ? ` · máximo teórico ${(1 / f).toFixed(0)}` : '');
+  }
+  ['da-f', 'da-n', 'da-c'].forEach((s) => id(s).addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

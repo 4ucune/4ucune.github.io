@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · La carga de fondo · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">05 · La carga de fondo</div>
+  <ol>
+    <li><a href="#intro">Qué es la carga de fondo</a></li>
+    <li><a href="#adim">El número de Einstein</a></li>
+    <li><a href="#mpm">Meyer-Peter y Müller</a></li>
+    <li><a href="#wong">La corrección de Wong y Parker</a></li>
+    <li><a href="#einstein">Einstein: la carga de fondo como proceso aleatorio</a></li>
+    <li><a href="#bagnold">Bagnold: la carga de fondo como trabajo</a></li>
+    <li><a href="#vanrijn">van Rijn: saltación, velocidad y concentración</a></li>
+    <li><a href="#eh">Engelund y Hansen: transporte total</a></li>
+    <li><a href="#comparar">¿Cuánto difieren las fórmulas?</a></li>
+    <li><a href="#oscilatorio">Carga de fondo bajo olas</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 05</span><h1 id="intro">La carga de fondo</h1></div>
+
+<p class="lead">Una vez superado el umbral del módulo 04, los granos ruedan, se deslizan y dan saltos cortos sobre el lecho. Ese transporte, en el que el peso de los granos lo soportan los contactos con otros granos y no la turbulencia, es la <strong>carga de fondo</strong> (Soulsby, 1997, p. 157). Domina con flujos débiles y granos gruesos: las gravas y las arenas gruesas viajan casi solo así. Este módulo recorre las fórmulas clásicas, cada una con una idea física distinta: el ajuste empírico de Meyer-Peter y Müller y su corrección moderna, la probabilidad de Einstein, la energética de Bagnold, el modelo de saltación de van Rijn y la semejanza de Engelund y Hansen. Termina con la extensión al flujo oscilatorio bajo olas, que conecta con los módulos 03 y 08.</p>
+
+<div class="caja"><span class="t">Definiciones</span>
+<p>Einstein (1950, p. 4) definió la carga de fondo como las partículas que se mueven dentro de la <em>capa de fondo</em>, una capa de 2 diámetros de grano de espesor junto al lecho, donde la longitud de mezcla es tan pequeña que la suspensión es imposible (p. 25). Lo que se mueve por encima es carga en suspensión (módulo 06). La frontera es una idealización, y otras definiciones usan el espesor de la capa de saltación, como hace van Rijn más abajo.</p>
+<p>El caudal sólido se expresa de varias formas (Soulsby, 1997, pp. 157-158): \(q_b\), el volumen de granos por unidad de tiempo y de ancho (m²/s); \(Q_b = \rho_s q_b\), la masa (kg m⁻¹ s⁻¹); y \(q_B = q_b/(1 - \varepsilon)\), el volumen de lecho depositado, con sus poros, que es lo que importa para calcular cambios de cota. Con porosidad 0.40, 1 m²/s de \(q_b\) son \(5.26\times10^7\) m³ m⁻¹ año⁻¹ de lecho depositado (p. 158).</p>
+</div>
+
+<h2 id="adim">El número de Einstein</h2>
+<p>Para comparar experimentos con granos y fluidos distintos hace falta un caudal sólido adimensional. Si el transporte depende de \(\tau_b\), \(\rho\), \(\rho_s\), \(g\) y \(d\), el análisis dimensional (el mismo del módulo 04) da</p>
+$$\Phi = \frac{q_b}{\sqrt{(s - 1)\,g\,d^3}} = F(\theta, \ldots), \qquad \theta = \frac{\tau_b}{(\rho_s - \rho)\,g\,d}.$$
+<p>\(\Phi\) es el <strong>número de Einstein</strong>, y casi todas las fórmulas de carga de fondo para flujo permanente tienen la forma \(\Phi = F(\theta, \theta_{cr})\) (Soulsby, 1997, ec. 116, p. 158). Cuando hay formas de fondo se usa la parte de piel del esfuerzo, \(\theta_s\) o \(\theta'\), porque el arrastre de forma no actúa sobre los granos (p. 159; módulo 07).</p>
+
+<h2 id="mpm">Meyer-Peter y Müller</h2>
+<p>Entre 1932 y 1948, el laboratorio de hidráulica de la ETH de Zúrich midió el transporte de fondo en canales con pendientes de 0.4 a 20 por mil, granos de 0.4 a 30 mm y profundidades de 1 a 120 cm, usando arena, grava, lignito y barita para variar la densidad (Meyer-Peter y Müller, 1948, p. 54). Su relación final, la ecuación 26, se escribe con las magnitudes dimensionales de la época:</p>
+$$\gamma_w\,\frac{Q_s}{Q}\left(\frac{k_s}{k_r}\right)^{3/2} h\,J = A''\,\gamma_s''\,d_m + B''\left(\frac{\gamma_w}{g}\right)^{1/3} g_s''^{2/3},$$
+<p>con \(A'' = 0.047\) y \(B'' = 0.25\) (pp. 53-54). El lado izquierdo es el esfuerzo en el lecho corregido de dos formas: \(Q_s/Q\) corrige por las paredes del canal y \((k_s/k_r)^{3/2}\) intenta quitar la parte del esfuerzo que se gasta en formas de fondo. \(\gamma_s''\) es el peso sumergido del grano y \(g_s''\), el caudal sólido en peso sumergido.</p>
+<p>Despejando \(g_s''\) y pasando a variables adimensionales se llega a la forma en que la fórmula se usa hoy (Chien, 1954, citado por Wong y Parker, 2006, ec. 2, p. 1161; Soulsby, 1997, ec. 117, p. 159):</p>
+$$\Phi = 8\,(\theta' - 0.047)^{3/2}.$$
+<p>Dos detalles históricos importan. Primero, \(0.047\) no es el umbral de movimiento. Los propios ensayos de inicio del movimiento daban unos 0.03, de acuerdo con Shields; 0.047 es un umbral "efectivo" que ajustaba mejor los datos de transporte (Meyer-Peter y Müller, 1948, p. 54; Wong y Parker, 2006, p. 1161). Segundo, la fórmula se calibró con granos gruesos: casi todas las arenas de la playa están por debajo del rango de 0.4-30 mm.</p>
+
+<h2 id="wong">La corrección de Wong y Parker</h2>
+<p>Wong y Parker (2006) volvieron a analizar los datos originales. Se quedaron con los ensayos de lecho plano y material uniforme: 52 ensayos de la ETH con granos de 28.65 y 5.21 mm y 116 de Gilbert con granos de 3.17 a 7.01 mm (p. 1160). Encontraron que la corrección por formas de fondo, \((k_s/k_r)^{3/2}\), era innecesaria. Se debía a que la relación de resistencia que usaron Meyer-Peter y Müller, basada en Strickler y Nikuradse, subestimaba la resistencia del lecho plano, así que atribuían a formas de fondo inexistentes una resistencia que en realidad era de piel (pp. 1164-1166).</p>
+<p>Sin esa corrección, y con una corrección por paredes mejor (la de Vanoni y Brooks), los mismos datos dan (ecs. 22 y 24, p. 1165)</p>
+$$\Phi = 4.93\,(\theta - 0.047)^{1.6} \qquad \text{o} \qquad \Phi = 3.97\,(\theta - 0.0495)^{3/2}.$$
+<p>Las dos dan transportes entre 2 y 2.5 veces menores que la fórmula original; la de Meyer-Peter y Müller resulta ser una envolvente superior de los datos (p. 1165). La conclusión de los autores es precisa: la fórmula original no está mal si se usa <em>con</em> su corrección por formas de fondo, porque un error compensa al otro; lo que no se debe hacer es usar el coeficiente 8 sin esa corrección (p. 1166). Y eso es justamente lo que se hace casi siempre en la práctica.</p>
+
+<div class="caja aviso"><span class="t">Paredes de canal</span>
+<p>Wong y Parker muestran que la corrección por paredes puede omitirse si la relación ancho/profundidad es mayor que 5, pero que en muchos canales de laboratorio es menor. En los ensayos de Meyer-Peter y Müller, omitirla sobreestimaría el transporte por un factor de 1.27 a 1.66 en el 65 % de los casos (p. 1165). Es una advertencia general: cualquier fórmula calibrada en canal hereda las decisiones sobre cómo se separó el esfuerzo en el lecho.</p>
+</div>
+
+<h2 id="einstein">Einstein: la carga de fondo como proceso aleatorio</h2>
+<p>Hans Albert Einstein, que había trabajado en los ensayos de Zúrich (Meyer-Peter y Müller, 1948, p. 64), propuso en 1942 y 1950 una teoría con una idea distinta: el movimiento de un grano es un suceso aleatorio, gobernado por las fluctuaciones turbulentas de la sustentación.</p>
+<p><strong>Paso 1: el recorrido.</strong> Un grano que se pone en movimiento recorre una distancia \(\lambda d\) antes de depositarse, con \(\lambda\) de unos 100. Si \(p\) es la probabilidad de que la sustentación supere al peso, una fracción \(p\) de los granos no se deposita al final de ese recorrido y sigue. La distancia media recorrida es entonces (Einstein, 1950, ec. 39, p. 34)</p>
+$$A_L d = \sum_{n=0}^{\infty}(1-p)\,p^n\,(n+1)\,\lambda d = \frac{\lambda d}{1-p}.$$
+<p><strong>Paso 2: el equilibrio.</strong> En equilibrio, los granos que se depositan por unidad de superficie y tiempo deben igualar a los que se erosionan. La erosión es proporcional a \(p\) dividido por un tiempo de intercambio proporcional a \(d/w_s\). Igualando, se llega a (ecs. 41-42, p. 34)</p>
+$$\frac{p}{1-p} = A_*\,\Phi.$$
+<p><strong>Paso 3: la probabilidad.</strong> Einstein supuso que la sustentación fluctúa con una distribución normal alrededor de su media, con una desviación típica \(\eta_0\). La probabilidad de que supere al peso queda (ecs. 56-57, p. 37)</p>
+$$p = 1 - \frac{1}{\sqrt\pi}\int_{-B_*\Psi - 1/\eta_0}^{B_*\Psi - 1/\eta_0} e^{-t^2}\,dt = \frac{A_*\Phi}{1 + A_*\Phi},$$
+<p>con \(\Psi = 1/\theta\) para granos uniformes. Las constantes salen de los datos: \(1/\eta_0 = 2.0\), según mediciones de El Samni, y \(A_* = 27.0\) y \(B_* = 0.156\), ajustadas a los ensayos de Zúrich (grava de unos 27 mm) y a los de Gilbert (arena de 0.785 mm) (p. 37).</p>
+<p>La teoría de Einstein es el primer intento de deducir el transporte de la mecánica del grano, y su lenguaje (probabilidad de arranque, longitud de paso, intercambio entre lecho y flujo) sigue presente en los modelos estocásticos actuales. Su estructura tiene una consecuencia notable: no hay un umbral definido. La probabilidad de movimiento baja muy rápido para \(\theta\) pequeño, pero nunca llega a cero, de acuerdo con la observación de que el inicio del movimiento es gradual (módulo 04). Para \(\theta\) grande, \(\Phi\) crece como \(\theta^{3/2}\), igual que en Meyer-Peter y Müller.</p>
+<p class="nota">En muchos textos aparecen \(A_* = 43.5\) y \(B_* = 0.143\). Son los valores de la versión de 1942; aquí se usan los de 1950.</p>
+
+<h2 id="bagnold">Bagnold: la carga de fondo como trabajo</h2>
+<p>Bagnold (1966) partió de la física general: el transporte es un trabajo y requiere potencia. La potencia disponible por unidad de área de lecho es \(\omega = \tau_b\bar U\). Mover una carga de fondo con un peso sumergido por unidad de área \(m'g\) exige vencer una fricción sólida proporcional a ese peso, con un coeficiente dinámico \(\tan\alpha\), como un trineo arrastrado (pp. I4-I5). El trabajo por unidad de tiempo es \(i_b\tan\alpha\), donde \(i_b\) es el caudal sólido en peso sumergido. Si solo una fracción \(e_b\) de la potencia disponible se aplica al transporte, se obtiene (ec. 7, p. I6):</p>
+$$i_b\tan\alpha = e_b\,\omega \qquad\Longrightarrow\qquad i_b = \frac{e_b\,\omega}{\tan\alpha}.$$
+<p>Del mismo modo, la carga en suspensión exige un trabajo de sustentación \(i_s w_s/\bar U_s\), y la potencia que queda después de la carga de fondo es \(\omega(1 - e_b)\). El transporte total es (ecs. 8-9, p. I6)</p>
+$$i = i_b + i_s = \omega\left(\frac{e_b}{\tan\alpha} + e_s(1 - e_b)\frac{\bar U_s}{w_s}\right).$$
+<p>Bagnold supuso una eficiencia de suspensión constante, \(e_s = 0.015\), que lleva a un coeficiente de 0.01 en el segundo término (p. I14). Para arenas, el ángulo de reposo estático es de unos 33°, con \(\tan\alpha = 0.63\) (p. I4); el valor dinámico depende del régimen de corte. El valor del enfoque está en su generalidad: el transporte se relaciona con la potencia de la corriente, y esa idea es la base de las fórmulas energéticas de transporte total bajo olas, como la de Bailard, que se ven en el módulo 08.</p>
+
+<h2 id="vanrijn">van Rijn: saltación, velocidad y concentración</h2>
+<p>van Rijn (1984a) descompuso el transporte de fondo en tres factores: \(q_b = u_b\,\delta_b\,c_b\), la velocidad de los granos por el espesor de la capa de saltación por la concentración en ella (p. 1432). Resolvió las ecuaciones de movimiento de una partícula en saltación (arrastre, sustentación y peso) y calibró el coeficiente de sustentación con las trayectorias filmadas por Fernández Luque (pp. 1435-1437). Con los resultados ajustó expresiones simples en función de dos parámetros (ecs. 1-2, p. 1433):</p>
+$$D_* = d_{50}\left[\frac{(s - 1)g}{\nu^2}\right]^{1/3}, \qquad T = \frac{u_*'^2 - u_{*cr}^2}{u_{*cr}^2},$$
+<p>el diámetro adimensional del módulo 04 y el <strong>parámetro de etapa de transporte</strong>, el exceso relativo del esfuerzo de piel sobre el crítico. Las tres piezas son:</p>
+<ul>
+  <li>altura de saltación, \(\delta_b/d = 0.3\,D_*^{0.7}T^{0.5}\) (ec. 10, p. 1442), con un error del orden del 10 %;</li>
+  <li>velocidad de los granos, \(u_b/\sqrt{(s-1)gd} = 1.5\,T^{0.6}\) (ec. 14, p. 1445), con un error del 20 %;</li>
+  <li>concentración, \(c_b/c_0 = 0.18\,T/D_*\), con \(c_0 = 0.65\), obtenida de 130 ensayos de transporte medido (ec. 21, pp. 1448-1449).</li>
+</ul>
+<p>Multiplicando, \(0.3 \times 1.5 \times 0.18 \times 0.65 = 0.053\), y queda (ec. 22, p. 1449)</p>
+$$\frac{q_b}{\sqrt{(s-1)g}\,d_{50}^{1.5}} = 0.053\,\frac{T^{2.1}}{D_*^{0.3}},$$
+<p>para granos de 200 a 2000 µm. La velocidad de corte de piel sale de un coeficiente de Chézy de grano, \(u_*' = \sqrt g\,\bar u/C'\), con \(C' = 18\log_{10}(12R_b/3d_{90})\) (ecs. 17-18, p. 1447). En la verificación con 580 ensayos de canal y de campo, la fórmula dejó el 77 % de las predicciones entre la mitad y el doble de lo medido; Meyer-Peter y Müller, el 58 % (pp. 1452-1453). van Rijn subraya que ensayos parecidos de distintos laboratorios difieren hasta en un factor de 2, de modo que es difícil predecir el transporte con un error menor (p. 1452).</p>
+
+<h2 id="eh">Engelund y Hansen: transporte total</h2>
+<p>La fórmula de Engelund y Hansen (1967) no es de carga de fondo, sino de transporte total en lechos de arena con dunas. Se incluye aquí porque es muy usada en modelos morfológicos, incluido Delft3D (módulo 16), y porque su deducción es instructiva.</p>
+<p>Los granos se erosionan en la cara de barlovento de una duna de altura \(\bar h\) y se depositan en la de sotavento. Subirlos esa altura cuesta una energía que debe suministrar el trabajo de arrastre, \((\tau' - \tau_c)\) por una velocidad proporcional a la de corte (ec. 4.3.1, p. 48). Con la relación entre esfuerzo total y de piel que observaron en los ensayos de Fort Collins para dunas, \(\theta' = 0.06 + 0.4\,\theta^2\) (ec. 4.2.4, p. 45), llegaron a (ec. 4.3.5, p. 48)</p>
+$$f\,\Phi = 0.1\,\theta^{5/2}, \qquad f = \frac{2\tau_b}{\rho\,\bar U^2},$$
+<p>con \(\Phi\) basado en el transporte total y \(\theta\) en el esfuerzo total. La recta reproducía los datos de Fort Collins en todos los regímenes, desde dunas hasta antidunas (p. 48). Como \(\theta \propto f\bar U^2\), el transporte resulta proporcional a \(\bar U^5\): duplicar la velocidad multiplica el transporte por 32. Los autores no encontraron desviaciones serias para arenas con coeficiente de clasificación menor que 1.6 y diámetro mayor que 0.15 mm, y pidieron reservas por debajo de ese tamaño (p. 50).</p>
+
+<div class="demo" id="demo-fondo">
+  <div class="t">Fórmulas de carga de fondo: \(\Phi\) en función de \(\theta\)</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>d (mm) <input type="range" id="cf-d" min="-1" max="1.5" step="0.01" value="0"> <span id="cf-d-v"></span></label>
+    <label>θ <input type="range" id="cf-t" min="-1.7" max="0.3" step="0.01" value="-0.94"> <span id="cf-t-v"></span></label>
+  </div>
+  <div class="lect" id="cf-lect"></div>
+</div>
+<p class="nota">Cuarzo (\(s = 2.65\)) en agua a 20 °C (\(\nu = 10^{-6}\) m²/s). Para la fórmula de Nielsen (1992), tal como la da Soulsby (1997, ec. 124, p. 160), el umbral \(\theta_{cr}\) se calcula con la ec. 77 de Soulsby (módulo 04). La curva de Einstein (1950) es para granos uniformes, con \(\Psi = 1/\theta\).</p>
+
+<h2 id="comparar">¿Cuánto difieren las fórmulas?</h2>
+<p>Soulsby (1997, ejemplo 9.1, pp. 162-163) aplica ocho fórmulas al mismo caso: corriente de 1 m/s en 5 m de profundidad sobre granos de 1 mm, con \(\tau_b = 1.84\) Pa y \(\theta = 0.115\). Meyer-Peter y Müller dan \(17.8\times10^{-6}\) m²/s y Nielsen, \(43.3\times10^{-6}\). Entre el mayor y el menor de los ocho valores hay un factor mayor que 4 (p. 163). Wong y Parker añaden otro factor de 2: la fórmula más usada probablemente sobreestima para lecho plano.</p>
+<p>La lección práctica es que una fórmula de carga de fondo, sin calibrar, da el orden de magnitud y poco más. Las diferencias vienen de los datos con que se ajustó cada una (granos, rangos de \(\theta\), canal o campo), de cómo se separó el esfuerzo de piel y de qué se entiende por "carga de fondo". En un modelo morfológico, la elección de la fórmula y su coeficiente es un parámetro de calibración (módulo 17).</p>
+
+<h2 id="oscilatorio">Carga de fondo bajo olas</h2>
+<p>Un grano en carga de fondo responde en una fracción de segundo, mucho menos que un periodo de ola. Por eso las fórmulas de flujo permanente se pueden aplicar de forma <strong>cuasi-estacionaria</strong>, instante a instante, bajo olas y mareas (Soulsby, 1997, p. 160). Ribberink (1998) comprobó esta idea con más de 150 ensayos, más de 75 de ellos en túneles de oleaje oscilante, con arenas de 0.2 a 1.8 mm (pp. 59, 69). Escribió la fórmula de tipo Meyer-Peter y Müller con signo (ec. 15, p. 70):</p>
+$$\vec\Phi(t) = m\,\big(|\theta'(t)| - \theta_{cr}\big)^n\,\frac{\vec\theta'(t)}{|\theta'(t)|} \quad (|\theta'| \gt \theta_{cr}),$$
+<p>con el Shields instantáneo de piel \(\theta'(t) = \tfrac12 f_w'\,u_b(t)|u_b(t)|/[(s-1)gd_{50}]\), donde \(u_b(t)\) es la velocidad orbital en el borde de la capa límite y \(f_w'\) el factor de fricción de Swart (ecs. 16-17, p. 70; módulo 03). Promediando en el ciclo y ajustando a todos los datos, de flujo permanente y oscilatorio, obtuvo \(m = 11\) y \(n = 1.65\) (ec. 23, p. 74). En el régimen de capa de arrastre (<em>sheet flow</em>), entre el 90 y el 100 % del flujo de sedimento se concentra en una capa de alrededor de 1 cm sobre el lecho (p. 70), y por eso Ribberink lo trata como carga de fondo.</p>
+<p><strong>La consecuencia clave.</strong> Para una ola simétrica, el transporte hacia la costa bajo la cresta y el transporte hacia el mar bajo el seno se cancelan, y el transporte neto es nulo, aunque los esfuerzos sean grandes (Ribberink, 1998, p. 72; Soulsby, 1997, p. 163). El transporte neto de las olas sale de la <em>asimetría</em>: como \(\Phi\) crece con una potencia mayor que 1 de \(\theta\), y \(\theta\) con el cuadrado de la velocidad, una cresta un poco más rápida que el seno produce un transporte neto apreciable hacia la costa (módulo 03). La práctica lo cuantifica. Los efectos de fase en arenas finas, en las que el grano suspendido bajo la cresta se deposita después del cambio de sentido, rompen la hipótesis cuasi-estacionaria (Ribberink, 1998, p. 69) y se tratan en el módulo 08.</p>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-fondo canvas');
+  const sd = document.getElementById('cf-d'), stt = document.getElementById('cf-t');
+  const g = 9.81, s = 2.65, nu = 1e-6;
+  function erf(x) {                              // Abramowitz y Stegun 7.1.26
+    const t = 1 / (1 + 0.3275911 * Math.abs(x));
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return x >= 0 ? y : -y;
+  }
+  const mpm = (t) => t > 0.047 ? 8 * Math.pow(t - 0.047, 1.5) : NaN;
+  const wp = (t) => t > 0.0495 ? 3.97 * Math.pow(t - 0.0495, 1.5) : NaN;
+  const nie = (t, tc) => t > tc ? 12 * Math.sqrt(t) * (t - tc) : NaN;
+  function ein(t) {
+    const a = 0.156 / t;
+    const p = 1 - 0.5 * (erf(a - 2) + erf(a + 2));
+    const ph = p / (27.0 * (1 - p));
+    return ph > 1e-6 ? ph : NaN;
+  }
+  function dibujar() {
+    const d = Math.pow(10, +sd.value) * 1e-3, th = Math.pow(10, +stt.value);
+    const Ds = d * Math.cbrt(g * (s - 1) / (nu * nu));
+    const tc = 0.30 / (1 + 1.2 * Ds) + 0.055 * (1 - Math.exp(-0.020 * Ds));
+    document.getElementById('cf-d-v').textContent = (d * 1e3).toPrecision(3);
+    document.getElementById('cf-t-v').textContent = th.toPrecision(3);
+    const xs = []; for (let i = 0; i <= 300; i++) xs.push(Math.pow(10, -1.7 + 2.3 * i / 300));
+    const curva = (f) => xs.map((x) => f(x));
+    Curso.graf(cv, [
+      { x: xs, y: curva(mpm), nombre: 'Meyer-Peter y Müller (1948)' },
+      { x: xs, y: curva(wp), nombre: 'Wong y Parker (2006)', color: 1 },
+      { x: xs, y: curva((x) => nie(x, tc)), nombre: 'Nielsen (1992)', color: 2 },
+      { x: xs, y: curva(ein), nombre: 'Einstein (1950)', color: 3, guiones: [5, 3] },
+      { x: [th, th], y: [1e-4, 1e2], nombre: 'θ elegido', color: 4, guiones: [2, 3] },
+    ], { logx: true, logy: true, xlim: [0.02, 2], ylim: [1e-4, 1e2], xlab: 'θ', ylab: 'Φ', aspecto: 0.48 });
+    const esc = Math.sqrt((s - 1) * g * d * d * d) * 1e6;
+    const f = (v) => isNaN(v) ? '0' : (v * esc).toPrecision(3);
+    document.getElementById('cf-lect').textContent =
+      `D* = ${Ds.toFixed(1)}, θcr (Soulsby) = ${tc.toFixed(4)} · qb (10⁻⁶ m²/s): MPM ${f(mpm(th))} · Wong-Parker ${f(wp(th))} · Nielsen ${f(nie(th, tc))} · Einstein ${f(ein(th))}`;
+  }
+  [sd, stt].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+
+<h2 id="practica">Práctica</h2>
+
+<p>Las fórmulas, comprobadas con el ejemplo 9.1 de Soulsby (1997, p. 162): \(\theta = 0.115\), \(\theta_{cr} = 0.0302\), \(\Phi = 0.348\) y \(q_b = 43.3\times10^{-6}\) m²/s con Nielsen, y \(17.8\times10^{-6}\) con Meyer-Peter y Müller.</p>
+
+<div class="py" data-titulo="fórmulas de carga de fondo y el ejemplo 9.1 de Soulsby"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.special import erf
+g = 9.81
+
+def Dstar(d, s, nu): return d*(g*(s - 1)/nu**2)**(1/3)
+def theta_cr(d, s, nu):                       # Soulsby (1997), ec. 77
+    D = Dstar(d, s, nu); return 0.30/(1 + 1.2*D) + 0.055*(1 - np.exp(-0.020*D))
+
+def phi_mpm(th):  return np.where(th > 0.047, 8*np.clip(th - 0.047, 0, None)**1.5, 0.0)
+def phi_wp(th):   return np.where(th > 0.0495, 3.97*np.clip(th - 0.0495, 0, None)**1.5, 0.0)
+def phi_wp16(th): return np.where(th > 0.047, 4.93*np.clip(th - 0.047, 0, None)**1.6, 0.0)
+def phi_nielsen(th, thc): return np.where(th > thc, 12*np.sqrt(th)*np.clip(th - thc, 0, None), 0.0)
+def phi_einstein(th, A=27.0, B=0.156, inv_eta0=2.0):
+    a = B/np.asarray(th, float)               # B* Ψ, con Ψ = 1/θ
+    p = 1 - 0.5*(erf(a - inv_eta0) + erf(a + inv_eta0))
+    return p/(A*(1 - p))
+
+# Ejemplo 9.1 de Soulsby
+d, s, nu, rho, tau = 1e-3, 2.58, 1.36e-6, 1027, 1.84
+th = tau/(rho*g*(s - 1)*d); thc = theta_cr(d, s, nu)
+esc = np.sqrt(g*(s - 1)*d**3)
+print(f"θ = {th:.4f}, D* = {Dstar(d, s, nu):.1f}, θcr = {thc:.4f}")
+for nombre, ph in [("Nielsen", phi_nielsen(th, thc)), ("Meyer-Peter y Müller", phi_mpm(th)),
+                   ("Wong y Parker (1.5)", phi_wp(th)), ("Wong y Parker (1.6)", phi_wp16(th)),
+                   ("Einstein (1950)", phi_einstein(th))]:
+    print(f"  {nombre:22s} Φ = {float(ph):.4f}   qb = {float(ph)*esc*1e6:5.1f} × 10⁻⁶ m²/s")
+
+t = np.logspace(-1.7, 0.3, 300)
+plt.figure(figsize=(6.5, 4))
+plt.loglog(t, phi_mpm(t), label="MPM"); plt.loglog(t, phi_wp(t), label="Wong y Parker")
+plt.loglog(t, phi_nielsen(t, 0.03), label="Nielsen (θcr = 0.03)")
+plt.loglog(t, phi_einstein(t), "--", label="Einstein 1950")
+plt.ylim(1e-4, 1e2); plt.xlabel("θ"); plt.ylabel("Φ"); plt.legend(); plt.grid(alpha=0.3, which="both"); plt.show()
+print("cociente MPM / Wong-Parker a θ = 0.1, 0.3, 1:", [round(float(phi_mpm(x)/phi_wp(x)), 2) for x in (0.1, 0.3, 1.0)])
+</textarea></div>
+
+<p>Ahora van Rijn (1984a) en un río de arena y Engelund y Hansen en el mismo caso. Ojo: van Rijn calcula carga de fondo y Engelund y Hansen, transporte total.</p>
+
+<div class="py" data-titulo="van Rijn (1984a) y Engelund y Hansen (1967)"><textarea>
+def van_rijn_1984a(U, h, d50, d90, s=2.65, nu=1e-6, Rb=None):
+    Rb = h if Rb is None else Rb
+    Ds = Dstar(d50, s, nu)
+    ucr = np.sqrt(theta_cr(d50, s, nu)*(s - 1)*g*d50)   # umbral (aquí con Soulsby ec. 77)
+    C = 18*np.log10(12*Rb/(3*d90))                       # Chézy de grano, ec. 18
+    us = np.sqrt(g)*U/C                                  # ec. 17
+    T = max((us**2 - ucr**2)/ucr**2, 0.0)                # ec. 2
+    qb = 0.053*np.sqrt((s - 1)*g)*d50**1.5*T**2.1/Ds**0.3  # ec. 22
+    return qb, T, Ds, us
+
+def engelund_hansen(U, h, d, tau_b, s=2.65, rho=1000):
+    f = 2*tau_b/(rho*U**2)
+    th = tau_b/((s - 1)*rho*g*d)
+    Phi = 0.1*th**2.5/f
+    return Phi*np.sqrt((s - 1)*g*d**3)
+
+h, d50, d90 = 4.0, 0.4e-3, 0.6e-3
+print(" U (m/s)   T     qb van Rijn   qT Engelund-Hansen   (10⁻⁶ m²/s)")
+for U in (0.5, 0.75, 1.0, 1.5):
+    qb, T, Ds, us = van_rijn_1984a(U, h, d50, d90)
+    tau_b = 1000*0.003*U**2                              # supuesto: Cf = 0.003 (lecho con dunas)
+    qt = engelund_hansen(U, h, d50, tau_b)
+    print(f"  {U:4.2f}   {T:5.2f}   {qb*1e6:9.2f}      {qt*1e6:9.2f}")
+print(f"D* = {Ds:.1f}")
+</textarea></div>
+
+<p>Engelund y Hansen crece como \(U^5\); van Rijn, con \(T^{2.1}\), aproximadamente como \(U^{4.2}\) lejos del umbral. A 1.5 m/s, el transporte total es más del doble de la carga de fondo: la diferencia es la carga en suspensión, que en arena de 0.4 mm ya domina (módulo 06).</p>
+
+<p>Por último, el transporte neto bajo una ola asimétrica con la fórmula cuasi-estacionaria de Ribberink (1998). La velocidad en el fondo es \(u(t) = U_1\cos\omega t + U_2\cos 2\omega t\), una aproximación de segundo orden de Stokes con \(U_2/U_1\) como medida de la asimetría.</p>
+
+<div class="py" data-titulo="transporte neto bajo olas asimétricas (Ribberink, 1998)"><textarea>
+def fw_swart_rib(ks, a):                         # Ribberink (1998), ec. 17
+    return np.where(ks/a < 0.63, np.exp(5.2*(ks/a)**0.194 - 5.98), 0.3)
+
+def transporte_neto(U1, U2, T, d50, d90, s=2.65, nu=1e-6, m=11, n=1.65):
+    w = 2*np.pi/T; t = np.linspace(0, T, 2001)[:-1]
+    u = U1*np.cos(w*t) + U2*np.cos(2*w*t)
+    Uhat = 0.5*(u.max() - u.min()); a = Uhat/w
+    ks = 3*d90
+    for _ in range(20):                          # ec. 18: ks = max(3 d90, d50 [1 + 6(<|θ|> - 1)])
+        fw = fw_swart_rib(ks, a)
+        th_med = 0.25*fw*Uhat**2/((s - 1)*g*d50)
+        ks = max(3*d90, d50*(1 + 6*(th_med - 1)))
+    th = 0.5*fw*u*np.abs(u)/((s - 1)*g*d50)
+    thc = theta_cr(d50, s, nu)
+    Phi = np.where(np.abs(th) > thc, m*np.clip(np.abs(th) - thc, 0, None)**n*np.sign(th), 0.0)
+    return Phi.mean()*np.sqrt((s - 1)*g*d50**3), th, t
+
+d50, d90 = 0.3e-3, 0.45e-3
+print(" U2/U1   qb neto (10⁻⁶ m²/s)   θ máx cresta  θ máx seno")
+for r in (0.0, 0.05, 0.1, 0.2, 0.3):
+    U1 = 1.0/(1 + r)                             # cresta fija en 1 m/s
+    q, th, t = transporte_neto(U1, r*U1, 7.0, d50, d90)
+    print(f"  {r:4.2f}      {q*1e6:8.2f}            {th.max():5.2f}       {-th.min():5.2f}")
+</textarea></div>
+
+<p>Con \(U_2 = 0\), el neto es nulo. Con una asimetría modesta, el transporte neto ya es una fracción importante del transporte bruto de medio ciclo, y siempre hacia la costa. Es la base física de la recuperación de las playas con buen tiempo (módulo 11).</p>
+
+<div class="quiz">
+  <div class="q">El 0.047 de Meyer-Peter y Müller es…</div>
+  <button data-fb="Sus propios ensayos de inicio del movimiento daban unos 0.03.">el umbral de movimiento medido por ellos</button>
+  <button data-ok data-fb="Es un umbral efectivo: el valor que mejor ajustaba los datos de transporte, no el del inicio del movimiento.">un umbral efectivo, ajustado a los datos de transporte</button>
+  <button data-fb="El 0.047 es empírico, sale del ajuste.">un valor deducido de la teoría</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Según Engelund y Hansen, si la velocidad media aumenta un 20 % (con f constante), el transporte aumenta…</div>
+  <button data-fb="El transporte es proporcional a U⁵, no a U.">un 20 %</button>
+  <button data-fb="Con U², el aumento sería del 44 %. Pero θ ∝ U² y Φ ∝ θ^(5/2)/f, así que q ∝ U⁵.">un 44 %</button>
+  <button data-ok data-fb="1.2⁵ ≈ 2.49: el transporte se multiplica por casi 2.5.">alrededor de un 150 %</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Bajo una ola perfectamente sinusoidal, con la fórmula cuasi-estacionaria de Ribberink, el transporte neto de fondo es…</div>
+  <button data-ok data-fb="El transporte bajo la cresta y bajo el seno son iguales y opuestos. El neto viene de la asimetría o de una corriente superpuesta.">nulo</button>
+  <button data-fb="Solo si la ola es asimétrica (cresta más rápida que el seno).">hacia la costa</button>
+  <button data-fb="Solo con una corriente de retorno o asimetría inversa.">hacia el mar</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · De Φ a toneladas por año</span>
+<p>Una corriente produce \(\theta = 0.3\) sobre arena de 0.5 mm. Calcula \(q_b\) con Meyer-Peter y Müller y con Wong y Parker, y exprésalo en m³ de lecho depositado por metro de ancho y por año (porosidad 0.40) si esa corriente actuara un 10 % del tiempo.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+d, s = 0.5e-3, 2.65
+esc = np.sqrt(g*(s - 1)*d**3)
+for nombre, ph in [("MPM", phi_mpm(0.3)), ("Wong y Parker", phi_wp(0.3))]:
+    qb = float(ph)*esc
+    qB_anual = qb/(1 - 0.40)*3.156e7*0.10
+    print(f"{nombre:14s}: qb = {qb*1e6:.1f} × 10⁻⁶ m²/s → {qB_anual:.0f} m³ de lecho por metro y por año")
+</textarea></div>
+<p>Con Meyer-Peter y Müller salen unos 240 m³ m⁻¹ año⁻¹; con Wong y Parker, unos 120, la mitad. Un factor de 2 en un balance sedimentario de una costa es la diferencia entre una playa estable y una en erosión.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La suma de Einstein</span>
+<p>Comprueba la suma de la ecuación 39 de Einstein: \(\sum_{n\ge0}(1-p)p^n(n+1) = 1/(1-p)\). ¿Qué significa físicamente cuando \(p \to 1\)?</p>
+<details><summary>Ver solución</summary>
+<p>Como \(\sum_{n\ge0}(n+1)p^n = 1/(1-p)^2\), la suma vale \((1-p)/(1-p)^2 = 1/(1-p)\). Cuando \(p \to 1\), casi ningún grano se deposita al final de cada recorrido y la distancia media recorrida tiende a infinito: el grano ya no "descansa" en el lecho. Ese límite es el paso a la suspensión o a la capa de arrastre.</p>
+</details></div>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Problema 1 · Una fórmula para grava y otra para arena</span>
+<p>Para un río con \(h = 3\) m y \(\bar U = 1.2\) m/s, calcula \(q_b\) con van Rijn (1984a) para \(d_{50} = 0.3\), 1 y 2 mm (\(d_{90} = 1.5\,d_{50}\)) y compáralo con Meyer-Peter y Müller usando el mismo \(u_*'\). ¿Dónde coinciden más y por qué?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+h, U, s = 3.0, 1.2, 2.65
+for d50 in (0.3e-3, 1e-3, 2e-3):
+    qb, T, Ds, us = van_rijn_1984a(U, h, d50, 1.5*d50)
+    th = us**2/((s - 1)*g*d50)
+    q_mpm = float(phi_mpm(th))*np.sqrt((s - 1)*g*d50**3)
+    print(f"d50 = {d50*1e3:.1f} mm: D* = {Ds:5.1f}, T = {T:5.1f}, θ' = {th:.3f}, "
+          f"qb van Rijn = {qb*1e6:6.1f}, MPM = {q_mpm*1e6:6.1f}  (10⁻⁶ m²/s), cociente {qb/q_mpm if q_mpm > 0 else float('nan'):.2f}")
+</textarea></div>
+<p>Las dos fórmulas coinciden mejor hacia 1 mm, y se separan en sentidos opuestos a los lados. Para arena de 0.3 mm, van Rijn da el doble: su parámetro \(T\) usa el umbral real, unos 0.037 según Soulsby, y la dependencia con \(D_*\) viene de su modelo de saltación. Para 2 mm, cerca del umbral, da menos de la mitad, porque \(T^{2.1}\) cae muy rápido cuando \(T\) es pequeño. Las diferencias no tienen un signo fijo, así que no se corrigen con un factor. Ninguna de las dos se verificó bien con arena fina; van Rijn mismo advierte que solo el 25 % de sus datos de concentración eran de granos menores de unos 300 µm (p. 1449).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · La sensibilidad a la asimetría</span>
+<p>Con el bloque de Ribberink, encuentra la relación \(U_2/U_1\) que hace que el transporte neto sea un 25 % del transporte medio bajo la cresta. Repite con un periodo de 12 s. ¿Cambia el resultado? ¿Por qué?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 2"><textarea>
+def fraccion(r, T):
+    U1 = 1.0/(1 + r)
+    q, th, t = transporte_neto(U1, r*U1, T, d50, d90)
+    thc = theta_cr(d50, 2.65, 1e-6)
+    Phi = np.where(np.abs(th) > thc, 11*np.clip(np.abs(th) - thc, 0, None)**1.65*np.sign(th), 0.0)
+    cresta = Phi[Phi > 0].sum()/len(Phi)*2*np.sqrt(1.65*g*d50**3)   # media en el medio ciclo positivo
+    return q/cresta
+from scipy.optimize import brentq
+for T in (7.0, 12.0):
+    r = brentq(lambda r: fraccion(r, T) - 0.25, 0.01, 0.5)
+    print(f"T = {T:4.1f} s: U2/U1 = {r:.3f}")
+</textarea></div>
+<p>Basta una asimetría pequeña, del orden del 10 % de la velocidad, para que el transporte neto sea la cuarta parte del de la cresta. El periodo cambia poco el resultado, porque entra solo a través del factor de fricción, que depende débilmente de la excursión. La sensibilidad es la razón por la que la predicción del transporte transversal es tan difícil: un error de unos pocos por ciento en la forma de la ola cambia el transporte neto en decenas por ciento.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Bagnold, R. A. (1966). <em>An approach to the sediment transport problem from general physics</em>. U.S. Geological Survey Professional Paper 422-I. Washington.</li>
+  <li>Einstein, H. A. (1950). <em>The bed-load function for sediment transportation in open channel flows</em>. Technical Bulletin 1026, U.S. Department of Agriculture, Soil Conservation Service. Washington.</li>
+  <li>Engelund, F. y Hansen, E. (1967). <em>A monograph on sediment transport in alluvial streams</em>. Teknisk Forlag, Copenhague.</li>
+  <li>Meyer-Peter, E. y Müller, R. (1948). Formulas for bed-load transport. <em>Proceedings of the 2nd Meeting of the International Association for Hydraulic Structures Research</em>, Estocolmo, 39-64.</li>
+  <li>Ribberink, J. S. (1998). Bed-load transport for steady flows and unsteady oscillatory flows. <em>Coastal Engineering</em> 34, 59-82.</li>
+  <li>Soulsby, R. (1997). <em>Dynamics of Marine Sands</em>. Thomas Telford, Londres.</li>
+  <li>van Rijn, L. C. (1984a). Sediment transport, part I: bed load transport. <em>Journal of Hydraulic Engineering</em> 110(10), 1431-1456.</li>
+  <li>Wong, M. y Parker, G. (2006). Reanalysis and correction of bed-load relation of Meyer-Peter and Müller using their own database. <em>Journal of Hydraulic Engineering</em> 132(11), 1159-1168.</li>
+</ul>
+<p class="nota">Citados por otras fuentes, sin consulta directa: Chien (1954), a través de Wong y Parker; Nielsen (1992), en la forma que da Soulsby. En Meyer-Peter y Müller (1948), las páginas citadas son las impresas (53-54 y 64).</p>
+
+<div class="pie-mod"><a href="m04-umbral.html">← 04 · El inicio del movimiento</a><a href="m06-suspension.html">06 · El sedimento en suspensión →</a></div>
+</main>
+</div>
+</body>
+</html>

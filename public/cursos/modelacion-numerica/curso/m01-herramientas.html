@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Herramientas matemáticas para la modelación · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">01 · Herramientas matemáticas para la modelación</div>
+  <ol>
+    <li><a href="#intro">Para qué sirve este módulo</a></li>
+    <li><a href="#normas">Normas y error</a></li>
+    <li><a href="#autovalores">Autovalores y condición</a></li>
+    <li><a href="#divergencia">Teorema de la divergencia</a></li>
+    <li><a href="#fourier">Fourier en una malla</a></li>
+    <li><a href="#interpolacion">Interpolación</a></li>
+    <li><a href="#cuadratura">Cuadratura</a></li>
+    <li><a href="#dimensional">Análisis dimensional</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 01</span><h1 id="intro">Herramientas matemáticas para la modelación</h1></div>
+
+<p class="lead">Este módulo no es un curso de matemáticas. Reúne solo las herramientas que el resto del curso usa, y para cada una dice dónde se usa: las normas para medir errores, los autovalores para decidir si un esquema es estable, el teorema de la divergencia para construir volúmenes finitos, Fourier para analizar la estabilidad y los métodos espectrales, la interpolación y la cuadratura para los elementos finitos, y el análisis dimensional para saber qué parámetros importan. Cada herramienta se presenta con un ejemplo que se comprueba con código.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Medir el error de una solución numérica con una norma adecuada a una función de malla.</li>
+  <li>Calcular los autovalores y el número de condición de la matriz de la segunda derivada, y explicar cómo cambian con la malla.</li>
+  <li>Pasar de un balance integral a una ecuación diferencial con el teorema de la divergencia.</li>
+  <li>Calcular la transformada de Fourier discreta de datos en una malla periódica y reconocer el aliasing.</li>
+  <li>Elegir los nodos de una interpolación y una regla de cuadratura, y comprobar su orden con código.</li>
+  <li>Encontrar los grupos adimensionales de un problema con el teorema de Buckingham.</li>
+</ul>
+<p>Prerrequisitos: el <a href="m00-modelacion.html">módulo 00</a>, álgebra lineal (matrices, determinantes, sistemas lineales) y cálculo en varias variables.</p>
+</div>
+
+<table>
+  <thead><tr><th>Herramienta</th><th>Dónde se usa</th></tr></thead>
+  <tbody>
+    <tr><td>Normas de funciones de malla</td><td>Orden observado de un método (02, 04, 06, 22)</td></tr>
+    <tr><td>Autovalores, matrices simétricas, condición</td><td>Estabilidad (02, 06), sistemas lineales (05)</td></tr>
+    <tr><td>Teorema de la divergencia</td><td>Volúmenes finitos (09), conservación (12)</td></tr>
+    <tr><td>Transformada de Fourier discreta</td><td>Análisis de Von Neumann (06), dispersión (07, 15), métodos espectrales (11)</td></tr>
+    <tr><td>Interpolación y cuadratura</td><td>Elementos finitos (10), reconstrucción en volúmenes finitos (07, 09)</td></tr>
+    <tr><td>Análisis dimensional</td><td>Escalas y números adimensionales (12, 14, 16-21)</td></tr>
+  </tbody>
+</table>
+
+<h2 id="normas">Normas y error</h2>
+<p>Una solución numérica es un vector de números, y su error también. Para decir que un error es "pequeño" o que "disminuye como \(h^2\)" hace falta reducir ese vector a un número, y eso es una <strong>norma</strong>: una función \(\|\cdot\|\) que asigna a cada vector un número no negativo, nulo solo para el vector cero, con \(\|a\mathbf{x}\| = |a|\,\|\mathbf{x}\|\) y con la desigualdad triangular \(\|\mathbf{x} + \mathbf{y}\| \le \|\mathbf{x}\| + \|\mathbf{y}\|\) (LeVeque, 2007, sec. A.3, p. 248). Las tres más usadas son (ecs. A.3 y A.4, pp. 248-249)</p>
+$$\|\mathbf{e}\|_\infty = \max_i |e_i|, \qquad \|\mathbf{e}\|_1 = \sum_{i=1}^{N} |e_i|, \qquad \|\mathbf{e}\|_2 = \Big(\sum_{i=1}^{N} |e_i|^2\Big)^{1/2}.$$
+<p>En un espacio de dimensión fija todas las normas son equivalentes: si un error tiende a cero en una, tiende a cero en todas, y con el mismo orden (LeVeque, 2007, sec. A.3.1, ec. A.6, p. 249). Pero cuando el vector es una <strong>función de malla</strong>, la dimensión \(N\) crece al refinar la malla, y la equivalencia deja de servir (sec. A.5.1, p. 252). La suma de \(N\) errores crece con \(N\) aunque cada error disminuya. La corrección es pensar el vector como una función y discretizar la integral de su norma: se multiplica por el tamaño de celda \(h\) (ecs. A.17 y A.18, p. 252),</p>
+$$\|\mathbf{e}\|_1 = h\sum_{i=1}^{N}|e_i|, \qquad \|\mathbf{e}\|_2 = \Big(h\sum_{i=1}^{N}|e_i|^2\Big)^{1/2}.$$
+<p>Así la norma 1 es el valor medio del error por la longitud del intervalo, y no depende del número de puntos. El bloque compara las dos versiones con el error de la diferencia centrada de segunda derivada, \((u_{i-1} - 2u_i + u_{i+1})/h^2\), aplicada a \(u = \sin x\) en \([0, \pi]\). Ese error es de segundo orden (módulo 04).</p>
+
+<div class="py" data-titulo="normas de una función de malla"><textarea>
+import numpy as np
+
+print("   m      máx        suma |e|    h·suma |e|   norma 2 de malla")
+filas, hs = [], []
+for m in (10, 20, 40, 80, 160):
+    h = np.pi/(m + 1); hs.append(h)
+    x = np.linspace(0, np.pi, m + 2)
+    u = np.sin(x)
+    d2 = (u[:-2] - 2*u[1:-1] + u[2:])/h**2         # segunda derivada aproximada en los puntos interiores
+    e = d2 - (-np.sin(x[1:-1]))                      # error frente a la exacta, -sin x
+    fila = [np.max(abs(e)), np.sum(abs(e)), h*np.sum(abs(e)), np.sqrt(h*np.sum(e**2))]
+    filas.append(fila)
+    print(f"{m:4d}  " + "  ".join(f"{v:.3e}" for v in fila))
+filas, hs = np.array(filas), np.array(hs)
+orden = np.log(filas[-2]/filas[-1])/np.log(hs[-2]/hs[-1])
+print("orden observado entre m = 80 y m = 160:", np.round(orden, 2))
+</textarea></div>
+<p>La norma máxima y las dos normas de malla bajan unas cuatro veces cada vez que el paso se divide por dos: el orden observado es 2. La suma sin el factor \(h\) solo baja a la mitad, y daría un orden 1, que es falso. Cuando se mide el orden de un método, la norma tiene que ser de malla.</p>
+
+<h2 id="autovalores">Autovalores y condición</h2>
+<p>La segunda derivada en \([0, 1]\) con \(u(0) = u(1) = 0\), discretizada con \(m\) puntos interiores y \(h = 1/(m + 1)\), es la matriz tridiagonal \(A = h^{-2}\,\mathrm{tridiag}(1, -2, 1)\). Sus autovalores y autovectores se conocen exactamente (LeVeque, 2007, ecs. 2.23 y 2.24, p. 21):</p>
+$$\lambda_p = \frac{2}{h^2}\big(\cos(p\pi h) - 1\big), \qquad u^p_j = \sin(p\pi jh), \qquad p = 1, \dots, m.$$
+<p>Los autovectores son senos muestreados en la malla, los mismos modos de la ecuación continua \(u'' = \lambda u\). El de menor módulo vale \(\lambda_1 = -\pi^2 + O(h^2)\) (p. 21), que tiende al primer autovalor del problema continuo, \(-\pi^2\). El de mayor módulo, \(\lambda_m \approx -4/h^2\), no tiene equivalente continuo razonable: es el modo que oscila de un punto al siguiente, y crece sin límite al refinar la malla. Esa diferencia de escalas entre \(\lambda_1\) y \(\lambda_m\) es la que hace <em>rígido</em> el problema de la difusión (módulo 02) y limita el paso de tiempo de un esquema explícito (módulos 04 y 06).</p>
+<p>Tres propiedades de esta matriz se repiten en todo el curso:</p>
+<ul>
+  <li><strong>Es simétrica</strong>, y por eso sus autovalores son reales y sus autovectores ortogonales (LeVeque, 2007, sec. C.4, pp. 273-274). Las matrices simétricas aparecen al discretizar operadores autoadjuntos como la difusión; la advección, en cambio, da matrices antisimétricas, con autovalores imaginarios puros (sec. C.5, p. 274).</li>
+  <li><strong>\(-A\) es simétrica y definida positiva</strong>: todos sus autovalores son positivos, o, lo que es equivalente, \(\mathbf{u}^T(-A)\mathbf{u} \gt 0\) para todo \(\mathbf{u} \ne 0\) (ec. C.15, p. 274). El ejercicio 1 lo demuestra sin calcular autovalores. Esta propiedad permite la factorización de Cholesky y el gradiente conjugado (módulo 05).</li>
+  <li><strong>Su número de condición crece como \(h^{-2}\).</strong> El número de condición es \(\kappa(A) = \|A\|\,\|A^{-1}\|\) (ec. A.11, p. 250), y para una matriz simétrica, en norma 2, es el cociente entre el mayor y el menor autovalor en módulo (p. 250). Aquí \(\kappa_2 = |\lambda_m|/|\lambda_1| \approx 4/(\pi^2h^2)\). Mide cuánto puede amplificar la solución de \(A\mathbf{x} = \mathbf{b}\) un error relativo en \(\mathbf{b}\), y controla la velocidad de los métodos iterativos (módulo 05).</li>
+</ul>
+
+<div class="py" data-titulo="autovalores y condición de la matriz de la segunda derivada"><textarea>
+import numpy as np
+
+print("   m   máx. error rel. de (2.23)    λ1          κ2 calculado   4/(π h)²")
+for m in (10, 20, 40, 80, 160):
+    h = 1/(m + 1)
+    A = (np.diag(-2*np.ones(m)) + np.diag(np.ones(m - 1), 1) + np.diag(np.ones(m - 1), -1))/h**2
+    lam = np.sort(np.linalg.eigvalsh(A))              # eigvalsh: para matrices simétricas
+    p = np.arange(1, m + 1)
+    teo = np.sort(2/h**2*(np.cos(p*np.pi*h) - 1))
+    kap = np.linalg.cond(A, 2)
+    np.linalg.cholesky(-A)                             # falla si -A no es definida positiva
+    print(f"{m:4d}   {np.max(abs(lam - teo)/abs(teo)):.1e}                   {teo[-1]:.5f}   {kap:.4e}     {4/(np.pi*h)**2:.4e}")
+print("-π² =", f"{-np.pi**2:.5f}")
+</textarea></div>
+<p>Los autovalores calculados por NumPy coinciden con la fórmula 2.23 hasta el redondeo, la factorización de Cholesky de \(-A\) funciona en todos los casos, y \(\lambda_1\) se acerca a \(-\pi^2 = -9.86960\): vale −9.80270 con \(m = 10\) y −9.86929 con \(m = 160\). El número de condición pasa de 48 a 10 505 y sigue de cerca la estimación \(4/(\pi h)^2\). Con un millón de puntos interiores sería del orden de \(4\times10^{11}\): un error relativo de \(10^{-16}\) en los datos podría convertirse en uno de \(10^{-4}\) en la solución.</p>
+
+<div class="quiz">
+  <div class="q">Si se divide por dos el paso \(h\) de la malla, el número de condición de \(A\)…</div>
+  <button data-fb="El número de condición depende de la malla: es el cociente entre el modo más oscilante, de orden 1/h², y el más suave, de orden 1.">no cambia, porque la ecuación es la misma</button>
+  <button data-fb="El autovalor mayor crece como 1/h², no como 1/h.">se duplica</button>
+  <button data-ok data-fb="κ₂ ≈ 4/(πh)²: al dividir h por dos, κ₂ se multiplica por cuatro. La tabla lo muestra: 680, 2658, 10 505.">se multiplica aproximadamente por cuatro</button>
+</div>
+
+<h2 id="divergencia">Teorema de la divergencia</h2>
+<p>Sea \(V\) un volumen limitado por una superficie cerrada \(A\) con normal unitaria exterior \(\mathbf{n}\), y \(\mathbf{Q}\) un campo vectorial. El <strong>teorema de la divergencia</strong>, o de Gauss, dice que (Kundu et al., 2012, sec. 2.12, ec. 2.30, p. 58; Moukalled et al., 2016, sec. 2.5.4, p. 35)</p>
+$$\int_V \nabla\cdot\mathbf{Q}\,dV = \oint_A \mathbf{Q}\cdot\mathbf{n}\,dA:$$
+<p>la integral de la divergencia en el volumen es el flujo neto que sale por su superficie.</p>
+
+<h3>De la forma integral a la diferencial</h3>
+<p>Es la herramienta que convierte un balance integral en una ecuación diferencial. Para el calor en un medio en reposo, con energía interna \(\rho cT\) por unidad de volumen, flujo de calor \(\mathbf{q}\) y una fuente \(Q\) (W/m³), el balance en un volumen fijo \(V\) es</p>
+$$\frac{d}{dt}\int_V \rho cT\,dV = -\oint_A \mathbf{q}\cdot\mathbf{n}\,dA + \int_V Q\,dV.$$
+<p><strong>Paso 1.</strong> Como \(V\) es fijo, la derivada entra en la integral. <strong>Paso 2.</strong> El teorema de la divergencia convierte la integral de superficie en una de volumen. Todo queda en una sola integral:</p>
+$$\int_V \Big(\rho c\,\frac{\partial T}{\partial t} + \nabla\cdot\mathbf{q} - Q\Big)\,dV = 0.$$
+<p><strong>Paso 3.</strong> El balance vale para <em>cualquier</em> volumen \(V\). Si el integrando fuera positivo en algún punto, por continuidad lo sería en un volumen pequeño a su alrededor, y la integral en ese volumen no se anularía. Entonces el integrando es nulo en todas partes. <strong>Paso 4.</strong> Con la ley de Fourier, \(\mathbf{q} = -k\nabla T\) (módulo 00), queda la <strong>ecuación del calor</strong>:</p>
+$$\rho c\,\frac{\partial T}{\partial t} = \nabla\cdot(k\nabla T) + Q.$$
+<p>Para una sustancia disuelta con concentración \(C\) (kg/m³) en un fluido que se mueve con velocidad \(\mathbf{u}\), el flujo tiene dos partes: el transporte por el movimiento del fluido, \(\mathbf{u}C\), y la difusión, que la ley de Fick escribe como \(-\kappa_m\nabla C\) (Kundu et al., 2012, ec. 1.1, p. 6). El mismo razonamiento da la <strong>ecuación de advección-difusión</strong>, que el ejercicio 2 pide deducir:</p>
+$$\frac{\partial C}{\partial t} + \nabla\cdot(\mathbf{u}C) = \nabla\cdot(\kappa_m\nabla C) + S.$$
+<p>Moukalled et al. (2016, sec. 3.7, ecs. 3.84-3.88, pp. 65-66) llegan por este camino a una <em>ecuación general de conservación</em> con los cuatro términos, temporal, de advección, de difusión y fuente, y la usan como punto de partida de todo su libro. Este curso hace lo mismo desde el módulo 07.</p>
+
+<h3>Por qué los volúmenes finitos conservan</h3>
+<p>Si en lugar de pasar a la forma diferencial se aplica el balance a cada celda de una malla, el teorema dice que el promedio de la divergencia en la celda es exactamente el flujo neto por sus caras dividido por su volumen. Un método que calcula un único flujo en cada cara, y lo usa con signo opuesto en las dos celdas que la comparten, conserva automáticamente: al sumar todas las celdas, los flujos interiores se cancelan de a pares y solo quedan los de la frontera. El bloque lo comprueba con un campo simbólico y con flujos aleatorios en una malla.</p>
+
+<div class="py" data-titulo="el teorema de la divergencia, exacto y discreto"><textarea>
+import numpy as np
+import sympy as sp
+
+# 1) Exacto: Q = (x y², z sin y, x z²) en la caja [0,1]×[0,2]×[0,3]
+x, y, z = sp.symbols('x y z')
+Q = sp.Matrix([x*y**2, sp.sin(y)*z, x*z**2])
+a, b, c = 1, 2, 3
+div = sum(sp.diff(Q[i], v) for i, v in enumerate((x, y, z)))
+volumen = sp.integrate(div, (x, 0, a), (y, 0, b), (z, 0, c))
+flujo = (sp.integrate(Q[0].subs(x, a) - Q[0].subs(x, 0), (y, 0, b), (z, 0, c))
+         + sp.integrate(Q[1].subs(y, b) - Q[1].subs(y, 0), (x, 0, a), (z, 0, c))
+         + sp.integrate(Q[2].subs(z, c) - Q[2].subs(z, 0), (x, 0, a), (y, 0, b)))
+print("∫ div Q dV   =", sp.simplify(volumen))
+print("∮ Q·n dA     =", sp.simplify(flujo))
+print("diferencia   =", sp.simplify(volumen - flujo), f"  (valor ≈ {float(volumen):.6f})")
+
+# 2) Discreto: flujos cualesquiera en las caras de una malla de 6×4 celdas
+rng = np.random.default_rng(1)
+nx, ny, dx, dy = 6, 4, 0.5, 0.25
+Fx = rng.normal(size=(ny, nx + 1))      # flujo en las caras verticales
+Fy = rng.normal(size=(ny + 1, nx))      # flujo en las caras horizontales
+div_celda = (Fx[:, 1:] - Fx[:, :-1])/dx + (Fy[1:, :] - Fy[:-1, :])/dy
+suma_celdas = np.sum(div_celda)*dx*dy
+borde = (np.sum(Fx[:, -1]) - np.sum(Fx[:, 0]))*dy + (np.sum(Fy[-1, :]) - np.sum(Fy[0, :]))*dx
+print(f"\nsuma de las divergencias de las celdas × área: {suma_celdas:.15f}")
+print(f"flujo neto por el borde de la malla:          {borde:.15f}")
+print(f"diferencia: {suma_celdas - borde:.1e}  (redondeo)")
+</textarea></div>
+<p>Las dos integrales dan \(17 + \tfrac92\sin 2 \approx 21.09\). En la malla, la suma de las divergencias de las 24 celdas y el flujo por el borde coinciden hasta el redondeo, con flujos elegidos al azar: la conservación discreta no depende de que los flujos sean buenos, solo de que cada cara tenga uno. Por eso un esquema de volúmenes finitos puede ser impreciso pero no puede perder masa, como ya se vio con Euler en el módulo 00.</p>
+
+<h2 id="fourier">Fourier en una malla</h2>
+<p>Una función periódica de período \(2\pi\), muestreada en \(N\) puntos (con \(N\) par) \(x_j = jh\), tiene un paso (Trefethen, 2000, ec. 3.1, p. 18)</p>
+$$h = \frac{2\pi}{N}.$$
+<p>Su <strong>transformada de Fourier discreta</strong> (TFD) es (ec. 3.2, p. 18)</p>
+$$\hat v_k = h\sum_{j=1}^{N} e^{-ikx_j}\,v_j, \qquad k = -\tfrac{N}{2} + 1, \dots, \tfrac{N}{2},$$
+<p>y se calcula con la transformada rápida (FFT) en \(O(N\log N)\) operaciones. Solo hay \(N\) números de onda porque en la malla dos ondas \(e^{ik_1x}\) y \(e^{ik_2x}\) cuyos números de onda difieren en un múltiplo de \(2\pi/h = N\) toman exactamente los mismos valores. Es el <strong>aliasing</strong> (Trefethen, 2000, p. 10, fig. 2.1, p. 11): una onda más corta que dos pasos de malla no desaparece, se disfraza de una onda larga. Los números de onda que la malla distingue son los de \([-\pi/h, \pi/h]\), y la onda más corta que se puede representar, con \(k = \pi/h\), tiene una longitud de \(2h\).</p>
+<p><strong>Por qué Fourier aparece en todo el curso.</strong> Una onda \(e^{ikx}\) es autofunción de la derivada, \(\tfrac{d}{dx}e^{ikx} = ik\,e^{ikx}\), y también de cualquier diferencia finita con coeficientes constantes en una malla uniforme. Por ejemplo, para la diferencia centrada,</p>
+$$\frac{e^{ik(x+h)} - e^{ik(x-h)}}{2h} = \frac{e^{ikh} - e^{-ikh}}{2h}\,e^{ikx} = i\,\frac{\sin kh}{h}\,e^{ikx}.$$
+<p>La diferencia centrada trata cada onda como si tuviera el número de onda <em>modificado</em> \(\sin(kh)/h\) en lugar de \(k\). Para ondas largas, \(kh \ll 1\), los dos coinciden; para la onda de \(2h\), \(\sin(kh) = 0\) y la derivada calculada es nula. Esta cuenta, repetida con el paso de tiempo, es el análisis de estabilidad de Von Neumann (módulo 06), y el error en el número de onda es el error de dispersión de los esquemas de advección (módulo 07). Si en lugar de una diferencia se usa la derivada exacta de cada onda, multiplicando \(\hat v_k\) por \(ik\), se obtiene la <strong>derivada espectral</strong> (módulo 11).</p>
+
+<div class="py" data-titulo="aliasing, derivada espectral y número de onda modificado"><textarea>
+import numpy as np
+
+# Aliasing: en N = 8 puntos, sin(x), sin(9x) y -sin(7x) son la misma función de malla
+N = 8
+xj = 2*np.pi*np.arange(1, N + 1)/N
+print("máx |sin x - sin 9x| en la malla:", f"{np.max(abs(np.sin(xj) - np.sin(9*xj))):.1e}")
+print("máx |sin x + sin 7x| en la malla:", f"{np.max(abs(np.sin(xj) + np.sin(7*xj))):.1e}")
+
+# TFD con la fórmula (3.2) de Trefethen, comparada con la FFT de NumPy
+v = np.exp(np.sin(xj)); h = 2*np.pi/N
+k = np.arange(-N//2 + 1, N//2 + 1)
+v_formula = np.array([h*np.sum(np.exp(-1j*kk*xj)*v) for kk in k])
+# NumPy usa x_j = 2πj/N con j = 0..N-1 y no multiplica por h: se ajusta la fase y el factor
+fft = np.fft.fft(np.roll(v, 1))
+v_fft = h*fft[k % N]
+print("máx diferencia entre la fórmula (3.2) y la FFT:", f"{np.max(abs(v_formula - v_fft)):.1e}")
+
+# Derivada de u = exp(sin x): espectral frente a diferencia centrada
+print("\n  N   error espectral   error centrado")
+for N in (8, 16, 24, 32, 64):
+    h = 2*np.pi/N; x = h*np.arange(N)
+    u = np.exp(np.sin(x)); du = np.cos(x)*u
+    kk = np.fft.fftfreq(N, d=1/N); kk[N//2] = 0        # el modo k = N/2 no tiene derivada bien definida
+    d_esp = np.real(np.fft.ifft(1j*kk*np.fft.fft(u)))
+    d_cen = (np.roll(u, -1) - np.roll(u, 1))/(2*h)
+    print(f"{N:4d}   {np.max(abs(d_esp - du)):.2e}          {np.max(abs(d_cen - du)):.2e}")
+
+# Número de onda modificado de la diferencia centrada
+print("\npuntos por longitud de onda   sin(kh)/(kh)")
+for ppl in (2, 4, 8, 16, 32):
+    kh = 2*np.pi/ppl
+    print(f"{ppl:14d}               {np.sin(kh)/kh:.4f}")
+</textarea></div>
+<p>En 8 puntos, \(\sin 9x\) y \(\sin x\) son indistinguibles, y \(\sin 7x\) aparece como \(-\sin x\). La derivada espectral de \(e^{\sin x}\) tiene un error de \(4\times10^{-3}\) con 8 puntos, de \(2\times10^{-7}\) con 16 y de \(10^{-12}\) con 24: el error cae más rápido que cualquier potencia de \(h\), lo que se llama <em>precisión espectral</em> (Trefethen, 2000, cap. 4). La diferencia centrada, en cambio, baja cuatro veces al duplicar \(N\). La última tabla explica por qué: con 8 puntos por longitud de onda, la diferencia centrada ve el 90 % del número de onda verdadero; con 4 puntos, el 64 %; con 2, nada.</p>
+
+<h2 id="interpolacion">Interpolación</h2>
+<p>Por \(n + 1\) puntos \((x_i, F_i)\) con abscisas distintas pasa un único polinomio de grado \(n\) (LeVeque, 2007, sec. B.2, p. 260). Se puede escribir en la base de monomios, que da la matriz de Vandermonde y puede estar muy mal condicionada; en la de Lagrange, \(\ell_j(x) = \prod_{i\ne j}(x - x_i)/(x_j - x_i)\), que vale 1 en \(x_j\) y 0 en los demás nodos (ec. B.5); o en la forma de Newton, con diferencias divididas (ecs. B.6-B.8, pp. 260-261). Los elementos finitos usan la base de Lagrange (módulo 10).</p>
+<p><strong>El error.</strong> Si \(F\) es suficientemente derivable, el error de interpolación en un punto \(x\) es</p>
+$$F(x) - p(x) = \frac{F^{(n+1)}(\xi)}{(n+1)!}\,(x - x_0)(x - x_1)\cdots(x - x_n),$$
+<p>con \(\xi\) en el intervalo que contiene a \(x\) y a los nodos. La deducción de LeVeque (2007, p. 262) llega a este resultado agregando \(x\) como nodo \(n+2\) y usando la relación entre las diferencias divididas y las derivadas (ec. B.11, p. 261).</p>
+<p class="nota">En la ecuación B.13 de LeVeque (2007, p. 262) el factor aparece como \(F^{(n)}(\xi)/n!\), y lo mismo en la constante \(K\) de la ec. B.14. La diferencia dividida \(F[x_0, \dots, x_n, \bar x]\) tiene \(n + 2\) puntos, y la ec. B.11 la relaciona con \(F^{(n+1)}/(n+1)!\). El análisis dimensional lo confirma: el producto \((x - x_0)\cdots(x - x_n)\) tiene unidades de longitud elevada a \(n + 1\), y solo una derivada de orden \(n + 1\) las compensa. Con \(n = 1\) la fórmula impresa daría un error de interpolación lineal proporcional a \(F'\), que no se anula para una recta, lo cual es imposible.</p>
+<p>Del error salen dos consecuencias opuestas:</p>
+<ul>
+  <li><strong>Interpolación por tramos.</strong> Si en cada intervalo \([x_i, x_{i+1}]\) de longitud \(h\) se usa una recta (\(n = 1\)), el producto \(|(x - x_i)(x - x_{i+1})|\) vale a lo sumo \(h^2/4\), en el punto medio, y el error queda acotado por \(\tfrac{h^2}{8}\max|F''|\). Es de segundo orden en \(h\), y el polinomio nunca sube de grado.</li>
+  <li><strong>Un solo polinomio de grado alto.</strong> Si se aumenta \(n\) con nodos equiespaciados, el producto de los \((x - x_i)\) se hace muy grande cerca de los extremos. Para algunas funciones suaves el error no solo no converge sino que crece de forma exponencial: es el <strong>fenómeno de Runge</strong> (Trefethen, 2000, p. 42). El remedio es concentrar los nodos cerca de los extremos. Los <strong>puntos de Chebyshev</strong>, \(x_j = \cos(j\pi/N)\), \(j = 0, \dots, N\) (ec. 5.2, p. 42), son las proyecciones sobre \([-1, 1]\) de puntos equiespaciados en una semicircunferencia, y con ellos el error disminuye exponencialmente (salida 9, p. 44). Los métodos espectrales no periódicos se construyen sobre ellos (módulo 11).</li>
+</ul>
+
+<div class="py" data-titulo="el fenómeno de Runge y la interpolación por tramos"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.interpolate import BarycentricInterpolator
+
+f = lambda x: 1/(1 + 16*x**2)                      # el ejemplo de Trefethen (2000, salida 9)
+xx = np.linspace(-1, 1, 2001)
+print("  N   error máx. equiespaciados   error máx. Chebyshev")
+for N in (4, 8, 12, 16, 20, 24):
+    xe = np.linspace(-1, 1, N + 1)
+    xc = np.cos(np.pi*np.arange(N + 1)/N)
+    ee = np.max(abs(BarycentricInterpolator(xe, f(xe))(xx) - f(xx)))
+    ec = np.max(abs(BarycentricInterpolator(xc, f(xc))(xx) - f(xx)))
+    print(f"{N:4d}        {ee:.3e}                 {ec:.3e}")
+
+N = 16
+xe = np.linspace(-1, 1, N + 1); xc = np.cos(np.pi*np.arange(N + 1)/N)
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.2), sharey=True)
+for a, nodos, nom in ((ax[0], xe, "equiespaciados"), (ax[1], xc, "Chebyshev")):
+    a.plot(xx, f(xx), "k", lw=1, label="f")
+    a.plot(xx, BarycentricInterpolator(nodos, f(nodos))(xx), "C0", label="polinomio, N = 16")
+    a.plot(nodos, f(nodos), "o", ms=3, color="C1")
+    a.set_ylim(-1.5, 1.5); a.set_title(nom); a.set_xlabel("x")
+ax[0].legend(fontsize=8); plt.tight_layout(); plt.show()
+
+# Interpolación lineal por tramos de sin x en [0, π]: error frente a la cota h²/8·máx|F''|
+print("\n  n   error máx.    cota h²/8")
+x = np.linspace(0, np.pi, 4001)
+for n in (8, 16, 32, 64):
+    xn = np.linspace(0, np.pi, n + 1); h = np.pi/n
+    e = np.max(abs(np.interp(x, xn, np.sin(xn)) - np.sin(x)))
+    print(f"{n:4d}   {e:.3e}     {h**2/8:.3e}")
+</textarea></div>
+<p>Con nodos equiespaciados el error máximo pasa de 0.39 con \(N = 4\) a 62 con \(N = 24\): el polinomio oscila con violencia entre los nodos cercanos a los extremos. Con los puntos de Chebyshev baja de 0.37 a \(2.4\times10^{-3}\). La interpolación lineal por tramos de \(\sin x\) tiene errores de \(1.9\times10^{-2}\), \(4.8\times10^{-3}\), \(1.2\times10^{-3}\) y \(3.0\times10^{-4}\): se dividen por cuatro al duplicar los tramos, y quedan justo por debajo de la cota \(h^2/8\), que es casi exacta porque el máximo de \(|\sin''|\) está donde el error es mayor. La demostración permite explorar el fenómeno de Runge.</p>
+
+<div class="demo" id="demo-runge">
+  <div class="t">Interpolación polinómica de f(x) = 1/(1 + 16x²) en [−1, 1]</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>grado N <input type="range" id="dr-n" min="2" max="30" step="1" value="10"> <span id="dr-n-v"></span></label>
+    <label>nodos <input type="range" id="dr-t" min="0" max="1" step="1" value="0"> <span id="dr-t-v"></span></label>
+  </div>
+  <div class="lect" id="dr-lect"></div>
+</div>
+
+<h2 id="cuadratura">Cuadratura</h2>
+<p>Una <strong>regla de cuadratura</strong> reemplaza una integral por una suma ponderada de valores del integrando (Nigro y Storti, 2007, sec. 6.8.5, ec. 6.81, p. 182):</p>
+$$\int_{-1}^{1} G(\xi)\,d\xi \approx \sum_{g} w_g\,G(\xi_g).$$
+<p>Hay dos familias. En las reglas de <strong>Newton-Cotes</strong> los puntos están fijos y equiespaciados, y los pesos salen de integrar el polinomio que interpola en ellos. Con dos puntos y una recta se obtiene la <strong>regla del trapecio</strong>; con tres puntos y una parábola, la de <strong>Simpson</strong>, \(\tfrac{h}{3}[G(a) + 4G(m) + G(b)]\) en un intervalo de semiancho \(h\) y punto medio \(m\). En la <strong>cuadratura de Gauss</strong> también se eligen los puntos, y con esa libertad adicional \(n\) puntos integran exactamente polinomios de grado \(2n - 1\) (Nigro y Storti, 2007, ecs. 6.82-6.85, pp. 182-183): el doble de lo que lograrían \(n\) puntos fijos.</p>
+<p><strong>El orden de las reglas compuestas.</strong> Para integrar en un intervalo largo se divide en tramos de longitud \(h\) y se aplica la regla en cada uno. El error de la regla del trapecio se deduce del error de interpolación: en cada tramo el integrando se reemplaza por su interpolante lineal, cuyo error es a lo sumo \(\tfrac{h^2}{8}\max|G''|\), y al integrar sobre un intervalo de longitud \(L\) el error total queda por debajo de \(\tfrac{L h^2}{8}\max|G''|\): segundo orden. La regla de Simpson interpola con una parábola, pero integra exactamente las cúbicas, porque el término cúbico es impar respecto del punto medio y su integral se anula; por eso es de cuarto orden y no de tercero. Gauss con \(n\) puntos tiene orden \(2n\).</p>
+
+<div class="py" data-titulo="el orden de cuatro reglas de cuadratura"><textarea>
+import numpy as np
+
+G = np.exp
+I_exacta = np.e - 1                                  # ∫ e^x dx en [0, 1]
+
+def compuesta(regla, n):
+    xs = np.linspace(0, 1, n + 1); s = 0.0
+    for a, b in zip(xs[:-1], xs[1:]):
+        m, r = (a + b)/2, (b - a)/2
+        if regla == "trapecio":
+            s += r*(G(a) + G(b))
+        elif regla == "Simpson":
+            s += r/3*(G(a) + 4*G(m) + G(b))
+        else:                                        # Gauss-Legendre con 'regla' puntos
+            t, w = np.polynomial.legendre.leggauss(regla)
+            s += r*np.sum(w*G(m + r*t))
+    return s
+
+print("regla        error con 2, 4, 8, 16 tramos                 orden observado")
+for regla in ("trapecio", "Simpson", 2, 3):
+    err = np.array([abs(compuesta(regla, n) - I_exacta) for n in (2, 4, 8, 16)])
+    nombre = regla if isinstance(regla, str) else f"Gauss {regla} p."
+    print(f"{nombre:10s}  " + "  ".join(f"{e:.2e}" for e in err),
+          "  ", np.round(np.log2(err[:-1]/err[1:]), 2))
+
+# Grado de exactitud de Gauss-Legendre: el mayor grado d que integra x^d exactamente en [-1, 1]
+print("\npuntos de Gauss   grado máximo integrado exactamente")
+for npg in (1, 2, 3, 4, 5):
+    t, w = np.polynomial.legendre.leggauss(npg)
+    exacta = lambda d: (1 - (-1)**(d + 1))/(d + 1)
+    d = 0
+    while abs(np.sum(w*t**d) - exacta(d)) < 1e-13:
+        d += 1
+    print(f"{npg:8d}            {d - 1}")
+</textarea></div>
+<p>Los órdenes observados son 2, 4, 4 y 6, como se esperaba. Gauss con dos puntos tiene el mismo orden que Simpson con tres, y con un error un poco menor. El grado de exactitud de Gauss es 1, 3, 5, 7 y 9 con 1 a 5 puntos: \(2n - 1\).</p>
+<p class="nota">El cuadro 6.1 de Nigro y Storti (2007, p. 183) asigna a 4 puntos de Gauss un grado de exactitud de 4. Su propia ecuación 6.85 da 7, que es lo que comprueba el bloque.</p>
+<p><strong>Un caso especial: funciones periódicas.</strong> Para una función periódica suave integrada sobre un período completo, la regla del trapecio es mucho mejor que de segundo orden. La razón está en el aliasing: la suma de \(e^{ikx_j}\) sobre los \(N\) puntos de una malla periódica es nula salvo que \(k\) sea múltiplo de \(N\), así que la regla integra exactamente todas las ondas con \(|k| \lt N\), y su error es solo el de las ondas de número de onda \(N, 2N, \dots\), que para una función suave son minúsculas. Trefethen (2000, p. 11) observa que la transformada discreta es precisamente la regla del trapecio aplicada a la transformada continua. El ejercicio 4 lo comprueba.</p>
+
+<h2 id="dimensional">Análisis dimensional</h2>
+<p>Una ley física no depende del sistema de unidades, y por eso todos los términos de una ecuación correcta tienen las mismas dimensiones. Este <strong>principio de homogeneidad dimensional</strong> sirve para detectar errores en una deducción (Kundu et al., 2012, sec. 1.11, p. 22), como el de la fórmula de interpolación más arriba. Su consecuencia más útil es el <strong>teorema de Buckingham</strong>: si un problema involucra \(n\) variables y parámetros, relacionados por una función \(f(q_1, \dots, q_n) = 0\), se pueden combinar en exactamente \(n - r\) grupos adimensionales independientes, donde \(r\) es el número de dimensiones independientes, y la relación se reduce a una entre esos grupos (ecs. 1.36 y 1.37, p. 22).</p>
+<p><strong>Ejemplo: el cuerpo que se enfría.</strong> En el módulo 00, la temperatura media de la placa dependía del tiempo \(t\), del semiespesor \(L\), de la conductividad \(k\), de la capacidad calorífica por unidad de volumen \(\rho c\) y del coeficiente \(h\). Con las dimensiones masa (M), longitud (L), tiempo (T) y temperatura (Θ), la matriz de dimensiones tiene una columna por variable con los exponentes de cada dimensión:</p>
+<table>
+  <thead><tr><th></th><th>\(t\)</th><th>\(L\)</th><th>\(k\)</th><th>\(\rho c\)</th><th>\(h\)</th></tr></thead>
+  <tbody>
+    <tr><td>M</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+    <tr><td>L</td><td>0</td><td>1</td><td>1</td><td>−1</td><td>0</td></tr>
+    <tr><td>T</td><td>1</td><td>0</td><td>−3</td><td>−2</td><td>−3</td></tr>
+    <tr><td>Θ</td><td>0</td><td>0</td><td>−1</td><td>−1</td><td>−1</td></tr>
+  </tbody>
+</table>
+<p>Hay cuatro dimensiones, pero no son independientes: M y Θ aparecen siempre juntas, como \(\mathrm{M}\,\Theta^{-1}\). El rango de la matriz es \(r = 3\), y con \(n = 5\) quedan \(n - r = 2\) grupos. Cada grupo es una combinación de exponentes que anula todas las dimensiones, es decir, un vector del <em>espacio nulo</em> de la matriz.</p>
+
+<div class="py" data-titulo="grupos adimensionales con el espacio nulo"><textarea>
+import sympy as sp
+
+nombres = ["t", "L", "k", "ρc", "h"]
+#              t   L   k  ρc   h
+D = sp.Matrix([[0,  0,  1,  1,  1],    # M
+               [0,  1,  1, -1,  0],    # L
+               [1,  0, -3, -2, -3],    # T
+               [0,  0, -1, -1, -1]])   # Θ
+print("rango r =", D.rank(), "  → grupos:", D.shape[1] - D.rank())
+for v in D.nullspace():
+    grupo = " ".join(f"{n}^{e}" for n, e in zip(nombres, v) if e != 0)
+    print("grupo adimensional:", grupo)
+</textarea></div>
+<p>El espacio nulo da \(t^{-1}L^{2}k^{-1}(\rho c)\), que es el inverso del número de Fourier \(\mathrm{Fo} = kt/(\rho cL^2)\), y \(Lhk^{-1}\), que es el número de Biot \(\mathrm{Bi} = hL/k\). El análisis dimensional dice, sin resolver ninguna ecuación, que la temperatura media adimensional es una función de solo dos variables, \(\bar\theta = \phi(\mathrm{Bi}, \mathrm{Fo})\), que es exactamente como la calculó el módulo 00. Los grupos no son únicos (cualquier producto de potencias de ellos también es adimensional), pero siempre son dos.</p>
+
+<div class="quiz">
+  <div class="q">Un problema tiene 7 variables, y en ellas aparecen las dimensiones M, L y T de forma independiente. ¿Cuántos grupos adimensionales tiene?</div>
+  <button data-fb="Ese sería el número de dimensiones, no de grupos.">3</button>
+  <button data-ok data-fb="n − r = 7 − 3 = 4.">4</button>
+  <button data-fb="Habría 7 grupos si ninguna variable tuviera dimensiones.">7</button>
+</div>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · −A es definida positiva</span>
+<p>Con la matriz \(A\) de la segunda derivada y la convención \(u_0 = u_{m+1} = 0\), demuestra que \(\mathbf{u}^T(-A)\mathbf{u} = h^{-2}\sum_{j=0}^{m}(u_{j+1} - u_j)^2\). Concluye que \(-A\) es definida positiva sin calcular sus autovalores.</p>
+<details><summary>Ver solución</summary>
+<p>\(\mathbf{u}^T(-A)\mathbf{u} = h^{-2}\sum_{j=1}^{m}u_j(2u_j - u_{j-1} - u_{j+1}) = h^{-2}\sum_{j=1}^{m}\big[u_j(u_j - u_{j-1}) - u_j(u_{j+1} - u_j)\big]\). En la segunda suma se cambia el índice, \(j \to j - 1\), y usando \(u_0 = u_{m+1} = 0\) las dos sumas se pueden extender de \(j = 1\) a \(m + 1\): queda \(h^{-2}\sum_{j=1}^{m+1}(u_j - u_{j-1})u_j - h^{-2}\sum_{j=1}^{m+1}(u_j - u_{j-1})u_{j-1} = h^{-2}\sum_{j=1}^{m+1}(u_j - u_{j-1})^2\), que es la expresión pedida con el índice corrido en uno. Es una suma de cuadrados, nula solo si todos los \(u_j\) son iguales; como \(u_0 = 0\), solo si \(\mathbf{u} = 0\). Es la versión discreta de la integración por partes \(-\int u u''\,dx = \int (u')^2\,dx\).</p>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import numpy as np
+rng = np.random.default_rng(0)
+m = 12; h = 1/(m + 1)
+A = (np.diag(-2*np.ones(m)) + np.diag(np.ones(m - 1), 1) + np.diag(np.ones(m - 1), -1))/h**2
+u = rng.normal(size=m)
+ue = np.concatenate(([0.0], u, [0.0]))
+print(f"uᵀ(-A)u = {u @ (-A) @ u:.10f}")
+print(f"suma de cuadrados = {np.sum(np.diff(ue)**2)/h**2:.10f}")
+</textarea></div>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La ecuación de una sustancia</span>
+<p>Deduce la ecuación de advección-difusión de una sustancia con concentración \(C\), velocidad \(\mathbf{u}\), difusividad \(\kappa_m\) y fuente \(S\) (kg m⁻³ s⁻¹), a partir del balance en un volumen fijo. Indica las unidades de cada término. ¿Qué forma toma si el flujo es incompresible, \(\nabla\cdot\mathbf{u} = 0\)?</p>
+<details><summary>Ver solución</summary>
+<p>La masa de sustancia en \(V\) es \(\int_V C\,dV\). Cambia por el flujo que atraviesa la superficie, \(\mathbf{J} = \mathbf{u}C - \kappa_m\nabla C\) (kg m⁻² s⁻¹), y por la fuente: \(\tfrac{d}{dt}\int_V C\,dV = -\oint_A \mathbf{J}\cdot\mathbf{n}\,dA + \int_V S\,dV\). Con el volumen fijo y el teorema de la divergencia, \(\int_V(\partial_t C + \nabla\cdot\mathbf{J} - S)\,dV = 0\) para todo \(V\), y entonces</p>
+$$\frac{\partial C}{\partial t} + \nabla\cdot(\mathbf{u}C) = \nabla\cdot(\kappa_m\nabla C) + S.$$
+<p>Todos los términos tienen unidades de kg m⁻³ s⁻¹. Como \(\nabla\cdot(\mathbf{u}C) = \mathbf{u}\cdot\nabla C + C\,\nabla\cdot\mathbf{u}\), si el flujo es incompresible el término de advección se puede escribir \(\mathbf{u}\cdot\nabla C\): la <em>forma no conservativa</em>. Las dos formas son equivalentes para la ecuación continua, pero no para sus discretizaciones: solo la primera da un esquema que conserva la masa de forma exacta cuando la velocidad discreta no cumple \(\nabla\cdot\mathbf{u} = 0\) exactamente (módulos 07 y 09).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Aliasing en una serie de tiempo</span>
+<p>Un mareógrafo registra el nivel del mar una vez cada 25 horas. La componente semidiurna principal de la marea tiene un período de 12.42 horas. ¿Con qué período aparece en el registro?</p>
+<details><summary>Ver solución</summary>
+<p>En frecuencias, la marea tiene \(1/12.42 = 0.0805\) ciclos por hora y el muestreo es de \(1/25 = 0.04\) ciclos por hora. La frecuencia de Nyquist, el equivalente temporal de \(k = \pi/h\), es la mitad del muestreo, 0.02 ciclos por hora. La marea está muy por encima y se pliega: se le resta el múltiplo de 0.04 que la deja en \([-0.02, 0.02]\). \(0.0805 - 2\times0.04 = 0.0005\) ciclos por hora, un período de unas 2000 horas, casi tres meses. Un muestreo regular demasiado lento convierte la marea en una oscilación lenta inexistente.</p>
+<div class="py" data-titulo="solución, ejercicio 3"><textarea>
+import numpy as np
+f, fs = 1/12.42, 1/25
+fa = f - np.round(f/fs)*fs
+print(f"frecuencia aparente: {fa:.6f} ciclos/h → período {1/abs(fa):.0f} h = {1/abs(fa)/24:.0f} días")
+</textarea></div>
+<p>El cálculo sin redondear da 0.000515 ciclos por hora, un período de 1941 horas, unos 81 días.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 4 · Trapecio en una función periódica</span>
+<p>Calcula \(\int_0^{2\pi}e^{\cos x}\,dx = 2\pi I_0(1)\), donde \(I_0\) es la función de Bessel modificada, con la regla del trapecio en 4, 8, 16 y 32 puntos. Compáralo con el orden 2 que se dedujo para funciones no periódicas.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 4"><textarea>
+import numpy as np
+exacta = 2*np.pi*np.i0(1.0)
+for N in (4, 8, 16, 32):
+    x = 2*np.pi*np.arange(N)/N
+    trap = 2*np.pi/N*np.sum(np.exp(np.cos(x)))     # en una malla periódica, el trapecio es la media por el período
+    print(f"N = {N:3d}: error = {abs(trap - exacta):.2e}")
+</textarea></div>
+<p>El error es de \(3.4\times10^{-2}\) con 4 puntos, de \(1.3\times10^{-6}\) con 8, y llega al redondeo con 16. Con orden 2 habría bajado solo 4 veces de 4 a 8 puntos; bajó 27 000 veces. La explicación es la del texto: los coeficientes de Fourier de \(e^{\cos x}\) decaen más rápido que cualquier potencia, y la regla solo se equivoca en los de número de onda múltiplo de \(N\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Deducir la regla de Gauss de dos puntos</span>
+<p>Busca dos puntos \(\pm\xi\) y un peso común \(w\) tales que \(w[G(-\xi) + G(\xi)]\) integre exactamente en \([-1, 1]\) los polinomios de grado 0 a 3. ¿Por qué basta con imponer los grados 0 y 2? ¿Integra exactamente \(x^4\)?</p>
+<details><summary>Ver solución</summary>
+<p>Por la simetría de los puntos, la regla da 0 para \(x\) y \(x^3\), que es su integral exacta en un intervalo simétrico: los grados impares se cumplen solos. Grado 0: \(2w = 2\), así que \(w = 1\). Grado 2: \(2w\xi^2 = 2/3\), así que \(\xi = 1/\sqrt3\). Para \(x^4\) la regla da \(2/9\) y la integral es \(2/5\): no es exacta, como corresponde a un grado de exactitud \(2n - 1 = 3\).</p>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import sympy as sp
+w, xi, x = sp.symbols('w xi x', positive=True)
+regla = lambda g: w*(g.subs(x, -xi) + g.subs(x, xi))
+sol = sp.solve([regla(x**0) - 2, regla(x**2) - sp.Rational(2, 3)], [w, xi], dict=True)[0]
+print("w =", sol[w], "  ξ =", sol[xi])
+for d in range(6):
+    print(f"x^{d}: regla = {sp.nsimplify(regla(x**d).subs(sol))},  exacta = {sp.integrate(x**d, (x, -1, 1))}")
+</textarea></div>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · La velocidad de una onda en aguas someras</span>
+<p>La velocidad \(c\) de una onda larga en el mar depende de la gravedad \(g\), de la profundidad \(H\) y de la longitud de onda \(\lambda\). Con el teorema de Buckingham, ¿qué forma tiene la relación? Si además se sabe que en aguas someras (\(\lambda \gg H\)) la velocidad deja de depender de \(\lambda\), ¿qué queda?</p>
+<details><summary>Ver solución</summary>
+<p>Las variables son \(c\) [L T⁻¹], \(g\) [L T⁻²], \(H\) [L] y \(\lambda\) [L]: \(n = 4\), con dos dimensiones independientes (L y T), \(r = 2\). Hay dos grupos, por ejemplo \(c/\sqrt{gH}\) y \(H/\lambda\), y la relación es \(c = \sqrt{gH}\,\phi(H/\lambda)\). Si para \(H/\lambda \to 0\) la dependencia en \(\lambda\) desaparece, \(\phi\) tiende a una constante y \(c \propto \sqrt{gH}\). La teoría lineal da la constante igual a 1 (módulos 16 y 17), algo que el análisis dimensional no puede dar.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Kundu, P. K., Cohen, I. M. y Dowling, D. R. (2012). <em>Fluid Mechanics</em>, 5.ª ed. Academic Press, Waltham.</li>
+  <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations: Steady-State and Time-Dependent Problems</em>. SIAM, Filadelfia. Apéndices A, B y C; sec. 2.10.</li>
+  <li>Moukalled, F., Mangani, L. y Darwish, M. (2016). <em>The Finite Volume Method in Computational Fluid Dynamics: An Advanced Introduction with OpenFOAM® and Matlab</em>. Springer, Cham.</li>
+  <li>Nigro, N. y Storti, M. (2007). <em>Métodos numéricos en fenómenos de transporte</em> (apuntes de curso). CIMEC, Santa Fe.</li>
+  <li>Trefethen, L. N. (2000). <em>Spectral Methods in MATLAB</em>. SIAM, Filadelfia.</li>
+</ul>
+<p class="nota">La cota del error de la interpolación lineal por tramos, el orden de las reglas compuestas, la explicación del trapecio periódico por aliasing y el número de onda modificado se deducen en el módulo, y los bloques los comprueban.</p>
+
+<div class="pie-mod"><a href="m00-modelacion.html">← 00 · Modelación matemática y numérica</a><a href="m02-edo.html">02 · Ecuaciones diferenciales ordinarias →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-runge canvas');
+  const sn = document.getElementById('dr-n'), st = document.getElementById('dr-t');
+  const f = (x) => 1 / (1 + 16 * x * x);
+  function bary(xn, fn, x) {           // fórmula baricéntrica con pesos calculados directamente
+    const n = xn.length, w = new Array(n).fill(1);
+    for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) if (k !== j) w[j] /= (xn[j] - xn[k]);
+    return x.map((xx) => {
+      let num = 0, den = 0;
+      for (let j = 0; j < n; j++) {
+        const d = xx - xn[j];
+        if (d === 0) return fn[j];
+        num += w[j] * fn[j] / d; den += w[j] / d;
+      }
+      return num / den;
+    });
+  }
+  function dibujar() {
+    const N = +sn.value, t = +st.value;
+    document.getElementById('dr-n-v').textContent = N;
+    document.getElementById('dr-t-v').textContent = t ? 'Chebyshev' : 'equiespaciados';
+    const xn = [], fn = [];
+    for (let j = 0; j <= N; j++) { const x = t ? Math.cos(Math.PI * j / N) : -1 + 2 * j / N; xn.push(x); fn.push(f(x)); }
+    const xx = [], fx = [];
+    for (let i = 0; i <= 800; i++) { const x = -1 + 2 * i / 800; xx.push(x); fx.push(f(x)); }
+    const p = bary(xn, fn, xx);
+    let emax = 0; p.forEach((v, i) => { emax = Math.max(emax, Math.abs(v - fx[i])); });
+    Curso.graf(cv, [
+      { x: xx, y: fx, nombre: 'f(x)', color: 2 },
+      { x: xx, y: p, nombre: 'polinomio de grado N', color: 0 },
+      { x: xn, y: fn, nombre: 'nodos', color: 1, soloPuntos: true, puntos: 3 },
+    ], { xlim: [-1, 1], ylim: [-1, 2], xlab: 'x', ylab: 'f', aspecto: 0.46 });
+    document.getElementById('dr-lect').textContent = `error máximo en [−1, 1]: ${emax < 1e-3 ? emax.toExponential(2) : emax.toPrecision(3)}`;
+  }
+  [sn, st].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

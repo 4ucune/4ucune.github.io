@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 · Ondas y propagación · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">16 · Ondas y propagación</div>
+  <ol>
+    <li><a href="#intro">Un dominio finito para ondas que se van</a></li>
+    <li><a href="#ecuacion">La ecuación de onda y su forma de primer orden</a></li>
+    <li><a href="#reflexion">Reflexión y transmisión</a></li>
+    <li><a href="#fronteras">Fronteras: de la pared a la PML</a></li>
+    <li><a href="#practica">Práctica: un pulso en dos dimensiones</a></li>
+    <li><a href="#anisotropia">Dispersión y anisotropía numéricas</a></li>
+    <li><a href="#tipos">Qué onda se está resolviendo</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 16</span><h1 id="intro">Ondas y propagación</h1></div>
+
+<p class="lead">El mar no termina en el borde de la malla, pero el modelo sí. Una onda que llega a ese borde debería salir sin dejar rastro, y conseguirlo es más difícil que propagarla. Este módulo programa la ecuación de onda, comprueba cómo se refleja en un cambio de profundidad y compara cuatro formas de tratar una frontera abierta: pared, radiación, esponja y capa perfectamente adaptada. Termina con el otro error típico de las ondas numéricas: viajar a velocidad distinta según la dirección.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Escribir la ecuación de onda como sistema de primer orden y resolverla con el esquema escalonado.</li>
+  <li>Predecir la reflexión y la transmisión en un cambio de medio y comprobar el balance de energía.</li>
+  <li>Implementar fronteras reflectantes, periódicas, de radiación, de esponja y PML, y medir su reflexión.</li>
+  <li>Calcular la velocidad de fase numérica según la dirección y la resolución.</li>
+  <li>Decir qué ecuación corresponde a cada tipo de onda: acústica, superficial o de agua somera.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m04-diferencias-finitas.html">04</a>, <a href="m06-estabilidad.html">06</a> y <a href="m15-arakawa.html">15</a>.</p>
+</div>
+
+<h2 id="ecuacion">La ecuación de onda y su forma de primer orden</h2>
+<p>Las aguas someras linealizadas, sin rotación y en una dimensión, son dos leyes de conservación acopladas:</p>
+$$\frac{\partial\eta}{\partial t} + \frac{\partial (Hu)}{\partial x} = 0,\qquad \frac{\partial u}{\partial t} + g\frac{\partial\eta}{\partial x} = 0.$$
+<p>Eliminando \(u\) queda \(\eta_{tt} = (c^2\eta_x)_x\), con \(c^2 = gH\). Con profundidad constante, la solución general es la suma de una onda que va a la derecha y otra a la izquierda. Dos ondas iguales y opuestas forman una <strong>onda estacionaria</strong>, que oscila sin propagarse.</p>
+<p>Conviene trabajar con el sistema y no con la ecuación de segundo orden. Con \(\eta\) en los centros, \(u\) en las caras y los dos alternándose en el tiempo, el esquema es de segundo orden, no disipa y conserva el volumen:</p>
+$$u^{n+\frac12}_{i+\frac12} = u^{n-\frac12}_{i+\frac12} - \frac{g\Delta t}{\Delta x}\left(\eta^n_{i+1} - \eta^n_i\right),\qquad \eta^{n+1}_i = \eta^n_i - \frac{\Delta t}{\Delta x}\left[(Hu)^{n+\frac12}_{i+\frac12} - (Hu)^{n+\frac12}_{i-\frac12}\right].$$
+<p>Es estable con \(c\Delta t/\Delta x \le 1\) en una dimensión y con \(c\Delta t/\Delta x \le 1/\sqrt2\) en dos.</p>
+
+<h2 id="reflexion">Reflexión y transmisión</h2>
+<p>Cuando una onda larga pasa de una profundidad \(H_1\) a otra \(H_2\), una parte sigue y otra vuelve. En el escalón deben ser continuos el nivel y el caudal \(Hu\). De ahí salen los coeficientes para el nivel:</p>
+$$C_R = \frac{c_1 - c_2}{c_1 + c_2},\qquad C_T = \frac{2c_1}{c_1 + c_2}.$$
+<p>Es la misma expresión que en acústica se escribe con impedancias (LeVeque, 2002, ec. 9.52, p. 174). Una pared es el límite \(c_2 = 0\): \(C_R = 1\), y el nivel se duplica en la orilla.</p>
+
+<div class="py" data-titulo="un pulso que entra en una plataforma: reflexión, transmisión y energía"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+g = 9.81; L = 400e3; n = 2000; dx = L/n; x = (np.arange(n) + 0.5)*dx; xf = np.arange(n + 1)*dx
+
+def propaga(H1, H2, ancho_escalon):
+    perfil = lambda x: H1 + (H2 - H1)*np.clip((x - L/2)/ancho_escalon + 0.5, 0, 1)
+    H = perfil(xf); c1, c2 = np.sqrt(g*H1), np.sqrt(g*H2); dt = 0.9*dx/max(c1, c2)
+    eta = np.exp(-((x - L/4)/12e3)**2); u = np.zeros(n + 1)
+    u[1:-1] = np.sqrt(g/H1)*np.exp(-((xf[1:-1] - c1*dt/2 - L/4)/12e3)**2)                 # onda que va a la derecha, medio paso adelante
+    T = L/4/c1 + 0.7*L/2/max(c1, c2)
+    for _ in range(int(T/dt)):
+        eta -= dt/dx*np.diff(H*u); u[1:-1] -= g*dt/dx*np.diff(eta)
+    iz, de = x < L/2 - ancho_escalon/2, x > L/2 + ancho_escalon/2
+    pico = lambda m: eta[m][np.argmax(abs(eta[m]))]
+    return eta, pico(iz), pico(de), (c1 - c2)/(c1 + c2), 2*c1/(c1 + c2), c2/c1
+
+print("escalón brusco            C_R modelo   C_R teoría   C_T modelo   C_T teoría   energía: C_R² + (c2/c1) C_T²")
+fig, ax = plt.subplots(figsize=(8, 3))
+for H1, H2 in ((200, 50), (200, 20), (50, 200)):
+    eta, R, T, Rt, Tt, q = propaga(H1, H2, 1.0)
+    print(f"  {H1:4d} m -> {H2:4d} m         {R:7.3f}      {Rt:7.3f}      {T:7.3f}      {Tt:7.3f}        {R**2 + q*T**2:.3f}")
+    ax.plot(x/1e3, eta, label=f"{H1} a {H2} m")
+ax.axvline(200, color="gray", lw=0.8); ax.set_xlabel("x (km)"); ax.set_ylabel("nivel / nivel incidente"); ax.legend(); plt.tight_layout(); plt.show()
+
+print("\ntalud suave de 200 a 50 m: la reflexión depende de su anchura")
+for w in (1e3, 10e3, 20e3, 40e3, 80e3):
+    eta, R, T, *_ = propaga(200, 50, w); print(f"  talud de {w/1e3:4.0f} km:  C_R = {abs(R):.3f}   C_T = {T:.3f}")
+</textarea></div>
+<p>El modelo reproduce los coeficientes con tres decimales y la energía se reparte sin pérdidas. El coeficiente de transmisión es mayor que uno, y no hay contradicción: el nivel sube, pero la onda avanza más despacio. En la plataforma de 20 m, el pulso llega un 52 % más alto que en el océano, y poco más de la mitad de la amplitud se refleja.</p>
+<p>La segunda tabla muestra cuándo un cambio es brusco. Con un talud de 80 km, varias veces más ancho que el pulso, la reflexión baja al 5 % y la amplitud transmitida se acerca a \(\sqrt{c_1/c_2} = 1.414\), que es la ley de Green. La reflexión no depende solo del desnivel, sino de la anchura del talud frente a la longitud de la onda.</p>
+
+<h2 id="fronteras">Fronteras: de la pared a la PML</h2>
+<p>Una <strong>pared</strong> impone velocidad normal nula y refleja toda la energía. Una frontera <strong>periódica</strong> devuelve por un lado lo que sale por el otro. Ninguna de las dos representa el mar abierto. Las opciones para dejar salir la onda son tres:</p>
+<ul>
+  <li><strong>Radiación.</strong> La condición de Sommerfeld, en su forma local, dice que en el borde la solución se mueve hacia fuera: \(\partial_t\eta + c\,\partial_n\eta = 0\). Para una onda larga equivale a imponer \(u_n = \sqrt{g/H}\,\eta\). Es exacta en una dimensión y para ondas que llegan perpendiculares. Si llegan con un ángulo \(\theta\), se refleja una fracción (Durran, 2010, pp. 474-475)
+  $$|r| = \left|\frac{1 - \cos\theta}{1 + \cos\theta}\right|.$$</li>
+  <li><strong>Esponja.</strong> Se añaden celdas con un amortiguamiento creciente hacia el borde. Es fácil de programar, pero el propio amortiguamiento refleja si crece deprisa, y si crece despacio hace falta una capa gruesa. Durran (pp. 489-492) muestra que refinar la malla no corrige ese error.</li>
+  <li><strong>Capa perfectamente adaptada (PML).</strong> Se divide \(\eta\) en dos partes, \(\eta_x\) y \(\eta_y\), y se amortigua cada una solo en su dirección, junto con la velocidad correspondiente. La capa absorbe sin reflejar, en teoría, para cualquier ángulo.</li>
+</ul>
+<p>En una PML perpendicular a \(x\), con coeficiente \(\sigma(x)\),</p>
+$$\frac{\partial\eta_x}{\partial t} + \sigma\eta_x = -H\frac{\partial u}{\partial x},\qquad \frac{\partial\eta_y}{\partial t} = -H\frac{\partial v}{\partial y},\qquad \frac{\partial u}{\partial t} + \sigma u = -g\frac{\partial(\eta_x + \eta_y)}{\partial x},\qquad \frac{\partial v}{\partial t} = -g\frac{\partial(\eta_x + \eta_y)}{\partial y}.$$
+<p>La esponja más común amortigua solo la velocidad, como una fricción que crece hacia el borde. Otra versión aplica el mismo \(\sigma\) a todas las variables. En las dos se frena también la onda que avanza en \(y\), paralela al borde; en la PML, no. El bloque compara las tres.</p>
+
+<h2 id="practica">Práctica: un pulso en dos dimensiones</h2>
+<p>Un pulso circular sale del centro de un dominio cuadrado. La referencia es el mismo cálculo en un dominio tan grande que sus bordes no llegan a intervenir. Todo lo que difiera de ella dentro del dominio es reflexión.</p>
+
+<div class="py" data-titulo="pared, radiación, esponja y PML frente a una referencia sin bordes"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+def onda2d(frontera, n=80, capa=0, sigma=0.0, T=1.5, CFL=0.6, s0=0.04, guardar=False):
+    """c = H = g = 1, dominio de lado 1 más 'capa' celdas por lado; devuelve el nivel dentro del dominio"""
+    d = 1.0/n; N = n + 2*capa; dt = CFL*d; pasos = int(round(T/dt)); dt = T/pasos
+    xc, xf = (np.arange(N) - capa + 0.5)*d, (np.arange(N + 1) - capa)*d
+    prof = lambda x: sigma*(np.maximum(np.maximum(-x, x - 1), 0)/(max(capa, 1)*d))**2      # perfil cuadrático
+    X, Y = np.meshgrid(xc, xc, indexing="ij"); eta = np.exp(-((X - 0.5)**2 + (Y - 0.5)**2)/(2*s0**2))
+    u, v = np.zeros((N + 1, N)), np.zeros((N, N + 1)); sc, sf = prof(xc), prof(xf)
+    if frontera == "esponja en u, v":                                                       # fricción que crece hacia el borde
+        su, sv = np.maximum(sf[:, None], sc[None, :]), np.maximum(sc[:, None], sf[None, :]); sx = sy = np.zeros((1, 1))
+    elif frontera == "PML":
+        su, sv, sx, sy = sf[:, None], sf[None, :], sc[:, None], sc[None, :]
+    else:                                                                                   # esponja (o nada): igual para todas las variables
+        su, sv = np.maximum(sf[:, None], sc[None, :]), np.maximum(sc[:, None], sf[None, :]); sx = sy = np.maximum(sc[:, None], sc[None, :])
+    amort = lambda s: ((1 - s*dt/2)/(1 + s*dt/2), dt/(1 + s*dt/2))
+    (au, bu), (av, bv), (ax_, bx), (ay, by) = amort(su), amort(sv), amort(sx), amort(sy)
+    ex, ey = eta/2, eta/2; E = []; dentro = slice(capa, N - capa) if capa else slice(None)
+    for it in range(pasos):
+        eta = ex + ey; gu, gv = np.zeros_like(u), np.zeros_like(v)
+        gu[1:-1] = np.diff(eta, axis=0)/d; gv[:, 1:-1] = np.diff(eta, axis=1)/d
+        m = 1.0 if it else 0.5                                                              # primer medio paso de la velocidad
+        u0, v0 = u, v; u, v = au*u - m*bu*gu, av*v - m*bv*gv
+        if frontera == "radiación":                                                         # u_n = η en la cara, implícito en el tiempo
+            r = dt/d
+            u[0] = ((1 - r)*u0[0] - 2*r*eta[0])/(1 + r); u[-1] = ((1 - r)*u0[-1] + 2*r*eta[-1])/(1 + r)
+            v[:, 0] = ((1 - r)*v0[:, 0] - 2*r*eta[:, 0])/(1 + r); v[:, -1] = ((1 - r)*v0[:, -1] + 2*r*eta[:, -1])/(1 + r)
+        if guardar:                                                                         # η² + u(n-1/2) u(n+1/2): se conserva exactamente entre paredes
+            qu, qv = (u0*u, v0*v) if it else (-u*u, -v*v); E.append((eta**2 + (qu[1:] + qu[:-1] + qv[:, 1:] + qv[:, :-1])/2)[dentro, dentro].sum())
+        ex = ax_*ex - bx*np.diff(u, axis=0)/d; ey = ay*ey - by*np.diff(v, axis=1)/d
+    return (ex + ey)[dentro, dentro], np.array(E)
+
+n = 80; ref, Eref = onda2d("pared", n, capa=72, guardar=True)                               # bordes demasiado lejos para influir
+casos = [("pared", {}), ("radiación", {}), ("esponja en u, v", dict(capa=10, sigma=60)), ("esponja en todo", dict(capa=10, sigma=60)), ("PML", dict(capa=10, sigma=150))]
+print("frontera                       error máximo / amplitud inicial     energía que queda en el dominio (sin bordes: %.5f)" % (Eref[-1]/Eref[0]))
+fig, ax = plt.subplots(1, len(casos), figsize=(13, 3))
+for a, (nombre, kw) in zip(ax, casos):
+    q, E = onda2d(nombre, n, guardar=True, **kw); et = nombre + (f", {kw['capa']} celdas" if kw else "")
+    print(f"  {et:28s}      {abs(q - ref).max():.1e}                          {E[-1]/Eref[0]:.5f}")
+    a.pcolormesh(q.T, cmap="RdBu_r", vmin=-0.05, vmax=0.05); a.set_title(et); a.set_aspect("equal"); a.set_xticks([]); a.set_yticks([])
+plt.tight_layout(); plt.show()
+
+print("\nel coeficiente de amortiguamiento (capas de 10 celdas): error máximo")
+print("   σ         " + "      " + "".join(f"{s:9.0f}" for s in (5, 15, 60, 150, 400)))
+for nombre in ("esponja en u, v", "esponja en todo", "PML"): print(f"   {nombre:15s} " + "".join(f"{abs(onda2d(nombre, n, capa=10, sigma=s)[0] - ref).max():9.1e}" for s in (5, 15, 60, 150, 400)))
+</textarea></div>
+<p>La pared devuelve un 20 % de la amplitud inicial y conserva toda la energía. La radiación reduce el error a un 0.4 %, sin añadir ni una celda; lo que queda se debe a la incidencia oblicua. La esponja habitual es peor que la radiación: deja un 2.7 % de error y un 6 % de la energía, aun con su mejor coeficiente. La PML llega a una parte en cien mil con diez celdas.</p>
+<p>La última tabla explica el problema de la esponja. Con poco amortiguamiento, la onda cruza la capa, rebota en la pared del fondo y vuelve. Con mucho, rebota en la propia capa. El mínimo está en medio y no es pequeño. Amortiguar todas las variables a la vez mejora un factor siete, porque así la capa no altera la relación entre \(\eta\) y \(u\) de una onda que llega de frente.</p>
+<div class="nota"><strong>Lo que esta prueba no dice.</strong> Aquí solo hay ondas que salen. En un modelo costero, por la misma frontera debe entrar la marea. La condición de Flather del módulo 17 combina las dos cosas, y la esponja se aplica entonces a la diferencia con la solución externa.</div>
+
+<div class="demo" id="demo-onda">
+  <div class="t">El mismo pulso con distintas fronteras</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>frontera <select id="do-f"><option value="pared">pared</option><option value="radiacion">radiación</option><option value="esponja">esponja, 12 celdas</option><option value="pml">PML, 12 celdas</option></select></label>
+    <button id="do-b" type="button">Lanzar de nuevo</button>
+  </div>
+  <div class="lect" id="do-lect"></div>
+</div>
+<p>El dibujo muestra solo el dominio, sin las capas añadidas. La línea de la derecha es la energía que queda dentro.</p>
+
+<h2 id="anisotropia">Dispersión y anisotropía numéricas</h2>
+<p>En la ecuación exacta todas las ondas viajan a la misma velocidad en cualquier dirección. En la malla, sustituir una onda plana en el esquema da (Igel, ec. 4.52, p. 76)</p>
+$$\frac{c_{num}}{c} = \frac{2}{kC\Delta x}\arcsin\left(C\sqrt{\sin^2\frac{k_x\Delta x}{2} + \sin^2\frac{k_y\Delta x}{2}}\right),\qquad C = \frac{c\Delta t}{\Delta x}.$$
+<p>El resultado depende de cuántas celdas hay por longitud de onda y del ángulo. Las ondas que siguen los ejes son las más lentas; las diagonales, las más exactas.</p>
+
+<div class="py" data-titulo="velocidad de fase según la dirección: teoría y medida"><textarea>
+import numpy as np
+def c_num(ppl, ang, C):
+    k = 2*np.pi/ppl; return 2/(k*C)*np.arcsin(C*np.sqrt(np.sin(k*np.cos(ang)/2)**2 + np.sin(k*np.sin(ang)/2)**2))
+print("error de la velocidad de fase (%), C = 0.5")
+print("  celdas por longitud de onda      0°       22.5°      45°     1D con C = 1")
+for ppl in (4, 5, 10, 20): print(f"  {ppl:12d}                 " + "".join(f"{100*(c_num(ppl, np.radians(a), 0.5) - 1):8.2f}  " for a in (0, 22.5, 45)) + f"{100*(c_num(ppl, 0, 1.0) - 1):10.2f}")
+
+def medida(mx, my, n, C, pasos):
+    """onda plana periódica en n x n celdas; la velocidad se mide con el desfase de su coeficiente de Fourier"""
+    i = np.arange(n); fase = 2*np.pi*(mx*i[:, None] + my*i[None, :])/n; eta = np.cos(fase); u = np.zeros((n, n)); v = u.copy(); a = []
+    for _ in range(pasos):
+        du, dv = np.roll(eta, -1, 0) - eta, np.roll(eta, -1, 1) - eta; m = 0.5 if not a else 1.0        # primer medio paso
+        u -= m*C*du; v -= m*C*dv; eta = eta - C*(u - np.roll(u, 1, 0) + v - np.roll(v, 1, 1)); a.append(2*np.mean(eta*np.cos(fase)))
+    w = np.arccos(np.clip((a[2] + a[0])/(2*a[1]), -1, 1)); return w/(C*2*np.pi*np.hypot(mx, my)/n)       # a(n+1) + a(n-1) = 2 cos(ωΔt) a(n)
+print("\nmedida en una simulación periódica de 40 x 40 celdas, C = 0.5")
+for mx, my in ((8, 0), (4, 0), (4, 4), (2, 2)):
+    ppl = 40/np.hypot(mx, my); print(f"  onda ({mx}, {my}), {ppl:5.1f} celdas:   medida {medida(mx, my, 40, 0.5, 10):.5f}     fórmula {c_num(ppl, np.arctan2(my, mx), 0.5):.5f}")
+print("\ndesfase acumulado tras recorrer 20 longitudes de onda a lo largo de un eje, en fracción de longitud de onda")
+for ppl in (5, 10, 20, 40): print(f"  {ppl:3d} celdas por longitud de onda: {20*(1 - c_num(ppl, 0, 0.5)):.2f}")
+</textarea></div>
+<p>La simulación reproduce la fórmula con cinco decimales. Con 10 celdas por longitud de onda el error es de un 1.2 % a lo largo de los ejes y de un 0.4 % en diagonal: un frente circular se deforma hacia un cuadrado. Un 1.2 % parece poco, pero se acumula. Tras 20 longitudes de onda, la onda llega con un cuarto de longitud de retraso, y con 5 celdas, con una longitud completa. El número de celdas por longitud de onda se decide según la distancia que la onda debe recorrer.</p>
+
+<h2 id="tipos">Qué onda se está resolviendo</h2>
+<p>La misma ecuación aparece en problemas distintos, y conviene no mezclarlos:</p>
+<table class="tabla">
+<tr><th>Onda</th><th>Qué la restaura</th><th>Velocidad de fase</th><th>Dispersiva</th></tr>
+<tr><td>Acústica</td><td>compresibilidad</td><td>\(\sqrt{K/\rho}\), cerca de 1500 m/s en el mar</td><td>no</td></tr>
+<tr><td>Larga o de agua somera (marea, tsunami, marejada)</td><td>gravedad, presión hidrostática</td><td>\(\sqrt{gH}\)</td><td>no, sin rotación</td></tr>
+<tr><td>Superficial (oleaje)</td><td>gravedad, presión no hidrostática</td><td>\(\sqrt{(g/k)\tanh kH}\)</td><td>sí</td></tr>
+<tr><td>Gravedad-inercial</td><td>gravedad y rotación</td><td>\(\sqrt{gH + f^2/k^2}\)</td><td>sí</td></tr>
+</table>
+<p>Las ondas largas son el límite \(kH \to 0\) de las superficiales (Kundu y otros, 2012, ec. 7.49, p. 267). Un modelo de aguas someras aplicado al oleaje de 8 s en 30 m de agua no es impreciso: resuelve otra física. Y las ondas acústicas, que el océano real tiene, se eliminan de los modelos al suponer agua incompresible; si no, su velocidad fijaría el paso de tiempo.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · El paso mágico</span>
+<p>Demuestra que, en una dimensión y con \(C = 1\), el esquema propaga cualquier onda con la velocidad exacta. ¿Por qué no se puede aprovechar en dos dimensiones ni con profundidad variable?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(k_y = 0\) y \(C = 1\), la fórmula da \(c_{num}/c = \tfrac{2}{k\Delta x}\arcsin(\sin\tfrac{k\Delta x}{2}) = 1\) para toda \(k\) que la malla representa. El error del tiempo cancela exactamente el del espacio: la información avanza una celda por paso. En dos dimensiones, la estabilidad exige \(C \le 1/\sqrt2\), y con ese valor solo es exacta la dirección diagonal. Con profundidad variable, \(C = 1\) solo se cumple en el punto más hondo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Radiación y ángulo de incidencia</span>
+<p>Calcula la reflexión de la condición de radiación para ángulos de 0° a 80°. ¿Hasta qué ángulo refleja menos del 5 % de la amplitud?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 2"><textarea>
+import numpy as np
+r = lambda a: (1 - np.cos(a))/(1 + np.cos(a))
+for a in (0, 20, 40, 60, 80): print(f"{a:3d}°: |r| = {r(np.radians(a)):.3f}   fracción de la energía {r(np.radians(a))**2:.4f}")
+print(f"5 % de la amplitud a {np.degrees(np.arccos(0.95/1.05)):.1f}°")
+</textarea></div>
+<p>Hasta 25° la reflexión es inferior al 5 %. A 60° vuelve un tercio de la amplitud. Por eso una frontera de radiación funciona cuando las ondas llegan casi de frente, y falla en las esquinas y con ondas que corren a lo largo del borde.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Hasta dónde vale el agua somera</span>
+<p>Calcula la relación entre la velocidad \(\sqrt{gH}\) y la exacta \(\sqrt{(g/k)\tanh kH}\) para una marea semidiurna, un tsunami de 15 minutos y olas de 8 s, en 30 m y en 3000 m. ¿Con qué cociente entre profundidad y longitud de onda llega el error al 1 %?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+from scipy.optimize import brentq
+g = 9.81
+for nombre, T in (("marea M2", 12.42*3600), ("tsunami, 15 min", 900), ("olas, 8 s", 8)):
+    for H in (30, 3000):
+        w = 2*np.pi/T; k = brentq(lambda k: g*k*np.tanh(k*H) - w*w, 1e-9, 10); print(f"{nombre:16s} H = {H:5d} m: longitud {2*np.pi/k/1e3:9.3f} km   √(gH)/c = {np.sqrt(g*H)*k/w:8.4f}")
+kh = brentq(lambda q: np.sqrt(q/np.tanh(q)) - 1.01, 1e-3, 2); print(f"error del 1 % con H/longitud = 1/{2*np.pi/kh:.0f}")
+</textarea></div>
+<p>La marea es una onda larga en todas partes y el tsunami también, con un error de un par de milésimas en el océano profundo. Las olas de 8 s no lo son ni en 30 m: el agua somera les daría una velocidad un 40 % mayor que la real.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics with Applications to Geophysics</em>, 2.ª ed. Springer. Cap. 9.</li>
+  <li>Igel, H. <em>Computational Seismology: A Practical Introduction</em>. Oxford University Press. Cap. 4.</li>
+  <li>Kundu, P. K., Cohen, I. M. y Dowling, D. R. (2012). <em>Fluid Mechanics</em>, 5.ª ed. Academic Press. Cap. 7.</li>
+  <li>LeVeque, R. J. (2002). <em>Finite Volume Methods for Hyperbolic Problems</em>. Cambridge University Press. Cap. 9.</li>
+</ul>
+
+<div class="pie-mod"><a href="m15-arakawa.html">← 15 · Retículas de Arakawa</a><a href="m17-mareas.html">17 · Mareas y aguas someras →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-onda canvas'), sel = document.getElementById('do-f');
+  const n = 80, d = 1 / n, dt = 0.6 * d;
+  let N, cap, ex, ey, u, v, u0, v0, h0, sc, sf, tipo, E, E0, t, cuadro = null;
+  function iniciar() {
+    tipo = sel.value; cap = tipo === 'esponja' || tipo === 'pml' ? 12 : 0; N = n + 2 * cap;
+    const sig = tipo === 'pml' ? 150 : 60;
+    const pr = (x) => cap ? sig * Math.pow(Math.max(-x, x - 1, 0) / (cap * d), 2) : 0;
+    sc = Float64Array.from({ length: N }, (_, i) => pr((i - cap + 0.5) * d)); sf = Float64Array.from({ length: N + 1 }, (_, i) => pr((i - cap) * d));
+    ex = new Float64Array(N * N); ey = new Float64Array(N * N); u = new Float64Array((N + 1) * N); v = new Float64Array(N * (N + 1));
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = (i - cap + 0.5) * d - 0.4, y = (j - cap + 0.5) * d - 0.5; ex[i * N + j] = ey[i * N + j] = Math.exp(-(x * x + y * y) / 0.0032) / 2; }
+    t = 0; E = []; E0 = 0;
+  }
+  function paso() {
+    const r = dt / d, am = (q, s, f) => ((1 - s * dt / 2) * q - f) / (1 + s * dt / 2), pml = tipo === 'pml', rad = tipo === 'radiacion';
+    const m = t > 0 ? 1 : 0.5;                      // primer medio paso de la velocidad
+    u0 = u.slice(); v0 = v.slice(); h0 = ex.map((q, k) => q + ey[k]);
+    const e = (i, j) => h0[i * N + j];
+    for (let i = 0; i <= N; i++) for (let j = 0; j < N; j++) {
+      const k = i * N + j, s = pml ? sf[i] : Math.max(sf[i], sc[j]);
+      if (i > 0 && i < N) u[k] = am(u[k], s, m * r * (e(i, j) - e(i - 1, j)));
+      else if (rad) u[k] = ((1 - r) * u[k] + (i ? 2 : -2) * r * e(i ? N - 1 : 0, j)) / (1 + r);
+      const q = j * (N + 1) + i, s2 = pml ? sf[i] : Math.max(sf[i], sc[j]);
+      if (i > 0 && i < N) v[q] = am(v[q], s2, m * r * (e(j, i) - e(j, i - 1)));
+      else if (rad) v[q] = ((1 - r) * v[q] + (i ? 2 : -2) * r * e(j, i ? N - 1 : 0)) / (1 + r);
+    }
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const k = i * N + j, w = Math.max(sc[i], sc[j]);
+      ex[k] = am(ex[k], pml ? sc[i] : w, r * (u[(i + 1) * N + j] - u[k])); ey[k] = am(ey[k], pml ? sc[j] : w, r * (v[i * (N + 1) + j + 1] - v[i * (N + 1) + j]));
+    }
+    t += dt;
+  }
+  function energia() { let s = 0; for (let i = cap; i < N - cap; i++) for (let j = cap; j < N - cap; j++) { const k = i * N + j, q = i * (N + 1) + j; s += h0[k] * h0[k] + (u0[k] * u[k] + u0[k + N] * u[k + N] + v0[q] * v[q] + v0[q + 1] * v[q + 1]) / 2; } return s; }
+  function dibujar() {
+    const c = cv.getContext('2d'), W = cv.width, H = cv.height, lado = Math.min(H - 20, W * 0.45), im = c.createImageData(n, n);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const k = (i + cap) * N + j + cap, a = Math.max(-1, Math.min(1, (ex[k] + ey[k]) / 0.12)), p = 4 * ((n - 1 - j) * n + i);
+      im.data[p] = a > 0 ? 245 : 245 * (1 + a) + 30 * -a; im.data[p + 1] = 245 * (1 - Math.abs(a)) + 90 * Math.abs(a); im.data[p + 2] = a < 0 ? 245 : 245 * (1 - a) + 40 * a; im.data[p + 3] = 255; }
+    const aux = document.createElement('canvas'); aux.width = aux.height = n; aux.getContext('2d').putImageData(im, 0, 0);
+    const tinta = getComputedStyle(cv).color; c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false; c.drawImage(aux, 10, 10, lado, lado); c.strokeStyle = tinta; c.lineWidth = 1; c.strokeRect(10, 10, lado, lado);
+    const x0 = lado + 60, x1 = W - 15, y0 = H - 40, y1 = 30, TM = 2.5; c.globalAlpha = 0.5; c.beginPath(); c.moveTo(x0, y1); c.lineTo(x0, y0); c.lineTo(x1, y0); c.stroke(); c.globalAlpha = 1;
+    c.fillStyle = tinta; c.font = Math.round(W / 55) + 'px sans-serif'; c.fillText('energía dentro / inicial', x0 + 6, y1 - 10); c.fillText('1', x0 - 16, y1 + 5); c.fillText('0', x0 - 16, y0 + 4); c.fillText('tiempo', (x0 + x1) / 2 - 20, y0 + 22);
+    c.beginPath(); E.forEach((q, i) => { const X = x0 + (x1 - x0) * q[0] / TM, Y = y0 - (y0 - y1) * Math.min(q[1], 1.02); i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.strokeStyle = '#e08a4f'; c.lineWidth = 2.2; c.stroke();
+  }
+  function bucle() {
+    for (let s = 0; s < 3; s++) paso(); const q = energia(); if (!E0) E0 = q; E.push([t, q / E0]); dibujar();
+    document.getElementById('do-lect').textContent = `t = ${t.toFixed(2)} (el pulso tarda 0.5 en llegar a los bordes superior e inferior) · energía dentro: ${(100 * q / E0).toFixed(2)} %`;
+    cuadro = t < 2.5 ? requestAnimationFrame(bucle) : null;
+  }
+  function lanzar() { if (cuadro) cancelAnimationFrame(cuadro); iniciar(); bucle(); }
+  sel.addEventListener('change', lanzar); document.getElementById('do-b').addEventListener('click', lanzar);
+  document.addEventListener('temacambio', dibujar);
+  lanzar();
+});
+</script>
+</body>
+</html>

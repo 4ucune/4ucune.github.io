@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21 · Morfodinámica numérica · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">21 · Morfodinámica</div>
+  <ol>
+    <li><a href="#intro">Cuando el fondo responde</a></li>
+    <li><a href="#exner">La ecuación de Exner</a></li>
+    <li><a href="#celeridad">Celeridad del lecho</a></li>
+    <li><a href="#duna">Práctica: la migración de una duna</a></li>
+    <li><a href="#estabilidad">Estabilidad en dos dimensiones y efecto de la pendiente</a></li>
+    <li><a href="#acoplamiento">Acoplar agua, sedimento y lecho</a></li>
+    <li><a href="#morfac">El factor morfológico y su límite</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 21</span><h1 id="intro">Morfodinámica numérica</h1></div>
+
+<p class="lead">Hasta aquí el fondo era un dato. En la costa es una incógnita: el agua mueve la arena, la arena cambia la profundidad y la profundidad cambia el agua. La ecuación que cierra ese circuito es un balance de masa muy simple, pero no lineal y con frentes, y su escala de tiempo es miles de veces más larga que la de la marea. Este módulo la resuelve para una duna, compara el resultado con la solución exacta y examina el truco que permite simular años: el factor morfológico.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Deducir la ecuación de Exner y la celeridad de una perturbación del fondo.</li>
+  <li>Predecir cuándo una duna forma un frente y con qué velocidad avanza.</li>
+  <li>Elegir un esquema estable para actualizar el lecho.</li>
+  <li>Explicar en qué se basa el factor morfológico y encontrar su límite en un caso concreto.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m09-volumenes-finitos.html">09</a> (leyes de conservación y saltos) y <a href="m20-sedimentos.html">20</a>. La interpretación geomorfológica está en <em>Transporte de sedimentos y dinámica costera</em>, módulos 13 y 16.</p>
+</div>
+
+<h2 id="exner">La ecuación de Exner</h2>
+<p>Si \(z_b\) es la cota del fondo, \(q_s\) el transporte en volumen de sólidos por unidad de ancho y \(p\) la porosidad del lecho,</p>
+$$(1 - p)\frac{\partial z_b}{\partial t} + \nabla\cdot\mathbf{q}_s = D - E,$$
+<p>donde \(D - E\) es el intercambio con la suspensión del módulo 20, expresado en volumen. Paola y Voller (2005) recuerdan que Exner usó en 1925 la velocidad del agua como sustituto del transporte, y deducen la forma general, con compactación, subsidencia y sedimento en el agua.</p>
+<p>Hace falta una fórmula para \(q_s\). Las de uso común se comportan como una potencia de la velocidad, \(q_s = a\,|u|^{b-1}u\), con \(b\) entre 3 y 5 o más. Esa potencia tiene una consecuencia importante: pequeñas diferencias de velocidad producen grandes diferencias de transporte.</p>
+
+<h2 id="celeridad">Celeridad del lecho</h2>
+<p>Con caudal \(Q\) constante y superficie casi horizontal, la velocidad sobre una elevación es \(u = Q/h\), mayor donde hay menos agua. Entonces \(q_s\) depende solo de \(z_b\), y la ecuación de Exner es una ley de conservación escalar, como la de Burgers:</p>
+$$\frac{\partial z_b}{\partial t} + c_b(z_b)\frac{\partial z_b}{\partial x} = 0,\qquad c_b = \frac{b\,q_s}{(1 - p)\,h}.$$
+<p>Es la aproximación que usa Roelvink (2006, ec. 2, p. 278), salvo la porosidad. La cresta, con menos agua encima, avanza más deprisa que el pie. La duna se inclina hacia delante hasta formar un frente. SymPy obtiene la corrección que aparece cuando la superficie libre también responde.</p>
+
+<div class="py" data-titulo="celeridad del lecho y número de Froude"><textarea>
+import sympy as sp, numpy as np
+h, u, g, a, b, p, lam = sp.symbols("h u g a b p lambda", positive=True); q = a*u**b
+# (h, u, zb): h_t + (hu)_x = 0;  u_t + u u_x + g h_x + g zb_x = 0;  zb_t + q'(u) u_x/(1-p) = 0
+J = sp.Matrix([[u, h, 0], [g, u, g], [0, sp.diff(q, u)/(1 - p), 0]]); pol = sp.expand((J - lam*sp.eye(3)).det())
+aprox = -pol.subs(lam, 0)/sp.diff(pol, lam).subs(lam, 0); aprox = a*sp.limit(aprox/a, a, 0); Fr = sp.symbols("Fr", positive=True)
+print("celeridad del lecho (primer orden en q):", sp.factor(sp.simplify(aprox.subs(g, u**2/(h*Fr**2)))))
+print("\n  Fr      agua -       agua +       lecho exacto     b q/[(1-p) h (1-Fr²)]    b q/[(1-p) h]   (m/s; h = 4 m, b = 5, q = 1e-3 u⁵/u0⁵)")
+for F in (0.1, 0.3, 0.6, 0.9, 1.3):
+    U = F*np.sqrt(9.81*4); A = 1e-3/U**5; M = np.array(J.subs({h: 4, u: U, g: 9.81, a: A, b: 5, p: 0.4}).evalf(), float); e = np.sort(np.linalg.eigvals(M).real); i = abs(e).argmin()
+    r = np.delete(e, i); print(f"  {F:.1f}   {r[0]:8.3f}     {r[1]:8.3f}       {e[i]:10.2e}           {5e-3/(0.6*4*(1 - F*F)):10.2e}            {5e-3/(0.6*4):.2e}")
+</textarea></div>
+<p>El sistema tiene tres celeridades: dos de las ondas de agua y una, miles de veces menor, del lecho. Para números de Froude pequeños, \(b\,q_s/[(1 - p)h]\) es una buena aproximación: con \(Fr = 0.3\) el error es del 9 %. Cerca de \(Fr = 1\) deja de valer, porque la celeridad del lecho y una de las del agua se acercan y los dos problemas ya no se pueden resolver por separado. En régimen supercrítico cambia de signo: la forma del fondo avanza contra la corriente, como las antidunas.</p>
+<p>La enorme diferencia de celeridades en régimen subcrítico es lo que permite congelar el fondo mientras se calcula el agua.</p>
+
+<h2 id="duna">Práctica: la migración de una duna</h2>
+<p>Una duna de 1 m sobre un fondo a 5 m de profundidad, con un caudal de 5 m²/s. Antes de que se forme el frente, la solución se obtiene por <strong>características</strong>: cada cota viaja con su propia celeridad, \(x = x_0 + c_b(z_0)\,t\). El frente aparece en \(t_f = -1/\min(\partial_x c_b)\). Después, su velocidad la da la condición de salto, \(\Delta q_s/[(1 - p)\Delta z_b]\).</p>
+
+<div class="py" data-titulo="una duna con cuatro esquemas y la solución por características"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+Q, H0, B, POR, A = 5.0, 5.0, 5, 0.4, 2e-5; DIA = 86400.0
+transporte = lambda z: A*(Q/(H0 - z))**B/(1 - POR)                                    # q_s/(1-p) en m²/s, con u en m/s
+celeridad = lambda z: B*transporte(z)/(H0 - z)
+inicial = lambda x: np.where(abs(x - 150) < 50, 0.5*(1 + np.cos(np.pi*(x - 150)/50)), 0.0)
+
+def lecho(esquema, dx=4.0, T=0.0, L=600.0, C=0.8, z=None):
+    n = int(L/dx); x = (np.arange(n) + 0.5)*dx; z = inicial(x) if z is None else z.copy(); dt = C*dx/celeridad(1.3); N = max(1, int(np.ceil(T/dt))); dt = T/N
+    for _ in range(N):
+        zg = np.r_[z[0], z[0], z, z[-1], z[-1]]; q = transporte(zg); zi, zd, qi, qd = zg[1:-2], zg[2:-1], q[1:-2], q[2:-1]
+        if esquema == "centrado": F = (qi + qd)/2
+        elif esquema == "contracorriente": F = qi                                          # c_b > 0: el dato está a la izquierda
+        elif esquema == "Lax-Wendroff": F = (qi + qd)/2 - dt/dx/2*celeridad((zi + zd)/2)*(qd - qi)
+        else:                                                                              # Lax-Wendroff limitado (Van Leer)
+            d = np.diff(zg); a_, b_ = d[:-2], d[1:-1]; fi = np.where(a_*b_ > 0, 2*a_/(a_ + b_ + 1e-300), 0); c = celeridad((zi + zd)/2); F = qi + 0.5*c*(1 - c*dt/dx)*fi*b_
+        z = z - dt/dx*np.diff(F)
+        if abs(z).max() > 3: return x, None
+    return x, z
+
+xf = np.linspace(0, 600, 60001); c0 = celeridad(inicial(xf)); tf = -1/np.gradient(c0, xf).min()
+print(f"transporte en el fondo plano {transporte(0)*(1-POR)*1e5:.1f}e-5 m²/s; celeridad: pie {celeridad(0)*DIA:.1f}, cresta {celeridad(1)*DIA:.1f} m/día; el frente se forma a los {tf/DIA:.2f} días")
+T = 0.9*tf; exacta = lambda x: np.interp(x, xf + c0*T, inicial(xf))
+print(f"\nt = {T/DIA:.2f} días     dx (m)   error medio (cm)   altura de la cresta (m)   cota mínima (m)")
+for e in ("centrado", "contracorriente", "Lax-Wendroff", "limitado"):
+    for dx in (4.0, 2.0):
+        x, z = lecho(e, dx, T); print(f"  {e:16s}   {dx:4.0f}   " + ("     inestable" if z is None else f"     {100*np.mean(abs(z - exacta(x)))*6:6.2f}               {z.max():.3f}                 {z.min():6.3f}"))
+fig, ax = plt.subplots(1, 2, figsize=(12, 3.4)); ax[0].plot(xf, exacta(xf), "k--", lw=1, label="características")
+for e in ("contracorriente", "Lax-Wendroff", "limitado"): ax[0].plot(*lecho(e, 4.0, T), label=e)
+ax[0].set_xlim(80, 300); ax[0].set_title("antes del frente"); ax[0].legend()
+for k in (0, 1, 2, 4, 8): ax[1].plot(*lecho("limitado", 2.0, k*tf + 1e-9), label=f"{k*tf/DIA:.1f} días")
+ax[1].set_title("con el frente formado"); ax[1].legend()
+for a in ax: a.set_xlabel("x (m)"); a.set_ylabel("cota del fondo (m)")
+plt.tight_layout(); plt.show()
+x, z1 = lecho("limitado", 1.0, 4*tf); x, z2 = lecho("limitado", 1.0, 6*tf); frente = lambda z: x[z > z.max()/2].max(); zc = (z1.max() + z2.max())/2
+print(f"\nvelocidad del frente: modelo {(frente(z2) - frente(z1))/(2*tf)*DIA:.1f} m/día; condición de salto {(transporte(zc) - transporte(0))/zc*DIA:.1f}; celeridad de la cresta {celeridad(zc)*DIA:.1f}")
+print(f"volumen de la duna: inicial {inicial(x).sum():.4f}, final {z2.sum():.4f} m²")
+</textarea></div>
+<p>El esquema centrado parece aceptable en la tabla, pero la cresta ha crecido hasta 1.22 m: está empezando a oscilar, y con más tiempo se vuelve inútil. Es la inestabilidad del módulo 07, y es un defecto frecuente en programas que promedian el transporte entre celdas vecinas. A contracorriente no hay oscilaciones, pero la duna pierde altura. Lax-Wendroff conserva mejor la forma y excava una pequeña fosa que no existe. El limitado tiene el menor error y no crea cotas nuevas.</p>
+<p>Después de que se forma el frente, la solución por características deja de servir. El modelo conservativo da la velocidad de la condición de salto, 4.9 m/día, claramente menor que la celeridad de la cresta, 7.9 m/día. Por eso la cresta alcanza al frente y la duna se va rebajando, aunque su volumen se conserva.</p>
+
+<div class="demo" id="demo-duna">
+  <div class="t">Una duna en movimiento</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>tiempo / tiempo de formación del frente <input type="range" id="du-t" min="0" max="6" step="0.05" value="0.8"> <span id="du-t-v"></span></label>
+    <label>altura de la duna (m) <input type="range" id="du-h" min="0.2" max="2.5" step="0.1" value="1"> <span id="du-h-v"></span></label>
+    <label>exponente b <input type="range" id="du-b" min="3" max="7" step="0.5" value="5"> <span id="du-b-v"></span></label>
+  </div>
+  <div class="lect" id="du-lect"></div>
+</div>
+
+<h2 id="estabilidad">Estabilidad en dos dimensiones y efecto de la pendiente</h2>
+<p>El límite de paso del lecho es \(c_b\Delta t/\Delta x \le 1\), y lo imponen las celdas más someras, que rara vez son las que interesan (Roelvink, 2006, p. 279). En dos dimensiones aparece otra dificultad: \(\mathbf{q}_s\) sigue la dirección del agua, y no hay nada que alise el fondo en la dirección perpendicular. Pueden crecer bancos y canales del tamaño de la celda, que son ruido y no morfología.</p>
+<p>El remedio es físico. En una pendiente, los granos ruedan hacia abajo, y el transporte se corrige con un término proporcional a \(-|\mathbf{q}_s|\nabla z_b\). En la ecuación de Exner actúa como una difusión. Su coeficiente cambia la anchura de los canales que el modelo produce, así que debe figurar entre los parámetros calibrados y no como un ajuste numérico oculto. Además, donde la pendiente supera el ángulo de reposo se añade un derrumbe que conserva el volumen.</p>
+
+<h2 id="acoplamiento">Acoplar agua, sedimento y lecho</h2>
+<ul>
+  <li><strong>Asíncrono.</strong> Se simula un ciclo de marea con el fondo fijo, se promedia el transporte y se da un paso largo del lecho. Entre dos simulaciones se puede corregir la velocidad con \(u = Q/h\).</li>
+  <li><strong>Síncrono.</strong> El fondo se actualiza en cada paso del agua. Es sencillo y robusto, pero no ahorra nada.</li>
+  <li><strong>Síncrono con factor morfológico.</strong> Se actualiza en cada paso, multiplicando el cambio por un factor \(M\). Un ciclo de marea representa entonces \(M\) ciclos (Lesser y otros, 2004, p. 896; Roelvink, 2006, p. 280).</li>
+</ul>
+
+<h2 id="morfac">El factor morfológico y su límite</h2>
+<p>La idea descansa en que el fondo cambia poco durante un ciclo, de modo que los ciclos sucesivos son casi iguales y el efecto de muchos es \(M\) veces el de uno. Roelvink (p. 280) lo dice de otra forma: dentro de una fase de la marea no debe ocurrir nada irreversible, aunque los cambios se multipliquen. De ahí salen dos condiciones:</p>
+<ul>
+  <li>Estabilidad: \(M\,c_b\Delta t/\Delta x \lt 1\), con la celeridad del instante de máximo transporte (tabla 1, p. 283).</li>
+  <li>Exactitud: el lecho no debe moverse, en un ciclo acelerado, una distancia comparable a la de las formas que interesan.</li>
+</ul>
+<p>El bloque aplica una marea con una pequeña corriente residual a la duna anterior. La referencia tiene \(M = 1\). Al final todas las simulaciones representan los mismos 360 ciclos, unos seis meses.</p>
+
+<div class="py" data-titulo="cuánto se puede acelerar: la duna con marea"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+M2 = 44714.0
+def marea(M, ciclos=360, dx=5.0, L=600.0, pasos=60, a=3e-5, U0=0.08, U1=0.8, H0=5.0, b=5):
+    """duna de 1 m en x = 300 m con u h = (U0 + U1 sen ωt) H0; flujo limitado; M = factor morfológico"""
+    n = int(L/dx); x = (np.arange(n) + 0.5)*dx; z = np.where(abs(x - 300) < 60, 0.5*(1 + np.cos(np.pi*(x - 300)/60)), 0.0); dt = M2/pasos; Cmax = 0.0; exc = 0.0
+    q = lambda z, Q: a*np.sign(Q)*(abs(Q)/(H0 - z))**b/0.6
+    for c in range(ciclos//M):
+        z0 = z.copy()
+        for k in range(pasos):
+            Q = (U0 + U1*np.sin(2*np.pi*(k + 0.5)/pasos))*H0; zg = np.r_[z[0], z[0], z, z[-1], z[-1]]; d = np.diff(zg); qq = q(zg, Q); zm = (zg[1:-2] + zg[2:-1])/2
+            cb = b*q(zm, Q)/(H0 - zm)*M*dt/dx; up = d[:-2] if Q > 0 else d[2:]; m = d[1:-1]
+            fi = np.where(up*m > 0, 2*up/(up + m + np.where(up + m == 0, 1, 0)), 0); F = (qq[1:-2] if Q > 0 else qq[2:-1])*M*dt/dx + 0.5*abs(cb)*(1 - abs(cb))*fi*m*np.sign(Q)*np.sign(Q)*(1 if Q > 0 else -1)
+            z = z - np.diff(F); Cmax = max(Cmax, abs(cb).max()); exc = max(exc, abs(z - z0).max())
+            if abs(z).max() > 3: return x, None, Cmax, exc
+    return x, z, Cmax, exc
+centro = lambda x, z: np.sum(x*z)/np.sum(z)
+x, ref, *_ = marea(1); print(f"referencia: la duna avanza {centro(x, ref) - 300:.1f} m en 360 ciclos y su cresta baja a {ref.max():.3f} m")
+print("   M     ciclos simulados   Courant máx.   cambio máx. en un ciclo (m)   avance (m)   cresta (m)   diferencia media (cm)")
+fig, ax = plt.subplots(figsize=(8, 3.2)); ax.plot(x, ref, "k", label="M = 1")
+for M in (10, 40, 60, 90, 120, 180):
+    x, z, C, e = marea(M)
+    if z is None: print(f"  {M:4d}      {360//M:4d}              {C:6.2f}         inestable"); continue
+    print(f"  {M:4d}      {360//M:4d}              {C:6.2f}              {e:.3f}                  {centro(x, z) - 300:6.1f}        {z.max():.3f}          {100*np.mean(abs(z - ref)[ref > 0.01]):5.1f}")
+    if M in (10, 40, 90): ax.plot(x, z, label=f"M = {M}")
+ax.legend(); ax.set_xlim(150, 500); ax.set_xlabel("x (m)"); ax.set_ylabel("cota del fondo (m)"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Con \(M\) hasta 90, cuatro ciclos simulados reproducen los 360 con un error de avance de 2 m en 78. Sorprende porque, dentro de cada ciclo acelerado, el fondo sube y baja hasta 1.3 m, más que la altura de la duna. Lo que se mueve con la llenante vuelve con la vaciante, y al final del ciclo solo queda la diferencia. Por eso los resultados se leen después de ciclos completos y nunca a la mitad.</p>
+<p>Con \(M = 120\) el Courant del lecho supera 2 y el cálculo se rompe. En este caso limita la estabilidad. En uno real pueden limitar antes otros efectos: la duna que se desplaza hasta una zona donde la corriente es distinta, o el sedimento en suspensión, cuya cantidad en el agua no se acelera. La única prueba válida es repetir una parte de la simulación con \(M\) a la mitad y comparar.</p>
+
+<div class="nota"><strong>Lo que el factor no puede acelerar.</strong> Los sucesos irregulares. Si una tormenta de dos días se simula con \(M = 50\), se están simulando cien días de tormenta. Hay dos salidas: cambiar \(M\) según el oleaje, con valores cercanos a 1 en los temporales, o repartir las condiciones del año en varios cálculos paralelos que compartan el fondo (Roelvink, 2006, pp. 281-282).</div>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · El paso del lecho en una celda somera</span>
+<p>Un modelo tiene celdas de 50 m y un transporte medio de \(2\times10^{-5}\) m²/s en 8 m de agua, con \(b = 5\) y porosidad 0.4. En una barra con 0.5 m de agua, el transporte es de \(10^{-4}\) m²/s. ¿Qué paso máximo admite el lecho en cada sitio? ¿Qué factor morfológico permitiría un paso hidrodinámico de 30 s?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+for nombre, q, h in (("canal", 2e-5, 8.0), ("barra", 1e-4, 0.5)):
+    c = 5*q/(0.6*h); print(f"{nombre}: celeridad {c*86400:6.1f} m/día;  paso máximo {50/c/3600:7.1f} h;  M máximo con 30 s: {50/c/30:.0f}")
+</textarea></div>
+<p>La barra es ochenta veces más exigente que el canal y decide por todo el dominio. Estos máximos solo garantizan la estabilidad. La exactitud pide valores bastante menores, y el transporte en la barra durante un temporal puede ser muy superior al medio.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Cuánto dura una duna simétrica</span>
+<p>Demuestra que, para una duna baja sobre un fondo a profundidad \(h_0\), el frente se forma cuando la cresta ha recorrido una distancia del orden de \(\lambda h_0/[\pi(b + 1)\,\Delta]\), con \(\Delta\) la altura y \(\lambda\) la longitud total de una duna cosenoidal. Compara con la práctica.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import sympy as sp
+x, z, a, Q, b, h0, D, L, p = sp.symbols("x z a Q b h_0 Delta lambda p", positive=True)
+c = b*a*(Q/(h0 - z))**b/((1 - p)*(h0 - z)); cp = sp.simplify(sp.diff(c, z)/c); print("c'/c =", cp)
+zb = D/2*(1 + sp.cos(2*sp.pi*x/L)); pend = sp.diff(zb, x).subs(x, L/4); print("pendiente máxima de la cara delantera:", pend)
+dist = sp.simplify(1/(cp.subs(z, 0)*(-pend))); print("distancia c·t_f =", dist)
+print("con Δ = 1, λ = 100, h0 = 5, b = 5:", sp.N(dist.subs({D: 1, L: 100, h0: 5, b: 5}), 4), "m")
+</textarea></div>
+<p>La distancia disminuye con la altura y con el exponente: las dunas altas forman frente antes. En la práctica, la cresta recorrió 37 m (11.0 m/día durante 3.39 días) y el pie 10 m; el valor de 27 m queda entre los dos, como cabe esperar de una fórmula que supone una celeridad casi uniforme.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Lesser, G. R., Roelvink, J. A., van Kester, J. A. T. M. y Stelling, G. S. (2004). Development and validation of a three-dimensional morphological model. <em>Coastal Engineering</em>, 51, 883-915.</li>
+  <li>Paola, C. y Voller, V. R. (2005). A generalized Exner equation for sediment mass balance. <em>Journal of Geophysical Research</em>, 110, F04014.</li>
+  <li>Roelvink, J. A. (2006). Coastal morphodynamic evolution techniques. <em>Coastal Engineering</em>, 53, 277-287.</li>
+</ul>
+
+<div class="pie-mod"><a href="m20-sedimentos.html">← 20 · Transporte de sedimentos</a><a href="m22-verificacion.html">22 · Verificación y validación →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-duna canvas'), id = (s) => document.getElementById(s);
+  function dibujar() {
+    const r = +id('du-t').value, D = +id('du-h').value, b = +id('du-b').value, h0 = 5, L = 600, n = 300, dx = L / n;
+    id('du-t-v').textContent = r.toFixed(2); id('du-h-v').textContent = D.toFixed(1); id('du-b-v').textContent = b.toFixed(1);
+    const q = (z) => Math.pow(h0 / (h0 - z), b), c = (z) => b * q(z) / (h0 - z), z0 = (x) => Math.abs(x - 120) < 50 ? D / 2 * (1 + Math.cos(Math.PI * (x - 120) / 50)) : 0;
+    let mn = 0; for (let i = 0; i < 1200; i++) { const x = i / 2; mn = Math.min(mn, (c(z0(x + 0.05)) - c(z0(x - 0.05))) / 0.1); }
+    const T = -r / mn, x = [], ini = []; let z = []; for (let i = 0; i < n; i++) { x.push((i + 0.5) * dx); z.push(z0(x[i])); ini.push(z[i]); }
+    const N = Math.max(1, Math.ceil(T * c(D) / dx / 0.8)), dt = T / N;
+    for (let s = 0; s < N && T > 0; s++) {
+      const F = new Array(n + 1), v = (i) => z[Math.min(Math.max(i, 0), n - 1)];
+      for (let i = 0; i <= n; i++) { const a = v(i - 1) - v(i - 2), e = v(i) - v(i - 1), fi = a * e > 0 ? 2 * a / (a + e) : 0, cc = c((v(i) + v(i - 1)) / 2); F[i] = q(v(i - 1)) + 0.5 * cc * (1 - cc * dt / dx) * fi * e; }
+      z = z.map((w, i) => w - dt / dx * (F[i + 1] - F[i]));
+    }
+    Curso.graf(cv, [{ x, y: ini, nombre: 'inicial', color: 2, ancho: 1.3, guiones: [5, 4] }, { x, y: z, nombre: 'duna', color: 1, ancho: 2.4 }], { xlim: [0, L], ylim: [-0.1 * D, 1.35 * D], xlab: 'x (m)', ylab: 'cota (m)' });
+    const m = Math.max(...z), xm = x[z.indexOf(m)];
+    id('du-lect').textContent = `la cresta avanzó ${Math.max(0, xm - x[ini.indexOf(Math.max(...ini))]).toFixed(0)} m y mide ${m.toFixed(2)} m · la cresta inicial viaja ${(c(D) / c(0)).toFixed(1)} veces más rápido que el pie`;
+  }
+  ['du-t', 'du-h', 'du-b'].forEach((s) => id(s).addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

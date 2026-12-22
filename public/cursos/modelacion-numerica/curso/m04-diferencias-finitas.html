@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · Diferencias finitas · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">04 · Diferencias finitas</div>
+  <ol>
+    <li><a href="#intro">Derivadas con valores en puntos</a></li>
+    <li><a href="#operadores">Operadores y error de truncamiento</a></li>
+    <li><a href="#coeficientes">Cualquier fórmula, cualquier malla</a></li>
+    <li><a href="#frontera">Condiciones de frontera</a></li>
+    <li><a href="#calor1d">Difusión 1D: explícito, implícito, Crank-Nicolson</a></li>
+    <li><a href="#calor2d">Difusión 2D y ADI</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 04</span><h1 id="intro">Diferencias finitas</h1></div>
+
+<p class="lead">El método de diferencias finitas reemplaza cada derivada de la ecuación por una combinación de valores de la incógnita en puntos vecinos de una malla. Es el método más antiguo y el más directo, y sigue siendo la base de muchos modelos oceánicos y atmosféricos. Este módulo construye las fórmulas desde la serie de Taylor, mide su error, muestra cómo tratar las fronteras sin perder precisión y aplica todo a la ecuación de difusión en una y dos dimensiones, que es la práctica A del curso.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Deducir una fórmula de diferencias para cualquier derivada y cualquier conjunto de puntos, y calcular su error de truncamiento.</li>
+  <li>Explicar por qué una malla no uniforme suave conserva el orden y una irregular no.</li>
+  <li>Imponer una condición de Neumann con un nodo fantasma sin perder el segundo orden.</li>
+  <li>Implementar los esquemas explícito, implícito y de Crank-Nicolson para la difusión 1D, con el algoritmo de Thomas, y predecir su estabilidad y su orden.</li>
+  <li>Resolver la difusión 2D con un método de direcciones alternadas (ADI) y comparar su costo con el explícito.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m01-herramientas.html">01</a> (Taylor, autovalores de la matriz de segunda derivada), <a href="m02-edo.html">02</a> (estabilidad absoluta) y <a href="m03-edp.html">03</a> (método de líneas).</p>
+</div>
+
+<h2 id="operadores">Operadores y error de truncamiento</h2>
+<p>La definición de derivada sugiere aproximar \(u'(\bar x)\) con un cociente de diferencias. Hay tres elecciones naturales (LeVeque, 2007, ecs. 1.1-1.3, pp. 3-4):</p>
+$$D_+u(\bar x) = \frac{u(\bar x + h) - u(\bar x)}{h}, \qquad D_-u(\bar x) = \frac{u(\bar x) - u(\bar x - h)}{h}, \qquad D_0u(\bar x) = \frac{u(\bar x + h) - u(\bar x - h)}{2h}.$$
+<p>Las dos primeras son <strong>descentradas</strong> (hacia adelante y hacia atrás); la tercera es <strong>centrada</strong> y es el promedio de las otras dos. Para saber cuán buena es cada una se desarrolla \(u(\bar x \pm h)\) en serie de Taylor (ecs. 1.5a-b, p. 5):</p>
+$$D_+u(\bar x) = u'(\bar x) + \tfrac12 h\,u''(\bar x) + \tfrac16 h^2u'''(\bar x) + O(h^3), \qquad D_0u(\bar x) = u'(\bar x) + \tfrac16 h^2u'''(\bar x) + O(h^4).$$
+<p>La diferencia entre la fórmula y la derivada es el <strong>error de truncamiento</strong>. Su potencia dominante de \(h\) es el <strong>orden</strong>: \(D_\pm\) son de primer orden, porque en la centrada los términos en \(h\) se cancelan por simetría. LeVeque agrega una fórmula descentrada de cuatro puntos, \(D_3u = [2u(\bar x + h) + 3u(\bar x) - 6u(\bar x - h) + u(\bar x - 2h)]/6h\), de tercer orden (ecs. 1.4 y 1.8, pp. 4 y 7), y compara las cuatro aproximando \(\cos 1\) con \(u = \sin x\) en su tabla 1.1 (p. 5). El bloque reproduce esa tabla.</p>
+<p>Para la segunda derivada, la fórmula centrada de tres puntos es</p>
+$$D^2u(\bar x) = \frac{u(\bar x - h) - 2u(\bar x) + u(\bar x + h)}{h^2} = u''(\bar x) + \tfrac{1}{12}h^2u''''(\bar x) + O(h^4),$$
+<p>que ya apareció en los módulos 00 y 01. Su matriz, con autovalores negativos que llegan a \(-4/h^2\), es la que hace rígida a la difusión.</p>
+
+<div class="py" data-titulo="la tabla 1.1 de LeVeque y el error de D3 con SymPy"><textarea>
+import numpy as np
+import sympy as sp
+
+u, xb, exacta = np.sin, 1.0, np.cos(1.0)
+print("    h       D+ - u'       D- - u'       D0 - u'       D3 - u'")
+for h in (1e-1, 5e-2, 1e-2, 5e-3, 1e-3):
+    Dp = (u(xb + h) - u(xb))/h
+    Dm = (u(xb) - u(xb - h))/h
+    D0 = (u(xb + h) - u(xb - h))/(2*h)
+    D3 = (2*u(xb + h) + 3*u(xb) - 6*u(xb - h) + u(xb - 2*h))/(6*h)
+    print(f"{h:7.0e}  {Dp - exacta:+.4e}  {Dm - exacta:+.4e}  {D0 - exacta:+.4e}  {D3 - exacta:+.4e}")
+
+# Desarrollo de Taylor de D3 con SymPy
+x, h = sp.symbols("x h")
+f = sp.Function("u")
+D3 = (2*f(x + h) + 3*f(x) - 6*f(x - h) + f(x - 2*h))/(6*h)
+print("\nD3 u =", sp.series(D3, h, 0, 4).removeO())
+</textarea></div>
+<p>Los números coinciden con la tabla de LeVeque en todas las cifras: el error de \(D_+\) se divide por 10 cuando \(h\) se divide por 10, el de \(D_0\) por 100 y el de \(D_3\) por 1000. SymPy confirma que el error de \(D_3\) es \(\tfrac1{12}h^3u''''\).</p>
+
+<h2 id="coeficientes">Cualquier fórmula, cualquier malla</h2>
+<p>Las fórmulas no hay que memorizarlas: se deducen. El <strong>método de coeficientes indeterminados</strong> busca la combinación \(c_1u(x_1) + \dots + c_nu(x_n)\) que reproduce la derivada \(k\)-ésima en \(\bar x\). Se desarrolla cada \(u(x_i)\) en Taylor alrededor de \(\bar x\) y se exige que los coeficientes de \(u, u', \dots, u^{(n-1)}\) sean 0 salvo el de \(u^{(k)}\), que debe valer 1 (LeVeque, 2007, sec. 1.5, ecs. 1.17-1.18, p. 10). Queda un sistema lineal de Vandermonde,</p>
+$$\sum_{j=1}^{n} c_j\,\frac{(x_j - \bar x)^{i}}{i!} = \delta_{ik}, \qquad i = 0, 1, \dots, n - 1,$$
+<p>que funciona igual para puntos equiespaciados o no. Con \(n\) puntos, el orden es en general \(n - k\). Con \(\bar x\) y los puntos \(\bar x - h\), \(\bar x - 2h\), da la fórmula descentrada de segundo orden \(u'(\bar x) \approx [3u(\bar x) - 4u(\bar x - h) + u(\bar x - 2h)]/2h\) (ej. 1.2, ecs. 1.9-1.11, p. 7), útil en las fronteras.</p>
+<p><strong>Mallas no uniformes.</strong> Cuando la solución tiene capas delgadas (una capa límite de fondo, una termoclina), conviene concentrar los puntos donde hacen falta. Una forma de hacerlo es tomar una malla uniforme en una coordenada computacional \(z\) y llevarla al espacio físico con una función suave, \(x_i = X(z_i)\) (LeVeque, 2007, sec. 2.18, p. 50). Con tres puntos no equiespaciados, la fórmula de la segunda derivada es en principio de primer orden, porque el término de error es proporcional a la diferencia de espaciados \(h_2 - h_1\). Pero si la malla viene de una transformación suave, esa diferencia es \(h^2X''(z)\), y el método recupera el segundo orden (ej. 2.3, p. 51). Una malla de puntos aleatorios no tiene esa ventaja. El módulo 08 vuelve sobre esto en dos dimensiones.</p>
+
+<div class="py" data-titulo="coeficientes por Vandermonde y mallas no uniformes"><textarea>
+import numpy as np
+from math import factorial
+
+def coef_dif(k, xbar, x):
+    """Coeficientes c tales que sum c_j u(x_j) aproxima u^(k)(xbar)."""
+    x = np.asarray(x, float)
+    n = len(x)
+    A = np.array([(x - xbar)**i/factorial(i) for i in range(n)])
+    b = np.zeros(n); b[k] = 1
+    return np.linalg.solve(A, b)
+
+print("u'  descentrada con 0, -h, -2h (h = 1):", coef_dif(1, 0, [0, -1, -2]))
+print("u'' centrada de 3 puntos:             ", coef_dif(2, 0, [-1, 0, 1]))
+print("u'' centrada de 5 puntos (x 12):      ", coef_dif(2, 0, [-2, -1, 0, 1, 2])*12)
+
+# Segunda derivada de sin(4x) en [0, 1] con mallas no uniformes
+print("\nerror máximo de u'' con 3 puntos")
+for nombre in ("transformación suave", "puntos aleatorios"):
+    errores = []
+    for m in (20, 40, 80, 160):
+        if nombre == "transformación suave":
+            z = np.linspace(0, 1, m + 2)
+            x = (np.exp(3*z) - 1)/(np.exp(3) - 1)          # puntos concentrados cerca de x = 0
+        else:
+            rng = np.random.default_rng(1)
+            x = np.sort(np.concatenate([[0, 1], rng.uniform(0, 1, m)]))
+        uu = np.sin(4*x)
+        e = [coef_dif(2, x[i], x[i-1:i+2]) @ uu[i-1:i+2] + 16*np.sin(4*x[i]) for i in range(1, m + 1)]
+        errores.append(np.max(np.abs(e)))
+    orden = np.log2(np.array(errores[:-1])/errores[1:])
+    print(f"{nombre:22s}", " ".join(f"{v:.2e}" for v in errores), "  orden:", np.round(orden, 2))
+</textarea></div>
+<p>El sistema de Vandermonde reproduce las fórmulas conocidas, incluida la centrada de cinco puntos \((-1, 16, -30, 16, -1)/12h^2\). Con la malla transformada el error baja cuatro veces cada vez que se duplica el número de puntos (orden 1.91 a 1.98). Con puntos aleatorios el error es mucho mayor y su orden errático: 1.03, 1.35, 0.35.</p>
+
+<h2 id="frontera">Condiciones de frontera</h2>
+<p>Una condición de Dirichlet se impone directamente: el valor de frontera pasa al lado derecho del sistema (LeVeque, 2007, ec. 9.9, p. 183). Una condición de Neumann, \(u'(0) = \sigma\), pide aproximar una derivada en el borde, y ahí es fácil perder precisión. LeVeque (2007, sec. 2.12, pp. 29-31) compara tres maneras de hacerlo para el problema estacionario \(u'' = f\), con \(u'(0) = \sigma\) y \(u(1) = \beta\):</p>
+<ol>
+  <li><strong>Diferencia hacia adelante,</strong> \((U_1 - U_0)/h = \sigma\). Su error de truncamiento en la frontera es \(O(h)\), y ese error contamina toda la solución: el método completo queda de primer orden (p. 30).</li>
+  <li><strong>Nodo fantasma.</strong> Se agrega un punto ficticio \(U_{-1}\) fuera del dominio, se usa la diferencia centrada \((U_1 - U_{-1})/2h = \sigma\) y se aplica la ecuación también en \(x_0\) (ec. 2.55). Al eliminar \(U_{-1}\) queda \((U_1 - U_0)/h = \sigma + \tfrac h2 f(x_0)\) (ec. 2.56, p. 31): la misma matriz que en el caso 1, con un lado derecho corregido, y segundo orden.</li>
+  <li><strong>Diferencia descentrada de segundo orden</strong> con \(U_0, U_1, U_2\), la fórmula del ejemplo 1.2 (p. 31).</li>
+</ol>
+<p>Morton y Mayers (2005, sec. 2.13, ecs. 2.114-2.118, p. 42) usan el mismo nodo ficticio para una condición de Robin en la ecuación del calor, y en su figura 2.10 (p. 43) el error con la diferencia hacia adelante es unas 50 veces mayor que con el nodo ficticio. Cushman-Roisin y Beckers (2011, fig. 5-7 y ec. 5.20, p. 130) usan otra variante en los modelos verticales: los nodos de los extremos se colocan medio intervalo <em>afuera</em> de la frontera, de modo que la frontera queda en el punto medio entre dos nodos y la condición de flujo nulo es simplemente \(\tilde c_1 = \tilde c_2\). Es la disposición natural de los volúmenes finitos (módulo 09).</p>
+
+<div class="py" data-titulo="tres maneras de imponer una condición de Neumann"><textarea>
+import numpy as np
+
+u_exacta = lambda x: np.cos(2*x) + x          # u'' = -4 cos 2x, u'(0) = 1, u(1) = cos 2 + 1
+f = lambda x: -4*np.cos(2*x)
+sigma, beta = 1.0, u_exacta(1.0)
+
+print("  m+1    adelante    nodo fantasma   tres puntos")
+for m in (19, 39, 79, 159):
+    h = 1/(m + 1); x = np.linspace(0, 1, m + 2); err = []
+    for metodo in ("adelante", "fantasma", "tres puntos"):
+        A = np.zeros((m + 2, m + 2)); F = f(x)
+        for i in range(1, m + 1):
+            A[i, i-1:i+2] = [1/h**2, -2/h**2, 1/h**2]
+        A[-1, -1] = 1; F[-1] = beta                        # Dirichlet en x = 1
+        if metodo == "adelante":
+            A[0, :2] = [-1/h, 1/h]; F[0] = sigma
+        elif metodo == "fantasma":                         # ec. 2.56 de LeVeque
+            A[0, :2] = [-1/h, 1/h]; F[0] = sigma + h/2*f(0.0)
+        else:
+            A[0, :3] = [-1.5/h, 2/h, -0.5/h]; F[0] = sigma
+        U = np.linalg.solve(A, F)
+        err.append(np.max(np.abs(U - u_exacta(x))))
+    print(f"{m + 1:5d}    {err[0]:.2e}      {err[1]:.2e}       {err[2]:.2e}")
+</textarea></div>
+<p>Con la diferencia hacia adelante el error se divide por dos al duplicar la malla (primer orden); con el nodo fantasma y con la fórmula de tres puntos se divide por cuatro (segundo orden). Con 160 intervalos, el nodo fantasma es casi 700 veces más preciso que la diferencia hacia adelante, y el costo es el mismo: solo cambia un número del lado derecho.</p>
+
+<h2 id="calor1d">Difusión 1D: explícito, implícito, Crank-Nicolson</h2>
+<p>Para \(u_t = u_{xx}\) en \([0, 1]\), con malla \(x_j = j\Delta x\) y \(t_n = n\Delta t\), el esquema más simple usa una diferencia hacia adelante en el tiempo y la centrada en el espacio (Morton y Mayers, 2005, ecs. 2.19-2.20, p. 11; LeVeque, 2007, ec. 9.5, p. 182):</p>
+$$U_j^{n+1} = U_j^n + \mu\,(U_{j+1}^n - 2U_j^n + U_{j-1}^n), \qquad \mu = \frac{\Delta t}{(\Delta x)^2}.$$
+<p>El parámetro \(\mu\) (con un coeficiente de difusión \(\kappa\), \(\mu = \kappa\Delta t/\Delta x^2\), el número de Fourier de malla; Cushman-Roisin y Beckers lo llaman \(D\)) lo decide todo. Morton y Mayers lo muestran con un experimento (fig. 2.2, p. 12): un perfil triangular con \(\Delta x = 0.05\) y dos pasos de tiempo casi iguales, \(\Delta t = 0.0012\) y \(0.0013\). El primero da una solución precisa y el segundo oscilaciones que crecen rápidamente. La explicación es el análisis de Fourier del módulo 03 aplicado al esquema: el factor de amplificación de un modo \(e^{ikx}\) es \(1 - 4\mu\sin^2(k\Delta x/2)\) (Cushman-Roisin y Beckers, 2011, ec. 5.34, p. 134), que es menor que \(-1\) para el modo más corto si \(\mu \gt 1/2\). Con \(\Delta x = 0.05\), \(\mu = 0.48\) y \(0.52\): el experimento está justo a ambos lados del límite. El análisis general, llamado de Von Neumann, es el tema del módulo 06.</p>
+<p><strong>La familia θ.</strong> Promediando el operador espacial entre los niveles \(n\) y \(n+1\) con un peso \(\theta\),</p>
+$$\frac{U_j^{n+1} - U_j^n}{\Delta t} = \theta\,\frac{\delta_x^2U_j^{n+1}}{\Delta x^2} + (1 - \theta)\,\frac{\delta_x^2U_j^n}{\Delta x^2},$$
+<p>se obtienen el explícito (\(\theta = 0\)), el totalmente implícito (\(\theta = 1\)) y <strong>Crank-Nicolson</strong> (\(\theta = \tfrac12\)), que no son otra cosa que Euler, Euler implícito y el trapecio del módulo 02 aplicados al sistema del método de líneas (LeVeque, 2007, p. 185). El esquema es inestable solo si \(\mu(1 - 2\theta) \gt \tfrac12\), de modo que con \(\theta \ge \tfrac12\) es estable para cualquier \(\mu\) (Morton y Mayers, 2005, ec. 2.78, p. 27). Su error de truncamiento es en general \(O(\Delta t + \Delta x^2)\), y \(O(\Delta t^2 + \Delta x^2)\) para Crank-Nicolson (ecs. 2.84-2.85, pp. 29-30). Con \(\theta \gt 0\) hay que resolver en cada paso un sistema tridiagonal, lo que se hace en \(O(J)\) operaciones con el <strong>algoritmo de Thomas</strong>, una eliminación gaussiana sin pivoteo que aprovecha que cada ecuación tiene solo tres incógnitas (sec. 2.9, ecs. 2.65-2.71, pp. 24-25). El costo por paso es casi el del explícito (LeVeque, 2007, p. 183).</p>
+<p>Dos detalles que sorprenden. Primero, con el explícito y \(\mu = 1/6\) los errores de tiempo y de espacio se cancelan y el esquema pasa a ser de cuarto orden en \(\Delta x\) (Morton y Mayers, 2005, ecs. 2.86-2.88, p. 30; Cushman-Roisin y Beckers, 2011, fig. 5-11, p. 138). Segundo, Crank-Nicolson es estable con cualquier paso, pero con \(\mu\) grande sus resultados son "erráticos" hasta que la malla es fina (Morton y Mayers, 2005, p. 32, curva C de la fig. 2.8): su factor para los modos cortos tiende a \(-1\), y esos modos no se amortiguan sino que cambian de signo en cada paso, la falta de L-estabilidad que se vio en el módulo 02. Por la misma razón, Cushman-Roisin y Beckers (2011, p. 135) recomiendan \(D \le 1/4\) con el explícito: entre 1/4 y 1/2 el esquema es estable, pero los modos más cortos alternan de signo en el tiempo.</p>
+
+<div class="py" data-titulo="el experimento de Morton y Mayers y la familia θ"><textarea>
+import numpy as np
+from scipy.linalg import solve_banded
+
+def exacta_triangulo(x, t, N=2000):
+    m = np.arange(1, N)[:, None]
+    a = 8/(m*np.pi)**2*np.sin(m*np.pi/2)
+    return np.sum(a*np.exp(-(m*np.pi)**2*t)*np.sin(m*np.pi*x), axis=0)
+
+J = 20; dx = 1/J; x = np.linspace(0, 1, J + 1)
+print("Esquema explícito con el perfil triangular, Δx = 0.05")
+for dt in (0.0012, 0.0013):
+    mu = dt/dx**2; U = np.where(x <= 0.5, 2*x, 2 - 2*x)
+    linea = []
+    for n in range(1, 201):
+        U[1:-1] = U[1:-1] + mu*(U[2:] - 2*U[1:-1] + U[:-2])
+        if n in (25, 50, 100, 200):
+            linea.append(f"t={n*dt:.3f}: {np.max(abs(U - exacta_triangulo(x, n*dt))):.1e}")
+    print(f"Δt = {dt}  μ = {mu:.2f}   error máx.  " + "   ".join(linea))
+
+def theta(U, mu, th, pasos):
+    """Familia θ con Dirichlet nulo; el sistema tridiagonal se resuelve en O(J)."""
+    m = len(U) - 2
+    banda = np.zeros((3, m)); banda[0, 1:] = -th*mu; banda[1] = 1 + 2*th*mu; banda[2, :-1] = -th*mu
+    for n in range(pasos):
+        r = U[1:-1] + (1 - th)*mu*(U[2:] - 2*U[1:-1] + U[:-2])
+        U[1:-1] = solve_banded((1, 1), banda, r) if th > 0 else r
+    return U
+
+print("\nu0 = sin(πx), error máximo en t = 0.1")
+print("  θ     μ        J = 10    J = 20    J = 40    J = 80     orden en Δx")
+for th, mu in ((0, 0.5), (0, 1/6), (0.5, 0.5), (0.5, 5), (1, 5)):
+    err = []
+    for J in (10, 20, 40, 80):
+        dx = 1/J; dt = mu*dx**2; n = int(round(0.1/dt)); x = np.linspace(0, 1, J + 1)
+        U = theta(np.sin(np.pi*x), mu, th, n)
+        err.append(np.max(abs(U - np.exp(-np.pi**2*n*dt)*np.sin(np.pi*x))))
+    print(f"{th:4.1f}  {mu:5.3f}    " + "  ".join(f"{e:.2e}" for e in err), "  ", np.round(np.log2(np.array(err[:-1])/err[1:]), 2))
+
+print("\nCrank-Nicolson con μ = 5 y el perfil triangular (J = 20): U en x = 0.45, 0.50, 0.55")
+U = np.where(np.linspace(0, 1, 21) <= 0.5, 2*np.linspace(0, 1, 21), 2 - 2*np.linspace(0, 1, 21))
+for n in range(1, 5):
+    U = theta(U, 5, 0.5, 1)
+    print(f"paso {n}:  {U[9]:.4f}  {U[10]:.4f}  {U[11]:.4f}", " ← el pico es un mínimo" if U[10] < U[9] else "")
+</textarea></div>
+<p>Con \(\Delta t = 0.0012\) el error se mantiene por debajo de \(10^{-3}\); con \(0.0013\) crece hasta \(2.2\times10^{3}\) en \(t = 0.26\), como en la figura 2.2 de Morton y Mayers. En la tabla de convergencia, el explícito con \(\mu = \tfrac12\) y Crank-Nicolson con \(\mu = \tfrac12\) son de segundo orden en \(\Delta x\) (con \(\mu\) fijo, \(\Delta t \propto \Delta x^2\)); con \(\mu = 1/6\) el explícito es de cuarto orden, con errores de \(10^{-9}\). Crank-Nicolson con \(\mu = 5\) da órdenes de 3.95, 0.86 y 1.82: el comportamiento errático que describen Morton y Mayers. En el triángulo, el pico se convierte en un mínimo local en los pasos 1 y 3: la oscilación de signo de los modos cortos. El implícito con \(\mu = 5\) es de primer orden en \(\Delta t\), que con \(\mu\) fijo es segundo orden en \(\Delta x\).</p>
+
+<div class="demo" id="demo-calor">
+  <div class="t">Difusión de un perfil triangular con la familia θ (J = 20)</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>θ <input type="range" id="dc-th" min="0" max="2" step="1" value="0"> <span id="dc-th-v"></span></label>
+    <label>μ = Δt/Δx² <input type="range" id="dc-mu" min="-1.3" max="0.8" step="0.01" value="-0.32"> <span id="dc-mu-v"></span></label>
+    <label>t <input type="range" id="dc-t" min="0" max="0.2" step="0.002" value="0.06"> <span id="dc-t-v"></span></label>
+  </div>
+  <div class="lect" id="dc-lect"></div>
+</div>
+
+<div class="quiz">
+  <div class="q">Con el esquema explícito y Δx = 0.01, ¿cuál es el paso máximo estable para u_t = u_xx?</div>
+  <button data-fb="Ese es el límite con Δx = 0.1.">0.005</button>
+  <button data-ok data-fb="μ ≤ 1/2 da Δt ≤ Δx²/2 = 0.00005.">0.00005</button>
+  <button data-fb="El límite depende de Δx al cuadrado, no de Δx.">0.005 dividido por 2</button>
+</div>
+
+<h2 id="calor2d">Difusión 2D y ADI</h2>
+<p>En dos dimensiones, con el laplaciano de cinco puntos (LeVeque, 2007, ec. 9.30, p. 195), el explícito exige \(\mu_x + \mu_y \le \tfrac12\), más restrictivo que en 1D (Morton y Mayers, 2005, p. 64), y su costo total crece como \(N^4\) en una malla de \(N\times N\). Crank-Nicolson sigue siendo estable sin restricción, pero su matriz ya no es tridiagonal: tiene cinco diagonales, y su ancho de banda es \(N\), de modo que no se puede reordenar para que sea estrecha (ec. 3.11, p. 64). Resolverla en cada paso es el problema del módulo 05.</p>
+<p>La salida clásica es hacer implícita una sola dirección por vez. El método <strong>ADI</strong> (alternating direction implicit) de Peaceman y Rachford (1955), citado por Morton y Mayers (2005, ecs. 3.13-3.15, p. 65), divide cada paso en dos mitades:</p>
+$$\left(1 - \tfrac12\mu_x\delta_x^2\right)U^{n+1/2} = \left(1 + \tfrac12\mu_y\delta_y^2\right)U^n, \qquad \left(1 - \tfrac12\mu_y\delta_y^2\right)U^{n+1} = \left(1 + \tfrac12\mu_x\delta_x^2\right)U^{n+1/2}.$$
+<p>En la primera mitad cada fila de la malla es un sistema tridiagonal independiente, y en la segunda cada columna. Todo se resuelve con Thomas. El producto de los dos pasos difiere de Crank-Nicolson solo en un término de orden \(\Delta t^2\) (ec. 3.14), así que el método es de segundo orden e incondicionalmente estable. LeVeque (2007, sec. 9.8.2, ecs. 9.38-9.41, p. 199) presenta la misma forma y la atribuye a Douglas y Rachford; aquí se sigue la atribución de Morton y Mayers, que dan la referencia de 1955. LeVeque discute además el método localmente unidimensional (LOD), que es una separación de operadores del módulo 03 con Crank-Nicolson en cada dirección (ecs. 9.33-9.36, p. 197), y advierte que las condiciones de frontera del paso intermedio no son simplemente los datos evaluados en \(t_{n+1/2}\) (sec. 9.8.1, p. 198).</p>
+
+<div class="py" data-titulo="práctica A: difusión 2D, explícito, ADI y Crank-Nicolson"><textarea>
+import numpy as np, time
+import scipy.sparse as sps, scipy.sparse.linalg as spl
+
+def thomas(a, b, c, R):
+    """Resuelve -a U[i-1] + b U[i] - c U[i+1] = R[i] por columnas (coeficientes constantes)."""
+    m = R.shape[0]; e = np.zeros(m); f = np.zeros_like(R)
+    e[0] = c/b; f[0] = R[0]/b
+    for i in range(1, m):
+        den = b - a*e[i-1]; e[i] = c/den; f[i] = (R[i] + a*f[i-1])/den
+    U = np.zeros_like(R); U[-1] = f[-1]
+    for i in range(m - 2, -1, -1):
+        U[i] = f[i] + e[i]*U[i+1]
+    return U
+
+T = 0.05
+print("u0 = sin(πx) sin(2πy), Dirichlet nulo, error máximo en t = 0.05")
+print("   N    explícito: pasos  error     tiempo  |  ADI y CN con Δt = h/4: pasos  error ADI  tiempo  |  error CN  tiempo")
+for N in (20, 40, 80, 160):
+    h = 1/(N + 1); xx = np.linspace(h, 1 - h, N); X, Y = np.meshgrid(xx, xx, indexing="ij")
+    u0 = np.sin(np.pi*X)*np.sin(2*np.pi*Y); uT = np.exp(-5*np.pi**2*T)*u0
+    P = lambda U: np.pad(U, 1)
+    lap = lambda U: (P(U)[2:, 1:-1] + P(U)[:-2, 1:-1] + P(U)[1:-1, 2:] + P(U)[1:-1, :-2] - 4*U)/h**2
+
+    n = int(np.ceil(T/(h*h/4))); k = T/n                     # μx + μy = 1/2
+    t0 = time.perf_counter(); U = u0.copy()
+    for i in range(n):
+        U = U + k*lap(U)
+    t_exp, e_exp = time.perf_counter() - t0, np.max(abs(U - uT))
+
+    nk = int(np.ceil(T/(h/4))); k = T/nk; r = k/(2*h*h)
+    d2 = lambda U: np.pad(U, ((1, 1), (0, 0)))[2:] - 2*U + np.pad(U, ((1, 1), (0, 0)))[:-2]   # δ² en la dirección 0
+    t0 = time.perf_counter(); U = u0.copy()
+    for i in range(nk):
+        Um = thomas(r, 1 + 2*r, r, U + r*d2(U.T).T)            # implícito en x, explícito en y
+        U = thomas(r, 1 + 2*r, r, (Um + r*d2(Um)).T).T         # implícito en y, explícito en x
+    t_adi, e_adi = time.perf_counter() - t0, np.max(abs(U - uT))
+
+    D1 = sps.diags([1, -2, 1], [-1, 0, 1], shape=(N, N))/h**2; I1 = sps.identity(N)
+    L = sps.kron(D1, I1) + sps.kron(I1, D1); I = sps.identity(N*N)
+    t0 = time.perf_counter(); lu = spl.splu((I - k/2*L).tocsc()); B = (I + k/2*L).tocsr(); v = u0.ravel()
+    for i in range(nk):
+        v = lu.solve(B @ v)
+    t_cn, e_cn = time.perf_counter() - t0, np.max(abs(v.reshape(N, N) - uT))
+    print(f"{N:5d}       {n:6d}     {e_exp:.2e}  {t_exp:6.3f} s |           {nk:4d}      {e_adi:.2e}  {t_adi:6.3f} s |  {e_cn:.2e}  {t_cn:6.3f} s")
+</textarea></div>
+<p>Los tres métodos convergen con segundo orden: el error baja entre tres y cuatro veces cada vez que se duplica \(N\). La diferencia está en el costo. El explícito necesita 89, 337, 1313 y 5185 pasos, cuatro veces más con cada duplicación, y su tiempo crece hasta ocho veces. ADI y Crank-Nicolson usan un paso proporcional a \(h\) (de 5 a 33 pasos), y su tiempo crece unas cuatro veces. Con \(N = 160\), ADI es más de diez veces más rápido que el explícito con el mismo error. Los tiempos dependen de la máquina; las proporciones no.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Una fórmula de cuarto orden</span>
+<p>Usa <code>coef_dif</code> para obtener la aproximación de \(u'(\bar x)\) con los cinco puntos \(\bar x + jh\), \(j = -2, \dots, 2\). ¿Cuál es su error de truncamiento?</p>
+<details><summary>Ver solución</summary>
+<p>Los coeficientes son \((1, -8, 0, 8, -1)/12h\), y el error es \(-\tfrac{1}{30}h^4u^{(5)}\). Se comprueba con el desarrollo de Taylor, como se hizo para \(D_3\):</p>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import numpy as np, sympy as sp
+from math import factorial
+def coef_dif(k, xbar, x):
+    x = np.asarray(x, float); n = len(x)
+    A = np.array([(x - xbar)**i/factorial(i) for i in range(n)]); b = np.zeros(n); b[k] = 1
+    return np.linalg.solve(A, b)
+print("coeficientes x 12:", np.round(coef_dif(1, 0, [-2, -1, 0, 1, 2])*12, 10))
+x, h = sp.symbols("x h"); u = sp.Function("u")
+D = (u(x - 2*h) - 8*u(x - h) + 8*u(x + h) - u(x + 2*h))/(12*h)
+print("D u =", sp.series(D, h, 0, 6).removeO())
+</textarea></div>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El algoritmo de Thomas</span>
+<p>Cuenta las operaciones del algoritmo de Thomas para un sistema de \(m\) ecuaciones y compáralas con las de la eliminación gaussiana densa. ¿Por qué no hace falta pivotear en los sistemas de la familia θ?</p>
+<details><summary>Ver solución</summary>
+<p>La eliminación hacia adelante hace, por fila, una división para \(e_j\) y unas pocas multiplicaciones y sumas para \(f_j\); la sustitución hacia atrás, una multiplicación y una suma. En total, unas \(8m\) operaciones: \(O(m)\), contra \(\tfrac23m^3\) de la eliminación densa. Con \(m = 1000\), unas 8000 operaciones contra unos 670 millones. No hace falta pivotear porque la matriz \(\mathrm{tridiag}(-\theta\mu, 1 + 2\theta\mu, -\theta\mu)\) es de diagonal estrictamente dominante: \(1 + 2\theta\mu \gt 2\theta\mu\). Con esa propiedad, los coeficientes \(e_j\) quedan acotados por 1 y la recurrencia es estable (Morton y Mayers, 2005, ecs. 2.67-2.68, p. 24, exigen justamente esta dominancia diagonal, y en la p. 26 comprueban que la familia θ la cumple).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Difusión vertical con flujo en la superficie</span>
+<p>Una columna de agua de 50 m tiene una temperatura inicial uniforme de 20 °C, difusividad \(\kappa = 10^{-3}\) m²/s, fondo aislado y una pérdida de calor en la superficie equivalente a \(\kappa\,\partial T/\partial z = -2\times10^{-5}\) °C m/s (\(z\) hacia arriba). Resuelve con Crank-Nicolson, \(\Delta z = 1\) m, \(\Delta t = 1\) hora, durante 10 días, con nodos fantasma en las dos fronteras. Comprueba que el contenido de calor disminuye exactamente lo que indica el flujo.</p>
+<details><summary>Ver solución</summary>
+<p>Con nodos en \(z_k = k\Delta z\), \(k = 0, \dots, 50\), la condición del fondo (flujo nulo) da \(U_{-1} = U_1\), y la de superficie \(U_{51} = U_{49} + 2\Delta z\,q/\kappa\), con \(q = -2\times10^{-5}\). Para que el balance de calor sea exacto, la integral se calcula con la regla del trapecio, con pesos \(\Delta z/2\) en los extremos: es exactamente la suma que conserva el esquema con nodos fantasma. El calor perdido en 10 días debe ser \(|q|\cdot 864\,000\) s = 17.28 °C m.</p>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+from scipy.linalg import solve_banded
+H, dz, kap, q = 50.0, 1.0, 1e-3, -2e-5
+dt, dias = 3600.0, 10
+K = int(H/dz) + 1; z = np.linspace(0, H, K); U = np.full(K, 20.0)
+mu = kap*dt/dz**2
+def operador(U):                       # δ²U con nodos fantasma
+    Ug = np.concatenate([[U[1]], U, [U[-2] + 2*dz*q/kap]])
+    return Ug[2:] - 2*Ug[1:-1] + Ug[:-2]
+# Matriz de (1 - μ/2 δ²) con las filas de frontera modificadas por los fantasmas
+banda = np.zeros((3, K)); banda[1] = 1 + mu
+banda[0, 1:] = -mu/2; banda[2, :-1] = -mu/2
+banda[0, 1] = -mu; banda[2, -2] = -mu          # U_{-1} = U_1 y U_{K} = U_{K-2} + ...
+peso = np.full(K, dz); peso[0] = peso[-1] = dz/2
+calor0 = peso @ U
+for n in range(int(dias*86400/dt)):
+    r = U + mu/2*operador(U)
+    r[-1] += mu/2*2*dz*q/kap                    # parte implícita del término fantasma
+    U = solve_banded((1, 1), banda, r)
+print(f"calor perdido: {calor0 - peso @ U:.4f} °C·m   esperado: {-q*dias*86400:.4f} °C·m")
+print(f"temperatura en superficie: {U[-1]:.3f} °C,  en el fondo: {U[0]:.3f} °C")
+</textarea></div>
+<p>El balance se cumple hasta el redondeo: los nodos fantasma, con la regla del trapecio, conservan exactamente el calor que entra o sale por las fronteras. La superficie se enfría unos 0.7 °C y el fondo, a 50 m, solo 0.2 °C: el tiempo de difusión \(H^2/\kappa\) es de unos 29 días, y en 10 días el enfriamiento todavía no se ha repartido en toda la columna.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Cushman-Roisin, B. y Beckers, J.-M. (2011). <em>Introduction to Geophysical Fluid Dynamics: Physical and Numerical Aspects</em>, 2.ª ed. Academic Press, Waltham. Cap. 5.</li>
+  <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations</em>. SIAM, Filadelfia. Caps. 1, 2 y 9.</li>
+  <li>Morton, K. W. y Mayers, D. F. (2005). <em>Numerical Solution of Partial Differential Equations: An Introduction</em>, 2.ª ed. Cambridge University Press, Cambridge. Caps. 2 y 3.</li>
+</ul>
+<p class="nota">Peaceman y Rachford (1955) y Crank y Nicolson (1947) se citan a través de Morton y Mayers (2005, pp. 29 y 65). LeVeque (2007, p. 199) atribuye el esquema ADI a Douglas y Rachford; la forma de sus ecuaciones 9.38-9.39 es la de Peaceman y Rachford.</p>
+
+<div class="pie-mod"><a href="m03-edp.html">← 03 · Ecuaciones en derivadas parciales</a><a href="m05-sistemas.html">05 · Sistemas algebraicos →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-calor canvas');
+  const sth = document.getElementById('dc-th'), smu = document.getElementById('dc-mu'), st = document.getElementById('dc-t');
+  const J = 20, dx = 1 / J, x = [];
+  for (let j = 0; j <= J; j++) x.push(j * dx);
+  const tri = (xx) => (xx <= 0.5 ? 2 * xx : 2 - 2 * xx);
+  const thetas = [0, 0.5, 1], nombres = ['explícito (θ = 0)', 'Crank-Nicolson (θ = ½)', 'implícito (θ = 1)'];
+  function exacta(xx, t) {
+    let s = 0;
+    for (let m = 1; m < 400; m += 2) s += 8 / (m * Math.PI) ** 2 * Math.sin(m * Math.PI / 2) * Math.exp(-((m * Math.PI) ** 2) * t) * Math.sin(m * Math.PI * xx);
+    return s;
+  }
+  function paso(U, mu, th) {
+    const m = J - 1, a = -th * mu, b = 1 + 2 * th * mu, r = new Array(m);
+    for (let i = 1; i <= m; i++) r[i - 1] = U[i] + (1 - th) * mu * (U[i + 1] - 2 * U[i] + U[i - 1]);
+    if (th === 0) { for (let i = 1; i <= m; i++) U[i] = r[i - 1]; return; }
+    const e = new Array(m), f = new Array(m);             // algoritmo de Thomas
+    e[0] = -a / b; f[0] = r[0] / b;
+    for (let i = 1; i < m; i++) { const d = b + a * e[i - 1]; e[i] = -a / d; f[i] = (r[i] - a * f[i - 1]) / d; }
+    U[m] = f[m - 1];
+    for (let i = m - 2; i >= 0; i--) U[i + 1] = f[i] + e[i] * U[i + 2];
+  }
+  function dibujar() {
+    const th = thetas[+sth.value], mu = Math.pow(10, +smu.value), dt = mu * dx * dx;
+    const n = Math.round(+st.value / dt), t = n * dt;
+    document.getElementById('dc-th-v').textContent = nombres[+sth.value];
+    document.getElementById('dc-mu-v').textContent = mu.toFixed(3);
+    document.getElementById('dc-t-v').textContent = t.toFixed(4) + ' (' + n + ' pasos)';
+    const U = x.map(tri);
+    for (let k = 0; k < n && k < 5000; k++) paso(U, mu, th);
+    const ue = x.map((xx) => exacta(xx, t));
+    const xf = [], uf = [];
+    for (let i = 0; i <= 200; i++) { xf.push(i / 200); uf.push(exacta(i / 200, t)); }
+    let err = 0;
+    for (let j = 0; j <= J; j++) err = Math.max(err, Math.abs(U[j] - ue[j]));
+    Curso.graf(cv, [
+      { x: xf, y: uf, nombre: 'exacta', color: 2, guiones: [5, 4] },
+      { x, y: U, nombre: 'numérica', color: 0, puntos: 3 },
+    ], { xlim: [0, 1], ylim: [-0.6, 1.1], xlab: 'x', ylab: 'u', aspecto: 0.46 });
+    const est = th === 0 && mu > 0.5 ? '  (μ > 1/2: inestable)' : '';
+    document.getElementById('dc-lect').textContent = `Δt = ${dt.toExponential(2)}   error máximo = ${err > 1e3 ? err.toExponential(2) : err.toFixed(4)}${est}`;
+  }
+  [sth, smu, st].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

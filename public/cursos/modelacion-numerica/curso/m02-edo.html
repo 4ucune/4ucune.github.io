@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · Ecuaciones diferenciales ordinarias · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">02 · Ecuaciones diferenciales ordinarias</div>
+  <ol>
+    <li><a href="#intro">Por qué empezar por las EDO</a></li>
+    <li><a href="#metodos">Métodos de un paso y multipaso</a></li>
+    <li><a href="#error">Error local, error global y orden</a></li>
+    <li><a href="#adaptativo">Paso adaptativo</a></li>
+    <li><a href="#estabilidad">Estabilidad absoluta</a></li>
+    <li><a href="#rigidez">Rigidez y métodos implícitos</a></li>
+    <li><a href="#invariantes">Oscilaciones e invariantes</a></li>
+    <li><a href="#frontera">Problemas de frontera</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 02</span><h1 id="intro">Ecuaciones diferenciales ordinarias</h1></div>
+
+<p class="lead">Casi todos los modelos de este curso, después de discretizar el espacio, se convierten en un sistema enorme de ecuaciones diferenciales ordinarias en el tiempo (el método de líneas del módulo 03). Por eso conviene entender primero, con una sola ecuación o con dos, qué hace un integrador temporal: con qué orden se equivoca, cuándo explota aunque la solución verdadera sea tranquila, por qué un problema con escalas de tiempo muy distintas obliga a usar métodos implícitos, y qué pasa con la energía de un oscilador cuando se integra durante mucho tiempo. El módulo termina con los problemas de frontera, donde las condiciones no están todas en el instante inicial.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Escribir e implementar los métodos de Euler, Euler implícito, trapecio, Runge-Kutta y Adams.</li>
+  <li>Distinguir el error de truncamiento local del error global y medir el orden observado de un método.</li>
+  <li>Calcular la función de estabilidad de un método, dibujar su región de estabilidad absoluta y elegir un paso estable.</li>
+  <li>Reconocer un problema rígido y explicar por qué conviene un método A-estable o L-estable.</li>
+  <li>Predecir cómo cambia la energía de un oscilador con cada método y qué ofrece un integrador simpléctico.</li>
+  <li>Resolver un problema de frontera por disparo y por diferencias finitas con Newton.</li>
+</ul>
+<p>Prerrequisitos: los <a href="m00-modelacion.html">módulos 00</a> y <a href="m01-herramientas.html">01</a> (normas, autovalores, la cuenta con \(e^{ikx}\)).</p>
+</div>
+
+<h2 id="metodos">Métodos de un paso y multipaso</h2>
+<p>Se busca la solución de un <strong>problema de valor inicial</strong> \(u'(t) = f(u(t), t)\), \(u(0) = \eta\), donde \(u\) puede ser un escalar o un vector. Con paso de tiempo \(k\), \(t_n = nk\), se calculan aproximaciones \(U^n \approx u(t_n)\) avanzando en el tiempo. LeVeque (2007) usa \(k\) para el paso de tiempo y reserva \(h\) para el espacio; aquí se sigue esa convención (sec. 5.3, p. 120).</p>
+<p>Los métodos más simples reemplazan la derivada por una diferencia (LeVeque, 2007, ecs. 5.19-5.25, pp. 120-121):</p>
+<ul>
+  <li><strong>Euler (explícito):</strong> \(U^{n+1} = U^n + kf(U^n, t_n)\). Primer orden.</li>
+  <li><strong>Euler implícito:</strong> \(U^{n+1} = U^n + kf(U^{n+1}, t_{n+1})\). Primer orden. Hay que resolver una ecuación, en general no lineal, para \(U^{n+1}\) en cada paso; por eso se llama <em>implícito</em> (p. 121).</li>
+  <li><strong>Trapecio:</strong> \(U^{n+1} = U^n + \tfrac{k}{2}\big[f(U^n, t_n) + f(U^{n+1}, t_{n+1})\big]\). Implícito, segundo orden.</li>
+  <li><strong>Punto medio o leapfrog:</strong> \(U^{n+1} = U^{n-1} + 2kf(U^n, t_n)\). Explícito, de dos pasos, segundo orden.</li>
+</ul>
+<p>Para subir el orden hay dos caminos. Los <strong>métodos de Runge-Kutta</strong> son de un paso pero evalúan \(f\) en varias <em>etapas</em> intermedias dentro de cada paso. El de dos etapas da un paso de Euler hasta la mitad del intervalo y usa la pendiente que encuentra allí (ec. 5.30, p. 124):</p>
+$$U^* = U^n + \tfrac{k}{2}f(U^n), \qquad U^{n+1} = U^n + kf(U^*).$$
+<p>El clásico de cuatro etapas y cuarto orden (ec. 5.33, p. 126) promedia cuatro pendientes con pesos \(\tfrac16, \tfrac26, \tfrac26, \tfrac16\); si \(f\) no depende de \(u\), se reduce a la regla de Simpson del módulo 01. Los <strong>métodos multipaso lineales</strong> reutilizan los valores de \(f\) de pasos anteriores (ec. 5.44, p. 131). Los de <strong>Adams</strong> integran desde \(t_{n+r-1}\) hasta \(t_{n+r}\) el polinomio que interpola los valores anteriores de \(f\) (ecs. 5.46-5.47, p. 131), lo que liga este módulo con la interpolación y la cuadratura del anterior. Los explícitos son los de Adams-Bashforth; los implícitos, de un orden más con el mismo número de pasos, los de Adams-Moulton (tablas en p. 132). El de Adams-Bashforth de dos pasos es</p>
+$$U^{n+2} = U^{n+1} + \tfrac{k}{2}\big[3f(U^{n+1}) - f(U^n)\big].$$
+<p>Un método multipaso necesita valores iniciales que el problema no da, y se arranca con un método de un paso. Un <strong>predictor-corrector</strong> combina un Adams-Bashforth, que predice \(\hat U^{n+1}\), con el Adams-Moulton del mismo orden evaluado en esa predicción, que corrige. Con Euler y el trapecio se obtiene (LeVeque, 2007, ec. 5.53, p. 135)</p>
+$$\hat U^{n+1} = U^n + kf(U^n), \qquad U^{n+1} = U^n + \tfrac{k}{2}\big[f(U^n) + f(\hat U^{n+1})\big],$$
+<p>que es explícito, de segundo orden, y se conoce también como método de Heun.</p>
+
+<h2 id="error">Error local, error global y orden</h2>
+<p>El <strong>error de truncamiento local</strong> se calcula escribiendo el método en la forma que imita la derivada, insertando la solución exacta y desarrollando en serie de Taylor (LeVeque, 2007, sec. 5.4, pp. 121-122). Para el punto medio, \(\tau^n = [u(t_{n+1}) - u(t_{n-1})]/(2k) - f(u(t_n)) = \tfrac16k^2u'''(t_n) + O(k^4)\): segundo orden (ejemplo 5.9, p. 122). Muchos textos de EDO usan otra definición, el error de un paso \(\mathcal{L}^n = k\,\tau^n\), y dicen que un método de orden \(p\) tiene un error local \(O(k^{p+1})\); con la convención de LeVeque, la que se usa también para las EDP, es \(O(k^p)\) (sec. 5.5, p. 122). Las dos dicen lo mismo, pero conviene saber cuál usa cada fuente.</p>
+<p>El <strong>error global</strong>, \(E^n = U^n - u(t_n)\), es lo que importa, y no es la suma de los errores locales: cada error cometido se propaga en los pasos siguientes. Si el método es estable, en el sentido que se precisa en el módulo 06, el error global tiene el mismo orden que el local. El bloque mide el orden observado de seis métodos en el problema \(u' = \lambda(u - \cos t) - \sin t\), \(u(0) = 1\), cuya solución es \(u = \cos t\) para cualquier \(\lambda\) (LeVeque, 2007, ec. 7.2, p. 150). Aquí \(\lambda = -1\).</p>
+
+<div class="py" data-titulo="orden observado de seis métodos"><textarea>
+import numpy as np
+
+lam, T = -1.0, 2.0
+f = lambda u, t: lam*(u - np.cos(t)) - np.sin(t)
+# para los métodos implícitos se despeja U^{n+1}, porque f es lineal en u
+def integra(metodo, k):
+    n = int(round(T/k)); u, t = 1.0, 0.0
+    f_ant = None; nf = 0
+    for j in range(n):
+        t1 = t + k
+        if metodo == "Euler":
+            u = u + k*f(u, t); nf += 1
+        elif metodo == "Euler implícito":
+            u = (u + k*(-lam*np.cos(t1) - np.sin(t1)))/(1 - k*lam); nf += 1
+        elif metodo == "trapecio":
+            u = (u + k/2*(f(u, t) - lam*np.cos(t1) - np.sin(t1)))/(1 - k*lam/2); nf += 1
+        elif metodo == "RK2":
+            us = u + k/2*f(u, t); u = u + k*f(us, t + k/2); nf += 2
+        elif metodo == "RK4":
+            k1 = f(u, t); k2 = f(u + k/2*k1, t + k/2); k3 = f(u + k/2*k2, t + k/2); k4 = f(u + k*k3, t1)
+            u = u + k/6*(k1 + 2*k2 + 2*k3 + k4); nf += 4
+        elif metodo == "Adams-Bashforth 2":
+            f_n = f(u, t); nf += 1
+            if f_ant is None:                     # arranque con RK2
+                us = u + k/2*f_n; u = u + k*f(us, t + k/2); nf += 1
+            else:
+                u = u + k/2*(3*f_n - f_ant)
+            f_ant = f_n
+        t = t1
+    return u, nf
+
+ks = [0.2, 0.1, 0.05, 0.025, 0.0125]
+print("método               error en t = 2 con k = 0.2 … 0.0125                   orden observado")
+for metodo in ("Euler", "Euler implícito", "trapecio", "RK2", "Adams-Bashforth 2", "RK4"):
+    e = np.array([abs(integra(metodo, k)[0] - np.cos(T)) for k in ks])
+    print(f"{metodo:18s} " + " ".join(f"{x:.2e}" for x in e), " ", np.round(np.log2(e[:-1]/e[1:]), 2))
+</textarea></div>
+<p>Los órdenes observados son 1 para los dos Euler, 2 para el trapecio, RK2 y Adams-Bashforth 2, y se acercan a 4 para RK4 (3.68, 3.87, 3.94). Con el paso más grande RK4 todavía no está en su rango asintótico. Con \(k = 0.0125\), RK4 da un error de \(1.7\times10^{-11}\) y Euler uno de \(1.1\times10^{-3}\).</p>
+<p>El orden no lo es todo: un paso de RK4 cuesta cuatro evaluaciones de \(f\), uno de Euler una. La comparación justa es el error frente al número de evaluaciones. El ejercicio 1 la hace, y RK4 gana por mucho siempre que se pida algo de precisión.</p>
+
+<h2 id="adaptativo">Paso adaptativo</h2>
+<p>Los programas modernos no usan un paso fijo: estiman el error en cada paso y ajustan \(k\) para mantenerlo cerca de una tolerancia. La forma más económica es un par <strong>encajado</strong> de Runge-Kutta: dos métodos de órdenes distintos que comparten las evaluaciones de \(f\) y solo difieren en cómo las combinan (LeVeque, 2007, sec. 5.7.1, ecs. 5.40-5.42, pp. 128-129). El más simple combina RK2 con Euler: con las mismas dos evaluaciones se obtienen \(U^{n+1}\) de segundo orden y \(\hat U^{n+1} = U^n + kf(U^n)\) de primero. La diferencia \(|U^{n+1} - \hat U^{n+1}|\) estima el error de un paso de Euler, que es \(O(k^2)\). Si supera la tolerancia, el paso se rechaza y se repite con un \(k\) menor; si no, se acepta y el próximo \(k\) se elige para que la estimación quede cerca de la tolerancia. Como avanza con el resultado de segundo orden, el error real suele ser menor que el estimado (<em>extrapolación local</em>, p. 129).</p>
+<p>El bloque lo aplica al problema anterior con \(\lambda = -50\) y \(u(0) = 1.5\): hay un transitorio rápido, que decae como \(e^{-50t}\), y después una solución suave, \(\cos t\).</p>
+
+<div class="py" data-titulo="paso adaptativo con un par encajado Euler/RK2"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+lam = -50.0
+f = lambda u, t: lam*(u - np.cos(t)) - np.sin(t)
+
+def adaptativo(tol, T=10.0, u0=1.5):
+    t, u, k = 0.0, u0, 1e-3
+    ts, ks, rechazos, nf = [t], [], 0, 0
+    while t < T - 1e-12:
+        k = min(k, T - t)
+        f1 = f(u, t); f2 = f(u + k/2*f1, t + k/2); nf += 2
+        u_rk2, u_euler = u + k*f2, u + k*f1
+        est = abs(u_rk2 - u_euler)                         # estimación del error de un paso
+        if est <= tol:
+            t, u = t + k, u_rk2; ts.append(t); ks.append(k)
+        else:
+            rechazos += 1
+        k *= min(2.0, max(0.2, 0.9*np.sqrt(tol/max(est, 1e-300))))   # el error de Euler escala como k²
+    return np.array(ts), np.array(ks), rechazos, nf, u
+
+fig, ax = plt.subplots(figsize=(7, 3.2))
+for tol in (1e-3, 1e-5):
+    ts, ks, rech, nf, u = adaptativo(tol)
+    ax.semilogy(ts[1:], ks, ".", ms=2, label=f"tolerancia {tol:g}")
+    print(f"tol = {tol:g}: {len(ks)} pasos aceptados, {rech} rechazados, {nf} evaluaciones de f, "
+          f"error final {abs(u - np.cos(10)):.1e}, mediana de k para t > 2: {np.median(ks[ts[1:] > 2]):.4f}")
+ax.axhline(2/abs(lam), color="k", lw=0.8, ls="--", label="2/|λ|")
+ax.set_xlabel("t"); ax.set_ylabel("paso k"); ax.legend(fontsize=8); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Al principio el paso es pequeño, como debe ser, porque el transitorio es rápido. Pero después, cuando la solución es \(\cos t\), un paso de 0.3 bastaría de sobra para seguirla, y sin embargo con tolerancia \(10^{-3}\) el paso se queda alrededor de 0.03, justo por debajo de la línea \(2/|\lambda| = 0.04\). El controlador no está limitado por la precisión sino por la estabilidad: si da un paso mayor, el error crece, la estimación lo detecta y el paso se rechaza. Es el primer síntoma de la <em>rigidez</em>, que se explica en las dos secciones siguientes.</p>
+
+<h2 id="estabilidad">Estabilidad absoluta</h2>
+<p>LeVeque (2007, ejemplos 7.1-7.3, pp. 149-151) muestra el problema con un ejemplo sorprendente. Con \(\lambda = -2100\), la solución sigue siendo \(\cos t\), el error de truncamiento local es el mismo que con \(\lambda = 0\), y Euler con \(k = 10^{-3}\) da un error de \(10^{77}\) en \(t = 2\). Con \(k = 8\times10^{-4}\) el error es de \(8\times10^{-8}\).</p>
+<p>La explicación está en la <strong>ecuación de prueba</strong> \(u' = \lambda u\), con \(\lambda\) complejo. Cada método de un paso aplicado a ella da \(U^{n+1} = R(z)\,U^n\), con \(z = k\lambda\). La función \(R(z)\) es la <strong>función de estabilidad</strong>, y el error que se cometa en un paso se multiplica por \(R(z)\) en cada paso siguiente. El método es <strong>absolutamente estable</strong> para los \(z\) con \(|R(z)| \le 1\), y ese conjunto del plano complejo es su <strong>región de estabilidad absoluta</strong> (LeVeque, 2007, sec. 7.2, pp. 151-152). Solo importa el producto \(z = k\lambda\), que es adimensional (p. 153). Para Euler, \(R(z) = 1 + z\), y la región es el disco de radio 1 centrado en \(-1\): con \(\lambda\) real negativo, el paso tiene que cumplir \(k \le 2/|\lambda|\). Con \(\lambda = -2100\), el límite es \(k = 9.52\times10^{-4}\) (p. 151).</p>
+<p>Las funciones de estabilidad de los métodos de la sección anterior son</p>
+$$R_{\text{Euler}} = 1 + z, \quad R_{\text{impl.}} = \frac{1}{1 - z}, \quad R_{\text{trap}} = \frac{1 + z/2}{1 - z/2}, \quad R_{\text{RK2}} = 1 + z + \frac{z^2}{2}, \quad R_{\text{RK4}} = \sum_{j=0}^{4}\frac{z^j}{j!}.$$
+<p>Las de los Runge-Kutta explícitos son los primeros términos de la serie de \(e^z\), que es la amplificación exacta en un paso. Para un sistema \(\mathbf{u}' = A\mathbf{u}\) diagonalizable, el razonamiento se aplica a cada autovalor de \(A\) (LeVeque, 2007, sec. 7.4, p. 156), y para uno no lineal, a los autovalores del jacobiano (p. 152). Ahí entra el módulo 01: la matriz de la difusión tiene autovalores reales de hasta \(-4/h^2\), y la de la advección, imaginarios puros.</p>
+
+<div class="py" data-titulo="regiones de estabilidad y la tabla 7.1 de LeVeque"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+x, y = np.meshgrid(np.linspace(-4.5, 2.5, 500), np.linspace(-3.5, 3.5, 500))
+z = x + 1j*y
+R = {"Euler": 1 + z, "RK2": 1 + z + z**2/2, "RK4": 1 + z + z**2/2 + z**3/6 + z**4/24,
+     "Euler implícito": 1/(1 - z), "trapecio": (1 + z/2)/(1 - z/2)}
+fig, ax = plt.subplots(figsize=(6.4, 4.8))
+for i, (nombre, r) in enumerate(R.items()):
+    ax.contour(x, y, abs(r), levels=[1], colors=[f"C{i}"], linestyles="-" if i < 3 else "--")
+    ax.plot([], [], f"C{i}", ls="-" if i < 3 else "--", label=nombre)
+ax.axhline(0, color="k", lw=0.5); ax.axvline(0, color="k", lw=0.5)
+ax.set_xlabel("Re z"); ax.set_ylabel("Im z"); ax.set_aspect("equal"); ax.legend(fontsize=8, loc="upper left")
+ax.set_title("borde |R(z)| = 1 (los explícitos son estables por dentro)", fontsize=9); plt.show()
+
+# Ejemplo 7.3 de LeVeque: u' = λ(u - cos t) - sin t con λ = -2100, Euler hasta t = 2
+lam = -2100.0
+print("límite de estabilidad 2/|λ| =", f"{2/abs(lam):.8f}")
+print("    k            pasos   error en t = 2")
+for k in (1e-3, 2/2048, 2/2112, 8e-4, 4e-4):
+    n = int(round(2/k)); u, t = 1.0, 0.0
+    for j in range(n):
+        u = u + k*(lam*(u - np.cos(t)) - np.sin(t)); t += k
+    print(f"{k:.7f}   {n:6d}   {abs(u - np.cos(2.0)):.6e}")
+</textarea></div>
+<p>En la figura, las regiones de Euler, RK2 y RK4 son las zonas encerradas por las curvas continuas, y crecen con el orden: sobre el eje real negativo llegan a −2, −2 y −2.79. Las de Euler implícito y del trapecio son las zonas <em>exteriores</em> a sus curvas, e incluyen todo el semiplano izquierdo (el borde del trapecio es el eje imaginario). En la tabla, con \(k\) por encima de 0.000952 el error es astronómico, y por debajo es del orden de \(10^{-7}\). Para \(k = 10^{-3}\), \(8\times10^{-4}\) y \(4\times10^{-4}\) los errores coinciden con la tabla 7.1 de LeVeque (p. 151) en todas las cifras que imprime. Las filas intermedias de la tabla del libro usan pasos que no dividen exactamente el intervalo, y aquí se reemplazaron por \(k = 2/2048\) y \(2/2112\).</p>
+
+<h2 id="rigidez">Rigidez y métodos implícitos</h2>
+<p>Un problema es <strong>rígido</strong> cuando la solución que interesa es suave, pero \(|f'(u)|\), que mide lo rápido que cambia \(f\) al alejarse de esa solución, es mucho mayor que \(|u'(t)|\) (LeVeque, 2007, sec. 8.2, p. 169). En un sistema aparece cuando los autovalores del jacobiano abarcan escalas de tiempo muy distintas; el cociente entre el mayor y el menor en módulo se llama a veces <em>razón de rigidez</em> (ec. 8.3, p. 169), aunque no es un criterio definitivo. El problema numérico es que todo método explícito tiene una región de estabilidad acotada, y entonces el paso queda limitado por la escala más rápida aunque la solución ya no tenga nada rápido: el paso de estabilidad es mucho menor que el de precisión (pp. 168-169). Eso fue lo que se vio en el paso adaptativo. La difusión discretizada (módulos 03 y 04) es rígida por naturaleza, con autovalores entre \(-\pi^2\) y \(-4/h^2\).</p>
+<p>Los remedios son implícitos:</p>
+<ul>
+  <li>Un método es <strong>A-estable</strong> si su región de estabilidad contiene todo el semiplano izquierdo (LeVeque, 2007, def. 8.1, p. 171). Euler implícito y el trapecio lo son. Según la segunda barrera de Dahlquist, un método multipaso lineal A-estable tiene a lo sumo orden 2, y el trapecio es el de menor error entre ellos (p. 171).</li>
+  <li>Un método de un paso es <strong>L-estable</strong> si además \(|R(z)| \to 0\) cuando \(z \to \infty\) (def. 8.2, p. 172). Euler implícito lo es; el trapecio no, porque \(R_{\text{trap}} \to -1\). Con un paso mucho mayor que la escala rápida, el trapecio no amortigua los transitorios: los invierte de signo en cada paso.</li>
+  <li>Las <strong>fórmulas de diferenciación hacia atrás</strong> (BDF) aproximan la derivada en \(t_{n+r}\) con valores anteriores de la solución y tienen el infinito en el interior de su región de estabilidad; la de dos pasos es \(3U^{n+2} - 4U^{n+1} + U^n = 2kf(U^{n+2})\) (sec. 8.4, p. 173). Son la base de los integradores de problemas rígidos, como el que se usó para la placa del módulo 00.</li>
+</ul>
+<p>El ejemplo 8.3 de LeVeque (pp. 172-173) toma \(\lambda = -10^6\). En el caso 1, \(u(0) = 1\) y no hay transitorio. En el caso 2, \(u(0) = 1.5\), y hay un transitorio de duración \(10^{-6}\).</p>
+
+<div class="py" data-titulo="Euler implícito frente al trapecio en un problema rígido"><textarea>
+import numpy as np
+
+lam = -1e6
+def avanzar(metodo, u0, k, T=3.0):
+    n = int(T/k + 1e-9); u, t = u0, 0.0
+    for j in range(n):
+        t1 = t + k
+        if metodo == "Euler implícito":
+            u = (u + k*(-lam*np.cos(t1) - np.sin(t1)))/(1 - k*lam)
+        else:   # trapecio
+            u = (u + k/2*(lam*(u - np.cos(t)) - np.sin(t) - lam*np.cos(t1) - np.sin(t1)))/(1 - k*lam/2)
+        t = t1
+    return u, t
+
+print("caso   k     t final   error Euler impl.   error trapecio   (error respecto de cos 3)")
+for caso, u0 in ((1, 1.0), (2, 1.5)):
+    for k in (0.4, 0.2, 0.1):
+        ub, tf = avanzar("Euler implícito", u0, k); ut, _ = avanzar("trapecio", u0, k)
+        print(f"  {caso}   {k}    {tf:.2f}       {abs(ub - np.cos(3)):.4e}         {abs(ut - np.cos(3)):.4e}")
+print("\nR del trapecio con z = kλ = -10^5:", (1 - 1e5/2)/(1 + 1e5/2), "   R de Euler implícito:", 1/(1 + 1e5))
+</textarea></div>
+<p>En el caso 1 los dos métodos funcionan, y el trapecio es más preciso por ser de segundo orden: \(4.7\times10^{-10}\) frente a \(9.8\times10^{-8}\) con \(k = 0.2\). En el caso 2, Euler implícito da exactamente los mismos errores que en el caso 1, porque elimina el transitorio en el primer paso (\(R \approx 10^{-6}\)); el trapecio arrastra un error de 0.5 hasta el final, porque \(R = -0.99996\) y la desviación inicial solo cambia de signo en cada paso. Con \(k = 0.2\) y \(0.1\) los resultados coinciden con la tabla 8.1 de LeVeque (p. 172) en todas sus cifras.</p>
+<p class="nota">La fila \(k = 0.4\) de la tabla 8.1 de LeVeque (p. 172) no mide el error del método. Como \(3/0.4 = 7.5\), siete pasos llegan a \(t = 2.8\), y el error tabulado es la distancia entre la solución en \(t = 2.8\) y \(\cos 3\): por eso es el mismo, 4.7770e−02, para los dos métodos en el caso 1. El bloque reproduce esa fila con ese mismo criterio.</p>
+
+<h2 id="invariantes">Oscilaciones e invariantes</h2>
+<p>Una partícula que se mueve libremente en un sistema en rotación, como una masa de agua en el océano sin viento ni fricción, describe una <strong>oscilación inercial</strong>:</p>
+$$\frac{du}{dt} - fv = 0, \qquad \frac{dv}{dt} + fu = 0,$$
+<p>donde \(f\) es el parámetro de Coriolis (Cushman-Roisin y Beckers, 2011, ecs. 2.23, p. 50). La velocidad gira con frecuencia \(f\) y su módulo, y con él la energía cinética, se conserva. Con \(\psi = u + iv\) el sistema es la <strong>ecuación de oscilación</strong> \(d\psi/dt = -if\psi\), el prototipo de los sistemas no disipativos (Durran, 2010, ec. 2.19, p. 42). Los autovalores son imaginarios puros, \(z = \mp ifk\), y el comportamiento de cada método depende de qué hace \(|R|\) sobre el eje imaginario:</p>
+<ul>
+  <li><strong>Euler explícito.</strong> \(|R(i\omega k)|^2 = 1 + (fk)^2 \gt 1\) para cualquier paso: la energía crece como \((1 + f^2k^2)^n\) (Cushman-Roisin y Beckers, 2011, ec. 2.29, p. 52). Cushman-Roisin y Beckers interpretan el error de truncamiento como una <em>antifricción</em> (p. 52). El método es inestable en el sentido estricto aunque sea convergente cuando \(k \to 0\) (pp. 55-56).</li>
+  <li><strong>Euler implícito.</strong> La energía decrece como \((1 + f^2k^2)^{-n}\) (ec. 2.31, p. 53): estable, pero "demasiado estable".</li>
+  <li><strong>Trapecio</strong> (semiimplícito, \(\theta = \tfrac12\) en la familia ec. 2.32). Conserva la energía exactamente (ec. 2.33, p. 53), pero gira con una frecuencia \(\tilde f = \tfrac1k\arctan\!\big[fk/(1 - f^2k^2/4)\big] \approx f\big(1 - \tfrac{f^2k^2}{12}\big)\) (ec. 2.34, p. 53): un error de fase.</li>
+  <li><strong>Leapfrog.</strong> Tiene dos raíces, \(A_\pm = -ifk \pm \sqrt{1 - f^2k^2}\) (Durran, 2010, ec. 2.59, p. 59). Si \(|fk| \lt 1\) las dos tienen módulo 1: no amplifica. Pero la segunda es un <em>modo computacional</em> que cambia de signo en cada paso, sin equivalente físico, y que se excita con el error del paso de arranque (p. 60). En los modelos atmosféricos y oceánicos se controla con el filtro de Robert-Asselin, a costa de bajar el método a primer orden (ec. 2.65, p. 64).</li>
+</ul>
+<p><strong>Integradores simplécticos.</strong> Un sistema hamiltoniano, como el oscilador o el péndulo, tiene dos propiedades: conserva el hamiltoniano (la energía) y su flujo conserva el área en el plano de fases (Hairer et al., 1993, sec. II.16, ecs. 16.1-16.2, p. 312). Un método que conserva el área se llama <strong>simpléctico</strong>. Hairer et al. comparan cuatro métodos en el oscilador armónico: Euler explícito, Euler implícito, Runge-Kutta de orden 2 y la regla del punto medio implícita; solo el último conserva el área, y en ese ejemplo también la energía (ej. 16.1, fig. 16.1, pp. 312-313). En un problema no lineal, el péndulo, la energía de la regla del punto medio no se conserva exactamente pero su error se mantiene acotado durante miles de períodos, mientras que el Runge-Kutta de orden 2 deriva (ej. 16.2, fig. 16.2, pp. 313-314).</p>
+<p>El integrador simpléctico más sencillo es explícito: se avanza \(u\) con el \(v\) viejo y luego \(v\) con el \(u\) nuevo,</p>
+$$u^{n+1} = u^n + kf\,v^n, \qquad v^{n+1} = v^n - kf\,u^{n+1}.$$
+<p>Es el <em>Euler simpléctico</em>, que en oceanografía se conoce como esquema <em>adelante-atrás</em> (Cushman-Roisin y Beckers, 2011, ecs. 9.54, p. 268). Su matriz de amplificación es \(\begin{pmatrix}1 & s\\ -s & 1 - s^2\end{pmatrix}\), con \(s = fk\), y su determinante es 1: conserva el área. No conserva \(u^2 + v^2\), pero sí la cantidad vecina \(u^2 + v^2 + s\,uv\), y por eso la energía oscila alrededor del valor correcto sin derivar, para \(|s| \lt 2\). El ejercicio 3 lo demuestra.</p>
+
+<div class="py" data-titulo="energía de una oscilación inercial con cinco métodos"><textarea>
+import numpy as np
+
+f0 = 1e-4                                   # s⁻¹, latitud media
+periodo = 2*np.pi/f0
+print("f·k     método                energía final / inicial tras 10 períodos   fórmula")
+for fk in (0.05, 0.005):
+    k = fk/f0; n = int(round(10*periodo/k))
+    for th, nombre in ((0, "Euler explícito"), (1, "Euler implícito"), (0.5, "trapecio")):
+        u, v = 1.0, 0.0
+        M = np.array([[1, -th*fk], [th*fk, 1]])
+        for j in range(n):
+            u, v = np.linalg.solve(M, [u + (1 - th)*fk*v, v - (1 - th)*fk*u])
+        teo = ((1 + (1 - th)**2*fk**2)/(1 + th**2*fk**2))**n     # ec. 2.33 de Cushman-Roisin y Beckers
+        print(f"{fk:<6}  {nombre:20s}  {u*u + v*v:.6f}                                   {teo:.6f}")
+    u, v = 1.0, 0.0; E = []
+    for j in range(n):
+        u = u + fk*v; v = v - fk*u; E.append(u*u + v*v)
+    print(f"{fk:<6}  {'Euler simpléctico':20s}  {u*u + v*v:.6f}  (entre {min(E):.4f} y {max(E):.4f})")
+    x = np.array([1.0, 0.0]); F = lambda x: np.array([fk*x[1], -fk*x[0]])   # RK4 con el paso en unidades de 1/f
+    for j in range(n):
+        k1 = F(x); k2 = F(x + k1/2); k3 = F(x + k2/2); k4 = F(x + k3); x = x + (k1 + 2*k2 + 2*k3 + k4)/6
+    print(f"{fk:<6}  {'RK4':20s}  {x @ x:.8f}")
+print("\nfrecuencia del trapecio (ec. 2.34) y su aproximación 1 - (fk)²/12:")
+for s in (0.05, 0.5, 1.0):
+    print(f"f·k = {s}: f~/f = {np.arctan(s/(1 - s*s/4))/s:.6f}   aproximación = {1 - s*s/12:.6f}")
+</textarea></div>
+<p>Con \(fk = 0.05\), unos 126 pasos por período, Euler explícito multiplica la energía por 23 en diez períodos, y Euler implícito la reduce a 0.043; los dos valores coinciden con la fórmula 2.33. El trapecio la conserva hasta el redondeo. El Euler simpléctico no la conserva paso a paso, pero la deja oscilar entre 0.976 y 1.026 sin derivar. RK4 pierde \(3\times10^{-7}\): muy poco, pero es una pérdida sistemática que crece con el tiempo de integración, como la del Runge-Kutta de la figura 16.2 de Hairer et al. Con un paso diez veces menor, Euler explícito todavía gana un 37 % de energía. El error de fase del trapecio es de 0.02 % con \(fk = 0.05\) y de 7 % con \(fk = 1\). La demostración permite ver las trayectorias en el plano \((u, v)\), lo que Cushman-Roisin y Beckers llaman hodógrafa (fig. 2-11, p. 57).</p>
+
+<div class="demo" id="demo-inercial">
+  <div class="t">Hodógrafa de una oscilación inercial durante 10 períodos</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>método <input type="range" id="di-m" min="0" max="4" step="1" value="0"> <span id="di-m-v"></span></label>
+    <label>f·k <input type="range" id="di-s" min="0.01" max="1.2" step="0.01" value="0.1"> <span id="di-s-v"></span></label>
+  </div>
+  <div class="lect" id="di-lect"></div>
+</div>
+
+<h2 id="frontera">Problemas de frontera</h2>
+<p>En un <strong>problema de frontera</strong> las condiciones están repartidas entre los dos extremos del intervalo. LeVeque (2007, sec. 2.16, pp. 37-40) usa el péndulo, \(\theta''(t) = -\sin\theta(t)\) (ec. 2.75, con \(g/L = 1\)), con la pregunta: ¿con qué velocidad inicial hay que lanzarlo desde \(\theta(0) = \alpha\) para que esté en \(\theta(T) = \beta\) en el instante \(T\)? (ec. 2.77, p. 38). Con \(T = 2\pi\) y \(\alpha = \beta = 0.7\), el problema linealizado, \(\theta'' = -\theta\), tiene infinitas soluciones, porque todas las soluciones lineales tienen período \(2\pi\); el no lineal tiene una solución aislada cerca de la que parte casi en reposo (pp. 39-40).</p>
+<p>Hay dos maneras de resolverlo:</p>
+<ul>
+  <li><strong>Disparo.</strong> Se convierte en un problema de valor inicial con una velocidad inicial \(s\) desconocida, se integra hasta \(T\) y se ajusta \(s\) hasta que \(\theta(T; s) = \beta\). Es una ecuación escalar \(g(s) = \theta(T; s) - \beta = 0\), que se resuelve, por ejemplo, con el método de la secante. El nombre viene de apuntar un proyectil a un blanco (p. 38).</li>
+  <li><strong>Diferencias finitas.</strong> Se discretiza la ecuación en toda la malla a la vez: \(h^{-2}(\theta_{i-1} - 2\theta_i + \theta_{i+1}) + \sin\theta_i = 0\), \(i = 1, \dots, m\) (ec. 2.78, p. 38). Es un sistema no lineal \(G(\theta) = 0\) que se resuelve con Newton: en cada iteración se resuelve \(J\,\delta = -G\), con un jacobiano tridiagonal cuya diagonal es \(-2/h^2 + \cos\theta_i\) (ecs. 2.80-2.82, p. 39). El módulo 05 trata Newton en detalle.</li>
+</ul>
+
+<div class="py" data-titulo="el péndulo como problema de frontera: Newton y disparo"><textarea>
+import numpy as np
+from scipy.integrate import solve_ivp
+
+T, alfa, beta = 2*np.pi, 0.7, 0.7
+
+# 1) Diferencias finitas + Newton (LeVeque 2007, ecs. 2.78-2.82)
+m = 79; h = T/(m + 1); t = np.linspace(0, T, m + 2)
+th = 0.7*np.cos(t[1:-1]) + 0.5*np.sin(t[1:-1])       # solución linealizada con θ'(0) = 0.5 como inicio
+print("Newton:  iteración   ‖δ‖∞")
+for it in range(6):
+    thf = np.concatenate(([alfa], th, [beta]))
+    G = (thf[:-2] - 2*thf[1:-1] + thf[2:])/h**2 + np.sin(th)
+    J = np.diag(-2/h**2 + np.cos(th)) + np.diag(np.ones(m - 1)/h**2, 1) + np.diag(np.ones(m - 1)/h**2, -1)
+    delta = np.linalg.solve(J, -G); th = th + delta
+    print(f"            {it}       {np.max(abs(delta)):.4e}")
+thf = np.concatenate(([alfa], th, [beta]))
+pend_fd = (-3*thf[0] + 4*thf[1] - thf[2])/(2*h)      # θ'(0) con una diferencia de segundo orden
+
+# 2) Disparo con la secante
+def g(s):
+    sol = solve_ivp(lambda t, y: [y[1], -np.sin(y[0])], (0, T), [alfa, s], rtol=1e-11, atol=1e-12)
+    return sol.y[0, -1] - beta
+s0, s1 = 0.5, 0.0
+g0, g1 = g(s0), g(s1)
+print("\ndisparo:  iteración   s = θ'(0)           θ(T) - β")
+for it in range(8):
+    s0, g0, s1 = s1, g1, s1 - g1*(s1 - s0)/(g1 - g0)
+    g1 = g(s1)
+    print(f"             {it}      {s1:.10f}     {g1:+.2e}")
+    if abs(g1) < 1e-11:
+        break
+print(f"\nθ'(0): disparo {s1:.6f};  diferencias finitas (m = {m}) {pend_fd:.6f}")
+</textarea></div>
+<p>Newton converge de forma cuadrática: los cambios son \(3.3\times10^{-1}\), \(1.8\times10^{-1}\), \(3.1\times10^{-2}\), \(2.4\times10^{-4}\) y \(1.5\times10^{-8}\), y luego el redondeo. Con \(m = 79\) puntos interiores coinciden con la primera columna de la tabla 2.1 de LeVeque (p. 40). El disparo converge en cuatro iteraciones de la secante a \(\theta'(0) = -0.06455\): el péndulo parte casi en reposo, como anticipa LeVeque. La estimación de diferencias finitas, −0.06422, difiere en la tercera cifra porque tiene el error de truncamiento de la malla (\(h = 0.079\)).</p>
+<p>El disparo es sencillo y aprovecha los integradores de paso adaptativo, pero falla cuando el problema de valor inicial es sensible: si pequeños cambios en \(s\) producen enormes cambios en \(\theta(T)\), la ecuación \(g(s) = 0\) está mal condicionada. Las diferencias finitas tratan todo el intervalo a la vez y no tienen ese problema, y son el camino que siguen los módulos 04 y 05.</p>
+
+<div class="quiz">
+  <div class="q">Se integra la difusión discretizada (autovalores entre −π² y −4/h²) con RK4. Si se divide h por dos, el paso de tiempo máximo estable…</div>
+  <button data-fb="El límite lo pone el autovalor de mayor módulo, −4/h², no el más suave.">no cambia</button>
+  <button data-fb="El autovalor máximo crece como 1/h², no como 1/h.">se divide por dos</button>
+  <button data-ok data-fb="kλ tiene que quedar dentro de la región, |kλ_max| ≤ 2.79 para RK4; como |λ_max| ≈ 4/h², k ≤ 0.7 h²: al dividir h por dos, k se divide por cuatro. Es la rigidez de la difusión.">se divide por cuatro</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Cuál de estos métodos conserva exactamente la energía de una oscilación inercial lineal?</div>
+  <button data-fb="Euler explícito la hace crecer como (1 + f²k²)ⁿ.">Euler explícito</button>
+  <button data-ok data-fb="Para el oscilador lineal el trapecio tiene |R| = 1 sobre el eje imaginario: conserva la amplitud y solo comete un error de fase.">el trapecio</button>
+  <button data-fb="RK4 pierde muy poca energía por paso, pero la pierde de forma sistemática.">RK4</button>
+</div>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Error frente a costo</span>
+<p>Con el problema del primer bloque (\(\lambda = -1\), \(T = 2\)), grafica el error de Euler, RK2 y RK4 en función del número de evaluaciones de \(f\). ¿Cuántas evaluaciones necesita cada método para un error de \(10^{-6}\)?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+lam, T = -1.0, 2.0
+f = lambda u, t: lam*(u - np.cos(t)) - np.sin(t)
+def corre(metodo, n):
+    k = T/n; u, t = 1.0, 0.0
+    for j in range(n):
+        if metodo == "Euler": u = u + k*f(u, t)
+        elif metodo == "RK2": u = u + k*f(u + k/2*f(u, t), t + k/2)
+        else:
+            k1 = f(u, t); k2 = f(u + k/2*k1, t + k/2); k3 = f(u + k/2*k2, t + k/2); k4 = f(u + k*k3, t + k)
+            u = u + k/6*(k1 + 2*k2 + 2*k3 + k4)
+        t += k
+    return abs(u - np.cos(T))
+etapas = {"Euler": 1, "RK2": 2, "RK4": 4}
+plt.figure(figsize=(6, 3.6))
+for metodo, s in etapas.items():
+    ns = np.unique(np.logspace(0.5, 5.3 if metodo == "Euler" else 3.5, 25).astype(int))
+    e = np.array([corre(metodo, n) for n in ns])
+    plt.loglog(s*ns, e, "o-", ms=3, label=metodo)
+    # evaluaciones para error 1e-6, interpolando en escala log
+    i = np.argmax(e < 1e-6)
+    print(f"{metodo}: ~{s*ns[i]} evaluaciones para error < 1e-6")
+plt.axhline(1e-6, color="k", lw=0.6); plt.xlabel("evaluaciones de f"); plt.ylabel("error"); plt.legend(); plt.show()
+</textarea></div>
+<p>Para un error de \(10^{-6}\), Euler necesita unas doscientas mil evaluaciones, RK2 alrededor de mil y RK4 menos de treinta. A igualdad de costo, el método de orden alto gana por órdenes de magnitud, y la ventaja crece cuanto más precisión se pide. La excepción son los problemas rígidos, donde manda la estabilidad.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La región de estabilidad del leapfrog</span>
+<p>Aplica el leapfrog a \(u' = \lambda u\) y demuestra que sus dos raíces son \(A = z \pm\sqrt{1 + z^2}\), \(z = k\lambda\). Con \(\lambda\) real negativo, ¿hay algún paso estable? ¿Y con \(\lambda = i\omega\)?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(U^n = A^n\), \(A^2 = 1 + 2zA\), es decir \(A^2 - 2zA - 1 = 0\), cuyas raíces son \(z \pm\sqrt{z^2 + 1}\). Su producto es \(-1\): si una tiene módulo menor que 1, la otra tiene módulo mayor. Para \(z\) real negativo, la raíz \(z - \sqrt{z^2 + 1}\) es menor que −1, así que el leapfrog es inestable para cualquier paso en un problema disipativo. Para \(z = i\omega k\) con \(|\omega k| \le 1\), \(\sqrt{1 - \omega^2k^2}\) es real y las dos raíces tienen módulo exactamente 1. La región de estabilidad del leapfrog es el segmento del eje imaginario entre \(-i\) e \(i\) (LeVeque, 2007, fig. 7.1d, p. 152): sirve para ondas y oscilaciones, no para difusión. En sentido estricto, con \(|\omega k| = 1\) las raíces coinciden y la solución crece linealmente (Durran, 2010, p. 60).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Lo que conserva el Euler simpléctico</span>
+<p>Para \(u^{n+1} = u^n + sv^n\), \(v^{n+1} = v^n - su^{n+1}\), demuestra que el determinante de la matriz de amplificación es 1 y que \(Q = u^2 + v^2 + s\,uv\) se conserva exactamente. ¿Para qué valores de \(s\) la solución está acotada?</p>
+<details><summary>Ver solución</summary>
+<p>Sustituyendo \(u^{n+1}\) en la segunda ecuación, \(v^{n+1} = -su^n + (1 - s^2)v^n\), y la matriz es \(\begin{pmatrix}1 & s\\ -s & 1 - s^2\end{pmatrix}\), con determinante \(1 - s^2 + s^2 = 1\). La conservación de \(Q\) es un cálculo directo que hace SymPy. Los autovalores cumplen \(A^2 - (2 - s^2)A + 1 = 0\); su producto es 1, y son complejos conjugados de módulo 1 si \(|2 - s^2| \le 2\), es decir \(|s| \le 2\). Para \(|s| \lt 2\), \(Q\) es una forma cuadrática definida positiva, y como se conserva, \(u^2 + v^2\) queda acotado: la energía oscila pero no deriva. El simpléctico no es más preciso que el trapecio para el oscilador lineal, pero es explícito, y su propiedad se mantiene en problemas no lineales, donde el trapecio deja de conservar la energía exactamente.</p>
+<div class="py" data-titulo="solución, ejercicio 3"><textarea>
+import sympy as sp
+u, v, s = sp.symbols('u v s')
+u1 = u + s*v
+v1 = v - s*u1
+M = sp.Matrix([[sp.diff(u1, u), sp.diff(u1, v)], [sp.diff(v1, u), sp.diff(v1, v)]])
+print("matriz:", M.tolist(), "  determinante:", sp.simplify(M.det()))
+Q = lambda a, b: a**2 + b**2 + s*a*b
+print("Q(n+1) - Q(n) =", sp.expand(Q(u1, v1) - Q(u, v)))
+print("autovalores:", [sp.simplify(e) for e in M.eigenvals()])
+</textarea></div>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · El paso de tiempo de un modelo con difusión</span>
+<p>Un modelo resuelve la difusión vertical de temperatura en una columna de agua de 100 m con 200 capas, con una difusividad turbulenta de \(10^{-2}\) m² s⁻¹, y la integra con Euler explícito. ¿Cuál es el paso máximo estable? Si se quiere un paso de 10 minutos, ¿qué conviene hacer?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(\Delta z = 0.5\) m, el autovalor de mayor módulo de la difusión discretizada es \(\lambda \approx -4\kappa/\Delta z^2 = -0.16\) s⁻¹ (el módulo 01 lo dedujo para la segunda derivada; aquí se multiplica por \(\kappa\)). Euler exige \(k \le 2/|\lambda| = 12.5\) s. Un paso de 600 s está 48 veces por encima. Achicar el paso multiplicaría el costo por 48, aunque la temperatura cambie en escalas de horas: el problema es rígido. Lo que hacen los modelos oceánicos es tratar la difusión vertical de forma implícita (Euler implícito o Crank-Nicolson, que es el trapecio aplicado a la difusión), lo que exige resolver un sistema tridiagonal por columna en cada paso, un costo pequeño (módulos 04, 05 y 19). Entre los dos, Euler implícito es más robusto frente a transitorios bruscos, porque es L-estable.</p>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+kappa, H, N = 1e-2, 100.0, 200
+dz = H/N
+A = kappa*(np.diag(-2*np.ones(N)) + np.diag(np.ones(N - 1), 1) + np.diag(np.ones(N - 1), -1))/dz**2
+lam_max = np.min(np.linalg.eigvalsh(A))
+print(f"λ más negativo: {lam_max:.4f} s⁻¹  (aprox. -4κ/Δz² = {-4*kappa/dz**2:.4f})")
+print(f"paso máximo estable de Euler: {2/abs(lam_max):.2f} s;  600 s es {600/(2/abs(lam_max)):.0f} veces mayor")
+</textarea></div>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Cushman-Roisin, B. y Beckers, J.-M. (2011). <em>Introduction to Geophysical Fluid Dynamics: Physical and Numerical Aspects</em>, 2.ª ed. Academic Press, Waltham. Cap. 2.</li>
+  <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics: With Applications to Geophysics</em>, 2.ª ed. Springer, Nueva York. Cap. 2.</li>
+  <li>Hairer, E., Nørsett, S. P. y Wanner, G. (1993). <em>Solving Ordinary Differential Equations I: Nonstiff Problems</em>, 2.ª ed. Springer, Berlín. Sec. II.16.</li>
+  <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations</em>. SIAM, Filadelfia. Caps. 2, 5, 7 y 8.</li>
+</ul>
+<p class="nota">El par encajado Euler/RK2 con su regla de control del paso, el análisis del Euler simpléctico y su invariante, y la función de estabilidad de cada método se deducen en el módulo y los bloques los comprueban.</p>
+
+<div class="pie-mod"><a href="m01-herramientas.html">← 01 · Herramientas matemáticas para la modelación</a><a href="m03-edp.html">03 · Ecuaciones en derivadas parciales →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-inercial canvas');
+  const sm = document.getElementById('di-m'), ss = document.getElementById('di-s');
+  const nombres = ['Euler explícito', 'Euler implícito', 'trapecio', 'Euler simpléctico', 'RK4'];
+  function paso(m, s, u, v) {
+    if (m === 0) return [u + s * v, v - s * u];
+    if (m === 1) { const d = 1 + s * s; return [(u + s * v) / d, (v - s * u) / d]; }
+    if (m === 2) { const a = s / 2, d = 1 + a * a; const ru = u + a * v, rv = v - a * u; return [(ru + a * rv) / d, (rv - a * ru) / d]; }
+    if (m === 3) { const u1 = u + s * v; return [u1, v - s * u1]; }
+    const F = (x, y) => [s * y, -s * x];
+    const k1 = F(u, v), k2 = F(u + k1[0] / 2, v + k1[1] / 2), k3 = F(u + k2[0] / 2, v + k2[1] / 2), k4 = F(u + k3[0], v + k3[1]);
+    return [u + (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]) / 6, v + (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]) / 6];
+  }
+  function dibujar() {
+    const m = +sm.value, s = +ss.value;
+    document.getElementById('di-m-v').textContent = nombres[m];
+    document.getElementById('di-s-v').textContent = s.toFixed(2) + ` (${(2 * Math.PI / s).toFixed(0)} pasos por período)`;
+    const n = Math.round(10 * 2 * Math.PI / s);
+    let u = 1, v = 0; const U = [u], V = [v];
+    for (let j = 0; j < n; j++) { [u, v] = paso(m, s, u, v); if (!Number.isFinite(u) || Math.abs(u) > 1e6) break; U.push(u); V.push(v); }
+    const cx = [], cy = [];
+    for (let i = 0; i <= 200; i++) { cx.push(Math.cos(2 * Math.PI * i / 200)); cy.push(Math.sin(2 * Math.PI * i / 200)); }
+    Curso.graf(cv, [
+      { x: cx, y: cy, nombre: 'exacta', color: 2, guiones: [5, 4] },
+      { x: U, y: V, nombre: nombres[m], color: 0, ancho: 1.1 },
+    ], { xlim: [-2.2, 2.2], ylim: [-2.2, 2.2], xlab: 'u', ylab: 'v', aspecto: 0.48 });
+    const E = U[U.length - 1] ** 2 + V[V.length - 1] ** 2;
+    document.getElementById('di-lect').textContent = `energía final / inicial tras ${U.length - 1} pasos: ${E > 1e5 ? E.toExponential(2) : E.toPrecision(5)}`;
+  }
+  [sm, ss].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

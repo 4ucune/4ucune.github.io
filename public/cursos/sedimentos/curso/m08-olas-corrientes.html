@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 · Transporte por olas y corrientes · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">08 · Transporte por olas y corrientes</div>
+  <ol>
+    <li><a href="#intro">Las olas levantan, la corriente lleva</a></li>
+    <li><a href="#capa">La capa límite combinada</a></li>
+    <li><a href="#esfuerzo">El esfuerzo medio y el máximo</a></li>
+    <li><a href="#svr">Transporte total: Soulsby-van Rijn</a></li>
+    <li><a href="#energetica">El modelo energético de Bailard</a></li>
+    <li><a href="#forma">La forma de la ola: sesgo y asimetría</a></li>
+    <li><a href="#fase">Efectos de fase: SANTOSS</a></li>
+    <li><a href="#barras">La migración de las barras</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 08</span><h1 id="intro">Transporte por olas y corrientes</h1></div>
+
+<p class="lead">En la costa casi nunca actúa una sola fuerza. Las olas, con sus esfuerzos grandes y alternantes, levantan la arena; la corriente, más débil pero persistente, la lleva. Soulsby (1997, p. 182) lo resume así: las olas, con algo de ayuda de la corriente, ponen la arena en movimiento, y la corriente la transporta. Este módulo junta las piezas que dejaron abiertas los módulos 03, 05 y 06: cómo interactúan las dos capas límite, cuánto transporta la combinación, y por qué la forma de la ola, y no solo su tamaño, decide si una barra avanza hacia la playa o se aleja de ella.</p>
+
+<div class="caja"><span class="t">Para qué se usa</span>
+<p>Casi todos los cálculos de transporte en la costa y en la plataforma, como el de una playa, la entrada de un puerto o el relleno de un canal dragado en Buenaventura o en el canal de acceso de Bocas de Ceniza, tienen olas y corriente a la vez (Soulsby, 1997, p. 182). Y casi todos los modelos morfodinámicos, de XBeach a Delft3D (módulo 16), usan alguna de las fórmulas de este módulo o una variante de ellas.</p>
+</div>
+
+<div class="caja"><span class="t">Historia · de Bagnold a la playa</span>
+<p>El modelo de Bailard (1981), el más usado para la zona de rompientes durante dos décadas, nació de la idea "energética" de Bagnold (módulo 05): el trabajo que se gasta en transportar sedimento es una fracción fija de la energía que disipa el flujo. Inman y Bagnold la llevaron a las playas, Bowen la formuló con los momentos de la velocidad orbital, y Bailard la completó para un fondo inclinado con carga de fondo y suspensión (Soulsby, 1997, p. 181; Bailard, 1981, p. 10939). En los años noventa y dos mil, los túneles de oleaje de gran escala mostraron lo que esas fórmulas no ven: que en arenas finas el sedimento suspendido bajo la cresta puede caer después de que el flujo se invierte y viajar hacia el mar. De ahí salieron las fórmulas "semi-no estacionarias" como la de SANTOSS (van der A et al., 2013).</p>
+</div>
+
+<h2 id="capa">La capa límite combinada</h2>
+<p>Las olas y la corriente tienen escalas de tiempo muy distintas, y por eso sus capas límite son muy distintas. La corriente, casi permanente, desarrolla una capa límite que puede ocupar toda la columna de agua. La ola, que cambia de sentido cada pocos segundos, solo alcanza a formar una capa delgada, de centímetros, pegada al fondo (módulo 03). Dentro de esa capa los esfuerzos y la turbulencia vienen de las dos fuentes a la vez, y se combinan de forma no lineal (Grant y Madsen, 1979, p. 1798).</p>
+<p>El modelo de Grant y Madsen (1979) usa una viscosidad turbulenta que crece linealmente con la altura, \(\nu_t = \kappa u_* z\), pero con dos velocidades de corte distintas: dentro de la capa del oleaje, la del flujo combinado \(u_{*cw}\), y fuera de ella, la de la corriente sola \(u_{*c}\). Fuera de la capa del oleaje, el perfil de la corriente vuelve a ser logarítmico, pero con una <strong>rugosidad aparente</strong> \(k_{bc}\) mayor que la física \(k_b\): la corriente "siente" la turbulencia de la ola como si el fondo fuera más rugoso. Para olas fuertes sobre una corriente débil y un fondo liso en relación con la excursión orbital, \(k_{bc}/k_b\) puede llegar a cientos o miles (fig. 3 y tabla 1, p. 1804). Con eso explicaron una observación desconcertante: Forristall y otros habían deducido, con un perfil logarítmico simple, rugosidades de fondo de hasta 6 m sobre un fondo de fango durante una tormenta (citado por Grant y Madsen, 1979, p. 1804). No es que el fondo tuviera rugosidades de metros: era la ola.</p>
+<p>Fredsøe (1984) resolvió el mismo problema de otro modo: integró la ecuación de cantidad de movimiento en la capa del oleaje, suponiendo perfiles logarítmicos dentro y fuera de ella con pendientes distintas, y obtuvo una descripción continua desde la ola pura hasta la corriente pura (p. 1103). Soulsby comparó ocho modelos de este tipo, y las diferencias entre ellos son apreciables, sobre todo en el esfuerzo medio (fig. 17, p. 90).</p>
+
+<h2 id="esfuerzo">El esfuerzo medio y el máximo</h2>
+<p>Para el transporte interesan dos esfuerzos combinados, y cada uno sirve para algo distinto (Soulsby, 1997, p. 92):</p>
+<ul>
+<li>El <strong>esfuerzo medio</strong> en el ciclo de la ola, \(\tau_m\), que actúa en la dirección de la corriente. Controla la difusión del sedimento hacia la columna de agua y el perfil de la corriente.</li>
+<li>El <strong>esfuerzo máximo</strong> en el ciclo, \(\tau_{max}\). Decide si el grano se mueve y cuánto se arranca del fondo.</li>
+</ul>
+<p>Soulsby (1995a) ajustó una expresión paramétrica a 131 mediciones. La versión de dos coeficientes, DATA2, se ajusta a los datos casi tan bien como los mejores modelos teóricos, y es muy simple (ecs. 69-70, p. 92):</p>
+$$\tau_m = \tau_c\left[1 + 1.2\left(\frac{\tau_w}{\tau_c + \tau_w}\right)^{3.2}\right], \qquad \tau_{max} = \left[(\tau_m + \tau_w\cos\phi)^2 + (\tau_w\sin\phi)^2\right]^{1/2},$$
+<p>donde \(\tau_c\) y \(\tau_w\) son los esfuerzos que habría con la corriente sola y con la ola sola, y \(\phi\) es el ángulo entre ambas. La primera dice que la ola aumenta el esfuerzo medio de la corriente, como la rugosidad aparente de Grant y Madsen, hasta un 120 % cuando \(\tau_w\) domina. La segunda es una suma vectorial: en el instante de máxima velocidad orbital, el esfuerzo de la ola se suma al medio. Las mismas ecuaciones valen para el esfuerzo total y para el de piel; para el de piel se usa \(z_{0s} = d_{50}/12\) (p. 92). Con DATA2, \(\tau_w\) se calcula con el factor de fricción de la ec. 62a, \(f_w = 1.39(A/z_0)^{-0.52}\), y \(\tau_c\) con el coeficiente de arrastre logarítmico de la ec. 37.</p>
+
+<div class="quiz">
+  <div class="q">Para decidir si una arena se mueve bajo olas y corriente, ¿qué esfuerzo se compara con el crítico?</div>
+  <button data-fb="τm controla la difusión, pero no representa el pico que levanta el grano.">el esfuerzo medio τm</button>
+  <button data-ok data-fb="Soulsby (1997, p. 92): τmax para el umbral y el arrastre, τm para la difusión.">el esfuerzo máximo τmax</button>
+  <button data-fb="La suma aritmética sobreestima: el esfuerzo combinado no es la suma de los dos por separado.">la suma τc + τw</button>
+</div>
+
+<h2 id="svr">Transporte total: Soulsby-van Rijn</h2>
+<p>La fórmula de Soulsby-van Rijn es una extensión, para olas y corriente, de la fórmula simplificada de van Rijn para ríos (módulo 05). Toma la idea de Grass: la ola se suma a la corriente como una velocidad efectiva de agitación. Da el transporte total, de fondo más suspensión, en volumen por unidad de ancho (Soulsby, 1997, ecs. 136a-d, pp. 183-184):</p>
+$$q_t = A_s\,\bar U\left[\left(\bar U^2 + \frac{0.018}{C_D}U_{rms}^2\right)^{1/2} - \bar U_{cr}\right]^{2.4}(1 - 1.6\tan\beta),$$
+$$A_{sb} = \frac{0.005\,h\,(d_{50}/h)^{1.2}}{[(s-1)gd_{50}]^{1.2}}, \qquad A_{ss} = \frac{0.012\,d_{50}\,D_*^{-0.6}}{[(s-1)gd_{50}]^{1.2}}, \qquad A_s = A_{sb} + A_{ss},$$
+<p>con \(\bar U\) la velocidad media de la corriente, \(U_{rms}\) la velocidad orbital cuadrática media de un oleaje irregular, \(C_D = [0.40/(\ln(h/z_0) - 1)]^2\) el coeficiente de arrastre de la corriente sola, \(\beta\) la pendiente del fondo en la dirección del flujo y \(\bar U_{cr}\) la velocidad crítica de van Rijn (ec. 133d, p. 176):</p>
+$$\bar U_{cr} = 0.19\,d_{50}^{0.1}\log_{10}\!\left(\frac{4h}{d_{90}}\right) \quad (0.1 \le d_{50} \le 0.5\ \text{mm}), \qquad \bar U_{cr} = 8.5\,d_{50}^{0.6}\log_{10}\!\left(\frac{4h}{d_{90}}\right) \quad (0.5 \le d_{50} \le 2\ \text{mm}),$$
+<p>en unidades SI. El término \(A_{sb}\) da la carga de fondo y \(A_{ss}\) la suspensión. La fórmula está pensada para lechos rizados, con \(z_0 = 6\) mm (p. 184), y su coeficiente 0.018 se calibró contra el programa TRANSPOR de van Rijn. En el ejemplo 10.2 de Soulsby, una corriente de 0.6 m/s sobre arena de 0.25 mm en 5 m de agua transporta \(14.1\times10^{-6}\) m²/s sin olas, y \(60.6\times10^{-6}\) m²/s con olas de 1 m: la ola cuadruplica el transporte sin aportar ni un milímetro de desplazamiento neto propio (p. 192).</p>
+<p>Tres advertencias del propio Soulsby. La dirección del transporte se toma igual a la de la corriente, aunque los efectos de la ola pueden desviarla hasta unos 15° (p. 188). Como el transporte crece con una potencia de 3 a 5 de la velocidad, el transporte neto en una marea no sigue a la corriente residual (p. 189). Y todas estas fórmulas suponen equilibrio. La suspensión tarda en adaptarse, en una longitud de ajuste \(L_A \approx 0.005\,U^2h/w_s^2\): con \(h = 4\) m, \(U = 1\) m/s y \(w_s = 0.02\) m/s, son 50 m. Una malla de 1 m sobre ondas de arena necesita un modelo de desequilibrio; una de 200 m para una costa entera, no (p. 189).</p>
+
+<h2 id="energetica">El modelo energético de Bailard</h2>
+<p>El modelo de Bailard (1981) calcula el transporte instantáneo con la velocidad total cerca del fondo, \(\mathbf u(t)\), sumando ola y corriente, y lo promedia en muchas olas. Tal como lo escribe Soulsby (1997, ecs. 134a-e, p. 180), el transporte total en volumen es</p>
+$$\mathbf q_t = \underbrace{\frac{c_f\varepsilon_B}{g(s-1)\tan\phi_i}\langle|\mathbf u|^2\mathbf u\rangle}_{\text{fondo}} - \underbrace{\frac{c_f\varepsilon_B\tan\beta}{g(s-1)\tan^2\phi_i}\langle|\mathbf u|^3\rangle\mathbf i}_{\text{pendiente, fondo}} + \underbrace{\frac{c_f\varepsilon_s}{g(s-1)w_s}\langle|\mathbf u|^3\mathbf u\rangle}_{\text{suspensión}} - \underbrace{\frac{c_f\varepsilon_s^2\tan\beta}{g(s-1)w_s^2}\langle|\mathbf u|^5\rangle\mathbf i}_{\text{pendiente, suspensión}},$$
+<p>con \(c_f\) un coeficiente de fricción tal que \(\boldsymbol\tau = \rho c_f|\mathbf u|\mathbf u\), \(\tan\phi_i = 0.63\) la fricción interna del sedimento, \(\tan\beta\) la pendiente del fondo, \(\mathbf i\) un vector unitario pendiente arriba y \(\varepsilon_B\), \(\varepsilon_s\) las eficiencias de la carga de fondo y de la suspensión. Los dos términos de pendiente siempre empujan el sedimento pendiente abajo, y son los que permiten que un perfil de playa llegue a un equilibrio.</p>
+<p>Todo el transporte neto sale de dos <strong>momentos de la velocidad</strong>, \(\langle|u|^2u\rangle\) y \(\langle|u|^3u\rangle\). Para una ola simétrica sin corriente los dos son nulos. Se vuelven distintos de cero con una corriente, aunque sea débil, como la resaca (<em>undertow</em>) que la rotura genera cerca del fondo hacia el mar, o con una ola sesgada, de crestas más rápidas que los senos. La competencia entre las dos cosas decide la dirección del transporte en la playa.</p>
+<p>Las eficiencias no son universales. Bailard (1981, p. 10950) obtuvo por mínimos cuadrados, con datos de transporte litoral, \(\varepsilon_B = 0.21\) y \(\varepsilon_s = 0.025\); Soulsby (1997, p. 180) da 0.10 y 0.02. Una evaluación europea del modelo, citada por Soulsby (pp. 181-182), encontró que en las condiciones para las que se hizo, fondo plano en la zona de rompientes, acierta dentro de un factor 5, y a menudo de un factor 2, si \(c_f\) se basa en la rugosidad de grano. Sobre fondos con rizos el error puede llegar a un factor 100, y muchas mediciones de laboratorio y de campo mostraron el transporte en sentido <em>contrario</em> al predicho. Aun así, Deigaard (1998, citado por Soulsby, p. 188) halló que el modelo numérico STP y la fórmula de Bailard coinciden dentro de un factor 3 en la mayoría de las combinaciones: los modelos sofisticados no son necesariamente más exactos.</p>
+
+<h2 id="forma">La forma de la ola: sesgo y asimetría</h2>
+<p>Al acercarse a la costa, la ola pierde su forma sinusoidal en dos etapas (Hoefel y Elgar, 2003, p. 1885). Primero se vuelve <strong>sesgada</strong> (<em>skewed</em>): crestas agudas y altas separadas por senos anchos y planos, de modo que la velocidad hacia la costa bajo la cresta es mayor que la velocidad hacia el mar bajo el seno. Después, cerca de la rotura, se vuelve <strong>asimétrica</strong>: se inclina hacia adelante, con un frente empinado. Bajo ese frente el agua acelera bruscamente hacia la costa, y bajo la espalda suave desacelera despacio. La velocidad puede ser casi simétrica, pero la aceleración no.</p>
+<p>Van der A et al. (2013, p. 28) miden las dos cosas con dos parámetros:</p>
+$$R = \frac{\hat u_c}{\hat u_c + \hat u_t}, \qquad \beta = \frac{\hat{\dot u}_c}{\hat{\dot u}_c + \hat{\dot u}_t},$$
+<p>donde \(\hat u_c\) y \(\hat u_t\) son las velocidades máximas bajo la cresta y bajo el seno, y \(\hat{\dot u}_c\), \(\hat{\dot u}_t\) las aceleraciones máximas en cada sentido. Para una ola sinusoidal, \(R = \beta = 0.5\). Una ola que se asoma tiene \(R \gt 0.5\); una que va a romper, \(\beta \gt 0.5\). Una forma sencilla de fabricar las dos es sumar a la velocidad orbital un segundo armónico, \(u(t) = U_1\cos\omega t + U_2\cos(2\omega t + \varphi)\): con \(\varphi = 0\) la ola es sesgada; con \(\varphi = \pi/2\), asimétrica. La demostración lo muestra con los momentos de Bailard y la aceleración de Hoefel y Elgar.</p>
+
+<div class="demo" id="demo-ola">
+  <div class="t">Forma de la ola, resaca y transporte neto</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>U₂/U₁ <input type="range" id="fo-r" min="0" max="0.4" step="0.01" value="0.2"> <span id="fo-r-v"></span></label>
+    <label>fase φ (°) <input type="range" id="fo-p" min="0" max="90" step="1" value="0"> <span id="fo-p-v"></span></label>
+    <label>resaca U₀/U₁ <input type="range" id="fo-u" min="-0.3" max="0.1" step="0.01" value="0"> <span id="fo-u-v"></span></label>
+  </div>
+  <div class="lect" id="fo-lect"></div>
+</div>
+<p class="nota">Velocidad cerca del fondo \(u(t) = U_0 + U_1\cos\omega t + U_2\cos(2\omega t + \varphi)\), normalizada con \(U_1\), y su aceleración normalizada con \(\omega U_1\), en un período. Los momentos \(\langle|u|^2u\rangle\) y \(\langle|u|^3u\rangle\) dan el signo de la carga de fondo y de la suspensión en el modelo de Bailard; \(\langle a^3\rangle/\langle a^2\rangle\) es la asimetría de la aceleración de Hoefel y Elgar. Positivo es hacia la costa.</p>
+
+<h2 id="fase">Efectos de fase: SANTOSS</h2>
+<p>Los modelos de Bailard y de Ribberink (módulo 05) son <strong>cuasi-estacionarios</strong>: el transporte en cada instante depende solo de la velocidad o del esfuerzo en ese instante. Eso vale si los granos se levantan y se depositan mucho más rápido que un período de ola. No vale en dos casos importantes: arena fina en régimen de capa de arrastre (<em>sheet flow</em>) y fondos con rizos (van der A et al., 2013, p. 27). En arena fina, parte del sedimento levantado bajo la cresta sigue en suspensión cuando el flujo cambia de sentido, y lo transporta el seno, hacia el mar. Sobre rizos, la arena que levantan los vórtices de las crestas también puede seguir suspendida después de la inversión del flujo (van der Werf et al., 2007, citado por van der A et al., 2013, p. 27). En ambos casos los desfases pueden cambiar la magnitud del transporte neto, y a veces su sentido.</p>
+<p>La fórmula SANTOSS (van der A et al., 2013) parte del concepto de <strong>medio ciclo</strong> de Dibajnia y Watanabe: el transporte neto es la diferencia entre lo que se mueve durante el medio ciclo de la cresta y durante el del seno. En cada medio ciclo, la carga de sedimento movilizada es (ec. 2, p. 28)</p>
+$$\Omega_i = m\,\big(|\theta_i| - \theta_{cr}\big)^n \qquad (|\theta_i| \gt \theta_{cr}),$$
+<p>con \(\theta_i\) un Shields representativo del medio ciclo \(i\) (cresta o seno), que incluye la corriente y la ola. Esa carga se reparte entre lo que se transporta en el mismo medio ciclo y lo que queda suspendido para el siguiente, según un <strong>parámetro de desfase</strong> \(P_i\) que compara el tiempo que tarda el grano en caer desde la altura que alcanzó con la duración del medio ciclo (ecs. 25-28, p. 30). Si \(P_i \gt 1\), parte de la carga pasa al medio ciclo siguiente. El transporte neto es (ec. 1, p. 27)</p>
+$$\frac{q_s}{\sqrt{(s-1)gd_{50}^3}} = \frac{1}{T}\left[\sqrt{|\theta_c|}\,T_c\left(\Omega_{cc} + \frac{T_c}{2T_{cu}}\Omega_{tc}\right)\frac{\theta_{cx}}{|\theta_c|} + \sqrt{|\theta_t|}\,T_t\left(\Omega_{tt} + \frac{T_t}{2T_{tu}}\Omega_{ct}\right)\frac{\theta_{tx}}{|\theta_t|}\right],$$
+<p>donde \(\Omega_{cc}\) es la carga levantada y transportada durante la cresta, \(\Omega_{tc}\) la levantada en el seno y transportada en la cresta siguiente, \(T_c\) y \(T_t\) las duraciones de cada medio ciclo, y \(T_{cu}\), \(T_{tu}\) las duraciones de la aceleración en cada uno. El factor \(T_c/2T_{cu}\) incorpora la asimetría de la aceleración: la arena que queda en suspensión llega más lejos si la sigue un frente empinado. La fórmula también incluye efectos de las olas reales que no existen en un túnel, donde el flujo es horizontal y uniforme: el esfuerzo medio asociado a la corriente de <em>streaming</em> en la capa límite, y la advección de sedimento por las velocidades orbitales verticales (p. 27).</p>
+<p>Se calibró con 226 mediciones de transporte neto en túneles de oleaje y en un canal de olas de gran escala, con arenas de 0.13 a 0.54 mm, y el 78 % de las predicciones cae dentro de un factor 2 de lo medido (p. 26). Los tres coeficientes principales quedaron en \(m = 11.0\), \(n = 1.2\) y un coeficiente de desfase de 8.2 (p. 31). El valor de \(m\) es el mismo de la fórmula de Ribberink (módulo 05), que es coautor de SANTOSS.</p>
+
+<div class="quiz">
+  <div class="q">Bajo una ola sesgada sobre arena fina en capa de arrastre, el transporte neto medido en túneles de oleaje puede ser hacia el mar. ¿Por qué?</div>
+  <button data-fb="Bajo una ola sesgada la velocidad máxima es hacia la costa: un modelo cuasi-estacionario daría transporte hacia la costa.">porque el seno es más rápido que la cresta</button>
+  <button data-ok data-fb="Es el efecto de fase: la arena fina no alcanza a caer y viaja con el seno (van der A et al., 2013, p. 27).">porque la arena levantada bajo la cresta sigue suspendida cuando el flujo se invierte</button>
+  <button data-fb="En un túnel de oleaje no hay resaca; el efecto aparece igual.">por la resaca</button>
+</div>
+
+<h2 id="barras">La migración de las barras</h2>
+<p>Las barras de la zona de rompientes protegen la playa y son la expresión más visible del transporte transversal. Su comportamiento es característico: durante los temporales migran hacia el mar en horas o días, y en los periodos de calma vuelven lentamente hacia la playa. Hoefel y Elgar (2003, p. 1885) explican el ciclo con dos realimentaciones:</p>
+<ul>
+<li><strong>Con oleaje fuerte</strong>, las olas rompen sobre la barra y generan una resaca intensa, máxima justo del lado de la costa de la cresta. El gradiente de la resaca erosiona del lado de la costa y deposita del lado del mar, y la barra se aleja; como la rotura se desplaza con ella, el proceso se mantiene mientras dure el temporal.</li>
+<li><strong>Con oleaje moderado</strong>, las olas no rompen sobre la barra, pero llegan inclinadas hacia adelante. La asimetría de la aceleración es máxima en la cresta de la barra, y su gradiente erosiona del lado del mar y deposita del lado de la costa: la barra avanza hacia la playa, y el máximo de asimetría avanza con ella.</li>
+</ul>
+<p>Para el segundo mecanismo propusieron un transporte de fondo proporcional a la asimetría de la aceleración (ec. 1, p. 1885):</p>
+$$Q_{acc} = \begin{cases} K_a\,\big(a_{spike} - \operatorname{sgn}(a_{spike})\,a_{crit}\big) & |a_{spike}| \ge a_{crit} \\ 0 & |a_{spike}| \lt a_{crit}\end{cases}, \qquad a_{spike} = \frac{\langle a^3\rangle}{\langle a^2\rangle},$$
+<p>con \(a\) la aceleración cerca del fondo; el artículo escribe la condición como \(a_{spike} \ge a_{crit}\), pero se refiere al valor absoluto: el texto explica que la asimetría de la aceleración puede ser positiva (hacia la costa) o negativa (hacia el mar) y que por eso se incluyó el término con el signo (p. 1885). Ajustado a las mediciones, \(K_a = 1.40\times10^{-4}\) m·s y \(a_{crit} = 0.20\) m/s² (p. 1886). Con la conservación de masa transversal, \(\partial h/\partial t = -(1/\mu)\,\partial Q/\partial x\) con un factor de empaquetamiento \(\mu = 0.7\) (ec. 2, p. 1886; el módulo 13 deduce esta ecuación de Exner), reprodujeron la migración hacia la costa observada en cinco días de 1994. El modelo energético sin aceleración no predecía ningún cambio del fondo (fig. 2, p. 1886). Combinando ambos mecanismos simularon la migración en los dos sentidos durante 45 días.</p>
+<p>La historia no termina ahí. Hsu, Elgar y Guza (2006) reprodujeron la misma migración de 25 m en cinco días, cerca de Duck, Carolina del Norte, con modelos de capa límite que no usan la aceleración, y con un modelo energético con factores de fricción distintos para la ola y para la corriente. Todos acertaron con una habilidad parecida, y concluyeron que la similitud de los resultados "impide determinar" cuál es el mecanismo dominante (p. 817). Es una lección importante para el modelado: que un modelo reproduzca una observación no prueba que su física sea la correcta.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="py" data-titulo="esfuerzo combinado DATA2 (ejemplo 5.1 de Soulsby)"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+g, kap = 9.81, 0.40
+
+def esfuerzo_combinado(U, Uw, T, phi_grados, z0, h, rho=1027):
+    """Soulsby (1997): τc con CD logarítmico (ec. 37), τw con fw de la ec. 62a, τm y τmax con DATA2 (ecs. 69-70)."""
+    A = Uw*T/(2*np.pi)
+    fw = 1.39*(A/z0)**-0.52
+    CD = (kap/(1 + np.log(z0/h)))**2
+    tc, tw = rho*CD*U**2, 0.5*rho*fw*Uw**2
+    tm = tc*(1 + 1.2*(tw/(tc + tw))**3.2) if tc + tw > 0 else 0.0
+    phi = np.radians(phi_grados)
+    tmax = np.hypot(tm + tw*np.cos(phi), tw*np.sin(phi))
+    return dict(A=A, fw=fw, CD=CD, tc=tc, tw=tw, tm=tm, tmax=tmax)
+
+r = esfuerzo_combinado(U=1.0, Uw=0.5, T=12.6, phi_grados=30, z0=0.001, h=10)
+print(f"A = {r['A']:.3f} m, fw = {r['fw']:.4f}, CD = {r['CD']:.5f}")
+print(f"τc = {r['tc']:.2f}, τw = {r['tw']:.2f}, τm = {r['tm']:.2f}, τmax = {r['tmax']:.2f} N/m²  (libro: τm = 3.24, τmax = 7.89)")
+
+# ¿Cuánto aumenta la ola el esfuerzo medio de la corriente?
+X = np.linspace(0, 1, 200)                      # X = τc/(τc + τw)
+plt.figure(figsize=(6.5, 3.8))
+plt.plot(X, 1 + 1.2*(1 - X)**3.2)
+plt.xlabel("τc / (τc + τw)"); plt.ylabel("τm / τc"); plt.grid(alpha=0.3)
+plt.title("DATA2: la ola aumenta el esfuerzo medio hasta un 120 %"); plt.show()
+</textarea></div>
+
+<p>El resultado coincide con el libro. Para comparar, Soulsby da \(\tau_{max} = 9.15\) y \(\tau_m = 3.97\) N/m² con Grant y Madsen, y 7.94 y 2.91 N/m² con Fredsøe (pp. 94-95): las diferencias entre modelos son del 15 al 35 %, comparables a la dispersión de los datos. La curva muestra que el aumento del esfuerzo medio es fuerte solo cuando la ola domina (\(X\) pequeño): con \(\tau_w\) mucho mayor que \(\tau_c\), el esfuerzo medio llega a \(2.2\,\tau_c\).</p>
+
+<div class="py" data-titulo="Soulsby-van Rijn (ejemplo 10.2 de Soulsby)"><textarea>
+def soulsby_van_rijn(U, Urms, h, d50, d90, s=2.65, nu=1.14e-6, z0=0.006, tanb=0.0):
+    """Transporte total (m²/s) de Soulsby (1997), ecs. 136a-d, con la velocidad crítica de la ec. 133d-e."""
+    CD = (0.40/(np.log(h/z0) - 1))**2
+    if d50 <= 0.5e-3: Ucr = 0.19*d50**0.1*np.log10(4*h/d90)
+    else:             Ucr = 8.5*d50**0.6*np.log10(4*h/d90)
+    Ds = d50*(g*(s - 1)/nu**2)**(1/3)
+    Asb = 0.005*h*(d50/h)**1.2/((s - 1)*g*d50)**1.2
+    Ass = 0.012*d50*Ds**-0.6/((s - 1)*g*d50)**1.2
+    exceso = np.sqrt(U**2 + 0.018/CD*Urms**2) - Ucr
+    qt = (Asb + Ass)*U*np.maximum(exceso, 0)**2.4*(1 - 1.6*tanb)
+    return qt, dict(CD=CD, Ucr=Ucr, Ds=Ds, Asb=Asb, Ass=Ass)
+
+qt, p = soulsby_van_rijn(U=0.6, Urms=0.262, h=5, d50=0.25e-3, d90=0.5e-3)
+q0, _ = soulsby_van_rijn(U=0.6, Urms=0.0, h=5, d50=0.25e-3, d90=0.5e-3)
+print(f"CD = {p['CD']:.5f}, Ucr = {p['Ucr']:.3f} m/s, D* = {p['Ds']:.2f}, Asb = {p['Asb']:.3g}, Ass = {p['Ass']:.3g}")
+print(f"con olas: qt = {qt*1e6:.1f}e-6 m²/s (libro 60.6e-6); sin olas: {q0*1e6:.1f}e-6 (libro 14.1e-6); factor {qt/q0:.1f}")
+print(f"carga de fondo: {100*p['Asb']/(p['Asb'] + p['Ass']):.0f} % del total (libro 14 %)")
+
+UU = np.linspace(0.05, 1.5, 300)
+plt.figure(figsize=(6.5, 4))
+for Urms_, lab in [(0, "sin olas"), (0.262, "Urms = 0.26 m/s"), (0.6, "Urms = 0.6 m/s")]:
+    plt.semilogy(UU, [soulsby_van_rijn(u, Urms_, 5, 0.25e-3, 0.5e-3)[0] for u in UU], label=lab)
+plt.ylim(1e-8, 1e-3); plt.xlabel("velocidad de la corriente U (m/s)"); plt.ylabel("qt (m²/s)")
+plt.legend(); plt.grid(alpha=0.3, which="both"); plt.show()
+</textarea></div>
+
+<p>Los números coinciden con el libro dentro del redondeo. La figura repite la idea de la fig. 31 de Soulsby (p. 193): con olas, el transporte empieza con corrientes mucho más débiles, porque la ola ya superó el umbral, y la corriente solo tiene que llevarse la arena. Por debajo de unos 0.4 m/s, sin olas no hay transporte; con olas, sí.</p>
+
+<div class="py" data-titulo="forma de la ola, momentos de Bailard y aceleración de Hoefel y Elgar"><textarea>
+Tw = 8.0; w = 2*np.pi/Tw
+t = np.linspace(0, Tw, 4000, endpoint=False)
+
+def ola(U1, U2, fase, U0=0.0):
+    u = U0 + U1*np.cos(w*t) + U2*np.cos(2*w*t + fase)
+    a = -U1*w*np.sin(w*t) - 2*U2*w*np.sin(2*w*t + fase)
+    uw = u - U0
+    R = uw.max()/(uw.max() - uw.min())              # van der A et al. (2013)
+    beta = a.max()/(a.max() - a.min())
+    return u, a, dict(R=R, beta=beta, m3=np.mean(np.abs(u)**2*u), m4=np.mean(np.abs(u)**3*u),
+                      aspike=np.mean(a**3)/np.mean(a**2))
+
+casos = [("sinusoidal",              (1.0, 0.0, 0.0)),
+         ("sesgada (φ = 0)",         (1.0, 0.2, 0.0)),
+         ("asimétrica (φ = 90°)",    (1.0, 0.2, np.pi/2)),
+         ("sesgada + resaca",        (1.0, 0.2, 0.0, -0.15)),
+         ("asimétrica + resaca",     (1.0, 0.2, np.pi/2, -0.15))]
+print(f"{'caso':24s}  R     β     <|u|²u>   <|u|³u>   a_spike (m/s²)")
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.4))
+for nombre, args in casos:
+    u, a, s_ = ola(*args)
+    print(f"{nombre:24s} {s_['R']:.2f}  {s_['beta']:.2f}  {s_['m3']:+.3f}    {s_['m4']:+.3f}    {s_['aspike']:+.3f}")
+    if "resaca" not in nombre:
+        ax[0].plot(t/Tw, u, label=nombre); ax[1].plot(t/Tw, a)
+ax[0].set_xlabel("t/T"); ax[0].set_ylabel("u (m/s)"); ax[0].legend(fontsize=8)
+ax[1].set_xlabel("t/T"); ax[1].set_ylabel("a (m/s²)")
+for x in ax: x.grid(alpha=0.3)
+plt.tight_layout(); plt.show()
+
+# Transporte de Hoefel y Elgar (2003), ec. 1
+def Q_acc(asp, Ka=1.40e-4, acrit=0.20):
+    return np.where(np.abs(asp) >= acrit, Ka*(asp - np.sign(asp)*acrit), 0.0)
+u, a, s_ = ola(1.0, 0.2, np.pi/2)
+print(f"\nOla asimétrica con U1 = 1 m/s y T = 8 s: a_spike = {s_['aspike']:.3f} m/s², Q_acc = {Q_acc(s_['aspike'])*1e6:.1f}e-6 m²/s")
+</textarea></div>
+
+<p>La tabla resume el módulo. La ola sesgada (\(R = 0.6\)) tiene momentos de Bailard positivos y transporta hacia la costa, pero su aceleración es simétrica (\(\beta = 0.5\), \(a_{spike} = 0\)). La asimétrica es justo al revés: velocidades simétricas, momentos nulos, y toda la señal en la aceleración. Una resaca de solo el 15 % de la velocidad orbital invierte el signo de los momentos de la ola sesgada: así se aleja una barra durante un temporal. La ola asimétrica conserva su transporte por aceleración aunque haya resaca, porque la ec. 1 de Hoefel y Elgar no depende de la corriente media: en su modelo completo, la resaca entra por el término energético, aparte.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Los momentos de una ola sesgada</span>
+<p>Para \(u = U_1\cos\omega t + U_2\cos 2\omega t\) con \(U_2 \ll U_1\), muestra que, a primer orden en \(U_2/U_1\), \(\langle u^3\rangle = \tfrac34 U_1^2U_2\). ¿Qué dice este resultado sobre el signo del transporte de fondo de Bailard en una ola de Stokes sin corriente?</p>
+<details><summary>Ver solución</summary>
+<p>\(u^3 = U_1^3\cos^3\omega t + 3U_1^2U_2\cos^2\omega t\cos 2\omega t + O(U_2^2)\). El promedio de \(\cos^3\) en un ciclo es cero. El de \(\cos^2\omega t\cos 2\omega t = \tfrac12(1 + \cos 2\omega t)\cos 2\omega t\) es \(\tfrac12\cdot\tfrac12 = \tfrac14\). Entonces \(\langle u^3\rangle = \tfrac34U_1^2U_2\). En una ola de Stokes de segundo orden, \(U_2 \gt 0\) (crestas más agudas), así que \(\langle u^3\rangle \gt 0\) y, como \(|u|^2u = u^3\) exactamente, el transporte de fondo de Bailard es hacia la costa. Con \(U_1 = 1\) m/s y \(U_2 = 0.2\) m/s da 0.15 m³/s³, el valor de la tabla de la práctica.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · ¿Equilibrio o no?</span>
+<p>Un modelo de transporte para la bahía de Buenaventura usa celdas de 50 m. En los esteros, la corriente de marea llega a 1.2 m/s en 6 m de agua, sobre arena fina con \(w_s = 0.01\) m/s. ¿Puede usarse una fórmula de transporte en equilibrio? Este es un caso hipotético.</p>
+<details><summary>Ver solución</summary>
+<p>\(L_A = 0.005\,U^2h/w_s^2 = 0.005\times1.44\times6/10^{-4} = 432\) m (Soulsby, 1997, p. 189). Es mucho mayor que la celda de 50 m: la suspensión no alcanza a adaptarse dentro de una celda, y una fórmula de equilibrio daría gradientes de transporte, y por tanto erosión y depósito, demasiado bruscos. Hay que resolver la ecuación de advección-difusión de la concentración (módulos 06 y 14), que es lo que hacen Delft3D o TELEMAC-GAIA. Para limos y fangos, con \(w_s\) aún menor, la longitud de ajuste es todavía mayor (módulo 09).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · ¿Cuándo dobla el oleaje el transporte?</span>
+<p>Con el caso del ejemplo 10.2 (\(h = 5\) m, arena de 0.25 mm), calcula para \(U = 0.4\), 0.6 y 1.0 m/s qué velocidad orbital \(U_{rms}\) hace falta para duplicar el transporte de la corriente sola. Explica por qué la respuesta depende tanto de \(U\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+from scipy.optimize import brentq
+for U_ in (0.4, 0.6, 1.0):
+    q_sola = soulsby_van_rijn(U_, 0, 5, 0.25e-3, 0.5e-3)[0]
+    if q_sola <= 0:
+        Ur = brentq(lambda x: soulsby_van_rijn(U_, x, 5, 0.25e-3, 0.5e-3)[0] - 1e-9, 1e-3, 3)
+        print(f"U = {U_} m/s: sin olas no hay transporte; con Urms > {Ur:.2f} m/s empieza")
+    else:
+        Ur = brentq(lambda x: soulsby_van_rijn(U_, x, 5, 0.25e-3, 0.5e-3)[0] - 2*q_sola, 1e-4, 5)
+        print(f"U = {U_} m/s: qt sola = {q_sola*1e6:.2f}e-6 m²/s; se duplica con Urms = {Ur:.2f} m/s")
+</textarea></div>
+<p>Con 0.4 m/s la corriente apenas supera el umbral (0.38 m/s), y su transporte es minúsculo: una ola pequeña lo multiplica muchas veces. Con 1.0 m/s la corriente transporta bien por sí sola, y hace falta una ola mucho más fuerte para duplicar el transporte. La ola importa más donde la corriente es débil: en la plataforma interna, en los bajos de las desembocaduras y, en general, donde un modelo sin olas daría transporte nulo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Resaca contra sesgo</span>
+<p>Una ola con \(U_1 = 0.8\) m/s y \(U_2/U_1 = 0.15\) (sesgada, \(\varphi = 0\)) se superpone a una resaca \(U_0\) negativa. ¿A partir de qué resaca cambia de signo el término de carga de fondo de Bailard? ¿Y el de suspensión? ¿Cuál cambia primero, y por qué?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 2"><textarea>
+def momentos(U0, U1=0.8, r=0.15):
+    u = U0 + U1*np.cos(w*t) + r*U1*np.cos(2*w*t)
+    return np.mean(np.abs(u)**2*u), np.mean(np.abs(u)**3*u)
+U0c3 = brentq(lambda x: momentos(x)[0], -0.5, 0)
+U0c4 = brentq(lambda x: momentos(x)[1], -0.5, 0)
+print(f"<|u|²u> cambia de signo con U0 = {U0c3:.3f} m/s ({100*U0c3/0.8:.1f} % de U1)")
+print(f"<|u|³u> cambia de signo con U0 = {U0c4:.3f} m/s ({100*U0c4/0.8:.1f} % de U1)")
+</textarea></div>
+<p>Las dos resacas críticas son de 6 a 7 cm/s, entre el 7 y el 9 % de la velocidad orbital: una resaca modesta basta para que el transporte vaya hacia el mar. Cambia primero el término de carga de fondo. El de suspensión, de orden 4, pondera más los instantes de velocidad alta, y en una ola sesgada esos instantes son los de la cresta, hacia la costa: hace falta algo más de resaca para invertirlo. Con olas más sesgadas, las dos resacas críticas crecen.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Bailard, J. A. (1981). An energetics total load sediment transport model for a plane sloping beach. <em>Journal of Geophysical Research</em> 86(C11), 10938-10954.</li>
+  <li>Fredsøe, J. (1984). Turbulent boundary layer in wave-current motion. <em>Journal of Hydraulic Engineering</em> 110(8), 1103-1120.</li>
+  <li>Grant, W. D. y Madsen, O. S. (1979). Combined wave and current interaction with a rough bottom. <em>Journal of Geophysical Research</em> 84(C4), 1797-1808.</li>
+  <li>Hoefel, F. y Elgar, S. (2003). Wave-induced sediment transport and sandbar migration. <em>Science</em> 299, 1885-1887.</li>
+  <li>Hsu, T.-J., Elgar, S. y Guza, R. T. (2006). Wave-induced sediment transport and onshore sandbar migration. <em>Coastal Engineering</em> 53, 817-824.</li>
+  <li>Soulsby, R. (1997). <em>Dynamics of Marine Sands</em>. Thomas Telford, Londres. Capítulos 5 y 10.</li>
+  <li>van der A, D. A., Ribberink, J. S., van der Werf, J. J., O'Donoghue, T., Buijsrogge, R. H. y Kranenburg, W. M. (2013). Practical sand transport formula for non-breaking waves and currents. <em>Coastal Engineering</em> 76, 26-42.</li>
+</ul>
+<p class="nota">Citados por otras fuentes, sin consulta directa: Soulsby (1995a, DATA2), la evaluación europea del modelo de Bailard (Soulsby, 1995b), Deigaard (1998), y Grass (1981), a través de Soulsby (1997); las mediciones de Forristall et al. (1977), a través de Grant y Madsen (1979); Dibajnia y Watanabe (1992) y van der Werf et al. (2007), a través de van der A et al. (2013). Las páginas de Soulsby son las impresas; en este libro la diferencia entre la página del PDF y la impresa cambia de un capítulo a otro (12 en el cap. 5, 4 en el cap. 10).</p>
+
+<div class="pie-mod"><a href="m07-formas-fondo.html">← 07 · Formas de fondo y rugosidad</a><a href="m09-cohesivos.html">09 · Sedimentos cohesivos →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-ola canvas');
+  const sr = document.getElementById('fo-r'), sp = document.getElementById('fo-p'), su = document.getElementById('fo-u');
+  function dibujar() {
+    const r = +sr.value, ph = +sp.value * Math.PI / 180, U0 = +su.value;
+    document.getElementById('fo-r-v').textContent = r.toFixed(2);
+    document.getElementById('fo-p-v').textContent = sp.value;
+    document.getElementById('fo-u-v').textContent = U0.toFixed(2);
+    const N = 600, ts = [], us = [], as = [];
+    let m3 = 0, m4 = 0, a2 = 0, a3 = 0, umax = -9, umin = 9, amax = -9, amin = 9;
+    for (let i = 0; i < N; i++) {
+      const x = i / N, wt = 2 * Math.PI * x;
+      const uw = Math.cos(wt) + r * Math.cos(2 * wt + ph);
+      const u = U0 + uw, a = -Math.sin(wt) - 2 * r * Math.sin(2 * wt + ph);
+      ts.push(x); us.push(u); as.push(a);
+      m3 += Math.abs(u) ** 2 * u / N; m4 += Math.abs(u) ** 3 * u / N; a2 += a * a / N; a3 += a ** 3 / N;
+      umax = Math.max(umax, uw); umin = Math.min(umin, uw); amax = Math.max(amax, a); amin = Math.min(amin, a);
+    }
+    Curso.graf(cv, [
+      { x: ts, y: us, nombre: 'u / U₁' },
+      { x: ts, y: as, nombre: 'a / ωU₁', color: 1, guiones: [5, 3] },
+      { x: [0, 1], y: [0, 0], color: 4, ancho: 0.8 },
+    ], { xlim: [0, 1], ylim: [-2, 2], xlab: 't / T', ylab: 'normalizado', aspecto: 0.48 });
+    const R = umax / (umax - umin), b = amax / (amax - amin), asp = a3 / a2;
+    const sg = (v) => (Math.abs(v) < 1e-4 ? '0 (nulo)' : v > 0 ? '+ (hacia la costa)' : '− (hacia el mar)');
+    document.getElementById('fo-lect').textContent =
+      `R = ${R.toFixed(2)} · β = ${b.toFixed(2)} · ⟨|u|²u⟩ = ${m3.toFixed(3)} → fondo ${sg(m3)} · ⟨|u|³u⟩ = ${m4.toFixed(3)} → suspensión ${sg(m4)} · a_spike = ${asp.toFixed(3)} → aceleración ${sg(asp)}`;
+  }
+  [sr, sp, su].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

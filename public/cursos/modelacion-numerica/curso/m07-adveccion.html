@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · Advección y transporte · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">07 · Advección y transporte</div>
+  <ol>
+    <li><a href="#intro">El problema central</a></li>
+    <li><a href="#clasicos">Esquemas clásicos y el modo computacional</a></li>
+    <li><a href="#godunov">El teorema de Godunov</a></li>
+    <li><a href="#tvd">Esquemas TVD y limitadores de flujo</a></li>
+    <li><a href="#semilagrangiano">Esquemas semilagrangianos</a></li>
+    <li><a href="#peclet">Advección-difusión y Péclet de malla</a></li>
+    <li><a href="#rotacion">Práctica: rotación de un trazador</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 07</span><h1 id="intro">Advección y transporte</h1></div>
+
+<p class="lead">En el océano casi todo se transporta: la temperatura, la salinidad, los sedimentos, los nutrientes, la cantidad de movimiento. La ecuación de advección \(q_t + uq_x = 0\) es la más simple de todas, porque su solución solo traslada el perfil inicial, y es a la vez la más difícil de resolver bien. El módulo 06 mostró los dos defectos posibles: la difusión numérica de los esquemas de primer orden, que borra los frentes, y la dispersión de los de segundo orden, que llena la solución de oscilaciones y valores imposibles, como concentraciones negativas. Este módulo explica por qué no hay un esquema lineal que evite ambos (el teorema de Godunov), y presenta las dos salidas que usan los modelos: los esquemas no lineales con limitadores de flujo y los esquemas semilagrangianos.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Programar los esquemas upwind, Lax-Wendroff y leapfrog, y controlar el modo computacional del leapfrog con el filtro de Robert-Asselin.</li>
+  <li>Explicar el teorema de Godunov y por qué los esquemas de alta resolución deben ser no lineales.</li>
+  <li>Programar un esquema de volúmenes finitos con limitador de flujo y comprobar que es TVD.</li>
+  <li>Programar un esquema semilagrangiano y explicar por qué puede usar números de Courant mayores que 1.</li>
+  <li>Calcular el número de Péclet de malla y predecir cuándo la diferencia centrada produce oscilaciones.</li>
+</ul>
+<p>Prerrequisitos: el módulo <a href="m06-estabilidad.html">06</a> (Von Neumann, CFL, ecuación modificada) y el método de líneas del <a href="m03-edp.html">03</a>.</p>
+</div>
+
+<h2 id="clasicos">Esquemas clásicos y el modo computacional</h2>
+<p>Con \(\nu = u\Delta t/\Delta x\) y \(u \gt 0\), los esquemas de dos niveles del módulo 06 son:</p>
+$$\text{upwind: } Q_j^{n+1} = Q_j^n - \nu(Q_j^n - Q_{j-1}^n),\qquad \text{Lax-Wendroff: } Q_j^{n+1} = Q_j^n - \tfrac{\nu}{2}(Q_{j+1}^n - Q_{j-1}^n) + \tfrac{\nu^2}{2}(Q_{j+1}^n - 2Q_j^n + Q_{j-1}^n).$$
+<p>El <strong>leapfrog</strong>, \(Q_j^{n+1} = Q_j^{n-1} - \nu(Q_{j+1}^n - Q_{j-1}^n)\), es centrado en el tiempo y en el espacio, de segundo orden, no disipativo y estable si \(|\nu| \lt 1\) (LeVeque, 2007, ec. 10.34, p. 213). Ha sido el esquema de muchos modelos atmosféricos y oceánicos. Su debilidad es que usa tres niveles de tiempo: su ecuación característica tiene dos raíces, y una de ellas es un <strong>modo computacional</strong> sin contraparte física, que cambia de signo en cada paso. En problemas lineales su amplitud no crece, pero en problemas no lineales se amplifica lentamente y separa las soluciones de los pasos pares e impares (Durran, 2010, sec. 2.4, p. 63).</p>
+<p>Robert (1966) y Asselin (1972), citados por Durran (2010, ec. 2.65, p. 64), propusieron filtrar cada paso con una segunda diferencia temporal:</p>
+$$\bar\psi^n = \psi^n + \gamma\left(\bar\psi^{n-1} - 2\psi^n + \psi^{n+1}\right).$$
+<p>Con \(\gamma = 0.06\), valor típico de los modelos atmosféricos globales, el modo computacional se amortigua rápidamente. El precio es que el modo físico también se amortigua, y el esquema pasa a ser de primer orden (ecs. 2.69-2.70, pp. 64-65). El bloque lo comprueba con la ecuación de oscilación \(\psi' = i\omega\psi\), que es lo que ve cada modo de Fourier de la advección.</p>
+
+<div class="py" data-titulo="leapfrog: modo computacional y filtro de Robert-Asselin"><textarea>
+import numpy as np
+
+w, dt, N = 1.0, 0.2, 500                 # ω Δt = 0.2
+print("factores de amplificación (Durran, ec. 2.69): A = γ + iωΔt ± √((1-γ)² - (ωΔt)²)")
+for gam in (0.0, 0.06, 0.2):
+    wt = w*dt; r = np.sqrt((1 - gam)**2 - wt**2 + 0j)
+    Af, Ac = gam + 1j*wt + r, gam + 1j*wt - r
+    print(f"γ = {gam:4.2f}: |A| físico {abs(Af):.5f}, computacional {abs(Ac):.5f};  "
+          f"tras {N} pasos se multiplican por {abs(Af)**N:.3f} y {abs(Ac)**N:.1e}")
+
+# sin filtro: el arranque con un paso de Euler reparte ψ0 = 1, ψ1 = 1 + iωΔt entre los dos modos
+wt = w*dt; r = np.sqrt(1 - wt**2); Af, Ac = 1j*wt + r, 1j*wt - r
+b = ((1 + 1j*wt) - Af)/(Ac - Af)
+print(f"\nsin filtro, amplitud que el arranque deja en el modo computacional: {abs(b):.4f}")
+
+for gam in (0.0, 0.06, 0.2):                    # simulación directa con el filtro
+    pm, pc = 1.0 + 0j, 1 + 1j*w*dt
+    for n in range(N - 1):
+        pn = pm + 2j*w*dt*pc
+        pm, pc = pc + gam*(pm - 2*pc + pn), pn
+    print(f"simulación con γ = {gam:4.2f}: |ψ| tras {N} pasos = {abs(pc):.3f} (exacto 1)")
+</textarea></div>
+<p>Sin filtro, el arranque con un paso de Euler deja en el modo computacional una amplitud de 0.0103, que el leapfrog conserva para siempre. Con \(\gamma = 0.06\), ese modo se multiplica por \(4\times10^{-28}\) en 500 pasos, pero el modo físico pierde casi la mitad de su amplitud (la simulación termina en 0.530), porque su \(|A|\) es 0.99871 en lugar de 1. Con \(\gamma = 0.2\) solo queda el 8 %. El filtro cambia un modo espurio por un amortiguamiento del modo verdadero; Williams (2009), citado por Durran, propuso una corrección para reducir ese costo.</p>
+
+<h2 id="godunov">El teorema de Godunov</h2>
+<p>Un esquema es <strong>monótono</strong> si \(Q_j^{n+1}\) es una función no decreciente de cada \(Q_k^n\): aumentar un dato nunca disminuye un resultado. Un esquema lineal \(Q_j^{n+1} = \sum_kc_kQ_{j+k}^n\) es monótono si y solo si todos sus coeficientes \(c_k\) son no negativos. Upwind con \(0 \le \nu \le 1\) lo es: \(c_0 = 1 - \nu\), \(c_{-1} = \nu\). Lax-Wendroff no: su coeficiente \(c_{+1} = -\nu(1 - \nu)/2\) es negativo. Un esquema monótono no crea máximos ni mínimos nuevos. Una propiedad algo más débil es preservar la monotonía: datos monótonos siguen siéndolo (LeVeque, 2002, def. 6.2, p. 110).</p>
+<div class="caja"><span class="t">Teorema de Godunov (1959)</span>
+<p>Un esquema <em>lineal</em> que preserva la monotonía es a lo sumo de primer orden. Godunov (1959), citado por Durran (2010, p. 216), y Harten y otros (1976) lo mostraron; las únicas excepciones son casos sin interés práctico, como upwind con \(\nu = 1\), que es exacto (Durran, 2010, p. 214).</p>
+</div>
+<p>El teorema cierra el camino lineal: si se quiere segundo orden sin oscilaciones, el esquema tiene que ser <strong>no lineal</strong>, es decir, sus coeficientes deben depender de la solución (Durran, 2010, p. 216). El bloque traslada un escalón y una gaussiana una vuelta completa por un dominio periódico con los esquemas lineales de LeVeque (2002, ec. 6.39a, p. 115): upwind, Lax-Wendroff, Beam-Warming y Fromm.</p>
+
+<div class="py" data-titulo="esquemas lineales y con limitador: un escalón y una gaussiana"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+def limitador(th, tipo):                       # LeVeque (2002), ec. 6.39
+    if tipo == "upwind":       return 0*th
+    if tipo == "Lax-Wendroff": return 1 + 0*th
+    if tipo == "Beam-Warming": return th
+    if tipo == "Fromm":        return 0.5*(1 + th)
+    if tipo == "minmod":       return np.maximum(0, np.minimum(1, th))
+    if tipo == "superbee":     return np.maximum.reduce([0*th, np.minimum(1, 2*th), np.minimum(2, th)])
+    if tipo == "MC":           return np.maximum(0, np.minimum.reduce([(1 + th)/2, 2 + 0*th, 2*th]))
+    if tipo == "van Leer":     return (th + abs(th))/(1 + abs(th))
+
+def paso(Q, nu, tipo):
+    """Un paso del método con limitador de flujo, u > 0, periódico (LeVeque 2002, ec. 6.40)."""
+    dQ = Q - np.roll(Q, 1)                     # ΔQ_{i-1/2}
+    dQup = np.roll(dQ, 1)                      # ΔQ_{i-3/2}, la interfaz aguas arriba
+    with np.errstate(divide="ignore", invalid="ignore"):
+        th = np.where(dQ != 0, dQup/np.where(dQ == 0, 1, dQ), 0.0)
+    F = 0.5*nu*(1 - nu)*limitador(th, tipo)*dQ  # corrección de segundo orden en i-1/2
+    return Q - nu*dQ - (np.roll(F, -1) - F)
+
+TV = lambda Q: np.sum(abs(Q - np.roll(Q, 1)))
+J = 200; h = 1/J; x = (np.arange(J) + 0.5)*h; nu = 0.8; n = int(round(1/(nu*h)))
+Q0 = np.where((x > 0.1) & (x < 0.3), 1.0, 0.0) + np.exp(-300*(x - 0.7)**2)
+print(f"una vuelta, J = {J}, ν = {nu}, {n} pasos;  variación total inicial {TV(Q0):.3f}")
+print("esquema         máx     mín    VT final  error L1 (escalón)  pico de la gaussiana")
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.4), sharey=True)
+for tipo in ("upwind", "Lax-Wendroff", "Beam-Warming", "Fromm", "minmod", "superbee", "MC", "van Leer"):
+    Q = Q0.copy()
+    for _ in range(n): Q = paso(Q, nu, tipo)
+    esc = x < 0.5
+    print(f"{tipo:13s} {Q.max():6.3f}  {Q.min():6.3f}   {TV(Q):6.3f}      {h*np.sum(abs(Q - Q0)[esc]):.4f}            {Q[~esc].max():.3f}")
+    if tipo in ("upwind", "Lax-Wendroff"): ax[0].plot(x, Q, label=tipo)
+    if tipo in ("minmod", "superbee", "MC"): ax[1].plot(x, Q, label=tipo)
+for a in ax: a.plot(x, Q0, "k--", lw=0.8, label="exacta"); a.legend(fontsize=8); a.set_xlabel("x")
+ax[0].set_title("lineales"); ax[1].set_title("con limitador (no lineales)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Upwind no crea extremos, pero aplana la gaussiana a 0.790 y reduce la variación total de 3.996 a 3.577. Lax-Wendroff conserva el pico (0.994) pero produce valores entre −0.195 y 1.195, y la variación total crece a 5.200; Beam-Warming es peor aún. Ningún esquema lineal da las dos cosas a la vez, como predice Godunov.</p>
+
+<h2 id="tvd">Esquemas TVD y limitadores de flujo</h2>
+<p>La <strong>variación total</strong> de una función de malla es \(TV(Q) = \sum_i|Q_i - Q_{i-1}|\) (LeVeque, 2002, ec. 6.18, p. 109). La solución exacta de la advección la conserva; un esquema es <strong>TVD</strong> (de variación total decreciente) si nunca la aumenta, y todo esquema TVD preserva la monotonía (p. 110). El término viene de Harten, que lo llamó primero "no creciente".</p>
+<p>La idea del <strong>limitador de flujo</strong> es escribir el flujo en cada interfaz como el de upwind más una corrección que, sin limitar, daría Lax-Wendroff, y multiplicar esa corrección por una función \(\phi(\theta)\) de la suavidad local de los datos:</p>
+$$\theta_{i-1/2} = \frac{Q_{I} - Q_{I-1}}{Q_i - Q_{i-1}},$$
+<p>la razón entre el salto en la interfaz aguas arriba y el salto en la interfaz propia (ecs. 6.34-6.36, p. 114). Donde los datos son suaves, \(\theta \approx 1\); junto a una discontinuidad o un extremo, \(\theta\) se aleja de 1 o se vuelve negativo. Con \(\phi = 0\) se recupera upwind, con \(\phi = 1\) Lax-Wendroff, con \(\phi = \theta\) Beam-Warming. Los limitadores de alta resolución son funciones no lineales (ec. 6.39b, p. 115):</p>
+$$\text{minmod: } \phi = \max(0, \min(1, \theta)),\qquad \text{superbee: } \phi = \max(0, \min(1, 2\theta), \min(2, \theta)),$$
+$$\text{MC: } \phi = \max\left(0, \min\left(\tfrac{1+\theta}{2}, 2, 2\theta\right)\right),\qquad \text{van Leer: } \phi = \frac{\theta + |\theta|}{1 + |\theta|}.$$
+<p>Con el teorema de Harten (teorema 6.1, ec. 6.43, p. 116) se deduce que el método es TVD si \(0 \le \phi(\theta) \le \operatorname{minmod}(2, 2\theta)\) (ec. 6.46, p. 117). Sweby (1984, sec. 3) añadió que, para que sea de segundo orden, conviene que \(\phi\) esté entre \(\phi = 1\) y \(\phi = \theta\). La región resultante es el <strong>diagrama de Sweby</strong>: minmod va por su borde inferior y superbee por el superior (LeVeque, 2002, p. 118).</p>
+
+<div class="py" data-titulo="el diagrama de Sweby y el orden de los limitadores"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+def limitador(th, tipo):
+    if tipo == "upwind":       return 0*th
+    if tipo == "Lax-Wendroff": return 1 + 0*th
+    if tipo == "minmod":       return np.maximum(0, np.minimum(1, th))
+    if tipo == "superbee":     return np.maximum.reduce([0*th, np.minimum(1, 2*th), np.minimum(2, th)])
+    if tipo == "MC":           return np.maximum(0, np.minimum.reduce([(1 + th)/2, 2 + 0*th, 2*th]))
+    if tipo == "van Leer":     return (th + abs(th))/(1 + abs(th))
+
+def paso(Q, nu, tipo):
+    dQ = Q - np.roll(Q, 1); dQup = np.roll(dQ, 1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        th = np.where(dQ != 0, dQup/np.where(dQ == 0, 1, dQ), 0.0)
+    F = 0.5*nu*(1 - nu)*limitador(th, tipo)*dQ
+    return Q - nu*dQ - (np.roll(F, -1) - F)
+
+th = np.linspace(-0.5, 3, 701)
+fig, ax = plt.subplots(figsize=(6, 3.6))
+ax.fill_between(th, np.minimum(np.maximum(th, 1), np.minimum(2, 2*np.maximum(th, 0)))*(th >= 0),
+                np.minimum(np.minimum(th, 1), 2)*(th >= 0), color="0.85", label="región de Sweby")
+for tipo in ("minmod", "superbee", "MC", "van Leer"):
+    ax.plot(th, limitador(th, tipo), label=tipo)
+ax.set_xlabel("θ"); ax.set_ylabel("φ(θ)"); ax.legend(fontsize=8); plt.tight_layout(); plt.show()
+
+print("orden observado con una onda seno, una vuelta, ν ≈ 0.8 (error L1)")
+for tipo in ("upwind", "Lax-Wendroff", "minmod", "superbee", "MC", "van Leer"):
+    err = []
+    for J in (50, 100, 200, 400):
+        h = 1/J; x = (np.arange(J) + 0.5)*h
+        n = int(np.ceil(1/(0.8*h))); nu = 1/(n*h)          # ν exacto para llegar a t = 1
+        Q = np.sin(2*np.pi*x)
+        for _ in range(n): Q = paso(Q, nu, tipo)
+        err.append(h*np.sum(abs(Q - np.sin(2*np.pi*x))))
+    err = np.array(err)
+    print(f"{tipo:13s} " + "  ".join(f"{e:.2e}" for e in err) + "   órdenes " + "  ".join(f"{p:.2f}" for p in np.log2(err[:-1]/err[1:])))
+</textarea></div>
+<p>En el escalón y la gaussiana del bloque anterior, los cuatro limitadores mantienen la solución entre 0 y 1 y no aumentan la variación total. Superbee da el escalón más nítido (error 0.0086, contra 0.0504 de upwind) pero es <em>compresivo</em>: tiende a convertir las ondas suaves en escalones (LeVeque, 2002, p. 118). Minmod es el más difusivo de los cuatro y recorta el pico de la gaussiana a 0.939. En la onda seno, todos los limitadores tienen órdenes cercanos a 2, pero algo por debajo de Lax-Wendroff con minmod (1.90): en los extremos de la onda \(\theta \lt 0\) y el limitador vuelve a upwind. Es el precio de la monotonía, y la razón por la cual los esquemas TVD son de primer orden en los extremos suaves.</p>
+<p>El esquema <strong>QUICK</strong> de Leonard (1979), citado por Moukalled y otros (2016, sec. 11.5.6, p. 392), interpola el valor en cada cara con una parábola sesgada aguas arriba: \(\phi_f = \tfrac34\phi_C + \tfrac38\phi_D - \tfrac18\phi_U\) (ec. 11.97, p. 393). Es de tercer orden en la interpolación, pero lineal: por el teorema de Godunov, también produce oscilaciones cerca de los frentes, aunque menores que las de la diferencia centrada (p. 399). En la práctica se combina con limitadores.</p>
+
+<div class="demo" id="demo-adv">
+  <div class="t">Advección de un escalón y una gaussiana en un dominio periódico (J = 200 celdas)</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>esquema <input type="range" id="da-e" min="0" max="5" step="1" value="0"> <span id="da-e-v"></span></label>
+    <label>Courant ν <input type="range" id="da-n" min="0.1" max="3" step="0.05" value="0.8"> <span id="da-n-v"></span></label>
+    <label>vueltas <input type="range" id="da-v" min="1" max="10" step="1" value="1"> <span id="da-v-v"></span></label>
+  </div>
+  <div class="lect" id="da-lect"></div>
+</div>
+
+<h2 id="semilagrangiano">Esquemas semilagrangianos</h2>
+<p>Un esquema semilagrangiano sigue las partículas de fluido hacia atrás: para cada nodo \(x_j\) al tiempo \(t^{n+1}\) se calcula el <em>punto de partida</em> \(\tilde x_j^n\) de la trayectoria que llega a él, y el valor nuevo es el valor interpolado en ese punto, \(\phi_j^{n+1} = \phi^n(\tilde x_j^n)\) (Durran, 2010, sec. 7.1, ec. 7.3, p. 358). La idea es de Wiin-Nielsen (1959), y Robert (1981, 1982) la combinó con métodos semiimplícitos en los modelos de predicción del tiempo (p. 358). Con interpolación lineal y velocidad constante, el factor de amplificación es el de upwind con \(\nu\) sustituido por la parte fraccionaria \(\alpha\) del número de Courant (p. 360). Como \(0 \le \alpha \le 1\) siempre, el esquema es <strong>incondicionalmente estable</strong>, y no viola la condición CFL porque la trayectoria hacia atrás garantiza que el dominio de dependencia numérico contiene al exacto. El error de la interpolación lineal es como el de upwind, de primer orden y muy difusivo, y se usa interpolación cúbica (p. 362).</p>
+
+<div class="py" data-titulo="semilagrangiano con interpolación lineal y cúbica"><textarea>
+import numpy as np
+
+def semilagrangiano(Q, c, orden):
+    """Un paso con desplazamiento c (en celdas, c > 0) y velocidad constante, periódico."""
+    p = int(np.floor(c)); a = c - p                # punto de partida: j - p - a
+    if orden == 1:
+        return (1 - a)*np.roll(Q, p) + a*np.roll(Q, p + 1)
+    s = -a                                         # Lagrange cúbico en los nodos j-p+1, j-p, j-p-1, j-p-2
+    L = (s*(s + 1)*(s + 2)/6, -(s - 1)*(s + 1)*(s + 2)/2, (s - 1)*s*(s + 2)/2, -(s - 1)*s*(s + 1)/6)
+    return sum(Li*np.roll(Q, p - 1 + k) for k, Li in enumerate(L))
+
+J = 200; h = 1/J; x = (np.arange(J) + 0.5)*h
+g = lambda x: np.exp(-300*(x - 0.5)**2)
+print("una vuelta de una gaussiana, J = 200")
+print(" Courant   pasos   interpolación   pico     error L1")
+for c in (0.8, 2.5, 7.4):
+    n = int(round(J/c)); cc = J/n
+    for orden in (1, 3):
+        Q = g(x)
+        for _ in range(n): Q = semilagrangiano(Q, cc, orden)
+        print(f"  {cc:5.3f}   {n:4d}      {'lineal' if orden == 1 else 'cúbica'}      {Q.max():.4f}   {h*np.sum(abs(Q - g(x))):.5f}")
+</textarea></div>
+<p>Con Courant 7.4, cuando cualquier esquema euleriano explícito sería inestable, el semilagrangiano da el mejor resultado: con interpolación lineal, el pico pasa de 0.790 (Courant 0.8, 250 pasos) a 0.953 (27 pasos), porque cada interpolación difunde y hay menos interpolaciones. La interpolación cúbica reduce el error L1 en dos órdenes de magnitud. El precio aparece cuando la velocidad varía: hay que integrar las trayectorias, y el esquema básico no conserva la masa exactamente; Durran (2010, cap. 7) trata las variantes conservativas.</p>
+
+<h2 id="peclet">Advección-difusión y Péclet de malla</h2>
+<p>Con difusión, \(u\phi_x = \kappa\phi_{xx}\), la solución estacionaria en \([0, 1]\) con \(\phi(0) = 0\), \(\phi(1) = 1\) es \(\phi = (e^{Pe_Lx} - 1)/(e^{Pe_L} - 1)\), con \(Pe_L = uL/\kappa\) (Moukalled y otros, 2016, ec. 11.10, p. 367). Si la advección se discretiza con la diferencia centrada, el coeficiente del vecino aguas abajo se vuelve de signo contrario al físico cuando el <strong>número de Péclet de malla</strong></p>
+$$Pe = \frac{u\,\Delta x}{\kappa}$$
+<p>supera 2 (ecs. 11.30-11.32, p. 375): el aumento del valor en un vecino disminuye el valor en el nodo, y la solución oscila. La salida obvia, refinar hasta \(Pe \lt 2\), suele ser inviable; la otra, usar upwind, añade la difusión numérica \(u\Delta x/2\) de la ecuación modificada del módulo 06, y con \(Pe\) grande esa difusión domina a la física.</p>
+
+<div class="py" data-titulo="advección-difusión estacionaria: centrado frente a upwind"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+m = 19; dx = 1/(m + 1); u = 1.0; xx = np.linspace(0, 1, m + 2)
+fig, ax = plt.subplots(1, 4, figsize=(12, 3), sharey=True)
+print("  Pe    mínimo (centrado)   error máx: centrado   upwind   ¿oscila el centrado?")
+for i, Pe in enumerate((1.0, 2.0, 5.0, 20.0)):
+    k = u*dx/Pe; PeL = u/k
+    exacta = np.expm1(PeL*xx)/np.expm1(PeL)
+    sol = {}
+    for esquema in ("centrado", "upwind"):
+        aw = k/dx**2 + (u/(2*dx) if esquema == "centrado" else u/dx)
+        ae = k/dx**2 - (u/(2*dx) if esquema == "centrado" else 0)
+        A = np.diag((aw + ae)*np.ones(m)) - np.diag(aw*np.ones(m - 1), -1) - np.diag(ae*np.ones(m - 1), 1)
+        b = np.zeros(m); b[-1] = ae*1.0
+        sol[esquema] = np.r_[0, np.linalg.solve(A, b), 1]
+    ec, eu = (np.max(abs(sol[e] - exacta)) for e in ("centrado", "upwind"))
+    print(f"{Pe:5.1f}       {sol['centrado'].min():7.3f}            {ec:.3f}        {eu:.3f}        {'sí' if np.any(np.diff(sol['centrado']) < -1e-12) else 'no'}")
+    ax[i].plot(xx, exacta, "k--", lw=1, label="exacta"); ax[i].plot(xx, sol["centrado"], "o-", ms=3, label="centrado")
+    ax[i].plot(xx, sol["upwind"], "s-", ms=3, label="upwind"); ax[i].set_title(f"Pe de malla = {Pe:g}")
+ax[0].legend(fontsize=8); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Con \(Pe \le 2\), la diferencia centrada es la más precisa. Con \(Pe = 5\) la solución centrada baja hasta −0.429 y con \(Pe = 20\) hasta −0.852, oscilando entre nodos pares e impares. Upwind nunca oscila, pero su capa límite es demasiado gruesa: con \(Pe = 1\) su error es casi cuatro veces el del esquema centrado.</p>
+
+<h2 id="rotacion">Práctica: rotación de un trazador</h2>
+<p>La prueba más usada para esquemas de transporte en 2D es la rotación de cuerpo sólido: un campo de velocidad \(u = -\omega(y - \tfrac12)\), \(v = \omega(x - \tfrac12)\) hace girar el trazador sin deformarlo, y tras una vuelta la solución exacta es la condición inicial. Se usan un cilindro con una ranura (discontinuidades y una estructura estrecha) y un cono (un pico). El bloque usa el método de volúmenes finitos con limitador en cada dirección y división de Strang (módulo 03): medio paso en \(x\), un paso en \(y\), medio paso en \(x\).</p>
+
+<div class="py" data-titulo="rotación de cuerpo sólido de un cilindro ranurado y un cono"><textarea>
+import numpy as np, time
+import matplotlib.pyplot as plt
+
+def limitador(th, tipo):
+    if tipo == "upwind":       return 0*th
+    if tipo == "Lax-Wendroff": return 1 + 0*th
+    if tipo == "superbee":     return np.maximum.reduce([0*th, np.minimum(1, 2*th), np.minimum(2, th)])
+    if tipo == "MC":           return np.maximum(0, np.minimum.reduce([(1 + th)/2, 2 + 0*th, 2*th]))
+
+def paso_1d(Q, u, dt, h, tipo, eje):
+    """Volúmenes finitos con limitador en la dirección 'eje'; u es la velocidad en la cara i-1/2."""
+    Qm = np.roll(Q, 1, eje); dQ = Q - Qm
+    F = np.maximum(u, 0)*Qm + np.minimum(u, 0)*Q                       # flujo upwind
+    dQup = np.where(u > 0, np.roll(dQ, 1, eje), np.roll(dQ, -1, eje))  # salto aguas arriba
+    with np.errstate(divide="ignore", invalid="ignore"):
+        th = np.where(dQ != 0, dQup/np.where(dQ == 0, 1, dQ), 0.0)
+    F = F + 0.5*np.abs(u)*(1 - np.abs(u)*dt/h)*limitador(th, tipo)*dQ  # corrección limitada
+    return Q - dt/h*(np.roll(F, -1, eje) - F)
+
+def rotacion(N, tipo, cfl=0.8):
+    h = 1/N; xc = (np.arange(N) + 0.5)*h
+    X, Y = np.meshgrid(xc, xc, indexing="ij")
+    U = -2*np.pi*(Y - 0.5); V = 2*np.pi*(X - 0.5)     # una vuelta en t = 1; u no depende de x, v no depende de y
+    r = np.hypot(X - 0.5, Y - 0.75)
+    Q0 = np.where((r < 0.15) & ~((abs(X - 0.5) < 0.025) & (Y < 0.85)), 1.0, 0.0)
+    Q0 = Q0 + np.maximum(0, 1 - np.hypot(X - 0.5, Y - 0.25)/0.15)
+    n = int(np.ceil(np.pi*np.sqrt(2)/(cfl*h))); dt = 1/n
+    Q = Q0.copy(); t0 = time.perf_counter()
+    for _ in range(n):
+        Q = paso_1d(Q, U, dt/2, h, tipo, 0); Q = paso_1d(Q, V, dt, h, tipo, 1); Q = paso_1d(Q, U, dt/2, h, tipo, 0)
+    return Q0, Q, n, time.perf_counter() - t0, h
+
+fig, ax = plt.subplots(1, 4, figsize=(12, 3.2))
+print("esquema        pasos  tiempo   máx     mín    masa final/inicial   error L1")
+for i, tipo in enumerate(("upwind", "Lax-Wendroff", "MC", "superbee")):
+    Q0, Q, n, t, h = rotacion(100, tipo)
+    print(f"{tipo:13s}  {n:4d}  {t:5.2f} s  {Q.max():6.3f}  {Q.min():6.3f}     {Q.sum()/Q0.sum():.12f}      {h*h*np.abs(Q - Q0).sum():.4f}")
+    ax[i].imshow(Q.T, origin="lower", extent=(0, 1, 0, 1), vmin=-0.2, vmax=1.2, cmap="viridis")
+    ax[i].set_title(tipo); ax[i].set_xticks([]); ax[i].set_yticks([])
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Los cuatro esquemas conservan la masa hasta el redondeo, porque están escritos en forma de flujos. Upwind deja el máximo en 0.581: el cilindro y el cono se han convertido en dos manchas. Lax-Wendroff conserva mejor la forma pero produce valores entre −0.443 y 1.305, inaceptables para una concentración. MC y superbee mantienen la solución entre 0 y 1 y reducen el error L1 a 0.0267 y 0.0159, entre tres y seis veces menos que upwind, con un costo por paso apenas mayor. Es la razón de que los modelos de transporte de sedimentos y trazadores usen esquemas TVD.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Los coeficientes de QUICK</span>
+<p>Deduce con SymPy el valor en la cara \(\phi_f\) a partir de la parábola que pasa por \(\phi_U\), \(\phi_C\) y \(\phi_D\) en \(x = -1, 0, 1\) (cara en \(x = \tfrac12\)), y el error de interpolación para una función suave.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import sympy as sp
+x, h = sp.symbols("x h", positive=True)
+fU, fC, fD = sp.symbols("phi_U phi_C phi_D")
+p = sp.interpolate([(-1, fU), (0, fC), (1, fD)], x)
+print("φ_f =", sp.expand(p.subs(x, sp.Rational(1, 2))))
+f = sp.Function("f")
+t = sp.symbols("t")
+serie = lambda s: sum(sp.diff(f(t), t, k)*(s*h)**k/sp.factorial(k) for k in range(5))
+cara = sp.Rational(3, 4)*serie(0) + sp.Rational(3, 8)*serie(1) - sp.Rational(1, 8)*serie(-1)
+print("error de interpolación:", sp.simplify(sp.expand(cara - serie(sp.Rational(1, 2)))).subs(t, 0))
+</textarea></div>
+<p>\(\phi_f = \tfrac34\phi_C + \tfrac38\phi_D - \tfrac18\phi_U\), como en Moukalled y otros (2016, ec. 11.97). El error es \(\tfrac{1}{16}h^3f'''\) más términos de orden superior: la interpolación es de tercer orden.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Monotonía de Lax-Wendroff</span>
+<p>Escribe Lax-Wendroff como \(Q_j^{n+1} = c_{-1}Q_{j-1}^n + c_0Q_j^n + c_{1}Q_{j+1}^n\). ¿Para qué \(\nu\) son todos los coeficientes no negativos? Compáralo con el teorema de Godunov.</p>
+<details><summary>Ver solución</summary>
+<p>\(c_{-1} = \nu(1 + \nu)/2\), \(c_0 = 1 - \nu^2\), \(c_1 = -\nu(1 - \nu)/2\). Con \(0 \lt \nu \lt 1\), \(c_1 \lt 0\): no es monótono. Solo con \(\nu = 1\) (\(c_1 = 0\), \(c_0 = 0\), \(c_{-1} = 1\)) lo es, y entonces es la traslación exacta. Es la "excepción sin interés práctico" del teorema.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Costo frente a precisión</span>
+<p>¿Qué malla necesita upwind para igualar el error L1 de MC con \(N = 100\) en la rotación de cuerpo sólido? Calcula el tiempo de cálculo en cada caso.</p>
+<details><summary>Ver solución</summary>
+<p>Copia en este bloque las funciones <code>limitador</code>, <code>paso_1d</code> y <code>rotacion</code> del bloque de la práctica (cada bloque se ejecuta por separado).</p>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np, time
+
+def limitador(th, tipo):
+    if tipo == "upwind": return 0*th
+    if tipo == "MC":     return np.maximum(0, np.minimum.reduce([(1 + th)/2, 2 + 0*th, 2*th]))
+
+def paso_1d(Q, u, dt, h, tipo, eje):
+    Qm = np.roll(Q, 1, eje); dQ = Q - Qm
+    F = np.maximum(u, 0)*Qm + np.minimum(u, 0)*Q
+    dQup = np.where(u > 0, np.roll(dQ, 1, eje), np.roll(dQ, -1, eje))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        th = np.where(dQ != 0, dQup/np.where(dQ == 0, 1, dQ), 0.0)
+    F = F + 0.5*np.abs(u)*(1 - np.abs(u)*dt/h)*limitador(th, tipo)*dQ
+    return Q - dt/h*(np.roll(F, -1, eje) - F)
+
+def rotacion(N, tipo, cfl=0.8):
+    h = 1/N; xc = (np.arange(N) + 0.5)*h
+    X, Y = np.meshgrid(xc, xc, indexing="ij")
+    U = -2*np.pi*(Y - 0.5); V = 2*np.pi*(X - 0.5)
+    r = np.hypot(X - 0.5, Y - 0.75)
+    Q0 = np.where((r < 0.15) & ~((abs(X - 0.5) < 0.025) & (Y < 0.85)), 1.0, 0.0)
+    Q0 = Q0 + np.maximum(0, 1 - np.hypot(X - 0.5, Y - 0.25)/0.15)
+    n = int(np.ceil(np.pi*np.sqrt(2)/(cfl*h))); dt = 1/n
+    Q = Q0.copy(); t0 = time.perf_counter()
+    for _ in range(n):
+        Q = paso_1d(Q, U, dt/2, h, tipo, 0); Q = paso_1d(Q, V, dt, h, tipo, 1); Q = paso_1d(Q, U, dt/2, h, tipo, 0)
+    return h*h*np.abs(Q - Q0).sum(), time.perf_counter() - t0
+
+eMC, tMC = rotacion(100, "MC"); print(f"MC      N = 100: error L1 {eMC:.4f}, {tMC:.2f} s")
+e1, t1 = rotacion(100, "upwind"); print(f"upwind  N = 100: error L1 {e1:.4f}, {t1:.2f} s")
+e2, t2 = rotacion(200, "upwind"); print(f"upwind  N = 200: error L1 {e2:.4f}, {t2:.2f} s")
+p = np.log2(e1/e2)
+Nnec = 200*(e2/eMC)**(1/p)
+print(f"orden observado de upwind: {p:.2f}")
+print(f"N necesario para igualar a MC: unas {Nnec:.0f} celdas por lado;"
+      f" costo estimado ∝ N³: {(Nnec/100)**3:.0f} veces el de N = 100")
+</textarea></div>
+<p>Con una solución discontinua, upwind converge muy despacio: su orden observado es 0.35 y no 1, porque el error se concentra en los frentes y en la ranura, donde la solución no es suave. Con ese orden, para alcanzar el error de MC con 100 celdas necesitaría unas 3200 celdas por lado. Como el paso de tiempo también se reduce, el costo crece como \(N^3\): unas treinta mil veces el de MC. Un esquema de alta resolución es mucho más barato que refinar un esquema de primer orden.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics: With Applications to Geophysics</em>, 2.ª ed. Springer, Nueva York. Caps. 2, 5 y 7.</li>
+  <li>LeVeque, R. J. (2002). <em>Finite Volume Methods for Hyperbolic Problems</em>. Cambridge University Press, Cambridge. Cap. 6.</li>
+  <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations</em>. SIAM, Filadelfia. Cap. 10.</li>
+  <li>Moukalled, F., Mangani, L. y Darwish, M. (2016). <em>The Finite Volume Method in Computational Fluid Dynamics</em>. Springer, Cham. Cap. 11.</li>
+  <li>Sweby, P. K. (1984). High resolution schemes using flux limiters for hyperbolic conservation laws. <em>SIAM Journal on Numerical Analysis</em>, 21(5), 995-1011.</li>
+</ul>
+
+<div class="pie-mod"><a href="m06-estabilidad.html">← 06 · Consistencia, estabilidad, convergencia y error</a><a href="m08-mallas.html">08 · Geometría computacional y mallas →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-adv canvas');
+  const se = document.getElementById('da-e'), sn = document.getElementById('da-n'), sv = document.getElementById('da-v');
+  const J = 200, h = 1 / J, x = [], q0 = [];
+  for (let i = 0; i < J; i++) {
+    const xi = (i + 0.5) * h; x.push(xi);
+    q0.push((xi > 0.1 && xi < 0.3 ? 1 : 0) + Math.exp(-300 * (xi - 0.7) ** 2));
+  }
+  const nombres = ['upwind', 'Lax-Wendroff', 'minmod', 'superbee', 'MC', 'semilagrangiano cúbico'];
+  const lim = [
+    () => 0, () => 1,
+    (t) => Math.max(0, Math.min(1, t)),
+    (t) => Math.max(0, Math.min(1, 2 * t), Math.min(2, t)),
+    (t) => Math.max(0, Math.min((1 + t) / 2, 2, 2 * t)),
+  ];
+  const md = (i) => ((i % J) + J) % J;
+  function pasoLim(Q, nu, phi) {
+    const dQ = new Float64Array(J), F = new Float64Array(J), R = new Float64Array(J);
+    for (let i = 0; i < J; i++) dQ[i] = Q[i] - Q[md(i - 1)];
+    for (let i = 0; i < J; i++) {
+      const up = dQ[md(i - 1)], th = dQ[i] !== 0 ? up / dQ[i] : 0;
+      F[i] = 0.5 * nu * (1 - nu) * phi(th) * dQ[i];
+    }
+    for (let i = 0; i < J; i++) R[i] = Q[i] - nu * dQ[i] - (F[md(i + 1)] - F[i]);
+    return R;
+  }
+  function pasoSL(Q, c) {
+    const p = Math.floor(c), a = c - p, s = -a, R = new Float64Array(J);
+    const L = [s * (s + 1) * (s + 2) / 6, -(s - 1) * (s + 1) * (s + 2) / 2, (s - 1) * s * (s + 2) / 2, -(s - 1) * s * (s + 1) / 6];
+    for (let j = 0; j < J; j++) {
+      let v = 0;
+      for (let k = 0; k < 4; k++) v += L[k] * Q[md(j - (p - 1 + k))];
+      R[j] = v;
+    }
+    return R;
+  }
+  function dibujar() {
+    const e = +se.value, v = +sv.value;
+    const n = Math.max(1, Math.round(v * J / +sn.value)), nu = v * J / n;
+    let Q = Float64Array.from(q0), roto = false;
+    for (let k = 0; k < n && !roto; k++) {
+      Q = e === 5 ? pasoSL(Q, nu) : pasoLim(Q, nu, lim[e]);
+      if (!Number.isFinite(Q[0]) || Math.abs(Q[0]) > 1e6) roto = true;
+    }
+    document.getElementById('da-e-v').textContent = nombres[e];
+    document.getElementById('da-n-v').textContent = nu.toFixed(3);
+    document.getElementById('da-v-v').textContent = v;
+    let mx = -Infinity, mn = Infinity, err = 0;
+    for (let i = 0; i < J; i++) { mx = Math.max(mx, Q[i]); mn = Math.min(mn, Q[i]); err += h * Math.abs(Q[i] - q0[i]); }
+    const inest = roto || !Number.isFinite(mx) || mx > 5;
+    const yv = Array.from(Q, (q) => (Number.isFinite(q) ? Math.max(-1, Math.min(2, q)) : 0));
+    Curso.graf(cv, [
+      { x, y: q0, nombre: 'exacta', color: 2, guiones: [5, 4] },
+      { x, y: yv, nombre: nombres[e], color: 0, ancho: 2 },
+    ], { xlim: [0, 1], ylim: [-0.4, 1.4], xlab: 'x', ylab: 'q' });
+    document.getElementById('da-lect').textContent = inest
+      ? `${n} pasos: inestable (ν > 1 en un esquema euleriano explícito)`
+      : `${n} pasos · máx ${mx.toFixed(3)} · mín ${mn.toFixed(3)} · error L1 ${err.toFixed(4)}`;
+  }
+  [se, sn, sv].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 · Calibración, validación e incertidumbre · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">17 · Calibración, validación e incertidumbre</div>
+  <ol>
+    <li><a href="#intro">¿Funciona el modelo?</a></li>
+    <li><a href="#conceptos">Sesgo, exactitud y habilidad</a></li>
+    <li><a href="#habilidad">El índice de habilidad de Brier</a></li>
+    <li><a href="#descomposicion">Fase, amplitud y media</a></li>
+    <li><a href="#medicion">El error de medición</a></li>
+    <li><a href="#calibrar">Calibrar sin engañarse</a></li>
+    <li><a href="#incertidumbre">Incertidumbre</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 17</span><h1 id="intro">Calibración, validación e incertidumbre</h1></div>
+
+<p class="lead">Un modelo morfológico siempre produce un resultado: mapas de erosión y depósito con colores convincentes. La pregunta es si ese resultado vale más que no modelar. Durante mucho tiempo la respuesta fue una opinión del modelador ("la concordancia es razonable"). Sutherland, Peet y Soulsby (2004) trasladaron a la morfología costera los métodos objetivos que la meteorología usa desde hace décadas para evaluar sus pronósticos. Este módulo los estudia, junto con la calibración y la incertidumbre, que son las otras dos caras del mismo problema.</p>
+
+<h2 id="conceptos">Sesgo, exactitud y habilidad</h2>
+<p>Sutherland et al. (2004, p. 918) distinguen tres cualidades de un modelo:</p>
+<ul>
+  <li>El <strong>sesgo</strong> es la diferencia en la tendencia central, normalmente la media, entre predicciones y mediciones. Dice si el modelo sobreestima o subestima.</li>
+  <li>La <strong>exactitud</strong> es la diferencia media entre predicciones y mediciones: el error absoluto medio (MAE), el cuadrático medio (MSE) o su raíz (RMSE).</li>
+  <li>La <strong>habilidad</strong> es la exactitud relativa a la de una predicción de referencia simple.</li>
+</ul>
+<p>La lección de la meteorología es que la habilidad es una prueba mucho más exigente que la exactitud (p. 917). Un modelo puede tener un RMSE pequeño solo porque el fondo cambió poco; lo que importa es si predijo mejor que suponer que el fondo no cambiaba.</p>
+<p>Los coeficientes de correlación, muy usados, son engañosos. Miden la intensidad de la relación, no su significación, y no representan el sesgo, la exactitud ni la habilidad (p. 936). Es más útil trabajar con <strong>anomalías</strong>: los cambios medidos y modelados respecto de la referencia \(B\), normalmente la batimetría inicial (ecs. 8-9, p. 925):</p>
+$$Y' = Y - B, \qquad X' = X - B,$$
+<p>con \(Y\) la predicción final y \(X\) la medición final. Los cambios tienen una escala vertical mucho menor que el fondo, así que graficarlos en un eje ampliado muestra dónde el modelo acertó y dónde no (p. 925).</p>
+
+<h2 id="habilidad">El índice de habilidad de Brier</h2>
+<p>La forma general de un índice de habilidad es (Sutherland et al., 2004, ec. 11, p. 925)</p>
+$$SS = \frac{A(B, X) - A(Y, X)}{A(B, X) - A(W, X)},$$
+<p>donde \(A\) es una medida de exactitud, \(B\) la predicción de referencia y \(W\) una predicción perfecta. El numerador es la mejora del modelo respecto de la referencia, y el denominador la mejora máxima posible. Si la exactitud de la predicción perfecta se toma como cero y se usa el error cuadrático medio, se obtiene el <strong>índice de habilidad de Brier</strong> (BSS) (ec. 12, p. 925):</p>
+$$BSS = 1 - \frac{\langle (Y - X)^2\rangle}{\langle (B - X)^2\rangle}.$$
+<p>Vale 1 para una predicción perfecta y 0 para un modelo que no mejora la referencia. Puede ser negativo, y no tiene cota inferior: un modelo que predice más cambio del que hubo, o en el lugar equivocado, puede dar valores muy negativos. Cuando los cambios medidos son pequeños, el denominador es pequeño y el índice se vuelve muy sensible; si los cambios son del orden del error de medición, pierde sentido (p. 926).</p>
+<p>La referencia más lógica es la batimetría inicial: si el modelo no supera a "no modelar", no tiene habilidad. También se puede usar un perfil promedio o un perfil de equilibrio de Dean (p. 936). Una ventaja del BSS sobre el RMSE se ve al extender el dominio. Si se agrega una zona donde no pasa nada, el RMSE baja, pero el BSS no cambia: el índice es más "honesto", porque el modelo no mejora por incluir un área inactiva (p. 929).</p>
+
+<h2 id="descomposicion">Fase, amplitud y media</h2>
+<p>Un BSS menor que 1 no dice qué falló. Una barra mal ubicada y una barra de tamaño equivocado pueden dar el mismo valor. La descomposición de Murphy y Epstein (1989) separa las causas (Sutherland et al., 2004, ecs. 15-16, p. 926):</p>
+$$BSS = \frac{\alpha - \beta - \gamma + \varepsilon}{1 + \varepsilon},$$
+$$\alpha = r_{Y'X'}^2, \qquad \beta = \left(r_{Y'X'} - \frac{\sigma_{Y'}}{\sigma_{X'}}\right)^2, \qquad \gamma = \left(\frac{\langle Y'\rangle - \langle X'\rangle}{\sigma_{X'}}\right)^2, \qquad \varepsilon = \left(\frac{\langle X'\rangle}{\sigma_{X'}}\right)^2.$$
+<ul>
+  <li>\(\alpha\) mide el error de <strong>fase</strong>: la arena se mueve al lugar equivocado. Vale 1 si la fase es perfecta.</li>
+  <li>\(\beta\) mide el error de <strong>amplitud</strong>: se mueve un volumen equivocado. Vale 0 si la fase y la amplitud son perfectas.</li>
+  <li>\(\gamma\) mide el error en la <strong>media</strong>: el nivel medio predicho del fondo difiere del medido.</li>
+  <li>\(\varepsilon\) es un término de normalización que solo depende de las mediciones (p. 926).</li>
+</ul>
+<p>Si la anomalía media es pequeña frente a su desviación y no hay sesgos, el BSS se reduce a \(2r_{X'Y'} - 1\), de modo que es positivo para correlaciones de las anomalías mayores que 0.5 (ec. 17, p. 926). En meteorología se considera útil un BSS mayor que 0.2. Los autores advierten que el umbral adecuado para la morfodinámica tendrá que surgir de la experiencia (p. 927).</p>
+<p>El caso real del artículo muestra el valor de la descomposición. En el modelado del banco East Pole Sand, en Teignmouth, el BSS aumentó de 0.15 a 0.34 al pasar el diámetro del sedimento de 0.25 a 0.50 mm. Uno pensaría que con arena aún más gruesa mejoraría más. Pero la descomposición mostró que los términos de fase, media y normalización eran prácticamente constantes (\(\alpha = 0.38\)): solo bajaba el de amplitud, de 0.20 a 0.01. El diámetro solo cambiaba la cantidad transportada, no su distribución, y como el error de amplitud ya era casi cero, seguir ajustando el diámetro no iba a mejorar nada. La mejora solo podía venir de cambiar el enfoque del modelo (tabla 9 y p. 934). Es un ejemplo perfecto de calibración que esconde un error estructural.</p>
+
+<div class="demo" id="demo-bss">
+  <div class="t">El BSS y su descomposición para una predicción del perfil de playa</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>factor de amplitud <input type="range" id="bs-a" min="0" max="2" step="0.05" value="0.5"> <span id="bs-a-v"></span></label>
+    <label>desplazamiento (m) <input type="range" id="bs-d" min="-10" max="10" step="0.5" value="0"> <span id="bs-d-v"></span></label>
+    <label>sesgo vertical (m) <input type="range" id="bs-o" min="-0.15" max="0.15" step="0.005" value="0"> <span id="bs-o-v"></span></label>
+  </div>
+  <div class="lect" id="bs-lect"></div>
+</div>
+<p class="nota">Se usa el ejemplo hipotético de Sutherland et al. (2004, ec. 20, p. 927): un perfil de Dean \(B = 0.1\,x^{2/3}\) y una anomalía medida \(X' = -0.20\sin(kx) + 0.05\sin(2kx)\) con \(k = \pi/24\), entre 0 y 48 m, en un perfil de 55 m. Se grafican las anomalías: medida (línea gruesa) y predicha.</p>
+
+<h2 id="medicion">El error de medición</h2>
+<p>Todo levantamiento batimétrico tiene errores. Además, comparar dos levantamientos y una predicción exige interpolarlos a la misma malla, lo que añade otros (Sutherland et al., 2004, p. 934). Incluso en una zona donde el fondo no cambió, dos levantamientos dan diferencias. Hay dos maneras de incluirlo en el BSS. La primera reconoce que la predicción perfecta tampoco tiene error cero frente a mediciones con error. Si el error de medición tiene varianza \(\langle\delta^2\rangle\) en ambos levantamientos (ec. 21, p. 934):</p>
+$$BSS_P = \frac{MSE(B, X) - MSE(Y, X)}{MSE(B, X) - 2\langle\delta^2\rangle}.$$
+<p>La segunda, de van Rijn et al. (2003), considera que no hay error donde la predicción cae dentro de la banda de error de la medición (ec. 22, p. 935):</p>
+$$BSS_{vR} = 1 - \frac{\langle(|Y - X| - \delta)^2\rangle}{\langle(B - X)^2\rangle},$$
+<p>con \(|Y - X| - \delta\) igual a cero si \(|Y - X| \lt \delta\). En Teignmouth, el error se estimó comparando dos levantamientos en una zona sin cambios: la diferencia cuadrática media fue de 0.037 m, lo que da un error de cada levantamiento de \(0.037/\sqrt2 = 0.026\) m, la cuarta parte del valor de 0.1 m indicado en el informe de los datos (p. 935). Sutherland et al. prefieren \(BSS_P\), porque es coherente con la definición de habilidad (p. 935). También proponen una clasificación provisional de los valores (tabla 11, p. 936):</p>
+<table class="tabla">
+<thead><tr><th></th><th>Excelente</th><th>Bueno</th><th>Razonable</th><th>Pobre</th><th>Malo</th></tr></thead>
+<tbody>
+<tr><td>BSS</td><td>1.0-0.5</td><td>0.5-0.2</td><td>0.2-0.1</td><td>0.1-0.0</td><td>&lt; 0.0</td></tr>
+<tr><td>BSS<sub>P</sub></td><td>1.0-0.8</td><td>0.8-0.3</td><td>0.3-0.15</td><td>0.15-0.0</td><td>&lt; 0.0</td></tr>
+<tr><td>BSS<sub>vR</sub></td><td>1.0-0.8</td><td>0.8-0.6</td><td>0.6-0.3</td><td>0.3-0.0</td><td>&lt; 0.0</td></tr>
+</tbody></table>
+<p>La tabla es provisional, y la correspondencia entre las tres versiones depende de los tamaños relativos de los cambios modelados, los medidos y el error (p. 936). Al reportar un BSS hay que decir cuál de las tres se usó, con qué referencia y con qué error de medición. XBeach, por ejemplo, reporta un BSS de 0.98 para la evolución del perfil en un ensayo de erosión de duna en canal (Roelvink et al., 2009, p. 1140). En laboratorio, con cambios grandes y mediciones precisas, los índices son mucho más altos que en el campo.</p>
+
+<h2 id="calibrar">Calibrar sin engañarse</h2>
+<p>Calibrar es ajustar los parámetros libres del modelo para que reproduzca un conjunto de observaciones. Validar es comprobar, con observaciones <em>distintas</em>, que el modelo calibrado sigue funcionando. Las dos cosas se confunden con frecuencia, y el resultado es un modelo que reproduce bien el pasado sin ninguna garantía de predecir el futuro. Algunas reglas prácticas, que se siguen de lo visto en los módulos anteriores:</p>
+<ul>
+  <li><strong>Calibrar primero la hidrodinámica</strong>, con niveles y corrientes medidos, y después el transporte. Un error de la hidrodinámica compensado con un factor del transporte (\(f_{BED}\), \(f_{SUSW}\)) se rompe en cuanto cambian las condiciones.</li>
+  <li><strong>Pocos parámetros y con significado físico.</strong> La rugosidad, el diámetro, los factores de transporte y de pendiente (módulos 15 y 16) tienen rangos plausibles. Un valor fuera de rango señala un error estructural, no un buen ajuste.</li>
+  <li><strong>Separar períodos o eventos</strong> para la calibración y la validación. Con un solo levantamiento inicial y uno final, la validación es imposible.</li>
+  <li><strong>Descomponer el error</strong>, como en el ejemplo de Teignmouth, para distinguir un parámetro mal ajustado de un proceso ausente.</li>
+  <li><strong>Desconfiar de los óptimos agudos.</strong> Si el ajuste es mucho peor apenas cambia un parámetro, el modelo está sobreajustado a ese conjunto de datos.</li>
+</ul>
+<p>Hay un problema de fondo: varios conjuntos de parámetros distintos pueden reproducir igual de bien las observaciones, porque los parámetros se compensan entre sí. Un coeficiente de transporte alto con un diámetro grande puede dar lo mismo que uno bajo con un diámetro pequeño. Los datos no permiten distinguirlos, pero sus predicciones para otras condiciones pueden ser muy distintas. Esa es la razón para tratar la calibración como un problema de incertidumbre y no como la búsqueda de un único valor correcto.</p>
+<p>Beven y Binley (1992) convirtieron esa idea en un método, GLUE (<em>Generalized Likelihood Uncertainty Estimation</em>), pensado para modelos hidrológicos. Parte de que distintos juegos de parámetros pueden ser equivalentes, o casi, como simuladores del sistema (p. 281). Se hace así:</p>
+<ol>
+  <li>Se corre el modelo con muchos juegos de parámetros tomados de una distribución inicial, uniforme si se sabe poco (p. 286).</li>
+  <li>A cada corrida se le asigna una medida de verosimilitud: cero para los juegos que no se comportan como el sistema, y mayor cuanto mejor es el ajuste (p. 283). Elegirla es inevitablemente subjetivo (p. 281).</li>
+  <li>Se conservan los juegos con verosimilitud mayor que cero y se reescalan para que sumen 1. Esos pesos dan las bandas de incertidumbre de la predicción, y se actualizan con cada observación nueva (p. 281).</li>
+</ol>
+<p>La calibración clásica es el caso extremo: el óptimo recibe verosimilitud 1 y todos los demás, 0 (p. 281).</p>
+
+<h2 id="incertidumbre">Incertidumbre</h2>
+<p>Una predicción morfológica tiene al menos cuatro fuentes de incertidumbre. La primera son los <strong>forzamientos futuros</strong>: el clima de olas, las tormentas, los caudales de los ríos, el nivel del mar. La segunda son los <strong>parámetros</strong>: la rugosidad, el diámetro, los coeficientes de transporte. La tercera es la <strong>estructura del modelo</strong>: los procesos que omite o representa mal. La cuarta son las <strong>condiciones iniciales</strong>, que incluyen el error de la batimetría. Las fórmulas de transporte, por sí solas, tienen errores de un factor 2 o más (módulos 05 y 08).</p>
+<p>La herramienta básica para propagar las dos primeras fuentes es el <strong>método de Monte Carlo</strong>, que ya se usó con la regla de Bruun en el módulo 13. Se describe cada entrada incierta con una distribución, se corre el modelo muchas veces y se analiza la distribución de los resultados. Con modelos costosos, en lugar de miles de corridas se usan pocos escenarios bien elegidos, o un modelo simplificado calibrado con el modelo completo. La incertidumbre estructural no se resuelve con Monte Carlo: se explora comparando modelos o formulaciones distintas. El resultado de una evaluación honesta no es un mapa de erosión, sino un rango con su probabilidad, y la decisión de ingeniería se toma sobre ese rango.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="py" data-titulo="reproducir la tabla 8 de Sutherland et al. (2004)"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+def bss_completo(Y, X, B, delta=0.0):
+    """BSS (ec. 12), descomposición de Murphy-Epstein (ecs. 15-16), BSS_P (ec. 21) y BSS_vR (ec. 22)."""
+    Yp, Xp = Y - B, X - B
+    mse_yx, mse_bx = np.mean((Y - X)**2), np.mean((B - X)**2)
+    bss = 1 - mse_yx/mse_bx
+    sY, sX = Yp.std(), Xp.std()
+    r = np.mean((Yp - Yp.mean())*(Xp - Xp.mean()))/(sY*sX) if sY > 0 else 0.0
+    a = r**2; b = (r - sY/sX)**2; g = ((Yp.mean() - Xp.mean())/sX)**2; e = (Xp.mean()/sX)**2
+    bss_p = (mse_bx - mse_yx)/(mse_bx - 2*delta**2)
+    bss_vr = 1 - np.mean(np.maximum(np.abs(Y - X) - delta, 0)**2)/mse_bx
+    return dict(MAE=np.mean(np.abs(Y - X)), RMSE=np.sqrt(mse_yx), BSS=bss, alfa=a, beta=b, gamma=g, eps=e,
+                BSSP=bss_p, BSSvR=bss_vr, chequeo=(a - b - g + e)/(1 + e))
+
+dx = 0.01
+x = np.arange(0, 55 + dx/2, dx)
+B = 0.1*x**(2/3)
+k = np.pi/24
+anom = lambda xs: np.where((xs >= 0) & (xs <= 48), -0.20*np.sin(k*xs) + 0.05*np.sin(2*k*xs), 0.0)
+X = B + anom(x)
+print(f"MAE(B, X) = {np.mean(np.abs(B - X)):.3f} m, RMS(B − X) = {np.sqrt(np.mean((B - X)**2)):.3f} m (artículo: 0.111 y 0.136)")
+escenarios = {"1 perfecto": B + anom(x), "2 media anomalía": B + 0.5*anom(x), "3 1.5 × anomalía": B + 1.5*anom(x),
+              "4 desplazada 3.5 m": B + anom(x - 3.5), "5 + 0.055 m": B + anom(x) + 0.055}
+print(f"{'escenario':20s} {'MAE':>6s} {'RMSE':>6s} {'BSS':>6s} {'α':>6s} {'β':>6s} {'γ':>6s}")
+for nom, Y in escenarios.items():
+    s = bss_completo(Y, X, B)
+    print(f"{nom:20s} {s['MAE']:6.3f} {s['RMSE']:6.3f} {s['BSS']:6.3f} {s['alfa']:6.2f} {s['beta']:6.2f} {s['gamma']:6.2f}")
+plt.figure(figsize=(7, 3.4))
+plt.plot(x, X - B, "k", lw=2.5, label="medida")
+for nom, Y in list(escenarios.items())[1:]:
+    plt.plot(x, Y - B, label=nom)
+plt.xlabel("x (m)"); plt.ylabel("anomalía (m)"); plt.legend(fontsize=7); plt.grid(alpha=0.3); plt.show()
+</textarea></div>
+
+<p>El cálculo reproduce la tabla 8 del artículo (p. 929) con diferencias de una centésima, debidas a la discretización. Los escenarios 2 y 3 tienen el mismo error y el mismo BSS (0.75), aunque uno predice la mitad del cambio y el otro una vez y media: la descomposición asigna toda la pérdida al término de amplitud (\(\beta = 0.25\)). El escenario 4, desplazado 3.5 m mar adentro, tiene casi el mismo BSS (0.76), pero por un error de fase (\(\alpha = 0.78\)). El 5, con un sesgo vertical constante, tiene el mismo MAE, pero un RMSE menor y un BSS mayor (0.84), y su único error es el de la media (\(\gamma = 0.16\); el artículo da 0.17). El índice solo no distingue estos casos; la descomposición sí.</p>
+
+<div class="py" data-titulo="el error de medición y las tres versiones del BSS"><textarea>
+rng = np.random.default_rng(3)
+print(f"{'δ (m)':>6s} {'BSS':>7s} {'BSS_P':>7s} {'BSS_vR':>7s}")
+for delta in (0.0, 0.026, 0.05, 0.10):
+    # levantamientos con ruido de desviación delta (inicial y final)
+    Bm = B + rng.normal(0, delta, B.size) if delta > 0 else B
+    Xm = X + rng.normal(0, delta, X.size) if delta > 0 else X
+    Y = Bm + 0.8*anom(x - 2.0)                 # el modelo parte de la batimetría inicial medida (con su error):
+                                               # 80 % de la amplitud, 2 m desplazado
+    s = bss_completo(Y, Xm, Bm, delta)
+    print(f"{delta:6.3f} {s['BSS']:7.3f} {s['BSSP']:7.3f} {s['BSSvR']:7.3f}")
+</textarea></div>
+
+<p>Se simula un modelo razonable, con el 80 % de la amplitud y un desplazamiento de 2 m, que parte de la batimetría inicial medida, con sus errores. Sin error de medición, el BSS vale 0.90. Al agregar ruido a los dos levantamientos, el BSS sin corregir cae a 0.83, 0.71 y 0.43 para errores de 0.026, 0.05 y 0.10 m. El modelo es el mismo; lo que se degrada es la evaluación. El \(BSS_P\) de la ec. 21 recupera casi exactamente el valor sin ruido (0.89-0.90), porque descuenta del denominador el error que ni una predicción perfecta podría evitar. El \(BSS_{vR}\) también corrige, pero de forma menos controlada: con errores pequeños sobrestima la habilidad (0.93), y con errores grandes la subestima (0.83). Es el argumento de Sutherland et al. para preferir \(BSS_P\) (p. 935). En la práctica, el error de los levantamientos (decenas de centímetros en una batimetría con ecosonda en una zona de rompientes) es comparable a los cambios que se quiere modelar. Por eso hay que estimarlo, como hicieron en Teignmouth, y no suponer que es cero.</p>
+
+<div class="py" data-titulo="calibrar un relleno de playa: el óptimo y su incertidumbre"><textarea>
+from scipy.special import erf
+def relleno(xs, t, G, Y0=40.0, l=1000.0):
+    """Planta de un relleno rectangular de ancho Y0 y longitud l que se difunde (módulo 10)."""
+    s = 2*np.sqrt(G*t)
+    return 0.5*Y0*(erf((l/2 - xs)/s) + erf((l/2 + xs)/s))
+
+xs = np.linspace(-1500, 1500, 121)
+G_real = 0.05                                   # m²/s, desconocido para el modelador
+año = 365.25*86400
+obs1 = relleno(xs, 1*año, G_real) + rng.normal(0, 3.0, xs.size)    # levantamiento al año 1, error 3 m
+obs3 = relleno(xs, 3*año, G_real) + rng.normal(0, 3.0, xs.size)    # levantamiento al año 3 (validación)
+B1 = relleno(xs, 1e-6, G_real)                  # referencia: el relleno recién construido
+
+Gs = np.linspace(0.005, 0.15, 146)
+bss1 = np.array([1 - np.mean((relleno(xs, año, G) - obs1)**2)/np.mean((B1 - obs1)**2) for G in Gs])
+G_cal = Gs[np.argmax(bss1)]
+print(f"calibración (año 1): G óptimo = {G_cal:.3f} m²/s (real {G_real}), BSS = {bss1.max():.3f}")
+rango = Gs[bss1 > bss1.max() - 0.02]
+print(f"G con BSS a menos de 0.02 del óptimo: {rango.min():.3f} a {rango.max():.3f} m²/s")
+bss3 = 1 - np.mean((relleno(xs, 3*año, G_cal) - obs3)**2)/np.mean((B1 - obs3)**2)
+print(f"validación (año 3) con G calibrado: BSS = {bss3:.3f}")
+
+# Monte Carlo: propagar la incertidumbre de G (uniforme en el rango plausible) a la predicción a 10 años
+Gmc = rng.uniform(rango.min(), rango.max(), 2000)
+ancho10 = np.array([relleno(0.0, 10*año, G) for G in Gmc])
+print(f"ancho remanente en el centro a 10 años: mediana {np.median(ancho10):.1f} m, "
+      f"5-95 %: {np.percentile(ancho10, 5):.1f} a {np.percentile(ancho10, 95):.1f} m (real {relleno(0.0, 10*año, G_real):.1f} m)")
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.4))
+ax[0].plot(Gs, bss1); ax[0].axvline(G_real, color="k", ls=":"); ax[0].axvspan(rango.min(), rango.max(), alpha=0.2)
+ax[0].set_xlabel("G (m²/s)"); ax[0].set_ylabel("BSS año 1"); ax[0].grid(alpha=0.3)
+ax[1].plot(xs, obs1, ".", ms=3, label="observado año 1"); ax[1].plot(xs, relleno(xs, año, G_cal), label="calibrado")
+ax[1].plot(xs, obs3, ".", ms=3, label="observado año 3"); ax[1].plot(xs, relleno(xs, 3*año, G_cal), label="predicho año 3")
+ax[1].set_xlabel("x (m)"); ax[1].set_ylabel("ancho (m)"); ax[1].legend(fontsize=7); ax[1].grid(alpha=0.3)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Con un solo parámetro y datos sintéticos limpios, la calibración encuentra el valor real (\(G = 0.051\) frente a 0.05 m²/s) con un BSS de 0.97, y el modelo calibrado valida muy bien con el levantamiento del año 3 (BSS = 0.98). Pero el óptimo es muy plano: cualquier \(G\) entre 0.024 y 0.135 m²/s, más de un factor 5, da un BSS a menos de 0.02 del máximo. Con un error de levantamiento de 3 m, los datos de un año no distinguen esos valores. Propagando ese rango con Monte Carlo, el ancho remanente en el centro del relleno a 10 años queda entre 1.8 y 3.7 m (percentiles 5 y 95), con mediana de 2.2 m. El valor real, 2.8 m, está dentro. Ese rango, y no el valor único calibrado, es la predicción honesta. En este caso es estrecho porque a los 10 años casi todo el relleno se ha difundido de todos modos; a 2 o 3 años, la diferencia entre los extremos de \(G\) sería mucho mayor.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Interpretar un BSS</span>
+<p>Un modelo de una boca de marea da BSS = 0.35 frente a la batimetría inicial, con \(\alpha = 0.55\), \(\beta = 0.15\), \(\gamma = 0.05\) y \(\varepsilon \approx 0\). ¿Cómo lo clasificarías según la tabla 11? ¿Qué mejoraría más el modelo: ajustar un factor del transporte o revisar la hidrodinámica?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(\varepsilon = 0\), \(BSS = 0.55 - 0.15 - 0.05 = 0.35\), "bueno" en la escala del BSS sin corregir (0.5-0.2). El término de fase es el que más pesa: una fase perfecta daría \(\alpha = 1\), y aquí se pierden 0.45 puntos por poner la arena en el lugar equivocado. Un factor del transporte solo corrige la amplitud (\(\beta\)), que se lleva 0.15 puntos, y como mucho llevaría el BSS a 0.50. La fase depende de dónde convergen y divergen los flujos, es decir, de la hidrodinámica: la batimetría de los canales, la rugosidad, el forzamiento del oleaje. Ahí está la mayor ganancia, como en el ejemplo de Teignmouth.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · ¿Cuándo no tiene sentido el BSS?</span>
+<p>En una zona del modelo, el cambio medido entre levantamientos tiene una desviación cuadrática media de 0.06 m, y el error de cada levantamiento se estima en 0.05 m. ¿Qué pasa con el denominador de \(BSS_P\)? ¿Qué recomendarías?</p>
+<details><summary>Ver solución</summary>
+<p>\(MSE(B, X) = 0.0036\) m² y \(2\langle\delta^2\rangle = 0.005\) m². El denominador de \(BSS_P\) es negativo: el cambio medido es menor que el que produciría el puro error de medición. En esa zona no se puede evaluar el modelo: cualquier índice es ruido. Hay que excluirla de la evaluación, o calcular el BSS solo en las zonas activas, donde el cambio medido supere con claridad el error (por ejemplo, el doble). Es la advertencia de Sutherland et al. (2004, p. 926) llevada al extremo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Dos parámetros que se compensan</span>
+<p>Agrega al relleno de la práctica un segundo parámetro: una pérdida de ancho uniforme a una tasa \(r\) (m/año), por ejemplo por transporte hacia mar adentro, de modo que \(y = y_{difusión} - rt\). Calibra \(G\) y \(r\) a la vez con el levantamiento del año 1, explorando una malla de valores, y dibuja el mapa del BSS. ¿Están bien determinados los dos? ¿Y si se calibran con los años 1 y 3 juntos?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+r_real = 3.0                                     # m/año
+o1 = relleno(xs, año, G_real) - r_real*1 + rng.normal(0, 3.0, xs.size)
+o3 = relleno(xs, 3*año, G_real) - r_real*3 + rng.normal(0, 3.0, xs.size)
+Gg = np.linspace(0.01, 0.25, 49); rg = np.linspace(0, 8, 41)
+def mapa(obs_list):
+    M = np.zeros((rg.size, Gg.size))
+    for i, r in enumerate(rg):
+        for j, G in enumerate(Gg):
+            num = sum(np.mean((relleno(xs, n*año, G) - r*n - o)**2) for n, o in obs_list)
+            den = sum(np.mean((B1 - o)**2) for n, o in obs_list)
+            M[i, j] = 1 - num/den
+    return M
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True)
+for a, obs, tit in ((ax[0], [(1, o1)], "solo año 1"), (ax[1], [(1, o1), (3, o3)], "años 1 y 3")):
+    M = mapa(obs)
+    cs = a.contourf(Gg, rg, M, levels=np.linspace(M.max() - 0.1, M.max(), 11), extend="min")
+    i, j = np.unravel_index(M.argmax(), M.shape)
+    a.plot(G_real, r_real, "w*", ms=12); a.plot(Gg[j], rg[i], "rx", ms=10)
+    buenos = M > M.max() - 0.01
+    print(f"{tit}: óptimo G = {Gg[j]:.3f}, r = {rg[i]:.1f}; región con BSS a menos de 0.01: "
+          f"G {Gg[buenos.any(0)].min():.3f}-{Gg[buenos.any(0)].max():.3f}, r {rg[buenos.any(1)].min():.1f}-{rg[buenos.any(1)].max():.1f}")
+    a.set_title(tit); a.set_xlabel("G (m²/s)")
+ax[0].set_ylabel("r (m/año)"); plt.colorbar(cs, ax=ax); plt.show()
+</textarea></div>
+<p>Con solo el levantamiento del año 1, \(G\) y \(r\) se compensan: un \(G\) mayor difunde más el relleno y un \(r\) menor lo retira menos, de modo que el mapa del BSS tiene un valle alargado. Cualquier \(G\) entre 0.02 y 0.25 m²/s y cualquier \(r\) entre 0 y 6.8 m/año da un BSS a menos de 0.01 del óptimo, y el óptimo (\(G = 0.080\), \(r = 2.0\)) está lejos de los valores reales (0.05 y 3.0). Con los dos levantamientos, \(r\) queda acotado (de 1.4 a 4.4 m/año, con óptimo 3.0), porque la pérdida uniforme crece linealmente con el tiempo y la difusión no. \(G\), en cambio, sigue mal determinado. Para fijarlo hacen falta datos que respondan sobre todo a la difusión: los extremos del relleno, el ensanchamiento de los flancos o una fecha temprana. Es el problema de los parámetros que se compensan, en miniatura: el diseño de las mediciones decide qué parámetros se pueden calibrar.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Beven, K. y Binley, A. (1992). The future of distributed models: model calibration and uncertainty prediction. <em>Hydrological Processes</em> 6, 279-298.</li>
+  <li>Sutherland, J., Peet, A. H. y Soulsby, R. L. (2004). Evaluating the performance of morphological models. <em>Coastal Engineering</em> 51, 917-939.</li>
+  <li>Roelvink, D., Reniers, A., van Dongeren, A., van Thiel de Vries, J., McCall, R. y Lescinski, J. (2009). Modelling storm impacts on beaches, dunes and barrier islands. <em>Coastal Engineering</em> 56, 1133-1152.</li>
+</ul>
+<p class="nota">En Sutherland et al., la página impresa es la del PDF más 916. Murphy y Epstein (1989), van Rijn et al. (2003) y Willmott (1981) se citan a través de Sutherland et al. En Beven y Binley, la página impresa es la del PDF más 278. Las reglas prácticas de calibración y la clasificación de las fuentes de incertidumbre son una síntesis propia de práctica general. La solución del relleno es la del módulo 10.</p>
+
+<div class="pie-mod"><a href="m16-modelos-morfologicos.html">← 16 · Transporte y morfología en los modelos</a><a href="m18-instrumentacion.html">18 · Instrumentación →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-bss canvas');
+  const sa = document.getElementById('bs-a'), sd = document.getElementById('bs-d'), so = document.getElementById('bs-o');
+  const k = Math.PI / 24, N = 1101, L = 55;
+  const anom = (x) => (x >= 0 && x <= 48) ? -0.20 * Math.sin(k * x) + 0.05 * Math.sin(2 * k * x) : 0;
+  const xs = [], Xp = [];
+  for (let i = 0; i < N; i++) { const x = L * i / (N - 1); xs.push(x); Xp.push(anom(x)); }
+  const media = (v) => v.reduce((s, a) => s + a, 0) / v.length;
+  function dibujar() {
+    const A = +sa.value, d = +sd.value, o = +so.value;
+    document.getElementById('bs-a-v').textContent = A.toFixed(2);
+    document.getElementById('bs-d-v').textContent = d.toFixed(1);
+    document.getElementById('bs-o-v').textContent = o.toFixed(3);
+    const Yp = xs.map((x) => A * anom(x - d) + o);
+    const mse = media(Yp.map((y, i) => (y - Xp[i]) ** 2)), mseb = media(Xp.map((v) => v * v));
+    const bss = 1 - mse / mseb;
+    const mY = media(Yp), mX = media(Xp);
+    const sY = Math.sqrt(media(Yp.map((y) => (y - mY) ** 2))), sX = Math.sqrt(media(Xp.map((v) => (v - mX) ** 2)));
+    const r = sY > 0 ? media(Yp.map((y, i) => (y - mY) * (Xp[i] - mX))) / (sY * sX) : 0;
+    const a = r * r, b = (r - sY / sX) ** 2, g = ((mY - mX) / sX) ** 2, e = (mX / sX) ** 2;
+    Curso.graf(cv, [
+      { x: xs, y: Xp, nombre: 'medida', ancho: 3, color: 4 },
+      { x: xs, y: Yp, nombre: 'predicha' },
+    ], { xlim: [0, 55], ylim: [-0.45, 0.45], xlab: 'x (m)', ylab: 'anomalía (m)', aspecto: 0.48 });
+    document.getElementById('bs-lect').textContent =
+      `BSS = ${bss.toFixed(3)} · α (fase) = ${a.toFixed(3)} · β (amplitud) = ${b.toFixed(3)} · γ (media) = ${g.toFixed(3)} · ε = ${e.toFixed(3)}`;
+  }
+  [sa, sd, so].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 · Estuarios, bocas, deltas y manglares · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">12 · Estuarios, bocas, deltas y manglares</div>
+  <ol>
+    <li><a href="#intro">Donde el río, la marea y las olas se encuentran</a></li>
+    <li><a href="#asimetria">La marea deformada</a></li>
+    <li><a href="#circulacion">La circulación estuarina</a></li>
+    <li><a href="#escoffier">La estabilidad de una boca</a></li>
+    <li><a href="#evolucion">Cómo se cierra o se abre una boca</a></li>
+    <li><a href="#desembocaduras">Desembocaduras de ríos</a></li>
+    <li><a href="#manglares">Manglares</a></li>
+    <li><a href="#deltas">Los deltas de Colombia</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 12</span><h1 id="intro">Estuarios, bocas, deltas y manglares</h1></div>
+
+<p class="lead">Las tres zonas de estudio del curso, Tumaco, Buenaventura y Bocas de Ceniza, son sistemas en los que la costa se abre: una ensenada con islas barrera y la desembocadura del Mira cerca, una bahía estuarina con manglares y canales de marea, y la desembocadura encauzada del río más caudaloso del Caribe. En todos ellos el sedimento no solo se mueve a lo largo de la costa o en el perfil: entra y sale con la marea, llega con el río y se queda atrapado en los bajos y en el manglar. Este módulo reúne las ideas que hacen falta para entenderlos.</p>
+
+<h2 id="asimetria">La marea deformada</h2>
+<p>En el océano la marea es casi una onda sinusoidal. Al entrar en un estuario somero se deforma: la cresta viaja más rápido que el valle porque la celeridad \(\sqrt{g(h + \eta)}\) es mayor con más profundidad, y la fricción frena más el agua cuando es poco profunda. La deformación aparece como armónicos de la componente principal; para la marea semidiurna lunar M₂, el más importante es M₄, con el doble de frecuencia.</p>
+<p>Friedrichs y Aubrey (1988) analizaron 54 mareógrafos en 26 estuarios de la costa atlántica de Estados Unidos y los compararon con un modelo numérico unidimensional (p. 521). Encontraron que la distorsión depende sobre todo de dos parámetros geométricos (p. 521):</p>
+<ul>
+  <li>\(a/h\), la amplitud de la marea dividida por la profundidad de los canales. La fricción con el fondo hace que la creciente sea <em>más corta</em> y, por tanto, más rápida.</li>
+  <li>\(V_s/V_c\), el volumen de almacenamiento intermareal (planos, manglares, marismas) dividido por el volumen de los canales al nivel medio. El almacenamiento hace que la vaciante sea más corta y más rápida.</li>
+</ul>
+<p>Si la corriente de creciente es más intensa que la de vaciante, el estuario es <strong>dominado por la creciente</strong>; si es al revés, <strong>dominado por la vaciante</strong>. La diferencia importa porque el transporte de fondo crece con una potencia alta de la velocidad: los estuarios dominados por la creciente tienden a llenar sus canales con sedimento grueso, y los dominados por la vaciante lo expulsan hacia el mar y pueden ser geometrías más estables (p. 521).</p>
+<p>Con la velocidad escrita como \(u = U_2\cos\omega t + U_4\cos(2\omega t - \phi)\), la creciente domina cuando la fase relativa \(\phi = 2\theta_{M_2} - \theta_{M_4}\) de la velocidad está entre −90° y 90°, y la asimetría es mayor cuanto mayor es \(U_4/U_2\) (p. 522; fig. 3, p. 525). Las conclusiones prácticas de Friedrichs y Aubrey son tres (pp. 542-543):</p>
+<ul>
+  <li>Con \(a/h \lt 0.2\), prácticamente todos los estuarios estudiados son dominados por la vaciante; con \(a/h \gt 0.3\), todos son dominados por la creciente; entre 0.2 y 0.3 decide el almacenamiento \(V_s/V_c\).</li>
+  <li>Cada tipo tiende a perpetuarse: un estuario fuertemente dominado por la creciente se llena, se vuelve más somero y aumenta su \(a/h\).</li>
+  <li>Al subir el nivel del mar, \(a/h\) disminuye y el estuario puede pasar a dominado por la vaciante, lo que frenaría su relleno natural.</li>
+</ul>
+<p>En la bahía de Tumaco hay un indicio de esta asimetría. Los registros de corriente de abril de 2010 en la terminal marítima de Ecopetrol muestran que la corriente se invierte lentamente durante la creciente y de forma más súbita durante la vaciante. Según el informe, eso "puede provocar una exportación neta de sedimento desde la bahía hacia el mar exterior" (Uninorte-CCCP, 2021, p. 74). Una inversión más súbita en la vaciante sugiere que la vaciante es más corta y más intensa, el caso dominado por la vaciante, propio de un sistema con mucho almacenamiento intermareal en esteros y manglares. Con la amplitud de M₂ del mareógrafo, 1.22 m (Caldwell et al., 2015), \(a/h\) queda entre 0.14 y 0.20 para canales de 6 a 9 m de profundidad, el intervalo en el que casi todos los estuarios de Friedrichs y Aubrey son dominados por la vaciante. La profundidad de los canales es aquí un supuesto, no un dato del informe. Comprobarlo exigiría separar las componentes M₂ y M₄ de una serie de corriente larga (módulo 13 del curso de análisis de datos), y el registro de una semana del informe no basta. Las modelaciones con Delft3D del mismo informe, de 15 días con arena de \(D_{50} = 0.2\) mm, dan un transporte casi nulo en la mayor parte de la bahía. Las excepciones son unos pocos sectores, como el extremo nororiental de la isla de Tumaco, el norte de El Morro y el canal al sur de El Morro. Ahí el fondo cambia hasta 0.5 m en 15 días, y el sedimento se redistribuye localmente sin exportarse en gran cantidad (pp. 220-222).</p>
+<p>En la desembocadura principal del río Mira, al sur de la bahía, sí hay mediciones de un ciclo de marea completo, hechas con un AWAC en abril y septiembre de 2006 (DIMAR-CCCP, 2006a, sección 5.1.3 y fig. 10). En la creciente, la corriente entró a 0.8 m/s en toda la columna. En la vaciante superó 1.4 m/s, concentrada en la mitad superior de la columna. En los distributarios Bocana Nueva, Vaquería y Guandarajo dominaron también los flujos de vaciante, cercanos a 1 m/s. Es el patrón dominado por la vaciante, reforzado por el caudal del río. Las corrientes mínimas llegaron 2 a 3 horas después de la pleamar y la bajamar del mareógrafo de Tumaco, un retraso típico de una boca con fricción y estrechamiento. Además, al comparar la campaña de caudal medio con la de caudal bajo, el informe encontró que más caudal debilita la creciente: es la interacción entre río y marea de la que habla Guo et al. (2023) más abajo. Las constantes armónicas del mareógrafo de Tumaco dan una pista de dónde se genera la deformación. Allí M₄ tiene 2 cm frente a 119 cm de M₂ (tabla 2, sección 5.1.4), es decir, \(a_{M4}/a_{M2} \approx 0.02\); con la serie de 1951 a 2018 obtenemos 0.01 (Caldwell et al., 2015): la marea que llega del océano casi no está deformada, y la asimetría de la boca se produce dentro de los canales. Dentro del estuario del Mira, el rango medio baja de 2.6 a 1.3 m (sección 5.1.4).</p>
+
+<p><strong>El caudal del río también deforma la marea.</strong> Guo et al. (2023) estudiaron con un estuario esquematizado cómo cambia la sobremarea M4 al aumentar el caudal. Al crecer el caudal, la amplitud de M4 disminuye en la parte de tierra adentro del estuario y aumenta en la parte cercana al mar. La energía de M4 integrada en todo el estuario no crece sin límite: tiene un máximo cuando el cociente entre el caudal del río y el caudal medio de marea en la boca (prisma de marea dividido por el período), que llaman R2T (p. 6), es cercano a 1 (p. 1 y fig. 6, p. 10). El mecanismo es la fricción de fondo, que el caudal aumenta: disipa la marea astronómica y, a la vez, le transfiere energía a las sobremareas (p. 1). En la mayoría de los estuarios dominados por la marea R2T es menor que 1, así que lo habitual es que más caudal signifique más deformación (pp. 11-12). Para los sedimentos, Guo et al. recuerdan un resultado anterior: el mayor lavado de sedimento hacia el mar y el fondo de equilibrio más profundo se dan cuando la velocidad media del río iguala a la de la marea (Guo et al., 2014, citado por Guo et al., 2023, p. 14). La consecuencia para el análisis de Friedrichs y Aubrey es que, en una desembocadura con mucho caudal como la del Mira, la asimetría cambia con la estación hidrológica y no solo con \(a/h\) y el almacenamiento. En una boca concreta, el efecto se evalúa calculando R2T con el caudal del río y el prisma de marea.</p>
+
+<div class="quiz">
+  <div class="q">Un canal de marea de 4 m de profundidad media en un estuario con 1.5 m de amplitud de marea, sin planos intermareales importantes. Según Friedrichs y Aubrey, ¿qué se espera?</div>
+  <button data-fb="Con a/h = 0.375 > 0.3, la fricción domina.">dominado por la vaciante</button>
+  <button data-ok data-fb="a/h = 1.5/4 = 0.375 > 0.3: creciente más corta y más rápida, tendencia a rellenarse.">dominado por la creciente</button>
+  <button data-fb="La simetría solo es posible si 0.2 < a/h < 0.3 y el almacenamiento compensa la fricción.">simétrico</button>
+</div>
+
+<h3>Buenaventura: la asimetría en un mes de datos</h3>
+<p>La fase relativa también se puede leer en el nivel del agua. Con \(2\theta_{M_2} - \theta_{M_4}\) del nivel entre 0° y 180°, la creciente es más corta y domina; entre 180° y 360°, domina la vaciante (Friedrichs y Aubrey, 1988, pp. 522 y 542). El bloque lo calcula con 29.5 días de datos horarios de Buenaventura (Caldwell et al., 2015).</p>
+<div class="py" data-titulo="Buenaventura, mayo de 2013: componentes de la marea y duración de la creciente"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+# nivel horario del mareógrafo de Buenaventura en cm, desde el 1-05-2013 00:00 GMT (UHSLC/JASL 085A)
+datos = """
+406 424 393 310 203 111 45 30 71 140 211 294 366 405 405 357 267 170 95 61 75 127 193 265 337 383 395 361 280 190 113
+71 59 84 143 216 297 357 389 390 349 266 179 111 89 99 135 193 261 324 362 369 342 274 195 132 90 80 102 151 216 288
+347 379 379 340 264 185 127 104 105 133 183 247 306 345 358 339 281 207 141 102 90 103 147 209 281 339 374 380 353 281
+199 133 105 105 129 170 231 293 334 353 340 293 218 147 109 92 92 138 203 275 331 369 376 344 275 194 131 94 84 105
+150 211 277 328 354 345 295 220 146 101 82 90 133 197 272 334 373 381 348 276 189 120 77 68 98 149 210 282 340 369 357
+303 221 143 91 68 82 133 204 278 341 379 382 345 264 170 98 55 52 92 149 218 295 355 377 356 293 201 122 79 65 89 142
+219 296 359 391 386 336 242 142 64 37 55 107 178 255 327 378 388 347 273 189 112 67 65 102 162 236 316 373 394 374 307
+207 115 54 35 59 114 192 273 345 382 381 336 249 161 90 62 82 128 198 272 347 394 403 369 281 178 86 39 43 84 147 218
+304 365 389 373 308 217 130 76 67 95 148 223 301 365 396 389 333 236 139 68 43 63 109 173 258 334 381 386 352 274 184
+109 81 85 121 181 260 334 385 397 370 294 197 114 60 54 85 143 213 291 356 384 373 321 238 158 104 86 98 148 211 287
+350 383 377 331 247 158 95 60 71 111 172 241 313 361 375 352 288 204 137 101 97 123 174 245 315 364 373 350 288 209
+139 91 73 95 142 204 275 334 363 361 322 254 186 138 105 104 145 202 265 326 359 358 322 266 197 136 90 81 118 170 231
+292 340 360 349 305 237 176 134 118 129 169 224 283 328 349 341 300 235 172 128 108 107 136 183 241 299 339 347 328
+279 217 163 130 118 134 173 225 277 316 330 317 278 220 166 128 119 119 141 193 249 305 337 340 319 272 213 161 132
+126 144 178 226 276 308 321 312 287 222 164 130 120 125 153 204 259 310 339 342 318 268 207 159 129 122 143 175 221
+267 307 325 312 277 225 172 137 118 124 157 208 267 316 344 349 327 276 211 156 121 114 132 174 224 274 318 336 328
+289 225 167 124 108 119 153 206 272 327 359 362 332 272 200 141 101 85 104 151 209 274 327 352 344 300 228 160 110 90
+106 145 206 279 343 379 383 350 278 188 115 76 68 93 143 212 290 355 383 369 305 217 140 93 75 94 144 220 301 367 402
+406 363 276 174 87 43 49 87 150 229 316 381 401 378 309 210 119 65 57 91 150 230 319 388 427 425 371 267 151 56 16 31
+83 154 243 339 403 425 395 311 199 98 45 47 91 159 248 343 414 452 442 373 259 134 32 -5 30 86 167 267 366 427 442 400
+305 185 81 31 41 90 162 255 355 424 457 434 351 226 104 10 -15 23 92 172 279 375 436 446 397 293 170 64 15 30 90 170
+266 363 430 456 424 332 207 92 4 -7 44 115 196 304 390 442 442 382 276 157 61 22 42 106 181 276 366 427 445 404 307
+183 72 10 6 51 126 214 312 390 436 432 369 261 148 62 33 54 112 189 281 365 411 417 374 277 162 67 26 24 70 137 221
+315
+"""
+nivel = np.array(datos.split(), float)/100
+horas = np.arange(len(nivel))
+periodos = {"M2": 12.4206, "S2": 12.0, "N2": 12.6583, "K1": 23.9345, "O1": 25.8193, "M4": 6.2103, "MS4": 6.1033}   # h
+def matriz(h, comps):
+    cols = [np.ones(len(h))]
+    for c in comps:
+        cols += [np.cos(2*np.pi*h/periodos[c]), np.sin(2*np.pi*h/periodos[c])]
+    return np.column_stack(cols)
+coef, *_ = np.linalg.lstsq(matriz(horas, periodos), nivel, rcond=None)
+amp  = dict(zip(periodos, np.hypot(coef[1::2], coef[2::2])))
+fase = dict(zip(periodos, np.degrees(np.arctan2(coef[2::2], coef[1::2]))))
+for c in periodos: print(f"{c:4s} amplitud {amp[c]:.3f} m")
+print(f"residuo: {np.std(nivel - matriz(horas, periodos)@coef):.2f} m")
+fi = (2*fase["M2"] - fase["M4"]) % 360
+print(f"M4/M2 = {amp['M4']/amp['M2']:.3f};  2θ(M2) - θ(M4) = {fi:.0f}° ->", "domina la creciente" if fi < 180 else "domina la vaciante")
+
+# duración de la creciente y la vaciante y rango, con la curva ajustada evaluada cada minuto
+fino = np.arange(0, horas[-1], 1/60); curva = matriz(fino, periodos)@coef
+ext = np.where(np.diff(np.sign(np.diff(curva))) != 0)[0] + 1
+dur, sube, rango = np.diff(fino[ext]), np.diff(curva[ext]) > 0, np.abs(np.diff(curva[ext]))
+print(f"creciente {dur[sube].mean():.2f} h, vaciante {dur[~sube].mean():.2f} h")
+print(f"rango: medio {rango.mean():.2f} m, mínimo {rango.min():.2f} m, máximo {rango.max():.2f} m")
+plt.figure(figsize=(7, 3))
+plt.plot(horas/24, nivel, lw=0.8, label="medido"); plt.plot(fino/24, curva, lw=0.8, label="siete componentes")
+plt.xlabel("días desde el 1 de mayo de 2013"); plt.ylabel("nivel (m)"); plt.legend(); plt.grid(alpha=0.3); plt.show()
+</textarea></div>
+<p>En Buenaventura, M₄ es el 4.7 % de M₂ y la fase relativa es de 289°: la vaciante dura 5.9 h y la creciente 6.6 h, así que la vaciante es la más corta y debería ser la más rápida. No es una rareza de ese mes. En la serie de 1953 a 2014, la mediana de los años buenos da 4.5 % y 287°, con 5.9 h de vaciante y 6.5 h de creciente. La bahía mide unos 5 m de profundidad media, con \(a/h \approx 1.52/5 = 0.3\), donde la fricción favorecería la creciente; que domine la vaciante apunta al almacenamiento en bajos y manglares, aunque lo que cuenta para Friedrichs y Aubrey es la profundidad de los canales, que es mayor.</p>
+<p>En Tumaco, la marea apenas se deforma: 1 % y 329°, con 6.3 h de creciente y 6.2 h de vaciante. El sentido es el mismo, pero el efecto es muy débil en el mareógrafo.</p>
+<p>Dos límites. El nivel del agua sugiere la asimetría de la corriente, pero no la mide. Y una vaciante dominante exporta sobre todo el sedimento grueso; el fino puede seguir entrando por la circulación estuarina o por los retardos de erosión y depósito, de modo que esto no contradice que el canal de Buenaventura se colmate (módulo 22). Además, en un mes no se pueden separar S₂ y K₂, y por eso S₂ cambia de un mes a otro.</p>
+
+<h2 id="circulacion">La circulación estuarina</h2>
+<p>Hasta aquí se trató la marea como si el agua fuera homogénea. En un estuario no lo es: el agua del río es más liviana que la del mar. Valle-Levinson (2011, p. 75) llama <em>circulación estuarina</em> a la suma de tres contribuciones: la <em>circulación gravitacional</em>, impulsada por el caudal del río y por el gradiente de densidad; la <em>circulación residual de marea</em>, que sale de la deformación de la marea que se vio en la sección anterior; y la <em>circulación por mezcla asimétrica</em>, que aparece porque la mezcla vertical es distinta en la creciente y en la vaciante. La imagen clásica de dos capas, con agua del río que sale por la superficie y agua de mar que entra por el fondo, es la de Pritchard (1956, citado por Valle-Levinson, 2011, p. 75).</p>
+<p>Si el gradiente de presión se equilibra con la divergencia del esfuerzo vertical, con una viscosidad turbulenta \(A_z\) constante, sin esfuerzo en la superficie, sin velocidad en el fondo y con un transporte neto igual al caudal del río por unidad de ancho \(R\) (m²/s), el perfil de la circulación gravitacional es (Officer, 1976, citado por Valle-Levinson, 2011, ec. 3, p. 77)</p>
+$$u_g(z) = \underbrace{\frac{g\,(\partial\rho/\partial x)\,H^3}{48\,\rho A_z}\left[9\left(1-\frac{z^2}{H^2}\right) - 8\left(1+\frac{z^3}{H^3}\right)\right]}_{u_d} + \underbrace{\frac{3}{2}\frac{R}{H}\left(1-\frac{z^2}{H^2}\right)}_{u_r},$$
+<p>con \(z\) hacia arriba, nulo en la superficie y igual a \(-H\) en el fondo. El primer término, \(u_d\), es el flujo impulsado por la densidad: un polinomio de tercer grado con promedio vertical nulo, que sale por arriba y entra por abajo. El segundo, \(u_r\), es el del río: una parábola que sale en toda la columna. Lo importante está en los exponentes. La parte de densidad es proporcional a \(H^3\) e inversamente proporcional a la mezcla \(A_z\); la del río, a \(1/H\) (p. 77). Si el fondo no se puede considerar sin deslizamiento, la condición de esfuerzo nulo en el fondo cambia el perfil (ec. 4, p. 77), pero no esos exponentes.</p>
+<p>En la boca del Mira, el promedio de las corrientes de 2006 en cada celda de profundidad mostró una estratificación vertical incipiente, con una cuña salina que entra por el fondo (DIMAR-CCCP, 2006a, sección 5.1.3): es el caso real más cercano del curso al perfil de Officer.</p>
+<p>El flujo cerca del fondo hacia tierra adentro tiene una consecuencia directa para los sedimentos: lo que esté en suspensión cerca del fondo viaja aguas arriba hasta donde ese flujo se anula al encontrarse con el del río, y allí se acumula. Es uno de los mecanismos que forman un máximo de turbidez.</p>
+<p>Ninguna clasificación es fija. Valle-Levinson (2011, p. 82) insiste en que un mismo estuario puede cambiar de tipo con la estación, entre sicigia y cuadratura y aun entre creciente y vaciante. Sus otras observaciones:</p>
+<ul>
+  <li><strong>El diagrama de Geyer (2010).</strong> Compara la velocidad de la marea con la del río para separar estuarios muy estratificados, parcialmente mezclados y bien mezclados (Geyer, 2010, citado por Valle-Levinson, 2011, fig. 11, p. 83).</li>
+  <li><strong>Los estuarios con tapón salino.</strong> En la estación seca, una zona de salinidad máxima separa una circulación positiva cerca del río de una inversa cerca del mar. Un ejemplo de este lado del continente es el golfo de Fonseca, en el Pacífico centroamericano (p. 82).</li>
+  <li><strong>La circulación residual de marea y la de mezcla asimétrica pueden pesar tanto como la gravitacional.</strong> En los experimentos numéricos de Cheng et al. (2011, citados por Valle-Levinson, 2011, pp. 83-84), en un estuario bien mezclado la de mezcla asimétrica refuerza la gravitacional, la supera en magnitud y es máxima en la boca. En uno muy estratificado, tanto la residual de marea como la de mezcla asimétrica se oponen al flujo impulsado por la densidad en la mayor parte de la columna.</li>
+</ul>
+<p>El bloque siguiente calcula el perfil para un canal hipotético y muestra qué pasa si se profundiza por dragado.</p>
+
+<div class="py" data-titulo="circulación gravitacional: el efecto de profundizar un canal"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+g, rho = 9.81, 1020.0
+def perfil(H, drhodx, Az, R, n=201):
+    """Officer (1976), ec. 3 de Valle-Levinson (2011): z = 0 en la superficie, −H en el fondo; + hacia el mar."""
+    z = np.linspace(-H, 0, n); s = z/H
+    ud = g*drhodx*H**3/(48*rho*Az) * (9*(1 - s**2) - 8*(1 + s**3))
+    ur = 1.5*R/H * (1 - s**2)
+    return z, ud, ur
+
+# Canal hipotético: 10 kg/m³ de diferencia de densidad en 20 km, Az = 1e-3 m²/s,
+# caudal de 400 m³/s repartido en 1 km de ancho (R = 0.4 m²/s)
+drhodx, Az, R = 10/20e3, 1e-3, 0.4
+plt.figure(figsize=(6.8, 4))
+for H in (8, 10, 14):
+    z, ud, ur = perfil(H, drhodx, Az, R)
+    u = ud + ur
+    i0 = np.where(np.diff(np.sign(u[1:])))[0] + 1          # se excluye el fondo, donde u = 0
+    z0 = z[i0[-1]] if len(i0) else np.nan
+    print(f"H = {H:2d} m: superficie {u[-1]:+.3f} m/s, mínimo (hacia tierra) {u.min():+.3f} m/s a z = {z[u.argmin()]:.1f} m, "
+          f"cambio de sentido a z = {z0:.1f} m ({-z0/H:.2f} H); promedio vertical {np.trapezoid(u, z)/H:.3f} m/s")
+    plt.plot(u, z/H, label=f"H = {H} m")
+plt.axvline(0, color="0.6", lw=0.8)
+plt.xlabel("velocidad residual (m/s, + hacia el mar)"); plt.ylabel("z/H")
+plt.legend(fontsize=8); plt.grid(alpha=0.3); plt.show()
+
+_, ud10, _ = perfil(10, drhodx, Az, R); _, ud14, _ = perfil(14, drhodx, Az, R)
+print(f"\nDe 10 a 14 m: la parte de densidad crece {ud14.min()/ud10.min():.2f} veces ((14/10)³ = {(14/10)**3:.2f}); la del río baja a {10/14:.2f}")
+</textarea></div>
+<p>El promedio vertical de cada perfil es \(R/H\) (0.05, 0.04 y 0.029 m/s), como debe ser: la parte de densidad no transporta agua neta, solo la redistribuye en la vertical. Los números de este canal hipotético muestran lo que dicen los exponentes:</p>
+<ul>
+  <li><strong>Con 8 m de profundidad</strong>, el río casi anula la entrada por el fondo: apenas −0.010 m/s, en el cuarto inferior de la columna.</li>
+  <li><strong>Con 10 m</strong>, la entrada por el fondo llega a −0.045 m/s y ocupa el 44 % inferior de la columna.</li>
+  <li><strong>Con 14 m</strong>, llega a −0.171 m/s y ocupa más de la mitad inferior. La parte de densidad creció \((14/10)^3 = 2.74\) veces y la del río bajó a 0.71 veces, así que la velocidad de entrada cerca del fondo se multiplicó por casi 4.</li>
+</ul>
+<p>Esta es una razón física por la que dragar un canal de acceso puede aumentar la entrada de sedimento fino desde el mar y, con ella, el propio dragado de mantenimiento. Es una consecuencia del modelo, que supone \(A_z\) y \(\partial\rho/\partial x\) fijos. En un canal real ambos cambian al profundizarlo: la estratificación reduce la mezcla y la cuña salina avanza. Comprobarlo en Buenaventura o en Bocas de Ceniza requiere mediciones, no esta fórmula.</p>
+<p><strong>Buenaventura.</strong> García-Rentería y González-Chirino (2019) modelaron la bahía con un modelo bidimensional promediado en la vertical (RMA2), calibrado con niveles y corrientes de agosto y septiembre de 2017, y compararon la batimetría de las cartas náuticas con un canal profundizado a 17.7 m dentro de la bahía y a 18.7 m fuera (pp. 242-244). La bahía mide 21 km de largo, tiene en promedio 5 m de profundidad y se abre al mar por La Bocana, de 1.6 km; los ocho ríos y esteros del modelo suman 345 m³/s (p. 242; la suma es propia). Sin dragado, la velocidad media es menor de 0.3 m/s en la mayor parte de la bahía y de 0.3 a 0.6 m/s cerca del canal, y el tiempo de residencia va de 1.3 a 89 días (p. 246). Al profundizar, las corrientes bajan y el tiempo de residencia aumenta hasta 12 días en algunas zonas (pp. 246-247). Los autores deducen que la bahía funciona como una trampa para el sedimento de los ríos, y que eso exige cada vez más dragado (p. 247).</p>
+<p>El resultado apunta en la misma dirección que el bloque anterior, pero por otro mecanismo: menos corriente de marea, no más entrada por el fondo. Un modelo promediado en la vertical no puede representar la circulación gravitacional, y este usa caudales constantes y no simula el sedimento ni la salinidad. Los dos efectos podrían sumarse; saberlo requiere un modelo tridimensional con densidad.</p>
+
+<h2 id="escoffier">La estabilidad de una boca</h2>
+<p>Una boca de marea, el canal que conecta una laguna o bahía con el mar a través de una barrera de arena, está sometida a dos acciones opuestas: el oleaje y la deriva litoral meten arena en el canal y tienden a cerrarlo; la corriente de marea la saca y tiende a ensancharlo. Escoffier (1940) propuso que la boca está en equilibrio cuando la amplitud de la corriente de marea \(U\) iguala un valor de equilibrio \(U_e\), del orden de 1 m/s. Si \(U \gt U_e\), la marea gana y la sección \(A\) crece; si \(U \lt U_e\), la sección disminuye (de Swart y Zimmerman, 2009, p. 205).</p>
+<p>Para saber cuál es el equilibrio hace falta saber cómo depende \(U\) de \(A\). De Swart y Zimmerman (2009) lo explican con un modelo sencillo: la boca es un canal corto de longitud \(L\) y radio hidráulico \(R\), la bahía tiene área \(A_b\) y su nivel sube y baja uniformemente, y la marea del océano tiene amplitud \(Z_0\) y frecuencia \(\omega\) (ec. 1, p. 206):</p>
+$$\frac{du}{dt} = -\frac{g}{L}(\eta - \eta_o) - \frac{c_d|u|u}{R}, \qquad A_b\frac{d\eta}{dt} = uA.$$
+<p>Linealizando la fricción, la amplitud de la corriente es (ecs. 2-3, p. 206)</p>
+$$\tilde U = \frac{U}{\sqrt{gZ_0}} = \left\{\tfrac12\tilde R\left[-\xi + \sqrt{\xi^2 + 4}\right]\right\}^{1/2}, \qquad \xi = \tilde R(\tilde A - \tilde A_H)^2,$$
+<p>con la sección, el radio hidráulico y la sección resonante adimensionales</p>
+$$\tilde A = \frac{A}{\omega A_b\sqrt{Z_0/g}}, \qquad \tilde R = \frac{R}{\tfrac{8}{3\pi}c_dL}, \qquad \tilde A_H = \frac{\omega L}{\sqrt{gZ_0}}.$$
+<p>Si la sección es rectangular y su ancho y profundidad mantienen la proporción, \(R = \gamma A^{1/2}\) y \(\tilde R = \tilde\gamma\tilde A^{1/2}\) (ec. 4, p. 206).</p>
+<div class="caja"><span class="t">Derivación</span>
+<p>Con la fricción linealizada, \(c_d|u|u/R \to \tfrac{8}{3\pi}c_dUu/R\), y con \(u = \hat ue^{i\omega t}\), \(\eta = \hat\eta e^{i\omega t}\), \(\eta_o = Z_0e^{i\omega t}\), la continuidad da \(\hat\eta = \hat uA/(i\omega A_b)\). Sustituyendo en la cantidad de movimiento:</p>
+$$\hat u\left[i\left(\omega - \frac{gA}{\omega LA_b}\right) + \frac{8c_dU}{3\pi R}\right] = \frac{gZ_0}{L}.$$
+<p>Tomando el módulo al cuadrado, con \(|\hat u| = U\), y pasando a las variables adimensionales, queda \(\tilde U^2[(\tilde A - \tilde A_H)^2 + \tilde U^2/\tilde R^2] = 1\), una ecuación de segundo grado en \(\tilde U^2\) cuya raíz positiva es la ec. 2.</p>
+</div>
+<p>La curva \(\tilde U(\tilde A)\) tiene un máximo (de Swart y Zimmerman, 2009, fig. 2, p. 207). Con una sección pequeña, la fricción es grande y la corriente es débil; con una sección grande, la bahía se llena sin esfuerzo, el desnivel entre mar y bahía es pequeño y la corriente vuelve a bajar, como \(\tilde A^{-1}\). Si la corriente máxima supera \(U_e\), la curva corta la recta \(\tilde U = \tilde U_e\) dos veces, pero solo el corte de mayor sección es estable: allí, si la sección crece, la corriente baja y la boca tiende a cerrarse de nuevo hasta el equilibrio; si disminuye, la corriente sube y erosiona. En el corte de menor sección pasa lo contrario. Si \(U_e\) es mayor que el máximo de la curva, la boca se cierra (p. 206).</p>
+
+<div class="demo" id="demo-escoffier">
+  <div class="t">Diagrama de Escoffier: amplitud de la corriente en la boca contra la sección (de Swart y Zimmerman, 2009)</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>γ̃ <input type="range" id="es-g" min="0.15" max="0.8" step="0.01" value="0.4"> <span id="es-g-v"></span></label>
+    <label>Ã<sub>H</sub> <input type="range" id="es-ah" min="0" max="0.6" step="0.01" value="0.1"> <span id="es-ah-v"></span></label>
+    <label>Ũ<sub>e</sub> <input type="range" id="es-ue" min="0.2" max="0.8" step="0.01" value="0.55"> <span id="es-ue-v"></span></label>
+  </div>
+  <div class="lect" id="es-lect"></div>
+</div>
+<p class="nota">Valores iniciales del caso por defecto de la fig. 2 de de Swart y Zimmerman (2009). Bajar \(\tilde\gamma\) equivale, por ejemplo, a reducir el área de la bahía \(A_b\) rellenando parte de ella: la curva baja y el equilibrio estable se acerca al inestable. Si desaparecen los cortes, la boca se cierra.</p>
+
+<h2 id="evolucion">Cómo se cierra o se abre una boca</h2>
+<p>Para pasar del diagrama a la evolución en el tiempo, van de Kreeke (2006) escribió un balance de sedimento en la boca (de Swart y Zimmerman, 2009, ecs. 5-6, p. 207):</p>
+$$L\frac{dA}{dt} = -M + S, \quad S = \kappa U^n \qquad\Longrightarrow\qquad \frac{dA}{dt} = -\frac{M}{L}\left[1 - \left(\frac{U}{U_e}\right)^n\right],$$
+<p>donde \(M\) es el volumen de arena que el oleaje deposita en la boca por unidad de tiempo, \(S\) la capacidad de transporte de la corriente de vaciante, \(M/L\) es del orden de 10³ m²/año y \(n\) del orden de 4. Si durante el ajuste el prisma de marea \(P\) (el volumen que entra en una creciente) no cambia, de \(P \sim UA\) (O'Brien, 1969) sale \(U/U_e = A_e/A\) (ec. 7, p. 207). Con esa ecuación, una intervención que reduce el prisma, como rellenar parte de la bahía, reduce de golpe la sección de equilibrio \(A_e\), y la boca se ajusta a la nueva sección con una escala de tiempo de años a décadas.</p>
+<p>La relación entre prisma y sección se ha medido. El <em>Coastal Engineering Manual</em> (USACE, 2008, parte II, cap. 6, tabla II-6-3, p. II-6-48) recoge los ajustes de Jarrett (1976) y O'Brien, con la sección mínima \(A_c\) en m² y el prisma de sicigia \(P\) en m³: \(A_c = 2.833\times10^{-4}P^{0.91}\) en la costa del Pacífico de Estados Unidos, \(3.039\times10^{-5}P^{1.05}\) en la del Atlántico, \(9.311\times10^{-4}P^{0.84}\) en la del golfo de México y \(7.489\times10^{-4}P^{0.86}\) en bocas con dos espigones. Son ajustes a costas de Estados Unidos; para Colombia dan solo un orden de magnitud.</p>
+
+<h2 id="desembocaduras">Desembocaduras de ríos</h2>
+<p>Wright (1977) clasificó las desembocaduras según la fuerza que domina el chorro de agua dulce al salir al mar (p. 857):</p>
+<ul>
+  <li><strong>Inercia</strong>: un chorro turbulento que se expande poco hacia los lados y se frena lentamente. Produce barras estrechas. Es raro en la costa, y es el modelo implícito de los deltas de Gilbert en lagos profundos (p. 859).</li>
+  <li><strong>Fricción con el fondo</strong>: en desembocaduras someras, el chorro se expande rápido, se frena y deposita. El chorro se divide en canales que rodean un bajo central triangular, el "middle ground", y se forman deltas con muchas bifurcaciones (pp. 861-862).</li>
+  <li><strong>Flotabilidad</strong>: el agua dulce sale como una capa delgada sobre el agua salada, que la aísla del fondo. El sedimento fino se dispersa lejos en la pluma superficial.</li>
+</ul>
+<p>Para saber si domina la inercia o la flotabilidad, Wright usa el número de Froude densimétrico de la capa superior (ec. 2, p. 859)</p>
+$$F' = \frac{U}{\sqrt{\gamma g h'}}, \qquad \gamma = 1 - \frac{\rho_f}{\rho_s},$$
+<p>con \(U\) la velocidad media de la capa, \(h'\) la profundidad de la interfaz y \(\rho_f\), \(\rho_s\) las densidades del agua dulce y del agua de mar. La flotabilidad domina cuando \(F' \lesssim 1\); con \(F'\) mayor, la turbulencia y la inercia ganan importancia (p. 859). Las olas y las mareas modifican estos tres tipos, y por eso los deltas se clasifican también según la energía relativa del río, las olas y la marea, que es lo que hacen Restrepo y López (2008) para Colombia.</p>
+
+<h2 id="manglares">Manglares</h2>
+<p>En los manglares de la bahía de Buenaventura y de la ensenada de Tumaco, el sedimento que importa es el fino y cohesivo del módulo 09. Furukawa y Wolanski (1996) estudiaron con mediciones y modelos de flujo cómo se sedimenta dentro del bosque (p. 3). La vegetación densa frena las corrientes de marea y genera remolinos, chorros y zonas de estancamiento alrededor de las raíces. Durante la creciente, el agua lleva al bosque partículas finas en suspensión, en forma de flóculos que se mantienen suspendidos por la turbulencia que genera el flujo alrededor de las raíces. Cerca de la estoa de pleamar, los flóculos se depositan; en la vaciante, las corrientes dentro del bosque son demasiado débiles para resuspenderlos. La sedimentación es mayor donde las raíces forman una red compleja, como en <em>Rhizophora</em>, y menor con árboles aislados, como <em>Ceriops</em>. La inundación periódica funciona así como una bomba que transporta sedimento fino de la costa al manglar: los manglares no solo colonizan los bancos de lodo, sino que contribuyen a formarlos (p. 3).</p>
+<p>La consecuencia para la ingeniería es directa: talar un manglar elimina una trampa de sedimento fino, y ese sedimento termina en los canales de navegación.</p>
+
+<h2 id="deltas">Los deltas de Colombia</h2>
+<p>Restrepo y López (2008) analizaron los seis deltas principales del país (tabla 1, p. 3):</p>
+<table class="tabla">
+<thead><tr><th>Delta</th><th>Cuenca (km²)</th><th>Caudal medio (m³/s)</th><th>Carga en suspensión (10⁶ t/año)</th><th>Rendimiento (t/km²/año)</th></tr></thead>
+<tbody>
+<tr><td>Mira</td><td>9 530</td><td>868</td><td>9.7</td><td>1 025</td></tr>
+<tr><td>Patía</td><td>23 700</td><td>1 291</td><td>21.1</td><td>972</td></tr>
+<tr><td>San Juan</td><td>16 470</td><td>2 550</td><td>16.4</td><td>1 150</td></tr>
+<tr><td>Atrato</td><td>35 700</td><td>2 740</td><td>11.3</td><td>315</td></tr>
+<tr><td>Sinú</td><td>14 700</td><td>373</td><td>4.2</td><td>589</td></tr>
+<tr><td>Magdalena</td><td>257 440</td><td>7 232</td><td>144</td><td>560</td></tr>
+</tbody></table>
+<p>Los deltas del Pacífico (San Juan, Mira y Patía) son deltas influidos por la marea, pero con barreras y cordones de playa típicos de los deltas dominados por el oleaje. Son los de mayor energía marina del país, por la combinación de mar de leva del suroeste con altura significativa de 1.7 m en el San Juan y de 3.0 y 3.1 m en el Mira y el Patía, rangos de marea mesomareales, perfiles sumergidos empinados y la influencia de El Niño, que eleva el nivel del mar regional entre 20 y 44 cm (p. 1). El delta del San Juan se erosiona rápidamente por un ascenso relativo del nivel del mar de 2.6 mm/año, debido a la subsidencia tectónica sumada al ascenso eustático (p. 1).</p>
+<p>El delta del Mira, al sur de la bahía de Tumaco, tiene una superficie subaérea de 520 km². Su caudal medio es de 868 m³/s, con régimen bimodal: un máximo de 1105 m³/s en mayo y un mínimo de 553 m³/s en agosto. La concentración media de sedimento en suspensión es de 0.35 kg/m³ (Restrepo et al., 2009, y otras fuentes, citados por Uninorte-CCCP, 2021, p. 30). Con esos dos valores, la carga en suspensión del Mira es del orden de \(868 \times 0.35 \approx 300\) kg/s, unos 10 millones de toneladas al año. Es un orden de magnitud menos que el Magdalena, pero sobre un delta mucho más pequeño y con una marea diez veces mayor. El informe de la fase I del proyecto DIMAR-CCCP da para la estación San Juan del Mira, entre 1980 y 2003, un caudal medio anual de 868.1 ± 187 m³/s, con máximos en mayo (1105 m³/s) y diciembre (965 m³/s) y mínimos medios de 533 m³/s entre junio y septiembre. Los extremos mensuales van de 90 a 5 887 m³/s (IDEAM, 2006, citado por DIMAR-CCCP, 2006a, sección 5.1.1). El mínimo no coincide con el de Uninorte-CCCP (533 frente a 553 m³/s); el de 2006a viene con la fuente primaria y el período explícitos. El mismo informe compara la estacionalidad del poder del oleaje, máximo entre febrero y abril, con la de la descarga de sedimento en suspensión: los máximos no coinciden. Lo interpreta como la causa de que el oleaje retrabaje lo que el río ya depositó, formando espigas, islas barrera y cordones (sección 5.1.2 y fig. 9). Con el diagrama de Hori y Saito, clasifica el Mira como un delta mixto dominado por la marea, con gran influencia del oleaje (citado en las conclusiones, sección 6). La morfología reciente muestra acreción al norte de la desembocadura y erosión al sur (sección 6). En la visita de campo de mayo de 2006 había escarpes de erosión de hasta 30 cm al sur de la boca, y el caserío de Milagro-Frontera había tenido que reubicar casas, y antes el faro, por el ensanchamiento del estero (DIMAR-CCCP, 2006b, sección 3.2 y fig. 3). Su desembocadura principal tiene deltas y espigas de marea vaciante, y el resto del frente costero desarrolla cordones litorales, ganchos, espigas e islas barrera por la combinación de la marea, la deriva litoral, los aportes del río y los movimientos de bloques tectónicos (p. 30). La tectónica es parte de la morfodinámica: el sismo de 1979 produjo una subsidencia de cerca de 1.6 m (Herd et al., 1981, citado en p. 24).</p>
+<p>Los deltas del Caribe (Magdalena, Sinú y, en menor grado, Atrato) están influidos por el oleaje, y el Magdalena es el más expuesto del país. El retroceso de la parte occidental del delta del Magdalena se debe a causas humanas, entre ellas la construcción de los tajamares de Bocas de Ceniza en 1936 (Restrepo y López, 2008, p. 1; Molares Babra, 2025, pp. 45 y 47, da 1935 o 1936 para el final de las obras, iniciadas en 1925). El Magdalena descarga en promedio 7200 m³/s y 144 millones de toneladas de sedimento al año, con el mayor rendimiento de sedimento de los ríos medianos y grandes de toda la costa este de Suramérica (Restrepo y Kjerfve, 2000, p. 137). Los tajamares concentran el chorro del río y llevan su desembocadura a aguas más profundas para mantener el canal navegable hacia el puerto de Barranquilla. El precio es la sedimentación en la barra frente a la boca y el déficit de arena en la costa vecina: al oeste se perdieron unas 3336 ha entre 1935 y 2022 (Molares Babra, 2025, p. 57; módulo 20).</p>
+<p>Dentro del canal, la dinámica es la de una desembocadura micromareal dominada por el río: el rango de la marea no pasa de 0.6 m, en sicigia. El caudal medio es de 4360 m³/s en la época seca (enero a abril) y de 8063 m³/s en la de lluvias (septiembre a diciembre), y el transporte en suspensión medio pasa de 218 a 531 mil t/día (Higgins et al., 2016, citado por Restrepo et al., 2020, p. 3). La cuña salina entra hasta 10 km cuando el caudal baja de 4500 m³/s, y menos de 2 km en caudal alto (Ospino et al., 2018, y Restrepo et al., 2018, citados por Restrepo et al., 2020, p. 3). Al entrar, favorece que el sedimento fluvial y el marino se depositen en el canal (Ospino et al., 2018, citado por Zárate, 2022, p. 14). Es el mecanismo de la sección anterior: la desembocadura pierde capacidad de expulsar el sedimento cuando el chorro se debilita. Zárate (2022) comparó batimetrías semanales del canal entre enero de 2016 y abril de 2017. Encontró sedimentación en los meses de caudal bajo y erosión en los de caudal alto (p. 57), con un balance de conjunto erosivo (tabla 5, p. 30). El ancho del canal está fijado por las obras, así que la relación ancho-profundidad cambia solo por la profundidad. Esa relación muestra una variación de unos 3 meses, estadísticamente significativa en los primeros 6 km. La profundidad del fondo del canal, en cambio, no muestra ningún período significativo (pp. 58-60).</p>
+<p><strong>¿Adónde va el sedimento del Magdalena?</strong> Entre 1972 y 2010 el río llevó en promedio 142 ± 49 millones de toneladas al año en suspensión (Restrepo et al., 2016, PDF p. 8). Los autores estiman que en el delta se acumula menos del 5 % (PDF p. 14). El resto sale hacia el prodelta y la plataforma, en la capa superior de agua dulce (PDF p. 13). El grano lo explica: en superficie, el diámetro mediano es de 14 µm en caudal alto y de 8 µm en caudal bajo (PDF p. 9), limo que cae muy despacio (módulo 1).</p>
+<p>El lecho del canal es más grueso, con \(d_{50} = 70.6\) µm (Cormagdalena, 2013, citado por Restrepo et al., 2016, PDF p. 13). La velocidad de fricción medida fue de 0.042 a 0.052 m/s en caudal alto y de 0.014 a 0.024 m/s en caudal bajo (PDF p. 9). Con la fórmula de umbral del módulo 4, ese grano empieza a moverse con \(u_* \approx 0.010\) m/s. El río puede mover su lecho incluso en caudal bajo, como afirman los autores (PDF p. 13). El cálculo supone arena limpia: si hay limo cohesivo, el umbral sube (módulo 9).</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="py" data-titulo="asimetría de la marea y transporte neto"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.optimize import brentq
+
+t = np.linspace(0, 2*np.pi, 4001)[:-1]                  # un ciclo de M2, en fase ωt
+def razon_transporte(r, fase_grados, ucr=0.0, p=3):
+    """Transporte de fondo ∝ (|u| − ucr)^p en creciente (u > 0) y vaciante (u < 0)."""
+    u = np.cos(t) + r*np.cos(2*t - np.radians(fase_grados))
+    q = np.clip(np.abs(u) - ucr, 0, None)**p
+    return q[u > 0].sum()/q[u < 0].sum()
+
+fases = np.arange(0, 361, 5)
+plt.figure(figsize=(6.8, 3.8))
+for r in (0.1, 0.2, 0.3):
+    plt.semilogy(fases, [razon_transporte(r, f) for f in fases], label=f"U4/U2 = {r}")
+plt.semilogy(fases, [razon_transporte(0.2, f, ucr=0.5) for f in fases], "--", label="U4/U2 = 0.2, umbral 0.5")
+plt.axhline(1, color="0.6", lw=0.8)
+plt.xlabel("fase relativa 2θ(M2) − θ(M4) de la velocidad (°)"); plt.ylabel("transporte creciente / vaciante")
+plt.legend(fontsize=8); plt.grid(alpha=0.3); plt.show()
+for f in (0, 90, 180):
+    print(f"fase {f:3d}°: razón {razon_transporte(0.2, f):.2f} sin umbral, {razon_transporte(0.2, f, ucr=0.5):.2f} con umbral")
+</textarea></div>
+
+<p>Con \(U_4/U_2 = 0.2\) y la fase en 0°, la creciente transporta el doble que la vaciante, aunque el volumen de agua que pasa es el mismo. Con la fase en 180° la relación se invierte, y en 90° y 270° el transporte es igual en las dos direcciones, como en la fig. 3 de Friedrichs y Aubrey (p. 525). Con un umbral de movimiento igual a la mitad de la velocidad de M₂, la razón pasa de 2 a 8: si la vaciante apenas supera el umbral, la asimetría se dispara, como advierten Friedrichs y Aubrey (p. 541) al notar que suponer un umbral nulo subestima la asimetría.</p>
+
+<div class="py" data-titulo="diagrama de Escoffier y evolución de una boca"><textarea>
+def U_boca(At, gam, AH):
+    """de Swart y Zimmerman (2009), ecs. 2-4: Ũ en función de Ã."""
+    Rt = gam*np.sqrt(At)
+    xi = Rt*(At - AH)**2
+    return np.sqrt(0.5*Rt*(-xi + np.sqrt(xi**2 + 4)))
+
+Ue, AH = 0.55, 0.1
+AA = np.linspace(0.01, 4, 800)
+plt.figure(figsize=(6.8, 3.8))
+for gam in (0.28, 0.4, 0.58):
+    plt.plot(AA, U_boca(AA, gam, AH), label=f"γ̃ = {gam}")
+plt.axhline(Ue, color="0.5", ls="--", label="Ũe")
+plt.xlabel("Ã"); plt.ylabel("Ũ"); plt.legend(); plt.grid(alpha=0.3); plt.show()
+
+def equilibrios(gam, AH=0.1, Ue=0.55):
+    f = U_boca(AA, gam, AH) - Ue
+    return [brentq(lambda a: U_boca(a, gam, AH) - Ue, AA[i], AA[i + 1]) for i in range(len(AA) - 1) if f[i]*f[i + 1] < 0]
+for gam in (0.28, 0.4, 0.58):
+    eq = equilibrios(gam)
+    print(f"γ̃ = {gam}: máximo Ũ = {U_boca(AA, gam, AH).max():.3f}; equilibrios Ã = {[round(e, 3) for e in eq]}"
+          + (f" → estable {eq[-1]:.3f}" if eq else " → la boca se cierra"))
+
+# Evolución: dÃ/dt = −(M/L)[1 − (Ũ/Ũe)^n], en unidades adimensionales de tiempo
+def evolucion(A0, gam, n=4, dt=0.002, pasos=6000):
+    A = [A0]
+    for _ in range(pasos):
+        a = A[-1]
+        A.append(max(a + dt*(-(1 - (U_boca(a, gam, AH)/Ue)**n)), 1e-3))
+    return np.array(A)
+tt = np.arange(6001)*0.002
+plt.figure(figsize=(6.8, 3.4))
+for A0 in (0.3, 0.6, 1.2, 3.0):
+    plt.plot(tt, evolucion(A0, 0.4), label=f"Ã0 = {A0}")
+plt.plot(tt, evolucion(equilibrios(0.4)[-1], 0.36), "k--", label="equilibrio con γ̃ = 0.40, y luego γ̃ = 0.36")
+plt.xlabel("tiempo adimensional t·M/(L·escala de A)"); plt.ylabel("Ã"); plt.legend(fontsize=8); plt.grid(alpha=0.3); plt.show()
+print(f"Con γ̃ = 0.36 el equilibrio estable pasa a Ã = {equilibrios(0.36)[-1]:.3f}; con 0.34, {equilibrios(0.34) or 'no hay equilibrio'}")
+</textarea></div>
+
+<p>Con el caso por defecto (\(\tilde\gamma = 0.4\), \(\tilde A_H = 0.1\), \(\tilde U_e = 0.55\)), la curva tiene su máximo, 0.58, en \(\tilde A = 1.06\), y corta la recta en dos puntos: el inestable en \(\tilde A = 0.62\) y el estable en 1.54. La fig. 2 de de Swart y Zimmerman muestra la misma forma, pero con el máximo algo más alto y a la derecha y el equilibrio estable cerca de 1.8; con las ecs. 2-4 y los parámetros de la leyenda no se reproduce exactamente. Probando otros valores, la curva de la figura (máximo de 0.60 y cortes con la recta, dibujada en 0.54, en 0.53 y 1.79) se obtiene con \(\tilde A_H\) entre 0.2 y 0.25, y no con 0.1. Lo más probable es que la leyenda no diga el valor con que se dibujó. Las ecuaciones no cambian: se deducen arriba, y la ec. 2 sale igual. Las otras dos curvas de su figura no son comparables directamente con las de este bloque, porque allí \(\tilde A\) se adimensionaliza siempre con la escala del caso por defecto. Con \(\tilde\gamma = 0.28\) no hay corte y la boca se cierra. La simulación muestra el significado de "estable": desde cualquier sección mayor que la del equilibrio inestable, la boca evoluciona hacia la sección estable; desde una sección menor, se cierra. Una reducción de \(\tilde\gamma\) de 0.40 a 0.36 desplaza el equilibrio estable de 1.54 a 1.36, y la boca se estrecha hasta el nuevo valor. Con 0.34 ya no hay equilibrio: una reducción modesta del parámetro lleva al cierre. Es la idea central de Escoffier, que la estabilidad de una boca puede perderse de forma abrupta.</p>
+
+<div class="py" data-titulo="Bocas de Ceniza: curva de caudal sólido con los datos de 2016-2017">
+<textarea>
+# Zárate (2022), tabla 4 (pp. 24-25): caudal medio mensual (m³/s) y transporte medio mensual
+# en suspensión (millones de t/día), enero de 2016 a abril de 2017, estación más cercana a la desembocadura
+meses = ["ene16", "feb16", "mar16", "abr16", "may16", "jun16", "jul16", "ago16", "sep16", "oct16", "nov16", "dic16",
+         "ene17", "feb17", "mar17", "abr17"]
+Q  = np.array([2689.4, 2478.7, 2677.7, 3369.6, 5382.8, 5929.9, 5323.1, 5453.4, 6129.4, 7255.4, 9103.6, 10169.1,
+               8688.8, 5078.4, 4748.0, 6789.3])
+Qs = np.array([0.0798, 0.0701, 0.0792, 0.112, 0.225, 0.259, 0.235, 0.229, 0.203, 0.351, 0.492, 0.581,
+               0.572, 0.325, 0.188, 0.318])
+
+# ajuste de la curva de caudal sólido Qs = a·Q^b por mínimos cuadrados en logaritmos
+b, loga = np.polyfit(np.log(Q), np.log(Qs), 1)
+a = np.exp(loga)
+pred = a*Q**b
+r2 = 1 - np.sum((np.log(Qs) - np.log(pred))**2)/np.sum((np.log(Qs) - np.log(Qs).mean())**2)
+print(f"Qs = {a:.3g}·Q^{b:.2f}  (millones de t/día, Q en m³/s);  R² en logaritmos = {r2:.2f}")
+for q in (3000, 7200, 10000):
+    print(f"  Q = {q:5d} m³/s → Qs = {a*q**b*1e3:5.0f} mil t/día")
+# sesgo de la carga media: con la curva, una crecida pesa mucho más de lo que indica su caudal
+f_crec = (Qs*Q.size/Qs.sum())[Q.argmax()]
+print(f"el mes de mayor caudal (dic16) transporta {f_crec:.1f} veces la media de los 16 meses")
+print(f"carga de 2016: {np.sum(Qs[:12]*np.array([31,29,31,30,31,30,31,31,30,31,30,31])):.0f} millones de t "
+      f"(media de largo plazo de Restrepo y Kjerfve: 144)")
+qq = np.linspace(2000, 11000, 100)
+plt.figure(figsize=(6.8, 3.4))
+plt.loglog(Q, Qs*1e3, "o", label="medias mensuales (Zárate, 2022, tabla 4)")
+plt.loglog(qq, a*qq**b*1e3, "k-", label=f"ajuste: exponente b = {b:.2f}")
+plt.xlabel("caudal (m³/s)"); plt.ylabel("transporte en suspensión (mil t/día)")
+plt.legend(fontsize=8); plt.grid(alpha=0.3, which="both"); plt.show()
+</textarea></div>
+
+<p>Con los 16 meses de la tabla 4 de Zárate (2022), el ajuste es \(Q_s \approx 5.3\times10^{-7}\,Q^{1.51}\) (millones de t/día, con \(Q\) en m³/s), con un \(R^2\) de 0.95 en logaritmos. Un exponente mayor que 1 significa que el transporte crece más rápido que el caudal. Con 3000 m³/s el río lleva unas 96 mil t/día; con 7200 m³/s, 359 mil; con 10 000 m³/s, 590 mil. El mes de mayor caudal, diciembre de 2016, transportó 2.2 veces la media de los 16 meses. La consecuencia es que la carga anual la dominan los meses de crecida, y un año con estiaje largo transporta mucho menos que la media. En 2016 el río llevó unos 89 millones de t, frente a 144 de media de largo plazo (Restrepo y Kjerfve, 2000, p. 137): el caudal medio de ese año fue de unos 5500 m³/s, por debajo de los 7200 de largo plazo, y los primeros cuatro meses estuvieron por debajo de 3400 m³/s. El ajuste vale solo para este rango de caudales y para un año y medio de datos; no es la curva de largo plazo de la estación. Además, las medias mensuales suavizan las crecidas cortas, en las que el transporte real es aún mayor, así que una curva ajustada con medias subestima la carga.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Froude de una desembocadura</span>
+<p>Un río sale al mar con una capa superficial de agua dulce de 3 m de espesor que se mueve a 1.2 m/s. Con \(\rho_f = 1000\) y \(\rho_s = 1025\) kg/m³, calcula el número de Froude densimétrico. ¿Domina la flotabilidad o la inercia? ¿Y si la capa tiene 1 m y se mueve a 0.4 m/s?</p>
+<details><summary>Ver solución</summary>
+<p>\(\gamma = 1 - 1000/1025 = 0.0244\). En el primer caso, \(F' = 1.2/\sqrt{0.0244\times9.81\times3} = 1.2/0.847 = 1.42\): algo mayor que 1, con la inercia y la turbulencia ganando importancia. En el segundo, \(F' = 0.4/\sqrt{0.0244\times9.81\times1} = 0.4/0.489 = 0.82\): la flotabilidad domina, y la pluma se extiende como una capa delgada que lleva el sedimento fino lejos de la desembocadura. En un río real, el caudal cambia con las estaciones y \(F'\) también: la misma desembocadura puede pasar de un régimen al otro.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El prisma y la sección</span>
+<p>Una laguna costera de 8 km² tiene una marea con 2 m de rango y está conectada al mar por una boca de 1500 m² de sección. Si se rellenan 2 km² de la laguna para construir, y el rango no cambia, ¿cuál es la nueva sección de equilibrio según la ec. 7 de de Swart y Zimmerman? Si la boca pierde sección según la ec. 6 con \(M/L = 10^3\) m²/año y \(n = 4\), ¿cuánto tarda en recorrer la mitad del camino?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 2"><textarea>
+from scipy.integrate import solve_ivp
+Ab0, Ab1, A0 = 8e6, 6e6, 1500.0
+Ae = A0*Ab1/Ab0              # el prisma P ≈ Ab × rango es proporcional a Ab, y Ae ∝ P
+ML, n = 1e3, 4
+sol = solve_ivp(lambda t, A: -ML*(1 - (Ae/A)**n), [0, 30], [A0], dense_output=True, max_step=0.05)
+tt = np.linspace(0, 30, 3001); AA_ = sol.sol(tt)[0]
+t_mitad = tt[np.argmin(np.abs(AA_ - 0.5*(A0 + Ae)))]
+print(f"Nueva sección de equilibrio: {Ae:.0f} m²; la mitad del camino se recorre en {t_mitad:.2f} años; al cabo de 5 años A = {sol.sol(5)[0]:.0f} m²")
+</textarea></div>
+<p>Si el prisma es proporcional al área de la laguna, la sección de equilibrio baja en la misma proporción, de 1500 a 1125 m². Al principio la boca es demasiado grande para el nuevo prisma: \(U/U_e = 0.75\) y la arena entra más rápido de lo que sale. Con la tasa supuesta, la mitad del ajuste ocurre en menos de un año y el resto se completa en pocos años. Las escalas reales dependen de \(M/L\), que hay que estimar con el transporte litoral del módulo 10.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · ¿Qué hace la subida del nivel del mar con la asimetría?</span>
+<p>Un estuario tiene canales de 3 m de profundidad media y una marea de 0.8 m de amplitud. Calcula \(a/h\) y clasifícalo según Friedrichs y Aubrey. ¿Cuánto tendría que subir el nivel del mar para que pase a la zona de transición, y cuánto para que pase a la zona dominada por la vaciante, suponiendo que los canales no se rellenan?</p>
+<details><summary>Ver solución</summary>
+<p>\(a/h = 0.8/3 = 0.27\), en la zona de transición, donde decide el almacenamiento intermareal. Para bajar a \(a/h = 0.2\), la profundidad tiene que llegar a 4 m: un metro de ascenso. Para pasar el umbral de 0.3 en el otro sentido haría falta que los canales se rellenaran hasta 2.7 m. Friedrichs y Aubrey (p. 542) señalan que el ascenso del nivel del mar reduce la dominancia de la creciente y puede frenar el relleno natural de los estuarios, de modo que estos podrían expandirse tierra adentro más rápido de lo esperado. El supuesto de que los canales no se rellenan es fuerte: un estuario en la zona de transición puede responder al ascenso rellenándose y mantener su \(a/h\).</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Restrepo, J. C., Schrottke, K., Traini, C., Ortiz, J. C., Orejarena, A., Otero, L., Higgins, A. y Marriaga, L. (2016). Sediment transport and geomorphological change in a high-discharge tropical delta (Magdalena River, Colombia): insights from a period of intense change and human intervention (1990-2010). <em>Journal of Coastal Research</em> 32(3), 575-589. doi:10.2112/JCOASTRES-D-14-00263.1.</li>
+  <li>Restrepo, J. C., Orejarena-Rondón, A., Consuegra, C., Pérez, J., Llinas, H., Otero, L. y Álvarez, O. (2020). Siltation on a highly regulated estuarine system: The Magdalena River mouth case (Northwestern South America). <em>Estuarine, Coastal and Shelf Science</em> 245, 107020. doi:10.1016/j.ecss.2020.107020.</li>
+  <li>de Swart, H. E. y Zimmerman, J. T. F. (2009). Morphodynamics of tidal inlet systems. <em>Annual Review of Fluid Mechanics</em> 41, 203-229.</li>
+  <li>Guo, L., Zhu, C., Cai, H., Wang, Z. B., Townend, I. y He, Q. (2023). River flow induced nonlinear modulation of M4 overtide in large estuaries. <em>Estuaries and Coasts</em>. doi:10.1007/s12237-023-01183-0.</li>
+  <li>Friedrichs, C. T. y Aubrey, D. G. (1988). Non-linear tidal distortion in shallow well-mixed estuaries: a synthesis. <em>Estuarine, Coastal and Shelf Science</em> 27, 521-545.</li>
+  <li>Furukawa, K. y Wolanski, E. (1996). Sedimentation in mangrove forests. <em>Mangroves and Salt Marshes</em> 1(1), 3-10.</li>
+  <li>Restrepo, J. D. y Kjerfve, B. (2000). Magdalena river: interannual variability (1975-1995) and revised water discharge and sediment load estimates. <em>Journal of Hydrology</em> 235, 137-149.</li>
+  <li>Restrepo, J. D. y López, S. A. (2008). Morphodynamics of the Pacific and Caribbean deltas of Colombia, South America. <em>Journal of South American Earth Sciences</em> 25, 1-21.</li>
+  <li>Zárate Escorcia, I. K. (2022). <em>Análisis de variabilidad temporal de procesos de sedimentación en Bocas de Ceniza, estuario del río Magdalena</em>. Trabajo de grado en Geología, Universidad del Norte, Barranquilla (dir. J. C. Restrepo).</li>
+  <li>USACE. <em>Coastal Engineering Manual</em>, EM 1110-2-1100, parte II, capítulo 6 (cambio 2, 2008). Jarrett (1976) se cita a través de este manual.</li>
+  <li>Molares Babra, R. J. (2025). Impacto de estructuras hidráulicas (tajamares) en la dinámica costera. Caso de estudio: desembocadura del río Magdalena, Colombia. <em>Boletín Científico CIOH</em> 44(2), 43-60. doi:10.26640/22159045.2025.652.</li>
+  <li>García-Rentería, F. F. y González-Chirino, M. (2019). Effect of bathymetric changes on residence time in Buenaventura bay (Colombia). <em>DYNA</em> 86(211), 241-248. doi:10.15446/dyna.v86n211.79649.</li>
+  <li>Uninorte-CCCP (2021). <em>Estudios para implementación de acciones para mitigar los efectos por amenaza de tsunami y cambio climático en los municipios de Tumaco y Francisco Pizarro (Salahonda), Nariño. Informe final: documento científico-técnico de definición de obras o alternativas blandas y fuertes</em>. Universidad del Norte, CCCP y DIMAR.</li>
+  <li>Wright, L. D. (1977). Sediment transport and deposition at river mouths: a synthesis. <em>Geological Society of America Bulletin</em> 88, 857-868.</li>
+  <li>Valle-Levinson, A. (2011). Classification of estuarine circulation. En Wolanski, E. y McLusky, D. S. (eds.), <em>Treatise on Estuarine and Coastal Science</em>, vol. 1, pp. 75-86. Academic Press. doi:10.1016/B978-0-12-374711-2.00106-6.</li>
+  <li>Caldwell, P. C., Merrifield, M. A. y Thompson, P. R. (2015). <em>Sea level measured by tide gauges from global oceans — the Joint Archive for Sea Level holdings (NCEI Accession 0019568)</em>, versión 5.5. NOAA National Centers for Environmental Information. Conjunto de datos, doi:10.7289/V5V40S7W. Series 303A (Tumaco, 1951-2018) y 085A (Buenaventura, 1953-2014).</li>
+  <li>DIMAR-CCCP (2006a). <em>Modelos de morfodinámica litoral para definir escenarios de vulnerabilidad ante amenazas naturales: bahía de Tumaco – delta del río Mira (Fase I de II)</em>. Informe técnico, Área de Modelado Integral de Zonas Costeras, Centro Control Contaminación del Pacífico, Tumaco.</li>
+  <li>DIMAR-CCCP (2006b). <em>Modelos de morfodinámica litoral para definir escenarios de vulnerabilidad ante amenazas naturales: bahía de Tumaco – delta del río Mira (Fase I de II). Informe preliminar salida de campo</em>. Centro Control Contaminación del Pacífico, Tumaco, mayo de 2006.</li>
+</ul>
+<p class="nota">Las cifras atribuidas a Caldwell et al. (2015) son cálculos propios con sus series horarias (análisis armónico año a año, con mediana de los años buenos, y rangos entre pleamares y bajamares consecutivas). El programa se puede consultar: <a href="assets/codigo/analisis_mareas.py">analisis_mareas.py</a>. Las notas de calidad de las series advierten de desfases de reloj, huecos y cambios del nivel de referencia.</p>
+<p class="nota">Los informes DIMAR-CCCP (2006a y 2006b) no tienen paginación fija: se citan por sección, tabla y figura. IDEAM (2006) y la clasificación de Hori y Saito se citan a través de DIMAR-CCCP (2006a).</p>
+<p class="nota">En García-Rentería y González-Chirino (2019), la página impresa es la del PDF más 240; en Molares Babra (2025), la del PDF más 42. En Valle-Levinson (2011), la página impresa es la del PDF más 73. Guo et al. (2023) se cita por la página del PDF de la versión en línea. Citados a través de Valle-Levinson (2011): Pritchard (1956), Officer (1976), Geyer (2010) y Cheng et al. (2011). A través de Guo et al. (2023): Guo et al. (2014). Citados por otras fuentes, sin consulta directa: Escoffier (1940), Brown (1928), van de Kreeke (2006) y O'Brien (1969), a través de de Swart y Zimmerman (2009). Restrepo et al. (2009) y Herd et al. (1981), a través de Uninorte-CCCP (2021), publicación institucional del CCCP y la DIMAR (licencia CC BY-NC-SA 4.0) cuya página impresa coincide con la del PDF; la carga de unos 10 Mt/año del Mira es un cálculo propio con su caudal y su concentración medios. Higgins et al. (2016), Ospino et al. (2018) y Restrepo et al. (2018), a través de Restrepo et al. (2020); Cormagdalena (2013), a través de Restrepo et al. (2016). Restrepo et al. (2016) se cita por la página del PDF de la versión en línea. En Restrepo et al. (2020), la página impresa coincide con la del PDF. Ospino et al. (2018) se cita también a través de Zárate (2022), un trabajo de grado de pregrado cuya página impresa coincide con la del PDF. La estabilidad de bocas de Escoffier se presenta con la formulación moderna de de Swart y Zimmerman. Hayashi y Shuto (1967, 1968), a través de Wright (1977). El estudio de Friedrichs y Aubrey es sobre estuarios bien mezclados de la costa atlántica de Estados Unidos con poco aporte de agua dulce; aplicarlo a los estuarios del Pacífico colombiano, con ríos caudalosos, exige cuidado.</p>
+
+<div class="pie-mod"><a href="m11-perfiles.html">← 11 · Perfiles de playa</a><a href="m13-morfodinamica.html">13 · Morfodinámica y nivel del mar →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-escoffier canvas');
+  const sg = document.getElementById('es-g'), sa = document.getElementById('es-ah'), su = document.getElementById('es-ue');
+  function U(A, gam, AH) { const R = gam * Math.sqrt(A), xi = R * (A - AH) * (A - AH); return Math.sqrt(0.5 * R * (-xi + Math.sqrt(xi * xi + 4))); }
+  function dibujar() {
+    const gam = +sg.value, AH = +sa.value, Ue = +su.value;
+    document.getElementById('es-g-v').textContent = gam.toFixed(2);
+    document.getElementById('es-ah-v').textContent = AH.toFixed(2);
+    document.getElementById('es-ue-v').textContent = Ue.toFixed(2);
+    const xs = [], ys = [];
+    for (let i = 1; i <= 600; i++) { const a = 4 * i / 600; xs.push(a); ys.push(U(a, gam, AH)); }
+    const eq = [];
+    for (let i = 0; i < xs.length - 1; i++) {
+      const f0 = ys[i] - Ue, f1 = ys[i + 1] - Ue;
+      if (f0 * f1 < 0) eq.push(xs[i] - f0 * (xs[i + 1] - xs[i]) / (f1 - f0));
+    }
+    const series = [
+      { x: xs, y: ys, nombre: 'Ũ(Ã)' },
+      { x: [0, 4], y: [Ue, Ue], nombre: 'Ũe', color: 2, guiones: [6, 4] },
+    ];
+    if (eq.length) series.push({ x: eq, y: eq.map(() => Ue), nombre: 'equilibrios', color: 3, puntos: true });
+    Curso.graf(cv, series, { xlim: [0, 4], ylim: [0, 0.9], xlab: 'Ã (sección adimensional)', ylab: 'Ũ (corriente adimensional)', aspecto: 0.48 });
+    const umax = Math.max(...ys);
+    document.getElementById('es-lect').textContent = eq.length >= 2
+      ? `Máximo Ũ = ${umax.toFixed(3)} · equilibrio inestable Ã = ${eq[0].toFixed(2)} · estable Ã = ${eq[eq.length - 1].toFixed(2)}`
+      : (eq.length === 1 ? `Máximo Ũ = ${umax.toFixed(3)} · un solo corte en Ã = ${eq[0].toFixed(2)}` : `Máximo Ũ = ${umax.toFixed(3)} < Ũe: no hay equilibrio, la boca se cierra`);
+  }
+  [sg, sa, su].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

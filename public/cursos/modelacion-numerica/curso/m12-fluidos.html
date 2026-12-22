@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 · Fundamentos de mecánica de fluidos · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">12 · Mecánica de fluidos</div>
+  <ol>
+    <li><a href="#intro">Qué ecuaciones hay que resolver</a></li>
+    <li><a href="#cinematica">Dos descripciones y una derivada</a></li>
+    <li><a href="#conservacion">Masa y cantidad de movimiento</a></li>
+    <li><a href="#incompresible">Qué significa incompresible</a></li>
+    <li><a href="#fronteras">Condiciones iniciales y de frontera</a></li>
+    <li><a href="#canal">Couette y Poiseuille</a></li>
+    <li><a href="#arranque">El tiempo que tarda la viscosidad</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 12</span><h1 id="intro">Fundamentos de mecánica de fluidos</h1></div>
+
+<p class="lead">Los módulos anteriores resolvieron ecuaciones modelo: advección, difusión, Poisson, Burgers. Este reúne la física de la que salen y deja planteado el sistema que discretizan los módulos 13 a 21: las ecuaciones de Navier-Stokes. El recorrido es breve y va de la cinemática a las condiciones de frontera. Al final hay dos flujos con solución exacta, Couette y Poiseuille, que sirven de primera prueba para cualquier código de fluidos.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Pasar de la descripción lagrangiana a la euleriana con la derivada material, y calcular la aceleración, la divergencia y la vorticidad de un flujo.</li>
+  <li>Escribir la conservación de la masa y de la cantidad de movimiento, y reconocer qué hipótesis llevan a Navier-Stokes y a Euler.</li>
+  <li>Justificar la hipótesis de flujo incompresible y explicar qué papel le queda a la presión.</li>
+  <li>Resolver numéricamente un flujo de canal y verificarlo con una solución analítica.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m01-herramientas.html">01</a> (operadores vectoriales) y <a href="m04-diferencias-finitas.html">04</a> (difusión implícita). La rotación, la estratificación y la aproximación de Boussinesq se desarrollan en el curso <em>Oceanografía dinámica I</em>; aquí solo se citan.</p>
+</div>
+
+<h2 id="cinematica">Dos descripciones y una derivada</h2>
+<p>La descripción <strong>lagrangiana</strong> sigue a cada partícula de fluido; la <strong>euleriana</strong> observa los campos en puntos fijos. Una boya a la deriva mide de la primera forma y un correntímetro fondeado, de la segunda. Las une la <strong>derivada material</strong> (Kundu y otros, 2012, ecs. 3.4-3.5, p. 70):</p>
+$$\frac{DF}{Dt} = \frac{\partial F}{\partial t} + \mathbf{u}\cdot\nabla F.$$
+<p>El primer término es el cambio local; el segundo, el cambio que experimenta la partícula por moverse a un lugar distinto. Aplicada a la velocidad, da la aceleración. Un flujo estacionario puede tener aceleración: el agua se acelera al entrar en un estrechamiento aunque ningún correntímetro registre cambios.</p>
+<p>El gradiente de velocidad se separa en una parte simétrica, la <strong>tasa de deformación</strong> \(S_{ij} = \tfrac12(\partial_ju_i + \partial_iu_j)\), y una antisimétrica, la rotación, que equivale a la <strong>vorticidad</strong> \(\boldsymbol\omega = \nabla\times\mathbf{u}\). La traza \(S_{ii} = \nabla\cdot\mathbf{u}\) es la tasa de cambio del volumen por unidad de volumen (Kundu y otros, ec. 3.14, p. 78). El bloque calcula todo esto en dos flujos y comprueba la derivada material siguiendo una partícula.</p>
+
+<div class="py" data-titulo="derivada material, divergencia y vorticidad"><textarea>
+import sympy as sp, numpy as np
+from scipy.integrate import solve_ivp
+
+x, y, a, G = sp.symbols("x y a Gamma", positive=True)
+def analizar(nombre, u, v):
+    ax = sp.simplify(u*sp.diff(u, x) + v*sp.diff(u, y))          # flujo estacionario: solo queda u·∇u
+    ay = sp.simplify(u*sp.diff(v, x) + v*sp.diff(v, y))
+    print(f"{nombre}\n   aceleración = ({ax}, {ay})")
+    print(f"   divergencia = {sp.simplify(sp.diff(u, x) + sp.diff(v, y))},  vorticidad = {sp.simplify(sp.diff(v, x) - sp.diff(u, y))}")
+analizar("estancamiento: u = a x, v = -a y", a*x, -a*y)
+analizar("rotación sólida: u = -a y, v = a x", -a*y, a*x)
+analizar("vórtice libre: u = -Γy/2πr², v = Γx/2πr²", -G*y/(2*sp.pi*(x**2 + y**2)), G*x/(2*sp.pi*(x**2 + y**2)))
+
+# comprobación lagrangiana: seguir una partícula y derivar su velocidad
+vel = lambda t, p: [0.5*p[0], -0.5*p[1]]                          # estancamiento con a = 0.5 s⁻¹
+sol = solve_ivp(vel, (0, 2), [1.0, 2.0], rtol=1e-11, atol=1e-12, dense_output=True)
+t, dt = 1.0, 1e-3
+up = lambda t: np.array(vel(t, sol.sol(t)))
+lag = (up(t + dt) - up(t - dt))/(2*dt)                            # du/dt siguiendo la partícula
+X, Y = sol.sol(t)
+print(f"\nen t = 1 s la partícula está en ({X:.4f}, {Y:.4f})")
+print("aceleración siguiendo la partícula:", lag.round(5), "  u·∇u en ese punto:", np.array([0.25*X, 0.25*Y]).round(5))
+</textarea></div>
+<p>En el flujo de estancamiento ninguna velocidad cambia en un punto fijo y, sin embargo, la partícula acelera: las dos formas de calcular la aceleración coinciden. El vórtice libre gira alrededor del origen pero su vorticidad es cero fuera del centro. La vorticidad mide el giro de cada partícula sobre sí misma, no la forma de la trayectoria.</p>
+
+<h2 id="conservacion">Masa y cantidad de movimiento</h2>
+<p>Las leyes de conservación se escriben para un volumen que se mueve con el fluido; el teorema de transporte de Reynolds (Kundu y otros, 2012, sec. 3.6, p. 85) las lleva a volúmenes fijos y de ahí a ecuaciones locales. Es la misma forma integral que discretizó el <a href="m09-volumenes-finitos.html">módulo 09</a>. La masa da</p>
+$$\frac{\partial\rho}{\partial t} + \nabla\cdot(\rho\mathbf{u}) = 0,$$
+<p>y la cantidad de movimiento,</p>
+$$\rho\frac{Du_i}{Dt} = \rho g_i + \frac{\partial T_{ij}}{\partial x_j},$$
+<p>donde \(T_{ij}\) es el tensor de esfuerzos. El sistema no está cerrado hasta que una <strong>relación constitutiva</strong> exprese los esfuerzos con el movimiento. Para un fluido newtoniano, los esfuerzos viscosos son proporcionales a la tasa de deformación; en un flujo paralelo \(u(y)\) la relación se reduce a \(\tau = \mu\,du/dy\) (Kundu y otros, ec. 4.37, p. 114). Con viscosidad uniforme y flujo incompresible se llega a las ecuaciones de <strong>Navier-Stokes</strong> (ec. 4.39b, p. 115):</p>
+$$\nabla\cdot\mathbf{u} = 0,\qquad \rho\frac{D\mathbf{u}}{Dt} = -\nabla p + \rho\mathbf{g} + \mu\nabla^2\mathbf{u}.$$
+<p>Si se desprecia la viscosidad quedan las ecuaciones de <strong>Euler</strong> (ec. 4.41, p. 115). El cambio no es menor: desaparece la derivada de mayor orden, y con ella una de las condiciones de frontera. Al escalar con una velocidad \(U\) y una longitud \(L\), el cociente entre el término advectivo y el viscoso es el <strong>número de Reynolds</strong>, \(\mathrm{Re} = UL/\nu\), con \(\nu = \mu/\rho\).</p>
+
+<h2 id="incompresible">Qué significa incompresible</h2>
+<p>Las variaciones de densidad que produce el propio movimiento son del orden del cuadrado del número de Mach, \(\mathrm{Ma} = U/c\), con \(c\) la velocidad del sonido. En el agua de mar, con \(c\) cercana a 1500 m/s y corrientes de 2 m/s, \(\mathrm{Ma}^2\) es del orden de \(10^{-6}\). La densidad puede cambiar por temperatura y salinidad, y ese es el terreno de la aproximación de Boussinesq: la densidad se trata como constante salvo donde multiplica a la gravedad (Kundu y otros, 2012, ec. 4.86, p. 136, y resumen de la p. 137).</p>
+<p>Hay además una razón numérica. Un esquema explícito para las ecuaciones compresibles debe respetar el Courant de las ondas de sonido. Con \(\Delta x = 100\) m, eso limita el paso a menos de 0.07 s, mientras que la advección con 2 m/s admitiría 50 s: un factor 750.</p>
+<div class="nota"><strong>La presión cambia de papel.</strong> En un flujo compresible, la presión sale de la densidad y la temperatura con una ecuación de estado. En uno incompresible no hay ecuación de evolución para \(p\): la presión es la que haga falta, en cada instante, para que \(\nabla\cdot\mathbf{u} = 0\). Resolver ese acoplamiento es el tema del módulo 13.</div>
+
+<h2 id="fronteras">Condiciones iniciales y de frontera</h2>
+<ul>
+  <li><strong>Pared sólida.</strong> El fluido viscoso no desliza: su velocidad es la de la pared (Kundu y otros, 2012, sec. 4.10, p. 138). Con las ecuaciones de Euler solo se puede exigir que no la atraviese.</li>
+  <li><strong>Superficie libre.</strong> Si la interfaz es \(h(\mathbf{x}, t) = 0\) y no la cruza masa, \(Dh/Dt = 0\) sobre ella (ec. 4.91, p. 139). Con \(h = z - \eta(x, y, t)\) resulta \(w = \partial_t\eta + \mathbf{u}_h\cdot\nabla\eta\), la condición cinemática de los modelos costeros. Además, los esfuerzos se igualan a los del aire: presión atmosférica y esfuerzo del viento.</li>
+  <li><strong>Entradas y salidas.</strong> No son fronteras físicas, sino cortes del dominio. En la entrada se prescribe la velocidad; en la salida hay que dejar pasar el flujo sin perturbarlo.</li>
+  <li><strong>Estado inicial.</strong> En un flujo incompresible la velocidad inicial debe tener divergencia nula. Un campo interpolado de datos casi nunca la tiene.</li>
+</ul>
+
+<h2 id="canal">Couette y Poiseuille</h2>
+<p>Entre dos placas paralelas separadas una distancia \(h\), con la superior moviéndose a velocidad \(U\) y un gradiente de presión \(dp/dx\) constante, el flujo desarrollado solo depende de \(y\) y el término advectivo se anula. Queda \(\mu u'' = dp/dx\), cuya solución es (Kundu y otros, 2012, ec. 8.5, p. 313)</p>
+$$u(y) = \frac{U}{h}y - \frac{1}{2\mu}\frac{dp}{dx}\,y(h - y).$$
+<p>Sin gradiente de presión es el flujo de <strong>Couette</strong>, lineal; con las placas quietas, el de <strong>Poiseuille</strong>, parabólico (p. 314). En la demostración, \(P = -\dfrac{h^2}{2\mu U}\dfrac{dp}{dx}\) mide el gradiente de presión frente al arrastre de la placa. Con \(P \lt -1\) aparece flujo de retorno junto a la placa quieta, como en una bahía cerrada con viento: arriba el agua va con el viento y abajo regresa.</p>
+
+<div class="demo" id="demo-canal">
+  <div class="t">Arranque desde el reposo entre dos placas: perfil en el tiempo t</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>gradiente de presión P <input type="range" id="dc-p" min="-4" max="4" step="0.1" value="-3"> <span id="dc-p-v"></span></label>
+    <label>tiempo νt/h² <input type="range" id="dc-t" min="-3" max="0.3" step="0.05" value="-1.3"> <span id="dc-t-v"></span></label>
+  </div>
+  <div class="lect" id="dc-lect"></div>
+</div>
+
+<p>El bloque resuelve la forma estacionaria, \(\partial_y(\nu\,\partial_yu) = \tfrac1\rho\partial_xp\), con volúmenes finitos. La forma con \(\nu\) dentro de la derivada parece un exceso con viscosidad uniforme, pero es la que hará falta en el módulo 14, donde \(\nu\) variará con la profundidad. Por eso la segunda prueba usa una viscosidad parabólica, cuya solución exacta es un perfil logarítmico.</p>
+
+<div class="py" data-titulo="canal con viscosidad variable: verificación con soluciones exactas"><textarea>
+import numpy as np
+from scipy.linalg import solve_banded
+
+def estacionario(N, h, nu, G, u0, u1=None, tau=None, k_pared=None):
+    """d/dy(ν du/dy) = -G en N celdas; u(0) = u0; arriba u = u1, o esfuerzo ν u' = tau. G = -(1/ρ)dp/dx."""
+    dy = h/N; yc = (np.arange(N) + 0.5)*dy; yf = np.arange(N + 1)*dy
+    k = nu(yf)/dy; k[0] *= 2; k[-1] *= 2                            # en la pared la distancia es dy/2
+    if k_pared is not None: k[0] = k_pared                          # flujo en la pared dado por una ley de pared
+    if tau is not None: k[-1] = 0
+    A = np.zeros((3, N)); b = np.full(N, G*dy)
+    A[1] = k[:-1] + k[1:]; A[0, 1:] = -k[1:-1]; A[2, :-1] = -k[1:-1]
+    b[0] += k[0]*u0; b[-1] += tau if tau is not None else k[-1]*u1
+    return yc, solve_banded((1, 1), A, b)
+
+# 1. Couette-Poiseuille: h = 1 cm de agua, U = 1 cm/s, P = -3
+h, nu0, U, P = 0.01, 1e-6, 0.01, -3.0
+G = 2*nu0*U*P/h**2
+exacta = lambda y: U*y/h + G/(2*nu0)*y*(h - y)
+print(f"Re = Uh/ν = {U*h/nu0:.0f}")
+print("Couette-Poiseuille      N    error máx/U    orden"); ant = None
+for N in (10, 20, 40, 80):
+    y, u = estacionario(N, h, lambda y: nu0 + 0*y, G, 0.0, U)
+    e = abs(u - exacta(y)).max()/U
+    print(f"                       {N:3d}    {e:.2e}     {'' if ant is None else round(np.log2(ant/e), 2)}"); ant = e
+print(f"   velocidad mínima exacta {exacta(np.linspace(0, h, 100001)).min()/U:.4f} U")
+
+# 2. canal abierto de 5 m con ν = κ u* z (1 - z/h): la solución es (u*/κ) ln(z/z0)
+h, us, kap, z0 = 5.0, 0.05, 0.4, 0.001
+print("\ncanal con ν parabólica, error máx/u*:   N    pared resuelta   con ley de pared")
+for N in (50, 100, 200, 400, 800):
+    e = []
+    for ley in (False, True):
+        kp = kap*us/np.log(((h - z0)/N/2 + z0)/z0) if ley else None
+        y, u = estacionario(N, h - z0, lambda s: kap*us*(s + z0)*(1 - (s + z0)/h), us**2/h, 0.0, tau=0.0, k_pared=kp)
+        e.append(abs(u - us/kap*np.log((y + z0)/z0)).max()/us)
+    print(f"                                      {N:3d}       {e[0]:7.3f}          {e[1]:.4f}")
+print(f"   velocidad exacta en la superficie: {np.log(h/z0)/kap:.1f} u*")
+</textarea></div>
+<p>En el flujo laminar, el error baja con orden 2 y la solución reproduce el flujo de retorno, con una velocidad mínima de \(-U/3\). En el canal con viscosidad parabólica, el mismo código falla: con 50 celdas el error supera cinco veces la velocidad de la superficie, y con 800 todavía es de \(4.3\,u_*\). La causa está en la primera celda, porque el gradiente junto al fondo es del orden de \(u_*/(\kappa z_0)\) y la malla no ve la escala \(z_0 = 1\) mm. La última columna sustituye el flujo de esa celda por el que da la propia ley logarítmica y reduce el error a menos de \(0.3\,u_*\), incluso con 50 celdas. Esa es la idea de una <strong>ley de pared</strong>, que el módulo 14 desarrolla. El error que queda baja despacio porque las primeras celdas siguen aproximando un logaritmo con diferencias lineales.</p>
+
+<h2 id="arranque">El tiempo que tarda la viscosidad</h2>
+<p>Si una placa se pone en movimiento de golpe bajo un fluido en reposo, la cantidad de movimiento se difunde hacia arriba. Es el <strong>primer problema de Stokes</strong>, y su solución es de semejanza (Kundu y otros, 2012, sec. 8.4, ec. 8.30, p. 329):</p>
+$$\frac{u}{U} = 1 - \operatorname{erf}\left(\frac{y}{2\sqrt{\nu t}}\right).$$
+<p>La capa afectada crece como \(\sqrt{\nu t}\), y el tiempo para que cruce una profundidad \(h\) es del orden de \(h^2/\nu\). El bloque integra el problema con Crank-Nicolson y compara ese tiempo para la viscosidad molecular y para una viscosidad turbulenta típica de la capa superficial.</p>
+
+<div class="py" data-titulo="primer problema de Stokes y tiempos de difusión"><textarea>
+import numpy as np
+from scipy.linalg import solve_banded
+from scipy.special import erf
+
+def stokes(N, nt, L=0.1, nu=1e-6, T=300.0, arranque=True):
+    dy = L/N; y = np.arange(N + 1)*dy; u = np.zeros(N + 1); u[0] = 1.0
+    def paso(u, dt, th):                                            # th = 1/2 Crank-Nicolson, th = 1 Euler implícito
+        r = nu*dt/dy**2; A = np.zeros((3, N + 1)); A[1] = 1 + 2*th*r; A[0, 2:] = -th*r; A[2, :-2] = -th*r
+        A[1, 0] = A[1, -1] = 1; A[0, 1] = 0; A[2, -2] = 0
+        b = u.copy(); b[1:-1] += (1 - th)*r*(u[2:] - 2*u[1:-1] + u[:-2])
+        return solve_banded((1, 1), A, b)
+    dt = T/nt; n0 = 0
+    if arranque:                                                    # cuatro medios pasos implícitos al comienzo
+        for _ in range(4): u = paso(u, dt/2, 1.0)
+        n0 = 2
+    for _ in range(nt - n0): u = paso(u, dt, 0.5)
+    return abs(u - (1 - erf(y/(2*np.sqrt(nu*T))))).max(), u, y
+
+print("   N    pasos    νΔt/Δy²   error CN     error CN con arranque implícito")
+for N, nt in ((50, 10), (100, 20), (200, 40), (400, 80)):
+    r = 1e-6*(300/nt)/(0.1/N)**2
+    print(f"  {N:3d}    {nt:3d}     {r:6.1f}    {stokes(N, nt, arranque=False)[0]:.2e}     {stokes(N, nt)[0]:.2e}")
+
+print("\ntiempo h²/ν")
+for nombre, h, nu in (("1 cm de agua, viscosidad molecular", 0.01, 1e-6), ("10 m de agua, viscosidad molecular", 10, 1e-6), ("10 m de agua, viscosidad turbulenta 0.01 m²/s", 10, 1e-2)):
+    s = h**2/nu; print(f"   {nombre:46s} {s:10.3g} s = {s/3600:.3g} h = {s/3.156e7:.2g} años")
+</textarea></div>
+<p>El dato inicial es discontinuo en la pared. Crank-Nicolson no amortigua los modos de malla cuando \(\nu\Delta t/\Delta y^2\) es grande, y si al refinar crece ese número el error se queda en 0.03 por más puntos que se usen. Cuatro medios pasos de Euler implícito al comienzo eliminan esos modos y devuelven el orden 2, sin tocar el resto del esquema. En la última malla el error se estanca en \(4.5\times10^{-5}\) por otro motivo: es \(\operatorname{erfc}(L/2\sqrt{\nu T})\) con \(L = 10\) cm, el valor que la solución exacta tiene en la frontera superior del dominio, donde el código impone cero.</p>
+<p>Los tiempos dicen lo esencial para el océano. Con viscosidad molecular, el viento tardaría unos tres años en mover 10 m de agua. Con una viscosidad turbulenta de 0.01 m²/s bastan unas tres horas. Lo que transporta cantidad de movimiento en el mar no es la viscosidad del agua, sino la turbulencia.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Cuánto vale el Reynolds</span>
+<p>Calcula Re para: (a) un canal de laboratorio con 5 cm de agua a 1 cm/s; (b) una corriente de marea de 1 m/s en 10 m de profundidad; (c) un grano de arena de 0.2 mm que cae a 2 cm/s. Usa \(\nu = 10^{-6}\) m²/s. ¿En cuáles es razonable resolver Navier-Stokes sin modelo de turbulencia?</p>
+<details><summary>Ver solución</summary>
+<p>(a) \(0.01\times0.05/10^{-6} = 500\); (b) \(1\times10/10^{-6} = 10^7\); (c) \(0.02\times2\times10^{-4}/10^{-6} = 4\). Los casos (a) y (c) son laminares y se pueden resolver directamente. En (b) el flujo es turbulento y las escalas pequeñas quedan muy por debajo de cualquier malla costera: hace falta el módulo 14.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · A dónde va la energía</span>
+<p>En el flujo de Couette-Poiseuille estacionario, demuestra que el trabajo de la placa más el del gradiente de presión es igual a la energía que disipa la viscosidad, \(\int_0^h\mu(u')^2dy\). Hazlo con SymPy para \(U\) y \(dp/dx\) cualesquiera.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import sympy as sp
+y, h, mu, U = sp.symbols("y h mu U", positive=True); px = sp.Symbol("p_x", real=True)
+u = U*y/h - px/(2*mu)*y*(h - y)
+print("cumple la ecuación:", sp.simplify(mu*sp.diff(u, y, 2) - px) == 0, "  u(0) =", u.subs(y, 0), "  u(h) =", sp.simplify(u.subs(y, h)))
+placa = sp.simplify(mu*sp.diff(u, y).subs(y, h)*U)
+presion = sp.simplify(-px*sp.integrate(u, (y, 0, h)))
+disipacion = sp.simplify(sp.integrate(mu*sp.diff(u, y)**2, (y, 0, h)))
+print("trabajo de la placa  =", sp.expand(placa)); print("trabajo de la presión =", sp.expand(presion)); print("disipación           =", sp.expand(disipacion))
+print("balance:", sp.simplify(placa + presion - disipacion))
+</textarea></div>
+<p>El balance cierra exactamente. Los términos cruzados \(\pm Uh\,p_x/2\) se cancelan: lo que la presión le quita a un flujo adverso lo aporta la placa. En un modelo numérico, comprobar este balance es una prueba más exigente que mirar los perfiles.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Vorticidad que nace en la pared</span>
+<p>En el primer problema de Stokes, calcula la vorticidad \(\omega = -\partial u/\partial y\) y su integral en \(y\). ¿Cambia con el tiempo?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 2"><textarea>
+import sympy as sp
+y, t, nu, U = sp.symbols("y t nu U", positive=True)
+u = U*(1 - sp.erf(y/(2*sp.sqrt(nu*t))))
+print("cumple u_t = ν u_yy:", sp.simplify(sp.diff(u, t) - nu*sp.diff(u, y, 2)) == 0)
+w = -sp.diff(u, y)
+print("ω =", sp.simplify(w)); print("∫ω dy =", sp.simplify(sp.integrate(w, (y, 0, sp.oo))))
+</textarea></div>
+<p>La integral es \(U\), constante. Toda la vorticidad se crea en el instante del arranque, en la pared, y después solo se difunde. Las paredes son la fuente de vorticidad del flujo incompresible de densidad uniforme, y por eso una malla que no resuelve la capa junto a la pared falla en todo lo que esa capa alimenta.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Kundu, P. K., Cohen, I. M. y Dowling, D. R. (2012). <em>Fluid Mechanics</em>, 5.ª ed. Academic Press, Waltham. Caps. 3, 4 y 8.</li>
+</ul>
+
+<div class="pie-mod"><a href="m11-espectrales-dg.html">← 11 · Espectrales, DG y partículas</a><a href="m13-incompresible.html">13 · Flujo incompresible →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-canal canvas');
+  const sp = document.getElementById('dc-p'), st = document.getElementById('dc-t');
+  function perfil(P, t) {
+    // solución estacionaria menos la serie de senos del transitorio
+    const x = [], y = [];
+    for (let i = 0; i <= 120; i++) {
+      const s = i / 120; let u = s + P * s * (1 - s);
+      for (let n = 1; n <= 200; n++) {
+        const k = n * Math.PI, e = Math.exp(-k * k * t); if (e < 1e-12) break;
+        const sg = n % 2 ? 1 : -1;
+        const b = 2 * sg / k + (n % 2 ? 8 * P / (k * k * k) : 0);
+        u -= b * e * Math.sin(k * s);
+      }
+      x.push(u); y.push(s);
+    }
+    return [x, y];
+  }
+  function dibujar() {
+    const P = +sp.value, t = Math.pow(10, +st.value);
+    document.getElementById('dc-p-v').textContent = P.toFixed(1);
+    document.getElementById('dc-t-v').textContent = t.toPrecision(2);
+    const [x, y] = perfil(P, t), [xe, ye] = perfil(P, 50);
+    Curso.graf(cv, [
+      { x: xe, y: ye, nombre: 'estacionario', color: 2, ancho: 1.5, guiones: [5, 4] },
+      { x, y, nombre: 'en el tiempo t', color: 0, ancho: 2.2 },
+      { x: [0, 0], y: [0, 1], color: 4, ancho: 0.8 },
+    ], { xlim: [-1.2, 1.9], ylim: [0, 1], xlab: 'u/U', ylab: 'y/h' });
+    let q = 0; for (let i = 0; i < 120; i++) q += (x[i] + x[i + 1]) / 240;
+    const d = Math.max(...x.map((v, i) => Math.abs(v - xe[i])));
+    document.getElementById('dc-lect').textContent =
+      `caudal ${q.toFixed(3)} Uh · diferencia máxima con el estacionario ${d.toFixed(3)} U${P < -1 ? ' · hay flujo de retorno en el estacionario' : ''}`;
+  }
+  [sp, st].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 · Transporte litoral · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">10 · Transporte litoral</div>
+  <ol>
+    <li><a href="#intro">Un río de arena junto a la playa</a></li>
+    <li><a href="#corriente">La corriente litoral</a></li>
+    <li><a href="#cerc">La fórmula CERC</a></li>
+    <li><a href="#kamphuis">La fórmula de Kamphuis</a></li>
+    <li><a href="#unalinea">La línea de costa como difusión</a></li>
+    <li><a href="#espigon">Un espigón</a></li>
+    <li><a href="#relleno">La vida de un relleno de playa</a></li>
+    <li><a href="#genesis">GENESIS y los modelos de una línea</a></li>
+    <li><a href="#tumaco">Un caso medido: Tumaco</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 10</span><h1 id="intro">Transporte litoral</h1></div>
+
+<p class="lead">Cuando las olas llegan oblicuas a la playa, al romper empujan el agua a lo largo de la costa. Esa <strong>corriente litoral</strong>, ayudada por la agitación de la rotura, mueve la arena paralelamente a la orilla en una franja de pocos cientos de metros: la <strong>deriva litoral</strong>. Su caudal puede ser de cientos de miles de metros cúbicos al año, y casi nunca se ve. Se ve cuando algo la interrumpe: la arena se acumula contra un espigón o un muelle, y la playa de aguas abajo retrocede. Este módulo enseña a estimar ese caudal y a predecir cómo cambia la línea de costa cuando su gradiente no es nulo.</p>
+
+<div class="caja"><span class="t">Para qué se usa</span>
+<p>Diseñar espigones y escolleras de canales de acceso, estimar el dragado de mantenimiento de una bocana, el volumen que hay que trasvasar de un lado a otro de un puerto, la vida útil de un relleno de playa o el impacto de una obra en la costa vecina. En la costa colombiana, las bocanas de los puertos y los espigones construidos para proteger poblaciones costeras son el escenario típico. El proyecto final aplica estas herramientas a un caso real.</p>
+</div>
+
+<h2 id="corriente">La corriente litoral</h2>
+<p>Longuet-Higgins (1970a) explicó la corriente litoral con el concepto de tensor de radiación (módulo 03). Para olas que avanzan con un ángulo \(\theta\) respecto de la normal a la costa, la componente cruzada del tensor es (ec. 23, p. 6781)</p>
+$$S_{xy} = \frac{F}{c}\cos\theta\,\sin\theta = F_x\,\frac{\sin\theta}{c},$$
+<p>donde \(F\) es el flujo de energía, \(F_x = F\cos\theta\) su componente hacia la costa y \(c\) la celeridad. Fuera de la zona de rompientes no hay pérdidas, \(F_x\) es constante, y por la ley de Snell \(\sin\theta/c\) también lo es: \(S_{xy}\) no cambia. Dentro de la zona de rompientes, \(F_x\) disminuye porque la rotura disipa energía, y el gradiente de \(S_{xy}\) ejerce sobre el agua un esfuerzo a lo largo de la costa (ec. 30, p. 6781):</p>
+$$\tau_y = -\frac{\partial S_{xy}}{\partial x} = D\,\frac{\sin\theta_0}{c_0},$$
+<p>proporcional a la tasa local de disipación \(D\). En ausencia de viento, ese empuje lo equilibra la fricción del fondo. La fuerza total que las olas ejercen sobre la franja costera, por unidad de longitud de costa, es \(\tfrac14E_0\sin2\theta_0\), con \(E_0\) la energía de las olas en aguas profundas (ec. 28, p. 6781): es máxima para olas que llegan a 45°.</p>
+<p>Komar e Inman (1970, p. 5914) midieron corrientes y transporte en dos playas, El Moreno en el golfo de California y Silver Strand en California, y encontraron que la velocidad media de la corriente litoral sigue \(\langle v\rangle = 2.7\,u_m\sin\alpha_b\), donde \(u_m\) es la velocidad orbital máxima en la rotura y \(\alpha_b\) el ángulo de rotura.</p>
+
+<h2 id="cerc">La fórmula CERC</h2>
+<p>La idea más antigua y todavía la más usada es correlacionar el transporte con el flujo de energía de las olas a lo largo de la costa en la línea de rotura (Dean y Dalrymple, 2002, pp. 219-220):</p>
+$$P_\ell = (EC_g)_b\,\sin\alpha_b\cos\alpha_b = \tfrac12(EC_g)_b\sin2\alpha_b.$$
+<p>Inman y Bagnold señalaron que la relación debía escribirse en términos de un transporte en <strong>peso sumergido</strong>, \(I_\ell = (\rho_s - \rho)g(1 - p)Q\), para que fuera dimensionalmente correcta (Komar e Inman, 1970, ec. 2, p. 5915). Con sus mediciones con trazadores de arena, Komar e Inman obtuvieron (ec. 12, p. 5921)</p>
+$$I_\ell = K\,P_\ell, \qquad K = 0.77,$$
+<p>calculando la energía de las olas con la altura cuadrática media \(H_{rms}\). Señalaron que estudios de campo anteriores daban otros valores porque usaban erróneamente la altura significativa (p. 5921). En volumen, y con la aproximación de aguas someras en la rotura, \(C_g = \sqrt{gh_b}\) y \(h_b = H_b/\kappa\), la fórmula queda (Dean y Dalrymple, 2002, ecs. 8.16-8.17, p. 221)</p>
+$$Q = \frac{K}{(\rho_s - \rho)g(1 - p)}\,P_\ell = C'\,H_b^{5/2}\sin2\alpha_b, \qquad C' = \frac{K\sqrt{g/\kappa}}{16\,(s - 1)(1 - p)}.$$
+<p>Es la <strong>fórmula CERC</strong>, del antiguo <em>Shore Protection Manual</em>. Si se usa la altura significativa en lugar de la cuadrática media, el coeficiente baja a 0.39 (Kamphuis, 1991, ec. 10, p. 635). El <em>Coastal Engineering Manual</em> (USACE, 2002, parte III, cap. 2, p. III-2-12) aclara que ese 0.39 equivale a 0.92 con la altura cuadrática media, no a 0.77, que es el valor de Komar e Inman (1970): los dos coeficientes no son el mismo expresado con distinta altura, y hay que decir siempre cuál altura se usa. El valor de \(K\) varía mucho entre estudios: de 0.2 (Kraus et al., 1982) a 2.2 (Caldwell, 1956), y Dean et al. (1982), usando el puerto de Santa Bárbara como trampa de arena, obtuvieron 1.23 (citados por Dean y Dalrymple, 2002, p. 221). La fórmula no tiene en cuenta ni el tamaño del grano ni la pendiente de la playa.</p>
+<p>Dos propiedades se ven directamente en la fórmula. El transporte crece con \(H_b^{5/2}\): una tormenta con olas el doble de altas transporta 5.7 veces más. Y crece con \(\sin2\alpha_b\): es nulo con olas normales a la costa y máximo con olas que rompen a 45°.</p>
+
+<h2 id="kamphuis">La fórmula de Kamphuis</h2>
+<p>Kamphuis (1991) hizo experimentos tridimensionales en una cubeta de oleaje con olas regulares e irregulares, y llegó por análisis dimensional a una expresión que sí incluye el período, la pendiente de la playa y el grano (ec. 12, p. 637):</p>
+$$Q = 2.27\,H_{sb}^2\,T_p^{1.5}\,m_b^{0.75}\,D_{50}^{-0.25}\,\sin^{0.6}(2\alpha_b),$$
+<p>en kilogramos de masa sumergida por segundo, con \(H_{sb}\) la altura significativa en la rotura, \(T_p\) el período de pico y \(m_b\) la pendiente de la playa en la zona de rompientes, todo en unidades SI. Para arena con una porosidad de 32 %, el caudal en volumen es \(Q' = 6.4\times10^4\,H_{sb}^2T_p^{1.5}m_b^{0.75}D_{50}^{-0.25}\sin^{0.6}(2\alpha_b)\) m³/año (ec. 13). Kamphuis mostró que la fórmula CERC con el coeficiente 0.39 sobreestima mucho el transporte de sus ensayos de laboratorio; en los datos de campo su error estándar es menor, pero el mejor ajuste a todo el conjunto pide un coeficiente de 0.12 (p. 635).</p>
+<p>Las dos fórmulas difieren en la dependencia con la altura (\(H^{5/2}\) frente a \(H^2\)) y con el ángulo (\(\sin2\alpha\) frente a \(\sin^{0.6}2\alpha\)). Con ángulos pequeños, Kamphuis da relativamente más transporte que CERC.</p>
+
+<div class="quiz">
+  <div class="q">Las olas rompen a 10° y luego, con otra dirección del oleaje, a 30°, con la misma altura. ¿Cuánto aumenta el transporte con la fórmula CERC?</div>
+  <button data-fb="Ese sería el cociente de los ángulos, no de sin 2α.">3 veces</button>
+  <button data-ok data-fb="sin 60° / sin 20° = 0.866 / 0.342 ≈ 2.5.">unas 2.5 veces</button>
+  <button data-fb="La dependencia es con sin 2α, que crece más despacio que el ángulo.">9 veces</button>
+</div>
+
+<h2 id="unalinea">La línea de costa como difusión</h2>
+<p>Pelnard-Considère (1956) observó en modelos físicos que, con ángulos de incidencia pequeños, el transporte litoral es proporcional al ángulo, y con eso pudo calcular analíticamente cómo cambia la forma de una playa (p. 1). Su idea, el <strong>modelo de una línea</strong>, supone que el perfil de playa conserva su forma de equilibrio y solo se desplaza hacia el mar o hacia tierra: basta seguir una sola línea, la de la orilla \(y(x, t)\).</p>
+<p>La conservación de la arena entre dos secciones de la costa separadas \(\Delta x\) dice que, si entra más arena de la que sale, el perfil avanza. El volumen para avanzar el perfil una distancia \(\Delta y\) es \(\Delta y\,(h_* + B)\,\Delta x\), con \(h_*\) la profundidad de cierre y \(B\) la altura de la berma (Dean y Dalrymple, 2002, ec. 10.24, p. 317):</p>
+$$\frac{\partial y}{\partial t} + \frac{1}{h_* + B}\frac{\partial Q}{\partial x} = 0.$$
+<p>Si la costa gira un ángulo pequeño \(\partial y/\partial x\), el ángulo de rotura relativo a la nueva orientación cambia, y con él el transporte. Con la fórmula CERC, \(Q = C_q\sin2(\alpha_b - \phi)\) y \(\tan\phi = \partial y/\partial x\), linealizando para pendientes pequeñas (ecs. 10.28-10.30, pp. 317-318):</p>
+$$Q = Q_0 - G\,(h_* + B)\frac{\partial y}{\partial x}, \qquad \frac{\partial y}{\partial t} = G\,\frac{\partial^2 y}{\partial x^2}, \qquad G = \frac{2C_q\cos2\alpha_b}{h_* + B}.$$
+<p>Es la ecuación de difusión del calor, con una <strong>difusividad litoral</strong> \(G\). En la costa de Florida, \(G\) va de 0.002 a 0.014 m²/s (p. 318). La consecuencia más importante es que cualquier entrante o saliente de la línea de costa tiende a suavizarse: una ondulación de longitud \(L_p\) decae como \(e^{-G(2\pi/L_p)^2t}\), y las ondulaciones largas tardan mucho más en desaparecer (ec. 10.34, p. 319). Pero si las olas llegan con más de 45°, \(\cos2\alpha_b\) cambia de signo, la difusividad se vuelve negativa y las ondulaciones <em>crecen</em>: es una de las explicaciones de los salientes y cúspides de algunas costas (p. 319).</p>
+
+<h2 id="espigon">Un espigón</h2>
+<p>Un espigón largo, que no deja pasar arena, impone en su raíz que la orilla esté orientada perpendicularmente a las olas, para que allí el transporte sea nulo: \(\partial y/\partial x = -\tan\alpha_b\) en \(x = 0\). Pelnard-Considère resolvió este caso, y la solución, por transformada de Laplace, es (Dean y Dalrymple, 2002, ec. 10.43, p. 323)</p>
+$$y(x, t) = \pm\left[\sqrt{\frac{4Gt}{\pi}}\,e^{-x^2/4Gt} - |x|\,\operatorname{erfc}\!\left(\frac{|x|}{\sqrt{4Gt}}\right)\right]\tan\alpha_b,$$
+<p>con el signo positivo aguas arriba (acumulación) y el negativo aguas abajo (erosión). Las dos formas son simétricas: lo que se acumula de un lado es lo que falta del otro. La acumulación junto al espigón crece como \(\sqrt t\), y llega a la punta de un espigón de longitud \(\ell\) cuando \(\sqrt{4Gt/\pi}\tan\alpha_b = \ell\). A partir de ahí, la arena empieza a rodear el espigón y la solución cambia (p. 324).</p>
+
+<div class="demo" id="demo-espigon">
+  <div class="t">Evolución de la línea de costa junto a un espigón (Pelnard-Considère)</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>H<sub>b</sub> (m) <input type="range" id="es-h" min="0.3" max="3" step="0.05" value="1.2"> <span id="es-h-v"></span></label>
+    <label>α<sub>b</sub> (°) <input type="range" id="es-a" min="1" max="30" step="0.5" value="8"> <span id="es-a-v"></span></label>
+    <label>tiempo (años) <input type="range" id="es-t" min="0.02" max="5" step="0.02" value="0.2"> <span id="es-t-v"></span></label>
+    <label>espigón ℓ (m) <input type="range" id="es-l" min="20" max="300" step="5" value="120"> <span id="es-l-v"></span></label>
+  </div>
+  <div class="lect" id="es-lect"></div>
+</div>
+<p class="nota">\(G\) con la ec. 11.21 de Dean y Dalrymple (2002), \(K = 0.77\), \(\kappa = 0.78\), \(s = 2.65\), \(p = 0.35\) y \(h_* + B = 8\) m. La deriva va de izquierda a derecha; el espigón está en \(x = 0\). Si la acumulación alcanza la punta del espigón, la lectura lo indica: desde ese momento hay paso de arena y la solución ya no vale.</p>
+
+<h2 id="relleno">La vida de un relleno de playa</h2>
+<p>Un relleno de playa rectangular, de longitud \(\ell\) y ancho inicial \(\Delta y_0\), en una costa recta, se va repartiendo hacia los lados por difusión. Su forma en el tiempo es (Dean y Dalrymple, 2002, ec. 11.20, p. 357)</p>
+$$y(x, t) = \frac{\Delta y_0}{2}\left\{\operatorname{erf}\!\left[\frac{\ell}{4\sqrt{Gt}}\left(\frac{2x}{\ell} + 1\right)\right] - \operatorname{erf}\!\left[\frac{\ell}{4\sqrt{Gt}}\left(\frac{2x}{\ell} - 1\right)\right]\right\},$$
+<p>con la difusividad escrita en términos de la altura de rotura (ec. 11.21, p. 357):</p>
+$$G = \frac{K\,H_b^{5/2}\sqrt{g/\kappa}\,\cos2\alpha_b}{8\,(s - 1)(1 - p)(h_* + B)}.$$
+<p>Todo depende del parámetro adimensional \(\sqrt{Gt}/\ell\). La fracción del relleno que queda frente al sitio donde se puso, integrando la solución sobre la zona del relleno, es (ec. 11.23, p. 359)</p>
+$$M(t) = \frac{\sqrt{4Gt}}{\ell\sqrt\pi}\left(e^{-\ell^2/4Gt} - 1\right) + \operatorname{erf}\!\left(\frac{\ell}{\sqrt{4Gt}}\right).$$
+<p>Dean y Dalrymple indican que \(M = 0.5\) cuando \(\sqrt{Gt}/\ell \approx 0.46\), y de ahí definen la <strong>vida media</strong> del relleno (ec. 11.25, p. 359)</p>
+$$t_{50} \approx 0.21\,\frac{\ell^2}{G}.$$
+<p>Resolviendo la ec. 11.23 con precisión (práctica), \(M = 0.5\) ocurre en \(\sqrt{Gt}/\ell = 0.481\), y el coeficiente es 0.23 en vez de 0.21: la regla del libro subestima la vida media en un 9 %, lo que en ingeniería es poco frente a la incertidumbre de \(K\).</p>
+<p>La vida media crece con el cuadrado de la longitud: un relleno cuatro veces más largo dura dieciséis veces más. Y decrece con \(H_b^{5/2}\): una costa con olas de 1 m pierde la mitad del relleno 32 veces más rápido que una con olas de 0.25 m (p. 358). La vida media no depende del volumen colocado (p. 359).</p>
+
+<h2 id="genesis">GENESIS y los modelos de una línea</h2>
+<p>Los modelos numéricos de una línea resuelven la misma ecuación de conservación, pero sin linealizar, con oleaje variable en el tiempo y con estructuras. El más conocido es GENESIS, de Hanson (1989), desarrollado para el Cuerpo de Ingenieros de los Estados Unidos. Su fórmula de transporte agrega a la de CERC un segundo término, propuesto por Ozasa y Brampton, que tiene en cuenta el gradiente de la altura de rotura a lo largo de la costa, importante en la zona de sombra de los rompeolas (ecs. 4-6, p. 4):</p>
+$$Q = (H^2C_g)_b\left(a_1\sin2\alpha_{bs} - a_2\cos\alpha_{bs}\frac{\partial H}{\partial x}\right)_b, \qquad a_1 = \frac{K_1}{16(\rho_s/\rho - 1)(1 - p)\,1.416^{5/2}}, \qquad a_2 = \frac{K_2}{8(\rho_s/\rho - 1)(1 - p)\tan\beta\,1.416^{5/2}},$$
+<p>donde \(K_1\) y \(K_2\) son parámetros de calibración, \(\tan\beta\) la pendiente media hasta la profundidad del transporte litoral y el factor 1.416 convierte la altura significativa en la cuadrática media. La profundidad de transporte se estima con la altura significativa \(H_e\) y la longitud de onda \(L\) en aguas profundas, \(D_{LT} = 2.3H_e - 10.9H_e^2/L\) (ec. 3, p. 4).</p>
+<p>Hanson es explícito sobre las limitaciones (p. 3): el modelo supone que el perfil no cambia, y por eso solo representa el transporte longitudinal y una playa siempre en equilibrio transversal. Los cambios por tormentas, que mueven arena hacia el mar y la devuelven después (módulo 11), quedan fuera, salvo como fuentes y sumideros impuestos. Y la calibración es indispensable: en uno de sus casos de aplicación, para reproducir la línea de costa observada después de un relleno hubo que suponer que el oleaje llegaba con una dirección 20° distinta de la de los datos (p. 22).</p>
+
+<h2 id="tumaco">Un caso medido: el sur de la bahía de Tumaco</h2>
+<p>Las fórmulas de las secciones anteriores se calibraron en playas de Estados Unidos y en laboratorio. Toro (2006) las puso a prueba en el Pacífico colombiano, en cuatro playas del sur de la bahía de Tumaco, entre la desembocadura del río Mira y la isla de Vaquería: Guinoleros, Papayal, Bocagrande y Vaquería. Hizo tres campañas con correntómetros (AWAC y Aanderaa) y trampas de sedimento colocadas en la zona de rompientes, y comparó el transporte que atraparon con el de las fórmulas CERC, de Kamphuis (1991) y de van Rijn (1999). Las fórmulas se alimentaron con dos tipos de datos: la hidrodinámica medida y la simulada con los modelos H2D y OLUCA-SP (resumen, p. i).</p>
+<ul>
+  <li><strong>El sedimento.</strong> Arena fina, con \(D_{50}\) entre 0.1 y 0.2 mm y máximos de 0.33 mm (p. 5-29). Bien seleccionada en las dos campañas de lluvias, con coeficiente de uniformidad cercano a 1.5, y peor seleccionada en la seca, entre 2 y 4 (pp. 5-28 y 6-8).</li>
+  <li><strong>La dirección.</strong> El transporte a lo largo de la costa fue casi todo hacia el noreste: el que iba hacia el oeste fue apenas el 5 % (p. 5-32). Coincide con la deriva SW → NE que describe Uninorte-CCCP (2021, p. 48) en el módulo 20.</li>
+  <li><strong>La magnitud.</strong> Fue mayor en Papayal y Bocagrande (0.35 a 0.8 kg/s), intermedia en Guinoleros y mínima en Vaquería (0.09 a 0.12 kg/s) (p. 5-30). Toro lo explica por la circulación: Papayal y el sur de Bocagrande son puntos donde las corrientes litorales convergen, y Guinoleros es un punto donde divergen (p. 7-1). Vaquería tiene enfrente una plataforma somera que reduce el oleaje (p. 6-9).</li>
+  <li><strong>Las fórmulas.</strong> Con la hidrodinámica medida, CERC dio entre −15 y 10 kg/s: uno o dos órdenes de magnitud por encima de lo atrapado, y con signos repartidos alrededor de cero (p. 5-32). Los mejores ajustes fueron Kamphuis con datos medidos y van Rijn con datos simulados (p. 7-2). La explicación de Toro sigue el argumento de este módulo: CERC solo usa la información de la rotura, mientras Kamphuis añade el período, el grano y la pendiente, y van Rijn además las corrientes de marea (p. 6-9).</li>
+</ul>
+<p>La tabla 5.1 de Toro (p. 5-34) lleva todo a volúmenes anuales. Incluye dos valores anteriores para Vaquería, de Tejada (2002, citado por Toro, 2006, p. 5-34). El bloque compara cada fórmula con lo medido.</p>
+
+<div class="py" data-titulo="Tumaco: transporte medido y calculado (Toro, 2006)"><textarea>
+import numpy as np
+
+# Toro (2006), tabla 5.1, p. 5-34: m³/año
+playas   = ["Guinoleros", "Papayal", "Bocagrande", "Vaquería"]
+medido   = np.array([4878, 11064,  8357,  2294])
+kamphuis = np.array([23433, 14669, 19253, 15391])   # con hidrodinámica medida
+vanrijn  = np.array([6737,  4058, 12970,  7545])     # con hidrodinámica simulada
+print(f"{'playa':11s} {'medido':>7s} {'Kamphuis':>9s} {'razón':>6s} {'van Rijn':>9s} {'razón':>6s}")
+for p, m, k, v in zip(playas, medido, kamphuis, vanrijn):
+    print(f"{p:11s} {m:7d} {k:9d} {k/m:6.1f} {v:9d} {v/m:6.2f}")
+for nombre, x in (("Kamphuis", kamphuis), ("van Rijn", vanrijn)):
+    r = x/medido
+    print(f"{nombre}: razón media geométrica {np.exp(np.log(r).mean()):.2f}, de {r.min():.2f} a {r.max():.2f}")
+print(f"Vaquería, Tejada (2002): CERC 60000 → {60000/2294:.0f} veces lo medido; Kamphuis 7500 → {7500/2294:.1f} veces")
+
+# Comprobación propia: ¿de qué tasa en kg/s sale el orden de magnitud de la tabla?
+rho_s, p = 2650.0, 0.4                      # densidad y porosidad supuestas
+for q in (0.1, 0.35, 0.8):
+    print(f"{q:.2f} kg/s continuos todo el año = {q*365.25*86400/(rho_s*(1 - p)):6.0f} m³/año")
+</textarea></div>
+<p>Lo que dice la tabla:</p>
+<ul>
+  <li><strong>Van Rijn es el más cercano</strong>, aunque no de forma uniforme. Su razón media geométrica es 1.27, pero va de 0.37 en Papayal a 3.3 en Vaquería: subestima casi tres veces donde hubo más transporte y sobrestima tres veces donde hubo menos.</li>
+  <li><strong>Kamphuis sobrestima siempre</strong>, de 1.3 a 6.7 veces, con una media de 3.2. En los volúmenes anuales Toro lo deja en el orden de magnitud siguiente al medido (p. 5-34), aunque en las tasas instantáneas era la mejor fórmula con datos medidos.</li>
+  <li><strong>CERC es el peor.</strong> En Vaquería, el valor de Tejada da 26 veces lo atrapado.</li>
+</ul>
+<p>Que ninguna fórmula conserve el orden de las cuatro playas es la lección: entre playas vecinas, a pocos kilómetros, la circulación local pesa más que las diferencias de oleaje que ven las fórmulas.</p>
+<p>La comprobación final aclara de dónde salen los volúmenes anuales. Una tasa de 0.35 kg/s sostenida todo el año da unos 7 000 m³/año, el orden de la tabla. Es decir, se extrapolaron a un año tasas tomadas con trampas durante unos 30 minutos en tres campañas (p. 7-2), y las trampas solo retenían granos de más de 57 µm (p. 6-10). Los volúmenes son, por tanto, una escala, no un balance. Aun así, son de miles a unos diez mil m³/año, mucho menos que los cientos de miles del caso sintético del proyecto final. Para Tumaco, el coeficiente \(K\) hay que calibrarlo y no tomarlo de la literatura.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="py" data-titulo="CERC y Kamphuis para una misma playa"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.special import erf, erfc
+g = 9.81
+s, p, kap = 2.65, 0.35, 0.78
+
+def Q_cerc(Hb, ab_grados, K=0.77):
+    """Dean y Dalrymple (2002), ec. 8.17, con Hb cuadrática media; m³/s."""
+    C = K*np.sqrt(g/kap)/(16*(s - 1)*(1 - p))
+    return C*Hb**2.5*np.sin(2*np.radians(ab_grados))
+
+def Q_kamphuis(Hsb, Tp, mb, D50, ab_grados):
+    """Kamphuis (1991), ec. 13: m³/año con porosidad 32 %."""
+    return 6.4e4*Hsb**2*Tp**1.5*mb**0.75*D50**-0.25*np.sin(2*np.radians(ab_grados))**0.6
+
+seg_anio = 365.25*86400
+Hsb, Tp, mb, D50 = 1.5, 12.0, 0.03, 0.25e-3        # caso hipotético
+Hrms = Hsb/1.416
+for ab in (2, 5, 10, 20, 30, 45):
+    qc = Q_cerc(Hrms, ab)*seg_anio
+    qk = Q_kamphuis(Hsb, Tp, mb, D50, ab)
+    print(f"αb = {ab:2d}°: CERC {qc/1e3:7.0f} mil m³/año   Kamphuis {qk/1e3:7.0f} mil m³/año   cociente {qc/qk:.2f}")
+
+aa = np.linspace(0.5, 60, 200)
+plt.figure(figsize=(6.5, 4))
+plt.plot(aa, Q_cerc(Hrms, aa)*seg_anio/1e3, label="CERC (K = 0.77, Hrms)")
+plt.plot(aa, Q_kamphuis(Hsb, Tp, mb, D50, aa)/1e3, label="Kamphuis (1991)")
+plt.xlabel("ángulo de rotura αb (°)"); plt.ylabel("Q (miles de m³/año)")
+plt.legend(); plt.grid(alpha=0.3); plt.show()
+</textarea></div>
+
+<p>Para este caso hipotético, con olas de 1.5 m y 12 s sobre arena media, las dos fórmulas coinciden hacia los 10°, pero divergen hacia los extremos: con 2° Kamphuis da 1.7 veces más que CERC, y con 45° CERC da 1.7 veces más que Kamphuis. Es la diferencia de forma entre \(\sin^{0.6}2\alpha\), que crece rápido cerca de cero y luego se aplana, y \(\sin2\alpha\). Con otro período, otra pendiente u otro grano, el punto de cruce se desplaza, porque CERC no depende de ninguno de los tres. Que dos fórmulas respetables difieran en un factor 2 no es excepcional en transporte litoral: es la incertidumbre real, y la razón por la que conviene calibrar con datos del sitio, como una trampa de arena o el volumen acumulado junto a una obra.</p>
+
+<div class="py" data-titulo="un espigón: solución analítica y modelo numérico de una línea"><textarea>
+def G_difusividad(Hb, ab_grados, K=0.77, hB=8.0):
+    """Dean y Dalrymple (2002), ec. 11.21."""
+    return K*Hb**2.5*np.sqrt(g/kap)*np.cos(2*np.radians(ab_grados))/(8*(s - 1)*(1 - p)*hB)
+
+def y_espigon(x, t, G, ab_grados):
+    """Ec. 10.43: + aguas arriba (x < 0), − aguas abajo (x > 0)."""
+    r = np.sqrt(4*G*t); ax = np.abs(x)
+    y = (r/np.sqrt(np.pi)*np.exp(-ax**2/r**2) - ax*erfc(ax/r))*np.tan(np.radians(ab_grados))
+    return np.where(x < 0, y, -y)
+
+Hb, ab, hB = 1.2, 8.0, 8.0
+G = G_difusividad(Hb, ab)
+print(f"G = {G:.4f} m²/s")
+
+# Modelo numérico explícito: Q = Cq sin 2(αb − φ), con φ = atan(dy/dx), y Q = 0 en el espigón
+Cq = 0.77*np.sqrt(g/kap)/(16*(s - 1)*(1 - p))*Hb**2.5
+dx = 10.0; x = np.arange(-3000, 3000 + dx, dx); xc = 0.5*(x[1:] + x[:-1])   # Q en las caras
+y = np.zeros_like(x)
+dt = 0.4*dx**2/G; t_fin = 365.25*86400; n = int(t_fin/dt)
+i_esp = np.argmin(np.abs(xc))                    # cara donde está el espigón
+for _ in range(n):
+    phi = np.arctan(np.diff(y)/dx)
+    Q = Cq*np.sin(2*(np.radians(ab) - phi))
+    Q[i_esp] = 0.0                               # el espigón no deja pasar arena
+    dQ = np.zeros_like(y); dQ[1:-1] = np.diff(Q)
+    y = y - dt/hB*dQ/dx
+    y[0], y[-1] = y[1], y[-2]
+t = n*dt
+plt.figure(figsize=(7, 3.8))
+plt.plot(x, y, label="numérico (no lineal)")
+plt.plot(x, y_espigon(x, t, G, ab), "--", label="analítico (ec. 10.43)")
+plt.axvline(0, color="0.5", lw=2); plt.xlim(-2000, 2000)
+plt.xlabel("x (m), deriva →"); plt.ylabel("avance de la orilla y (m)"); plt.legend(); plt.grid(alpha=0.3); plt.show()
+print(f"Al cabo de un año: acumulación junto al espigón {y[np.argmin(np.abs(x + dx/2))]:.1f} m (numérico), "
+      f"{y_espigon(np.array([-1e-6]), t, G, ab)[0]:.1f} m (analítico)")
+print(f"Volumen retenido: {np.sum(np.clip(y[x < 0], 0, None))*dx*hB/1e3:.0f} mil m³; "
+      f"transporte anual sin espigón: {Cq*np.sin(2*np.radians(ab))*t/1e3:.0f} mil m³")
+</textarea></div>
+
+<p>El modelo numérico, que no linealiza el ángulo, coincide con la solución analítica: para ángulos de 8° la linealización es excelente. El volumen retenido por el espigón en un año es igual al transporte litoral anual, como debe ser, porque el espigón lo detiene todo. La forma simétrica de acumulación y erosión es la firma de los espigones en las fotografías aéreas.</p>
+
+<div class="py" data-titulo="vida media de un relleno de playa"><textarea>
+from scipy.optimize import brentq
+
+def fraccion_integrada(tau, n=4001):
+    """Integra numéricamente la ec. 11.20 sobre la zona del relleno; tau = Gt/ℓ²."""
+    xi = np.linspace(-0.5, 0.5, n)                  # x/ℓ
+    a = 1/(4*np.sqrt(tau))
+    y = 0.5*(erf(a*(2*xi + 1)) - erf(a*(2*xi - 1)))
+    return np.sum(0.5*(y[1:] + y[:-1])*np.diff(xi))
+
+def fraccion_ec_11_23(tau):
+    """Ec. 11.23 de Dean y Dalrymple (2002)."""
+    r = np.sqrt(4*tau)
+    return r/np.sqrt(np.pi)*(np.exp(-1/r**2) - 1) + erf(1/r)
+
+for tau in (0.05, 0.2, 1.0):
+    print(f"Gt/ℓ² = {tau}: integración {fraccion_integrada(tau):.4f}, ec. 11.23 {fraccion_ec_11_23(tau):.4f}")
+
+# Ejemplo 2 de Dean y Dalrymple (2002, p. 360): h* + B = 8 m, κ = 0.78, s − 1 = 1.65, p = 0.35
+for K in (0.77, 1.0):
+    coef = K*np.sqrt(g/0.78)/(8*1.65*0.65*8)
+    print(f"K = {K}: G = {coef:.4f} Hb^2.5   (el libro da 0.052)")
+coef = 0.052
+for Hb_ in (0.5, 1.0):
+    G_ = coef*Hb_**2.5
+    t50 = 0.21*10e3**2/G_/(365.25*86400)
+    print(f"Hb = {Hb_} m, relleno de 10 km: t50 = {t50:.0f} años (libro: {73 if Hb_ == 0.5 else 13})")
+
+# Comprobación de la regla t50 = 0.21 ℓ²/G
+tau50 = brentq(lambda tau: fraccion_ec_11_23(tau) - 0.5, 0.01, 2)
+print(f"M = 0.5 en Gt/ℓ² = {tau50:.3f}, √(Gt)/ℓ = {np.sqrt(tau50):.3f}  (libro: 0.21 y 0.46)")
+tt = np.linspace(0.002, 4, 400)
+plt.figure(figsize=(6.5, 3.8))
+plt.plot(np.sqrt(tt), [fraccion_ec_11_23(x) for x in tt]); plt.axhline(0.5, color="0.6", ls=":")
+plt.axvline(np.sqrt(tau50), color="0.6", ls=":")
+plt.xlabel("√(Gt)/ℓ"); plt.ylabel("fracción remanente M"); plt.grid(alpha=0.3); plt.show()
+</textarea></div>
+
+<p>La ec. 11.23 coincide con la integración numérica de la forma del relleno, pero el valor de la vida media es 0.231 y no 0.21. Los números del ejemplo 2 del libro se reproducen con la regla del libro. El ejemplo del libro usa \(G = 0.052\,H_b^{5/2}\), que corresponde a \(K \approx 1.0\), no a 0.77; el libro no dice qué \(K\) usó. Con \(K = 0.77\), las vidas medias serían un 30 % más largas. Es un ejemplo de por qué conviene rehacer los números de los ejemplos en lugar de copiarlos.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · La tormenta y la calma</span>
+<p>Una playa recibe durante 350 días al año olas de 0.8 m que rompen a 6°, y durante 15 días olas de 2.5 m que rompen a 12°. Con la fórmula CERC, ¿qué fracción del transporte anual ocurre durante esos 15 días?</p>
+<details><summary>Ver solución</summary>
+<p>El transporte es proporcional a \(H_b^{5/2}\sin2\alpha_b\times\)duración. Para la calma: \(0.8^{2.5}\times\sin12°\times350 = 0.572\times0.208\times350 = 41.6\). Para la tormenta: \(2.5^{2.5}\times\sin24°\times15 = 9.88\times0.407\times15 = 60.3\). La tormenta aporta \(60.3/(41.6 + 60.3) = 59\) % del transporte anual en el 4 % del tiempo. Por eso el clima de oleaje extremo pesa tanto en el diseño, y por eso un año sin tormentas puede dar un transporte muy distinto del promedio.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · ¿Cuándo se llena un espigón?</span>
+<p>Con la solución de la ec. 10.43, deduce el tiempo que tarda la acumulación en llegar a la punta de un espigón de longitud \(\ell\). Calcúlalo para \(\ell = 120\) m, \(H_b = 1.2\) m y \(\alpha_b = 8°\), con los parámetros de la demostración.</p>
+<details><summary>Ver solución</summary>
+<p>En \(x = 0\), \(y = \sqrt{4Gt/\pi}\tan\alpha_b\). Igualando a \(\ell\): \(t = \pi\ell^2/(4G\tan^2\alpha_b)\). Con los parámetros de la demostración, \(G = 0.77\times1.2^{2.5}\times\sqrt{9.81/0.78}\times\cos16°/(8\times1.65\times0.65\times8) = 0.0603\) m²/s y \(\tan8° = 0.1405\): \(t = \pi\times14400/(4\times0.0603\times0.01975) = 9.49\times10^6\) s, unos 110 días. Después, la arena empieza a pasar por la punta, y el espigón ya no retiene todo el transporte. El tiempo crece con el cuadrado de la longitud del espigón.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Inestabilidad con ángulos grandes</span>
+<p>Modifica el modelo numérico de la práctica para una costa recta con una perturbación sinusoidal de 1 m de amplitud y 2 km de longitud, sin espigón y con condiciones periódicas. Compara la evolución durante 60 días con olas que rompen a 20° y a 55°. ¿Qué pasa en el segundo caso, y por qué la ec. 10.34 lo predice? ¿Qué le pasa al modelo numérico si no se filtra?</p>
+<p>No es solo una curiosidad matemática. Ashton, Murray y Arnault (2001) mostraron que una costa es inestable cuando las olas llegan, medidas en aguas profundas, con un ángulo mayor que el que maximiza el transporte, de unos 45° (p. 297 y fig. 1a). En su modelo, las perturbaciones crecen, interactúan y forman cabos y salientes parecidos a los de Carolina del Norte, en escalas de hasta cientos de kilómetros y milenios (p. 296).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+def evolucion_periodica(ab, dias=60.0, Lp=2000.0, A0=1.0, dx=20.0, Hb=1.2, hB=8.0, filtrar=True):
+    xp = np.arange(0, Lp, dx); yp = A0*np.cos(2*np.pi*xp/Lp)
+    Cq = 0.77*np.sqrt(g/kap)/(16*(s - 1)*(1 - p))*Hb**2.5
+    G_ = 2*Cq*np.cos(2*np.radians(ab))/hB
+    dt = 0.2*dx**2/abs(G_); n = int(dias*86400/dt)
+    for _ in range(n):
+        phi = np.arctan((np.roll(yp, -1) - yp)/dx)          # pendiente en la cara i+1/2
+        Q = Cq*np.sin(2*(np.radians(ab) - phi))
+        yp = yp - dt/hB*(Q - np.roll(Q, 1))/dx
+        if filtrar:                                          # deja solo longitudes >= Lp/4
+            Y = np.fft.rfft(yp); Y[5:] = 0; yp = np.fft.irfft(Y, len(yp))
+    amp = 2*np.abs(np.fft.rfft(yp)[1])/len(yp)              # amplitud del modo fundamental
+    pred = A0*np.exp(-G_*(2*np.pi/Lp)**2*n*dt)
+    return G_, amp, pred, np.abs(yp).max()
+for ab in (20, 55):
+    G_, amp, pred, _ = evolucion_periodica(ab)
+    print(f"αb = {ab}°: G = {G_:+.4f} m²/s; amplitud tras 60 días {amp:.2f} m (ec. 10.34: {pred:.2f} m)")
+with np.errstate(all="ignore"):
+    _, _, _, ymax = evolucion_periodica(55, dias=10, filtrar=False)
+print(f"55° sin filtro, 10 días: |y| máximo = {ymax:.3g} m")
+</textarea></div>
+<p>Con 20° la perturbación se amortigua según la ec. 10.34. Con 55°, \(\cos2\alpha_b \lt 0\), la difusividad es negativa y el modo fundamental crece exponencialmente, también como predice la ec. 10.34 con \(G \lt 0\). El problema es la última línea: sin filtro, el modelo explota en pocos días. Con difusividad negativa la tasa de crecimiento es \(|G|k^2\), así que las longitudes de onda más cortas, incluidos los errores de redondeo a la escala de la malla, crecen más rápido que todo lo demás. La ecuación de difusión hacia atrás está <em>mal planteada</em>: no basta con reducir el paso de tiempo. El filtro que deja solo las longitudes largas es un parche para este ejercicio. En la naturaleza, el crecimiento se detiene porque los salientes cambian la orientación local de la costa y el ángulo de incidencia, y porque el perfil no es de verdad una sola línea. Dean y Dalrymple (2002, p. 319) relacionan este mecanismo con las formas cuspidales de algunas lagunas largas.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Ashton, A., Murray, A. B. y Arnault, O. (2001). Formation of coastline features by large-scale instabilities induced by high-angle waves. <em>Nature</em> 414, 296-300. doi:10.1038/35104541.</li>
+  <li>Dean, R. G. y Dalrymple, R. A. (2002). <em>Coastal Processes with Engineering Applications</em>. Cambridge University Press. Capítulos 8, 10 y 11.</li>
+  <li>Hanson, H. (1989). GENESIS: a generalized shoreline change numerical model. <em>Journal of Coastal Research</em> 5(1), 1-27.</li>
+  <li>Kamphuis, J. W. (1991). Alongshore sediment transport rate. <em>Journal of Waterway, Port, Coastal, and Ocean Engineering</em> 117(6), 624-640.</li>
+  <li>Komar, P. D. e Inman, D. L. (1970). Longshore sand transport on beaches. <em>Journal of Geophysical Research</em> 75(30), 5914-5927.</li>
+  <li>Longuet-Higgins, M. S. (1970a). Longshore currents generated by obliquely incident sea waves, 1. <em>Journal of Geophysical Research</em> 75(33), 6778-6789.</li>
+  <li>Pelnard-Considère, R. (1956). Essai de théorie de l'évolution des formes de rivage en plages de sable et de galets. <em>Quatrièmes Journées de l'Hydraulique</em>, Société Hydrotechnique de France.</li>
+  <li>Toro Valencia, V. G. (2006). <em>Procesos hidrodinámicos litorales en la zona sur de la bahía de Tumaco</em>. Tesis de maestría en Aprovechamiento de Recursos Hidráulicos, Universidad Nacional de Colombia, Medellín.</li>
+  <li>USACE. <em>Coastal Engineering Manual</em>, EM 1110-2-1100, parte III, capítulo 2 (2002).</li>
+  <li>Uninorte-CCCP (2021). <em>Estudios para implementación de acciones para mitigar los efectos por amenaza de tsunami y cambio climático en los municipios de Tumaco y Francisco Pizarro (Salahonda), Nariño. Informe final: documento científico-técnico de definición de obras o alternativas blandas y fuertes</em>. Universidad del Norte, CCCP y DIMAR. Licencia CC BY-NC-SA 4.0.</li>
+</ul>
+<p class="nota">La tesis de Toro (2006) está dividida en un PDF por capítulo y numera las páginas por capítulo (5-34 es la página 34 del capítulo 5). Hay una contradicción en la tesis: en los resultados, la trampa más cercana a las rompientes es la que atrapó más arena (p. 5-34); en la discusión y las conclusiones, la que atrapó más es la cercana a la rotura (pp. 6-10 y 7-2). Tejada (2002), van Rijn (1999) y Kraus y Rosati (1989) se citan a través de Toro (2006). Citados por otras fuentes, sin consulta directa: Inman y Bagnold (1963), Caldwell (1956), Kraus et al. (1982) y Dean et al. (1982), a través de Dean y Dalrymple (2002) y Komar e Inman (1970); el coeficiente 0.39 del <em>Shore Protection Manual</em> (1984), a través de Kamphuis (1991) y del <em>Coastal Engineering Manual</em> (2002), y Ozasa y Brampton (1980), a través de Kamphuis (1991) y Hanson (1989). En Dean y Dalrymple, la página impresa es la del PDF menos 14. La solución del espigón (ec. 10.43) se transcribe de Dean y Dalrymple; el artículo de Pelnard-Considère se consultó para el planteamiento y las conclusiones.</p>
+
+<div class="pie-mod"><a href="m09-cohesivos.html">← 09 · Sedimentos cohesivos</a><a href="m11-perfiles.html">11 · Perfiles de playa →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-espigon canvas');
+  const sh = document.getElementById('es-h'), sa = document.getElementById('es-a'), st = document.getElementById('es-t'), sl = document.getElementById('es-l');
+  const g = 9.81, s = 2.65, p = 0.35, kap = 0.78, hB = 8.0, K = 0.77;
+  function erfc(x) { // Abramowitz y Stegun 7.1.26
+    const t = 1 / (1 + 0.3275911 * x);
+    return (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  }
+  function dibujar() {
+    const Hb = +sh.value, ab = +sa.value * Math.PI / 180, anios = +st.value, ell = +sl.value;
+    document.getElementById('es-h-v').textContent = Hb.toFixed(2);
+    document.getElementById('es-a-v').textContent = (+sa.value).toFixed(1);
+    document.getElementById("es-t-v").textContent = anios.toFixed(2);
+    document.getElementById('es-l-v').textContent = ell.toFixed(0);
+    const G = K * Math.pow(Hb, 2.5) * Math.sqrt(g / kap) * Math.cos(2 * ab) / (8 * (s - 1) * (1 - p) * hB);
+    const t = anios * 365.25 * 86400, r = Math.sqrt(4 * G * t), ta = Math.tan(ab);
+    const xs = [], ys = [];
+    const L = Math.max(4 * r, 500);
+    for (let i = 0; i <= 400; i++) {
+      const x = -L + 2 * L * i / 400, ax = Math.abs(x);
+      let y = (r / Math.sqrt(Math.PI) * Math.exp(-ax * ax / (r * r)) - ax * erfc(ax / r)) * ta;
+      xs.push(x); ys.push(x < 0 ? y : -y);
+    }
+    const y0 = r / Math.sqrt(Math.PI) * ta;
+    const lim = Math.max(y0 * 1.3, ell * 1.1);
+    Curso.graf(cv, [
+      { x: xs, y: ys, nombre: 'línea de costa' },
+      { x: [0, 0], y: [-lim, ell], nombre: 'espigón', color: 4, ancho: 3 },
+      { x: [-L, L], y: [0, 0], color: 4, ancho: 0.6, guiones: [3, 3] },
+    ], { xlim: [-L, L], ylim: [-lim, lim], xlab: 'x (m), deriva →', ylab: 'avance de la orilla (m)', aspecto: 0.48 });
+    const tlleno = Math.PI * ell * ell / (4 * G * ta * ta) / 86400;
+    const Qanual = K * Math.sqrt(g / kap) / (16 * (s - 1) * (1 - p)) * Math.pow(Hb, 2.5) * Math.sin(2 * ab) * 365.25 * 86400;
+    document.getElementById('es-lect').textContent =
+      `G = ${G.toFixed(4)} m²/s · Q litoral = ${(Qanual / 1e3).toFixed(0)} mil m³/año · acumulación en el espigón = ${y0.toFixed(1)} m · el espigón se llena a los ${tlleno.toFixed(0)} días` +
+      (y0 > ell ? ' → ya hay paso de arena: la solución dejó de valer' : '');
+  }
+  [sh, sa, st, sl].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

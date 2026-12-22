@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 · Cierres de turbulencia · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">15 · Cierres de turbulencia</div>
+  <ol>
+    <li><a href="#intro">El problema del cierre</a></li>
+    <li><a href="#viscosidad">Viscosidad turbulenta</a></li>
+    <li><a href="#algebraico">Modelos algebraicos</a></li>
+    <li><a href="#dosecuaciones">Modelos de dos ecuaciones</a></li>
+    <li><a href="#gls">La escala de longitud genérica</a></li>
+    <li><a href="#fondo">Condiciones en el fondo</a></li>
+    <li><a href="#estratificacion">Estratificación</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 15</span><h1 id="intro">Cierres de turbulencia</h1></div>
+
+<p class="lead">Al promediar las ecuaciones de Navier-Stokes aparecen los esfuerzos de Reynolds, correlaciones entre las fluctuaciones turbulentas que las ecuaciones promediadas no determinan. Hay más incógnitas que ecuaciones: es el <strong>problema del cierre</strong>. Para el sedimento, la turbulencia es casi todo, porque mantiene la suspensión y fija el esfuerzo en el fondo. Este módulo explica cómo la cierran los modelos costeros, desde la viscosidad parabólica del módulo 06 hasta los modelos de dos ecuaciones que trae cualquier modelo tridimensional, y qué consecuencias tiene la elección.</p>
+
+<h2 id="viscosidad">Viscosidad turbulenta</h2>
+<p>Casi todos los cierres que usan los modelos oceánicos y costeros se basan en el concepto de <strong>viscosidad turbulenta</strong>: los flujos turbulentos se suponen proporcionales a los gradientes medios, como si la turbulencia fuera una viscosidad mucho mayor que la molecular (Warner et al., 2005, ec. 7, p. 84):</p>
+$$\overline{u'w'} = -K_M\frac{\partial U}{\partial z}, \qquad \overline{w'\rho'} = -K_H\frac{\partial\rho}{\partial z}.$$
+<p>Por análisis dimensional, la viscosidad turbulenta es una velocidad por una longitud. La velocidad característica es la de las fluctuaciones, \(\sqrt k\), con \(k\) la energía cinética turbulenta por unidad de masa, y la longitud es el tamaño de los remolinos que transportan cantidad de movimiento, \(l\) (ec. 8, p. 84):</p>
+$$K_M = c\sqrt{2k}\,l\,S_M + \nu, \qquad K_H = c\sqrt{2k}\,l\,S_H + \nu_\theta,$$
+<p>donde \(S_M\) y \(S_H\) son las <strong>funciones de estabilidad</strong>, que incluyen el efecto de la cizalla y la estratificación. Delft3D usa la misma idea, \(\nu_V = c'_\mu L\sqrt k\) (Lesser et al., 2004, ec. 11, p. 888). La difusividad del sedimento o de un trazador se obtiene de la viscosidad dividiéndola por un número de Prandtl-Schmidt, que en Delft3D incluye un amortiguamiento por estratificación (ecs. 9-10, p. 887). Todo el problema se reduce a calcular \(k\) y \(l\).</p>
+
+<h2 id="algebraico">Modelos algebraicos</h2>
+<p>El cierre más sencillo prescribe directamente la viscosidad con una fórmula. En un canal uniforme, el esfuerzo decrece linealmente desde el fondo hasta la superficie, \(\tau = \tau_b(1 - z/h)\), y si el perfil de velocidad es logarítmico, \(\partial U/\partial z = u_*/(\kappa z)\) (módulo 02). Igualando \(\tau/\rho = K_M\,\partial U/\partial z\):</p>
+$$K_M = \kappa u_* z\left(1 - \frac{z}{h}\right).$$
+<p>Es la <strong>viscosidad parabólica</strong>, la misma que con un número de Schmidt igual a 1 da el perfil de Rouse (módulo 06). Delft3D ofrece un modelo "algebraico" de este tipo, que calcula \(k\) y \(L\) con fórmulas analíticas (Lesser et al., 2004, p. 888). Son baratos y robustos, pero solo valen cerca del equilibrio: no saben nada de la historia del flujo, de la turbulencia que llega desde otro lugar ni de la que genera la rotura de las olas en la superficie.</p>
+
+<h2 id="dosecuaciones">Modelos de dos ecuaciones</h2>
+<p>Los modelos de dos ecuaciones resuelven una ecuación de transporte para \(k\) y otra para una segunda variable que da la escala de longitud. La ecuación de \(k\) es común a todos (Warner et al., 2005, ecs. 9-11, p. 85):</p>
+$$\frac{\partial k}{\partial t} + U_i\frac{\partial k}{\partial x_i} = \frac{\partial}{\partial z}\left(\frac{K_M}{\sigma_k}\frac{\partial k}{\partial z}\right) + P + B - \varepsilon, \qquad P = K_MM^2, \qquad B = -K_HN^2,$$
+<p>donde \(M^2 = (\partial U/\partial z)^2 + (\partial V/\partial z)^2\) es la cizalla al cuadrado, \(N^2 = -(g/\rho_0)\,\partial\rho/\partial z\) la frecuencia de flotabilidad al cuadrado y \(\varepsilon\) la disipación. La energía turbulenta se transporta, se difunde, se produce por cizalla, se pierde o se gana por flotabilidad (la estratificación estable la consume) y se disipa.</p>
+<p>La segunda ecuación es la que distingue los modelos. En el <strong>\(k\)-\(\varepsilon\)</strong>, propuesto por Jones y Launder (1972) y desarrollado por Rodi (1984), la segunda variable es la propia disipación (Warner et al., 2005, p. 88). En el <strong>\(k\)-\(\omega\)</strong> de Wilcox (1988) es una frecuencia de la turbulencia, \(\omega \sim \varepsilon/k\). En el de <strong>Mellor y Yamada</strong> de nivel 2.5, muy usado en oceanografía, es el producto \(kl\) (p. 86).</p>
+<p>Una forma de entender estos modelos es preguntar qué dan en la capa logarítmica, donde la producción equilibra la disipación. Con \(K_M\,\partial U/\partial z = u_*^2\) y \(\partial U/\partial z = u_*/(\kappa z)\):</p>
+$$K_M = \kappa u_*z, \qquad \varepsilon = P = \frac{u_*^3}{\kappa z}, \qquad k = \frac{u_*^2}{(c_\mu^0)^2},$$
+<p>donde la última sale de \(K_M = c_\mu k^2/\varepsilon\) con \(c_\mu = (c_\mu^0)^4 = 0.09\), el valor estándar del \(k\)-\(\varepsilon\). La constante \(c_\mu^0\) se calibra con datos de flujo en canal sin estratificación, precisamente con esta solución de la capa logarítmica (Warner et al., 2005, p. 85).</p>
+
+<h2 id="gls">La escala de longitud genérica</h2>
+<p>Umlauf y Burchard (2003) observaron que todas esas segundas ecuaciones tienen la misma estructura y propusieron una ecuación genérica para una variable (p. 235)</p>
+$$\psi = (c_\mu^0)^p\,k^m\,l^n,$$
+<p>con una ecuación de transporte de la misma forma que la de \(k\) (Warner et al., 2005, ecs. 13-14, p. 85):</p>
+$$\frac{\partial\psi}{\partial t} + U_i\frac{\partial\psi}{\partial x_i} = \frac{\partial}{\partial z}\left(\frac{K_M}{\sigma_\psi}\frac{\partial\psi}{\partial z}\right) + \frac{\psi}{k}\left(c_1P + c_3B - c_2\varepsilon F_{wall}\right).$$
+<p>Eligiendo los exponentes y las constantes se recuperan los modelos clásicos (tabla 1, p. 87):</p>
+<table class="tabla">
+<thead><tr><th>Modelo</th><th>\(\psi\)</th><th>\(p\)</th><th>\(m\)</th><th>\(n\)</th><th>\(\sigma_k\)</th><th>\(\sigma_\psi\)</th><th>\(c_1\)</th><th>\(c_2\)</th></tr></thead>
+<tbody>
+<tr><td>\(k\)-\(kl\) (Mellor-Yamada)</td><td>\(kl\)</td><td>0</td><td>1</td><td>1</td><td>2.44</td><td>2.44</td><td>0.9</td><td>0.5</td></tr>
+<tr><td>\(k\)-\(\varepsilon\)</td><td>\((c_\mu^0)^3k^{3/2}l^{-1}\)</td><td>3</td><td>1.5</td><td>−1</td><td>1.0</td><td>1.3</td><td>1.44</td><td>1.92</td></tr>
+<tr><td>\(k\)-\(\omega\)</td><td>\((c_\mu^0)^{-1}k^{1/2}l^{-1}\)</td><td>−1</td><td>0.5</td><td>−1</td><td>2.0</td><td>2.0</td><td>0.555</td><td>0.833</td></tr>
+<tr><td>gen</td><td>\((c_\mu^0)^2kl^{-2/3}\)</td><td>2</td><td>1</td><td>−0.67</td><td>0.8</td><td>1.07</td><td>1.0</td><td>1.22</td></tr>
+</tbody></table>
+<p>La ventaja práctica es que un solo código implementa todos los modelos, y se pueden comparar en condiciones idénticas. Warner et al. (2005) lo hicieron en ROMS. Señalan un detalle técnico: los modelos con \(n\) positivo, como Mellor-Yamada, necesitan una función de pared \(F_{wall}\) para que el término de difusión de \(\psi\) no sea negativo (p. 90). El modelo <em>gen</em> se calibró para no necesitarla (p. 89).</p>
+
+<div class="quiz">
+  <div class="q">En la capa logarítmica, con \(u_* = 0.05\) m/s y \(c_\mu = 0.09\), ¿cuánto vale la energía cinética turbulenta según el \(k\)-\(\varepsilon\)?</div>
+  <button data-fb="Eso es u*², sin dividir por la raíz de cμ.">0.0025 m²/s²</button>
+  <button data-ok data-fb="k = u*²/√cμ = 0.0025/0.3 = 0.0083 m²/s², unas 3.3 veces u*².">0.0083 m²/s²</button>
+  <button data-fb="Eso sería u*²/cμ.">0.028 m²/s²</button>
+</div>
+
+<h2 id="fondo">Condiciones en el fondo</h2>
+<p>Los modelos oceánicos no resuelven la subcapa viscosa junto al fondo: la primera celda de cálculo está en la capa logarítmica. Por eso el esfuerzo en el fondo se calcula suponiendo un perfil logarítmico en la celda más baja, con un coeficiente de arrastre que depende de la rugosidad \(z_{0b}\) (Warner et al., 2005, ecs. 49-50, p. 94):</p>
+$$\tau_b = \rho_0C_DU\sqrt{U^2 + V^2}, \qquad C_D = \left(\frac{\kappa}{\ln(z/z_{0b})}\right)^2,$$
+<p>y las condiciones para \(k\) se toman de la solución de la capa logarítmica, donde \(P = \varepsilon\) (ec. 51, p. 94):</p>
+$$k_b = \frac{u_*^2}{(c_\mu^0)^2}.$$
+<p>Para la estabilidad numérica, ROMS impone en realidad una condición de flujo nulo de \(k\) (ec. 52, p. 94). La consecuencia práctica es que la rugosidad \(z_{0b}\), que en el campo depende de las formas de fondo (módulo 07) y del oleaje (módulo 08), entra en el modelo por el coeficiente de arrastre. Una celda inferior demasiado gruesa o demasiado fina respecto de \(z_{0b}\) degrada el resultado: en ROMS, el espesor de la celda inferior debe ser al menos el doble de \(z_{0b}\) (p. 94).</p>
+
+<h2 id="estratificacion">Estratificación</h2>
+<p>Con estratificación estable, el término \(B = -K_HN^2\) consume energía turbulenta: mezclar agua más densa hacia arriba cuesta trabajo. El parámetro que compara la flotabilidad con la cizalla es el número de Richardson del gradiente, \(Ri = N^2/M^2\). Cuando es grande, la turbulencia se amortigua y la mezcla vertical se reduce mucho. En los modelos de dos ecuaciones, ese efecto está incluido en el término \(B\) de la ecuación de \(k\), en \(c_3\) de la de \(\psi\) y en las funciones de estabilidad. En el modelo algebraico de Delft3D, en cambio, se impone con una función de amortiguamiento \(F_\sigma(Ri)\) sobre el número de Prandtl-Schmidt (Lesser et al., 2004, ec. 10, p. 887).</p>
+<p>Para el sedimento, la estratificación tiene un efecto doble. La estratificación salina de un estuario, como la cuña salina del Magdalena, reduce la mezcla y atrapa el sedimento fino bajo la haloclina. Y el propio sedimento en suspensión aumenta la densidad cerca del fondo y estratifica el flujo: con concentraciones altas, la turbulencia se amortigua y el sedimento se deposita, lo que puede producir lodo fluido. Fue la razón de las correcciones a la difusividad del módulo 06 y del lecho de lodo del módulo 09.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="py" data-titulo="un modelo k-ε vertical para un canal"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.linalg import solve_banded
+kap, cmu, s_k, s_e, c1, c2, g = 0.41, 0.09, 1.0, 1.3, 1.44, 1.92, 9.81
+
+def paso_implicito(f, nuf, dz_c, dz_f, dt, fuente, sumidero=0.0, fondo=None):
+    """Difusión vertical implícita con fuente explícita y sumidero lineal implícito."""
+    n = len(f); a = np.zeros(n); c = np.zeros(n)
+    a[1:] = dt*nuf/(dz_f*dz_c[1:]); c[:-1] = dt*nuf/(dz_f*dz_c[:-1])
+    ab = np.zeros((3, n)); ab[1] = 1 + a + c + dt*sumidero; ab[0, 1:] = -c[:-1]; ab[2, :-1] = -a[1:]
+    rhs = f + dt*fuente
+    if fondo is not None:
+        ab[1, 0] = 1; ab[0, 1] = 0; rhs[0] = fondo
+    return solve_banded((1, 1), ab, rhs)
+
+def canal_ke(h=10.0, S=1e-5, z0=1e-3, n=60, t_fin=6*3600, dt=20.0):
+    """Canal uniforme con pendiente S: U(z), k(z), ε(z) hasta el estado estacionario."""
+    zf = np.concatenate(([0], np.geomspace(max(0.02, 8*z0), h, n)))   # celda inferior ≥ 8 z0
+    zc = 0.5*(zf[1:] + zf[:-1]); dz_c = np.diff(zf); dz_f = np.diff(zc)
+    U = np.full(n, 0.5); k = np.full(n, 1e-4); e = np.full(n, 1e-6)
+    for _ in range(int(t_fin/dt)):
+        us = kap*U[0]/np.log(zc[0]/z0)                      # perfil log en la celda inferior
+        nu = cmu*k**2/e + 1e-6; nuf = 0.5*(nu[1:] + nu[:-1])
+        sumU = np.zeros(n); sumU[0] = abs(us)*kap/np.log(zc[0]/z0)/dz_c[0]   # esfuerzo en el fondo
+        U = paso_implicito(U, nuf, dz_c, dz_f, dt, np.full(n, g*S), sumidero=sumU)
+        us = kap*U[0]/np.log(zc[0]/z0)
+        dUdz = np.gradient(U, zc); dUdz[0] = us/(kap*zc[0])
+        P = nu*dUdz**2
+        k = np.maximum(paso_implicito(k, nuf/s_k, dz_c, dz_f, dt, P, sumidero=e/k, fondo=us**2/np.sqrt(cmu)), 1e-9)
+        e = np.maximum(paso_implicito(e, nuf/s_e, dz_c, dz_f, dt, c1*e/k*P, sumidero=c2*e/k, fondo=us**3/(kap*zc[0])), 1e-12)
+    return zc, U, k, e, cmu*k**2/e, us
+
+h, S, z0 = 10.0, 1e-5, 1e-3
+zc, U, k, e, nu, us = canal_ke(h, S, z0)
+us_teo = np.sqrt(g*h*S)
+print(f"u* del modelo {us:.4f} m/s; teórico √(ghS) = {us_teo:.4f} m/s")
+fig, ax = plt.subplots(1, 3, figsize=(10, 3.8), sharey=True)
+ax[0].plot(U, zc, label="k-ε"); ax[0].plot(us_teo/kap*np.log(zc/z0), zc, "--", label="log")
+ax[0].set_xlabel("U (m/s)"); ax[0].set_ylabel("z (m)"); ax[0].legend()
+ax[1].plot(nu, zc, label="k-ε"); ax[1].plot(kap*us_teo*zc*(1 - zc/h), zc, "--", label="parabólica")
+ax[1].set_xlabel("K_M (m²/s)"); ax[1].legend()
+ax[2].plot(k/us_teo**2, zc); ax[2].axvline(1/np.sqrt(cmu), color="0.6", ls=":")
+ax[2].set_xlabel("k/u*²")
+for a in ax: a.grid(alpha=0.3)
+plt.tight_layout(); plt.show()
+for z in (0.1, 1, 5, 9.5):
+    i = np.argmin(abs(zc - z))
+    print(f"z = {zc[i]:5.2f} m: U = {U[i]:.3f} (log {us_teo/kap*np.log(zc[i]/z0):.3f}), "
+          f"K_M = {nu[i]:.4f} (parabólica {kap*us_teo*zc[i]*(1 - zc[i]/h):.4f}), k/u*² = {k[i]/us_teo**2:.2f}")
+</textarea></div>
+
+<p>El modelo converge al esfuerzo en el fondo exacto de un canal uniforme, \(u_* = \sqrt{ghS}\), sin que se le imponga. Cerca del fondo, la velocidad sigue la ley logarítmica, la viscosidad coincide con la parabólica y \(k/u_*^2\) tiende a \(1/\sqrt{c_\mu} = 3.3\), como en la capa logarítmica. La diferencia está en la mitad superior: la viscosidad del \(k\)-\(\varepsilon\) no se anula en la superficie, como la parabólica, porque la condición de flujo nulo deja energía turbulenta allí. Por eso la velocidad cerca de la superficie es algo mayor que la del perfil logarítmico, y la estela del perfil real queda mejor representada que con la ley logarítmica pura.</p>
+
+<div class="py" data-titulo="¿cambia la suspensión con el cierre?"><textarea>
+def concentracion(zc, Ks, ws, za=0.05, ca=1.0):
+    """Equilibrio ws c + Ks dc/dz = 0, integrado desde za hacia arriba."""
+    c = np.zeros_like(zc); i0 = np.argmin(abs(zc - za)); c[i0] = ca
+    for i in range(i0, len(zc) - 1):
+        Km = 0.5*(Ks[i] + Ks[i + 1])
+        c[i + 1] = c[i]*np.exp(-ws/max(Km, 1e-8)*(zc[i + 1] - zc[i]))
+    c[:i0] = np.nan
+    return c
+
+plt.figure(figsize=(6.5, 4))
+for ws, col in ((0.005, "C0"), (0.015, "C1")):
+    Z = ws/(kap*us_teo)
+    c_ke = concentracion(zc, nu, ws)
+    c_par = concentracion(zc, kap*us_teo*zc*(1 - zc/h), ws)
+    plt.semilogx(c_ke, zc, color=col, label=f"k-ε, ws = {ws*1e3:.0f} mm/s (Z = {Z:.2f})")
+    plt.semilogx(c_par, zc, "--", color=col, label="parabólica (Rouse)")
+    i5, i9 = np.argmin(abs(zc - 5)), np.argmin(abs(zc - 9.5))
+    ok = ~np.isnan(c_ke)
+    q_ke = np.trapz(c_ke[ok]*U[ok], zc[ok]) if hasattr(np, "trapz") else np.sum(0.5*(c_ke[ok][1:]*U[ok][1:] + c_ke[ok][:-1]*U[ok][:-1])*np.diff(zc[ok]))
+    q_pa = np.trapz(c_par[ok]*U[ok], zc[ok]) if hasattr(np, "trapz") else np.sum(0.5*(c_par[ok][1:]*U[ok][1:] + c_par[ok][:-1]*U[ok][:-1])*np.diff(zc[ok]))
+    print(f"ws = {ws*1e3:.0f} mm/s, Z = {Z:.2f}: c/ca a 5 m = {c_ke[i5]:.4f} (k-ε) y {c_par[i5]:.4f} (parabólica); "
+          f"a 9.5 m = {c_ke[i9]:.4f} y {c_par[i9]:.4f}; transporte en suspensión k-ε/parabólica = {q_ke/q_pa:.2f}")
+plt.xlabel("c/ca"); plt.ylabel("z (m)"); plt.legend(fontsize=7); plt.grid(alpha=0.3); plt.show()
+</textarea></div>
+
+<p>En un canal uniforme sin estratificación, con número de Schmidt igual a 1, los dos cierres reparten el sedimento de forma parecida. El \(k\)-\(\varepsilon\) tiene algo menos de viscosidad en el centro de la columna, así que da concentraciones un 10-35 % menores a media profundidad. En cambio, da más cerca de la superficie, donde la viscosidad parabólica se anula. El transporte en suspensión integrado difiere solo en un 6 %. Es una buena noticia: en el caso de equilibrio, el perfil de Rouse del módulo 06 es una aproximación sólida. Las diferencias entre cierres crecen donde la turbulencia no está en equilibrio con el flujo local: con estratificación, en flujos de marea que cambian de sentido, bajo la rotura de las olas o detrás de una obra. La demostración muestra, por contraste, que la <em>forma</em> del perfil de viscosidad sí importa mucho: una viscosidad constante con el mismo promedio vertical cambia la carga en suspensión por un factor que depende de \(Z\).</p>
+
+<div class="demo" id="demo-cierre">
+  <div class="t">Perfil de concentración con viscosidad parabólica y con viscosidad constante de igual promedio</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>número de Rouse Z <input type="range" id="ci-z" min="0.05" max="2" step="0.05" value="0.5"> <span id="ci-z-v"></span></label>
+    <label>z<sub>a</sub>/h <input type="range" id="ci-a" min="0.01" max="0.2" step="0.01" value="0.05"> <span id="ci-a-v"></span></label>
+  </div>
+  <div class="lect" id="ci-lect"></div>
+</div>
+<p class="nota">Con viscosidad parabólica \(\kappa u_*z(1 - z/h)\), el perfil es el de Rouse (módulo 06). Con una viscosidad constante igual a su promedio vertical, \(\kappa u_*h/6\), el perfil es exponencial. Las dos tienen la misma mezcla "en promedio", y aun así reparten el sedimento de forma muy distinta. La lectura da la carga en suspensión integrada de cada una, relativa a \(c_ah\).</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · La disipación cerca del fondo</span>
+<p>En un canal con \(u_* = 0.04\) m/s, ¿cuánto vale la disipación a 0.1 m y a 1 m del fondo según la solución de la capa logarítmica? ¿Cuál es la escala de Kolmogorov \(\eta_K = (\nu^3/\varepsilon)^{1/4}\) en cada caso, con \(\nu = 10^{-6}\) m²/s, y qué relación tiene con un flóculo de 100 µm?</p>
+<details><summary>Ver solución</summary>
+<p>\(\varepsilon = u_*^3/(\kappa z) = 6.4\times10^{-5}/(0.41z)\): \(1.6\times10^{-3}\) W/kg a 0.1 m y \(1.6\times10^{-4}\) W/kg a 1 m. Las escalas de Kolmogorov son \((10^{-18}/1.6\times10^{-3})^{1/4} = 1.6\times10^{-4}\) m = 160 µm y \((10^{-18}/1.6\times10^{-4})^{1/4} = 280\) µm. Los flóculos crecen hasta un tamaño del orden de la escala de Kolmogorov, porque los remolinos más pequeños que ellos ya no los rompen (módulo 09): cerca del fondo, donde la turbulencia es más intensa, los flóculos son más pequeños. El parámetro de cizalla del módulo 09 es \(G = \sqrt{\varepsilon/\nu}\): 40 s⁻¹ a 0.1 m y 13 s⁻¹ a 1 m.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El espesor de la primera celda</span>
+<p>Un modelo con 10 capas sigma uniformes se aplica en un sitio de 4 m de profundidad con dunas que dan \(z_{0b} = 0.02\) m. ¿Se cumple la recomendación de ROMS de que la celda inferior tenga al menos el doble de \(z_{0b}\)? ¿Qué coeficiente de arrastre da la ec. 50 evaluada en el centro de la celda? ¿Y si la profundidad baja a 0.5 m con la marea?</p>
+<details><summary>Ver solución</summary>
+<p>Con 4 m y 10 capas, la celda inferior mide 0.4 m, veinte veces \(z_{0b}\): se cumple. En su centro, \(z = 0.2\) m y \(C_D = (0.41/\ln(0.2/0.02))^2 = (0.41/2.30)^2 = 0.032\). Con 0.5 m de profundidad, la celda mide 0.05 m, apenas 2.5 veces \(z_{0b}\), en el límite. En el centro, \(z = 0.025\) m y \(C_D = (0.41/\ln 1.25)^2 = (0.41/0.223)^2 = 3.4\): un coeficiente absurdo, cien veces mayor. Es un problema real de las coordenadas sigma en zonas que se secan con la marea, y la razón por la que los modelos limitan \(C_D\) o pasan a 2DH en aguas muy someras.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Sensibilidad a la rugosidad</span>
+<p>Con el modelo \(k\)-\(\varepsilon\) de la práctica, calcula la velocidad media en la vertical para \(z_0\) = 0.1, 1 y 10 mm, manteniendo la pendiente. ¿Cuánto cambia el caudal? Compara con la fórmula logarítmica \(\bar U = (u_*/\kappa)[\ln(h/z_0) - 1]\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+for z0_ in (1e-4, 1e-3, 1e-2):
+    zc_, U_, *_ = canal_ke(h, S, z0_)
+    dzc = np.diff(np.concatenate(([0], np.geomspace(max(0.02, 8*z0_), h, 60))))
+    Um = np.sum(U_*dzc)/h
+    Ulog = us_teo/kap*(np.log(h/z0_) - 1)
+    print(f"z0 = {z0_*1e3:5.1f} mm: U medio k-ε = {Um:.3f} m/s, fórmula logarítmica = {Ulog:.3f} m/s")
+</textarea></div>
+<p>Cada factor 10 en \(z_0\) cambia la velocidad media en \((u_*/\kappa)\ln10 = 0.18\) m/s, del orden de un 25-30 %: con la misma pendiente, el caudal cambia en esa proporción. El modelo \(k\)-\(\varepsilon\) da velocidades algo mayores que la fórmula logarítmica pura porque su perfil tiene una "estela" en la parte superior. La rugosidad es el parámetro de calibración más importante de un modelo hidrodinámico, y en un modelo morfológico depende a su vez de las formas de fondo que el propio flujo crea.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Lesser, G. R., Roelvink, J. A., van Kester, J. A. T. M. y Stelling, G. S. (2004). Development and validation of a three-dimensional morphological model. <em>Coastal Engineering</em> 51, 883-915.</li>
+  <li>Umlauf, L. y Burchard, H. (2003). A generic length-scale equation for geophysical turbulence models. <em>Journal of Marine Research</em> 61, 235-265.</li>
+  <li>Warner, J. C., Sherwood, C. R., Arango, H. G. y Signell, R. P. (2005). Performance of four turbulence closure models implemented using a generic length scale method. <em>Ocean Modelling</em> 8, 81-113.</li>
+</ul>
+<p class="nota">Citados por otras fuentes, sin consulta directa: Jones y Launder (1972), Rodi (1984), Wilcox (1988) y Mellor y Yamada (1982), a través de Warner et al. (2005). En Warner et al., la página impresa es la del PDF más 80. La viscosidad parabólica, la solución de la capa logarítmica y la escala de Kolmogorov son derivaciones estándar hechas aquí. De Umlauf y Burchard (2003) se usó solo el resumen y la idea general; las ecuaciones se citan por Warner et al., que las reproducen en notación uniforme.</p>
+
+<div class="pie-mod"><a href="m14-numericos.html">← 14 · Ecuaciones y métodos numéricos</a><a href="m16-modelos-morfologicos.html">16 · Transporte y morfología en los modelos →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-cierre canvas');
+  const sz = document.getElementById('ci-z'), sa = document.getElementById('ci-a');
+  function dibujar() {
+    const Z = +sz.value, a = +sa.value;
+    document.getElementById('ci-z-v').textContent = Z.toFixed(2);
+    document.getElementById('ci-a-v').textContent = a.toFixed(2);
+    const zs = [], cr = [], ce = [];
+    let Ir = 0, Ie = 0;
+    const N = 400;
+    for (let i = 0; i <= N; i++) {
+      const z = a + (1 - a) * i / N;
+      const r = (z < 1) ? Math.pow(((1 - z) / z) * (a / (1 - a)), Z) : 0;
+      const ex = Math.exp(-6 * Z * (z - a));          // ws/(κu*h/6) = 6Z/h
+      zs.push(z); cr.push(r); ce.push(ex);
+      if (i > 0) { Ir += 0.5 * (r + cr[i - 1]) * (1 - a) / N; Ie += 0.5 * (ex + ce[i - 1]) * (1 - a) / N; }
+    }
+    Curso.graf(cv, [
+      { x: cr, y: zs, nombre: 'parabólica (Rouse)' },
+      { x: ce, y: zs, nombre: 'constante (exponencial)', color: 2, guiones: [6, 4] },
+    ], { xlim: [0, 1], ylim: [0, 1], xlab: 'c/ca', ylab: 'z/h', aspecto: 0.48 });
+    document.getElementById('ci-lect').textContent =
+      `carga integrada / (ca·h): parabólica ${Ir.toFixed(3)} · constante ${Ie.toFixed(3)} · cociente ${(Ie / Ir).toFixed(2)}`;
+  }
+  [sz, sa].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

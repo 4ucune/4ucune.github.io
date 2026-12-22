@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto final · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">Proyecto final</div>
+  <ol>
+    <li><a href="#intro">Marea, sedimento y lecho en un solo programa</a></li>
+    <li><a href="#problema">El problema físico</a></li>
+    <li><a href="#ecuaciones">Ecuaciones e hipótesis</a></li>
+    <li><a href="#referencia">Programa de referencia</a></li>
+    <li><a href="#verificar">Verificación</a></li>
+    <li><a href="#resolucion">Resolución, paso y factor morfológico</a></li>
+    <li><a href="#sensibilidad">Sensibilidad física</a></li>
+    <li><a href="#caminos">Ampliaciones</a></li>
+    <li><a href="#informe">El informe</a></li>
+    <li><a href="#fuentes">Fuentes</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Proyecto final</span><h1 id="intro">Un modelo costero integrado</h1></div>
+
+<p class="lead">El proyecto reúne el curso en un modelo pequeño y completo: un canal de marea donde el agua mueve sedimento, el sedimento cambia el fondo y el fondo cambia el agua. La dificultad no está en el número de ecuaciones, sino en hacerlo de modo que otra persona pueda comprobar cada afirmación. Esta página plantea el problema, da un programa de referencia que funciona, muestra las verificaciones y fija qué debe contener el informe.</p>
+
+<div class="caja"><span class="t">Qué se entrega</span>
+<ul>
+  <li>Un programa propio, con sus pruebas y un archivo de configuración.</li>
+  <li>Un informe de 10 a 15 páginas con la estructura de la <a href="#informe">última sección</a>.</li>
+  <li>Las instrucciones para repetir todas las figuras con una sola orden.</li>
+</ul>
+<p>Se puede partir del programa de referencia, pero no basta con ejecutarlo: hay que cambiar el caso, responder a una pregunta física y defender el resultado.</p>
+</div>
+
+<h2 id="problema">El problema físico</h2>
+<p>Un canal de 20 km, cerrado en la cabecera, recibe una marea por la boca. El fondo es de limo erosionable. Las preguntas posibles son muchas; conviene elegir una sola. Por ejemplo:</p>
+<ul>
+  <li>¿Se rellena o se vacía el canal, y dónde?</li>
+  <li>¿Cómo cambia la respuesta si se draga un tramo?</li>
+  <li>¿Qué efecto tiene la asimetría de la marea, añadiendo una M4 con distintas fases?</li>
+  <li>¿Cuánto cambia el depósito si el nivel del mar sube medio metro?</li>
+</ul>
+
+<h2 id="ecuaciones">Ecuaciones e hipótesis</h2>
+$$\frac{\partial\eta}{\partial t} + \frac{\partial(Du)}{\partial x} = 0,\qquad \frac{\partial u}{\partial t} + u\frac{\partial u}{\partial x} = -g\frac{\partial\eta}{\partial x} - C_D\frac{|u|u}{D},$$
+$$\frac{\partial(DC)}{\partial t} + \frac{\partial(DuC)}{\partial x} = E - w_s\,r_b\,C,\qquad \rho_{seca}\frac{\partial z_b}{\partial t} = M\left(w_s\,r_b\,C - E\right).$$
+<p>Aquí \(D = \eta - z_b\) es la profundidad, \(C\) la concentración media en la vertical, \(r_b\) el cociente entre la concentración del fondo y la media, \(E\) la erosión del <a href="m20-sedimentos.html">módulo 20</a> y \(M\) el factor morfológico del <a href="m21-morfodinamica.html">módulo 21</a>.</p>
+<table class="tabla">
+  <tr><th>Proceso</th><th>Tratamiento</th><th>Consecuencia</th></tr>
+  <tr><td>Marea, fricción, no linealidad</td><td>Se resuelven</td><td>El modelo genera sus propios armónicos</td></tr>
+  <tr><td>Perfil vertical de velocidad y sedimento</td><td>Se parametriza con \(C_D\) y \(r_b\)</td><td>No hay circulación estuarina ni retraso vertical</td></tr>
+  <tr><td>Turbulencia</td><td>Se parametriza en \(C_D\)</td><td>La rugosidad es un parámetro de calibración</td></tr>
+  <tr><td>Oleaje, viento, río, densidad</td><td>Se omiten</td><td>El resultado vale solo para condiciones de marea dominante</td></tr>
+  <tr><td>Variaciones a lo ancho</td><td>Se omiten</td><td>No hay bancos laterales ni meandros</td></tr>
+</table>
+
+<h2 id="referencia">Programa de referencia</h2>
+<p>La malla es una retícula C en una dimensión: nivel, concentración y fondo en los centros; velocidad en las caras. En cada paso se resuelve, en este orden, el agua (semiimplícita), el transporte con los mismos caudales, el intercambio con el fondo (implícito en el depósito) y el lecho.</p>
+
+<div class="py" data-titulo="modelo integrado: marea, sedimento y lecho"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+from scipy.linalg import solve_banded
+G, M2, RHO, SECA = 9.81, 12.4206*3600, 1025.0, 500.0
+BASE = dict(L=20e3, H0=8.0, H1=3.0, nx=40, dt=300.0, A=1.0, A4=0.0, fase4=0.0, nivel=0.0, z0=5e-4, ws=5e-4, rb=1.5, tau_c=0.1, E0=5e-5, morfac=50, ciclos=20, Cmar=0.0, dragado=0.0)
+
+def modelo(salida=False, C_ini=None, **cambios):
+    p = {**BASE, **cambios}; nx, L = p["nx"], p["L"]; dx = L/nx; m = int(round(M2/p["dt"])); dt = M2/m; x = (np.arange(nx) + 0.5)*dx
+    zb = -(p["H0"] + (p["H1"] - p["H0"])*x/L) - p["dragado"]*np.exp(-((x - 8e3)/1.5e3)**2); zb0 = zb.copy()
+    eta, u, C = np.full(nx, p["nivel"]), np.zeros(nx + 1), np.full(nx, p["Cmar"] if C_ini is None else C_ini); marea = lambda k: p["nivel"] + min(1, k/m)*(p["A"]*np.sin(2*np.pi*k/m) + p["A4"]*np.sin(4*np.pi*k/m - p["fase4"]))
+    frontera, M0, S, errC = 0.0, ((eta - zb)*C).sum()*dx, [], 0.0
+    for it in range(1, m*p["ciclos"] + 1):
+        # 1. agua: gradiente de presión y continuidad implícitos, fricción implícita, advección explícita a contracorriente
+        b0, b1 = marea(it - 1), marea(it); D = eta - zb; Df = np.r_[b0 - (1.5*zb[0] - 0.5*zb[1]), (D[1:] + D[:-1])/2, D[-1]]; CD = (0.4/(np.log(Df/p["z0"]) - 1))**2
+        fr = 1/(1 + dt*CD*abs(u)/Df); du = np.diff(u)/dx; adv = np.zeros(nx + 1); adv[1:-1] = u[1:-1]*np.where(u[1:-1] > 0, du[:-1], du[1:])
+        q = G*dt/dx*np.r_[2.0, np.ones(nx - 1), 0]*fr; us = fr*(u - dt*adv); us[-1] = 0; al = dt/dx*Df*q; b = eta - dt/dx*np.diff(Df*us); b[0] += al[0]*b1
+        A_ = np.zeros((3, nx)); A_[1] = 1 + al[1:] + al[:-1]; A_[0, 1:] = A_[2, :-1] = -al[1:-1]; eta1 = solve_banded((1, 1), A_, b); u = us - q*np.r_[np.diff(np.r_[b1, eta1]), 0]
+        # 2. sedimento: mismos caudales que la continuidad; 3. intercambio con el fondo; 4. lecho
+        F = Df*u*np.r_[p["Cmar"] if u[0] > 0 else C[0], np.where(u[1:-1] > 0, C[:-1], C[1:]), 0]; Dn = eta1 - zb; masa = D*C - dt/dx*np.diff(F); frontera += F[0]*dt
+        uc = (u[1:] + u[:-1])/2; tau = RHO*(0.4/(np.log(Dn/p["z0"]) - 1))**2*uc**2; E = p["E0"]*np.maximum(tau/p["tau_c"] - 1, 0); k = p["ws"]*p["rb"]
+        C = (masa + dt*E)/(Dn + dt*k); cambio = dt*(k*C - E); eta = eta1; dz = p["morfac"]*cambio/SECA; zb = zb + dz; eta = eta + dz   # el agua conserva su volumen
+        S.append((frontera, cambio.sum()*dx, u[nx//4], C[nx//4], eta[-1], abs(dz).max()))
+        if salida and it % m == 0: salida.append(zb.copy())
+    S = np.array(S); agua = ((eta - zb)*C).sum()*dx
+    return dict(p=p, x=x, zb=zb, zb0=zb0, u=u, C=C, eta=eta, S=S, m=m, dt=dt, balance=agua - M0 - frontera + S[:, 1].sum(), depositado=S[:, 1].sum(), entrado=frontera, courant=abs(S[:, 2]).max()*dt/dx)
+
+r = modelo(); dz = r["zb"] - r["zb0"]; n = 20*50*M2/86400/365.25; ult = r["S"][-r["m"]:]
+print(f"{BASE['ciclos']} ciclos con factor {BASE['morfac']}: {n:.1f} años de evolución;  Courant de la corriente {r['courant']:.2f};  cambio máximo del fondo por paso {1e3*r['S'][:, 5].max():.1f} mm")
+print(f"balance de sedimento: entró {r['entrado']:.1f}, se depositó {r['depositado']:.1f} kg/m;  error {r['balance']:.1e}")
+print(f"a 5 km: velocidad {ult[:, 2].min():.2f} a {ult[:, 2].max():.2f} m/s, concentración hasta {ult[:, 3].max():.3f} kg/m³")
+print("x (km):          " + "".join(f"{r['x'][i]/1e3:7.1f}" for i in range(0, 40, 5))); print("cambio (cm):     " + "".join(f"{100*dz[i]:7.1f}" for i in range(0, 40, 5)))
+fig, ax = plt.subplots(1, 3, figsize=(12, 3.2)); h = np.arange(r["m"])*r["dt"]/3600; ax[0].plot(h, ult[:, 2], label="velocidad (m/s)"); ax[0].plot(h, 10*ult[:, 3], label="concentración (0.1 kg/m³)"); ax[0].legend(); ax[0].set_xlabel("horas"); ax[0].set_title("a 5 km de la boca")
+ax[1].plot(r["x"]/1e3, r["zb0"], "k--", label="inicial"); ax[1].plot(r["x"]/1e3, r["zb"], label="final"); ax[1].legend(); ax[1].set_ylabel("fondo (m)"); ax[2].plot(r["x"]/1e3, 100*dz); ax[2].axhline(0, color="gray", lw=0.8); ax[2].set_ylabel("cambio (cm)")
+for a in ax[1:]: a.set_xlabel("x (km)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>En algo más de un año, el canal pierde sedimento por la boca y acumula una parte más adentro, con el máximo a unos 14 km. La erosión junto a la boca, de más de un metro, tiene una causa que conviene reconocer: el mar entra con agua limpia, sin sedimento, y arranca del fondo lo que le falta. Es una decisión del modelador sobre la frontera (<code>Cmar</code>) y no un resultado físico. En un caso real habría que medir esa concentración.</p>
+
+<h2 id="verificar">Verificación</h2>
+<p>Cinco pruebas, todas con resultado conocido de antemano. Las tres primeras deben cumplirse hasta el redondeo.</p>
+<ol>
+  <li><strong>Reposo.</strong> Sin marea, nada se mueve sobre un fondo irregular.</li>
+  <li><strong>Constancia.</strong> Una concentración uniforme, sin caída ni erosión, sigue uniforme.</li>
+  <li><strong>Balance.</strong> Lo que entra por la boca es igual a lo que queda en el agua más lo depositado.</li>
+  <li><strong>Marea lineal.</strong> Con amplitud pequeña y fondo plano, la amplitud en la cabecera es \(A/\cos(\omega L/\sqrt{gh})\).</li>
+  <li><strong>Asentamiento.</strong> En agua quieta, la concentración decae como \(e^{-w_sr_bt/h}\).</li>
+</ol>
+
+<div class="py" data-titulo="las cinco pruebas del modelo"><textarea>
+sin_fondo = dict(E0=0.0, ws=0.0, morfac=0)   # usa modelo()
+a = modelo(A=0.0, ciclos=1, dragado=2.0); print(f"1. reposo:      velocidad máxima {abs(a['S'][:, 2]).max():.1e} m/s, cambio del fondo {abs(a['zb'] - a['zb0']).max():.1e} m")
+b = modelo(ciclos=3, Cmar=0.2, **sin_fondo); print(f"2. constancia:  concentración entre {b['C'].min():.14f} y {b['C'].max():.14f}")
+c = modelo(ciclos=5, morfac=1); print(f"3. balance:     error {c['balance']:.1e} kg/m de {abs(c['S'][:, 1]).sum():.0f} intercambiados")
+ex = 0.01/np.cos(2*np.pi/M2*20e3/np.sqrt(G*8)); print("4. marea lineal (amplitud exacta en la cabecera %.6f m)" % ex)
+E = []
+for dt in (600.0, 300.0, 150.0): d = modelo(A=0.01, H1=8.0, z0=1e-12, ciclos=12, nx=int(20*600/dt), dt=dt, **sin_fondo); v = d["S"][-d["m"]:, 4]; t = np.arange(d["m"])*2*np.pi/d["m"]; E.append(abs(2*abs(np.mean(v*np.exp(-1j*t))) - ex)); print(f"     Δt = {dt:3.0f} s, {d['p']['nx']} celdas: error {E[-1]:.2e} m")
+print("   orden observado: " + ", ".join(f"{np.log2(p/q):.2f}" for p, q in zip(E, E[1:])))
+for dt in (600.0, 300.0): e = modelo(A=0.0, H1=8.0, C_ini=1.0, E0=0.0, morfac=0, ciclos=1, dt=dt); T = e["m"]*e["dt"]; print(f"5. asentamiento, Δt = {dt:.0f} s: {e['C'].mean():.6f}, exacta {np.exp(-5e-4*1.5*T/8):.6f}")
+</textarea></div>
+<p>El modelo pasa las cinco pruebas. La marea lineal converge con orden 2, porque la malla y el paso se refinan a la vez y la fricción y la advección son despreciables con esa amplitud. En el caso completo, la advección a contracorriente y el paso de tiempo bajan el orden a 1. El asentamiento muestra ese primer orden: el error se reduce a la mitad con la mitad del paso.</p>
+<p>Las pruebas deben volver a correrse después de cada cambio en el programa. Para eso son cortas.</p>
+
+<h2 id="resolucion">Resolución, paso y factor morfológico</h2>
+<div class="py" data-titulo="cuánto dependen los resultados de lo numérico"><textarea>
+def resumen(q):   # usa modelo(); volumen depositado en el lecho, posición y altura del máximo depósito
+    d = q["zb"] - q["zb0"]; i = d.argmax(); return d.sum()*q["p"]["L"]/q["p"]["nx"], q["x"][i]/1e3, 100*d[i], 100*d.min()
+print("caso                               volumen (m³/m)   máximo depósito (km)   (cm)    máxima erosión (cm)")
+for n, k in (("20 celdas", dict(nx=20)), ("40 celdas (base)", {}), ("80 celdas", dict(nx=80)), ("160 celdas", dict(nx=160, dt=150.0)), ("paso de 600 s", dict(dt=600.0)), ("paso de 150 s", dict(dt=150.0)), ("factor 100, 10 ciclos", dict(morfac=100, ciclos=10)), ("factor 25, 40 ciclos", dict(morfac=25, ciclos=40))):
+    v = resumen(modelo(**k)); print(f"  {n:32s} {v[0]:9.1f}            {v[1]:6.1f}          {v[2]:6.1f}         {v[3]:6.1f}")
+</textarea></div>
+<p>El volumen total cambia como mucho un 7 % entre todas las variantes, y la posición del máximo depósito, medio kilómetro. El factor morfológico es la elección que más pesa. La erosión máxima no se comporta igual: pasa de 104 a 131 cm al refinar y todavía no se ha estabilizado. Está siempre en la primera celda, donde la frontera limpia crea un escalón que la malla nunca termina de resolver. Una respuesta basada en el volumen sería defendible; una basada en la erosión máxima, no.</p>
+
+<h2 id="sensibilidad">Sensibilidad física</h2>
+<div class="py" data-titulo="cuánto dependen los resultados de los parámetros"><textarea>
+print("caso                               volumen (m³/m)   máximo depósito (km)   (cm)    máxima erosión (cm)")   # usa modelo() y resumen(); paso de 600 s, para ir más rápido
+for n, k in (("base", {}), ("caída x 2", dict(ws=1e-3)), ("caída / 2", dict(ws=2.5e-4)), ("umbral x 1.5", dict(tau_c=0.15)), ("umbral / 1.5", dict(tau_c=0.0667)), ("erosionabilidad x 2", dict(E0=1e-4)), ("rugosidad x 4", dict(z0=2e-3)), ("marea de 1.2 m", dict(A=1.2)),
+             ("M4 de 0.1 m, fase 0", dict(A4=0.1)), ("M4 de 0.1 m, fase 180", dict(A4=0.1, fase4=np.pi)), ("nivel del mar + 0.5 m", dict(nivel=0.5)), ("tramo dragado 2 m a 8 km", dict(dragado=2.0))):
+    v = resumen(modelo(dt=600.0, **k)); print(f"  {n:32s} {v[0]:9.1f}            {v[1]:6.1f}          {v[2]:6.1f}         {v[3]:6.1f}")
+</textarea></div>
+<p>Los parámetros físicos pesan mucho más que los numéricos. Multiplicar o dividir el umbral de erosión por 1.5, un margen normal entre muestras de un mismo estuario, cambia el volumen entre −900 y −4000 m³/m. La misma tabla contiene resultados sólidos, que no dependen de esos valores:</p>
+<ul>
+  <li>El canal exporta sedimento en todos los casos.</li>
+  <li>La fase de la M4 decide el reparto interior. Con una amplitud de solo 10 cm, el depósito máximo pasa de 26 cm a desaparecer.</li>
+  <li>El tramo dragado se rellena: recupera 46 cm de los 2 m en 1.4 años.</li>
+</ul>
+<p>Un buen informe separa las conclusiones que resisten la incertidumbre de las que no.</p>
+
+<h2 id="caminos">Ampliaciones</h2>
+<p>Una sola, bien hecha y verificada, vale más que tres a medias:</p>
+<ul>
+  <li><strong>Oleaje.</strong> Añadir al esfuerzo del fondo el de una ola que se atenúa hacia el interior (módulo 18).</li>
+  <li><strong>Vertical.</strong> Sustituir \(r_b\) por las capas del módulo 20 y comparar el transporte residual.</li>
+  <li><strong>Arena.</strong> Añadir carga de fondo con el flujo limitado del módulo 21.</li>
+  <li><strong>Dos dimensiones.</strong> Pasar la hidrodinámica al esquema semiimplícito 2D del módulo 17, con un canal y llanuras.</li>
+  <li><strong>Incertidumbre.</strong> Propagar los rangos de caída, umbral y erosionabilidad con el método del módulo 22.</li>
+</ul>
+
+<h2 id="informe">El informe</h2>
+<table class="tabla">
+  <tr><th>Sección</th><th>Contenido mínimo</th><th>Peso</th></tr>
+  <tr><td>Pregunta e hipótesis</td><td>Una pregunta, los procesos resueltos, parametrizados y omitidos, y por qué</td><td>15 %</td></tr>
+  <tr><td>Formulación</td><td>Ecuaciones, condiciones iniciales y de frontera, malla y ubicación de las variables, esquema y orden formal</td><td>20 %</td></tr>
+  <tr><td>Verificación</td><td>Pruebas exactas, orden observado y balance de masa del caso final</td><td>25 %</td></tr>
+  <tr><td>Resolución y paso</td><td>Tres mallas, tres pasos y factor morfológico para la cantidad que responde a la pregunta</td><td>10 %</td></tr>
+  <tr><td>Resultados y sensibilidad</td><td>Respuesta a la pregunta con su intervalo, y los parámetros que la controlan</td><td>20 %</td></tr>
+  <tr><td>Reproducibilidad</td><td>Código con historial, configuración, versiones y una orden que repite las figuras</td><td>10 %</td></tr>
+</table>
+<p>El informe termina con las <strong>limitaciones</strong>: en qué condiciones no debería usarse el modelo y qué observación podría demostrar que está equivocado. Un trabajo que no puede responder a eso no está terminado, por buenas que sean las figuras.</p>
+
+<div class="nota"><strong>Errores frecuentes.</strong> Mostrar mapas sin decir la resolución. Presentar un RMSE sin una referencia con la que compararlo. Calibrar y validar con los mismos datos. Leer el fondo a mitad de un ciclo acelerado. Dar cinco cifras de un resultado que cambia en la primera al variar el umbral de erosión.</div>
+
+<h2 id="fuentes">Fuentes</h2>
+<ul class="refs">
+  <li>Oberkampf, W. L. y Roy, C. J. (2010). <em>Verification and Validation in Scientific Computing</em>. Cambridge University Press.</li>
+  <li>Roelvink, J. A. (2006). Coastal morphodynamic evolution techniques. <em>Coastal Engineering</em>, 53, 277-287.</li>
+  <li>Warner, J. C., Sherwood, C. R., Signell, R. P., Harris, C. K. y Arango, H. G. (2008). Development of a three-dimensional, regional, coupled wave, current, and sediment-transport model. <em>Computers &amp; Geosciences</em>, 34, 1284-1306.</li>
+</ul>
+
+<div class="pie-mod"><a href="m24-arquitectura.html">← 24 · Modelos operacionales</a><a href="index.html#temario">Temario del curso →</a></div>
+</main>
+</div>
+</body>
+</html>

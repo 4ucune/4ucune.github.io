@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 · Ecuaciones y métodos numéricos · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">14 · Ecuaciones y métodos numéricos</div>
+  <ol>
+    <li><a href="#intro">De las ecuaciones al programa</a></li>
+    <li><a href="#tresd">Las ecuaciones tridimensionales</a></li>
+    <li><a href="#someras">Aguas someras promediadas en la vertical</a></li>
+    <li><a href="#discretizar">Discretizar</a></li>
+    <li><a href="#estabilidad">Estabilidad: el método de von Neumann</a></li>
+    <li><a href="#errores">Difusión y dispersión numéricas</a></li>
+    <li><a href="#mallas">Mallas y esquemas en los modelos reales</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 14</span><h1 id="intro">Ecuaciones y métodos numéricos</h1></div>
+
+<p class="lead">Los módulos anteriores resolvieron casi todo con fórmulas o con ecuaciones de una dimensión. Para una bahía real, con marea, oleaje, ríos y una batimetría complicada, hace falta un modelo numérico. Este módulo abre el bloque de modelación con las ecuaciones que resuelven los modelos costeros y con las ideas mínimas para entender qué hacen al discretizarlas: por qué un esquema puede explotar, por qué otro suaviza todo, y qué significan el número de Courant y la malla que aparecen en cualquier manual.</p>
+
+<h2 id="tresd">Las ecuaciones tridimensionales</h2>
+<p>Los modelos costeros tridimensionales, como Delft3D-FLOW, resuelven las ecuaciones de Navier-Stokes promediadas con dos simplificaciones. La primera es la <strong>aproximación hidrostática</strong>: como las escalas horizontales son mucho mayores que la profundidad, la ecuación vertical de cantidad de movimiento se reduce al equilibrio entre la presión y el peso, y se desprecian las aceleraciones verticales (Lesser et al., 2004, ec. 3, p. 886). La segunda es la <strong>aproximación de Boussinesq</strong>: las diferencias de densidad solo importan en el término de gravedad (ec. 5, p. 887).</p>
+<p>La vertical se discretiza con la <strong>coordenada sigma</strong>, \(\sigma = (z - \zeta)/h\), que vale 0 en la superficie y −1 en el fondo, de modo que el número de capas es el mismo en toda la malla y las capas siguen la batimetría (ec. 1 y fig. 1, p. 886). Las ecuaciones horizontales de cantidad de movimiento en esas coordenadas son (ec. 4, p. 886)</p>
+$$\frac{\partial U}{\partial t} + U\frac{\partial U}{\partial x} + V\frac{\partial U}{\partial y} + \frac{\omega}{h}\frac{\partial U}{\partial\sigma} - fV = -\frac{1}{\rho_0}P_x + F_x + M_x + \frac{1}{h^2}\frac{\partial}{\partial\sigma}\left(\nu_V\frac{\partial u}{\partial\sigma}\right),$$
+<p>y la análoga para \(V\), donde \(\omega\) es la velocidad vertical relativa a las superficies sigma, \(P_x\) el gradiente de presión (de la superficie libre y de la densidad), \(F_x\) los esfuerzos turbulentos horizontales, \(M_x\) fuentes externas y \(\nu_V\) la viscosidad turbulenta vertical, que el módulo 15 estudia. La continuidad integrada en la vertical da la evolución de la superficie libre (ec. 7, p. 887):</p>
+$$\frac{\partial\zeta}{\partial t} + \frac{\partial(h\bar U)}{\partial x} + \frac{\partial(h\bar V)}{\partial y} = S.$$
+<p>El sedimento en suspensión se resuelve con una ecuación de advección-difusión para la concentración \(c\), con un término de caída y difusividades horizontal y vertical (ec. 8, p. 887). Es la misma ecuación del módulo 06, ahora en tres dimensiones.</p>
+
+<h2 id="someras">Aguas someras promediadas en la vertical</h2>
+<p>Si se integra en la vertical, se obtienen las <strong>ecuaciones de aguas someras</strong>, la base de los modelos 2DH. En una dimensión y sin fricción ni Coriolis:</p>
+$$\frac{\partial\zeta}{\partial t} + \frac{\partial(hu)}{\partial x} = 0, \qquad \frac{\partial u}{\partial t} + u\frac{\partial u}{\partial x} + g\frac{\partial\zeta}{\partial x} = -\frac{\tau_b}{\rho h}.$$
+<p>Linealizadas alrededor de un estado con profundidad \(h_0\) y velocidad \(v_0\), forman un sistema hiperbólico cuya matriz tiene autovalores \(\lambda = v_0 \pm \sqrt{gh_0}\) (Nigro y Storti, 2007, ec. 8.60, p. 227). Son las velocidades a las que viaja la información: las ondas largas de gravedad, como la marea, se mueven a \(\sqrt{gh}\) respecto del agua. En 20 m de profundidad, eso son 14 m/s. Esa velocidad, y no la de la corriente, es la que limita el paso de tiempo de un esquema explícito.</p>
+
+<h2 id="discretizar">Discretizar</h2>
+<p>Discretizar es reemplazar las derivadas por diferencias entre valores en puntos de una malla. Para entender lo que eso introduce basta la ecuación más simple del transporte, la advección pura con velocidad \(a\) constante:</p>
+$$\frac{\partial\phi}{\partial t} + a\frac{\partial\phi}{\partial x} = 0.$$
+<p>Su solución exacta traslada el perfil inicial sin deformarlo. Tres esquemas explícitos, con \(\phi_i^n\) el valor en el punto \(i\) y el paso \(n\), y el <strong>número de Courant</strong> \(C = a\Delta t/\Delta x\):</p>
+<ul>
+  <li><strong>Centrado (FTCS)</strong>: \(\phi_i^{n+1} = \phi_i^n - \tfrac{C}{2}(\phi_{i+1}^n - \phi_{i-1}^n)\). Parece el más natural, de segundo orden en el espacio.</li>
+  <li><strong>Contracorriente</strong>: \(\phi_i^{n+1} = \phi_i^n - C(\phi_i^n - \phi_{i-1}^n)\), para \(a \gt 0\), tomando la diferencia del lado de donde viene el flujo (Nigro y Storti, 2007, ec. 8.9, p. 222).</li>
+  <li><strong>Lax-Wendroff</strong>: \(\phi_i^{n+1} = \phi_i^n - \tfrac{C}{2}(\phi_{i+1}^n - \phi_{i-1}^n) + \tfrac{C^2}{2}(\phi_{i+1}^n - 2\phi_i^n + \phi_{i-1}^n)\), de segundo orden en el espacio y en el tiempo. Sale de una serie de Taylor en el tiempo (LeVeque, 2002, sección 6.1, pp. 100-101); Nigro y Storti lo proponen como ejercicio (p. 236).</li>
+</ul>
+
+<h2 id="estabilidad">Estabilidad: el método de von Neumann</h2>
+<p>Un esquema es estable si los errores no crecen de un paso al siguiente. Como el esquema es lineal, el error se puede descomponer en armónicos de Fourier \(E^ne^{Ii\theta}\), con \(\theta = k\Delta x\) entre 0 (ondas largas) y \(\pi\) (la onda más corta que cabe en la malla, de dos celdas), y cada armónico evoluciona por separado. El <strong>factor de amplificación</strong> \(G = E^{n+1}/E^n\) dice cuánto crece o decrece cada uno en un paso, y el esquema es estable si \(|G| \le 1\) para todo \(\theta\) (Nigro y Storti, 2007, pp. 220-221).</p>
+<p>Para el esquema centrado, \(G = 1 - IC\sin\theta\), con módulo siempre mayor que 1: es <strong>incondicionalmente inestable</strong> (ec. 8.37, pp. 221-222). Para el contracorriente (ec. 8.38, p. 222):</p>
+$$G = 1 - C + Ce^{-I\theta} = 1 - 2C\sin^2(\theta/2) - IC\sin\theta.$$
+<p>En el plano complejo, \(G\) recorre un círculo centrado en \(1 - C\) de radio \(C\), que queda dentro del círculo unitario solo si \(0 \le C \le 1\). Es la <strong>condición de Courant-Friedrichs-Lewy</strong> (ec. 8.39, p. 222): en un paso de tiempo, la información no puede viajar más de una celda. Su módulo es (ec. 8.83, p. 231)</p>
+$$|G| = \left[1 - 4C(1 - C)\sin^2(\theta/2)\right]^{1/2}.$$
+<div class="caja"><span class="t">Derivación del factor del esquema contracorriente</span>
+<p>Sustituyendo \(\phi_i^n = E^ne^{Ii\theta}\) en \(\phi_i^{n+1} = (1 - C)\phi_i^n + C\phi_{i-1}^n\) y dividiendo por \(E^ne^{Ii\theta}\): \(G = 1 - C + Ce^{-I\theta}\). Con \(e^{-I\theta} = \cos\theta - I\sin\theta\) y \(1 - \cos\theta = 2\sin^2(\theta/2)\) sale la forma de la ec. 8.38. Su módulo al cuadrado es \((1 - C + C\cos\theta)^2 + C^2\sin^2\theta = 1 - 2C(1 - C)(1 - \cos\theta)\), que es la ec. 8.83.</p>
+</div>
+
+<h2 id="errores">Difusión y dispersión numéricas</h2>
+<p>Un esquema estable no es necesariamente exacto. Con \(0 \lt C \lt 1\), el contracorriente tiene \(|G| \lt 1\) para las ondas cortas: las amortigua aunque la ecuación exacta no las amortigüe. Es la <strong>difusión numérica</strong>. Desarrollando el esquema en serie de Taylor se ve que, en realidad, resuelve con error de segundo orden la ecuación</p>
+$$\frac{\partial\phi}{\partial t} + a\frac{\partial\phi}{\partial x} = D_{num}\frac{\partial^2\phi}{\partial x^2}, \qquad D_{num} = \frac{a\Delta x}{2}(1 - C).$$
+<p>En el problema estacionario, Nigro y Storti (2007, ecs. 4.197-4.201, p. 120) muestran la misma idea: la derivada contracorriente equivale a la centrada más una difusión artificial \(k_{num} = |v|\Delta x/2\), que estabiliza el esquema a costa de agregar difusión que la física no tiene. Con \(C = 1\) la difusión desaparece (el esquema traslada exactamente una celda por paso), pero en un flujo real \(C\) varía de punto a punto y no puede ser 1 en todas partes.</p>
+<p>La <strong>dispersión numérica</strong> es el otro error: las ondas de distinta longitud viajan a velocidades numéricas distintas, aunque en la ecuación exacta todas viajan a \(a\). Para el contracorriente, el error de dispersión es nulo con \(C = 1/2\), y con \(C = 1/4\) y \(3/4\) las ondas numéricas viajan más lentas o más rápidas que las exactas (Nigro y Storti, 2007, ec. 8.84 y fig. 8.6, p. 231). Los esquemas de segundo orden como Lax-Wendroff tienen mucha menos difusión, pero su error dominante es dispersivo: producen oscilaciones detrás de los frentes empinados. La <strong>ecuación modificada</strong>, la que el esquema resuelve en realidad con más exactitud que la original, lo muestra: al contracorriente le aparece un término de difusión, \(\tfrac12 a\Delta x(1 - C)\,\phi_{xx}\) (LeVeque, 2002, ec. 8.44, p. 153), y a Lax-Wendroff uno de dispersión, \(-\tfrac16 a\Delta x^2(1 - C^2)\,\phi_{xxx}\) (ec. 8.45, p. 154).</p>
+<p>Para el transporte de sedimento esto tiene consecuencias directas. La difusión numérica suaviza las concentraciones y los frentes del fondo (se vio en el montículo del módulo 13). Las oscilaciones de un esquema dispersivo pueden dar concentraciones negativas o fondos con ondulaciones espurias. Los modelos reales usan esquemas que combinan ambos tipos para controlar los dos errores.</p>
+
+<div class="demo" id="demo-adveccion">
+  <div class="t">Advección de un pulso y un escalón: tres esquemas numéricos</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>esquema <input type="range" id="ad-e" min="0" max="2" step="1" value="0"> <span id="ad-e-v"></span></label>
+    <label>Courant C <input type="range" id="ad-c" min="0.05" max="1.1" step="0.05" value="0.5"> <span id="ad-c-v"></span></label>
+    <label>pasos <input type="range" id="ad-n" min="0" max="400" step="10" value="200"> <span id="ad-n-v"></span></label>
+  </div>
+  <div class="lect" id="ad-lect"></div>
+</div>
+<p class="nota">Malla periódica de 200 celdas. La línea punteada es la solución exacta. Con \(C \gt 1\) el contracorriente y Lax-Wendroff se vuelven inestables; el centrado lo es siempre, aunque al principio crezca despacio.</p>
+
+<h2 id="mallas">Mallas y esquemas en los modelos reales</h2>
+<p>Delft3D-FLOW usa una malla estructurada, rectangular o curvilínea, con las variables <strong>alternadas</strong>: los niveles de agua en el centro de las celdas y las velocidades en las caras (Lesser et al., 2004, fig. 2, p. 889). Esa disposición evita los modos espurios que aparecen cuando el nivel y la velocidad están en el mismo punto. En el tiempo usa un método implícito por <strong>direcciones alternadas</strong> (ADI): cada paso se divide en dos mitades, una implícita en \(x\) y otra en \(y\). Con un tratamiento especial de la advección, el método es al menos de segundo orden y estable con números de Courant de hasta aproximadamente 10 (p. 889). El transporte de sedimento en el fondo se calcula en los puntos de nivel y se traslada a las caras desde el lado de donde viene, lo que asegura la estabilidad (p. 895).</p>
+<p>TELEMAC, en cambio, usa mallas no estructuradas de triángulos con el método de elementos finitos, que permiten refinar mucho cerca de la costa y de las obras sin refinar mar adentro. Nigro y Storti (2007, sec. 6.7, p. 168) explican por qué el método de Galerkin necesita estabilización cuando domina la advección, y cómo la técnica de Petrov-Galerkin (SUPG) agrega la difusión artificial justa en la dirección del flujo. El módulo 16 compara los dos sistemas para el transporte de sedimento.</p>
+<p>La elección de la malla no es un detalle. La resolución tiene que capturar las escalas del problema: el ancho de la zona de rompientes, los canales de marea, las obras. Y la condición de Courant de las ondas de gravedad, \(\sqrt{gh}\,\Delta t/\Delta x\), puede imponer pasos de tiempo muy cortos en las celdas pequeñas y profundas de una malla refinada.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="py" data-titulo="factor de amplificación y difusión numérica"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+th = np.linspace(0, np.pi, 300)
+def G_upwind(C):  return 1 - C + C*np.exp(-1j*th)
+def G_lw(C):      return 1 - 1j*C*np.sin(th) - C**2*(1 - np.cos(th))
+def G_ftcs(C):    return 1 - 1j*C*np.sin(th)
+
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.6))
+for C in (0.25, 0.5, 0.75, 1.0):
+    ax[0].plot(th/np.pi, np.abs(G_upwind(C)), label=f"contracorriente C = {C}")
+ax[0].plot(th/np.pi, np.abs(G_lw(0.5)), "k--", label="Lax-Wendroff C = 0.5")
+ax[0].plot(th/np.pi, np.abs(G_ftcs(0.5)), "r:", label="centrado C = 0.5")
+ax[0].set_xlabel("θ/π (1 = onda de 2 celdas)"); ax[0].set_ylabel("|G|"); ax[0].legend(fontsize=7); ax[0].grid(alpha=0.3)
+for C in (0.5, 1.0, 1.2):
+    g = G_upwind(C); ax[1].plot(g.real, g.imag, label=f"C = {C}")
+ax[1].plot(np.cos(th*2), np.sin(th*2), "k:", lw=0.8); ax[1].set_aspect("equal")
+ax[1].set_title("G del contracorriente en el plano complejo", fontsize=9); ax[1].legend(fontsize=7)
+plt.tight_layout(); plt.show()
+print("máx |G| contracorriente C = 1.2:", np.abs(G_upwind(1.2)).max().round(3), "  centrado C = 0.1:", np.abs(G_ftcs(0.1)).max().round(4))
+
+# Difusión numérica: la varianza de un pulso gaussiano crece como 2 D_num t
+a, dx = 1.0, 1.0
+x = np.arange(0, 400, dx)
+for C in (0.25, 0.5, 0.9):
+    dt = C*dx/a
+    phi = np.exp(-((x - 50)/5)**2)
+    var0 = np.sum(phi*(x - np.sum(phi*x)/np.sum(phi))**2)/np.sum(phi)
+    n = int(200/(a*dt))
+    for _ in range(n):
+        phi = phi - C*(phi - np.roll(phi, 1))
+    m = np.sum(phi*x)/np.sum(phi); var = np.sum(phi*(x - m)**2)/np.sum(phi)
+    D_med = (var - var0)/(2*n*dt); D_teo = a*dx/2*(1 - C)
+    print(f"C = {C}: D_num medido {D_med:.3f}, teórico aΔx(1 − C)/2 = {D_teo:.3f}")
+</textarea></div>
+
+<p>El bloque confirma lo anterior. El contracorriente con \(C \gt 1\) tiene \(|G|\) mayor que 1 para las ondas cortas, y el centrado es inestable aun con \(C = 0.1\), aunque crezca despacio. La difusión numérica medida con el ensanchamiento de un pulso coincide con \(a\Delta x(1 - C)/2\). Con \(C = 0.25\) es 0.375: un pulso de 5 celdas de semiancho se ensancha a la mitad de su altura en unas pocas decenas de pasos. Esa es la razón por la que los modelos con esquemas de primer orden necesitan mallas finas.</p>
+
+<div class="py" data-titulo="una onda de marea en un canal: malla alternada y CFL"><textarea>
+g = 9.81
+def canal(h=10.0, L=50e3, dx=500.0, C=0.8, amp=0.5, T=12.42*3600, horas=48, cd=0.0, rampa=2.0):
+    """Ecuaciones lineales de aguas someras en malla alternada (ζ en centros, u en caras).
+    Esquema explícito hacia adelante-hacia atrás; marea impuesta en x = 0, pared en x = L.
+    La marea se enciende suavemente durante 'rampa' períodos para no excitar oscilaciones libres."""
+    nx = int(L/dx); zeta = np.zeros(nx); u = np.zeros(nx + 1)
+    dt = C*dx/np.sqrt(g*h); n = int(horas*3600/dt)
+    zmax = np.zeros(nx)
+    for k in range(n):
+        t = k*dt
+        r = min(1.0, t/(rampa*T)) if rampa > 0 else 1.0
+        zb = 0.5*(1 - np.cos(np.pi*r))*amp*np.sin(2*np.pi*t/T)
+        zext = np.concatenate(([zb], zeta))
+        u[:-1] -= dt*g*(zext[1:] - zext[:-1])/dx + dt*cd*u[:-1]*np.abs(u[:-1])/h
+        u[-1] = 0.0
+        zeta -= dt*h*(u[1:] - u[:-1])/dx
+        if abs(zeta).max() > 1e3: return None, k, dt
+        if t > horas*3600 - T: zmax = np.maximum(zmax, zeta)
+    return zmax, n, dt
+
+for C in (0.5, 0.9, 1.0, 1.05):
+    zmax, n, dt = canal(C=C)
+    if zmax is None:
+        print(f"C = {C}: inestable, explota en el paso {n} (Δt = {dt:.1f} s)")
+    else:
+        print(f"C = {C}: estable con Δt = {dt:.1f} s; amplitud al fondo del canal {zmax[-1]:.3f} m")
+zmax, _, _ = canal(C=0.5)
+xx = (np.arange(len(zmax)) + 0.5)*500/1e3
+k = 2*np.pi/(np.sqrt(g*10)*12.42*3600)
+plt.figure(figsize=(6.5, 3.4))
+plt.plot(xx, zmax, label="numérico (máximo del último ciclo)")
+plt.plot(xx, 0.5*np.abs(np.cos(k*(xx*1e3 - 50e3))/np.cos(k*50e3)), "--", label="analítico: onda estacionaria sin fricción")
+plt.xlabel("x (km)"); plt.ylabel("amplitud (m)"); plt.legend(fontsize=8); plt.grid(alpha=0.3); plt.show()
+</textarea></div>
+
+<p>El esquema en malla alternada es estable hasta \(C = 1\) con la celeridad de las ondas de gravedad, y explota en pocos pasos apenas se supera. La marea que entra en un canal cerrado de 50 km y 10 m de profundidad se amplifica hacia el fondo, porque se refleja en la pared y forma una onda estacionaria: de 0.5 m en la boca pasa a 0.66 m al fondo, igual que la solución analítica \(\zeta_0/\cos kL\). Un detalle numérico importante: si la marea se impone de golpe, sin la rampa de encendido, se excita la oscilación libre del canal, que sin fricción no se amortigua nunca, y la amplitud máxima sale casi al doble. Los modelos reales usan el mismo recurso, un período de calentamiento con forzamiento creciente, y descartan los primeros días de simulación.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · El paso de tiempo de un modelo de bahía</span>
+<p>Una malla de una bahía tiene celdas de 50 m cerca de la costa, donde la profundidad es de 5 m, y de 500 m mar adentro, con 60 m de profundidad. ¿Cuál es el paso de tiempo máximo de un esquema explícito con \(C \le 1\) para las ondas de gravedad? ¿Qué celdas lo limitan? ¿Qué paso permitiría un esquema ADI estable hasta \(C = 10\)?</p>
+<details><summary>Ver solución</summary>
+<p>Cerca de la costa, \(\sqrt{9.81\times5} = 7.0\) m/s y \(\Delta t \le 50/7.0 = 7.1\) s. Mar adentro, \(\sqrt{9.81\times60} = 24.3\) m/s y \(\Delta t \le 500/24.3 = 20.6\) s. Las celdas costeras, pequeñas aunque someras, limitan el paso a unos 7 s. Con un ADI estable hasta \(C \approx 10\), el paso podría ser de unos 70 s, aunque en la práctica la precisión (no la estabilidad) suele pedir pasos más cortos donde el flujo cambia rápido. Si la malla tuviera celdas pequeñas en zonas profundas, por ejemplo junto a un canal de navegación dragado, el límite sería más severo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · ¿Cuánta difusión es numérica?</span>
+<p>Un modelo de sedimento en suspensión usa un esquema contracorriente de primer orden con celdas de 100 m, corrientes de 0.5 m/s y \(C = 0.3\). Compara la difusión numérica con una difusividad horizontal física de 1 m²/s.</p>
+<details><summary>Ver solución</summary>
+<p>\(D_{num} = 0.5\times100\times(1 - 0.3)/2 = 17.5\) m²/s, más de diecisiete veces la física. El modelo estaría dispersando la pluma de sedimento sobre todo por error numérico, y calibrar la difusividad física no serviría de nada. Por eso los modelos usan esquemas de orden alto para la advección de la concentración, o mallas más finas.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · La fricción y la resonancia</span>
+<p>Agrega fricción cuadrática al modelo del canal (parámetro <code>cd</code>, con valores de 0.0025) y compara la amplitud en el fondo del canal con y sin fricción. Luego alarga el canal hasta un cuarto de la longitud de onda de la marea. ¿Qué pasa sin fricción, y qué con fricción?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+Lw = np.sqrt(g*10)*12.42*3600
+print(f"Longitud de onda de M2 en 10 m: {Lw/1e3:.0f} km; un cuarto: {Lw/4e3:.0f} km")
+for L in (50e3, Lw/4):
+    for cd in (0.0, 0.0025):
+        zmax, _, _ = canal(L=L, cd=cd, horas=120, dx=1000.0, rampa=3)
+        print(f"L = {L/1e3:5.0f} km, cd = {cd}: amplitud en el fondo {zmax[-1]:.2f} m (en la boca 0.5 m)")
+</textarea></div>
+<p>Con el canal de 50 km, la fricción casi no cambia la amplitud en el fondo. Con un cuarto de longitud de onda (unos 111 km para 10 m de profundidad), el canal resuena: sin fricción, la amplitud crece sin límite con el tiempo, y en la simulación solo está limitada por la duración (16 m al cabo de 120 horas, frente a 0.5 m en la boca). Con fricción, la resonancia se amortigua y la amplitud se estabiliza en 0.73 m. Es el mecanismo de las mareas grandes de algunas bahías y estuarios, y una razón por la que la fricción del fondo es un parámetro de calibración tan sensible en los modelos de marea. La práctica usa la fricción con un coeficiente fijo; los modelos reales la calculan con la rugosidad del fondo y las formas de fondo (módulo 07).</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>LeVeque, R. J. (2002). <em>Finite Volume Methods for Hyperbolic Problems</em>. Cambridge University Press.</li>
+  <li>Lesser, G. R., Roelvink, J. A., van Kester, J. A. T. M. y Stelling, G. S. (2004). Development and validation of a three-dimensional morphological model. <em>Coastal Engineering</em> 51, 883-915.</li>
+  <li>Nigro, N. y Storti, M. (2007). <em>Métodos numéricos en fenómenos de transporte</em>. Apuntes de curso, CIMEC, Universidad Nacional del Litoral (versión curso-cfd-0.0.2).</li>
+</ul>
+<p class="nota">En Nigro y Storti, la página impresa es la del PDF menos 1. En Lesser et al., la página impresa es la del PDF más 882. La difusión numérica del esquema contracorriente no estacionario, \(a\Delta x(1 - C)/2\), y el factor de amplificación de Lax-Wendroff se derivan aquí, y la práctica los verifica numéricamente; la difusión coincide con la ec. 8.44 de LeVeque (2002). En LeVeque, la página impresa es la del PDF menos 21. Stelling y Leendertse (1991) y Mellor y Blumberg (1985) se citan a través de Lesser et al.</p>
+
+<div class="pie-mod"><a href="m13-morfodinamica.html">← 13 · Morfodinámica y nivel del mar</a><a href="m15-turbulencia.html">15 · Cierres de turbulencia →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-adveccion canvas');
+  const se = document.getElementById('ad-e'), sc = document.getElementById('ad-c'), sn = document.getElementById('ad-n');
+  const nombres = ['contracorriente', 'Lax-Wendroff', 'centrado (FTCS)'];
+  const N = 200;
+  function inicial(x) { return Math.exp(-Math.pow((x - 40) / 6, 2)) + ((x > 80 && x < 110) ? 1 : 0); }
+  function dibujar() {
+    const e = +se.value, C = +sc.value, n = +sn.value;
+    document.getElementById('ad-e-v').textContent = nombres[e];
+    document.getElementById('ad-c-v').textContent = C.toFixed(2);
+    document.getElementById('ad-n-v').textContent = n;
+    let f = []; for (let i = 0; i < N; i++) f.push(inicial(i));
+    let explotado = false;
+    for (let k = 0; k < n; k++) {
+      const g = new Array(N);
+      for (let i = 0; i < N; i++) {
+        const im = (i - 1 + N) % N, ip = (i + 1) % N;
+        if (e === 0) g[i] = f[i] - C * (f[i] - f[im]);
+        else if (e === 1) g[i] = f[i] - 0.5 * C * (f[ip] - f[im]) + 0.5 * C * C * (f[ip] - 2 * f[i] + f[im]);
+        else g[i] = f[i] - 0.5 * C * (f[ip] - f[im]);
+      }
+      f = g;
+      if (Math.max(...f.map(Math.abs)) > 1e6) { explotado = true; break; }
+    }
+    const xs = [], ex = [];
+    const d = C * n;
+    for (let i = 0; i < N; i++) { xs.push(i); let xo = ((i - d) % N + N) % N; ex.push(inicial(xo)); }
+    const fc = f.map((v) => Math.max(-1.5, Math.min(2.5, v)));
+    Curso.graf(cv, [
+      { x: xs, y: ex, nombre: 'exacta', color: 4, guiones: [4, 4] },
+      { x: xs, y: fc, nombre: nombres[e] },
+    ], { xlim: [0, N], ylim: [-0.6, 1.6], xlab: 'x (celdas)', ylab: 'φ', aspecto: 0.48 });
+    const mx = Math.max(...f), mn = Math.min(...f);
+    document.getElementById('ad-lect').textContent = explotado ? 'El esquema explotó: inestable.' :
+      `máximo ${mx.toFixed(3)} · mínimo ${mn.toFixed(3)}` + (e === 0 ? ` · difusión numérica D = ${(0.5 * (1 - C)).toFixed(3)} a·Δx` : '');
+  }
+  [se, sc, sn].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

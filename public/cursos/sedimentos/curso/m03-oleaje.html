@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · El oleaje en la costa · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">03 · El oleaje en la costa</div>
+  <ol>
+    <li><a href="#intro">Lo que el sedimento necesita saber del oleaje</a></li>
+    <li><a href="#lineal">La teoría lineal</a></li>
+    <li><a href="#asomeramiento">Asomeramiento</a></li>
+    <li><a href="#refraccion">Refracción</a></li>
+    <li><a href="#rotura">Rotura</a></li>
+    <li><a href="#irregular">Oleaje irregular: el modelo de Battjes y Janssen</a></li>
+    <li><a href="#orbital">La velocidad orbital en el fondo</a></li>
+    <li><a href="#capa">La capa límite del oleaje y el factor de fricción</a></li>
+    <li><a href="#radiacion">El tensor de radiación y la sobreelevación</a></li>
+    <li><a href="#corrientes">Olas con corriente</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 03</span><h1 id="intro">El oleaje en la costa</h1></div>
+
+<p class="lead">En la costa, el oleaje mueve el sedimento de tres maneras. La velocidad orbital junto al fondo produce un esfuerzo oscilante, a menudo mucho mayor que el de las corrientes, que pone los granos en movimiento. La rotura disipa energía y genera turbulencia que mantiene el sedimento en suspensión. Y los gradientes del flujo de cantidad de movimiento de las olas, el tensor de radiación, generan la sobreelevación del nivel medio y las corrientes longitudinales que llevan ese sedimento a lo largo de la playa. Este módulo reúne lo necesario para calcular esas tres cosas: la teoría lineal, la transformación del oleaje hacia la costa (asomeramiento, refracción y rotura), la velocidad orbital y el esfuerzo en el fondo, y el tensor de radiación. Es un resumen orientado al sedimento, no un curso de oleaje.</p>
+
+<h2 id="lineal">La teoría lineal</h2>
+<p>La teoría lineal, o de Airy, describe olas de amplitud pequeña frente a la longitud de onda y a la profundidad. Supone un flujo irrotacional, de modo que la velocidad deriva de un potencial \(\Phi\) que cumple la ecuación de Laplace, con fondo impermeable y condiciones linealizadas en la superficie.</p>
+<p><strong>Paso 1.</strong> Para una ola progresiva \(\eta = (H/2)\cos(kx - \omega t)\) sobre un fondo plano de profundidad \(h\), la solución de Laplace que cumple \(\partial\Phi/\partial z = 0\) en el fondo es \(\Phi \propto \cosh k(z + h)\sin(kx - \omega t)\), con \(z = 0\) en el nivel medio.</p>
+<p><strong>Paso 2.</strong> Combinando las condiciones cinemática y dinámica en la superficie se obtiene la <strong>relación de dispersión</strong>:</p>
+$$\omega^2 = g k \tanh kh,$$
+<p>con \(\omega = 2\pi/T\) y \(k = 2\pi/L\) (Bosboom y Stive, 2023, ec. A.3a, p. 516; Soulsby, 1997, ec. 50, p. 70). La celeridad es \(c = \omega/k\) y la celeridad de grupo, con la que viaja la energía, \(c_g = nc\), donde</p>
+$$n = \frac12\left(1 + \frac{2kh}{\sinh 2kh}\right)$$
+<p>(ec. A.3c), que vale 1/2 en aguas profundas y 1 en aguas someras.</p>
+<p><strong>Paso 3.</strong> De \(\Phi\) salen la velocidad, la presión y la energía. La velocidad horizontal es \(u = \dfrac{\omega H}{2}\dfrac{\cosh k(z+h)}{\sinh kh}\cos(kx - \omega t)\), y la energía por unidad de superficie, \(E = \tfrac18\rho g H^2\) (Bosboom y Stive, 2023, tabla A.2, p. 518).</p>
+<p><strong>Aguas profundas y someras.</strong> Con un error del orden del 1 %, las aguas son profundas si \(kh \gt \pi\) (\(h/L \gt 1/2\)) y someras si \(kh \lt \pi/10\) (\(h/L \lt 1/20\)) (tabla A.1, p. 516). En aguas profundas, \(\tanh kh \to 1\) y \(L_0 = gT^2/(2\pi)\), unos \(1.56\,T^2\) m. En aguas someras, \(c = \sqrt{gh}\): todas las olas viajan a la misma velocidad.</p>
+<p><strong>Resolver la dispersión.</strong> La relación es implícita en \(k\). Soulsby (1997, ec. 51, p. 71) la escribe con \(\xi = \omega^2h/g\) y \(\eta = kh\) como \(\xi = \eta\tanh\eta\), que se resuelve con Newton-Raphson. Para cálculos a mano da una aproximación explícita de G. Gilbert, con error menor que el 0.75 % (ec. 52, p. 71):</p>
+$$\eta = \xi^{1/2}\left(1 + 0.2\,\xi\right) \ \ (\xi \le 1), \qquad \eta = \xi\left[1 + 0.2\exp(2 - 2\xi)\right] \ \ (\xi \gt 1).$$
+<p>En su ejemplo 4.1, una ola de 8 s en 10 m de profundidad tiene \(L = 70.4\) m con esa aproximación (p. 71); la solución exacta da 70.9 m, y en aguas profundas serían 99.9 m.</p>
+
+<h2 id="asomeramiento">Asomeramiento</h2>
+<p>Una ola que se acerca a la costa sin romper conserva su flujo de energía. Con frentes paralelos a las isóbatas y sin disipación, la ecuación de balance de energía da (Bosboom y Stive, 2023, ecs. 5.4-5.6, p. 173)</p>
+$$P = E\,c_g = \text{constante} \quad\Longrightarrow\quad \frac{H_2}{H_1} = \sqrt{\frac{c_{g1}}{c_{g2}}}.$$
+<p>Tomando el punto 1 en aguas profundas, con \(n_0 = 1/2\) y \(c_0 = gT/(2\pi)\):</p>
+$$K_{sh} = \frac{H}{H_0} = \frac{1}{\sqrt{2n\tanh kh}},$$
+<p>el <strong>coeficiente de asomeramiento</strong> (ec. 5.7, p. 174), que solo depende de \(kh\). Vale 1 en aguas profundas, baja ligeramente hasta 0.91 y luego crece sin límite. En la realidad, el crecimiento lo detiene la rotura. Como la teoría vale igual para profundidades crecientes y decrecientes, una ola que pasa sobre un bajo sin romper recupera su altura original (p. 174).</p>
+
+<h2 id="refraccion">Refracción</h2>
+<p>Si las olas llegan oblicuas, la parte de la cresta que está en agua más profunda avanza más rápido y la cresta gira hacia las isóbatas. Para isóbatas rectas y paralelas, la dirección cumple la ley de Snell (Bosboom y Stive, 2023, ec. 5.8, p. 175):</p>
+$$\frac{\sin\varphi}{c} = \frac{\sin\varphi_0}{c_0} = \text{constante},$$
+<p>con \(\varphi\) el ángulo entre la dirección de propagación y la normal a la costa. La ley vale también para olas rompiendo, pero solo con isóbatas rectas y paralelas (p. 176). La energía entre dos rayos se conserva; como la separación entre rayos medida a lo largo de la costa es constante, la separación normal a ellos es proporcional a \(\cos\varphi\), y la altura queda (ecs. 5.11-5.14, p. 177)</p>
+$$\frac{H}{H_0} = K_{sh}K_r, \qquad K_r = \sqrt{\frac{\cos\varphi_0}{\cos\varphi}}.$$
+<p>Como \(\varphi \lt \varphi_0\) cerca de la costa, \(K_r \lt 1\): la refracción reduce el aumento de altura por asomeramiento. Sobre isóbatas convexas vistas desde el mar (un cabo, un bajo) los rayos convergen y la energía se concentra; sobre las cóncavas (una bahía) divergen (p. 178). Para el transporte longitudinal (módulo 10), lo decisivo es el ángulo con que las olas llegan a romper, que sale de la ley de Snell.</p>
+
+<h2 id="rotura">Rotura</h2>
+<p>Una cresta se vuelve inestable cuando la velocidad de las partículas supera la celeridad de la ola. Miche (1944), citado por Bosboom y Stive (2023, ec. 5.16, p. 180), expresó el límite de peralte con la teoría de Stokes:</p>
+$$\left[\frac{H}{L}\right]_{max} = 0.142\tanh kh.$$
+<p>En aguas profundas da \(H_0/L_0 \approx 1/7\): es el límite de las crestas blancas, que disipan poca energía, porque el peralte del oleaje de viento suele ser menor que 0.05 (p. 180). En aguas someras, con \(\tanh kh \approx kh\), da (ecs. 5.18-5.19, p. 181)</p>
+$$\gamma = \left[\frac{H}{h}\right]_{max} = \frac{H_b}{h_b} \approx 0.88,$$
+<p>el <strong>índice de rotura</strong>. La teoría de la onda solitaria da un valor algo menor, \(\gamma \approx 0.78\). En la costa la rotura está limitada por la profundidad: la ola rompe cuando su altura es una fracción fija de la profundidad local.</p>
+<p><strong>El número de Iribarren.</strong> El tipo de rotura depende del parámetro de Iribarren (Battjes, 1974, citado por Bosboom y Stive, 2023, ec. 5.20, p. 182):</p>
+$$\xi = \frac{\tan\alpha}{\sqrt{H_0/L_0}},$$
+<p>el cociente entre la pendiente de la playa y el peralte de la ola. Los valores indicativos son: rotura en derrame (<em>spilling</em>) para \(\xi \lt 0.5\); en voluta (<em>plunging</em>) para \(0.5 \lt \xi \lt 3.3\); en colapso para \(3.3 \lt \xi \lt 5\), y en oscilación (<em>surging</em>) para \(\xi \gt 5\) (fig. 5.11, p. 183). Las playas tendidas de arena fina tienen rotura en derrame, con una zona de rompientes ancha; las empinadas, rotura en voluta, que concentra la energía en una zona estrecha. El índice de rotura también depende de la pendiente: va de 0.6-0.8 en rotura en derrame a 0.8-1.2 en voluta, con un promedio cercano a 0.8 (p. 184).</p>
+
+<div class="demo" id="demo-ola">
+  <div class="t">Una ola monocromática hacia una playa de pendiente constante</div>
+  <canvas width="700" height="330"></canvas>
+  <div class="ctl">
+    <label>H₀ (m) <input type="range" id="ol-h" min="0.2" max="5" step="0.05" value="1.5"> <span id="ol-h-v"></span></label>
+    <label>T (s) <input type="range" id="ol-t" min="3" max="18" step="0.5" value="8"> <span id="ol-t-v"></span></label>
+    <label>pendiente 1: <input type="range" id="ol-m" min="10" max="200" step="1" value="50"> <span id="ol-m-v"></span></label>
+    <label>φ₀ (°) <input type="range" id="ol-a" min="0" max="60" step="1" value="0"> <span id="ol-a-v"></span></label>
+  </div>
+  <div class="lect" id="ol-lect"></div>
+</div>
+<p class="nota">Asomeramiento y refracción lineales hasta que \(H = \gamma h\) con \(\gamma = 0.78\); dentro de la zona de rompientes, \(H = \gamma h\). La velocidad orbital en el fondo es \(U_w = \pi H/(T\sinh kh)\) (Soulsby, 1997, ec. 54, p. 73). Es un modelo de clase: la saturación \(H = \gamma h\) exagera la altura cerca de la orilla y no hay disipación por fondo.</p>
+
+<h2 id="irregular">Oleaje irregular: el modelo de Battjes y Janssen</h2>
+<p>En el mar las olas tienen alturas distintas, y no todas rompen en el mismo sitio. Battjes y Janssen (1978) propusieron calcular la altura de un oleaje irregular en la zona de rompientes con la ecuación de balance de energía, en lugar de suponer que la altura es proporcional a la profundidad. Para olas que llegan normales a una playa de isóbatas rectas (ec. 1, p. 570):</p>
+$$\frac{dP}{dx} + D = 0, \qquad P = E\,c_g, \qquad E = \tfrac18\rho g H_{rms}^2$$
+<p>(ecs. 20-21, p. 577). Hacen falta dos ingredientes: la fracción de olas rotas y la disipación de cada una.</p>
+<p><strong>La fracción de olas rotas.</strong> Suponen que las alturas siguen una distribución de Rayleigh truncada en una altura máxima \(H_m\) que la profundidad permite: las olas que superarían \(H_m\) están rotas y tienen altura \(H_m\) (ec. 3, p. 572). La probabilidad de que una ola esté rota, \(Q_b\), resulta de la ecuación trascendente (ec. 8, p. 573)</p>
+$$\frac{1 - Q_b}{\ln Q_b} = -\left(\frac{H_{rms}}{H_m}\right)^2.$$
+<p><strong>La altura máxima.</strong> Basada en el criterio de Miche, con un coeficiente ajustable \(\gamma\) para que en aguas someras \(H_m = \gamma h\) (ec. 12, p. 574):</p>
+$$H_m = \frac{0.88}{k}\tanh\left(\frac{\gamma kh}{0.88}\right).$$
+<p><strong>La disipación.</strong> Estimaron la disipación de una ola rota como la de un resalto hidráulico móvil de la misma altura. Para el oleaje aleatorio, con la frecuencia media \(\bar f\), obtuvieron (ec. 19, p. 576)</p>
+$$D = \frac{\alpha}{4}\,Q_b\,\bar f\,\rho g H_m^2,$$
+<p>con \(\alpha\) de orden 1. Con \(\gamma = 0.8\) y \(\alpha = 1\), el modelo reprodujo bien las alturas y la sobreelevación medidas en un canal, tanto en una playa plana como en una con barra y fosa (p. 586). Sobre la barra rompía una fracción apreciable de las olas y en la fosa, prácticamente ninguna, como se observaba (p. 587). Su comportamiento es la razón de que se siga usando en modelos de oleaje: en aguas profundas \(Q_b \approx 0\) y no hay disipación; cuando la profundidad baja a 2-3 veces \(H_{rms}\), \(Q_b\) crece rápidamente; y detrás de una barra, al aumentar la profundidad, \(Q_b\) cae y la disipación casi desaparece (p. 577). La práctica lo programa.</p>
+
+<h2 id="orbital">La velocidad orbital en el fondo</h2>
+<p>Las olas mueven el fondo solo si el agua es "suficientemente somera". Soulsby (1997, ec. 53a, p. 72) da como criterio aproximado \(h \lt 0.1\,gT^2\); en tormentas extremas, el oleaje llega al fondo en la mayor parte de la plataforma continental.</p>
+<p>Con la teoría lineal, la amplitud de la velocidad orbital justo encima de la capa límite es (Soulsby, 1997, ec. 54, p. 73; Bosboom y Stive, 2023, ec. 5.27, p. 195)</p>
+$$U_w = \frac{\pi H}{T\sinh kh},$$
+<p>y la amplitud de la excursión de las partículas, \(A = U_wT/(2\pi)\). En aguas someras se reduce a \(U_w = (H/2)\sqrt{g/h}\) (ec. 5.23, p. 192), uniforme en la vertical.</p>
+<p><strong>Oleaje irregular.</strong> Para un espectro, la velocidad en el fondo se caracteriza por su desviación estándar \(U_{rms}\), que se obtiene aplicando la ecuación anterior frecuencia por frecuencia. Para usar las fórmulas de olas monocromáticas, Soulsby (1997, p. 79) recomienda una ola equivalente con \(U_w = \sqrt2\,U_{rms}\) y \(T = T_p = 1.281\,T_z\), que tiene la misma varianza de velocidad que el espectro.</p>
+<p><strong>Asimetría.</strong> Las olas reales no son sinusoidales. Al asomerarse, las crestas se vuelven más agudas y los senos más planos (asimetría respecto del eje horizontal), y el frente se empina (asimetría respecto del vertical) (Bosboom y Stive, 2023, p. 184). Bajo la cresta, la velocidad hacia la costa sigue siendo aproximadamente la de la teoría lineal, pero la velocidad bajo el seno, hacia el mar, puede ser menor en un factor de hasta 1.5 o incluso 2 (Soulsby, 1997, p. 74). Como el transporte crece con una potencia de la velocidad, esa asimetría tiende a llevar la arena hacia la costa (p. 75). Es uno de los mecanismos de la migración de barras (módulo 08).</p>
+<p><strong>Corriente de capa límite.</strong> Dentro de la capa límite aparece además una corriente media débil en la dirección de propagación, que Longuet-Higgins (1953) estimó, para olas lineales, como \(\bar u = \tfrac34\,U_w^2/c\) en el borde de la capa (citado por Bosboom y Stive, 2023, ec. 5.29, p. 196). También empuja el sedimento hacia la costa.</p>
+
+<h2 id="capa">La capa límite del oleaje y el factor de fricción</h2>
+<p>Junto al fondo, la velocidad orbital pasa de \(U_w\) a cero en una capa límite muy delgada, de 1 a 10 cm para olas de menos de 10 s (Bosboom y Stive, 2023, p. 194). No tiene tiempo de crecer, porque el flujo se invierte cada medio periodo. Por eso los gradientes de velocidad son grandes y, para la misma velocidad, el esfuerzo de las olas es muchas veces mayor que el de una corriente permanente (Soulsby, 1997, p. 76).</p>
+<p><strong>El factor de fricción de Jonsson.</strong> Jonsson (1966, ec. 3.4, p. 130) definió el factor de fricción del oleaje por analogía con el de las corrientes, pero con la velocidad orbital en lugar de la velocidad media:</p>
+$$\tau_w = \tfrac12\rho\,f_w\,U_w^2,$$
+<p>donde \(\tau_w\) es la amplitud del esfuerzo oscilante. Mostró que \(f_w\) depende de dos parámetros: el número de Reynolds de amplitud, \(R_w = U_wA/\nu\), y la rugosidad relativa \(A/k_s\) (p. 127). También notó que en la naturaleza la capa límite del oleaje es siempre turbulenta rugosa, mientras que en un modelo de laboratorio no necesariamente (p. 127).</p>
+<p><strong>Por qué \(f_w\) crece cuando \(A/k_s\) disminuye.</strong> Para la misma velocidad, un periodo más largo da una excursión mayor. La capa límite tiene más tiempo para crecer y alcanza un espesor mayor, los gradientes son menores y el esfuerzo y el factor de fricción disminuyen (Bosboom y Stive, 2023, p. 198).</p>
+<p><strong>Fórmulas para flujo rugoso.</strong> Soulsby (1997, pp. 77-78) compara tres, con \(r = A/k_s\):</p>
+<ul>
+  <li>Swart (1974): \(f_{wr} = 0.00251\exp(5.21\,r^{-0.19})\) para \(r \gt 1.57\), y \(f_{wr} = 0.3\) para \(r \le 1.57\) (ec. 60). Es la reescritura de la curva de Jonsson y la más usada (Bosboom y Stive, 2023, ec. 5.33, p. 198).</li>
+  <li>Nielsen (1992): \(f_{wr} = \exp(5.5\,r^{-0.2} - 6.3)\) (ec. 61).</li>
+  <li>Soulsby: \(f_{wr} = 1.39\,(A/z_0)^{-0.52} = 0.237\,r^{-0.52}\) (ec. 62), ajustada a 44 valores medidos de siete fuentes.</li>
+</ul>
+<p>La de Soulsby dejó el 19 % de las predicciones dentro del 10 % de lo medido y el 42 % dentro del 50 %; la de Swart, el 5 % y el 39 % (tabla 8, p. 79). Ninguna es precisa: un error del 50 % en \(f_w\) es normal. Para lecho liso, \(f_{ws} = B\,R_w^{-N}\), con \(B = 2\) y \(N = 0.5\) en régimen laminar (\(R_w \lt 5\times10^5\)) y \(B = 0.0521\), \(N = 0.187\) en régimen turbulento liso (ec. 63, p. 79). El procedimiento de Soulsby es tomar el mayor de \(f_{wr}\) y \(f_{ws}\) (p. 79).</p>
+<p>El régimen laminar tiene solución exacta: es la capa de Stokes sobre una placa oscilante, y da \(f_w = 2/\sqrt{R_w}\), el valor de \(B\) y \(N\) laminares.</p>
+
+<h2 id="radiacion">El tensor de radiación y la sobreelevación</h2>
+<p>Las olas transportan cantidad de movimiento. Longuet-Higgins y Stewart llamaron <strong>tensor de radiación</strong> al exceso de flujo de cantidad de movimiento debido a las olas, promediado en el periodo. Para olas que se propagan en la dirección \(x\) (Longuet-Higgins y Stewart, 1964, ec. 36, p. 536):</p>
+$$S_{xx} = E\left(\frac{2kh}{\sinh 2kh} + \frac12\right) = E\left(2n - \frac12\right), \qquad S_{yy} = E\,\frac{kh}{\sinh 2kh} = E\left(n - \frac12\right), \qquad S_{xy} = 0.$$
+<p>En aguas someras, \(S_{xx} = \tfrac32E\) y \(S_{yy} = \tfrac12E\); en aguas profundas, \(S_{xx} = \tfrac12E\) y \(S_{yy} = 0\). Si las olas forman un ángulo con los ejes, aparece un componente \(S_{xy}\), que es el que impulsa la corriente longitudinal (módulo 10).</p>
+<p><strong>El balance de cantidad de movimiento.</strong> Sobre una franja de playa con olas normales a la costa, la variación del tensor de radiación se equilibra con la pendiente del nivel medio \(\bar\eta\) (Longuet-Higgins y Stewart, 1964, ecs. 4-5, p. 543):</p>
+$$\frac{dS_{xx}}{dx} + \rho g(\bar\eta + h)\frac{d\bar\eta}{dx} = 0 \quad\Longrightarrow\quad \frac{d\bar\eta}{dx} \approx -\frac{1}{\rho gh}\frac{dS_{xx}}{dx}.$$
+<p><strong>Fuera de la zona de rompientes: el descenso.</strong> Al asomerarse, \(E\) y \(S_{xx}\) aumentan, y el nivel medio baja. Integrando (ec. 7, p. 544):</p>
+$$\bar\eta = -\frac{1}{8}\frac{kH^2}{\sinh 2kh},$$
+<p>que en aguas someras es \(-H^2/(16h)\) (ec. 8). El descenso es máximo justo antes de la rotura.</p>
+<p><strong>Dentro de la zona de rompientes: la sobreelevación.</strong> Después de romper, la energía disminuye hacia la costa, \(S_{xx}\) también, y el nivel medio sube. Longuet-Higgins y Stewart suponen que la amplitud de la ola rota es una fracción fija de la profundidad, \(a = \alpha h\), y que sigue valiendo \(S_{xx} = \tfrac32E = \tfrac34\rho g\alpha^2h^2\) (ecs. 15-16, p. 545). Entonces</p>
+$$\frac{d\bar\eta}{dx} = -\frac{1}{\rho gh}\,\frac32\rho g\alpha^2 h\frac{dh}{dx} = -\frac32\alpha^2\frac{dh}{dx} = -\frac{3}{8}\gamma^2\frac{dh}{dx},$$
+<p>con \(\gamma = H/h = 2\alpha\). La pendiente del nivel medio es una fracción fija de la pendiente de la playa, opuesta en signo. Las observaciones de Saville (1961) daban una proporción de unos 0.15, de donde \(\alpha \approx 0.32\); y la observación de Munk de que el mar de fondo rompe cuando la profundidad es unas 1.3 veces la altura corresponde a \(\alpha = 0.39\) (Longuet-Higgins y Stewart, 1964, p. 546). Con \(\gamma = 0.78\), la proporción sería 0.23. La deducción simplificada de arriba omite el término \(\bar\eta\) en la profundidad total, que reduce un poco la proporción.</p>
+<p>Con esta estimación simple, la sobreelevación en la orilla es una fracción apreciable de la altura de rotura (problema 1). Durante una tormenta se suma a la marea meteorológica y forma parte del nivel que alcanza el agua en la playa, que es lo que decide si una tormenta solo erosiona la playa o llega a la duna (módulo 11).</p>
+
+<h2 id="corrientes">Olas con corriente</h2>
+<p>Cuando hay olas y corriente a la vez, sus capas límite interactúan de forma no lineal. La turbulencia de la delgada capa del oleaje actúa sobre la corriente como una rugosidad adicional: por encima de la capa del oleaje, la corriente "siente" un fondo más rugoso, una <em>rugosidad aparente</em> que depende de la rugosidad física y de las características de las olas, y por eso encuentra más resistencia que sin olas (Grant y Madsen, 1979, p. 1797). El esfuerzo combinado no es la suma de los dos esfuerzos por separado. Los modelos de Grant y Madsen (1979) y de Fredsøe (1984) para esta capa límite combinada se tratan en el módulo 08, junto con el transporte.</p>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-ola canvas');
+  const sh = document.getElementById('ol-h'), st = document.getElementById('ol-t'), sm = document.getElementById('ol-m'), sa = document.getElementById('ol-a');
+  const g = 9.81, gam = 0.78;
+  function kdisp(T, h) {                        // Newton-Raphson para ω² = g k tanh(kh)
+    const w = 2 * Math.PI / T, xi = w * w * h / g;
+    let e = xi <= 1 ? Math.sqrt(xi) * (1 + 0.2 * xi) : xi * (1 + 0.2 * Math.exp(2 - 2 * xi));
+    for (let i = 0; i < 20; i++) { const th = Math.tanh(e); const f = e * th - xi; const df = th + e * (1 - th * th); e -= f / df; }
+    return e / h;
+  }
+  function dibujar() {
+    const H0 = +sh.value, T = +st.value, m = +sm.value, a0 = +sa.value * Math.PI / 180;
+    document.getElementById('ol-h-v').textContent = H0.toFixed(2);
+    document.getElementById('ol-t-v').textContent = T.toFixed(1);
+    document.getElementById('ol-m-v').textContent = m.toFixed(0);
+    document.getElementById('ol-a-v').textContent = sa.value;
+    const L0 = g * T * T / (2 * Math.PI), c0 = L0 / T;
+    const hmax = Math.min(L0 / 2, Math.max(8 * H0, 3)), xmax = hmax * m;
+    const xs = [], Hs = [], Us = [], hs = [];
+    let rota = false, xb = NaN, hb = NaN, Hb = NaN, ab = NaN;
+    for (let i = 0; i <= 400; i++) {
+      const x = xmax * (1 - i / 400) + 1e-3, h = x / m, k = kdisp(T, h), kh = k * h;
+      const n = 0.5 * (1 + 2 * kh / Math.sinh(2 * kh)), c = 2 * Math.PI / T / k;
+      const sa1 = Math.sin(a0) * c / c0, ang = Math.asin(Math.min(sa1, 1));
+      let H = H0 / Math.sqrt(2 * n * Math.tanh(kh)) * Math.sqrt(Math.cos(a0) / Math.cos(ang));
+      if (!rota && H >= gam * h) { rota = true; xb = x; hb = h; Hb = gam * h; ab = ang; }
+      if (rota) H = gam * h;
+      xs.push(x); Hs.push(H); hs.push(-h / 4); Us.push(Math.PI * H / (T * Math.sinh(kh)));
+    }
+    Curso.graf(cv, [
+      { x: xs, y: Hs, nombre: 'H (m)' },
+      { x: xs, y: Us, nombre: 'Uw en el fondo (m/s)', color: 1 },
+      { x: xs, y: hs, nombre: 'fondo (−h/4, m)', color: 4, guiones: [3, 3] },
+      { x: [xb, xb], y: [-hmax / 4, Hb * 1.6], nombre: 'punto de rotura', color: 2, guiones: [2, 3] },
+    ], { xlim: [0, xmax], xlab: 'distancia a la orilla (m)', ylab: 'm  ·  m/s', aspecto: 0.47 });
+    const xi = (1 / m) / Math.sqrt(H0 / L0);
+    const tipo = xi < 0.5 ? 'en derrame' : xi < 3.3 ? 'en voluta' : xi < 5 ? 'en colapso' : 'en oscilación';
+    document.getElementById('ol-lect').textContent =
+      `L0 = ${L0.toFixed(1)} m · rotura en h = ${hb.toFixed(2)} m, a ${xb.toFixed(0)} m de la orilla, con Hb = ${Hb.toFixed(2)} m (Hb/H0 = ${(Hb / H0).toFixed(2)}), ángulo de rotura ${(ab * 180 / Math.PI).toFixed(1)}° · Iribarren ξ = ${xi.toFixed(2)}: rotura ${tipo}`;
+  }
+  [sh, st, sm, sa].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+
+<h2 id="practica">Práctica</h2>
+
+<p>Primero, la dispersión, el asomeramiento y la velocidad orbital, con las comprobaciones de Soulsby (ejemplo 4.1) y de Bosboom y Stive (ejemplo 5.1, p. 199): para \(h = 3\) m, \(H = 1.18\) m y \(T = 8\) s, la amplitud de la velocidad orbital es 1 m/s y la excursión, 1.27 m.</p>
+
+<div class="py" data-titulo="dispersión, asomeramiento y velocidad orbital"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+g = 9.81
+
+def numero_onda(T, h):
+    """k de ω² = g k tanh(kh): aproximación de Gilbert (Soulsby, ec. 52) y luego Newton-Raphson."""
+    T, h = np.broadcast_arrays(np.asarray(T, float), np.asarray(h, float))
+    xi = (2*np.pi/T)**2 * h / g
+    e = np.where(xi <= 1, np.sqrt(xi)*(1 + 0.2*xi), xi*(1 + 0.2*np.exp(2 - 2*xi)))
+    e0 = e.copy()
+    for _ in range(30):
+        th = np.tanh(e); e = e - (e*th - xi)/(th + e*(1 - th**2))
+    return e/h, e0/h
+
+k, k_gil = numero_onda(8, 10)
+print(f"T = 8 s, h = 10 m: L = {2*np.pi/k:.2f} m (Soulsby, ej. 4.1: 70.4 m); con Gilbert, L = {2*np.pi/k_gil:.2f} m")
+
+def Uw(H, T, h):
+    k, _ = numero_onda(T, h)
+    return np.pi*H/(T*np.sinh(k*h))
+U = Uw(1.18, 8, 3.0)
+print(f"Bosboom y Stive, ej. 5.1: Uw = {U:.3f} m/s, A = {U*8/(2*np.pi):.3f} m  (libro: 1 m/s y 1.27 m)")
+
+h_L0 = np.logspace(-3, 0, 300)
+T = 8.0; L0 = g*T**2/(2*np.pi); h = h_L0*L0
+k, _ = numero_onda(T, h); kh = k*h
+n = 0.5*(1 + 2*kh/np.sinh(2*kh))
+Ksh = 1/np.sqrt(2*n*np.tanh(kh))
+plt.figure(figsize=(6.5, 3.6))
+plt.semilogx(h_L0, Ksh, label="Ksh = H/H0"); plt.semilogx(h_L0, n, label="n = cg/c")
+plt.semilogx(h_L0, np.tanh(kh), label="c/c0 = L/L0")
+plt.ylim(0, 2.5); plt.xlabel("h / L0"); plt.legend(); plt.grid(alpha=0.3); plt.show()
+print(f"mínimo de Ksh = {Ksh.min():.3f} en h/L0 = {h_L0[np.argmin(Ksh)]:.3f}  (Bosboom y Stive: 0.91)")
+</textarea></div>
+
+<p>Ahora el modelo de Battjes y Janssen sobre un perfil con barra. Se integra la ecuación de energía de afuera hacia adentro con un esquema explícito simple.</p>
+
+<div class="py" data-titulo="el modelo de Battjes y Janssen (1978) sobre un perfil con barra"><textarea>
+from scipy.optimize import brentq
+rho = 1025.0
+
+def Qb_de(b):                              # (1 - Q)/ln Q = -b², con b = Hrms/Hm  (ec. 8)
+    if b <= 0.2: return 0.0
+    if b >= 1.0: return 1.0
+    return brentq(lambda Q: (1 - Q)/np.log(Q) + b**2, 1e-12, 1 - 1e-12)
+
+def battjes_janssen(x, h, Hrms0, Tp, gamma=0.8, alfa=1.0):
+    f = 1/Tp                                # frecuencia representativa
+    H = np.zeros_like(x); Q = np.zeros_like(x); H[0] = Hrms0
+    for i in range(len(x) - 1):
+        k, _ = numero_onda(Tp, h[i]); kh = k*h[i]
+        cg = (2*np.pi*f/k)*0.5*(1 + 2*kh/np.sinh(2*kh))
+        Hm = 0.88/k*np.tanh(gamma*kh/0.88)                        # ec. 12
+        Q[i] = Qb_de(H[i]/Hm)
+        D = alfa/4*Q[i]*f*rho*g*Hm**2                             # ec. 19
+        P = rho*g*H[i]**2/8*cg - D*(x[i+1] - x[i])                # dP/dx = -D
+        k2, _ = numero_onda(Tp, h[i+1]); kh2 = k2*h[i+1]
+        cg2 = (2*np.pi*f/k2)*0.5*(1 + 2*kh2/np.sinh(2*kh2))
+        H[i+1] = np.sqrt(max(P, 0)*8/(rho*g*cg2))
+    return H, Q
+
+x = np.linspace(0, 600, 1201)                                     # x hacia la costa
+h = 8 - 7.5*x/600 - 1.8*np.exp(-((x - 330)/45)**2)                 # playa 1:80 con una barra en x = 330 m
+H, Q = battjes_janssen(x, h, Hrms0=1.5, Tp=9.0)
+
+fig, ax = plt.subplots(3, 1, figsize=(7, 6), sharex=True)
+ax[0].plot(x, H); ax[0].set_ylabel("Hrms (m)")
+ax[1].plot(x, Q); ax[1].set_ylabel("Qb")
+ax[2].plot(x, -h); ax[2].set_ylabel("fondo (m)"); ax[2].set_xlabel("x (m)")
+plt.tight_layout(); plt.show()
+i_b = np.argmin(np.abs(x - 330)); i_f = np.argmax(h[x > 330]) + np.sum(x <= 330)
+print(f"sobre la barra: h = {h[i_b]:.2f} m, Hrms = {H[i_b]:.2f} m, Qb = {Q[i_b]:.2f}")
+print(f"en la fosa:     h = {h[i_f]:.2f} m, Hrms = {H[i_f]:.2f} m, Qb = {Q[i_f]:.3f}")
+</textarea></div>
+
+<p>Sobre la barra rompe una parte importante de las olas; en la fosa, detrás, la profundidad aumenta, \(H_{rms}/H_m\) baja y la rotura casi se detiene. Las olas vuelven a romper al acercarse a la orilla. Es el comportamiento que Battjes y Janssen describieron para sus ensayos con barra y fosa.</p>
+
+<p>Por último, los factores de fricción y el ejemplo 4.4 de Soulsby (1997, p. 80): oleaje con \(H_s = 3\) m y \(T_z = 8\) s en 10 m de profundidad, sobre arena de 0.48 mm. El libro obtiene \(U_w = 0.861\) m/s, \(T = 10.2\) s, \(A = 1.40\) m, \(f_{wr} = 0.00603\), \(R_w = 8.85\times10^5\), \(f_{ws} = 0.00402\) y \(\tau_w = 2.30\) Pa.</p>
+
+<div class="py" data-titulo="factores de fricción del oleaje"><textarea>
+def fw_swart(r):   return np.where(r > 1.57, 0.00251*np.exp(5.21*r**-0.19), 0.3)
+def fw_nielsen(r): return np.exp(5.5*r**-0.2 - 6.3)
+def fw_soulsby(r): return 0.237*r**-0.52
+def fw_liso(Rw):   return np.where(Rw < 5e5, 2*Rw**-0.5, 0.0521*Rw**-0.187)
+
+# Ejemplo 4.4 de Soulsby (1997)
+Urms, Tz, d50, nu, rhow = 0.609, 8.0, 480e-6, 1.36e-6, 1027
+Uw4 = np.sqrt(2)*Urms; T4 = 1.281*Tz
+A = Uw4*T4/(2*np.pi); z0 = d50/12; ks = 30*z0
+fr = 1.39*(A/z0)**-0.52; Rw = Uw4*A/nu; fs = fw_liso(Rw)
+fw = max(fr, fs); tau = 0.5*rhow*fw*Uw4**2
+print(f"Uw = {Uw4:.3f} m/s, T = {T4:.2f} s, A = {A:.3f} m, fwr = {fr:.5f}, Rw = {Rw:.3g}, fws = {fs:.5f}, τw = {tau:.2f} Pa")
+
+r = np.logspace(0, 5, 300)
+plt.figure(figsize=(6.5, 3.6))
+plt.loglog(r, fw_swart(r), label="Swart (1974)")
+plt.loglog(r, fw_nielsen(r), "--", label="Nielsen (1992)")
+plt.loglog(r, fw_soulsby(r), ":", label="Soulsby (1997)")
+plt.xlabel("r = A / ks"); plt.ylabel("fw"); plt.legend(); plt.grid(alpha=0.3, which="both"); plt.show()
+
+# Comparación ola-corriente: misma velocidad, misma arena (0.25 mm), h = 5 m
+d = 0.25e-3; ks = 2.5*d; U = 0.5; Tw = 8.0
+A = U*Tw/(2*np.pi)
+tau_w = 0.5*rhow*fw_swart(A/ks)*U**2
+CD = (0.40/(np.log(5/(ks/30)) - 1))**2; tau_c = rhow*CD*U**2
+print(f"U = {U} m/s: τ de la ola = {tau_w:.2f} Pa,  τ de una corriente con esa velocidad media = {tau_c:.2f} Pa,  cociente {tau_w/tau_c:.1f}")
+</textarea></div>
+
+<div class="quiz">
+  <div class="q">Una ola de 10 s pasa de 50 m a 5 m de profundidad. ¿Qué le pasa a su periodo?</div>
+  <button data-ok data-fb="El periodo se conserva: lo que cambian con la profundidad son la longitud de onda y la celeridad.">no cambia</button>
+  <button data-fb="Es la longitud de onda la que disminuye; el periodo se conserva.">disminuye</button>
+  <button data-fb="El periodo de una ola que se propaga sin interactuar con corrientes se conserva.">aumenta</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Una ola llega oblicua a una playa de isóbatas rectas. Al acercarse a la costa, su cresta…</div>
+  <button data-fb="La parte en agua más profunda avanza más rápido, así que la cresta gira hacia las isóbatas.">se vuelve más oblicua</button>
+  <button data-ok data-fb="Por la ley de Snell, sin φ / c es constante: al bajar c, baja φ y la cresta tiende a alinearse con las isóbatas.">tiende a alinearse con las isóbatas</button>
+  <button data-fb="La refracción cambia la dirección siempre que cambie la celeridad.">no cambia de dirección</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Con la misma velocidad orbital en el fondo, ¿qué ola produce mayor esfuerzo: una de 6 s o una de 12 s?</div>
+  <button data-ok data-fb="La de 6 s: con menor periodo la excursión A es menor, la capa límite es más delgada y fw es mayor.">la de 6 s</button>
+  <button data-fb="Al contrario: con periodo mayor la capa límite crece más y fw es menor.">la de 12 s</button>
+  <button data-fb="fw depende de A/ks, y A = UwT/2π cambia con el periodo.">las dos igual</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · ¿Llegan las olas al fondo?</span>
+<p>Con el criterio de Soulsby (\(h \lt 0.1gT^2\)), ¿hasta qué profundidad mueve el fondo un oleaje de 6 s? ¿Y uno de 14 s, como un mar de fondo del Pacífico? Calcula \(U_w\) para \(H = 2\) m en esas profundidades y en la mitad de ellas.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+for T in (6.0, 14.0):
+    hc = 0.1*g*T**2
+    print(f"T = {T:4.1f} s: h límite = {hc:6.1f} m;  Uw(H=2 m) = {Uw(2, T, hc):.3f} m/s en h = {hc:.0f} m y {Uw(2, T, hc/2):.3f} m/s en h = {hc/2:.0f} m")
+</textarea></div>
+<p>El oleaje de 6 s alcanza el fondo hasta unos 35 m; el de 14 s, hasta unos 190 m, es decir, en toda la plataforma. En el límite, la velocidad es de pocos centímetros por segundo; a la mitad de esa profundidad es de 10 a 30 cm/s, que ya se acerca al umbral de movimiento de la arena fina (módulo 04). El criterio dice dónde las olas "sienten" el fondo, no dónde mueven el sedimento.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El tensor de radiación en aguas someras</span>
+<p>Comprueba que \(S_{xx} = E(2n - \tfrac12)\) y \(S_{yy} = E(n - \tfrac12)\) son equivalentes a las expresiones de Longuet-Higgins y Stewart, y que en aguas someras dan \(\tfrac32E\) y \(\tfrac12E\).</p>
+<details><summary>Ver solución</summary>
+<p>Como \(n = \tfrac12(1 + 2kh/\sinh 2kh)\), \(2n - \tfrac12 = \tfrac12 + 2kh/\sinh 2kh\) y \(n - \tfrac12 = kh/\sinh 2kh\). En aguas someras, \(\sinh 2kh \approx 2kh\), así que \(n = 1\): \(S_{xx} = \tfrac32E\) y \(S_{yy} = \tfrac12E\).</p>
+</details></div>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Problema 1 · La sobreelevación en una playa</span>
+<p>Una ola de 1.5 m y 10 s llega normal a una playa de pendiente 1:50. Calcula el descenso del nivel medio en el punto de rotura (\(\gamma = 0.78\)) y la sobreelevación en la orilla con la proporción de Longuet-Higgins y Stewart, \(d\bar\eta/dx = -\tfrac38\gamma^2\,dh/dx\). Compara la sobreelevación con la altura de rotura.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+H0, T, gam = 1.5, 10.0, 0.78
+hh = np.linspace(20, 0.05, 4000)
+k, _ = numero_onda(T, hh); kh = k*hh; n = 0.5*(1 + 2*kh/np.sinh(2*kh))
+Hs = H0/np.sqrt(2*n*np.tanh(kh))
+i = np.argmax(Hs >= gam*hh); hb, Hb = hh[i], Hs[i]
+eta_b = -k[i]*Hb**2/(8*np.sinh(2*kh[i]))
+K = 3/8*gam**2
+eta_orilla = eta_b + K*hb                     # dη = -K dh, desde h = hb hasta h = 0
+print(f"rotura: hb = {hb:.2f} m, Hb = {Hb:.2f} m; descenso en la rotura = {eta_b*100:.1f} cm")
+print(f"proporción K = {K:.3f}; sobreelevación en la orilla ≈ {eta_orilla*100:.0f} cm = {eta_orilla/Hb*100:.0f} % de Hb")
+</textarea></div>
+<p>La ola rompe en unos 2.5 m de profundidad con 1.9 m de altura. El descenso en la rotura es de unos 9 cm; la sobreelevación en la orilla, de unos 48 cm, un 25 % de la altura de rotura. Es una sobreestimación: la deducción supone que \(\bar\eta \ll h\), cosa que deja de cumplirse cerca de la orilla, y que la ola rota sigue la relación lineal \(S_{xx} = \tfrac32E\). Con la proporción observada por Saville, 0.15 en lugar de 0.23, la sobreelevación sería de unos 28 cm.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Sensibilidad del modelo de Battjes y Janssen</span>
+<p>Repite el cálculo de la práctica con \(\gamma = 0.6\), 0.8 y 1.0. ¿Dónde cambia más la altura: sobre la barra o en la fosa? ¿Por qué importa esto para el transporte transversal (módulo 11)?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 2"><textarea>
+plt.figure(figsize=(7, 3.2))
+for gm in (0.6, 0.8, 1.0):
+    Hg, Qg = battjes_janssen(x, h, 1.5, 9.0, gamma=gm)
+    plt.plot(x, Hg, label=f"γ = {gm}")
+    print(f"γ = {gm}: Hrms sobre la barra = {Hg[i_b]:.2f} m, en la fosa = {Hg[i_f]:.2f} m, Qb en la barra = {Qg[i_b]:.2f}")
+plt.xlabel("x (m)"); plt.ylabel("Hrms (m)"); plt.legend(); plt.show()
+</textarea></div>
+<p>El parámetro \(\gamma\) decide dónde empieza a romper el oleaje y cuánto disipa la barra. Con \(\gamma\) pequeño, la barra disipa más y llega menos energía a la orilla. Como la rotura genera la corriente de retorno y la turbulencia que mantienen la arena en suspensión, la posición de la rotura controla dónde se erosiona y dónde se deposita la arena. En los modelos morfológicos, \(\gamma\) es uno de los parámetros de calibración más influyentes (módulo 17).</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Battjes, J. A. y Janssen, J. P. F. M. (1978). Energy loss and set-up due to breaking of random waves. <em>Coastal Engineering 1978</em> (Proceedings of the 16th International Conference on Coastal Engineering), cap. 32, 569-587.</li>
+  <li>Bosboom, J. y Stive, M. J. F. (2023). <em>Coastal Dynamics</em>, versión 1.2. TU Delft Open. Se citan las páginas impresas.</li>
+  <li>Grant, W. D. y Madsen, O. S. (1979). Combined wave and current interaction with a rough bottom. <em>Journal of Geophysical Research</em> 84(C4), 1797-1808.</li>
+  <li>Jonsson, I. G. (1966). Wave boundary layers and friction factors. <em>Coastal Engineering 1966</em> (Proceedings of the 10th International Conference on Coastal Engineering), cap. 10, 127-148.</li>
+  <li>Longuet-Higgins, M. S. y Stewart, R. W. (1964). Radiation stresses in water waves; a physical discussion, with applications. <em>Deep-Sea Research</em> 11, 529-562.</li>
+  <li>Soulsby, R. (1997). <em>Dynamics of Marine Sands</em>. Thomas Telford, Londres.</li>
+</ul>
+<p class="nota">Citados por otras fuentes, sin consulta directa: Miche (1944), Longuet-Higgins (1953), Saville (1961), Battjes (1974), Swart (1974) y Nielsen (1992) en lo que se cita a través de Soulsby. La fórmula de Nielsen (1992) se toma tal como la reproduce Soulsby.</p>
+
+<div class="pie-mod"><a href="m02-capa-limite.html">← 02 · La capa límite turbulenta y la ley de la pared</a><a href="m04-umbral.html">04 · El inicio del movimiento →</a></div>
+</main>
+</div>
+</body>
+</html>

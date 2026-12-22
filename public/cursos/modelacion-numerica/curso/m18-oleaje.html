@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18 · Oleaje espectral · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">18 · Oleaje espectral</div>
+  <ol>
+    <li><a href="#intro">Modelar olas sin seguir olas</a></li>
+    <li><a href="#espectro">El espectro de oleaje</a></li>
+    <li><a href="#accion">El balance de acción</a></li>
+    <li><a href="#refraccion">Asomeramiento y refracción</a></li>
+    <li><a href="#practica">Práctica: olas oblicuas sobre una playa</a></li>
+    <li><a href="#discretizacion">Dificultades de discretizar el espectro</a></li>
+    <li><a href="#modelos">Fase promediada o fase resuelta</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 18</span><h1 id="intro">Oleaje espectral</h1></div>
+
+<p class="lead">Una ola de 8 s mide 100 m en agua profunda. Seguir cada cresta en una costa de 50 km pediría celdas de pocos metros y pasos de fracciones de segundo. Los modelos de oleaje regionales hacen otra cosa: no calculan la superficie del mar, sino cómo se reparte su energía entre períodos y direcciones, y transportan ese reparto. Este módulo construye un modelo de ese tipo para una playa, lo comprueba con la ley de Snel y obtiene de él las fuerzas que mueven el agua y el sedimento.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Leer un espectro de oleaje y obtener de él la altura significativa.</li>
+  <li>Escribir la ecuación de balance de acción y decir qué representa cada término.</li>
+  <li>Resolver la refracción como una advección en el espacio de direcciones.</li>
+  <li>Calcular el rompimiento, la sobreelevación media en la orilla y el esfuerzo a lo largo de la costa.</li>
+  <li>Distinguir los modelos de fase promediada de los que resuelven la fase, y elegir entre ellos.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m07-adveccion.html">07</a> (advección y limitadores) y <a href="m16-ondas.html">16</a>. El efecto del oleaje sobre el sedimento se estudia en <em>Transporte de sedimentos y dinámica costera</em>.</p>
+</div>
+
+<h2 id="espectro">El espectro de oleaje</h2>
+<p>En un punto del mar, la superficie es una suma de muchas ondas con fases al azar. El <strong>espectro</strong> \(E(f, \theta)\) dice cuánta varianza de la superficie aporta cada frecuencia y cada dirección. Su integral \(m_0\) es la varianza total, y la altura significativa es \(H_s = 4\sqrt{m_0}\). La energía por unidad de área es \(\rho g m_0\).</p>
+<p>La forma más usada para un mar en crecimiento es la de JONSWAP (Holthuijsen, 2007, ec. 6.3.15, p. 160). El bloque la discretiza como lo haría un modelo, con frecuencias en progresión geométrica y sectores de dirección.</p>
+
+<div class="py" data-titulo="espectro JONSWAP discreto y su altura significativa"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+def jonswap(f, Hs, Tp, gam=3.3):
+    fp = 1/Tp; s = np.where(f <= fp, 0.07, 0.09); E = f**-5.0*np.exp(-1.25*(f/fp)**-4.0)*gam**np.exp(-0.5*((f/fp - 1)/s)**2)
+    ff = np.linspace(0.3*fp, 10*fp, 20000); ss = np.where(ff <= fp, 0.07, 0.09)
+    m0 = np.sum(ff**-5.0*np.exp(-1.25*(ff/fp)**-4.0)*gam**np.exp(-0.5*((ff/fp - 1)/ss)**2))*(ff[1] - ff[0]); return E*Hs**2/16/m0     # escalado a la Hs pedida
+def direccional(th, th0, disp): D = np.exp(-0.5*((th - th0)/disp)**2); return D/(D.sum()*(th[1] - th[0]))
+print("  frecuencias   razón    direcciones    Hs = 4√m0 (m)    incógnitas en 200 x 200 celdas")
+for nf, nt in ((12, 18), (25, 36), (40, 72)):
+    f = np.geomspace(0.04, 0.6, nf); df = np.gradient(f); th = np.radians(np.arange(nt)*360/nt - 180)
+    E = jonswap(f, 2.0, 8.0)[:, None]*direccional(th, 0.0, np.radians(20))[None, :]
+    print(f"     {nf:3d}        {f[1]/f[0]:.2f}        {nt:3d}           {4*np.sqrt(np.sum(E*df[:, None])*(th[1] - th[0])):.3f}            {nf*nt*200*200/1e6:6.1f} millones")
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.2)); ax[0].plot(f, jonswap(f, 2, 8), "o-", ms=3); ax[0].set_xlabel("f (Hz)"); ax[0].set_ylabel("E (m²/Hz)")
+p = ax[1].pcolormesh(np.degrees(th), f, E, shading="nearest"); ax[1].set_ylim(0.04, 0.3); ax[1].set_xlabel("dirección (°)"); ax[1].set_ylabel("f (Hz)"); plt.colorbar(p, ax=ax[1]); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>La resolución intermedia, habitual en los modelos operacionales, recupera la altura con un error del 0.5 %. La gruesa pierde un 4 %, porque el pico es estrecho y cae entre dos frecuencias. La última columna explica el costo: cada celda de la malla lleva cientos de incógnitas. Un modelo de oleaje es bidimensional en el mapa y tetradimensional en la memoria.</p>
+
+<h2 id="accion">El balance de acción</h2>
+<p>Sin corrientes, lo que se conserva al propagarse es la energía. Con corrientes, las olas intercambian energía con el flujo, y la cantidad conservada es la <strong>acción</strong>, \(N = E/\sigma\), donde \(\sigma\) es la frecuencia medida por quien se mueve con el agua (Holthuijsen, 2007, pp. 221 y 261). Su ecuación es</p>
+$$\frac{\partial N}{\partial t} + \frac{\partial (c_xN)}{\partial x} + \frac{\partial (c_yN)}{\partial y} + \frac{\partial (c_\sigma N)}{\partial\sigma} + \frac{\partial (c_\theta N)}{\partial\theta} = \frac{S}{\sigma}.$$
+<p>Es una advección en cuatro dimensiones. Los dos primeros términos mueven la energía con la velocidad de grupo; el tercero cambia la frecuencia por efecto de la corriente; el cuarto, la dirección. No hay más ecuaciones: la física está en las velocidades y en los términos fuente:</p>
+<ul>
+  <li><strong>Viento.</strong> Transfiere energía cerca del pico del espectro y en las frecuencias medias.</li>
+  <li><strong>Interacciones no lineales.</strong> Entre cuatro ondas en agua profunda: redistribuyen la energía y desplazan el pico hacia períodos más largos. Entre tres en agua somera: crean armónicos. No crean ni destruyen energía.</li>
+  <li><strong>Disipación.</strong> Por crestas que rompen en alta mar, por fricción con el fondo y por rompimiento inducido por la profundidad.</li>
+</ul>
+
+<h2 id="refraccion">Asomeramiento y refracción</h2>
+<p>La relación de dispersión \(\sigma^2 = gk\tanh kh\) fija el número de onda en cada profundidad. De ella salen la celeridad \(c = \sigma/k\) y la velocidad de grupo \(c_g = nc\), con \(n = \tfrac12\left(1 + 2kh/\sinh 2kh\right)\). La parte de la ola que está en agua más honda avanza más deprisa, y la cresta gira hacia la zona de menor celeridad (p. 202). Sobre una playa recta con la profundidad disminuyendo en \(x\),</p>
+$$c_\theta = \frac{c_g}{c}\,\sin\theta\,\frac{\partial c}{\partial x}.$$
+<p>Si no hay pérdidas, la solución es conocida: \(\sin\theta/c\) es constante (ley de Snel) y el flujo de energía \(E c_g\cos\theta\) también. Es la prueba de verificación.</p>
+
+<div class="demo" id="demo-snel">
+  <div class="t">Altura y dirección de una ola al acercarse a la costa</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>período (s) <input type="range" id="ds-t" min="3" max="18" step="0.5" value="8"> <span id="ds-t-v"></span></label>
+    <label>dirección en agua profunda (°) <input type="range" id="ds-a" min="0" max="75" step="1" value="45"> <span id="ds-a-v"></span></label>
+    <label>altura en agua profunda (m) <input type="range" id="ds-h" min="0.3" max="4" step="0.1" value="1.5"> <span id="ds-h-v"></span></label>
+  </div>
+  <div class="lect" id="ds-lect"></div>
+</div>
+
+<h2 id="practica">Práctica: olas oblicuas sobre una playa</h2>
+<p>En régimen estacionario y con la costa uniforme en \(y\), la ecuación se reduce a dos dimensiones, \(x\) y \(\theta\):</p>
+$$\frac{\partial}{\partial x}\left(c_g\cos\theta\,E\right) + \frac{\partial}{\partial\theta}\left(c_\theta E\right) = S.$$
+<p>Como la energía solo avanza hacia la costa, \(x\) hace el papel del tiempo y se resuelve marchando, sector a sector. Es la idea de los barridos de SWAN (documentación técnica, sec. 3.5, p. 85). En \(\theta\) se usa un esquema a contracorriente, con limitador o sin él.</p>
+
+<div class="py" data-titulo="balance de acción estacionario sobre una playa: verificación con la ley de Snel"><textarea>
+import numpy as np
+g = 9.81
+def numero_onda(w, h):
+    """k de w² = g k tanh(k h), por Newton"""
+    k = w*w/g/np.sqrt(np.tanh(w*w*h/g))
+    for _ in range(20): q = np.minimum(k*h, 300); k = k - (g*k*np.tanh(q) - w*w)/(g*(np.tanh(q) + q/np.cosh(q)**2))
+    return k
+def n_grupo(k, h): q = np.minimum(2*k*h, 600); return 0.5*(1 + q/np.sinh(q))
+def fraccion_rota(B):
+    """Q de Battjes y Janssen: 1 - Q = -B² ln Q, por bisección"""
+    if B >= 1: return 1.0
+    if B < 0.2: return 0.0
+    a, b = 1e-12, 1 - 1e-9
+    b = min(b, B*B)                                                      # la raíz buscada está a la izquierda del máximo de Q - B² ln Q
+    for _ in range(50): m = (a + b)/2; a, b = (m, b) if 1 - m + B*B*np.log(m) < 0 else (a, m)
+    return (a + b)/2
+
+def playa(Hs=2.0, T=8.0, dir0=30.0, disp=15.0, h0=10.0, pend=0.02, nx=600, nth=90, limitador=True, rompe=True, gamma=0.73, hfin=0.2):
+    w = 2*np.pi/T; x = np.linspace(0, (h0 - hfin)/pend, nx + 1); h = h0 - pend*x; dx = x[1]
+    k = numero_onda(w, h); c = w/k; n = n_grupo(k, h); cg = n*c; dc = np.gradient(c, x)
+    borde = np.radians(np.linspace(-90, 90, nth + 1)); th = (borde[1:] + borde[:-1])/2; dth = th[1] - th[0]
+    D = np.exp(-0.5*((th - np.radians(dir0))/np.radians(disp))**2); F = cg[0]*np.cos(th)*D/(D.sum()*dth)*Hs**2/16      # flujo de energía por sector
+    sal = np.zeros((6, nx + 1))
+    for i in range(nx + 1):
+        E = F/(cg[i]*np.cos(th)); m0 = E.sum()*dth; Q = 0.0; Dis = 0.0
+        if rompe: Hm = gamma*h[i]; Q = fraccion_rota(np.sqrt(8*m0)/Hm); Dis = 0.25*Q/T*Hm**2                           # dividida por ρg
+        sal[:, i] = (4*np.sqrt(m0), np.degrees(np.sum(E*th)/E.sum()), Q, np.sum(((1 + np.cos(th)**2)*n[i] - 0.5)*E)*dth, np.sum(n[i]*np.sin(th)*np.cos(th)*E)*dth, Dis)
+        if i == nx: break
+        ct = cg[i]/c[i]*np.sin(borde)*dc[i]; a, b = np.diff(np.r_[0, E]), np.diff(np.r_[E, 0])
+        s = np.where(a*b > 0, 2*a*b/(a + b + 1e-300), 0) if limitador else 0*E                                       # Van Leer
+        fl = np.where(ct > 0, ct*np.r_[0, E + s/2], ct*np.r_[E - s/2, 0]); fl[0] = fl[-1] = 0
+        F = np.maximum(F - dx*(np.diff(fl)/dth + Dis*E/m0), 0)
+    return dict(x=x, h=h, k=k, **dict(zip(("Hs", "dir", "Q", "Sxx", "Sxy", "Dis"), sal)))                             # S/(ρg)
+
+def snel(Hs, T, dir0, h0, h):
+    w = 2*np.pi/T; k0, k = numero_onda(w, h0), numero_onda(w, h); s0 = np.sin(np.radians(dir0)); s = s0*k0/k
+    return Hs*np.sqrt(n_grupo(k0, h0)/k0/(n_grupo(k, h)/k)*np.sqrt((1 - s0**2)/(1 - s**2))), np.degrees(np.arcsin(s))
+print("tren de olas casi unidireccional, 2 m, 8 s, 30° a 10 m de profundidad; sin rompimiento, valores a 2 m")
+H, a = snel(2, 8, 30, 10, 2.0); print(f"  solución de Snel:                       Hs = {H:.3f} m   dirección = {a:.2f}°")
+for nth in (36, 90, 180):
+    for lim in (False, True):
+        r = playa(disp=4.0, nth=nth, limitador=lim, rompe=False); i = abs(r["h"] - 2).argmin()
+        print(f"  sectores de {180/nth:.0f}°, {'con' if lim else 'sin'} limitador:           Hs = {r['Hs'][i]:.3f} m   dirección = {r['dir'][i]:.2f}°")
+</textarea></div>
+<p>La altura sale bien en todos los casos; la dirección es más exigente. Con sectores de 5° y sin limitador, la difusión numérica en \(\theta\) frena el giro y la ola llega con 1.2° de más. Con limitador y sectores de 2°, el error es de 0.05°. No es un detalle: el transporte de arena a lo largo de la costa depende de ese ángulo, y cerca de la orilla un grado es una parte apreciable del total.</p>
+
+<p>Ahora con un espectro direccional realista y con rompimiento. El modelo de Battjes y Janssen (Holthuijsen, 2007, ecs. 8.4.20-8.4.25, pp. 281-282) trata cada ola rota como un salto hidráulico y supone que ninguna supera \(H_{max} = \gamma h\), con \(\gamma\) alrededor de 0.73. La fracción \(Q_b\) de olas que rompen crece al disminuir la profundidad, y la disipación es \(\tfrac14 Q_b f_0H_{max}^2\).</p>
+<p>Al romper, las olas dejan de transportar cantidad de movimiento y se la entregan al agua. Ese transporte es el <strong>tensor de radiación</strong> (ec. 7.4.15, p. 232):</p>
+$$S_{xx} = \left(n - \tfrac12 + n\cos^2\theta\right)E,\qquad S_{xy} = n\cos\theta\sin\theta\,E.$$
+<p>El gradiente de \(S_{xx}\) se equilibra con una pendiente del nivel medio, \(d\bar\eta/dx = -\tfrac{1}{g h}\,dS_{xx}/dx\) (ec. 7.4.21), y el de \(S_{xy}\) empuja una corriente a lo largo de la playa.</p>
+
+<div class="py" data-titulo="rompimiento, nivel medio y fuerza a lo largo de la costa"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+r = playa(); x, h = r["x"], r["h"]; dx = x[1]                                              # playa() del bloque anterior
+eta = np.zeros_like(h); k0 = r["k"][0]; eta[0] = -0.5*(r["Hs"][0]**2/8)*k0/np.sinh(2*k0*h[0])        # descenso inicial (ec. 7.4.22), con a² = Hrms²/4 = Hs²/8
+for i in range(len(x) - 1): eta[i+1] = eta[i] - (r["Sxx"][i+1] - r["Sxx"][i])/((h[i] + h[i+1])/2 + eta[i])
+Fy = -1025*9.81*np.gradient(r["Sxy"], x)
+print("  h (m)    Hs (m)   Hs/h   dirección (°)    Qb     nivel medio (cm)    S_xy/(ρg) (m²)    fuerza en y (N/m²)")
+for q in (10, 6, 4, 3, 2, 1, 0.5): i = abs(h - q).argmin(); print(f"  {h[i]:4.1f}     {r['Hs'][i]:.2f}     {r['Hs'][i]/h[i]:.2f}     {r['dir'][i]:5.1f}        {r['Q'][i]:.3f}      {100*eta[i]:6.1f}            {r['Sxy'][i]:.4f}            {Fy[i]:5.2f}")
+sin = playa(rompe=False); fuera = h > 1; print(f"sin rompimiento, S_xy varía entre {sin['Sxy'][fuera].min():.4f} y {sin['Sxy'][fuera].max():.4f} m²")
+print("sensibilidad a γ: Hs a 2 m de profundidad  " + "   ".join(f"γ = {gm}: {playa(gamma=gm)['Hs'][abs(h - 2).argmin()]:.2f} m" for gm in (0.6, 0.73, 0.83)))
+fig, ax = plt.subplots(1, 3, figsize=(12, 3.2)); ax[0].plot(x, r["Hs"], label="con rompimiento"); ax[0].plot(x, sin["Hs"], "--", label="sin"); ax[0].set_ylim(0, 4); ax[0].set_ylabel("Hs (m)"); ax[0].legend()
+ax[1].plot(x, 100*eta); ax[1].set_ylabel("nivel medio (cm)"); ax[2].plot(x, Fy); ax[2].set_ylabel("fuerza a lo largo de la costa (N/m²)")
+for a in ax: a.set_xlabel("x (m)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Las olas empiezan a romper hacia los 4 m de profundidad, y desde ahí la altura queda ligada al fondo. El nivel medio baja unos centímetros antes del rompimiento y sube 15 cm cerca de la orilla. La fuerza a lo largo de la costa aparece solo donde las olas rompen: sin disipación, \(S_{xy}\) es constante, y la columna lo confirma con un 0.7 % de variación. Esa fuerza es la que genera la corriente litoral que transporta la arena.</p>
+<p>La última línea mide la incertidumbre del modelo de rompimiento. Cambiar \(\gamma\) entre 0.6 y 0.83, el intervalo que recoge Holthuijsen (p. 282), cambia la altura a 2 m de profundidad en un 35 %. En la zona de rompientes, este parámetro pesa más que cualquier error numérico de la tabla anterior.</p>
+
+<h2 id="discretizacion">Dificultades de discretizar el espectro</h2>
+<p>Al repartir la energía en sectores, todo el oleaje de un sector viaja en la misma dirección. Lejos de una tormenta, los sectores se separan y aparecen manchas donde debería haber un campo continuo. Es el <strong>efecto rociador</strong> (<em>garden-sprinkler effect</em>; Holthuijsen, 2007, p. 176). Un esquema de primer orden lo oculta con su difusión; uno más exacto lo deja ver.</p>
+
+<div class="py" data-titulo="efecto rociador: oleaje de una tormenta después de tres días"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+def campo(ntheta, nf, dias=3, radio=200.0):
+    """altura del oleaje de una tormenta gaussiana (radio en km) propagado exactamente, sector a sector"""
+    x = np.linspace(-500, 3500, 101); X, Y = np.meshgrid(x, np.linspace(-1800, 1800, 91), indexing="ij"); E = 0*X
+    bt = np.radians(np.linspace(-90, 90, ntheta + 1)); th = (bt[1:] + bt[:-1])/2; bf = np.linspace(0.06, 0.12, nf + 1); f = (bf[1:] + bf[:-1])/2
+    for fi in f:
+        cg = 9.81/(4*np.pi*fi)*86.4*dias                                                          # km recorridos
+        for t in th: E += np.cos(t)**4*np.exp(-((X - cg*np.cos(t))**2 + (Y - cg*np.sin(t))**2)/radio**2)*(th[1] - th[0])*(f[1] - f[0])
+    return X, Y, np.sqrt(E)
+casos = [(18, 6), (36, 12), (90, 40)]; res = [campo(*c) for c in casos]; X, Y, fino = res[-1]; dentro = fino > 0.3*fino.max()
+print("sectores   frecuencias   error medio de Hs frente a la discretización fina")
+fig, ax = plt.subplots(1, 3, figsize=(12, 3.4))
+for a, (nt, nf), (_, _, H) in zip(ax, casos, res):
+    print(f"  {180/nt:4.0f}°       {nf:3d}            {100*np.sqrt(np.mean((H[dentro]/fino[dentro] - 1)**2)):5.1f} %"); a.contourf(X, Y, H, 14); a.set_title(f"sectores de {180/nt:.0f}°, {nf} frecuencias"); a.set_xlabel("km")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Con sectores de 10° y 6 frecuencias, el campo se rompe en manchas y la altura se equivoca en promedio un 14 %. Con sectores de 5° y 12 frecuencias, el error baja al 1 %. Como aquí cada sector se propaga de forma exacta, todo el error viene de repartir el espectro en pocas partes, y refinar la malla espacial no lo corregiría. El efecto crece con la distancia recorrida: importa en el océano y casi nada en los pocos kilómetros de una aplicación costera.</p>
+<p>La otra dificultad es el paso de tiempo. En un esquema explícito, la energía no puede avanzar más de una celda por paso (Holthuijsen, p. 287). Con celdas de 50 km, son decenas de minutos; con las de 50 m de una costa, unos segundos. Por eso WAVEWATCH III, pensado para el océano, puede usar esquemas explícitos, y SWAN, pensado para la costa, usa esquemas implícitos con barridos.</p>
+
+<h2 id="modelos">Fase promediada o fase resuelta</h2>
+<table class="tabla">
+<tr><th></th><th>Fase promediada</th><th>Fase resuelta</th></tr>
+<tr><td>Incógnita</td><td>espectro de energía o de acción</td><td>superficie libre y velocidad de cada ola</td></tr>
+<tr><td>Ejemplos</td><td>SWAN, WAVEWATCH III</td><td>modelos de Boussinesq, no hidrostáticos</td></tr>
+<tr><td>Tamaño de celda</td><td>decenas de metros a decenas de kilómetros</td><td>una fracción de la longitud de onda</td></tr>
+<tr><td>Representa bien</td><td>generación por viento, refracción, disipación</td><td>difracción, reflexión, resonancia de puertos, ascenso en la playa</td></tr>
+<tr><td>No representa</td><td>la fase: ni difracción ni reflexión coherente, salvo aproximaciones</td><td>dominios grandes ni, en general, la generación por viento</td></tr>
+</table>
+<div class="nota"><strong>Una regla práctica.</strong> Si la pregunta es cuánta energía llega a una costa, fase promediada. Si es qué hace el agua dentro de un puerto o en la cara de la playa, fase resuelta. En morfodinámica se usa casi siempre la primera, y las asimetrías de cada ola, que mueven arena hacia la costa, se parametrizan.</div>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Olas contra corriente</span>
+<p>Un tren de 6 s y 1 m entra en un canal de 8 m de profundidad con una corriente opuesta. En régimen estacionario se conservan la frecuencia absoluta, \(\omega = \sigma + kU\), y el flujo de acción, \((c_g + U)E/\sigma\). Calcula la altura con corrientes de 0.5, 1, 2 y 3 m/s. ¿Qué ocurre con la más fuerte?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import numpy as np
+g, h, w = 9.81, 8.0, 2*np.pi/6
+k = np.linspace(1e-3, 3, 300001); s = np.sqrt(g*k*np.tanh(k*h)); cg = np.gradient(s, k)
+i0 = abs(s - w).argmin()
+for U in (0, -0.5, -1, -2, -3):
+    abs_ = s + k*U; subida = np.where((np.diff(np.sign(abs_ - w)) > 0))[0]                       # primera raíz: onda que avanza contra la corriente
+    if len(subida) == 0: print(f"U = {U:4.1f} m/s: la frecuencia absoluta máxima es {abs_[:200000].max():.2f} < {w:.2f} rad/s; la ola no puede propagarse"); continue
+    i = subida[0]; H = np.sqrt(cg[i0]/s[i0]*s[i]/(cg[i] + U)); print(f"U = {U:4.1f} m/s: longitud {2*np.pi/k[i]:5.1f} m, altura {H:.2f} m, pendiente H/L = {H*k[i]/2/np.pi:.3f}")
+</textarea></div>
+<p>La corriente opuesta acorta y levanta la ola. Con 2 m/s, la altura se multiplica por 2.4 y la pendiente llega a 0.098: una ola así está cerca de romper. Con 3 m/s no hay solución. La velocidad de grupo no alcanza a remontar la corriente, y la ola queda bloqueada. Es lo que ocurre en las desembocaduras y en las bocas de marea durante la vaciante, y la razón de que en esos lugares haga falta acoplar el modelo de oleaje con el de corrientes.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · El nivel medio en la orilla</span>
+<p>Si en la zona de rompientes \(H = \gamma h\) y las olas llegan de frente, deduce que la pendiente del nivel medio es proporcional a la del fondo, con factor \(K = \tfrac38\gamma^2/(1 + \tfrac38\gamma^2)\). ¿Qué fracción de la profundidad de rompimiento representa la sobreelevación en la orilla para \(\gamma = 0.8\)?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import sympy as sp
+x, gam = sp.symbols("x gamma", positive=True); d, e = sp.Function("d")(x), sp.Function("eta")(x)
+H = gam*(d + e); Sxx = sp.Rational(3, 2)*H**2/8                               # agua somera: n = 1; dividida por ρg
+sol = sp.solve(sp.Eq(sp.diff(e, x), -sp.diff(Sxx, x)/(d + e)), sp.diff(e, x))[0]; K = -sp.simplify(sol/sp.diff(d, x)); print("K =", sp.factor(K))
+# desde el rompimiento, con descenso previo -γ² d_b/16, hasta donde d + η = 0
+db, eo = sp.symbols("d_b eta_o"); eb = -gam**2*db/16
+orilla = sp.solve(sp.Eq(eo, eb + K*(db + eo)), eo)[0]; print("sobreelevación en la orilla / d_b =", sp.simplify(orilla/db), "=", sp.N(orilla.subs({gam: 0.8, db: 1}), 3), "con γ = 0.8")
+</textarea></div>
+<p>La sobreelevación es un 19 % de la profundidad de rompimiento. Con olas que rompen a 4 m de profundidad, serían unos 75 cm. El cálculo de la práctica da menos porque el oleaje es irregular: cada ola rompe a una profundidad distinta y el empuje se reparte.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Holthuijsen, L. H. (2007). <em>Waves in Oceanic and Coastal Waters</em>. Cambridge University Press. Caps. 6 a 9.</li>
+  <li>Longuet-Higgins, M. S. y Stewart, R. W. (1964). Radiation stresses in water waves; a physical discussion, with applications. <em>Deep-Sea Research</em>, 11, 529-562.</li>
+  <li>SWAN team. <em>SWAN Scientific and Technical Documentation</em>. Delft University of Technology.</li>
+</ul>
+
+<div class="pie-mod"><a href="m17-mareas.html">← 17 · Mareas y aguas someras</a><a href="m19-circulacion.html">19 · Circulación costera 3D →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-snel canvas'), id = (s) => document.getElementById(s), g = 9.81;
+  function onda(w, h) { let k = w * w / g / Math.sqrt(Math.tanh(w * w * h / g)); for (let i = 0; i < 20; i++) { const q = Math.min(k * h, 300); k -= (g * k * Math.tanh(q) - w * w) / (g * (Math.tanh(q) + q / Math.cosh(q) ** 2)); } const q = Math.min(2 * k * h, 600); return { k, n: 0.5 * (1 + q / Math.sinh(q)) }; }
+  function dibujar() {
+    const T = +id('ds-t').value, a0 = +id('ds-a').value * Math.PI / 180, H0 = +id('ds-h').value, w = 2 * Math.PI / T;
+    id('ds-t-v').textContent = T; id('ds-a-v').textContent = +id('ds-a').value; id('ds-h-v').textContent = H0.toFixed(1);
+    const x = [], H = [], A = [], M = []; let hb = null, ab = 0, Hb = 0;
+    for (let i = 0; i <= 300; i++) {
+      const h = 30 * (1 - i / 301) + 0.02, o = onda(w, h), k0 = w * w / g, s = Math.sin(a0) * k0 / o.k, ang = Math.asin(s);
+      let alt = H0 * Math.sqrt(0.5 / k0 / (o.n / o.k) * Math.cos(a0) / Math.cos(ang)); const lim = 0.73 * h;
+      if (alt > lim && hb === null) { hb = h; ab = ang * 180 / Math.PI; Hb = alt; } if (hb !== null) alt = Math.min(alt, lim);
+      x.push(-h); H.push(alt); A.push(ang * 180 / Math.PI / 20); M.push(Math.min(lim, 99));
+    }
+    const tope = Math.max(3.2, 1.25 * Math.max(...H), Math.min(4, 1.15 * Math.max(...A)));
+    Curso.graf(cv, [{ x, y: H, nombre: 'altura (m)', color: 0, ancho: 2.3 }, { x, y: A, nombre: 'dirección / 20 (°)', color: 1, ancho: 2 }, { x, y: M, nombre: '0.73 h', color: 2, ancho: 1.2, guiones: [5, 4] }], { xlim: [-30, 0], ylim: [0, tope], xlab: 'fondo (m)', ylab: '' });
+    id('ds-lect').textContent = `longitud en agua profunda ${(g * T * T / 2 / Math.PI).toFixed(0)} m · rompe a ${hb.toFixed(1)} m de profundidad con ${Hb.toFixed(2)} m de altura y ${ab.toFixed(0)}° de dirección`;
+  }
+  ['ds-t', 'ds-a', 'ds-h'].forEach((s) => id(s).addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

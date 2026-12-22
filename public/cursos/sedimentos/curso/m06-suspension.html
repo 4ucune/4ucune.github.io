@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 · El sedimento en suspensión · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">06 · El sedimento en suspensión</div>
+  <ol>
+    <li><a href="#intro">Qué es la carga en suspensión</a></li>
+    <li><a href="#inicio">¿Cuándo empieza la suspensión?</a></li>
+    <li><a href="#balance">El balance entre caída y mezcla</a></li>
+    <li><a href="#rouse">El perfil de Rouse</a></li>
+    <li><a href="#beta">El sedimento no se mezcla como el agua</a></li>
+    <li><a href="#referencia">La concentración de referencia</a></li>
+    <li><a href="#arrastre">Arrastre desde el fondo y desequilibrio</a></li>
+    <li><a href="#estratificacion">Estratificación por sedimento</a></li>
+    <li><a href="#carga">El caudal en suspensión</a></li>
+    <li><a href="#olas">Suspensión bajo olas</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 06</span><h1 id="intro">El sedimento en suspensión</h1></div>
+
+<p class="lead">Cuando la corriente es fuerte o el grano fino, los granos dejan de rodar y saltar junto al lecho y suben a la columna de agua, donde la turbulencia los sostiene contra la gravedad. Esa es la <strong>carga en suspensión</strong>. En las arenas finas de un estuario o de una playa con oleaje suele superar a la carga de fondo. Este módulo deduce el perfil vertical de la concentración a partir del equilibrio entre la caída de los granos y la mezcla turbulenta, discute las hipótesis que hay detrás (la viscosidad parabólica del módulo 02, el factor \(\beta\), la amortiguación de la turbulencia) y muestra por qué la pieza más incierta es la condición de borde: la concentración junto al lecho.</p>
+
+<div class="caja"><span class="t">Definiciones</span>
+<p>En la carga de fondo, el peso de los granos lo soportan los contactos con otros granos; en la suspensión, lo soporta la turbulencia (módulo 05). La frontera entre las dos es convencional: Einstein la ponía a 2 diámetros del lecho, y van Rijn, en el nivel de referencia \(a\), por debajo del cual todo cuenta como carga de fondo (van Rijn, 1984b, ec. 35, p. 1627).</p>
+<p>Para la concentración \(c\) se usa el volumen de granos por volumen de mezcla (adimensional). Para pasar a masa por volumen se multiplica por \(\rho_s\): con cuarzo, \(c = 10^{-4}\) equivale a 0.265 kg/m³. Soulsby (1997, p. 139) aclara que los perfiles valen igual en volumen o en masa, siempre que \(c\) y la concentración de referencia estén en las mismas unidades.</p>
+</div>
+
+<h2 id="inicio">¿Cuándo empieza la suspensión?</h2>
+<p>Bagnold (1966) razonó que un grano permanece en suspensión solo si las componentes verticales de los remolinos superan su velocidad de caída. Si la intensidad turbulenta vertical cerca del lecho es del orden de \(u_*\), el criterio queda (citado por van Rijn, 1984b, ecs. 4-5, p. 1614)</p>
+$$\frac{u_{*,crs}}{w_s} = 1.$$
+<p>Engelund propuso un valor más bajo, \(u_{*,crs}/w_s = 0.25\), con un análisis de estabilidad que van Rijn califica de tosco (ec. 7, p. 1614). El propio van Rijn ajustó sus observaciones en el Laboratorio de Hidráulica de Delft, donde registró el momento en que aparecían "estallidos" de granos lanzados hacia arriba con saltos de unos 100 diámetros (ecs. 8-9, p. 1615):</p>
+$$\frac{u_{*,crs}}{w_s} = \frac{4}{D_*} \quad (1 \lt D_* \le 10), \qquad \frac{u_{*,crs}}{w_s} = 0.4 \quad (D_* \gt 10).$$
+<p>Su interpretación es que el criterio de Bagnold marca el límite superior, cuando ya se forma un perfil de concentración, y el suyo una etapa intermedia, con estallidos locales (p. 1615). La práctica compara los tres criterios con el umbral de movimiento del módulo 04. El resultado es instructivo: para limos y arenas muy finas (\(d \lesssim 0.1\) mm), el umbral de suspensión de van Rijn está por debajo del de movimiento, de modo que <em>el grano que se mueve ya está en suspensión</em>; para arena gruesa hace falta una velocidad de corte de casi el doble de la del umbral de movimiento (un esfuerzo casi cuatro veces mayor), y por eso la grava viaja casi solo como carga de fondo.</p>
+
+<h2 id="balance">El balance entre caída y mezcla</h2>
+<p>Fredsøe y Deigaard (1992, pp. 228-229) deducen el balance con la teoría de la longitud de mezcla, la misma del módulo 02. Un remolino lleva agua desde un nivel \(z - l/2\) hasta \(z + l/2\) con una velocidad vertical del orden de la fluctuación \(w'\). El agua que sube carga sedimento con la concentración de abajo, \(c - \tfrac12 l\,dc/dz\); la que baja, con la de arriba, \(c + \tfrac12 l\,dc/dz\). Además, los granos caen respecto del agua con \(w_s\). Si el flujo neto de sedimento a través de un plano horizontal es nulo, como en un flujo permanente y uniforme, queda</p>
+$$w_s\,c + \varepsilon_s\,\frac{dc}{dz} = 0, \qquad \varepsilon_s \sim \tfrac12\,w' l.$$
+<p>Es la ecuación del equilibrio de la suspensión (Soulsby, 1997, ec. 104, p. 137; van Rijn, 1984b, ec. 10, p. 1615). Su lectura es directa: el primer término es el flujo hacia abajo por la caída; el segundo, el flujo hacia arriba por difusión turbulenta, proporcional al gradiente de concentración y a una <strong>difusividad del sedimento</strong> \(\varepsilon_s\). El signo exige que la concentración disminuya con la altura.</p>
+<p>Para concentraciones altas, van Rijn escribe \((1 - c)\,c\,w_{s,m}\) en el primer término: cuando un volumen de granos baja, el mismo volumen de mezcla tiene que subir (Fredsøe y Deigaard, 1992, ec. 8.14, p. 231), y además la velocidad de caída se reduce por la sedimentación obstaculizada, \(w_{s,m} = (1 - c)^4 w_s\) (van Rijn, 1984b, ec. 14, p. 1616; módulo 01). Con \(c \lt 10^{-3}\), lo habitual fuera del fondo, las dos correcciones son despreciables.</p>
+<p>Todo el problema se reduce a elegir \(\varepsilon_s(z)\). La hipótesis más simple es tomarla igual a la viscosidad turbulenta del agua, \(\nu_t\), y la forma de \(\nu_t\) ya la conocemos.</p>
+
+<h2 id="rouse">El perfil de Rouse</h2>
+<p><strong>La difusividad.</strong> En un canal ancho con flujo permanente, el esfuerzo crece linealmente hacia el fondo, \(\tau = \tau_b(1 - z/h)\), y el gradiente de velocidad es el de la ley logarítmica, \(du/dz = u_*/(\kappa z)\). Su cociente es la viscosidad turbulenta parabólica del ejercicio 2 del módulo 02:</p>
+$$\varepsilon_s = \nu_t = \kappa\,u_*\,z\left(1 - \frac{z}{h}\right).$$
+<p><strong>La integración.</strong> Sustituyendo en el balance y separando variables,</p>
+$$\frac{dc}{c} = -\frac{w_s}{\kappa u_*}\,\frac{dz}{z\,(1 - z/h)} = -b\left(\frac{1}{z} + \frac{1}{h - z}\right)dz,$$
+<p>donde se usó la descomposición en fracciones simples \(\dfrac{h}{z(h - z)} = \dfrac1z + \dfrac{1}{h - z}\). Integrando entre un nivel de referencia \(z_a\), donde la concentración vale \(C_a\), y la altura \(z\):</p>
+$$\ln\frac{c}{C_a} = -b\left[\ln\frac{z}{z_a} - \ln\frac{h - z}{h - z_a}\right] \qquad\Longrightarrow\qquad \frac{c(z)}{C_a} = \left[\frac{z}{z_a}\cdot\frac{h - z_a}{h - z}\right]^{-b}.$$
+<p>Es el <strong>perfil de Rouse</strong> (Soulsby, 1997, ec. 107, p. 138; van Rijn, 1984b, ec. 19a, p. 1618), con el <strong>número de Rouse</strong> o parámetro de suspensión (Soulsby, 1997, ec. 105, p. 138)</p>
+$$b = \frac{w_s}{\kappa\,u_*}.$$
+<p>Si en lugar de la parábola se usa una difusividad lineal, \(\varepsilon_s = \kappa u_* z\), válida cerca del fondo, sale la <strong>ley de potencia</strong> \(c/C_a = (z/z_a)^{-b}\) (Soulsby, 1997, ec. 106, p. 138). Las dos coinciden cuando \(z \ll h\).</p>
+<p><strong>Qué dice el número de Rouse.</strong> Toda la forma del perfil depende de \(b\), el cociente entre la tendencia del grano a caer y la capacidad de la turbulencia para levantarlo. Con \(b\) pequeño (grano fino, corriente fuerte) el sedimento está bien mezclado en toda la columna; con \(b \gtrsim 2\) queda pegado al fondo (Soulsby, 1997, fig. 28b, p. 141). Como orden de magnitud, con \(u_* = 5\) cm/s, la arena de 0.2 mm (\(w_s \approx 2.6\) cm/s) tiene \(b \approx 1.3\), y un limo de 0.03 mm (\(w_s \approx 0.07\) cm/s), \(b \approx 0.04\): este último viaja prácticamente mezclado, como un trazador disuelto.</p>
+<p><strong>Un defecto conocido.</strong> La difusividad parabólica se anula en la superficie, y con ella la concentración: el perfil de Rouse predice agua limpia en \(z = h\), al contrario de lo que se observa, sobre todo con olas (Soulsby, 1997, p. 140). Por eso van Rijn usó una distribución <em>parabólica-constante</em>: parabólica en la mitad inferior y constante, igual a \(0.25\,\kappa u_* h\), en la superior (ecs. 16a-b, p. 1616). En la mitad superior el perfil se vuelve exponencial (ec. 19b, p. 1618):</p>
+$$\frac{c}{C_a} = \left[\frac{z_a}{h - z_a}\right]^{b}\exp\!\left[-4b\left(\frac zh - \frac12\right)\right] \qquad \left(\frac zh \ge \frac12\right).$$
+<p>Soulsby recomienda este perfil para corrientes en el mar, porque probablemente es el que mejor se ajusta a los datos (p. 140).</p>
+
+<div class="caja"><span class="t">La historia, de segunda mano</span>
+<p>Hunter Rouse recibió en 1937 la Medalla Norman de la ASCE por su artículo <em>Modern Conceptions of the Mechanics of Fluid Turbulence</em>, escrito para presentar a los ingenieros de su país los avances europeos sobre turbulencia (Ettema, 2006, p. 1250). La gráfica adimensional del perfil, con curvas para distintos valores de \(z = w/(\kappa\sqrt{\tau_0/\rho})\), es la figura 4 de Ettema (2006, p. 1251), tomada de Rouse (1937); y en 1938 Rouse estudió la suspensión en un frasco agitado por rejillas (fig. 5, p. 1251). Fredsøe y Deigaard (1992, p. 229) llaman a la misma ecuación <em>distribución de Vanoni</em> y reservan el nombre de Rouse para el parámetro. Lo que aquí se dice del artículo de 1937 viene de esas fuentes. El libro de texto de Rouse (1946) no deduce el perfil, pero muestra su punto de partida: define la viscosidad turbulenta como el producto del tamaño de los remolinos por la velocidad de fluctuación, señala que esa misma cantidad gobierna la suspensión de material fino, como polvo o limo, y por eso la llama <em>coeficiente de difusión</em> (Rouse, 1946, ecs. 133-134 y fig. 94, pp. 178-179).</p>
+</div>
+
+<div class="demo" id="demo-rouse">
+  <div class="t">Perfiles de concentración: Rouse, ley de potencia y van Rijn</div>
+  <canvas width="700" height="360"></canvas>
+  <div class="ctl">
+    <label>d (mm) <input type="range" id="sr-d" min="-1.5" max="0" step="0.01" value="-0.7"> <span id="sr-d-v"></span></label>
+    <label>u<sub>*</sub> (cm/s) <input type="range" id="sr-u" min="0.5" max="15" step="0.1" value="5"> <span id="sr-u-v"></span></label>
+    <label>z<sub>a</sub>/h <input type="range" id="sr-a" min="-3" max="-1" step="0.05" value="-2"> <span id="sr-a-v"></span></label>
+  </div>
+  <div class="lect" id="sr-lect"></div>
+</div>
+<p class="nota">Cuarzo (\(s = 2.65\)) en agua a 20 °C (\(\nu = 10^{-6}\) m²/s), con \(w_s\) de Soulsby (1997, ec. 102) y \(\kappa = 0.40\). El perfil de van Rijn usa la difusividad parabólica-constante y \(\beta\) de su ec. 22, sin la corrección por estratificación. El eje horizontal es \(c/C_a\) en escala logarítmica. La concentración media es el promedio vertical de \(c/C_a\) entre \(z_a\) y \(h\) con el perfil de Rouse.</p>
+
+<h2 id="beta">El sedimento no se mezcla como el agua</h2>
+<p>La hipótesis \(\varepsilon_s = \nu_t\) no es obvia. Se escribe \(\varepsilon_s = \beta\,\phi\,\varepsilon_f\), donde \(\varepsilon_f\) es la difusividad del agua, \(\beta\) recoge la diferencia entre la mezcla de un grano y la de una "partícula" de fluido, y \(\phi\) la amortiguación de la turbulencia por el propio sedimento (van Rijn, 1984b, ec. 17, p. 1616). El número de Rouse pasa a ser \(Z = w_s/(\beta\kappa u_*)\) (ec. 3, p. 1614).</p>
+<p>Hay argumentos para los dos sentidos. Un grano que cae deja atrás el agua que lo transportaba antes de que esta se mezcle, lo que reduce su difusividad (\(\beta \lt 1\)); en cambio, la fuerza centrífuga de los remolinos lanza al grano, más denso, hacia afuera con más fuerza que al agua, lo que la aumenta (\(\beta \gt 1\)) (Fredsøe y Deigaard, 1992, p. 230; van Rijn, 1984b, p. 1619). Chien comparó los exponentes de perfiles medidos con \(w_s/(\kappa u_*)\) y encontró que este último casi siempre los sobreestimaba, lo que indica \(\beta \gt 1\) (citado por van Rijn, 1984b, p. 1620). Con los datos de Coleman, van Rijn ajustó (ec. 22, p. 1621)</p>
+$$\beta = 1 + 2\left(\frac{w_s}{u_*}\right)^2 \qquad \left(0.1 \lt \frac{w_s}{u_*} \lt 1\right),$$
+<p>que Fredsøe y Deigaard reproducen (ec. 8.13, p. 230) con la advertencia de que la variación de \(\beta\) no está clara. El propio van Rijn la matizó después: al comparar el cociente entre carga en suspensión y transporte total con los datos de Guy y otros, la ec. 22 daba cocientes demasiado altos, y \(\beta = 1\) se ajustaba mucho mejor. Recomendó usar la ec. 22 con \(u_*/w_s \gt 2\) y \(\beta = 1\) justo por encima del inicio de la suspensión (p. 1634), y subrayó que \(\beta\) "no se puede predecir con gran precisión" (conclusión 2, p. 1637).</p>
+<p>La incertidumbre en \(\beta\) importa mucho. Van Rijn resolvió el perfil para \(Z = 1.0\), 1.25 y 1.5, una variación del 20 %, y para niveles de referencia de 0.1, 0.01 y 0.001 \(h\): incluso con \(z_a = 0.01h\), predecir la concentración con un error menor que un factor 2 exige conocer \(Z\) con un error menor del 20 %, "lo que difícilmente es posible" (fig. 4, pp. 1618-1619).</p>
+
+<h2 id="referencia">La concentración de referencia</h2>
+<p>El perfil da la <em>forma</em>; la <em>magnitud</em> la fija \(C_a\) en \(z_a\). Es la condición de borde, y la parte más incierta del cálculo. Hay cuatro criterios para elegir \(z_a\): una fracción de la profundidad, un múltiplo del grano (Einstein usaba \(2d\)), la mitad de la altura de las formas de fondo, o el tope de la capa de saltación (García y Parker, 1991, p. 420). Casi todas las fórmulas tienen la forma \(C_a \propto \tau_s'^{P}\) con \(P\) entre 1 y 15, de modo que dan valores muy distintos para el mismo flujo (ec. 8, p. 416).</p>
+<p>García y Parker (1991) probaron siete fórmulas con un conjunto común de datos de suspensiones en equilibrio. Las dos mejores fueron las de Smith y McLean (1977) y van Rijn (1984b) (Tabla 1, p. 424), que Soulsby recoge así (ecs. 109-110, p. 140):</p>
+$$C_a = \frac{0.00156\,T_s}{1 + 0.0024\,T_s}, \qquad z_a = \frac{26.3\,\tau_{cr}T_s}{\rho g(s - 1)} + \frac{d_{50}}{12} \qquad \text{(Smith y McLean)},$$
+$$C_a = \frac{0.015\,d_{50}\,T_s^{1.5}}{z_a\,D_*^{0.3}}, \qquad z_a = \Delta_s/2,\ \text{mínimo } 0.01h \qquad \text{(van Rijn)},$$
+<p>con \(T_s = (\tau_{0s} - \tau_{cr})/\tau_{cr}\), el exceso relativo del esfuerzo de piel sobre el crítico, y \(\Delta_s\) la altura de las formas de fondo. Ojo con dos detalles. En Smith y McLean, \(z_a\) crece con el esfuerzo: es la altura de la capa de saltación. En van Rijn, el coeficiente 0.015 sale de ajustar perfiles de 20 casos de canal y de campo, con profundidades de 0.1 a 25 m y granos de 180 a 700 µm (ec. 38, p. 1629); la estructura viene de la concentración de carga de fondo de su parte I (ecs. 35-36, p. 1627; módulo 05).</p>
+<p>Una tercera, más reciente, es la de Zyserman y Fredsøe (1994), tal como la da Soulsby (ec. 111, p. 142), con \(z_a = 2d_{50}\):</p>
+$$C_a = \frac{0.331\,(\theta_s - 0.045)^{1.75}}{1 + 0.720\,(\theta_s - 0.045)^{1.75}}.$$
+<p>Como estas fórmulas fijan \(C_a\) a alturas distintas, solo se pueden comparar después de calcular el perfil completo. Soulsby lo hace en su ejemplo 8.2, que se reproduce en la práctica: corriente de 1 m/s en 10 m de profundidad sobre arena de 0.2 mm con rizos. A 1 m sobre el fondo, los tres métodos dan entre 0.06 y 0.12 kg/m³, un factor de 2 (pp. 143-144).</p>
+
+<h2 id="arrastre">Arrastre desde el fondo y desequilibrio</h2>
+<p>La concentración de referencia supone equilibrio: tantos granos suben como bajan. García y Parker (1991) lo escriben como un balance de flujos en \(z = a\). El flujo neto hacia arriba es (ecs. 5-6, p. 415)</p>
+$$F_{za} = w_s\,(E_s - c_a), \qquad w_s E_s = \overline{w'c'}\,\big|_{z=a},$$
+<p>donde \(c_a\) es la concentración junto al fondo, \(w_s c_a\) la tasa de depósito y \(E_s\) un <strong>coeficiente de arrastre</strong> adimensional, que mide el flujo turbulento de sedimento que sale del lecho. En equilibrio, \(F_{za} = 0\) y \(E_s = c_{ae}\) (ec. 7, p. 416). La ventaja de esta forma es que vale también fuera del equilibrio, cuando el flujo se acelera o se frena: es la condición de borde que usan los modelos numéricos (módulo 16).</p>
+<p>Con datos de canal de material uniforme (\(0.70 \lt u_*'/w_s \lt 7.50\), \(3.5 \lt R_p \lt 37\), p. 425), García y Parker buscaron qué combinación de variables agrupaba mejor los datos y encontraron (ecs. 37-38, p. 426)</p>
+$$E_s = \frac{A\,Z_u^5}{1 + \dfrac{A}{0.3}Z_u^5}, \qquad Z_u = \frac{u_*'}{w_s}\,R_p^{0.6}, \qquad A = 1.3\times10^{-7},$$
+<p>con \(R_p = \sqrt{(s-1)gd}\,d/\nu\) y \(u_*'\) la velocidad de corte de piel. El exponente 0.6 de \(R_p\) es el que daba menor dispersión. El denominador impone un tope de 0.3 a \(E_s\) para esfuerzos muy grandes, porque una "suspensión" no puede tener una concentración arbitraria. Para mezclas de granos añadieron un factor que reduce \(Z_u\) según la dispersión granulométrica (ecs. 44-49, p. 429). La evaluación de \(c_a\) es en \(a = 0.05h\).</p>
+<p><strong>¿Cuánto tarda en ajustarse la suspensión?</strong> Si la corriente cambia, el perfil tarda en adaptarse un tiempo del orden de lo que tarda un grano en caer la profundidad, \(h/w_s\). Para \(h = 10\) m, son unos 6 minutos para arena de 0.2 mm y unos 20 para arena de 0.1 mm. Es una estimación de escala, no una fórmula de las fuentes, pero explica por qué en un estuario la arena fina sigue la marea con retraso y por qué el limo, con \(h/w_s\) de horas, casi nunca está en equilibrio.</p>
+
+<h2 id="estratificacion">Estratificación por sedimento</h2>
+<p>Una suspensión densa es una columna de agua estratificada: el sedimento hace más pesada el agua de abajo, y la turbulencia gasta energía en mantenerlo arriba. Eso amortigua la mezcla. Clásicamente se representaba bajando la constante de von Kármán por debajo de 0.4, pero los análisis no eran concluyentes: Coleman volvió a analizar los datos de Einstein y Chien y de Vanoni y Brooks y concluyó que el método para obtener \(\kappa\) era erróneo (van Rijn, 1984b, pp. 1621-1622).</p>
+<p>Van Rijn introdujo en cambio el factor local \(\phi\), ajustado con perfiles medidos de velocidad y concentración en flujos muy cargados (ec. 32, p. 1624):</p>
+$$\phi = 1 + \left(\frac{c}{c_0}\right)^{0.8} - 2\left(\frac{c}{c_0}\right)^{0.4}, \qquad c_0 = 0.65.$$
+<p>Con \(\phi\), el perfil ya no tiene solución cerrada y se integra numéricamente (ec. 31, p. 1623):</p>
+$$\frac{dc}{dz} = -\frac{w_s\,c\,(1 - c)^5}{\beta\,\phi\,\varepsilon_f}.$$
+<p>Para uso práctico, van Rijn propuso conservar la forma de Rouse (ec. 19) con un número modificado \(Z' = Z + \psi\), donde \(\psi\) agrupa todos los efectos (ecs. 33-34, pp. 1625-1626):</p>
+$$\psi = 2.5\left(\frac{w_s}{u_*}\right)^{0.8}\left(\frac{C_a}{c_0}\right)^{0.4} \qquad \left(0.01 \le \frac{w_s}{u_*} \le 1\right).$$
+<p>Es la ec. 108 de Soulsby (\(b' = b/B_1 + B_2\), p. 139). Según van Rijn, para concentraciones mayores que 0.001 (unos 2500 ppm), \(\phi\) baja de 0.9 y la amortiguación ya no se puede ignorar (p. 1626). La práctica compara la integración completa con la versión simplificada.</p>
+
+<h2 id="carga">El caudal en suspensión</h2>
+<p>El caudal sólido en suspensión por unidad de ancho es la integral del producto de concentración y velocidad (van Rijn, 1984b, ec. 41, p. 1632):</p>
+$$q_s = \int_a^h c(z)\,u(z)\,dz.$$
+<p>Con el perfil de concentración de la ec. 19 y el logarítmico de velocidad, \(u = (u_*/\kappa)\ln(z/z_0)\) con \(z_0 = 0.033k_s\) (ec. 40, p. 1631), van Rijn ajustó la integral con una expresión simple, con un error del orden del 25 % para \(0.3 \le Z' \le 3\) y \(0.01 \le a/h \le 0.1\) (ecs. 43-44, p. 1632):</p>
+$$q_s = F\,\bar u\,h\,C_a, \qquad F = \frac{(a/h)^{Z'} - (a/h)^{1.2}}{(1 - a/h)^{Z'}\,(1.2 - Z')}.$$
+<p>\(F\) es la fracción del producto \(\bar u h C_a\) que efectivamente se transporta: vale casi 1 si el sedimento está mezclado en toda la columna (\(Z'\) pequeño) y cae rápido cuando el sedimento se concentra cerca del fondo, donde además la velocidad es baja. Con su método completo, van Rijn obtuvo los mejores resultados frente a Engelund-Hansen, Ackers-White y Yang en datos de campo, pero concluyó que el transporte total no se puede predecir con un error menor que un factor 2: los parámetros de control no se conocen mejor que eso, y los propios datos de calibración difieren hasta en un factor 2 (pp. 1635-1637).</p>
+
+<h2 id="olas">Suspensión bajo olas</h2>
+<p>Bajo olas sin corriente, el sedimento suspendido queda confinado a la delgada capa límite del oleaje, de milímetros a centímetros (módulo 03). Sobre un fondo con rizos, los vórtices que se desprenden de las crestas mezclan con una difusividad casi constante en la vertical, y el perfil es exponencial (Soulsby, 1997, ec. 112, p. 145):</p>
+$$C(z) = C_0\,e^{-z/l}.$$
+<p>Nielsen (1992), tal como lo da Soulsby (ecs. 113a-d, p. 145), propone \(l = 0.075\,(U_w/w_s)\,\Delta_r\) si \(U_w/w_s \lt 18\) y \(l = 1.4\,\Delta_r\) si es mayor, con \(\Delta_r\) la altura de los rizos y \(C_0 = 0.005\,\theta_r^3\), donde \(\theta_r\) es un Shields corregido por la forma de los rizos. La escala \(l\) es del orden de la altura de los rizos: unos centímetros. Con olas y corriente juntas, la corriente lleva hacia arriba lo que las olas levantan; ese caso, y los efectos de fase del módulo 05, se tratan en el módulo 08.</p>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-rouse canvas');
+  const sd = document.getElementById('sr-d'), su = document.getElementById('sr-u'), sa = document.getElementById('sr-a');
+  const g = 9.81, s = 2.65, nu = 1e-6, kap = 0.40;
+  function ws(d) {                                   // Soulsby (1997), ec. 102
+    const D = d * Math.cbrt(g * (s - 1) / (nu * nu));
+    return nu / d * (Math.sqrt(10.36 * 10.36 + 1.049 * D * D * D) - 10.36);
+  }
+  function dibujar() {
+    const d = Math.pow(10, +sd.value) * 1e-3, us = +su.value / 100, za = Math.pow(10, +sa.value);
+    document.getElementById('sr-d-v').textContent = (d * 1e3).toPrecision(2);
+    document.getElementById('sr-u-v').textContent = (+su.value).toFixed(1);
+    document.getElementById('sr-a-v').textContent = za.toPrecision(2);
+    const w = ws(d), b = w / (kap * us), r = w / us;
+    const beta = r <= 0.1 ? 1 : (r < 1 ? 1 + 2 * r * r : 2);
+    const Z = b / beta;
+    const zs = [], cR = [], cP = [], cV = [];
+    for (let i = 0; i <= 400; i++) {
+      const z = za + (0.999 - za) * i / 400;         // z/h
+      zs.push(z);
+      cR.push(Math.pow((z / za) * (1 - za) / (1 - z), -b));
+      cP.push(Math.pow(z / za, -b));
+      cV.push(z < 0.5 ? Math.pow((z / za) * (1 - za) / (1 - z), -Z)
+                      : Math.pow(za / (1 - za), Z) * Math.exp(-4 * Z * (z - 0.5)));
+    }
+    const lim = (a) => a.map((v) => (v > 1e-6 ? v : NaN));
+    Curso.graf(cv, [
+      { x: lim(cR), y: zs, nombre: 'Rouse' },
+      { x: lim(cP), y: zs, nombre: 'Ley de potencia', color: 1, guiones: [5, 3] },
+      { x: lim(cV), y: zs, nombre: 'van Rijn (parabólica-constante, β)', color: 2 },
+    ], { logx: true, xlim: [1e-4, 1], ylim: [0, 1], xlab: 'c / Cₐ', ylab: 'z / h', aspecto: 0.5 });
+    let m = 0; for (let i = 1; i < zs.length; i++) m += 0.5 * (cR[i] + cR[i - 1]) * (zs[i] - zs[i - 1]);
+    m /= (zs[zs.length - 1] - zs[0]);
+    const D = d * Math.cbrt(g * (s - 1) / (nu * nu));
+    const crsVR = D <= 10 ? 4 / D : 0.4;
+    const estado = us < crsVR * w ? 'por debajo del inicio de la suspensión (van Rijn)'
+                 : (us < w ? 'suspensión incipiente (entre van Rijn y Bagnold)' : 'suspensión desarrollada (u* > ws)');
+    document.getElementById('sr-lect').textContent =
+      `ws = ${(w * 100).toPrecision(3)} cm/s · b = ws/κu* = ${b.toPrecision(3)} · β = ${beta.toFixed(2)} · Z = ${Z.toPrecision(3)} · u*/ws = ${(1 / r).toPrecision(3)} → ${estado} · c media/Cₐ (Rouse) = ${m.toPrecision(2)}`;
+  }
+  [sd, su, sa].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+
+<h2 id="practica">Práctica</h2>
+
+<p>Primero, el inicio de la suspensión frente al umbral de movimiento, con la velocidad de caída de Soulsby (ec. 102) y el umbral de su ec. 77 (módulos 01 y 04).</p>
+
+<div class="py" data-titulo="inicio del movimiento y de la suspensión"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp, quad
+g, kap = 9.81, 0.40
+
+def Dstar(d, s=2.65, nu=1e-6): return d*(g*(s - 1)/nu**2)**(1/3)
+def ws_soulsby(d, s=2.65, nu=1e-6):              # Soulsby (1997), ec. 102
+    D = Dstar(d, s, nu); return nu/d*(np.sqrt(10.36**2 + 1.049*D**3) - 10.36)
+def theta_cr(d, s=2.65, nu=1e-6):                # Soulsby (1997), ec. 77
+    D = Dstar(d, s, nu); return 0.30/(1 + 1.2*D) + 0.055*(1 - np.exp(-0.020*D))
+
+print("  d (mm)   D*    ws (cm/s)  u*cr mov.  u*crs van Rijn  u*crs Bagnold   (cm/s)")
+for d in (0.063e-3, 0.1e-3, 0.2e-3, 0.5e-3, 1e-3, 2e-3):
+    D, w = Dstar(d), ws_soulsby(d)
+    ucr = np.sqrt(theta_cr(d)*1.65*g*d)
+    ucrs = w*(4/D if D <= 10 else 0.4)           # van Rijn (1984b), ecs. 8-9
+    print(f"  {d*1e3:5.3f}  {D:5.1f}   {w*100:7.3f}    {ucr*100:6.2f}      {ucrs*100:6.2f}        {w*100:6.2f}")
+
+dd = np.logspace(-4.3, -2.5, 200); D = Dstar(dd); w = ws_soulsby(dd)
+plt.figure(figsize=(6.5, 4))
+plt.loglog(dd*1e3, np.sqrt(theta_cr(dd)*1.65*g*dd)*100, label="movimiento (Soulsby)")
+plt.loglog(dd*1e3, w*np.where(D <= 10, 4/D, 0.4)*100, label="suspensión (van Rijn)")
+plt.loglog(dd*1e3, w*100, "--", label="suspensión (Bagnold, u* = ws)")
+plt.xlabel("d (mm)"); plt.ylabel("u* crítica (cm/s)"); plt.legend(); plt.grid(alpha=0.3, which="both"); plt.show()
+</textarea></div>
+
+<p>Para 0.063 mm, el umbral de suspensión de van Rijn (0.81 cm/s) está por debajo del de movimiento (1.03 cm/s). Para 0.2 mm, la velocidad de corte necesaria ya es 1.7 veces la del umbral de movimiento, y para 1 mm, 2.1 veces. Desde 0.2 mm en adelante, el criterio de Bagnold queda por encima del de van Rijn, como límite superior; para las arenas más finas se invierte.</p>
+
+<p>Ahora el ejemplo 8.2 de Soulsby (1997, pp. 143-144), con los tres métodos. Los datos de entrada son los del libro: \(w_s = 0.0202\) m/s, \(\tau_{0s} = 0.952\) Pa, \(u_* = 0.0623\) m/s (fondo con rizos, \(z_0 = 0.006\) m), \(\tau_{cr} = 0.176\) Pa, agua de mar a 10 °C.</p>
+
+<div class="py" data-titulo="ejemplo 8.2 de Soulsby: tres métodos"><textarea>
+def rouse(z, za, h, b):  return ((z/za)*(h - za)/(h - z))**(-b)      # ec. 107
+def potencia(z, za, b):  return (z/za)**(-b)                          # ec. 106
+def van_rijn(z, za, h, bp):                                           # ec. 108a-b
+    return rouse(z, za, h, bp) if z < h/2 else (za/(h - za))**bp*np.exp(-4*bp*(z/h - 0.5))
+
+rho, s, nu, d, h = 1027, 2.58, 1.36e-6, 0.2e-3, 10.0
+ws, tau0s, us, taucr = 0.0202, 0.952, 0.0623, 0.176
+Ts = (tau0s - taucr)/taucr; ths = tau0s/(rho*g*(s - 1)*d); D = Dstar(d, s, nu)
+b = ws/(kap*us); z = 1.0
+print(f"Ts = {Ts:.2f}, θs = {ths:.3f}, D* = {D:.2f}, b = {b:.3f}")
+
+# 1) Smith y McLean + ley de potencia (ec. 109)
+za1 = 26.3*taucr*Ts/(rho*g*(s - 1)) + d/12;  Ca1 = 0.00156*Ts/(1 + 0.0024*Ts)
+c1 = Ca1*potencia(z, za1, b)
+# 2) van Rijn: Ca (ec. 110) con za = 0.01 h, y perfil con b' (ec. 108)
+za2 = 0.01*h;  Ca2 = 0.015*d*Ts**1.5/(za2*D**0.3)
+r = ws/us;  B1 = 1 + 2*r**2;  B2 = 2.5*r**0.8*(Ca2/0.65)**0.4
+c2 = Ca2*van_rijn(z, za2, h, b/B1 + B2)
+c2b = Ca2*van_rijn(z, za2, h, b + B2)                                 # con β = 1
+# 3) Zyserman y Fredsøe (ec. 111) + Rouse
+za3 = 2*d;  X = (ths - 0.045)**1.75;  Ca3 = 0.331*X/(1 + 0.720*X)
+c3 = Ca3*rouse(z, za3, h, b)
+for nombre, za, Ca, c, libro in [("Smith-McLean + potencia", za1, Ca1, c1, 0.082),
+                                 ("van Rijn (β ec. 22)", za2, Ca2, c2, 0.0616),
+                                 ("van Rijn (β = 1)", za2, Ca2, c2b, 0.0616),
+                                 ("Zyserman-Fredsøe + Rouse", za3, Ca3, c3, 0.121)]:
+    print(f"{nombre:25s} za = {za:.2e} m, Ca = {Ca:.2e}, C(1 m) = {c:.2e} → {c*2650:.3f} kg/m³ (libro: {libro})")
+</textarea></div>
+
+<p>Smith y McLean dan \(z_a = 1.30\times10^{-3}\) m, \(C_a = 6.81\times10^{-3}\), \(b = 0.811\) y 0.082 kg/m³, igual que el libro; Zyserman y Fredsøe, 0.121 kg/m³, también igual. Con van Rijn el ejemplo no sigue las ecuaciones del propio libro: aplicando la ec. 108 tal como está impresa (p. 139), que usa el mismo factor \(\beta\) de van Rijn (1984b, ec. 22, p. 1621), con \(B_1 = 1.21\), sale 0.088 kg/m³, y no los 0.0616 del libro. Con \(\beta = 1\) sale 0.063, muy cerca, lo que sugiere que Soulsby tomó \(B_1 = 1\) en el ejemplo. La fórmula no está en duda, solo la aritmética del ejemplo; usa 0.088 kg/m³, porque aquí \(u_*/w_s = 3.1\) y van Rijn recomendaría su ec. 22. En cualquier caso, la conclusión de Soulsby se mantiene: los métodos difieren en un factor de 2 (p. 144).</p>
+
+<p>Tercero, la estratificación: la integración numérica de la ec. 31 de van Rijn, con y sin amortiguación, frente a la versión simplificada con \(Z'\). Caso: \(h = 1\) m, \(u_* = 8\) cm/s, \(w_s = 2\) cm/s, \(a = 0.01\) m, \(\beta = 1\).</p>
+
+<div class="py" data-titulo="amortiguación de la turbulencia (van Rijn, 1984b, ecs. 31-34)"><textarea>
+def ef(z, h, us):                                   # ecs. 16a-b, parabólica-constante
+    e = 0.25*kap*us*h
+    return 4*z/h*(1 - z/h)*e if z < 0.5*h else e
+
+def perfil_numerico(h, us, ws, a, ca, beta=1.0, amortiguar=True, c0=0.65):
+    def rhs(z, c):
+        c = max(c[0], 1e-30)
+        phi = 1 + (c/c0)**0.8 - 2*(c/c0)**0.4 if amortiguar else 1.0   # ec. 32
+        return [-ws*c*(1 - c)**5/(beta*phi*ef(z, h, us))]               # ec. 31
+    return solve_ivp(rhs, (a, h), [ca], dense_output=True, rtol=1e-8, atol=1e-14, max_step=h/200)
+
+def ec19(z, a, h, ca, Zp):                          # ecs. 19a-b
+    return ca*((a/(h - a))*(h - z)/z)**Zp if z < h/2 else ca*(a/(h - a))**Zp*np.exp(-4*Zp*(z/h - 0.5))
+
+h, us, ws, a = 1.0, 0.08, 0.02, 0.01
+Z = ws/(kap*us)
+print(" Ca      z (m)   φ = 1      con φ      simplificado   con φ / sin φ")
+for ca in (0.001, 0.01, 0.05):
+    sin = perfil_numerico(h, us, ws, a, ca, amortiguar=False)
+    con = perfil_numerico(h, us, ws, a, ca)
+    psi = 2.5*(ws/us)**0.8*(ca/0.65)**0.4           # ec. 34
+    for z in (0.1, 0.5):
+        print(f" {ca:<6}  {z:4.1f}   {sin.sol(z)[0]:.2e}   {con.sol(z)[0]:.2e}   {ec19(z, a, h, ca, Z + psi):.2e}       {con.sol(z)[0]/sin.sol(z)[0]:.2f}")
+</textarea></div>
+
+<p>Con \(C_a = 0.001\), la amortiguación reduce la concentración a media profundidad en un 23 %; con \(C_a = 0.05\), a la cuarta parte. La versión simplificada sigue a la integración completa con errores de entre el 3 y el 20 %, dentro del 25 % que da van Rijn para la ec. 34.</p>
+
+<p>Por último, el caudal en suspensión: la integral directa frente al factor \(F\) de van Rijn, para una corriente de 1 m/s en 5 m de profundidad con \(k_s = 5\) cm, \(w_s = 1.5\) cm/s y \(C_a = 10^{-3}\) en \(a = 0.05h\).</p>
+
+<div class="py" data-titulo="caudal en suspensión y factor F (van Rijn, 1984b, ecs. 41-44)"><textarea>
+def F_vr(ad, Zp): return (ad**Zp - ad**1.2)/((1 - ad)**Zp*(1.2 - Zp))
+
+h, U, ks, ws, Ca = 5.0, 1.0, 0.05, 0.015, 1e-3
+z0 = 0.033*ks
+us = kap*U/(np.log(h/z0) - 1)                      # U = media del perfil logarítmico
+a = 0.05*h; Z = ws/(kap*us)
+qs_int = quad(lambda z: Ca*ec19(z, a, h, 1, Z)*us/kap*np.log(z/z0), a, h, limit=200)[0]
+qs_F = F_vr(a/h, Z)*U*h*Ca
+print(f"u* = {us:.4f} m/s, Z = {Z:.3f}, F = {F_vr(a/h, Z):.3f}")
+print(f"qs integral = {qs_int*1e6:.0f} × 10⁻⁶ m²/s, qs con F = {qs_F*1e6:.0f} × 10⁻⁶ m²/s, cociente {qs_F/qs_int:.2f}")
+
+ZZ = np.linspace(0.3, 2.5, 100)
+plt.figure(figsize=(6.5, 3.8))
+for ad in (0.01, 0.05, 0.1):
+    plt.semilogy(ZZ, F_vr(ad, ZZ), label=f"a/h = {ad}")
+plt.xlabel("Z'"); plt.ylabel("F"); plt.legend(); plt.grid(alpha=0.3, which="both"); plt.show()
+</textarea></div>
+
+<p>La expresión con \(F\) da un caudal un 19 % mayor que la integral directa: está dentro del 25 % que declara van Rijn, pero conviene saber que es un ajuste y no una solución exacta. La curva muestra la sensibilidad: con \(a/h = 0.05\), pasar de \(Z' = 0.5\) a \(Z' = 1.5\) divide \(F\) por 5.</p>
+
+<div class="quiz">
+  <div class="q">Si se duplica la velocidad de corte y todo lo demás queda igual, el número de Rouse…</div>
+  <button data-fb="b es inversamente proporcional a u*.">se duplica</button>
+  <button data-ok data-fb="b = ws/(κu*): se reduce a la mitad, y el sedimento se mezcla más en la columna.">se reduce a la mitad</button>
+  <button data-fb="u* aparece en el denominador de b.">no cambia</button>
+</div>
+
+<div class="quiz">
+  <div class="q">El perfil de Rouse predice concentración nula en la superficie porque…</div>
+  <button data-fb="El sedimento sí llega a la superficie en la realidad; es un artefacto del modelo.">el sedimento no puede llegar a la superficie</button>
+  <button data-ok data-fb="La viscosidad parabólica κu*z(1 − z/h) se anula en z = h, y con ella la difusión. Van Rijn la reemplaza por una constante en la mitad superior.">la difusividad parabólica se anula en la superficie</button>
+  <button data-fb="El esfuerzo sí se anula en la superficie, pero lo que importa es la difusividad que resulta.">el esfuerzo turbulento es máximo en la superficie</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Según van Rijn (1984b), para predecir la concentración con un error menor que un factor 2 con \(z_a = 0.01h\), el parámetro de suspensión \(Z\) debe conocerse con un error menor que…</div>
+  <button data-fb="Es mucho más exigente.">un factor 2</button>
+  <button data-ok data-fb="Un 20 %, lo que él mismo considera difícilmente posible, sobre todo por la incertidumbre en β.">un 20 %</button>
+  <button data-fb="No hace falta tanta precisión, pero sí más que la que suele tenerse.">un 1 %</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · La ley de potencia</span>
+<p>Deduce la ley de potencia \(c/C_a = (z/z_a)^{-b}\) a partir del balance con \(\varepsilon_s = \kappa u_* z\). Luego calcula, para \(b = 1\) y \(z_a/h = 0.01\), el cociente entre la ley de potencia y el perfil de Rouse en \(z = 0.1h\) y en \(z = 0.5h\).</p>
+<details><summary>Ver solución</summary>
+<p>Con \(\varepsilon_s = \kappa u_* z\), el balance es \(dc/c = -b\,dz/z\), que integra a \(\ln(c/C_a) = -b\ln(z/z_a)\). El cociente con Rouse es \([(h - z_a)/(h - z)]^{b}\): para \(b = 1\), vale \(0.99/0.9 = 1.10\) en \(z = 0.1h\) y \(0.99/0.5 = 1.98\) en \(z = 0.5h\). Cerca del fondo los perfiles coinciden; a media profundidad, la ley de potencia da el doble. Es lo que muestra la figura 28a de Soulsby (p. 141).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El tope de García y Parker</span>
+<p>Muestra que la ec. 38 de García y Parker tiende a 0.3 cuando \(Z_u \to \infty\) y a \(A Z_u^5\) cuando \(Z_u\) es pequeño. ¿Para qué \(Z_u\) vale \(E_s = 0.15\)? Calcula \(E_s\) para arena de 0.2 mm con \(u_*' = 2\), 3, 5 y 8 cm/s.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+def garcia_parker(us_piel, d, s=2.65, nu=1e-6, A=1.3e-7):
+    Rp = np.sqrt((s - 1)*g*d)*d/nu
+    Zu = us_piel/ws_soulsby(d, s, nu)*Rp**0.6     # ec. 37
+    return A*Zu**5/(1 + A/0.3*Zu**5), Zu          # ec. 38
+
+print(f"Es = 0.15 para Zu = {(0.3/1.3e-7)**0.2:.1f}")
+for u in (0.02, 0.03, 0.05, 0.08):
+    Es, Zu = garcia_parker(u, 0.2e-3)
+    print(f"u*' = {u*100:.0f} cm/s: Zu = {Zu:5.1f}, Es = {Es:.2e}")
+</textarea></div>
+<p>Con \(A Z_u^5 \gg 0.3\), el cociente tiende a \(A Z_u^5/(A Z_u^5/0.3) = 0.3\); con \(A Z_u^5 \ll 0.3\), el denominador es 1. \(E_s = 0.15\) cuando \(A Z_u^5 = 0.3\), es decir, \(Z_u = (0.3/A)^{1/5} \approx 18.7\). Para arena de 0.2 mm, \(E_s\) pasa de \(5\times10^{-5}\) con 2 cm/s a \(4\times10^{-2}\) con 8 cm/s: casi tres órdenes de magnitud para un factor 4 en \(u_*'\), consecuencia de la potencia 5.</p>
+</details></div>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Problema 1 · Arena y limo en el mismo canal</span>
+<p>En un canal de marea hipotético de 8 m de profundidad, la corriente produce \(u_* = 6\) cm/s. Calcula el número de Rouse para arena de 0.2 mm y para limo de 0.03 mm, y el cociente entre la concentración a 1 m bajo la superficie y la concentración de referencia en \(z_a = 0.01h\), con el perfil de Rouse y con el de van Rijn sin estratificación. ¿Cuál de los dos perfiles es más sensible a la elección?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+h, us = 8.0, 0.06; za = 0.01*h; z = h - 1.0
+for d in (0.2e-3, 0.03e-3):
+    w = ws_soulsby(d); b = w/(kap*us); r = w/us
+    beta = 1.0 if r <= 0.1 else (1 + 2*r**2 if r < 1 else 2.0)
+    cr = rouse(z, za, h, b); cv = van_rijn(z, za, h, b/beta)
+    print(f"d = {d*1e3:.2f} mm: ws = {w*100:.3f} cm/s, b = {b:.3f}, β = {beta:.2f}, "
+          f"c/Ca Rouse = {cr:.2e}, van Rijn = {cv:.2e}, cociente = {cv/cr:.1f}")
+</textarea></div>
+<p>Para la arena, \(b \approx 1.1\): cerca de la superficie Rouse da casi nada, y el perfil de van Rijn, con su difusividad constante arriba, da del orden de diez veces más. Para el limo, \(b \approx 0.03\): los dos perfiles son casi uniformes y la elección apenas importa. La diferencia entre perfiles solo pesa cuando el sedimento está concentrado cerca del fondo, y es justo en ese caso cuando importa saber qué llega a la superficie, por ejemplo para calibrar una imagen de satélite (módulo 19).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · ¿Qué parte del transporte va en suspensión?</span>
+<p>Para el río del ejercicio de van Rijn (1984a) del módulo 05 (\(h = 4\) m, \(d_{50} = 0.4\) mm, \(d_{90} = 0.6\) mm), con \(\bar u = 1\) m/s, calcula el caudal en suspensión con el método de van Rijn: \(T\), \(z_a = 0.01h\) (sin formas de fondo conocidas), \(C_a\) con la ec. 38, \(u_*\) total con \(C_f = 0.003\), \(Z'\) y \(F\). Compáralo con la carga de fondo del módulo 05 (unos \(40\times10^{-6}\) m²/s a 1 m/s).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 2"><textarea>
+h, U, d50, d90, s = 4.0, 1.0, 0.4e-3, 0.6e-3, 2.65
+D = Dstar(d50); ucr = np.sqrt(theta_cr(d50)*(s - 1)*g*d50)
+C = 18*np.log10(12*h/(3*d90)); us_piel = np.sqrt(g)*U/C            # van Rijn (1984a), ecs. 17-18
+T = (us_piel**2 - ucr**2)/ucr**2
+a = 0.01*h; Ca = 0.015*d50*T**1.5/(a*D**0.3)                        # ec. 38
+us = np.sqrt(0.003)*U; w = ws_soulsby(d50); r = w/us
+beta = 1.0 if r <= 0.1 else (1 + 2*r**2 if r < 1 else 2.0)             # ec. 22; 2 si ws/u* ≥ 1 (Soulsby, ec. 108d)
+Zp = w/(beta*kap*us) + 2.5*r**0.8*(Ca/0.65)**0.4                    # ecs. 3, 33-34
+qs = F_vr(a/h, Zp)*U*h*Ca
+print(f"D* = {D:.1f}, T = {T:.2f}, Ca = {Ca:.2e}, u* = {us:.3f} m/s, ws = {w:.4f} m/s, β = {beta:.2f}, Z' = {Zp:.2f}")
+print(f"F = {F_vr(a/h, Zp):.4f}, qs = {qs*1e6:.1f} × 10⁻⁶ m²/s")
+</textarea></div>
+<p>Aquí \(w_s/u_* = 1.1\), así que \(\beta = 2\) (Soulsby, ec. 108d). Con \(Z' = 1.6\), la arena de 0.4 mm está concentrada cerca del fondo, y el caudal en suspensión, unos \(40\times10^{-6}\) m²/s, resulta igual a la carga de fondo del módulo 05. Al aumentar la velocidad, \(T\) crece, \(C_a\) aumenta como \(T^{1.5}\) y \(Z'\) baja, de modo que la suspensión pasa a dominar: es lo que mostraba la comparación con Engelund y Hansen al final de la práctica del módulo 05. Fuera del rango de \(Z'\) entre 0.3 y 3, el factor \(F\) pierde precisión.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Ettema, R. (2006). Hunter Rouse: his work in retrospect. <em>Journal of Hydraulic Engineering</em> 132(12), 1248-1258.</li>
+  <li>Fredsøe, J. y Deigaard, R. (1992). <em>Mechanics of Coastal Sediment Transport</em>. World Scientific, Singapur.</li>
+  <li>García, M. y Parker, G. (1991). Entrainment of bed sediment into suspension. <em>Journal of Hydraulic Engineering</em> 117(4), 414-435.</li>
+  <li>Rouse, H. (1946). <em>Elementary Mechanics of Fluids</em>. John Wiley &amp; Sons, Nueva York (reimpresión de Dover, 1978).</li>
+  <li>Soulsby, R. (1997). <em>Dynamics of Marine Sands</em>. Thomas Telford, Londres.</li>
+  <li>van Rijn, L. C. (1984b). Sediment transport, part II: suspended load transport. <em>Journal of Hydraulic Engineering</em> 110(11), 1613-1641.</li>
+</ul>
+<p class="nota">Citados por otras fuentes, sin consulta directa: Rouse (1937), a través de Ettema (2006); Bagnold (1966) y Engelund (1965) en sus criterios de suspensión, Chien y Coleman en el factor \(\beta\), y Einstein y Chien en la amortiguación, a través de van Rijn (1984b); Smith y McLean (1977), Zyserman y Fredsøe (1994) y Nielsen (1992), en la forma que da Soulsby (1997). Las páginas de Soulsby son las impresas (página del PDF = impresa + 8 en este capítulo). En el ejemplo 8.2, Soulsby escribe las unidades de \(\tau_{0s}\) y \(\tau_{cr}\) como m s⁻¹; son N/m².</p>
+
+<div class="pie-mod"><a href="m05-carga-fondo.html">← 05 · La carga de fondo</a><a href="m07-formas-fondo.html">07 · Formas de fondo y rugosidad →</a></div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 · Espectrales, Galerkin discontinuo y partículas · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">11 · Espectrales, DG y partículas</div>
+  <ol>
+    <li><a href="#intro">Más allá de los métodos locales</a></li>
+    <li><a href="#fourier">Derivar con la FFT</a></li>
+    <li><a href="#chebyshev">Colocación de Chebyshev</a></li>
+    <li><a href="#aliasing">Aliasing y la regla de los dos tercios</a></li>
+    <li><a href="#dg">Galerkin discontinuo</a></li>
+    <li><a href="#particulas">Métodos lagrangianos y de partículas</a></li>
+    <li><a href="#hibridos">Métodos híbridos y comparación</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 11</span><h1 id="intro">Métodos espectrales, Galerkin discontinuo, partículas e híbridos</h1></div>
+
+<p class="lead">Los métodos de los módulos 04 a 10 son locales: cada derivada usa unos pocos vecinos, y el error baja como una potencia fija de \(h\). Este módulo recorre tres familias que rompen ese patrón. Los métodos espectrales usan todos los puntos del dominio y, para funciones suaves, convergen más rápido que cualquier potencia de \(h\). El Galerkin discontinuo combina polinomios de alto orden dentro de cada elemento con flujos numéricos entre elementos, como un volumen finito de orden arbitrario. Los métodos de partículas dejan la malla y siguen trayectorias. La profundidad es conceptual, con un ejemplo computacional de cada uno; el módulo cierra con una comparación de todas las familias.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Derivar con la FFT y con la matriz de Chebyshev, y reconocer la convergencia espectral y sus límites.</li>
+  <li>Explicar el aliasing en términos no lineales y aplicar la regla de los dos tercios.</li>
+  <li>Formular Galerkin discontinuo para advección 1D y el papel del flujo numérico.</li>
+  <li>Seguir partículas en un campo de corrientes y separar el error de integración del de interpolación.</li>
+  <li>Comparar las familias de métodos en conservación, precisión, flexibilidad geométrica y costo.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m02-edo.html">03</a> (Runge-Kutta), <a href="m07-adveccion.html">07</a> (semilagrangiano), <a href="m09-volumenes-finitos.html">09</a> (flujos numéricos) y <a href="m10-elementos-finitos.html">10</a> (Galerkin).</p>
+</div>
+
+<h2 id="fourier">Derivar con la FFT</h2>
+<p>En un dominio periódico con \(N\) puntos, la función se interpola con la serie de Fourier discreta \(u(x) = \sum_k\hat{u}_ke^{ikx}\), y la derivada es \(\sum_k ik\hat{u}_ke^{ikx}\): transformar, multiplicar por \(ik\), antitransformar. Con la FFT cuesta \(O(N\log N)\). Es equivalente a una diferencia finita centrada que usa <em>todos</em> los puntos, con una matriz densa (Trefethen, 2000, cap. 1, programa 2, p. 6). Trefethen (cap. 4, p. 29) llama <strong>precisión espectral</strong> a la convergencia resultante: más rápida que cualquier potencia \(N^{-m}\) si la función es infinitamente derivable, y geométrica, \(O(c^N)\), si es analítica. Si la función solo tiene \(p\) derivadas, la convergencia vuelve a ser algebraica (teorema 4, p. 34).</p>
+
+<div class="py" data-titulo="derivación espectral con la FFT frente a diferencias finitas"><textarea>
+import numpy as np
+
+def d_fft(u):
+    N = len(u); k = np.fft.fftfreq(N, 1/N)       # números de onda enteros en [0, 2π)
+    uh = np.fft.fft(u); uh[N//2] = 0              # el modo de Nyquist no tiene derivada bien definida
+    return np.real(np.fft.ifft(1j*k*uh))
+
+def d_dif(u, h, orden):
+    if orden == 2: return (np.roll(u, -1) - np.roll(u, 1))/(2*h)
+    return (8*(np.roll(u, -1) - np.roll(u, 1)) - (np.roll(u, -2) - np.roll(u, 2)))/(12*h)
+
+casos = {"exp(sin x) (analítica)": (lambda x: np.exp(np.sin(x)), lambda x: np.cos(x)*np.exp(np.sin(x))),
+         "|sin x|³ (dos derivadas)": (lambda x: abs(np.sin(x))**3, lambda x: 3*np.sin(x)*abs(np.sin(x))*np.cos(x))}
+for nombre, (f, df) in casos.items():
+    print(f"\n{nombre}\n    N     DF orden 2   DF orden 4   espectral")
+    for N in (8, 16, 32, 64, 128):
+        x = 2*np.pi*np.arange(N)/N; h = 2*np.pi/N; u = f(x)
+        e = [abs(d(u) - df(x)).max() for d in (lambda u: d_dif(u, h, 2), lambda u: d_dif(u, h, 4), d_fft)]
+        print(f"  {N:4d}    {e[0]:.2e}     {e[1]:.2e}     {e[2]:.2e}")
+</textarea></div>
+<p>Para \(e^{\sin x}\), con \(N = 32\) la derivada espectral ya es exacta hasta el redondeo, mientras que la diferencia de cuarto orden, extrapolando su orden 4, necesitaría más de treinta mil puntos para llegar ahí. Para \(|\sin x|^3\), cuya tercera derivada salta en \(x = 0\) y \(x = \pi\), el método espectral pierde su ventaja y converge con una potencia fija de \(N\) (orden cercano a 2), con un error apenas entre 1.5 y 3.5 veces menor que el de las diferencias de cuarto orden. La precisión espectral es una propiedad de la función tanto como del método.</p>
+
+<div class="demo" id="demo-alias">
+  <div class="t">Aliasing: cos(kx) muestreada en N = 16 puntos de [0, 2π)</div>
+  <canvas width="700" height="300"></canvas>
+  <div class="ctl">
+    <label>número de onda k <input type="range" id="da-k" min="0" max="30" step="1" value="10"> <span id="da-k-v"></span></label>
+  </div>
+  <div class="lect" id="da-lect"></div>
+</div>
+
+<h2 id="chebyshev">Colocación de Chebyshev</h2>
+<p>Sin periodicidad, la serie de Fourier pierde la precisión espectral (la extensión periódica es discontinua), y la interpolación polinómica en puntos equiespaciados diverge cerca de los bordes: es el fenómeno de Runge (Trefethen, 2000, cap. 5, p. 44). La solución es agrupar los puntos cerca de los extremos: los puntos de Chebyshev \(x_j = \cos(j\pi/N)\). La matriz de derivación \(D_N\) se obtiene derivando el polinomio interpolante (cap. 6, función <code>cheb</code>, p. 54); con datos analíticos, la derivada converge geométricamente (teorema 6, p. 48). Un problema de contorno como \(u'' = e^{4x}\), \(u(\pm1) = 0\) (programa 13, cap. 7, p. 62) se resuelve con \(D_N^2\), eliminando las filas y columnas de los extremos.</p>
+
+<div class="py" data-titulo="Runge, matriz de Chebyshev y un problema de contorno"><textarea>
+import numpy as np
+
+def cheb(N):
+    """Matriz de derivación y puntos de Chebyshev (traducción de cheb.m, Trefethen 2000, p. 54)."""
+    x = np.cos(np.pi*np.arange(N + 1)/N)
+    c = np.r_[2, np.ones(N - 1), 2]*(-1.0)**np.arange(N + 1)
+    dX = x[:, None] - x[None, :]
+    D = np.outer(c, 1/c)/(dX + np.eye(N + 1))
+    return D - np.diag(D.sum(axis=1)), x
+
+# 1. Runge: interpolar 1/(1 + 16x²) con 17 puntos
+f = lambda x: 1/(1 + 16*x**2); xx = np.linspace(-1, 1, 2001)
+for nombre, xn in (("equiespaciados", np.linspace(-1, 1, 17)), ("Chebyshev", np.cos(np.pi*np.arange(17)/16))):
+    p = np.polynomial.polynomial.Polynomial.fit(xn, f(xn), 16)
+    print(f"interpolación con 17 puntos {nombre:15s}: error máximo {abs(p(xx) - f(xx)).max():.3e}")
+
+# 2. u'' = exp(4x), u(±1) = 0, solución (exp(4x) - x senh 4 - cosh 4)/16
+print("\n   N    error máximo")
+for N in (4, 8, 12, 16, 20, 24):
+    D, x = cheb(N); D2 = (D @ D)[1:-1, 1:-1]
+    u = np.zeros(N + 1); u[1:-1] = np.linalg.solve(D2, np.exp(4*x[1:-1]))
+    exacta = (np.exp(4*x) - np.sinh(4)*x - np.cosh(4))/16
+    print(f"  {N:3d}    {abs(u - exacta).max():.2e}")
+</textarea></div>
+<p>Con 17 puntos equiespaciados, el error de interpolación cerca de los bordes es mayor que la función misma; con los mismos 17 puntos de Chebyshev es del orden de \(10^{-2}\). El problema de contorno alcanza el redondeo con \(N = 20\): veintiuna incógnitas. El precio es que \(D_N\) es densa y su autovalor más grande crece como \(N^2\) (\(N^4\) para \(D_N^2\)), lo que obliga a pasos de tiempo muy pequeños en problemas de evolución explícitos.</p>
+
+<h2 id="aliasing">Aliasing y la regla de los dos tercios</h2>
+<p>En una malla de \(N\) puntos, las ondas de número \(k\) y \(k \pm N\) toman los mismos valores (Trefethen, 2000, cap. 2, p. 10); la demostración de arriba lo muestra. Un término cuadrático como \(uu_x\) produce números de onda hasta \(2K\) a partir de modos \(|k| \le K\), y los que exceden la malla se pliegan sobre números de onda resueltos: es el <strong>error de aliasing</strong> (Durran, 2010, sec. 6.2.2, fig. 6.2, pp. 295-297). La corrección de Orszag (Boyd, 2001, sec. 11.5, p. 211) consiste en anular, antes de cada producto, los coeficientes con \(|k| \gt \tfrac23K\): los productos de los modos que sobreviven solo pueden plegarse sobre modos que se anulan. Equivalentemente, se calcula el producto en una malla \(3/2\) más fina (Durran, condición \(N \gt (3K - 1)/2\), p. 297).</p>
+<p>El bloque integra la ecuación de Burgers no viscosa \(u_t + uu_x = 0\), \(u(x, 0) = \sin x\), con el método pseudoespectral y RK4, con y sin la regla de los dos tercios. La forma de Galerkin truncada conserva exactamente la energía \(\int u^2\,dx\), porque \(\int u\,(uu_x)\,dx = 0\); la de colocación con aliasing, no.</p>
+
+<div class="py" data-titulo="Burgers pseudoespectral: inestabilidad por aliasing"><textarea>
+import numpy as np
+np.seterr(all="ignore")
+
+def burgers(N, dosTercios, T):
+    x = 2*np.pi*np.arange(N)/N; k = np.fft.fftfreq(N, 1/N)
+    filtro = (abs(k) <= N//3) if dosTercios else (abs(k) < N//2)
+    uh = np.fft.fft(np.sin(x))
+    def rhs(uh):
+        u = np.real(np.fft.ifft(uh*filtro)); ux = np.real(np.fft.ifft(1j*k*uh*filtro))
+        return -np.fft.fft(u*ux)*filtro                       # el producto se calcula en la malla
+    n = int(np.ceil(T/(0.2*2*np.pi/N))); dt = T/n
+    for _ in range(n):
+        k1 = rhs(uh); k2 = rhs(uh + dt/2*k1); k3 = rhs(uh + dt/2*k2); k4 = rhs(uh + dt*k3)
+        uh = uh + dt/6*(k1 + 2*k2 + 2*k3 + k4)
+    u = np.real(np.fft.ifft(uh*filtro))
+    return np.mean(u**2)/0.5, abs(u).max()                     # energía relativa a la inicial
+
+print("  N     t     con aliasing: E/E0     máx|u|     dos tercios: E/E0     máx|u|")
+for N in (32, 64):
+    for T in (0.8, 1.2, 3.0):
+        a, b = burgers(N, False, T), burgers(N, True, T)
+        print(f"{N:4d}   {T:3.1f}         {a[0]:12.5g}   {a[1]:9.4g}          {b[0]:.7f}     {b[1]:.4f}")
+</textarea></div>
+<p>Antes del choque (\(t = 0.8\); el choque se forma en \(t = 1\)), las dos versiones son buenas. Con el choque, la energía se transfiere a números de onda que la malla no resuelve; con aliasing reaparece en modos resueltos y crece sin control: con \(N = 32\) la energía en \(t = 3\) es más de cien mil veces la inicial, y con \(N = 64\) la solución ya desbordó. Boyd (2001, sec. 11.4, p. 210) describe esta inestabilidad. Con la regla de los dos tercios, la energía se conserva con un error menor que \(2\times10^{-5}\); pero eso tampoco es correcto, porque la solución física con choque <em>pierde</em> energía. Las oscilaciones de Gibbs que quedan exigen un filtro o una viscosidad espectral: el mismo dilema del módulo 07, ahora en el espacio de Fourier.</p>
+
+<h2 id="dg">Galerkin discontinuo</h2>
+<p>El Galerkin discontinuo (DG) aproxima la solución con un polinomio de grado \(N\) en cada elemento, sin exigir continuidad entre elementos. Para \(u_t + au_x = 0\), multiplicando por una función de prueba del elemento \(D^k\) e integrando por partes (Hesthaven y Warburton, 2008, sec. 2.2, ecs. 2.3 y 2.5, pp. 22-23):</p>
+$$\int_{D^k}\frac{\partial u_h}{\partial t}\phi_n\,dx - \int_{D^k}au_h\frac{d\phi_n}{dx}\,dx = -\left[(au)^*\phi_n\right]_{x_l^k}^{x_r^k}.$$
+<p>En cada interfaz hay dos valores de \(u_h\), y el <strong>flujo numérico</strong> \((au)^*\) elige cuál usar, como el flujo de Riemann del módulo 09. Con \((au)^* = \{\{au\}\} + |a|\tfrac{1 - \alpha}{2}[[u]]\), la contribución de cada interfaz a la energía es \(-|a|(1 - \alpha)[[u_h]]^2 \le 0\): \(\alpha = 0\) es el flujo upwind, que disipa en los saltos; \(\alpha = 1\), el centrado, que conserva la energía (pp. 25-26). Con \(N = 0\) y flujo upwind, DG es exactamente el volumen finito upwind. La matriz de masa es local a cada elemento, de modo que el esquema explícito no necesita resolver sistemas globales, y el error converge como \(h^{N+1}\) (p. 27).</p>
+
+<div class="py" data-titulo="Galerkin discontinuo modal para advección 1D"><textarea>
+import numpy as np
+from numpy.polynomial import legendre as L
+
+def dg(K, N, flujo="upwind", T=2*np.pi):
+    """u_t + u_x = 0 en [0, 2π) periódico; K elementos, base de Legendre de grado N, RK4."""
+    h = 2*np.pi/K; J = h/2
+    rq, wq = L.leggauss(N + 2)
+    P = np.array([L.legval(rq, np.eye(N + 1)[n]) for n in range(N + 1)])               # P_n(r_q)
+    dP = np.array([L.legval(rq, L.legder(np.eye(N + 1)[n])) for n in range(N + 1)])
+    Q = dP @ np.diag(wq) @ P.T                       # Q[m, n] = ∫ P_m' P_n dr
+    minv = (2*np.arange(N + 1) + 1)/(2*J)            # inversa de la masa (diagonal)
+    s = (-1.0)**np.arange(N + 1)                     # P_n(-1); P_n(1) = 1
+    xc = h*(np.arange(K) + 0.5)
+    c = (np.sin(xc[:, None] + J*rq) * wq) @ P.T * minv*J                               # proyección L2
+    def rhs(c):
+        ur, ul = c.sum(1), c @ s                     # valores en el extremo derecho e izquierdo
+        fr = ur if flujo == "upwind" else 0.5*(ur + np.roll(ul, -1))
+        fl = np.roll(fr, 1)                          # flujo en la interfaz izquierda
+        return minv*(c @ Q.T - fr[:, None] + fl[:, None]*s)
+    n = int(np.ceil(T/(0.25*h/(2*N + 1)))); dt = T/n
+    for _ in range(n):
+        k1 = rhs(c); k2 = rhs(c + dt/2*k1); k3 = rhs(c + dt/2*k2); k4 = rhs(c + dt*k3)
+        c = c + dt/6*(k1 + 2*k2 + 2*k3 + k4)
+    rf, wf = L.leggauss(10); Pf = np.array([L.legval(rf, np.eye(N + 1)[n]) for n in range(N + 1)])
+    err = np.sqrt(np.sum(wf*J*(c @ Pf - np.sin(xc[:, None] + J*rf - T))**2))
+    energia = np.sum(c**2*(2/(2*np.arange(N + 1) + 1))*J)
+    return err, energia
+
+print("grado N    error L2 con K = 8, 16, 32           órdenes")
+for N in (1, 2, 3, 4):
+    e = np.array([dg(K, N)[0] for K in (8, 16, 32)])
+    print(f"   {N}       {e[0]:.2e}  {e[1]:.2e}  {e[2]:.2e}      {np.round(np.log2(e[:-1]/e[1:]), 2)}")
+print(f"\nenergía inicial ∫u² = π = {np.pi:.6f}; tras 10 vueltas con K = 16, N = 2:")
+for fl in ("upwind", "central"):
+    err, E = dg(16, 2, fl, T=20*np.pi)
+    print(f"   flujo {fl:8s}: energía {E:.6f}   error {err:.2e}")
+</textarea></div>
+<p>El orden observado es \(N + 1\), de 2 a 5. Tras diez vueltas, el flujo upwind ha disipado el 0.02 % de la energía, mientras que el centrado la conserva hasta la sexta cifra. Para soluciones suaves los dos funcionan; con discontinuidades, DG necesita además limitadores, como los volúmenes finitos de orden alto (Hesthaven y Warburton, 2008, sec. 5.6).</p>
+
+<h2 id="particulas">Métodos lagrangianos y de partículas</h2>
+<p>Seguir una partícula es integrar \(d\mathbf{x}/dt = \mathbf{u}(\mathbf{x}, t)\), una EDO como las del módulo 03, pero con dos fuentes de error que conviene separar: la integración en el tiempo y la interpolación de la velocidad, que el modelo euleriano solo conoce en la malla. El método semilagrangiano del módulo 07 hace lo mismo hacia atrás desde cada nodo; Durran (2010, sec. 7.1.2, ecs. 7.20-7.21, p. 366) estima el punto de partida con un paso de punto medio. En las fronteras, una partícula que sale por error numérico a través de una pared debe devolverse (reflejarse o detenerse), y en las fronteras abiertas se elimina o se registra.</p>
+<p>El bloque sigue ocho partículas en el giro estacionario \(\psi = \sin\pi x\sin\pi y\), con \(u = -\partial\psi/\partial y\) y \(v = \partial\psi/\partial x\), durante 20 unidades de tiempo (varias vueltas). Como el flujo es estacionario, cada partícula debería conservar su valor de \(\psi\): la deriva \(|\Delta\psi|\) mide el error. La velocidad se toma exacta o interpolada bilinealmente desde una malla de \(8 \times 8\) celdas.</p>
+
+<div class="py" data-titulo="seguimiento de partículas: integración e interpolación"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+psi = lambda x, y: np.sin(np.pi*x)*np.sin(np.pi*y)
+def v_exacta(x, y):
+    return -np.pi*np.sin(np.pi*x)*np.cos(np.pi*y), np.pi*np.cos(np.pi*x)*np.sin(np.pi*y)
+
+ng = 8; xg = np.linspace(0, 1, ng + 1)
+UG, VG = v_exacta(*np.meshgrid(xg, xg, indexing="ij"))
+def bilineal(F, x, y):
+    i = np.clip((x*ng).astype(int), 0, ng - 1); j = np.clip((y*ng).astype(int), 0, ng - 1)
+    a, b = x*ng - i, y*ng - j
+    return (1 - a)*(1 - b)*F[i, j] + a*(1 - b)*F[i + 1, j] + (1 - a)*b*F[i, j + 1] + a*b*F[i + 1, j + 1]
+v_malla = lambda x, y: (bilineal(UG, x, y), bilineal(VG, x, y))
+
+def seguir(f, x, y, dt, T, metodo):
+    tray = [(x.copy(), y.copy())]
+    for _ in range(int(round(T/dt))):
+        if metodo == "Euler":
+            u, v = f(x, y); x, y = x + dt*u, y + dt*v
+        elif metodo == "RK2":
+            u, v = f(x, y); u, v = f(x + dt/2*u, y + dt/2*v); x, y = x + dt*u, y + dt*v
+        else:
+            k1 = f(x, y); k2 = f(x + dt/2*k1[0], y + dt/2*k1[1]); k3 = f(x + dt/2*k2[0], y + dt/2*k2[1]); k4 = f(x + dt*k3[0], y + dt*k3[1])
+            x = x + dt/6*(k1[0] + 2*k2[0] + 2*k3[0] + k4[0]); y = y + dt/6*(k1[1] + 2*k2[1] + 2*k3[1] + k4[1])
+        x, y = np.clip(x, 0, 1), np.clip(y, 0, 1)          # paredes: la partícula no puede salir
+        tray.append((x.copy(), y.copy()))
+    return x, y, tray
+
+x0 = np.linspace(0.1, 0.45, 8); y0 = np.full(8, 0.5)
+print("velocidad    Δt       Euler      RK2        RK4      (deriva máxima |Δψ| en t = 20)")
+for f, nombre in ((v_exacta, "exacta  "), (v_malla, "bilineal")):
+    for dt in (0.05, 0.01, 0.002):
+        d = [abs(psi(*seguir(f, x0, y0, dt, 20, m)[:2]) - psi(x0, y0)).max() for m in ("Euler", "RK2", "RK4")]
+        print(f"{nombre}    {dt:5.3f}    {d[0]:.2e}   {d[1]:.2e}   {d[2]:.2e}")
+
+fig, ax = plt.subplots(1, 2, figsize=(9, 4.2))
+for k, m in enumerate(("Euler", "RK4")):
+    tr = seguir(v_exacta, x0, y0, 0.05, 20, m)[2]
+    X = np.array([t[0] for t in tr]); Y = np.array([t[1] for t in tr])
+    ax[k].plot(X, Y, lw=0.6); ax[k].set_title(f"{m}, Δt = 0.05"); ax[k].set_aspect("equal")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Euler explícito hace que las partículas se alejen en espiral hacia las paredes, aun con \(\Delta t = 0.002\): su amplificación en una rotación pura es mayor que 1 (módulo 03). Con velocidad exacta, RK4 reduce la deriva unas tres mil veces cada vez que el paso se divide por cinco. Con la velocidad interpolada, en cambio, la deriva deja de bajar al refinar el paso: queda un piso fijado por la interpolación en la malla de \(8 \times 8\). Refinar el paso más allá de ese piso no sirve; hay que mejorar la interpolación (o la resolución del modelo que da las corrientes).</p>
+
+<h2 id="hibridos">Métodos híbridos y comparación</h2>
+<p>Un método híbrido combina dos representaciones. El semilagrangiano del módulo 07 sigue trayectorias lagrangianas pero guarda la solución en una malla euleriana. Los modelos de partículas para derrames o larvas toman las corrientes de un modelo euleriano ya corrido (acoplamiento "fuera de línea"). Los modelos costeros anidan una malla fina dentro de una gruesa, o acoplan un modelo de circulación con uno de oleaje y otro de sedimentos (módulos 19 a 21). En todos los casos, los errores nuevos aparecen en la interfaz: la interpolación entre mallas (el piso del bloque anterior), la pérdida de conservación cuando los flujos de un lado y otro no coinciden, el desfase entre pasos de tiempo distintos, y las reflexiones espurias en las fronteras abiertas entre dominios.</p>
+
+<table class="tabla">
+  <thead><tr><th>Familia</th><th>Conservación local</th><th>Precisión típica</th><th>Geometría compleja</th><th>Costo por incógnita</th></tr></thead>
+  <tbody>
+    <tr><td>Diferencias finitas</td><td>Solo en forma conservativa</td><td>Orden 2 a 4</td><td>Baja (mallas estructuradas)</td><td>Bajo</td></tr>
+    <tr><td>Volúmenes finitos</td><td>Sí, por construcción</td><td>Orden 1 a 2 (más con reconstrucción)</td><td>Alta</td><td>Bajo a medio</td></tr>
+    <tr><td>Elementos finitos (Galerkin continuo)</td><td>Global, no por celda</td><td>Orden \(p + 1\)</td><td>Alta</td><td>Medio (sistema global)</td></tr>
+    <tr><td>Espectrales</td><td>Global (Galerkin)</td><td>Espectral si la solución es suave</td><td>Muy baja (dominios simples)</td><td>Alto por punto, pocos puntos</td></tr>
+    <tr><td>Galerkin discontinuo</td><td>Sí, por elemento</td><td>Orden \(N + 1\)</td><td>Alta</td><td>Alto (más grados de libertad)</td></tr>
+    <tr><td>Partículas</td><td>Masa exacta por partícula</td><td>Integración más interpolación; ruido estadístico</td><td>Alta</td><td>Depende del número de partículas</td></tr>
+  </tbody>
+</table>
+<p>La tabla resume tendencias de este módulo y de los anteriores, no reglas: cada fila tiene variantes que mejoran su punto débil a cambio de complejidad.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · El alias de una onda</span>
+<p>En una malla de \(N = 16\) puntos, ¿con qué número de onda aparece \(\cos(10x)\)? ¿Y \(\sin(10x)\)? Compruébalo numéricamente con la FFT.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import numpy as np
+N = 16; x = 2*np.pi*np.arange(N)/N
+for nombre, u, v in (("cos(10x)", np.cos(10*x), np.cos(6*x)), ("sin(10x)", np.sin(10*x), -np.sin(6*x))):
+    uh = np.fft.fft(u)/N; k = np.fft.fftfreq(N, 1/N)
+    print(nombre, "-> coeficientes no nulos en k =", k[abs(uh) > 1e-12].astype(int).tolist(),
+          "  igual a", "cos(6x)" if nombre[0] == "c" else "-sin(6x)", "en la malla:", np.allclose(u, v))
+</textarea></div>
+<p>\(\cos(10x)\) coincide en la malla con \(\cos(6x)\), porque \(10 = 16 - 6\); \(\sin(10x)\) coincide con \(-\sin(6x)\). El alias de una onda seno invierte el signo; el del coseno, no.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Difusión con partículas</span>
+<p>Un método de partículas puede representar la difusión con una caminata aleatoria: \(x^{n+1} = x^n + \sqrt{2K\Delta t}\,\xi\), con \(\xi\) normal estándar. Con \(K = 0.01\) y 32 000 partículas que parten de \(x = 0\), comprueba que la varianza en \(t = 1\) es \(2Kt\) y compara el histograma con la solución gaussiana. ¿Cómo baja el error de la varianza con el número de partículas?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+rng = np.random.default_rng(1)
+K, T, dt = 0.01, 1.0, 0.01
+for Np in (500, 2000, 8000, 32000):
+    errores = []
+    for repeticion in range(10):
+        x = np.zeros(Np)
+        for _ in range(int(T/dt)): x += np.sqrt(2*K*dt)*rng.standard_normal(Np)
+        errores.append(abs(x.var() - 2*K*T)/(2*K*T))
+    print(f"{Np:6d} partículas: error relativo medio de la varianza {np.mean(errores):.4f}")
+bordes = np.linspace(-0.6, 0.6, 25); hist, _ = np.histogram(x, bordes, density=True)
+xc = 0.5*(bordes[1:] + bordes[:-1]); gauss = np.exp(-xc**2/(4*K*T))/np.sqrt(4*np.pi*K*T)
+print("máxima diferencia entre histograma y gaussiana:", round(abs(hist - gauss).max(), 3), "de un pico de", round(gauss.max(), 3))
+</textarea></div>
+<p>La varianza converge a \(2KT = 0.02\) y su error relativo baja como \(1/\sqrt{N_p}\): cuadruplicar las partículas lo reduce más o menos a la mitad. De 500 a 32 000 partículas (un factor 64, cuya raíz es 8) el error pasa de 0.056 a 0.0075, un factor 7.4, con la dispersión propia de 10 repeticiones. Es la convergencia típica de un método de Monte Carlo, lenta comparada con cualquier método de malla, pero independiente de la dimensión y de la geometría. Ese "ruido estadístico" es el término que aparece en la tabla de comparación.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Boyd, J. P. (2001). <em>Chebyshev and Fourier Spectral Methods</em>, 2.ª ed. Dover, Mineola. Cap. 11.</li>
+  <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics: With Applications to Geophysics</em>, 2.ª ed. Springer, Nueva York. Caps. 6 y 7.</li>
+  <li>Hesthaven, J. S. y Warburton, T. (2008). <em>Nodal Discontinuous Galerkin Methods: Algorithms, Analysis, and Applications</em>. Springer, Nueva York. Cap. 2.</li>
+  <li>Trefethen, L. N. (2000). <em>Spectral Methods in MATLAB</em>. SIAM, Filadelfia. Caps. 1-7.</li>
+</ul>
+
+<div class="pie-mod"><a href="m10-elementos-finitos.html">← 10 · Elementos finitos</a><a href="m12-fluidos.html">12 · Mecánica de fluidos →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-alias canvas');
+  const sk = document.getElementById('da-k');
+  const N = 16;
+  function dibujar() {
+    const k = +sk.value;
+    const ka = Math.abs(((k + N / 2) % N + N) % N - N / 2);
+    document.getElementById('da-k-v').textContent = k;
+    const xf = [], yf = [], ya = [];
+    for (let i = 0; i <= 800; i++) { const x = 2 * Math.PI * i / 800; xf.push(x); yf.push(Math.cos(k * x)); ya.push(Math.cos(ka * x)); }
+    const xn = [], yn = [];
+    for (let j = 0; j < N; j++) { const x = 2 * Math.PI * j / N; xn.push(x); yn.push(Math.cos(k * x)); }
+    const series = [{ x: xf, y: yf, nombre: `cos(${k}x)`, color: 4, ancho: 1 }];
+    if (ka !== k) series.push({ x: xf, y: ya, nombre: `alias cos(${ka}x)`, color: 1, ancho: 2, guiones: [6, 4] });
+    series.push({ x: xn, y: yn, nombre: 'muestras', color: 0, soloPuntos: true, puntos: 5 });
+    Curso.graf(cv, series, { xlim: [0, 2 * Math.PI], ylim: [-1.3, 1.5], xlab: 'x', ylab: 'u' });
+    document.getElementById('da-lect').textContent = k <= N / 2
+      ? `k = ${k} ≤ N/2 = ${N / 2}: la malla representa la onda`
+      : `k = ${k} > N/2: en la malla es indistinguible de cos(${ka}x)`;
+  }
+  sk.addEventListener('input', dibujar);
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

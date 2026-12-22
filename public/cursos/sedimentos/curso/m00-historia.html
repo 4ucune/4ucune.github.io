@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>00 · Una historia del transporte de sedimentos · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">00 · Una historia del transporte de sedimentos</div>
+  <ol>
+    <li><a href="#intro">Por qué empezar por la historia</a></li>
+    <li><a href="#duboys">La fuerza tractiva: du Boys</a></li>
+    <li><a href="#gilbert">El canal de Berkeley: Gilbert</a></li>
+    <li><a href="#hjulstrom">Velocidades críticas: Hjulström</a></li>
+    <li><a href="#shields">Shields en Berlín</a></li>
+    <li><a href="#leyenda">La leyenda del diagrama</a></li>
+    <li><a href="#mpm">Zúrich: Meyer-Peter y Müller</a></li>
+    <li><a href="#einstein">Einstein y la probabilidad</a></li>
+    <li><a href="#rouse">Rouse y la suspensión</a></li>
+    <li><a href="#bagnold">Bagnold y la potencia</a></li>
+    <li><a href="#costa">De los ríos a la costa</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 00</span><h1 id="intro">Una historia del transporte de sedimentos</h1></div>
+
+<p class="lead">Casi todas las fórmulas que se usan hoy para calcular el transporte de sedimentos tienen nombre propio: Shields, Meyer-Peter y Müller, Einstein, Rouse, Bagnold. Detrás de cada nombre hay un experimento, una hipótesis y unas limitaciones que el uso cotidiano suele olvidar. Este módulo recorre esas ideas en orden, desde la fuerza tractiva de du Boys (1879) hasta las primeras fórmulas de transporte litoral. Además de contar quién hizo qué, deduce las dos herramientas que aparecen en todo el curso: el esfuerzo en el fondo de un flujo uniforme y el análisis dimensional que lleva al parámetro de Shields.</p>
+
+<div class="caja"><span class="t">Una advertencia sobre las fuentes</span>
+<p>De varios trabajos de este módulo solo se ha consultado una fuente secundaria: du Boys (1879), Rouse (1937), Bruun (1954) y la tesis original de Shields en alemán. En esos casos la cita dice "citado por". La tesis de Shields se cita a través de Kennedy (1995) y Buffington (1999), que remiten a sus páginas.</p></div>
+
+<h2 id="duboys">La fuerza tractiva: du Boys</h2>
+<p>El primer modelo mecánico del transporte de fondo lo propuso Paul du Boys en 1879, al estudiar el Ródano. Imaginó el lecho como un conjunto de capas de grano que se deslizan unas sobre otras, arrastradas por el esfuerzo que el agua ejerce sobre el fondo (citado por Engelund y Hansen, 1967, p. 21). Engelund y Hansen califican esa imagen de "excesivamente simplificada", y Wong y Parker (2006, p. 1159) lo reconocen como la primera relación mecánica de este tipo. Lo que perduró de du Boys no fue su modelo de capas, sino la variable: el transporte depende del esfuerzo cortante en el fondo, la "fuerza tractiva", y empieza solo cuando ese esfuerzo supera un valor crítico.</p>
+
+<p><strong>El esfuerzo en el fondo de un flujo uniforme.</strong> Toda la hidráulica de sedimentos usa esta relación, así que conviene deducirla. Considera un tramo de canal de longitud \(L\), con sección transversal de área \(A\), perímetro mojado \(P\) y pendiente del fondo \(S = \sin\beta\), por el que el agua fluye de forma uniforme: la profundidad y la velocidad no cambian a lo largo del tramo.</p>
+<p><strong>Paso 1: las fuerzas sobre el volumen de agua.</strong> El peso del agua del tramo es \(\rho g A L\), y su componente a lo largo del canal es \(\rho g A L \sin\beta\). Las fuerzas de presión en las dos secciones extremas son iguales y opuestas, porque la profundidad es la misma. La única fuerza que se opone al movimiento es el esfuerzo medio sobre el contorno, \(\tau_b\), que actúa sobre el área \(PL\).</p>
+<p><strong>Paso 2: el balance.</strong> Si el flujo es uniforme, la cantidad de movimiento del tramo no cambia y las fuerzas se equilibran:</p>
+$$\tau_b\,P\,L = \rho g A L \sin\beta \quad\Longrightarrow\quad \tau_b = \rho g\,\frac{A}{P}\,S = \rho g R_h S,$$
+<p>donde \(R_h = A/P\) es el radio hidráulico. En un canal ancho comparado con su profundidad \(h\), \(A \approx bh\) y \(P \approx b\), de modo que \(R_h \approx h\) y</p>
+$$\tau_b \approx \rho g h S.$$
+<p>Esta es la fuerza tractiva. Con ella se define la velocidad de fricción \(u_* = \sqrt{\tau_b/\rho} = \sqrt{gR_hS}\), que tiene unidades de velocidad y mide la intensidad de la turbulencia junto al fondo. El módulo 02 la relaciona con el perfil de velocidad.</p>
+<div class="caja aviso"><span class="t">Ojo</span>
+<p>\(\tau_b = \rho g R_h S\) es un promedio sobre todo el contorno mojado y sobre todo el tramo. En un canal de laboratorio estrecho, parte del esfuerzo la soportan las paredes, y en un río con dunas parte se gasta en la resistencia de forma de las dunas, no en mover granos. Separar esas partes es un problema que reaparece en toda la historia: Meyer-Peter y Müller lo resolvieron con correcciones que Wong y Parker revisaron en 2006, y Buffington (1999) señaló que Shields no corrigió sus datos por las formas de fondo.</p></div>
+
+<h2 id="gilbert">El canal de Berkeley: Gilbert</h2>
+<p>El primer gran programa experimental sobre transporte de fondo lo dirigió Grove Karl Gilbert, del Servicio Geológico de los Estados Unidos (USGS). Su informe de 1914 explica el objetivo: la carga en suspensión se puede muestrear y medir, pero la de fondo "es inaccesible", y no se sabía cuánta era. Gilbert quería saber cómo dependía esa carga de la pendiente, del caudal y del tamaño del grano. Para eso montó un laboratorio en Berkeley, separó arena y grava con tamices en clases de tamaño uniforme y midió el transporte variando una condición a la vez (Gilbert, 1914, p. 10).</p>
+<p>Algunos de sus resultados siguen siendo instructivos:</p>
+<ul>
+  <li><strong>El vocabulario.</strong> Gilbert clasificó los modos de transporte: deslizamiento, rodadura, saltación (término que atribuye a McGee) y suspensión (p. 15). Es la clasificación que se usa todavía.</li>
+  <li><strong>La sensibilidad a la velocidad.</strong> La "capacidad" (el transporte máximo para unas condiciones dadas) crece muy rápido con la velocidad media: en promedio con la potencia 3.2 si la pendiente es constante, 4.0 si el caudal es constante y 3.7 si la profundidad es constante (p. 11). Ese exponente depende de qué se mantiene fijo, una primera señal de que la velocidad media no es la variable adecuada.</li>
+  <li><strong>Las mezclas.</strong> Un sedimento de un solo tamaño se mueve con menos facilidad que uno con muchos tamaños: si se añade material fino a uno grueso, aumenta el transporte del grueso (p. 11). Hjulström (1935, p. 300) retomó esta observación con la explicación de Gilbert: los granos finos rellenan los huecos entre los gruesos, el lecho se vuelve más liso y los granos gruesos quedan más expuestos (Gilbert, 1914, p. 178).</li>
+</ul>
+<p>Los datos de Gilbert sirvieron después a casi todos los que propusieron fórmulas, incluidos Shields, Meyer-Peter y Müller, y Einstein (1950, p. 30).</p>
+
+<h2 id="hjulstrom">Velocidades críticas: Hjulström</h2>
+<p>En 1935, Filip Hjulström, de la Universidad de Uppsala, publicó un estudio sobre la actividad morfológica de los ríos, a partir del río Fyris, en Uppsala. Su aporte más conocido es un diagrama que reúne mediciones de muchos autores y separa tres regiones según la velocidad del agua y el tamaño del grano: erosión, transporte y sedimentación (Hjulström, 1935, fig. 18, p. 298).</p>
+<p>El diagrama tiene una forma característica. La curva de erosión baja al disminuir el tamaño del grano, como era de esperar: los granos pequeños pesan menos. Pero tiene un mínimo para arenas de unas décimas de milímetro (lectura aproximada de la fig. 18) y vuelve a subir para los granos más finos. Hjulström lo atribuye a la cohesión y la adhesión, que unen las partículas finas y crecen al aumentar el número de puntos de contacto (p. 299). Cita, por ejemplo, experimentos de Forbes (1857) en los que una arcilla compacta no se erosionaba con una corriente de 128 pies por minuto, mientras que la misma arcilla recién sedimentada se removía con mucho menos. La curva de sedimentación queda siempre por debajo de la de erosión: un grano se deposita con una velocidad menor que la que hace falta para levantarlo (p. 320).</p>
+<p>Hjulström era consciente de la debilidad del enfoque: expresar la erosión en función de la velocidad media "se ha considerado, en cierto grado, anticuado" (p. 293). La velocidad media no actúa sobre el grano; lo que actúa es el esfuerzo en el fondo, y la relación entre ambos depende de la profundidad y de la rugosidad. Por eso un mismo valor de velocidad puede mover el grano en un canal poco profundo y no moverlo en uno profundo. El diagrama de Hjulström sigue siendo útil como imagen cualitativa, sobre todo por la rama de los sedimentos cohesivos (módulo 09), pero la herramienta cuantitativa para el inicio del movimiento llegó al año siguiente, desde Berlín.</p>
+
+<h2 id="shields">Shields en Berlín</h2>
+<p><strong>La historia.</strong> Albert Frank Shields (1908-1974), estadounidense, ingeniero mecánico, llegó a Berlín en noviembre de 1933 con una beca para hacer su doctorado en el Instituto Prusiano de Investigación en Hidráulica y Construcción Naval. Quería trabajar en resistencia de cascos o en perfiles aerodinámicos, pero los proyectos de esos temas exigían que el investigador pagara parte de los experimentos. El único que no costaba nada era la continuación de un estudio sobre transporte de fondo, iniciado por Franz Eisner, y Shields lo aceptó "como último recurso", sin saber nada del tema (Kennedy, 1995, pp. 766-767). Lo que se le pidió fue estudiar el efecto de la densidad del grano sobre el transporte, el inicio del movimiento y las formas de fondo. Las dos fases anteriores las habían hecho otros dos estadounidenses, Kramer y Casey, cuyos canales y datos usó Shields (p. 767).</p>
+<p>Los experimentos terminaron en la primavera de 1936 y la tesis se presentó en mayo de ese año. Obtuvo una calificación mediocre, regresó a Estados Unidos, no consiguió empleo en hidráulica y pasó el resto de su carrera diseñando máquinas para la industria del cartón corrugado, con más de 200 patentes (Kennedy, 1995, p. 769). Su tesis la descubrió Hunter Rouse en una visita al instituto, la hizo traducir al inglés en Caltech y la difundió en sus artículos. Shields supo de la fama de su trabajo poco antes de morir (pp. 766 y 769-770). Hay una discrepancia sobre la fecha del descubrimiento: Kennedy (1995, p. 769) dice que fue en un viaje de 1938, y Ettema (2006, p. 1251) dice que fue en 1937.</p>
+
+<p><strong>La idea: análisis dimensional.</strong> El aporte de Shields fue aplicar la "mecánica de la similitud" (<em>Aehnlichkeitsmechanik</em>) y los resultados recientes sobre turbulencia al inicio del movimiento (Kennedy, 1995, pp. 770-771). Se puede reconstruir el razonamiento en pocos pasos.</p>
+<p><strong>Paso 1: las variables.</strong> El esfuerzo crítico \(\tau_c\) en el que un lecho de granos uniformes empieza a moverse puede depender del diámetro \(d\), de la densidad del agua \(\rho\), de su viscosidad \(\mu\) y del peso sumergido de los granos por unidad de volumen, \((\rho_s - \rho)g\). La gravedad y la densidad del grano entran solo a través de esa combinación, porque lo que se opone al movimiento es el peso del grano menos el empuje. Son cinco variables:</p>
+$$\tau_c,\quad d,\quad \rho,\quad \mu,\quad (\rho_s-\rho)g.$$
+<p><strong>Paso 2: cuántos grupos adimensionales.</strong> Las cinco variables se expresan con tres dimensiones (masa, longitud y tiempo). Según el teorema \(\Pi\) de Buckingham, el problema se reduce a \(5 - 3 = 2\) grupos adimensionales, relacionados por una función desconocida.</p>
+<p><strong>Paso 3: los grupos.</strong> Uno es el cociente entre la fuerza del agua sobre el grano, proporcional a \(\tau_c d^2\), y su peso sumergido, proporcional a \((\rho_s-\rho)g d^3\):</p>
+$$\theta_c = \frac{\tau_c}{(\rho_s - \rho)\,g\,d}.$$
+<p>El otro conviene escribirlo con la velocidad de fricción \(u_{*c} = \sqrt{\tau_c/\rho}\), que se forma con \(\tau_c\) y \(\rho\). Combinada con \(d\) y \(\nu = \mu/\rho\), da un número de Reynolds del grano:</p>
+$$\mathrm{Re}_{*c} = \frac{u_{*c}\,d}{\nu}.$$
+<p><strong>Paso 4: la relación.</strong> El inicio del movimiento queda descrito por</p>
+$$\theta_c = F(\mathrm{Re}_{*c}).$$
+<p>Encontrar \(F\) es un problema experimental. La forma de \(F\) tiene una lectura física: \(\mathrm{Re}_*\) compara el tamaño del grano con el espesor de la subcapa viscosa, de modo que indica si el grano está sumergido en la subcapa (flujo liso) o sobresale de ella (flujo rugoso). Kennedy (1995, p. 770) explica que Shields llegó a sus dos grupos igualando la resistencia de la capa superior de granos con el arrastre del fluido, y expresando ese arrastre con la velocidad junto al fondo de los perfiles logarítmicos de Kármán y Prandtl. El módulo 04 repite la deducción con fuerzas sobre un grano.</p>
+
+<p><strong>Por qué varió la densidad.</strong> En un canal de laboratorio, la profundidad, la velocidad y el tamaño del grano solo se pueden variar en un rango pequeño. La densidad relativa sumergida \((\rho_s-\rho)/\rho\), en cambio, se puede variar muchísimo usando materiales poco más densos que el agua. Shields usó ámbar, lignito, granito y barita, con densidades de 1060 a 4300 kg/m³ (Buffington, 1999, p. 376), es decir, densidades relativas sumergidas de 0.06 a 3.3: un factor de más de 50 (Kennedy, 1995, p. 771; Buffington, 1999, p. 378). Así cubrió desde los granos dentro de la subcapa viscosa hasta los que sobresalen en el flujo turbulento, sin necesidad de canales enormes.</p>
+
+<p><strong>Su fórmula de transporte.</strong> Shields propuso también una fórmula de carga de fondo, de la misma forma general que la de du Boys (Kennedy, 1995, p. 770, ec. 1):</p>
+$$\frac{G}{Q}\,\frac{\gamma_s - \gamma}{\gamma\,S} = 10\,\frac{\tau - \tau_c}{(\gamma_s - \gamma)\,d},$$
+<p>con \(G\) el transporte de fondo, \(Q\) el caudal de agua, \(\gamma_s\) y \(\gamma\) los pesos específicos del grano y del agua, \(S\) la pendiente y \(\tau_c\) el esfuerzo crítico. Shields advirtió que no era una fórmula universal sino una forma abreviada de expresar la influencia de cada factor, y la limitó a lechos sin rizos (citado por Kennedy, 1995, p. 771). En la práctica, esas limitaciones se ignoraron.</p>
+
+<h2 id="leyenda">La leyenda del diagrama</h2>
+<p>El "diagrama de Shields" que aparece en los libros no es exactamente lo que Shields publicó. Buffington (1999) comparó la tesis con lo que se ha contado de ella durante sesenta años y encontró varios malentendidos:</p>
+<ul>
+  <li><strong>Shields no dibujó una curva sino una banda.</strong> Representó los datos con una franja ancha, para mostrar su variabilidad. La línea única la trazó Rouse (1939), que pasó de conservar la banda a ajustar una curva por el medio (Buffington, 1999, p. 381; Kennedy, 1995, p. 770). Shields escribió que los puntos de granos uniformes y angulosos "dan una sola curva", pero, como dice Kennedy, "quedó para Rouse dibujar la curva" (p. 771).</li>
+  <li><strong>El famoso 0.06 es una extrapolación.</strong> Shields supuso que \(\theta_c\) se vuelve constante, igual a 0.060, para \(\mathrm{Re}_* \gtrsim 1000\), y lo dibujó como el borde superior de sus datos, no como un promedio. Henderson (1966) ajustó la curva por el centro de la banda y obtuvo 0.056, el valor que se usa fuera de Estados Unidos. Buffington (1999, p. 382) concluye que la diferencia es "académica": ambos son extrapolaciones subjetivas. El mismo Shields advirtió que ese valor solo se podía estimar "con una extrapolación muy incierta" (citado por Buffington, 1999, p. 382).</li>
+  <li><strong>No se sabe con certeza cómo definió el inicio del movimiento.</strong> La tesis describe dos métodos: extrapolar a transporte cero la curva de transporte contra esfuerzo, para granos uniformes, y la observación visual del "movimiento débil" de Kramer, para mezclas. No dice cuál usó (Buffington, 1999, pp. 376-377). Kennedy (1995, p. 771) sostiene que no hay nada en la tesis que indique la extrapolación; Buffington (p. 385) cree que probablemente sí la usó. Además, extrapolar a transporte cero es un método defectuoso, porque las relaciones de transporte son leyes de potencia que solo llegan a cero cuando el esfuerzo es nulo (p. 385).</li>
+  <li><strong>Los lechos no eran planos ni los granos uniformes.</strong> Al aumentar el caudal, los lechos formaron rizos y dunas, y Shields no corrigió el esfuerzo por la resistencia de esas formas (Buffington, 1999, p. 377). Los sedimentos eran mezclas, con desviaciones geométricas \(\sigma_g\) de 0.16 a 0.82 en la tabla de Buffington (p. 385).</li>
+  <li><strong>Los datos se perdieron.</strong> Los datos de laboratorio quedaron en el instituto, que fue destruido en la Segunda Guerra Mundial. Rouse los buscó en 1967 y 1968 sin éxito (Kennedy, 1995, pp. 769-770). Todo lo que se puede hacer hoy es redibujar los puntos de la figura de la tesis, y casi todas las versiones publicadas tienen errores de dibujo o de identificación de los puntos (Buffington, 1999, pp. 382-385). Incluso el primer valor del eje vertical de la figura original está mal rotulado: dice 0.010 en lugar de 0.020 (p. 385).</li>
+</ul>
+<p>Nada de esto resta valor al aporte de Shields. Lo que cambia es la forma de usarlo: \(\theta_c\) no es una constante exacta sino un valor con una incertidumbre grande, que depende del criterio con que se define el inicio del movimiento (Buffington y Montgomery, 1997). El módulo 04 trata ese problema.</p>
+
+<p>Buffington (1999, tabla 3, p. 384) reunió los valores de \(\theta_c\) y \(\mathrm{Re}_{*c}\) que se pueden leer en la figura de Shields, con el diámetro mediano, la desviación geométrica y la densidad de cada material. El bloque siguiente los grafica. Los valores entre paréntesis de su tabla (Gilbert y USWES) se calcularon con el diámetro medio y no con la mediana; aquí se muestran con otro símbolo.</p>
+
+<div class="py" data-titulo="los puntos de Shields, redibujados por Buffington (1999)"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Buffington (1999), tabla 3, p. 384: theta_c, Re*_c, D50 (mm), sigma_g, rho_s (kg/m3)
+datos = {
+    "ámbar (Shields)":   [(0.037, 8.6, 1.56, 0.59, 1060), (0.040, 8.7, 1.56, 0.59, 1060), (0.042, 9.1, 1.56, 0.59, 1060)],
+    "lignito (Shields)": [(0.029, 14.3, 1.77, 0.78, 1270), (0.037, 19.3, 1.77, 0.78, 1270),
+                          (0.038, 21.3, 1.88, 0.72, 1270), (0.049, 37.4, 2.53, 0.56, 1270)],
+    "granito (Shields)": [(0.029, 14.9, 0.85, 0.23, 2700), (0.034, 28.5, 1.23, 0.23, 2700), (0.048, 100, 2.44, 0.23, 2700)],
+    "barita (Shields)":  [(0.036, 6.1, 0.36, 0.30, 4250), (0.035, 54.5, 1.52, 0.35, 4250), (0.041, 121, 2.46, 0.22, 4250),
+                          (0.043, 140, 2.76, 0.41, 4250), (0.046, 216, 3.44, 0.16, 4250)],
+    "arena (Kramer)":    [(0.032, 6.5, 0.51, 0.74, 2650), (0.038, 7.6, 0.53, 0.81, 2650), (0.033, 7.7, 0.55, 0.62, 2650)],
+    "arena (Casey)":     [(0.067, 1.9, 0.17, 0.41, 2650), (0.051, 3.1, 0.26, 0.42, 2650), (0.034, 10.4, 0.67, 0.16, 2650),
+                          (0.034, 15.8, 0.87, 0.17, 2650), (0.037, 18.1, 0.93, 0.19, 2650), (0.040, 30.2, 1.27, 0.20, 2650),
+                          (0.041, 49.2, 1.74, 0.19, 2650), (0.038, 79.6, 2.47, 0.22, 2650)],
+}
+# con diámetro medio en lugar de la mediana (entre paréntesis en la tabla)
+media = {
+    "grava (Gilbert)":   [(0.050, 221, 4.94, 2650), (0.059, 473, 7.01, 2650)],
+    "arena (USWES)":     [(0.051, 2.2, 0.21, 2650), (0.045, 4.0, 0.31, 2650), (0.038, 4.1, 0.35, 2650),
+                          (0.034, 7.5, 0.51, 2650), (0.036, 7.6, 0.52, 2650), (0.036, 7.9, 0.54, 2650)],
+}
+
+fig, ax = plt.subplots(figsize=(7.2, 4.2))
+for nombre, filas in datos.items():
+    a = np.array(filas)
+    ax.plot(a[:, 1], a[:, 0], "o", label=nombre)
+for nombre, filas in media.items():
+    a = np.array(filas)
+    ax.plot(a[:, 1], a[:, 0], "s", mfc="none", label=nombre + " (diám. medio)")
+ax.axhline(0.060, ls="--", color="0.4", lw=1); ax.text(300, 0.0615, "0.060 (Shields)", fontsize=8)
+ax.axhline(0.056, ls=":", color="0.4", lw=1);  ax.text(300, 0.0535, "0.056 (Henderson)", fontsize=8)
+ax.set_xscale("log"); ax.set_yscale("log")
+ax.set_xlabel("Re*c = u*c d / ν"); ax.set_ylabel("θc")
+ax.set_ylim(0.02, 0.1); ax.legend(fontsize=7, ncol=2)
+ax.set_title("Puntos de la figura de Shields (1936), según Buffington (1999)")
+plt.show()
+
+todos = np.concatenate([np.array(f)[:, :2] for f in datos.values()])
+print(f"{len(todos)} puntos con D50: θc entre {todos[:,0].min():.3f} y {todos[:,0].max():.3f}, media {todos[:,0].mean():.3f}")
+</textarea></div>
+
+<p>Los puntos no forman una curva limpia: entre \(\mathrm{Re}_* = 10\) y 100, \(\theta_c\) va de 0.029 a 0.049. Ninguno de los puntos con \(\mathrm{Re}_* > 10\) llega a 0.060; ese valor es una extrapolación hacia números de Reynolds que Shields no midió.</p>
+
+<h2 id="mpm">Zúrich: Meyer-Peter y Müller</h2>
+<p>Una de las fórmulas de carga de fondo más usadas todavía hoy la publicaron Meyer-Peter y Müller en 1948 (Wong y Parker, 2006, p. 1159). Salió de experimentos hechos durante 16 años en los canales del Laboratorio de Investigación Hidráulica del Instituto Federal Suizo de Tecnología (ETH) de Zúrich (Wong y Parker, 2006, p. 1159). Escrita en forma adimensional, como la presentó Chien (1954), es (Wong y Parker, 2006, ec. 2, p. 1161):</p>
+$$q_* = 8\left(\theta - 0.047\right)^{3/2}, \qquad q_* = \frac{q_b}{\sqrt{R g d^3}},$$
+<p>donde \(q_b\) es el transporte volumétrico por unidad de ancho y \(R = (\rho_s-\rho)/\rho\). El número \(q_*\) se llama número de Einstein. En la fórmula original, \(\theta\) incluye dos correcciones: una por el esfuerzo que soportan las paredes del canal y otra por la resistencia de las formas de fondo. Casi nadie las aplica hoy.</p>
+<p>Dos detalles muestran por qué hay que leer los artículos originales. Primero, Meyer-Peter y Müller encontraron que el inicio del movimiento ocurría con \(\theta \approx 0.030\), pero adoptaron 0.047 como valor crítico "efectivo" porque ajustaba mejor los datos (Wong y Parker, 2006, p. 1161). Segundo, aplicaron la corrección por formas de fondo incluso en ensayos en los que no había formas de fondo. Wong y Parker (2006) volvieron a analizar los datos de los ensayos con lecho plano y granos uniformes, sin esa corrección y con una mejor corrección por paredes. Obtuvieron dos ajustes equivalentes (ecs. 22 y 24, p. 1165):</p>
+$$q_* = 4.93\left(\theta - 0.047\right)^{1.6} \qquad\text{y}\qquad q_* = 3.97\left(\theta - 0.0495\right)^{3/2}.$$
+<p>Para lechos planos con sedimento uniforme, estas fórmulas dan transportes de la mitad o menos de los de la fórmula original aplicada sin corrección (Wong y Parker, 2006, p. 1159).</p>
+
+<div class="demo" id="demo-mpm">
+  <div class="t">Meyer-Peter y Müller (1948) y su revisión por Wong y Parker (2006)</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>θ <input type="range" id="mpm-t" min="0.05" max="1" step="0.005" value="0.2"> <span id="mpm-t-v"></span></label>
+    <label><input type="checkbox" id="mpm-log" checked> ejes logarítmicos</label>
+  </div>
+  <div class="lect" id="mpm-lect"></div>
+</div>
+
+<h2 id="einstein">Einstein y la probabilidad</h2>
+<p>Hans Albert Einstein trabajaba como ingeniero hidráulico en el Servicio de Conservación de Suelos de Estados Unidos cuando publicó, en 1950, el boletín técnico 1026, <em>The Bed-Load Function</em>. Allí cambió el enfoque: en lugar de un esfuerzo crítico único para todo el lecho, describió el movimiento de cada grano como un proceso aleatorio. Engelund y Hansen (1967, p. 22) lo resumen así: Einstein "se apartó radicalmente" del tipo de análisis de du Boys al introducir la teoría de la probabilidad.</p>
+<p>Las definiciones de Einstein siguen en uso (Einstein, 1950, p. 4): la carga de fondo son las partículas que se mueven dentro de la "capa de fondo" (de espesor igual a dos diámetros de grano), por rodadura, deslizamiento y, a veces, saltos. La carga en suspensión son las partículas que se mueven fuera de esa capa, con su peso sostenido continuamente por el fluido. Y sus hipótesis sobre el movimiento del grano son (pp. 30-31):</p>
+<ul>
+  <li>Una partícula se mueve si la fuerza de sustentación instantánea supera su peso.</li>
+  <li>Una vez en movimiento, la probabilidad de que se deposite es la misma en todos los puntos del lecho donde el flujo local no la levante de nuevo.</li>
+  <li>La distancia media que recorre una partícula entre dos depósitos es una constante, independiente del flujo, que para un grano de esfericidad media se puede tomar como 100 diámetros.</li>
+  <li>Las fluctuaciones de la sustentación debidas a la turbulencia siguen una ley normal, con una desviación estándar de 0.364 veces la sustentación media.</li>
+</ul>
+<p>La consecuencia conceptual es importante: si la fuerza sobre el grano fluctúa, siempre hay una probabilidad, aunque sea pequeña, de que algún grano se mueva. El umbral deja de ser un valor exacto y se vuelve una zona de probabilidad creciente (Engelund y Hansen, 1967, p. 22). Esta idea conecta con las dudas sobre cómo definió Shields el inicio del movimiento.</p>
+
+<h2 id="rouse">Rouse y la suspensión</h2>
+<p>Hunter Rouse, el mismo que rescató la tesis de Shields, ganó en 1937 la Medalla Norman de la Sociedad Estadounidense de Ingenieros Civiles con el artículo <em>Modern Conceptions of the Mechanics of Fluid Turbulence</em>, en el que resumía para los ingenieros de su país los avances europeos sobre la resistencia en flujos turbulentos (Ettema, 2006, p. 1250). En ese trabajo aparece la distribución vertical de la concentración de sedimento en suspensión que hoy lleva su nombre. Su forma adimensional depende de un solo parámetro, el número de Rouse (citado por Ettema, 2006, fig. 4, p. 1251):</p>
+$$z = \frac{w_s}{\kappa\,u_*},$$
+<p>donde \(w_s\) es la velocidad de caída del grano y \(\kappa\) la constante de von Kármán. El número compara la tendencia del grano a caer con la capacidad de la turbulencia para mantenerlo en suspensión. Rouse estudió también la suspensión en un "frasco de turbulencia", un recipiente agitado por rejillas que oscilaban (Ettema, 2006, fig. 5, p. 1251). El perfil de Rouse se deduce en el módulo 06.</p>
+
+<h2 id="bagnold">Bagnold y la potencia</h2>
+<p>En 1966, Ralph A. Bagnold propuso tratar el flujo como una máquina que realiza trabajo para transportar sedimento (Bagnold, 1966, p. 15). El razonamiento es de energía, no de fuerzas:</p>
+<p><strong>La potencia disponible.</strong> El agua que desciende por una pendiente \(S\) libera energía potencial. Por unidad de área del lecho, la tasa a la que la libera es</p>
+$$\omega = \rho g q S = \tau_b\,\bar u,$$
+<p>con \(q = \bar u h\) el caudal por unidad de ancho. La segunda igualdad usa \(\tau_b = \rho g h S\).</p>
+<p><strong>El trabajo para mover la carga de fondo.</strong> Para arrastrar una carga cuyo peso sumergido avanza con un caudal \(i_b\) (peso sumergido por unidad de ancho y de tiempo), el agua tiene que vencer una fricción proporcional a ese peso, con un coeficiente \(\tan\alpha\) del orden del coeficiente de fricción estático entre granos. La tasa de trabajo es \(i_b\tan\alpha\) (Bagnold, 1966, ec. 3, p. 15).</p>
+<p><strong>El trabajo para mantener la suspensión.</strong> Los granos en suspensión caen continuamente respecto del agua con velocidad \(w_s\), pero el centro de gravedad de la suspensión no baja: el agua los está levantando a esa velocidad. La tasa de trabajo es \(i_s\,w_s/\bar u_s\), con \(i_s\) el caudal sólido en suspensión y \(\bar u_s\) su velocidad de avance (ec. 4, p. 15).</p>
+<p><strong>El balance.</strong> Como en cualquier máquina, el trabajo realizado es la potencia disponible por una eficiencia menor que uno (ec. 5, p. 15). Para la carga de fondo,</p>
+$$i_b \tan\alpha = e_b\,\omega,$$
+<p>(Bagnold, 1966, ec. 7, p. 16). Bagnold reconoce que la idea de la potencia ya la habían aplicado Rubey (1933), Velikanov (1955) y Knapp (1941), y él mismo en 1956, pero dice que nadie había dado el paso de graficar el transporte medido contra la potencia de la corriente (p. 15). El modelo de Bailard (1981) para playas, que se estudia en el módulo 08, parte de este planteamiento.</p>
+
+<h2 id="costa">De los ríos a la costa</h2>
+<p>Las ideas anteriores nacieron en ríos y canales. En la costa, el problema tiene dos ingredientes nuevos: el oleaje, que mueve el agua y el sedimento hacia adelante y hacia atrás, y la geometría, porque la playa responde a la vez en dirección transversal (el perfil) y longitudinal (la línea de costa). Tres trabajos marcan el paso a la costa:</p>
+<ul>
+  <li><strong>El perfil de equilibrio (Bruun, 1954).</strong> Al analizar perfiles de playa de la costa danesa del mar del Norte y de Mission Bay, en California, Bruun encontró que la profundidad crece con la distancia a la orilla como \(h = Ay^{2/3}\) (citado por Dean, 1991, p. 54). Dean (1991, p. 54) explica que ese exponente corresponde a una disipación uniforme de la energía del oleaje por unidad de volumen en la zona de rompientes. Es el tema del módulo 11.</li>
+  <li><strong>La evolución de la línea de costa (Pelnard-Considère, 1956).</strong> En ensayos con modelo, Pelnard-Considère encontró que, para ángulos de incidencia pequeños, el transporte litoral es proporcional al ángulo entre las olas y la costa. Con esa hipótesis calculó analíticamente cómo cambia una costa recta cuando una obra larga interrumpe el transporte (Pelnard-Considère, 1957, resumen). Su resultado es una ecuación de difusión para la posición de la línea de costa, la base de los modelos de una línea (módulo 10).</li>
+  <li><strong>El transporte litoral medido (Komar e Inman, 1970).</strong> Con mediciones simultáneas de oleaje y de transporte de arena con trazadores en dos playas, Komar e Inman encontraron que el transporte longitudinal, expresado como caudal de peso sumergido \(I_\ell\), es proporcional a la componente longitudinal del flujo de energía del oleaje, \(P_\ell\): \(I_\ell = 0.77\,P_\ell\) (Komar e Inman, 1970, p. 5921). Es otra vez la idea de Bagnold: el transporte como trabajo hecho con una fracción de la potencia disponible.</li>
+</ul>
+<p>A partir de ahí, la historia se vuelve la del resto del curso: la capa límite del oleaje, las fórmulas de transporte bajo olas y corrientes, los modelos numéricos y la observación por satélite.</p>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-mpm canvas');
+  const st = document.getElementById('mpm-t'), sl = document.getElementById('mpm-log');
+  const mpm = (t) => (t > 0.047 ? 8 * Math.pow(t - 0.047, 1.5) : NaN);
+  const wp1 = (t) => (t > 0.047 ? 4.93 * Math.pow(t - 0.047, 1.6) : NaN);
+  const wp2 = (t) => (t > 0.0495 ? 3.97 * Math.pow(t - 0.0495, 1.5) : NaN);
+  function dibujar() {
+    const t0 = +st.value, lg = sl.checked;
+    document.getElementById('mpm-t-v').textContent = t0.toFixed(3);
+    const x = [];
+    for (let i = 0; i <= 300; i++) x.push(lg ? Math.pow(10, Math.log10(0.05) + i / 300 * (Math.log10(1) - Math.log10(0.05))) : 0.05 + i / 300 * 0.95);
+    Curso.graf(cv, [
+      { x, y: x.map(mpm), nombre: 'MPM (1948)' },
+      { x, y: x.map(wp1), nombre: 'W-P (2006), ec. 22' },
+      { x, y: x.map(wp2), nombre: 'W-P (2006), ec. 24', guiones: [5, 4] },
+      { x: [t0, t0], y: [lg ? 1e-4 : 0, lg ? 10 : 6], color: 4, ancho: 1, guiones: [2, 3] },
+    ], { xlim: [0.05, 1], ylim: lg ? [1e-4, 10] : [0, 6], logx: lg, logy: lg, xlab: 'θ (parámetro de Shields)', ylab: 'q* (número de Einstein)', aspecto: 0.46 });
+    const a = mpm(t0), b = wp1(t0), c = wp2(t0);
+    document.getElementById('mpm-lect').textContent =
+      `θ = ${t0.toFixed(3)} · MPM: q* = ${a.toFixed(4)} · ec. 22: q* = ${b.toFixed(4)} (${(b / a * 100).toFixed(0)} % de MPM) · ec. 24: q* = ${c.toFixed(4)} (${(c / a * 100).toFixed(0)} % de MPM)`;
+  }
+  [st, sl].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+
+<h2 id="practica">Práctica</h2>
+
+<p>El bloque siguiente aplica las dos herramientas del módulo a un caso: un río de arena con 2 m de profundidad y pendiente de \(2\times10^{-4}\). Calcula el esfuerzo en el fondo, la velocidad de fricción y el parámetro de Shields para varios diámetros, y el transporte de fondo con la fórmula de Meyer-Peter y Müller y con la de Wong y Parker.</p>
+
+<div class="py" data-titulo="esfuerzo en el fondo, parámetro de Shields y carga de fondo en un río"><textarea>
+import numpy as np
+
+rho, rho_s, g, nu = 1000.0, 2650.0, 9.81, 1.0e-6
+R = (rho_s - rho) / rho
+h, S = 2.0, 2e-4                      # canal ancho: R_h ≈ h
+
+tau_b = rho * g * h * S
+u_star = np.sqrt(tau_b / rho)
+print(f"τb = ρ g h S = {tau_b:.2f} Pa;   u* = {u_star*100:.2f} cm/s\n")
+print(" d (mm)    θ       Re*     q* MPM    q* W-P(22)   qb MPM (m²/s)")
+for d_mm in (0.2, 0.5, 1.0, 2.0, 5.0, 10.0):
+    d = d_mm / 1000
+    theta = tau_b / ((rho_s - rho) * g * d)
+    Re = u_star * d / nu
+    qm = 8 * max(theta - 0.047, 0)**1.5
+    qw = 4.93 * max(theta - 0.047, 0)**1.6
+    qb = qm * np.sqrt(R * g * d**3)
+    print(f"{d_mm:6.1f}  {theta:7.3f}  {Re:7.1f}   {qm:8.4f}   {qw:8.4f}     {qb:.2e}")
+</textarea></div>
+
+<p>Observa que el parámetro de Shields es inversamente proporcional al diámetro: con el mismo flujo, la arena fina tiene un \(\theta\) mucho mayor que la grava. Para los granos de 0.2 mm, sin embargo, buena parte del transporte sería en suspensión, y una fórmula de carga de fondo no basta. Para 10 mm, \(\theta\) queda por debajo de 0.047 y las fórmulas dan cero.</p>
+
+<div class="quiz">
+  <div class="q">En un canal ancho con flujo uniforme, si la profundidad se duplica y la pendiente se mantiene, ¿qué pasa con la velocidad de fricción?</div>
+  <button data-fb="τb = ρghS se duplica, pero u* es su raíz cuadrada.">Se duplica</button>
+  <button data-ok data-fb="u* = √(ghS): al duplicar h, u* aumenta en un factor √2 ≈ 1.41.">Aumenta en un factor √2</button>
+  <button data-fb="La velocidad de fricción depende de la profundidad a través de τb.">No cambia</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Por qué Shields usó materiales de densidades muy distintas (ámbar, lignito, granito, barita)?</div>
+  <button data-fb="El interés era la física del umbral, no imitar sedimentos naturales.">Para representar los sedimentos de distintos ríos</button>
+  <button data-ok data-fb="Variando la densidad sumergida en un factor de más de 50 cubrió desde el flujo liso hasta el rugoso sin cambiar mucho el canal (Kennedy, 1995, p. 771).">Para cubrir un rango amplio de θ y de Re* con las limitaciones de un canal de laboratorio</button>
+  <button data-fb="Los materiales eran del laboratorio, pero el motivo fue físico: ampliar el rango de los grupos adimensionales.">Porque eran los que había en el laboratorio</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Cuál de estas afirmaciones sobre el valor θc = 0.06 es correcta?</div>
+  <button data-fb="Shields no tenía datos en ese rango: los suyos llegan hasta Re* ≈ 220 (Buffington, 1999, tabla 3).">Shields lo midió para Re* mayores que 1000</button>
+  <button data-ok data-fb="Shields lo propuso como extrapolación y lo dibujó como el borde superior de sus datos; Henderson obtuvo 0.056 ajustando por el centro (Buffington, 1999, p. 382).">Es una extrapolación incierta, dibujada como el borde superior de los datos</button>
+  <button data-fb="Es un valor extrapolado y con mucha incertidumbre: no es una constante universal.">Es una constante física universal, como κ</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Según la reinterpretación de Wong y Parker (2006), la fórmula original de Meyer-Peter y Müller aplicada sin corrección por formas de fondo a un lecho plano…</div>
+  <button data-ok data-fb="Correcto: para lechos planos con sedimento uniforme, las fórmulas corregidas dan la mitad o menos (p. 1159).">sobrestima el transporte, aproximadamente al doble o más</button>
+  <button data-fb="Es al revés: la versión corregida da transportes menores.">subestima el transporte</button>
+  <button data-fb="La diferencia es grande: un factor de dos o más.">da prácticamente lo mismo</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · ¿Qué viscosidad implican los puntos de Shields?</span>
+<p>Cada fila de la tabla de Buffington da \(\theta_c\), \(\mathrm{Re}_{*c}\), \(d_{50}\) y \(\rho_s\). Con esos cuatro valores se puede despejar la viscosidad cinemática del agua implícita en el cálculo. Hazlo para todos los puntos de Shields, Kramer y Casey. ¿Es razonable el resultado para agua entre 10 y 25 °C (\(\nu\) entre \(1.31\times10^{-6}\) y \(0.89\times10^{-6}\) m²/s)?</p>
+<details><summary>Ver solución</summary>
+<p>De \(\theta_c = \tau_c/[(\rho_s-\rho)gd]\) sale \(\tau_c\), de ahí \(u_{*c} = \sqrt{\tau_c/\rho}\), y de \(\mathrm{Re}_{*c} = u_{*c}d/\nu\) sale \(\nu = u_{*c}\,d/\mathrm{Re}_{*c}\). Usa la variable <code>datos</code> del primer bloque de la página.</p>
+<div class="py" data-titulo="solución 1"><textarea>
+nus = []
+for nombre, filas in datos.items():
+    for th, Re, d_mm, sg, rs in filas:
+        d = d_mm / 1000
+        us = np.sqrt(th * (rs - 1000) * 9.81 * d / 1000)
+        nus.append(us * d / Re)
+        print(f"{nombre:18s} d = {d_mm:4.2f} mm   ν = {nus[-1]*1e6:5.2f}e-6 m²/s")
+nus = np.array(nus)
+print(f"\nmediana {np.median(nus)*1e6:.2f}e-6, mínimo {nus.min()*1e6:.2f}e-6, máximo {nus.max()*1e6:.2f}e-6 m²/s")
+</textarea></div>
+<p>Casi todos los valores quedan entre \(1.1\) y \(1.3\times10^{-6}\) m²/s, con una mediana de \(1.21\times10^{-6}\) m²/s, que corresponde a agua a unos 13 °C. La coherencia es notable para puntos leídos de una figura. El que más se aparta es el primer punto del lignito (θc = 0.029, Re* = 14.3), con \(1.44\times10^{-6}\) m²/s, fuera del rango de 10 a 25 °C: puede ser un error de lectura del punto o del diámetro. Es una forma sencilla de detectar inconsistencias en datos redibujados.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El factor de la densidad</span>
+<p>Para un mismo canal y un mismo flujo (\(\tau_b\) fijo), ¿cuántas veces mayor es el parámetro de Shields de un grano de ámbar (\(\rho_s = 1060\) kg/m³) que el de uno de barita (\(\rho_s = 4250\) kg/m³) del mismo tamaño? ¿Y comparado con cuarzo?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(\tau_b\) y \(d\) fijos, \(\theta \propto 1/(\rho_s - \rho)\). El cociente ámbar/barita es \((4250-1000)/(1060-1000) = 3250/60 \approx 54\), y ámbar/cuarzo es \(1650/60 = 27.5\). Es el "factor de más de 50" que menciona Kennedy (1995, p. 771): con el mismo canal, Shields cubría con el ámbar valores de \(\theta\) que con cuarzo habrían exigido esfuerzos unas 27 veces mayores.</p>
+</details></div>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Problema 1 · El radio hidráulico de un canal de laboratorio</span>
+<p>El canal de vidrio de Casey, que Shields usó para parte de sus ensayos, tenía 0.40 m de ancho (Buffington, 1999, p. 376). Si el agua tiene 0.10 m de profundidad y la pendiente es \(3\times10^{-3}\), calcula el esfuerzo medio sobre el contorno con \(R_h\) y con \(h\). ¿Qué error se comete al usar \(h\)? ¿Por qué ese error es en realidad una pista de un problema más profundo?</p>
+<details><summary>Ver solución</summary>
+<p>\(A = 0.40\times0.10 = 0.040\) m², \(P = 0.40 + 2\times0.10 = 0.60\) m, \(R_h = 0.0667\) m. Con \(R_h\): \(\tau = 1000\times9.81\times0.0667\times0.003 = 1.96\) Pa. Con \(h\): 2.94 Pa, un 50 % más. Pero \(\rho g R_h S\) es el promedio sobre fondo y paredes, y las paredes de vidrio son lisas mientras el fondo es de arena: el esfuerzo real sobre el fondo es mayor que 1.96 Pa y menor que 2.94 Pa. Por eso hace falta una "corrección por paredes" que reparta la resistencia entre el fondo y las paredes, como la de Vanoni y Brooks que usan Wong y Parker (2006).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Análisis dimensional con la gravedad por separado</span>
+<p>En el paso 1 del análisis de Shields se agruparon \(g\) y \(\rho_s\) en \((\rho_s-\rho)g\). Repite el análisis tratando \(\tau_c\), \(d\), \(\rho\), \(\mu\), \(\rho_s\) y \(g\) como variables independientes. ¿Cuántos grupos salen? ¿Qué grupo adicional aparece y qué significado físico tiene?</p>
+<details><summary>Ver solución</summary>
+<p>Son seis variables y tres dimensiones: tres grupos. Además de \(\theta_c\) y \(\mathrm{Re}_{*c}\) aparece la densidad relativa \(s = \rho_s/\rho\). Agrupar \((\rho_s-\rho)g\) equivale a suponer que la densidad del grano solo importa a través del peso sumergido, es decir, que la inercia del grano no influye en el umbral. Buffington (1999, p. 378) menciona que parte de la dispersión de los datos de Shields podría deberse justamente a ese efecto de la densidad sobre la inercia, que un balance estático de fuerzas no captura.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Potencia y transporte</span>
+<p>Para el río del bloque de práctica, calcula la potencia de la corriente por unidad de área \(\omega\) si la velocidad media es 0.8 m/s. Si la carga de fondo de granos de 1 mm sigue la fórmula de Meyer-Peter y Müller, calcula su caudal de peso sumergido \(i_b\) (N/m/s) y la eficiencia de Bagnold \(e_b = i_b\tan\alpha/\omega\) con \(\tan\alpha = 0.6\). ¿Qué fracción de la potencia se usa en mover la carga de fondo?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 3"><textarea>
+U = 0.8
+omega = tau_b * U                                   # W/m²
+d = 1e-3
+theta = tau_b / ((rho_s - rho) * g * d)
+qb = 8 * max(theta - 0.047, 0)**1.5 * np.sqrt(R * g * d**3)   # m²/s
+ib = (rho_s - rho) * g * qb                          # peso sumergido por ancho y tiempo
+eb = ib * 0.6 / omega
+print(f"ω = {omega:.2f} W/m²;  θ = {theta:.3f};  qb = {qb:.2e} m²/s;  ib = {ib:.4f} N/(m·s);  e_b = {eb:.4f}")
+</textarea></div>
+<p>La eficiencia resulta de unas décimas (cerca de 0.27): la mayor parte de la potencia de la corriente se disipa en turbulencia y no en mover granos. Con otros datos y otras fórmulas el número cambia, pero el orden de magnitud sirve para ver que la carga de fondo usa solo una fracción de la energía disponible.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Bagnold, R. A. (1966). An approach to the sediment transport problem from general physics. <em>U.S. Geological Survey Professional Paper</em> 422-I.</li>
+  <li>Buffington, J. M. (1999). The legend of A. F. Shields. <em>Journal of Hydraulic Engineering</em> 125(4), 376-387.</li>
+  <li>Buffington, J. M. y Montgomery, D. R. (1997). A systematic analysis of eight decades of incipient motion studies, with special reference to gravel-bedded rivers. <em>Water Resources Research</em> 33(8), 1993-2029.</li>
+  <li>Dean, R. G. (1991). Equilibrium beach profiles: characteristics and applications. <em>Journal of Coastal Research</em> 7(1), 53-84.</li>
+  <li>Einstein, H. A. (1950). The bed-load function for sediment transportation in open channel flows. <em>Technical Bulletin</em> 1026, U.S. Department of Agriculture, Soil Conservation Service.</li>
+  <li>Engelund, F. y Hansen, E. (1967). <em>A Monograph on Sediment Transport in Alluvial Streams</em>. Teknisk Forlag, Copenhague.</li>
+  <li>Ettema, R. (2006). Hunter Rouse: his work in retrospect. <em>Journal of Hydraulic Engineering</em> 132(12), 1248-1258.</li>
+  <li>Gilbert, G. K. (1914). The transportation of debris by running water. <em>U.S. Geological Survey Professional Paper</em> 86.</li>
+  <li>Hjulström, F. (1935). Studies of the morphological activity of rivers as illustrated by the River Fyris. <em>Bulletin of the Geological Institution of the University of Upsala</em> 25, 221-527.</li>
+  <li>Kennedy, J. F. (1995). The Albert Shields story. <em>Journal of Hydraulic Engineering</em> 121(11), 766-772.</li>
+  <li>Komar, P. D. e Inman, D. L. (1970). Longshore sand transport on beaches. <em>Journal of Geophysical Research</em> 75(30), 5914-5927.</li>
+  <li>Pelnard-Considère, R. (1957). Essai de théorie de l'évolution des formes de rivage en plages de sable et de galets. En <em>Les énergies de la mer. Compte rendu des quatrièmes Journées de l'Hydraulique</em> (París, 13-15 de junio de 1956), tomo 1, Société Hydrotechnique de France.</li>
+  <li>Wong, M. y Parker, G. (2006). Reanalysis and correction of bed-load relation of Meyer-Peter and Müller using their own database. <em>Journal of Hydraulic Engineering</em> 132(11), 1159-1168.</li>
+</ul>
+<p class="nota">Citados por otras fuentes, sin consulta directa: du Boys (1879), Rouse (1937), Rouse (1939), Henderson (1966), Chien (1954), Bruun (1954) y Forbes (1857).</p>
+
+<div class="pie-mod"><a href="index.html">← Presentación y temario</a><a href="m01-sedimento.html">01 · El sedimento y su velocidad de caída →</a></div>
+</main>
+</div>
+</body>
+</html>

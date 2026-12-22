@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelación numérica de sistemas físicos</title>
+<meta name="description" content="Curso de posgrado sobre modelación numérica de sistemas físicos: formulación, diferencias finitas, volúmenes finitos, elementos finitos, integración temporal, advección, estabilidad, flujo incompresible, turbulencia, aguas someras, oleaje, sedimentos, morfodinámica y verificación, con aplicaciones a la oceanografía y las costas y Python ejecutable en el navegador.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><span class="marca">Modelación numérica de sistemas físicos</span><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido">
+  <div class="titulo">Modelación numérica de sistemas físicos</div>
+  <ol>
+    <li><a href="#presentacion">Presentación</a></li>
+    <li><a href="#como">Cómo usar el curso</a></li>
+    <li><a href="#temario">Temario</a></li>
+    <li><a href="#proyectos">Secuencia de proyectos</a></li>
+    <li><a href="#otros-cursos">Relación con los otros cursos</a></li>
+    <li><a href="#requisitos">Requisitos</a></li>
+    <li><a href="#notacion">Notación</a></li>
+    <li><a href="#referencias">Referencias</a></li>
+  </ol>
+</nav>
+
+<main>
+<h1 id="presentacion">Modelación numérica de sistemas físicos</h1>
+
+<p class="lead">¿Cómo se convierte una ley de conservación en un programa? ¿Por qué un esquema que parece razonable produce oscilaciones, pierde masa o explota? ¿Cuándo se puede confiar en el resultado de una simulación? Este curso trata de <strong class="c">formular, derivar, discretizar, implementar, verificar y analizar modelos numéricos de sistemas físicos</strong>, con aplicaciones a la oceanografía y las costas.</p>
+
+<p>El curso es de posgrado y sirve también para el estudio autónomo. No enseña a operar un programa comercial ni es un recetario numérico. Cada modelo se construye desde las leyes físicas, se convierte en un algoritmo y se somete a pruebas que dicen si sus resultados son confiables. La teoría es general y vale para cualquier rama de la física y la ingeniería. Las aplicaciones siguen una sola línea: calor y difusión, transporte, ondas, flujo incompresible, turbulencia, mareas, oleaje, circulación costera y estuarina, sedimentos y morfodinámica.</p>
+
+<p>Al terminar, el estudiante debe poder escribir por sí mismo un modelo pequeño, bien delimitado y verificable. Por ejemplo, la difusión térmica en dos dimensiones, la advección-difusión sin oscilaciones, la propagación de ondas con fronteras absorbentes, el flujo en una cavidad, una cuenca de marea con fricción y fronteras abiertas, una columna de agua con un cierre \(k\)-\(\varepsilon\) o la migración de una duna con la ecuación de Exner. Construir desde cero un modelo operacional de un sistema real es otra cosa, y el curso no lo promete. Lo que sí enseña es a reconocer cuándo un problema necesita más física, más datos, más cómputo o más validación.</p>
+
+<h2 id="como">Cómo usar el curso</h2>
+<ul>
+  <li><strong>Python en el navegador.</strong> Los bloques de código corren aquí mismo, sin instalar nada (con <a href="https://pyodide.org">Pyodide</a>: NumPy, SciPy, SymPy y Matplotlib). La primera ejecución descarga Python y tarda unos segundos. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ejecuta el bloque.</li>
+  <li><strong>Los bloques de una misma página comparten variables</strong>, como las celdas de un notebook: ejecútalos en orden.</li>
+  <li><strong>Los casos grandes se descargan.</strong> Las mallas finas, los casos tridimensionales y los estudios de convergencia completos se ofrecen como guiones <code>.py</code> para correr en el computador. Dentro de la página va una versión reducida.</li>
+  <li><strong>Primero la deducción, después la fórmula.</strong> Cada ecuación y cada algoritmo se deducen desde su principio físico o matemático, con las hipótesis, las unidades y las condiciones de frontera.</li>
+  <li><strong>Cada esquema se pone a prueba</strong> contra una solución analítica, contra una solución manufacturada o midiendo su orden de convergencia. Las cifras del texto las calcula el código del mismo módulo.</li>
+  <li><strong>Visualizaciones interactivas</strong> con deslizadores, por ejemplo para ver qué pasa con un esquema de advección cuando cambia el número de Courant.</li>
+  <li><strong>Preguntas, ejercicios y problemas analíticos</strong> en cada módulo, con la solución oculta.</li>
+  <li><strong>Cada afirmación lleva su fuente</strong>, con capítulo, ecuación o página. Solo se citan documentos que se han consultado. Cuando un resultado se toma de una fuente secundaria, se indica con "citado por".</li>
+</ul>
+<div class="caja"><span class="t">Alcance de esta edición</span>
+<p>Diciembre de 2026. Son 25 módulos (00 a 24) y un proyecto final, en cinco etapas. Los módulos se publican a medida que se terminan: los que aparecen sin enlace en el temario están en preparación.</p>
+<ul>
+  <li><strong>Profundidad diferenciada.</strong> Las diferencias finitas, los volúmenes finitos, los elementos finitos, la integración temporal, la advección, los sistemas algebraicos, la estabilidad, la verificación y las aguas someras se tratan a fondo y se implementan. Los métodos espectrales, Galerkin discontinuo, los métodos de partículas, los métodos híbridos, el oleaje espectral y los modelos 3D se tratan de forma conceptual, con un ejemplo computacional de cada uno.</li>
+  <li><strong>Modelos de investigación.</strong> Delft3D, ROMS y CROCO, SCHISM, FVCOM, SWAN y XBeach aparecen al final, para comparar cómo resuelven las decisiones que el curso enseña, no para reemplazar la implementación propia.</li>
+  <li><strong>Uso profesional.</strong> Un estudio real exige datos del sitio, un modelo validado para ese sistema y una evaluación de la incertidumbre que va más allá de los ejercicios del curso.</li>
+</ul></div>
+
+<h2 id="temario">Temario</h2>
+
+<p><strong>Etapa I · Formulación y fundamentos</strong></p>
+<ol class="modulos">
+  <li><span class="n">00</span><span class="nom"><a href="m00-modelacion.html">Modelación matemática y numérica</a></span>
+    <span class="cont">Modelos conceptuales, físicos, matemáticos y numéricos. Leyes de conservación y relaciones constitutivas. El ciclo de modelación. Modelo, solución matemática, solución numérica y simulación. Aritmética de punto flotante (IEEE 754), épsilon de máquina y cancelación. Las tres fuentes de error: modelo, truncamiento y redondeo.</span></li>
+  <li><span class="n">01</span><span class="nom"><a href="m01-herramientas.html">Herramientas matemáticas para la modelación</a></span>
+    <span class="cont">Normas, autovalores y número de condición. Teorema de la divergencia. Series y transformada de Fourier discreta. Interpolación polinómica y por tramos. Cuadratura de Newton-Cotes y de Gauss. Análisis dimensional.</span></li>
+  <li><span class="n">02</span><span class="nom"><a href="m02-edo.html">Ecuaciones diferenciales ordinarias</a></span>
+    <span class="cont">Euler, trapecio, Heun y Runge-Kutta. Adams-Bashforth y Adams-Moulton. Paso adaptativo. Error local y global, regiones de estabilidad y rigidez. Integradores simplécticos y oscilaciones inerciales. Problemas de frontera: disparo y diferencias finitas.</span></li>
+</ol>
+
+<p><strong>Etapa II · Discretización de EDP y análisis numérico</strong></p>
+<ol class="modulos">
+  <li><span class="n">03</span><span class="nom"><a href="m03-edp.html">Ecuaciones en derivadas parciales y problemas bien planteados</a></span>
+    <span class="cont">Ecuaciones elípticas, parabólicas e hiperbólicas. Características. Condiciones de Dirichlet, Neumann, Robin y periódicas. Método de líneas. Separación de operadores de Lie y de Strang.</span></li>
+  <li><span class="n">04</span><span class="nom"><a href="m04-diferencias-finitas.html">Diferencias finitas</a></span>
+    <span class="cont">Series de Taylor, operadores y error de truncamiento. Mallas no uniformes. Nodos fantasma. Difusión en 1D y 2D: explícito, implícito, Crank-Nicolson y ADI.</span></li>
+  <li><span class="n">05</span><span class="nom"><a href="m05-sistemas.html">Sistemas algebraicos</a></span>
+    <span class="cont">LU, Cholesky y algoritmo de Thomas. Jacobi, Gauss-Seidel y SOR. Gradiente conjugado y GMRES. Newton-Raphson. Matrices dispersas, condicionamiento, precondicionamiento y criterios de parada.</span></li>
+  <li><span class="n">06</span><span class="nom"><a href="m06-estabilidad.html">Consistencia, estabilidad, convergencia y error</a></span>
+    <span class="cont">Teorema de equivalencia de Lax. Análisis de Von Neumann, método matricial y método de la energía. Condición CFL. Números de Courant, Fourier y Péclet. Ecuación modificada. Anisotropía numérica. Orden observado y extrapolación de Richardson.</span></li>
+  <li><span class="n">07</span><span class="nom"><a href="m07-adveccion.html">Advección y transporte</a></span>
+    <span class="cont">Upwind, Lax-Friedrichs, Lax-Wendroff y leapfrog. Modo computacional y filtro de Robert-Asselin. Teorema de Godunov. Esquemas TVD, limitadores de flujo y QUICK. Esquemas semilagrangianos. Péclet de malla.</span></li>
+  <li><span class="n">08</span><span class="nom"><a href="m08-mallas.html">Geometría computacional y mallas</a></span>
+    <span class="cont">Nodos, aristas, caras, celdas y conectividad. Mallas estructuradas, no estructuradas e híbridas. Transformaciones de coordenadas y métricas. Refinamiento y adaptación. Calidad de la malla y sus consecuencias en cada método.</span></li>
+  <li><span class="n">09</span><span class="nom"><a href="m09-volumenes-finitos.html">Volúmenes finitos</a></span>
+    <span class="cont">Forma integral, flujos de cara y conservación exacta. Reconstrucción y limitadores en mallas estructuradas y no estructuradas. Problemas de Riemann, método de Godunov y flujos numéricos aproximados.</span></li>
+  <li><span class="n">10</span><span class="nom"><a href="m10-elementos-finitos.html">Elementos finitos</a></span>
+    <span class="cont">Formulación débil. Método de Galerkin, funciones de forma en 1D y triangulares, ensamblaje y cuadratura. Por qué Galerkin oscila cuando domina la advección. Estabilización SUPG.</span></li>
+  <li><span class="n">11</span><span class="nom"><a href="m11-espectrales-dg.html">Métodos espectrales, Galerkin discontinuo, partículas e híbridos</a></span>
+    <span class="cont">Derivación con la FFT, colocación de Chebyshev, convergencia exponencial y aliasing. Galerkin discontinuo en 1D. Seguimiento de partículas en un campo de corrientes. Métodos híbridos y errores de interfaz. Comparación de conservación, precisión, flexibilidad y costo.</span></li>
+</ol>
+
+<p><strong>Etapa III · Fluidos y turbulencia</strong></p>
+<ol class="modulos">
+  <li><span class="n">12</span><span class="nom"><a href="m12-fluidos.html">Fundamentos de mecánica de fluidos</a></span>
+    <span class="cont">Descripciones euleriana y lagrangiana. Vorticidad. Conservación de la masa y de la cantidad de movimiento. Ecuaciones de Euler y de Navier-Stokes. Flujo compresible e incompresible. Couette y Poiseuille.</span></li>
+  <li><span class="n">13</span><span class="nom"><a href="m13-incompresible.html">Métodos numéricos para flujo incompresible</a></span>
+    <span class="cont">Acoplamiento presión-velocidad. Malla escalonada (MAC). Método de proyección. SIMPLE y PISO. Condiciones de pared, entrada y salida. Cavidad con tapa móvil y canal.</span></li>
+  <li><span class="n">14</span><span class="nom"><a href="m14-turbulencia.html">Turbulencia y modelos de cierre</a></span>
+    <span class="cont">Descomposición de Reynolds y problema de cierre. Viscosidad turbulenta y longitud de mezcla. Cierres \(k\)-\(\varepsilon\) y \(k\)-\(\omega\). Ley de la pared. Cierres geofísicos: Mellor-Yamada, longitud de escala genérica (GLS) y KPP. RANS, LES y DNS.</span></li>
+</ol>
+
+<p><strong>Etapa IV · Modelación geofísica y costera</strong></p>
+<ol class="modulos">
+  <li><span class="n">15</span><span class="nom"><a href="m15-arakawa.html">Retículas de Arakawa y ondas en mallas geofísicas</a></span>
+    <span class="cont">Topología de la malla y ubicación de las variables. Retículas A a E. Relación de dispersión discreta de las ondas de gravedad-inerciales. Modos computacionales. Conservación de energía y enstrofía (jacobiano de Arakawa).</span></li>
+  <li><span class="n">16</span><span class="nom"><a href="m16-ondas.html">Ondas y propagación</a></span>
+    <span class="cont">Ecuación de onda en 1D y 2D. Reflexión y transmisión. Fronteras absorbentes: Sommerfeld, capas esponja y PML. Dispersión y anisotropía numéricas.</span></li>
+  <li><span class="n">17</span><span class="nom"><a href="m17-mareas.html">Mareas y aguas someras</a></span>
+    <span class="cont">Esquemas explícitos y semiimplícitos (Casulli). Volúmenes finitos para aguas someras. Forzamiento en fronteras abiertas y condición de Flather. Fricción, resonancia y oscilaciones de cuenca. Secado e inundación.</span></li>
+  <li><span class="n">18</span><span class="nom"><a href="m18-oleaje.html">Oleaje espectral</a></span>
+    <span class="cont">Espectro y densidad de acción. Ecuación de balance de acción. Términos fuente. Refracción, asomeramiento e interacción con corrientes. Tensor de radiación. Modelos de fase promediada y modelos que resuelven la fase.</span></li>
+  <li><span class="n">19</span><span class="nom"><a href="m19-circulacion.html">Circulación costera y estuarina 3D</a></span>
+    <span class="cont">Aproximación hidrostática. Gradientes de presión barotrópico y baroclínico. Coordenadas verticales z, sigma, s e isopicnas, y el error del gradiente de presión. Separación de modos. Fronteras abiertas y anidamiento.</span></li>
+  <li><span class="n">20</span><span class="nom"><a href="m20-sedimentos.html">Transporte de sedimentos: formulación numérica</a></span>
+    <span class="cont">Advección-difusión de la concentración con sedimentación. Erosión y depósito como condición de frontera. Esquemas positivos y conservativos. Acoplamiento con la hidrodinámica, el oleaje y la turbulencia.</span></li>
+  <li><span class="n">21</span><span class="nom"><a href="m21-morfodinamica.html">Morfodinámica numérica</a></span>
+    <span class="cont">Ecuación de Exner, celeridad del lecho y carácter hiperbólico. Estabilidad de la actualización del lecho. Acoplamiento síncrono y asíncrono. Aceleración morfológica (MORFAC).</span></li>
+</ol>
+
+<p><strong>Etapa V · Evaluación de modelos y computación</strong></p>
+<ol class="modulos">
+  <li><span class="n">22</span><span class="nom"><a href="m22-verificacion.html">Verificación, validación e incertidumbre</a></span>
+    <span class="cont">Verificación del código y de la solución. Soluciones manufacturadas. Índice de convergencia de malla (GCI). Calibración y validación. Métricas y sus límites. Sensibilidad e incertidumbre.</span></li>
+  <li><span class="n">23</span><span class="nom"><a href="m23-computacion.html">Aspectos computacionales</a></span>
+    <span class="cont">Complejidad y costo. Vectorización, memoria y NetCDF. Descomposición del dominio, MPI, OpenMP y GPU. Escalamiento fuerte y débil. Reproducibilidad.</span></li>
+  <li><span class="n">24</span><span class="nom"><a href="m24-arquitectura.html">Arquitectura de modelos operacionales</a></span>
+    <span class="cont">Cómo resuelven Delft3D, ROMS y CROCO, SCHISM, FVCOM, SWAN y XBeach la malla, la retícula, los esquemas, la separación de modos, los cierres y el acoplamiento. Cómo leer el manual técnico de un modelo.</span></li>
+  <li><span class="n">—</span><span class="nom"><a href="proyecto.html">Proyecto final</a></span>
+    <span class="cont">Un modelo costero integrado de alcance acotado, con marea, transporte de sedimentos y evolución del lecho. Incluye verificación, estudio de resolución y de paso temporal, sensibilidad a los parámetros principales e informe reproducible.</span></li>
+</ol>
+
+<h2 id="proyectos">Secuencia de proyectos</h2>
+<p>Los proyectos van encadenados: cada uno prepara el siguiente.</p>
+<ol>
+  <li>Enfriamiento de un cuerpo y oscilador (módulo 02).</li>
+  <li>Difusión térmica en 1D y 2D (04 y 05).</li>
+  <li>Advección-difusión en 1D y 2D (07).</li>
+  <li>Ecuación de onda en 1D y 2D con frontera absorbente (16).</li>
+  <li>Flujo en una cavidad y en un canal (13).</li>
+  <li>Columna de agua con \(k\)-\(\varepsilon\) (14).</li>
+  <li>Ajuste geostrófico en malla C (15).</li>
+  <li>Marea en una cuenca con secado (17).</li>
+  <li>Refracción del oleaje (18).</li>
+  <li>Estuario en el plano vertical (19).</li>
+  <li>Sedimento en suspensión en un canal (20).</li>
+  <li>Migración de una duna (21).</li>
+  <li>Proyecto final integrado.</li>
+</ol>
+<p>Cada proyecto recorre el mismo camino: pregunta física, deducción, hipótesis, dominio, condiciones iniciales y de frontera, malla y ubicación de las variables, discretización, algoritmo, implementación, verificación, estabilidad y convergencia, resultados y limitaciones. Dos de ellos, la difusión 2D y la onda 2D, se escriben desde una plantilla vacía.</p>
+
+<h2 id="otros-cursos">Relación con los otros cursos</h2>
+<p>Este curso se concentra en lo numérico. Cuando la física de un tema ya está desarrollada en otro curso, aquí se resume y se remite a él.</p>
+<table class="tabla">
+<thead><tr><th>Tema</th><th>Dónde está la física</th><th>Qué hace este curso</th></tr></thead>
+<tbody>
+<tr><td>Rotación, Boussinesq, aguas someras, ondas de Kelvin y Poincaré</td><td><em>Oceanografía dinámica I</em></td><td>Discretización, estabilidad y dispersión numérica (15 a 17)</td></tr>
+<tr><td>Turbulencia y capa de Ekman</td><td><em>Oceanografía dinámica I</em> y <em>Transporte de sedimentos y dinámica costera</em></td><td>Implementación de los cierres (14)</td></tr>
+<tr><td>Sedimento, umbral, carga de fondo y suspensión</td><td><em>Transporte de sedimentos y dinámica costera</em></td><td>Formulación numérica (20)</td></tr>
+<tr><td>Morfodinámica y modelos morfológicos</td><td><em>Transporte de sedimentos y dinámica costera</em></td><td>Exner, estabilidad y MORFAC (21)</td></tr>
+<tr><td>Calibración, validación y métricas</td><td><em>Transporte de sedimentos y dinámica costera</em> y <em>Análisis de datos oceanográficos</em></td><td>Verificación y GCI (22)</td></tr>
+</tbody>
+</table>
+
+<h2 id="requisitos">Requisitos</h2>
+<p>Cálculo vectorial, álgebra lineal y ecuaciones diferenciales. Conviene haber visto mecánica de fluidos y un curso de oceanografía física, sobre todo para las etapas III y IV. El módulo 01 repasa las herramientas matemáticas que se usan después. No hace falta experiencia previa en Python, aunque ayuda.</p>
+
+<h2 id="notacion">Notación</h2>
+<p>En el curso se usa la siguiente notación. Cuando una fuente usa otra, se dice.</p>
+<table class="tabla">
+<thead><tr><th>Símbolo</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td>\(u(x,t)\)</td><td>Solución exacta del problema continuo</td></tr>
+<tr><td>\(U_j^n\)</td><td>Solución numérica en el nodo o celda \(j\) y en el nivel de tiempo \(n\)</td></tr>
+<tr><td>\(\Delta x,\ \Delta t\)</td><td>Paso de malla y paso de tiempo</td></tr>
+<tr><td>\(x_j = j\,\Delta x,\ t^n = n\,\Delta t\)</td><td>Posición del nodo \(j\) e instante \(n\) en una malla uniforme</td></tr>
+<tr><td>\(C = a\,\Delta t/\Delta x\)</td><td>Número de Courant, con \(a\) la velocidad de advección o de propagación</td></tr>
+<tr><td>\(r = \kappa\,\Delta t/\Delta x^2\)</td><td>Número de Fourier de malla, con \(\kappa\) la difusividad (m²/s)</td></tr>
+<tr><td>\(\mathrm{Pe}_{\Delta} = a\,\Delta x/\kappa\)</td><td>Número de Péclet de malla</td></tr>
+<tr><td>\(\tau_j^n\)</td><td>Error de truncamiento local</td></tr>
+<tr><td>\(E_j^n = U_j^n - u(x_j,t^n)\)</td><td>Error global</td></tr>
+<tr><td>\(G(\theta)\)</td><td>Factor de amplificación de Von Neumann para el número de onda adimensional \(\theta = k\,\Delta x\)</td></tr>
+<tr><td>\(p\)</td><td>Orden de convergencia (teórico u observado)</td></tr>
+<tr><td>\(\mathbf{u} = (u, v, w)\)</td><td>Velocidad del fluido (m/s)</td></tr>
+<tr><td>\(\eta,\ h,\ H = h + \eta\)</td><td>Elevación de la superficie, profundidad en reposo y profundidad total</td></tr>
+<tr><td>\(f\)</td><td>Parámetro de Coriolis (s⁻¹)</td></tr>
+</tbody>
+</table>
+
+<h2 id="referencias">Referencias</h2>
+<p>Cada módulo lista sus fuentes con capítulo, ecuación o página. Estas son las obras de consulta general:</p>
+<ul class="refs">
+  <li>Morton, K. W. y Mayers, D. F. (2005). <em>Numerical Solution of Partial Differential Equations: An Introduction</em>, 2.ª ed. Cambridge University Press, Cambridge.</li>
+  <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations: Steady-State and Time-Dependent Problems</em>. SIAM, Filadelfia.</li>
+  <li>LeVeque, R. J. (2002). <em>Finite Volume Methods for Hyperbolic Problems</em>. Cambridge University Press, Cambridge.</li>
+  <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics: With Applications to Geophysics</em>, 2.ª ed. Springer, Nueva York.</li>
+  <li>Ferziger, J. H., Perić, M. y Street, R. L. (2020). <em>Computational Methods for Fluid Dynamics</em>, 4.ª ed. Springer Nature, Cham.</li>
+  <li>Moukalled, F., Mangani, L. y Darwish, M. (2016). <em>The Finite Volume Method in Computational Fluid Dynamics</em>. Springer, Cham.</li>
+  <li>Zienkiewicz, O. C., Taylor, R. L. y Nithiarasu, P. (2014). <em>The Finite Element Method for Fluid Dynamics</em>, 7.ª ed. Butterworth-Heinemann, Oxford.</li>
+  <li>Hairer, E., Nørsett, S. P. y Wanner, G. (1993). <em>Solving Ordinary Differential Equations I: Nonstiff Problems</em>, 2.ª ed. Springer, Berlín.</li>
+  <li>Haidvogel, D. B. y Beckmann, A. (1999). <em>Numerical Ocean Circulation Modeling</em>. Imperial College Press, Londres.</li>
+  <li>Oberkampf, W. L. y Roy, C. J. (2010). <em>Verification and Validation in Scientific Computing</em>. Cambridge University Press, Cambridge.</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

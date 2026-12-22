@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 · Sedimentos cohesivos · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">09 · Sedimentos cohesivos</div>
+  <ol>
+    <li><a href="#intro">El fango no es arena fina</a></li>
+    <li><a href="#flocs">Flóculos fractales</a></li>
+    <li><a href="#floculacion">Floculación y turbulencia</a></li>
+    <li><a href="#obstaculizada">Caída obstaculizada</a></li>
+    <li><a href="#deposito">Depósito: los experimentos de Krone</a></li>
+    <li><a href="#erosion">Erosión: Partheniades</a></li>
+    <li><a href="#debate">Un paradigma en discusión</a></li>
+    <li><a href="#lecho">Consolidación y fango fluido</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 09</span><h1 id="intro">Sedimentos cohesivos</h1></div>
+
+<p class="lead">Las partículas de arcilla miden unos pocos micrómetros. Si cayeran solas, tardarían días en atravesar unos metros de agua, y ningún estuario tendría bancos de fango. Pero no caen solas: se pegan en <strong>flóculos</strong> de cientos de micrómetros, que caen cien o mil veces más rápido, se rompen cuando la turbulencia es fuerte y se rehacen en el repunte de la marea. El lecho que forman tampoco es un conjunto de granos sueltos: es un material que se consolida con el tiempo, cuya resistencia a la erosión depende de su historia. Por eso casi nada de lo visto para la arena, ni el diagrama de Shields, ni la velocidad de caída fija, ni el perfil de Rouse con una sola \(w_s\), sirve sin cambios para el fango.</p>
+
+<div class="caja"><span class="t">Para qué se usa</span>
+<p>Los problemas más caros de la sedimentación portuaria son de fango: la colmatación de canales de acceso y dársenas en estuarios y bahías, el fango fluido que reduce la profundidad navegable, la turbidez que se forma alrededor de una draga. También lo son muchos problemas ambientales, porque los contaminantes y los nutrientes viajan pegados a las partículas finas. Winterwerp y van Kesteren (2004) escribieron su libro precisamente porque no había un texto que reuniera la física de estos procesos; para aplicaciones de ingeniería recomiendan como introducción el manual de Whitehouse et al. (2000) (Winterwerp y van Kesteren, 2004, p. vii).</p>
+</div>
+
+<p>Este módulo no repasa la mineralogía de las arcillas ni las fuerzas entre partículas, que están en el capítulo 3 de Winterwerp y van Kesteren (2004). Se concentra en los cuatro procesos que necesita un modelo de transporte: la caída, el depósito, la erosión y la consolidación.</p>
+
+<h2 id="flocs">Flóculos fractales</h2>
+<p>Un flóculo es un agregado de partículas primarias, de tamaño \(D_p\) del orden de micrómetros, con mucha agua atrapada. Por eso su densidad efectiva \(\Delta\rho_f = \rho_f - \rho_w\) es pequeña, típicamente de 50 a 300 kg/m³ y a veces menos, mucho menor que los 1650 kg/m³ de un grano de cuarzo sumergido (Winterwerp y van Kesteren, 2004, p. 124). Los flóculos se describen como objetos <strong>fractales</strong> autosimilares: el número de partículas primarias crece con el tamaño como \(D_f^{n_f}\), con una dimensión fractal \(n_f\) entre 1 y 3. De ahí sale que la densidad efectiva baja con el tamaño:</p>
+$$\Delta\rho_f = (\rho_s - \rho_w)\left(\frac{D_p}{D_f}\right)^{3 - n_f}.$$
+<p>Igualando el peso sumergido y el arrastre, con el coeficiente de arrastre que se usa para granos, se obtiene la velocidad de caída de un flóculo en agua quieta (ec. 5.3, p. 126):</p>
+$$w_{s,r} = \frac{\alpha}{18\beta}\,\frac{(\rho_s - \rho_w)g}{\mu}\,D_p^{3 - n_f}\,\frac{D_f^{\,n_f - 1}}{1 + 0.15\,Re_f^{0.687}},$$
+<p>con \(\alpha\) y \(\beta\) coeficientes de forma y \(Re_f = w_s D_f/\nu\). Para partículas esféricas (\(\alpha = \beta = 1\)) y compactas (\(n_f = 3\)) se recupera la ley de Stokes del módulo 01. Comparada con datos de la columna de sedimentación de Delft, del estuario del Ems, del mar del Norte, de la bahía de Chesapeake y del estuario del Tamar, la fórmula ajusta bien con \(n_f \approx 2\), es decir, \(w_s \propto D_f\) en lugar de \(D_f^2\) (fig. 5.1, pp. 126-127). Un flóculo grande cae más rápido que uno pequeño, pero mucho menos de lo que predice Stokes con su tamaño, porque está lleno de agua. Ramírez-Mendoza et al. (2014, p. 301) encontraron una dimensión fractal de 2.4 en la entrada del estuario del Dee, en Liverpool Bay.</p>
+
+<div class="demo" id="demo-floc">
+  <div class="t">Velocidad de caída de un flóculo fractal (Winterwerp y van Kesteren, 2004, ec. 5.3)</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>n<sub>f</sub> <input type="range" id="fl-n" min="1.6" max="3" step="0.05" value="2"> <span id="fl-n-v"></span></label>
+    <label>D<sub>p</sub> (µm) <input type="range" id="fl-p" min="1" max="10" step="0.5" value="4"> <span id="fl-p-v"></span></label>
+  </div>
+  <div class="lect" id="fl-lect"></div>
+</div>
+<p class="nota">Valores del ejemplo de la fig. 5.1 de Winterwerp y van Kesteren (2004): \(\rho_s = 2650\), \(\rho_w = 1020\) kg/m³, \(\mu = 10^{-3}\) Pa·s, \(\alpha = \beta = 1\); \(D_p = 4\) µm es el valor típico del fango del Ems. La curva punteada es la ley de Stokes para una partícula compacta del mismo tamaño. Ejes logarítmicos.</p>
+
+<h2 id="floculacion">Floculación y turbulencia</h2>
+<p>El tamaño de los flóculos no es fijo: resulta de un equilibrio entre <strong>agregación</strong>, porque la turbulencia hace chocar las partículas, y <strong>ruptura</strong>, porque la misma turbulencia las rompe. Las dos dependen del parámetro de cizalla \(G = \sqrt{\varepsilon/\nu}\), donde \(\varepsilon\) es la disipación de energía turbulenta. Winterwerp (2002) escribió una ecuación para la evolución del número de flóculos con un término de agregación proporcional a \(G\) y a la concentración, y uno de ruptura que crece con una potencia mayor de \(G\) (ec. 15, p. 1344). En equilibrio, el tamaño de los flóculos resulta (ec. 17, p. 1344)</p>
+$$D_e = D_p + \frac{k_A\,c}{k_B\sqrt G},$$
+<p>con \(k_A\) y \(k_B\) parámetros de agregación y ruptura que dependen del fango. La ecuación dice dos cosas que se observan en el campo: más concentración da flóculos más grandes (más choques), y más turbulencia da flóculos más pequeños, porque la ruptura crece con \(G\) más rápido que la agregación. Además, la turbulencia controla la <em>velocidad</em> del proceso: con turbulencia débil hay pocos choques y los flóculos tardan en crecer. El tiempo que tardan en llegar al equilibrio puede ser largo, comparable con la marea, y por eso un perfil de concentración con una \(w_s\) constante no reproduce lo observado en el Ems (Winterwerp, 2002, p. 1339).</p>
+<p>En el Dee, Ramírez-Mendoza et al. (2014, p. 301) observaron flóculos pequeños con las corrientes fuertes de llenante y vaciante, por ruptura, y flóculos grandes en los repuntes, por agregación. A partir de los datos ajustaron una velocidad de caída que depende solo de los esfuerzos turbulentos, y con ella su modelo tridimensional reprodujo la variación quincenal de la concentración.</p>
+
+<h2 id="obstaculizada">Caída obstaculizada</h2>
+<p>Con concentraciones bajas, más fango significa flóculos más grandes y caída más rápida. En los estuarios británicos que estudiaron Delo y Ockenden, la velocidad media de caída medida con el tubo de Owen crece casi linealmente con la concentración, \(w_{s50} \approx 1.0\,C_M\) (mm/s, con \(C_M\) en kg/m³), con exponentes entre 0.7 y 1.4 según el estuario (citado por Whitehouse et al., 2000, fig. 20, p. 88).</p>
+<p>Pero a partir de algunos kilogramos por metro cúbico la tendencia se invierte: los flóculos se estorban, el agua que desplazan sube entre ellos y frena a los vecinos, y la suspensión se vuelve más viscosa. Es la <strong>caída obstaculizada</strong>. La fórmula clásica es la de Richardson y Zaki (1954), \(w_s = w_{s,r}(1 - k\phi_s)^n\), con \(\phi_s\) la fracción volumétrica, \(k \approx 1\) y \(2.5 \lt n \lt 5.5\) según el número de Reynolds (citado por Winterwerp y van Kesteren, 2004, ec. 5.5, p. 130). Para el fango, la fracción que importa no es la de los sólidos sino la de los <strong>flóculos</strong>, que ocupan mucho más volumen. Winterwerp y van Kesteren dedujeron (ec. 5.17, p. 134)</p>
+$$w_s = w_{s,r}\,\frac{(1 - \phi_f)(1 - \phi_s)}{1 + 2.5\,\phi_f}, \qquad \phi_f = \frac{c}{c_{gel}}, \quad \phi_s = \frac{c}{\rho_s},$$
+<p>donde \(c_{gel}\) es la <strong>concentración de gelificación</strong>: aquella en que los flóculos llenan todo el volumen y forman una red continua. Ahí \(w_s = 0\): la suspensión deja de sedimentar y empieza a consolidarse. El factor \(1 + 2.5\phi_f\) es el aumento de viscosidad de una suspensión diluida de esferas (Einstein, 1906, citado por Winterwerp, 2002). Con \(c_{gel}\) ajustado, la fórmula describe los datos de Thorn, Ross y Wolanski para concentraciones mayores que 2 o 3 g/l (fig. 5.3, p. 135).</p>
+<p>El producto \(w_s c\), el flujo de sedimentación, tiene entonces un máximo. Por encima de esa concentración, agregar más fango reduce lo que llega al fondo: la suspensión se "atasca". Ese es el origen de las capas de alta concentración cerca del lecho que se ven en los máximos de turbidez.</p>
+
+<div class="quiz">
+  <div class="q">En la ec. 5.17, ¿por qué la caída obstaculizada se controla con la fracción de flóculos φf = c/cgel y no con la de sólidos φs = c/ρs?</div>
+  <button data-fb="φs es muy pequeña en el fango: con 50 kg/m³, menos del 2 %.">porque φs es mayor</button>
+  <button data-ok data-fb="Los flóculos están llenos de agua y ocupan un volumen mucho mayor que los sólidos; se estorban mucho antes.">porque los flóculos ocupan mucho más volumen que sus sólidos</button>
+  <button data-fb="La ec. 5.17 incluye las dos; la que domina es φf.">porque los sólidos no influyen</button>
+</div>
+
+<h2 id="deposito">Depósito: los experimentos de Krone</h2>
+<p>Krone (1962) hizo los experimentos que todavía se usan para modelar el depósito de fango. En un canal de 33 m de largo, 1 m de ancho y 0.33 m de profundidad, mezcló fango de la bahía de San Francisco con agua salada, lo agitó con mucha velocidad y luego redujo el flujo para que se depositara (citado por Winterwerp y van Kesteren, 2004, p. 138). Por debajo de unos 300 mg/l la concentración decaía exponencialmente en el tiempo (ec. 5.20, p. 139):</p>
+$$c = c_0\exp\!\left[-\frac{(1 - p)\,W_s\,t}{h}\right],$$
+<p>donde \(p\) es la probabilidad de que el material que llega al fondo vuelva a la suspensión. Krone relacionó \(1 - p\) con el esfuerzo en el fondo, y de ahí salió la fórmula de depósito más usada en el mundo (ec. 5.21, p. 139):</p>
+$$D = W_s\,c_b\left(1 - \frac{\tau_b}{\tau_d}\right) \quad (\tau_b \lt \tau_d), \qquad D = 0 \quad (\tau_b \ge \tau_d),$$
+<p>con \(c_b\) la concentración cerca del fondo y \(\tau_d\) un <strong>esfuerzo crítico para el depósito</strong>, con valores típicos de 0.05 a 0.1 Pa (p. 140). Según esta fórmula, por debajo de \(\tau_d\) todo el sedimento termina por depositarse.</p>
+<p><strong>Dónde deja de valer.</strong> Mehta, Manning y Khare (2014) revisaron los datos de Krone. La fórmula, con \(W_s\) constante, solo se ajusta a concentraciones bajas, por debajo de unos 100 a 265 mg/l (p. 2; con la densidad de 2650 kg/m³ que ellos usan). Por encima, los flóculos crecen al chocar y caen más rápido. Los autores proponen \(W_s = \alpha(G)\,\phi^{\,n(G)}\), con \(\phi\) la fracción de volumen de sólidos y \(G\) la tasa de corte, y la solución pasa a ser (ec. 12, p. 5)</p>
+$$\frac{\phi}{\phi_0} = \left[1 + \frac{\alpha\,n\,\phi_0^{\,n}}{h}\left(1 - \frac{\tau_b}{\tau_d}\right)t\right]^{-1/n}.$$
+<p>En los cinco ensayos principales de Krone, \(n\) va de 0.11 a 0.65 (tabla 2, p. 7): con diez veces más concentración, el flóculo cae entre 1.3 y 4.5 veces más rápido. Su conclusión es que la fórmula de Krone puede subestimar mucho el depósito, y que los parámetros deben medirse en el campo: los flóculos del canal resultaron al menos diez veces más pequeños que los de la bahía (pp. 11-12).</p>
+<p>Los experimentos de Mehta en canales anulares rotatorios, con fango de San Francisco, del lago de Maracaibo y caolinita, no mostraron eso: la concentración bajaba hasta un valor de equilibrio y no seguía, y ese valor era proporcional a la concentración inicial (p. 140). La explicación usual es que hay una distribución de tamaños y resistencias de flóculos: los débiles se rompen cerca del fondo y no se depositan nunca.</p>
+
+<h2 id="erosion">Erosión: Partheniades</h2>
+<p>Partheniades (1962, 1965) fue el primero en medir sistemáticamente la erosión de fango marino, con fango de San Francisco en un canal recirculante. Ensayó lechos remoldeados a la densidad del sitio y lechos depositados y consolidados en el mismo canal. En ambos casos había erosión aun con los esfuerzos más pequeños que aplicó: si existía un esfuerzo crítico, era muy pequeño (citado por Winterwerp y van Kesteren, 2004, p. 345). Ariathurai (1974) parametrizó esos resultados en la forma que hoy se conoce como "fórmula de Partheniades" (ec. 9.2, pp. 346-347):</p>
+$$E = M\left(\frac{\tau_b - \tau_e}{\tau_e}\right) \quad (\tau_b \gt \tau_e),$$
+<p>con \(M\) una tasa de erosión (kg/m²/s) y \(\tau_e\) un esfuerzo crítico de erosión. Whitehouse et al. (2000) usan la forma equivalente \(dm/dt = m_e(\tau_0 - \tau_e)\) (ec. 4.3), con \(m_e\) en kg/(N·s), y relacionan \(\tau_e\) con la densidad seca del lecho, \(\tau_e = E_1 C_M^{E_2}\) (ec. 4.1). Para los fangos ensayados en HR Wallingford, \(m_e\) va de 0.0002 a 0.003 kg/(N·s), y \(\tau_e\) a una densidad seca de 50 kg/m³ va de 0.08 a 0.20 N/m² (tabla 8, p. 69). Cuando no hay datos del sitio, sugieren \(E_1 = 0.0012\), \(E_2 = 1.2\) y \(m_e = 0.001\) kg/(N·s) (ejemplo 4.1, pp. 71-72).</p>
+<p>Winterwerp y van Kesteren (2004, pp. 344-345) distinguen cuatro modos de erosión, porque cada uno responde a propiedades distintas del lecho:</p>
+<ul>
+<li><strong>Arrastre</strong> (<em>entrainment</em>) de una capa de fango fluido por el flujo turbulento que la cubre, un proceso de mezcla en un solo sentido.</li>
+<li><strong>Erosión de flóculos</strong>, uno a uno, cuando el esfuerzo de pico supera su resistencia o su adherencia al lecho. Es lenta pero continua.</li>
+<li><strong>Erosión superficial</strong>, un proceso drenado: la superficie del lecho se ablanda y el agua entra a reemplazar las partículas que se van.</li>
+<li><strong>Erosión en masa</strong>, un proceso no drenado: el esfuerzo supera la resistencia al corte del lecho y se arrancan terrones. La erosión de los acantilados de fango es de este tipo.</li>
+</ul>
+<p>La fórmula de Partheniades describe razonablemente la erosión superficial. Las olas complican todo: pueden licuar el lecho y producir esfuerzos mucho mayores que la corriente (p. 345).</p>
+
+<h2 id="debate">Un paradigma en discusión</h2>
+<p>Durante décadas, los modelos de fango han usado la combinación de la fórmula de depósito de Krone y la de erosión de Partheniades, la "condición de borde de Krone-Partheniades" (Winterwerp y van Kesteren, 2004, p. 347). Como \(\tau_d \lt \tau_e\), hay una franja de esfuerzos en la que no pasa nada: ni se deposita ni se erosiona (p. 150). Es el paradigma de que erosión y depósito son <strong>mutuamente excluyentes</strong>, que viene de tres experimentos de Partheniades (1965) en canal anular (p. 141).</p>
+<p>Winterwerp y van Kesteren lo cuestionan. Recuerdan que varias observaciones de campo, en la bahía de San Francisco, en el Escalda Oriental y en estuarios británicos, no se explican con ese paradigma, y que no tiene una explicación física sólida (p. 143). Reanalizando los datos de Krone, concluyen que la llamada probabilidad de depósito, y con ella el esfuerzo crítico de depósito, "no existe": lo que Krone midió es una probabilidad de <em>resuspensión</em> (p. 148). Proponen que erosión y depósito ocurren a la vez, con un depósito igual al flujo de sedimentación en el fondo (ec. 5.22, p. 144),</p>
+$$D = W_s\,c_b,$$
+<p>sin factor de esfuerzo, y con toda la dependencia del esfuerzo puesta en la erosión. Concluyen que la práctica habitual de combinar las fórmulas de Krone y de Partheniades "no describe correctamente la física" (p. 149). La práctica de este módulo compara las dos formulaciones en un ciclo de marea. El debate se retoma en el módulo 16, al configurar la condición de borde del fondo en un modelo.</p>
+
+<h2 id="lecho">Consolidación y fango fluido</h2>
+<p>Cuando la concentración llega a la de gelificación, la suspensión se convierte en un lecho blando. Mientras la permeabilidad domina, la evolución sigue la ecuación cinemática de Kynch (1952), \(\partial c/\partial t + \partial(w_s c)/\partial z = 0\) (citado por Winterwerp y van Kesteren, 2004, ec. 5.18, p. 136): las interfaces se mueven con la velocidad del flujo de sedimentación. Después aparecen los esfuerzos efectivos entre los flóculos, el agua sale lentamente, y el lecho se consolida según la ecuación de Gibson, que contiene como casos particulares la teoría de Terzaghi y la de Kynch (cap. 7, pp. 214-219). Por eso la densidad seca, y con ella la resistencia a la erosión \(\tau_e = E_1C_M^{E_2}\), crece con el tiempo que lleva depositado el fango: un depósito de una marea se erosiona con mucha más facilidad que uno de un año.</p>
+<p>Entre la suspensión y el lecho hay un estado intermedio, el <strong>fango fluido</strong>: una capa de alta concentración que fluye bajo su propio peso o arrastrada por la corriente. Es un material plástico con un esfuerzo de fluencia y una viscosidad que baja al aumentar la tasa de deformación; Winterwerp y van Kesteren mencionan el modelo de Herschel-Bulkley para describirlo (p. 82). Para la navegación es crucial, porque la ecosonda puede detectar como fondo la parte superior de una capa por la que un barco todavía puede pasar.</p>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="py" data-titulo="velocidad de caída de flóculos fractales"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.optimize import brentq
+g = 9.81
+mu, rw, rs = 1e-3, 1020.0, 2650.0               # valores de la fig. 5.1 de Winterwerp y van Kesteren
+
+def ws_floc(D, nf, Dp=4e-6, a=1.0, b=1.0):
+    """Ec. 5.3 de Winterwerp y van Kesteren (2004): implícita por el Reynolds del flóculo."""
+    f = lambda w: w - a/(18*b)*(rs - rw)*g/mu*Dp**(3 - nf)*D**(nf - 1)/(1 + 0.15*(w*D*rw/mu)**0.687)
+    return brentq(f, 1e-14, 10)
+
+print(" D (µm)   nf=1.7    nf=2.0    nf=2.3   (ws en mm/s)")
+for D in (20e-6, 100e-6, 300e-6, 1e-3):
+    print(f"{D*1e6:6.0f}  " + "  ".join(f"{ws_floc(D, nf)*1e3:8.3g}" for nf in (1.7, 2.0, 2.3)))
+
+DD = np.logspace(np.log10(5e-6), np.log10(5e-3), 200)
+plt.figure(figsize=(6.5, 4))
+for nf in (1.7, 2.0, 2.3, 3.0):
+    plt.loglog(DD*1e6, [ws_floc(D, nf)*1e3 for D in DD], label=f"nf = {nf}")
+plt.xlabel("diámetro del flóculo (µm)"); plt.ylabel("ws (mm/s)"); plt.ylim(1e-3, 1e3)
+plt.legend(); plt.grid(alpha=0.3, which="both"); plt.show()
+
+# Densidad efectiva de un flóculo de 200 µm
+for nf in (1.7, 2.0, 2.3):
+    print(f"nf = {nf}: Δρ de un flóculo de 200 µm = {(rs - rw)*(4e-6/200e-6)**(3 - nf):.0f} kg/m³")
+</textarea></div>
+
+<p>Con \(n_f = 2\), un flóculo de 100 µm cae a 0.35 mm/s y uno de 1 mm a 2.7 mm/s, en el rango de la fig. 5.1. La densidad efectiva de un flóculo de 200 µm con \(n_f = 2\) es de unos 33 kg/m³: cincuenta veces menos que la de un grano de cuarzo. Por eso la dimensión fractal importa tanto: con el mismo tamaño, pasar de 1.7 a 2.3 multiplica la velocidad de caída por más de diez.</p>
+
+<div class="py" data-titulo="caída obstaculizada y flujo de sedimentación"><textarea>
+def ws_obstaculizada(c, wsr, cgel):
+    """Ec. 5.17 de Winterwerp y van Kesteren (2004); c y cgel en kg/m³."""
+    pf, ps = c/cgel, c/rs
+    return np.where(pf < 1, wsr*(1 - pf)*(1 - ps)/(1 + 2.5*pf), 0.0)
+
+wsr = 1e-3                                       # 1 mm/s, valor ilustrativo
+cc = np.linspace(0.1, 150, 600)
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.5))
+for cgel in (60, 100, 140):
+    w_ = ws_obstaculizada(cc, wsr, cgel)
+    ax[0].plot(cc, w_*1e3, label=f"cgel = {cgel} kg/m³")
+    ax[1].plot(cc, w_*cc*1e3, label=f"cgel = {cgel}")
+    imax = np.argmax(w_*cc)
+    print(f"cgel = {cgel}: el flujo ws·c es máximo con c = {cc[imax]:.1f} kg/m³ ({cc[imax]/cgel:.2f} cgel)")
+ax[0].set_xlabel("c (kg/m³)"); ax[0].set_ylabel("ws (mm/s)"); ax[0].legend(fontsize=8)
+ax[1].set_xlabel("c (kg/m³)"); ax[1].set_ylabel("ws·c (g/m²/s)")
+for x in ax: x.grid(alpha=0.3)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>El flujo de sedimentación tiene un máximo hacia un tercio de la concentración de gelificación (0.34 \(c_{gel}\) con la ec. 5.17, sea cual sea \(c_{gel}\)). Por encima, más fango en suspensión significa <em>menos</em> fango llegando al fondo. Una suspensión que se concentra cerca del lecho, por ejemplo en un repunte de marea, puede quedar atrapada en ese estado y formar una capa de fango fluido.</p>
+
+<div class="py" data-titulo="erosión de Whitehouse et al. y un ciclo de marea con dos formulaciones"><textarea>
+# Ejemplo 4.1 de Whitehouse et al. (2000)
+CM, tau0 = 70.0, 0.276
+tau_e = 0.0012*CM**1.2                           # ec. 4.1
+E = 0.001*(tau0 - tau_e)                          # ec. 4.3 con me = 0.001 kg/(N s)
+print(f"τe = {tau_e:.3f} N/m² (libro 0.197); erosión = {E:.3g} kg/m²/s (libro 7.94e-5)")
+print(f"en una hora: {E*3600:.3f} kg/m² (libro 0.286), espesor {E*3600/CM*1000:.2f} mm (libro 4.08)")
+
+# Un punto en un estuario: h = 5 m, esfuerzo de marea semidiurna, concentración de mezcla completa.
+# Caso hipotético para comparar Krone-Partheniades con la propuesta de Winterwerp y van Kesteren.
+h, ws_, me, tau_e2, tau_d = 5.0, 0.5e-3, 0.001, 0.20, 0.08
+T = 12.42*3600; dt = 30.0; t = np.arange(0, 4*T, dt)
+tau = 0.6*np.sin(2*np.pi*t/T)**2                 # esfuerzo máximo 0.6 N/m² dos veces por ciclo
+
+def integrar(simultaneo):
+    c = np.zeros_like(t); c[0] = 0.05             # kg/m³
+    for i in range(1, len(t)):
+        Ero = me*max(tau[i-1] - tau_e2, 0.0)
+        if simultaneo: Dep = ws_*c[i-1]                                  # ec. 5.22
+        else:          Dep = ws_*c[i-1]*max(1 - tau[i-1]/tau_d, 0.0)     # ec. 5.21
+        c[i] = c[i-1] + dt*(Ero - Dep)/h
+    return c
+
+cK, cW = integrar(False), integrar(True)
+plt.figure(figsize=(7, 3.8))
+plt.plot(t/3600, cK*1000, label="Krone-Partheniades")
+plt.plot(t/3600, cW*1000, label="erosión y depósito simultáneos")
+plt.plot(t/3600, tau*100, color="0.6", lw=0.8, label="τb × 100 (N/m²)")
+plt.xlabel("t (h)"); plt.ylabel("c (mg/l)"); plt.legend(); plt.grid(alpha=0.3); plt.show()
+print(f"Concentración media del último ciclo: Krone-Partheniades {cK[t > 3*T].mean()*1000:.0f} mg/l, simultáneo {cW[t > 3*T].mean()*1000:.0f} mg/l")
+</textarea></div>
+
+<p>El ejemplo de Whitehouse coincide con el libro. En el ciclo de marea, la formulación de Krone-Partheniades solo deposita cuando el esfuerzo baja de 0.08 N/m², es decir, cerca de los repuntes, y la concentración se acumula de un ciclo a otro: en el cuarto ciclo su media ronda los 1800 mg/l. Con erosión y depósito simultáneos, el fango cae todo el tiempo y la media se queda en unos 300 mg/l, seis veces menos. Con los mismos parámetros de erosión, las dos formulaciones dan concentraciones medias distintas. Si un modelo se calibra con una de ellas, sus parámetros no sirven para la otra: hay que recalibrar.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · El tiempo de decantación</span>
+<p>En la ec. 5.20 de Krone, ¿cuánto tarda en reducirse a la mitad la concentración en un canal de 0.33 m de profundidad si \(W_s = 0.1\) mm/s y \(p = 0\)? ¿Y si \(p = 0.5\)? ¿Qué pasaría en un estuario de 10 m de profundidad?</p>
+<details><summary>Ver solución</summary>
+<p>\(t_{1/2} = h\ln 2/[(1 - p)W_s]\). Con \(h = 0.33\) m y \(p = 0\): \(0.33\times0.693/10^{-4} = 2290\) s, unos 38 minutos. Con \(p = 0.5\), el doble: 76 minutos. En 10 m de agua, treinta veces más: 19 horas con \(p = 0\), más que un ciclo de marea. Antes de que el fango se deposite, la corriente vuelve a acelerar. Por eso en los estuarios el fango fino permanece en suspensión durante muchos ciclos y se acumula en el máximo de turbidez.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La consolidación protege el lecho</span>
+<p>Con \(\tau_e = 0.0012\,C_M^{1.2}\) (Whitehouse et al., 2000, ec. 4.1), ¿cuánto aumenta el esfuerzo crítico de erosión cuando un depósito se consolida de 70 a 300 kg/m³? Con \(\tau_0 = 0.6\) N/m² y \(m_e = 0.001\) kg/(N·s), ¿cuánto se erosiona en una hora en cada caso, en milímetros?</p>
+<details><summary>Ver solución</summary>
+<p>\(\tau_e(70) = 0.197\) N/m² y \(\tau_e(300) = 0.0012\times300^{1.2} = 1.13\) N/m²: casi seis veces más, y por encima del esfuerzo de 0.6 N/m². El lecho de 70 kg/m³ pierde \(0.001\times(0.6 - 0.197)\times3600 = 1.45\) kg/m² en una hora, es decir, \(1.45/70 = 21\) mm. El lecho consolidado no se erosiona. Esta es la razón por la que la historia del lecho, y no solo el esfuerzo, controla la erosión del fango.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Flóculos y turbulencia a lo largo de una marea</span>
+<p>Con \(D_e = D_p + k_Ac/(k_B\sqrt G)\), y suponiendo que \(G\) es proporcional a la velocidad de corte elevada a 3/2 (en la capa logarítmica, \(\varepsilon = u_*^3/\kappa z\)), estima cómo cambia el tamaño de equilibrio de los flóculos entre un repunte, con \(u_* = 0.5\) cm/s, y la corriente máxima, con \(u_* = 4\) cm/s, a 1 m del fondo, con la misma concentración. Toma \(D_p = 4\) µm y elige \(k_A/k_B\) para que el tamaño en el repunte sea 300 µm. ¿Cómo cambia la velocidad de caída con \(n_f = 2\)?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+nu, kap, z = 1e-6, 0.40, 1.0
+def G_de(us): return np.sqrt(us**3/(kap*z)/nu)
+G1, G2 = G_de(0.005), G_de(0.04)
+K = (300e-6 - 4e-6)*np.sqrt(G1)                   # k_A c / k_B, ajustado al repunte
+De1, De2 = 4e-6 + K/np.sqrt(G1), 4e-6 + K/np.sqrt(G2)
+print(f"G: repunte {G1:.2f} 1/s, corriente máxima {G2:.1f} 1/s")
+print(f"De: repunte {De1*1e6:.0f} µm, corriente máxima {De2*1e6:.0f} µm")
+print(f"ws: repunte {ws_floc(De1, 2.0)*1e3:.2f} mm/s, corriente máxima {ws_floc(De2, 2.0)*1e3:.2f} mm/s")
+</textarea></div>
+<p>La cizalla aumenta en un factor \(8^{3/2} \approx 23\) entre el repunte y la corriente máxima, y el tamaño de equilibrio se reduce en \(\sqrt{23} \approx 4.8\): de 300 a unos 65 µm. Con \(n_f = 2\), la velocidad de caída baja casi en la misma proporción. Es la variación observada en el Dee por Ramírez-Mendoza et al. (2014): flóculos grandes en los repuntes y pequeños con corriente fuerte. Este cálculo supone equilibrio; en la realidad el flóculo tarda en romperse o crecer, y la respuesta va retrasada respecto de la marea (Winterwerp, 2002).</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Mehta, A. J., Manning, A. J. y Khare, Y. P. (2014). A note on the Krone deposition equation and significance of floc aggregation. <em>Marine Geology</em> 354, 34-39. Versión de HR Wallingford, HRPP 646.</li>
+  <li>Ramírez-Mendoza, R., Souza, A. J. y Amoudry, L. O. (2014). Modeling flocculation in a hypertidal estuary. <em>Ocean Dynamics</em> 64, 301-313.</li>
+  <li>Whitehouse, R., Soulsby, R., Roberts, W. y Mitchener, H. (2000). <em>Dynamics of Estuarine Muds</em>. Thomas Telford, Londres.</li>
+  <li>Winterwerp, J. C. (2002). On the flocculation and settling velocity of estuarine mud. <em>Continental Shelf Research</em> 22, 1339-1360.</li>
+  <li>Winterwerp, J. C. y van Kesteren, W. G. M. (2004). <em>Introduction to the Physics of Cohesive Sediment in the Marine Environment</em>. Developments in Sedimentology 56, Elsevier, Ámsterdam.</li>
+</ul>
+<p class="nota">Citados por otras fuentes, sin consulta directa: Krone (1962), Partheniades (1962, 1965), Ariathurai (1974), Mehta (1973, 1975), Richardson y Zaki (1954), Kynch (1952) y Gibson, a través de Winterwerp y van Kesteren (2004); Einstein (1906), a través de Winterwerp (2002); Delo y Ockenden (1992), a través de Whitehouse et al. (2000). Los experimentos de Krone se conocen también a través de Mehta et al. (2014), que dan un canal de 30 × 0.9 × 0.3 m (p. 3), algo menor que el de Winterwerp y van Kesteren; se citan por la página del informe HRPP 646, que reproduce el artículo. Su tabla 2 da \(\alpha\) en m/s, pero las velocidades de caída de su tabla 3 solo se reproducen si está en m/h. En Winterwerp y van Kesteren, la página impresa es la del PDF menos 18; en Whitehouse et al., menos 12 o 13 según el capítulo.</p>
+
+<div class="pie-mod"><a href="m08-olas-corrientes.html">← 08 · Transporte por olas y corrientes</a><a href="m10-transporte-litoral.html">10 · Transporte litoral →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-floc canvas');
+  const sn = document.getElementById('fl-n'), sp = document.getElementById('fl-p');
+  const g = 9.81, mu = 1e-3, rw = 1020, rs = 2650;
+  function ws(D, nf, Dp) {
+    // iteración de punto fijo para la ec. 5.3
+    let w = (rs - rw) * g / (18 * mu) * Math.pow(Dp, 3 - nf) * Math.pow(D, nf - 1);
+    for (let k = 0; k < 60; k++) {
+      const Re = w * D * rw / mu;
+      w = (rs - rw) * g / (18 * mu) * Math.pow(Dp, 3 - nf) * Math.pow(D, nf - 1) / (1 + 0.15 * Math.pow(Re, 0.687));
+    }
+    return w;
+  }
+  function dibujar() {
+    const nf = +sn.value, Dp = +sp.value * 1e-6;
+    document.getElementById('fl-n-v').textContent = nf.toFixed(2);
+    document.getElementById('fl-p-v').textContent = (+sp.value).toFixed(1);
+    const xs = [], yf = [], ys = [];
+    for (let i = 0; i <= 120; i++) {
+      const D = Math.pow(10, Math.log10(5e-6) + 3 * i / 120);
+      xs.push(D * 1e6); yf.push(ws(D, nf, Dp) * 1e3); ys.push(ws(D, 3, Dp) * 1e3);
+    }
+    Curso.graf(cv, [
+      { x: xs, y: yf, nombre: `flóculo, nf = ${nf.toFixed(2)}` },
+      { x: xs, y: ys, nombre: 'Stokes (nf = 3)', color: 1, guiones: [5, 3] },
+    ], { logx: true, logy: true, xlim: [5, 5000], ylim: [1e-3, 1e3], xlab: 'diámetro (µm)', ylab: 'ws (mm/s)', aspecto: 0.48 });
+    const D1 = 100e-6, D2 = 1e-3;
+    const dr = (D) => (rs - rw) * Math.pow(Dp / D, 3 - nf);
+    document.getElementById('fl-lect').textContent =
+      `D = 100 µm: ws = ${(ws(D1, nf, Dp) * 1e3).toPrecision(3)} mm/s, Δρ = ${dr(D1).toPrecision(3)} kg/m³ · D = 1 mm: ws = ${(ws(D2, nf, Dp) * 1e3).toPrecision(3)} mm/s, Δρ = ${dr(D2).toPrecision(3)} kg/m³ · Stokes con D = 100 µm: ${(ws(D1, 3, Dp) * 1e3).toPrecision(3)} mm/s`;
+  }
+  [sn, sp].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

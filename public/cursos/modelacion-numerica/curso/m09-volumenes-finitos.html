@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 · Volúmenes finitos · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">09 · Volúmenes finitos</div>
+  <ol>
+    <li><a href="#intro">Balances sobre celdas</a></li>
+    <li><a href="#forma">Forma integral y forma conservativa</a></li>
+    <li><a href="#riemann">Problemas de Riemann y método de Godunov</a></li>
+    <li><a href="#flujos">Flujos numéricos aproximados</a></li>
+    <li><a href="#noestructuradas">Volúmenes finitos en mallas no estructuradas</a></li>
+    <li><a href="#practica">Práctica: transporte en una malla triangular</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 09</span><h1 id="intro">Volúmenes finitos</h1></div>
+
+<p class="lead">Las leyes de la física se escriben primero como balances: lo que cambia dentro de un volumen es lo que entra menos lo que sale por su superficie, más lo que se produce dentro. El método de volúmenes finitos discretiza exactamente esa forma. Divide el dominio en celdas, guarda en cada una el promedio de la variable y la actualiza con los flujos que atraviesan sus caras. Como el flujo que sale de una celda entra en su vecina, la cantidad total se conserva exactamente, sin importar la forma de la malla. Esa propiedad es la que hace a los volúmenes finitos el método dominante en los modelos oceánicos, y es indispensable cuando la solución tiene discontinuidades, como un frente de marea en un río o un resalto hidráulico.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Escribir un esquema de volúmenes finitos a partir de la forma integral de una ley de conservación y explicar por qué conserva.</li>
+  <li>Explicar con un ejemplo por qué un esquema no conservativo converge a una solución equivocada cuando hay choques.</li>
+  <li>Resolver el problema de Riemann para la ecuación de Burgers y programar el método de Godunov y el de Lax-Friedrichs local.</li>
+  <li>Construir un esquema de volúmenes finitos en una malla triangular, con flujos de cara, gradiente de Green-Gauss y comprobación de la conservación.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m07-adveccion.html">07</a> (upwind, limitadores, Péclet de malla) y <a href="m08-mallas.html">08</a> (conectividad, ortogonalidad y sesgo).</p>
+</div>
+
+<h2 id="forma">Forma integral y forma conservativa</h2>
+<p>Para una ley de conservación \(q_t + f(q)_x = 0\), la forma integral sobre la celda \(\mathcal{C}_i = [x_{i-1/2}, x_{i+1/2}]\) es</p>
+$$\frac{d}{dt}\int_{\mathcal{C}_i}q\,dx = f\big(q(x_{i-1/2}, t)\big) - f\big(q(x_{i+1/2}, t)\big)$$
+<p>(LeVeque, 2002, ec. 4.2, p. 65). Si \(Q_i^n\) es el promedio de \(q\) en la celda y \(F_{i-1/2}^n\) una aproximación del flujo promedio en la cara durante un paso, integrar en el tiempo da la <strong>forma conservativa</strong></p>
+$$Q_i^{n+1} = Q_i^n - \frac{\Delta t}{\Delta x}\left(F_{i+1/2}^n - F_{i-1/2}^n\right)$$
+<p>(ecs. 4.4-4.7, p. 66). El método queda definido por la <strong>función de flujo numérico</strong> \(F_{i-1/2} = \mathcal{F}(Q_{i-1}, Q_i)\). Sumando sobre todas las celdas, los flujos interiores se cancelan de dos en dos: \(\sum_iQ_i\Delta x\) solo cambia por los flujos en las fronteras (p. 65). Para la difusión, el flujo natural es \(\mathcal{F} = -\kappa_{i-1/2}(Q_i - Q_{i-1})/\Delta x\), una versión discreta de la ley de Fick, y con \(\kappa\) constante se recupera la diferencia centrada del módulo 04 (ecs. 4.10-4.11, p. 67).</p>
+<p>La conservación discreta importa sobre todo con soluciones discontinuas. La ecuación de Burgers \(u_t + (u^2/2)_x = 0\) es equivalente, para soluciones suaves, a la forma cuasilineal \(u_t + uu_x = 0\). Pero un choque entre \(u_l\) y \(u_r\) se mueve con la velocidad que fija la condición de Rankine-Hugoniot, \(s = [f(u_r) - f(u_l)]/(u_r - u_l)\), que para Burgers es \(s = (u_l + u_r)/2\) (LeVeque, 2002, ecs. 11.20-11.23, pp. 212-213). Un esquema basado en la forma cuasilineal no "sabe" cuál es la cantidad conservada, y puede converger a un choque con otra velocidad (sec. 12.9, ecs. 12.24-12.25, p. 238).</p>
+
+<div class="py" data-titulo="Burgers: esquema conservativo frente a no conservativo"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+def burgers(J, metodo, uL=2.0, uR=1.0, T=2.0, cfl=0.8, L=(-2.0, 6.0)):
+    h = (L[1] - L[0])/J; x = L[0] + (np.arange(J) + 0.5)*h
+    U = np.where(x < 0, uL, uR); n = int(np.ceil(T/(cfl*h/uL))); dt = T/n
+    for _ in range(n):
+        Um = np.r_[U[0], U[:-1]]                                   # upwind (u > 0 en todo el dominio)
+        if metodo == "conservativo":    U = U - dt/h*(0.5*U**2 - 0.5*Um**2)   # ec. 12.24
+        else:                           U = U - dt/h*U*(U - Um)               # ec. 12.25
+    return x, U
+
+print("choque de Burgers con u_l = 2, u_r = 1: velocidad exacta (Rankine-Hugoniot) 1.5, posición en t = 2: 3.0")
+plt.figure(figsize=(8, 3.2))
+for J in (200, 400, 800):
+    for metodo in ("conservativo", "no conservativo"):
+        x, U = burgers(J, metodo)
+        xs = x[np.argmin(abs(U - 1.5))]
+        print(f"J = {J:4d}  {metodo:16s}: choque en x = {xs:.3f}, velocidad aparente {xs/2:.3f}")
+        if J == 800: plt.plot(x, U, label=metodo)
+plt.axvline(3.0, color="k", ls="--", lw=0.8, label="posición exacta")
+plt.xlim(1, 5); plt.legend(); plt.xlabel("x"); plt.ylabel("u"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Los dos esquemas son de primer orden y dan lo mismo en las zonas suaves. Pero el conservativo pone el choque en 2.98, 2.99 y 2.995, convergiendo a la posición correcta, mientras que el no conservativo lo deja en 2.745 sin importar la malla: converge, pero a una solución falsa, con velocidad 1.37. El <strong>teorema de Lax-Wendroff</strong> garantiza que esto no pasa con un esquema conservativo y consistente: si converge, converge a una solución débil de la ley de conservación (LeVeque, 2002, teorema 12.1, p. 239). La forma cuasilineal se puede manipular de muchas maneras equivalentes para soluciones suaves, y cada manipulación es una ley de conservación distinta con choques distintos (ejercicio 1).</p>
+
+<h2 id="riemann">Problemas de Riemann y método de Godunov</h2>
+<p>Un <strong>problema de Riemann</strong> es la ley de conservación con un dato inicial constante a cada lado de un salto. En cada cara de una malla de volúmenes finitos hay uno: el promedio de la izquierda frente al de la derecha. La idea de Godunov fue usar su solución exacta para calcular el flujo: se resuelve el problema de Riemann en cada cara, se evalúa el flujo en la solución sobre la cara, \(F_{i-1/2} = f(Q^\downarrow_{i-1/2})\), y se promedia de nuevo sobre las celdas (LeVeque, 2002, sec. 12.1, pp. 227-228). Para una ecuación escalar con flujo convexo hay cinco casos: choque o rarefacción que se mueven a la izquierda, a la derecha, o una <strong>rarefacción transónica</strong> que abarca la velocidad cero (fig. 12.1, p. 228). Para Burgers, el flujo de Godunov se escribe de manera compacta:</p>
+$$F_{i-1/2} = \begin{cases}\min_{Q_{i-1} \le q \le Q_i} f(q) & \text{si } Q_{i-1} \le Q_i,\\ \max_{Q_i \le q \le Q_{i-1}} f(q) & \text{si } Q_{i-1} \gt Q_i.\end{cases}$$
+<p>Una ley no lineal tiene además un problema propio: la solución débil no es única. Con \(u_l \lt u_r\), un "choque de expansión" que viaja a la velocidad de Rankine-Hugoniot satisface la ley de conservación, pero no es la solución física, que es una rarefacción. La solución correcta es la que cumple una <strong>condición de entropía</strong>: las características deben entrar al choque, no salir de él (sec. 11.13, p. 216). Un esquema que no distinga los dos casos puede converger al choque de expansión.</p>
+
+<h2 id="flujos">Flujos numéricos aproximados</h2>
+<p>Resolver exactamente el problema de Riemann es costoso para sistemas como las ecuaciones de aguas someras, y casi todos los modelos usan flujos aproximados. Los más simples son de tipo Lax-Friedrichs: la media de los flujos más una difusión numérica proporcional al salto,</p>
+$$F_{i-1/2} = \tfrac12\left[f(Q_{i-1}) + f(Q_i)\right] - \tfrac12a_{i-1/2}\left(Q_i - Q_{i-1}\right).$$
+<p>Con \(a = \Delta x/\Delta t\) es el Lax-Friedrichs clásico, muy difusivo. Con \(a_{i-1/2} = \max(|f'(Q_{i-1})|, |f'(Q_i)|)\) es el <strong>Lax-Friedrichs local</strong> (LLF, o de Rusanov), que usa solo la difusión necesaria en cada cara (LeVeque, 2002, ecs. 12.12-12.13, p. 233). Con \(a_{i-1/2} = [f(Q_i) - f(Q_{i-1})]/(Q_i - Q_{i-1})\), la pendiente de la secante, es el método de Murman, que es el de Roe para una ecuación escalar: preciso, pero puede violar la condición de entropía porque esa pendiente se anula en un choque de expansión estacionario (ec. 12.14, p. 233). Para sistemas, el solucionador de Roe linealiza el problema de Riemann en cada cara (sec. 15.3.2, p. 317) y el de HLL lo aproxima con solo dos ondas, la más rápida y la más lenta (sec. 15.3.7, p. 328).</p>
+
+<div class="py" data-titulo="Godunov, Lax-Friedrichs local, Lax-Friedrichs y Murman en problemas de Riemann"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+f = lambda q: 0.5*q**2
+def flujo(ql, qr, metodo, h, dt):
+    if metodo == "Godunov":
+        fmin = np.where((ql < 0) & (qr > 0), 0.0, np.minimum(f(ql), f(qr)))   # mín de f en [ql, qr]
+        return np.where(ql <= qr, fmin, np.maximum(f(ql), f(qr)))            # máx de f en [qr, ql]
+    if metodo == "LLF":
+        return 0.5*(f(ql) + f(qr)) - 0.5*np.maximum(abs(ql), abs(qr))*(qr - ql)
+    if metodo == "Lax-Friedrichs":
+        return 0.5*(f(ql) + f(qr)) - 0.5*h/dt*(qr - ql)
+    if metodo == "Murman":
+        with np.errstate(divide="ignore", invalid="ignore"):
+            a = np.where(qr != ql, (f(qr) - f(ql))/(qr - ql), ql)
+        return 0.5*(f(ql) + f(qr)) - 0.5*abs(a)*(qr - ql)
+
+def resolver(metodo, uL, uR, J=200, T=1.0, L=(-3.0, 3.0), cfl=0.8):
+    h = (L[1] - L[0])/J; x = L[0] + (np.arange(J) + 0.5)*h
+    U = np.where(x < 0, float(uL), float(uR)); n = int(np.ceil(T/(cfl*h/max(abs(uL), abs(uR))))); dt = T/n
+    for _ in range(n):
+        Ue = np.r_[U[0], U, U[-1]]                                    # fronteras de extrapolación
+        F = flujo(Ue[:-1], Ue[1:], metodo, h, dt)
+        U = U - dt/h*(F[1:] - F[:-1])
+    return x, U
+
+def exacta(x, t, uL, uR):
+    if uL > uR: return np.where(x < 0.5*(uL + uR)*t, uL, uR)        # choque
+    return np.clip(x/t, uL, uR)                                        # rarefacción
+
+casos = ((2, -1, "choque"), (-1, 2, "rarefacción transónica"), (-1, 1, "rarefacción transónica simétrica"))
+fig, ax = plt.subplots(1, 3, figsize=(12, 3.2))
+for k, (uL, uR, nombre) in enumerate(casos):
+    print(f"{nombre} (u_l = {uL}, u_r = {uR}): error L1 en t = 1")
+    for metodo in ("Godunov", "LLF", "Lax-Friedrichs", "Murman"):
+        x, U = resolver(metodo, uL, uR)
+        print(f"   {metodo:15s} {np.sum(abs(U - exacta(x, 1.0, uL, uR)))*(6/200):.4f}")
+        ax[k].plot(x, U, label=metodo, lw=1)
+    ax[k].plot(x, exacta(x, 1.0, uL, uR), "k--", lw=1, label="exacta"); ax[k].set_title(nombre, fontsize=9)
+ax[0].legend(fontsize=7); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>En el choque, Godunov y Murman coinciden (error 0.030), LLF es algo más difusivo (0.049) y Lax-Friedrichs mucho más (0.123). En la rarefacción transónica, Godunov y LLF dan la solución correcta (errores de 0.11), pero Murman la convierte en un choque de expansión que se mueve, con un error de 1.06: converge a una solución débil que no es la física. En el caso simétrico, la pendiente de la secante es exactamente cero y Murman no mueve nada: el salto inicial se queda quieto para siempre (error 1.00). Por eso los solucionadores tipo Roe necesitan una "corrección de entropía" (LeVeque, 2002, secs. 12.3 y 15.3.5).</p>
+
+<div class="demo" id="demo-burgers">
+  <div class="t">Problema de Riemann para la ecuación de Burgers en t = 1 (200 celdas en [−3, 3])</div>
+  <canvas width="700" height="300"></canvas>
+  <div class="ctl">
+    <label>flujo numérico <input type="range" id="db-m" min="0" max="4" step="1" value="0"> <span id="db-m-v"></span></label>
+    <label>u<sub>l</sub> <input type="range" id="db-l" min="-2" max="2" step="0.1" value="-1"> <span id="db-l-v"></span></label>
+    <label>u<sub>r</sub> <input type="range" id="db-r" min="-2" max="2" step="0.1" value="1"> <span id="db-r-v"></span></label>
+  </div>
+  <div class="lect" id="db-lect"></div>
+</div>
+
+<h2 id="noestructuradas">Volúmenes finitos en mallas no estructuradas</h2>
+<p>En 2D, la forma integral sobre una celda \(C\) de área \(V_C\) es \(V_C\,d\phi_C/dt = -\sum_f F_f\), donde la suma recorre sus caras y \(F_f\) es el flujo saliente por cada una. Con la lista de caras del módulo 08 (dueña, vecina y vector \(\mathbf{S}_f\), normal a la cara con módulo igual a su longitud, apuntando de la dueña a la vecina), el algoritmo es un solo recorrido: para cada cara se calcula el flujo, se resta a la dueña y se suma a la vecina (Moukalled y otros, 2016, sec. 6.4.1, p. 150). La conservación es automática.</p>
+<p>Para pasar de primer a segundo orden se necesita el gradiente en cada celda, que permite reconstruir el valor en las caras como en el módulo 07. El método de <strong>Green-Gauss</strong> aplica el teorema de la divergencia a la celda: \(\nabla\phi_C \approx \frac{1}{V_C}\sum_f\phi_f\mathbf{S}_f\) (Moukalled y otros, 2016, sec. 9.2, p. 275). El resultado es exacto para un campo lineal si \(\phi_f\) es el valor en el centro de cada cara. Si \(\phi_f\) se interpola entre los centros de las dos celdas, la malla sesgada introduce un error, porque el punto interpolado \(f'\) no es el centro de la cara \(f\). Moukalled y otros corrigen el valor con el propio gradiente, \(\phi_f = \phi_{f'} + \nabla\phi_{f'}\cdot(\mathbf{r}_f - \mathbf{r}_{f'})\), e iteran (pp. 279-280).</p>
+
+<div class="py" data-titulo="malla triangular, conectividad y gradiente de Green-Gauss con corrección de sesgo"><textarea>
+import numpy as np
+from scipy.spatial import Delaunay
+
+rng = np.random.default_rng(0)
+n = 41
+I, J = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
+P = np.c_[I.ravel(), J.ravel()].astype(float)/(n - 1)
+inte = (I.ravel() > 0) & (I.ravel() < n - 1) & (J.ravel() > 0) & (J.ravel() < n - 1)
+P[inte] += 0.3/(n - 1)*rng.uniform(-1, 1, (inte.sum(), 2))     # nodos interiores perturbados
+T = Delaunay(P).simplices
+A, B, C = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]
+area = 0.5*((B[:, 0] - A[:, 0])*(C[:, 1] - A[:, 1]) - (B[:, 1] - A[:, 1])*(C[:, 0] - A[:, 0]))
+T[area < 0] = T[area < 0][:, [0, 2, 1]]; area = abs(area)        # triángulos en sentido antihorario
+cen = P[T].mean(1)
+
+caras = {}
+for c, t in enumerate(T):
+    for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+        caras.setdefault((min(a, b), max(a, b)), []).append((c, a, b))
+dueno, vecina, fa, fb, bd, ba, bb = [], [], [], [], [], [], []
+for v in caras.values():
+    if len(v) == 2: (c, a, b), (c2, _, _) = v; dueno.append(c); vecina.append(c2); fa.append(a); fb.append(b)
+    else:           c, a, b = v[0]; bd.append(c); ba.append(a); bb.append(b)
+dueno, vecina, fa, fb, bd, ba, bb = map(np.array, (dueno, vecina, fa, fb, bd, ba, bb))
+S  = np.c_[P[fb, 1] - P[fa, 1], -(P[fb, 0] - P[fa, 0])]          # normal saliente de la dueña, |S| = longitud
+Sb = np.c_[P[bb, 1] - P[ba, 1], -(P[bb, 0] - P[ba, 0])]
+print(f"{len(T)} triángulos, {len(dueno)} caras interiores, {len(bd)} caras de frontera")
+
+fc = 0.5*(P[fa] + P[fb])                                         # centros de las caras
+d = cen[vecina] - cen[dueno]
+q = np.sum((fc - cen[dueno])*d, 1)/np.sum(d*d, 1)               # f': punto de CF más cercano a f
+fp = cen[dueno] + q[:, None]*d
+
+def green_gauss(phi, correcciones):
+    def suma(phif):
+        G = np.zeros((len(T), 2))
+        np.add.at(G, dueno, phif[:, None]*S); np.add.at(G, vecina, -phif[:, None]*S)
+        np.add.at(G, bd, phi[bd][:, None]*Sb)                     # en la frontera: valor de la celda
+        return G/area[:, None]
+    phifp = (1 - q)*phi[dueno] + q*phi[vecina]
+    G = suma(phifp)
+    for _ in range(correcciones):
+        Gfp = (1 - q)[:, None]*G[dueno] + q[:, None]*G[vecina]
+        G = suma(phifp + np.sum(Gfp*(fc - fp), 1))
+    return G
+
+lineal = 2*cen[:, 0] + 3*cen[:, 1]                               # gradiente exacto (2, 3)
+lejos = np.ones(len(T), bool); lejos[bd] = False
+vec_front = np.unique(np.r_[vecina[np.isin(dueno, bd)], dueno[np.isin(vecina, bd)]])
+lejos[vec_front] = False                                         # se excluyen también las vecinas de la frontera
+print("correcciones   error mediano   error máximo (lejos de la frontera)")
+for k in (0, 1, 2, 5, 10):
+    e = np.linalg.norm(green_gauss(lineal, k) - [2, 3], axis=1)[lejos]
+    print(f"     {k:2d}          {np.median(e):.2e}       {e.max():.2e}")
+</textarea></div>
+<p>Sin corrección, el gradiente de un campo lineal, cuya norma es 3.6, tiene un error mediano de 0.68 en esta malla perturbada: un 19 %. Cada corrección reduce el error, y con diez el error mediano es de \(3\times10^{-8}\). El máximo (0.026) queda en celdas cercanas a la frontera, donde el valor en las caras de frontera se aproximó con el de la celda y ese error se propaga a las vecinas con cada corrección; un código real usa ahí la condición de frontera.</p>
+
+<h2 id="practica">Práctica: transporte en una malla triangular</h2>
+<p>La práctica resuelve \(\phi_t + \nabla\cdot(\mathbf{u}\phi) = \kappa\nabla^2\phi\) en la malla anterior. El flujo advectivo en cada cara es \(Q_f\phi_{\text{upwind}}\), donde \(Q_f = \int_f\mathbf{u}\cdot d\mathbf{S}\) es el caudal que atraviesa la cara. El flujo difusivo usa solo la parte ortogonal, \(-\kappa|\mathbf{S}_f|(\phi_N - \phi_C)/|\mathbf{d}_{CN}|\), que es la aproximación más simple; Moukalled y otros (2016, sec. 8.6) explican cómo añadir la corrección de no ortogonalidad. La velocidad viene de una función de corriente \(\psi\), con \(u = \psi_y\), \(v = -\psi_x\). Así el caudal por una cara entre los nodos \(a\) y \(b\) es exactamente \(\psi(b) - \psi(a)\), la divergencia discreta de cada celda es cero hasta el redondeo, y como \(\psi = 0\) en el borde, no hay flujo por las fronteras.</p>
+
+<div class="py" data-titulo="advección-difusión de un trazador en una malla triangular"><textarea>
+import numpy as np, time
+import matplotlib.pyplot as plt
+from scipy.spatial import Delaunay
+
+rng = np.random.default_rng(0)
+n = 41
+I, J = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
+P = np.c_[I.ravel(), J.ravel()].astype(float)/(n - 1)
+inte = (I.ravel() > 0) & (I.ravel() < n - 1) & (J.ravel() > 0) & (J.ravel() < n - 1)
+P[inte] += 0.3/(n - 1)*rng.uniform(-1, 1, (inte.sum(), 2))
+T = Delaunay(P).simplices
+A, B, C = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]
+area = 0.5*((B[:, 0] - A[:, 0])*(C[:, 1] - A[:, 1]) - (B[:, 1] - A[:, 1])*(C[:, 0] - A[:, 0]))
+T[area < 0] = T[area < 0][:, [0, 2, 1]]; area = abs(area); cen = P[T].mean(1)
+caras = {}
+for c, t in enumerate(T):
+    for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+        caras.setdefault((min(a, b), max(a, b)), []).append((c, a, b))
+dueno, vecina, fa, fb = map(np.array, zip(*[(v[0][0], v[1][0], v[0][1], v[0][2]) for v in caras.values() if len(v) == 2]))
+S = np.c_[P[fb, 1] - P[fa, 1], -(P[fb, 0] - P[fa, 0])]
+
+psi = lambda x, y: np.sin(np.pi*x)**2*np.sin(np.pi*y)**2/np.pi     # función de corriente, ψ = 0 en el borde
+Q = psi(P[fb, 0], P[fb, 1]) - psi(P[fa, 0], P[fa, 1])               # caudal saliente de la dueña
+div = np.zeros(len(T)); np.add.at(div, dueno, Q); np.add.at(div, vecina, -Q)
+print(f"divergencia discreta máxima: {abs(div).max():.1e}")
+
+def simular(kappa, Tf=2.0):
+    cD = kappa*np.linalg.norm(S, axis=1)/np.linalg.norm(cen[vecina] - cen[dueno], axis=1)
+    sale = np.zeros(len(T)); np.add.at(sale, dueno, np.maximum(Q, 0) + cD); np.add.at(sale, vecina, np.maximum(-Q, 0) + cD)
+    n = int(np.ceil(Tf/(0.9*np.min(area/sale)))); dt = Tf/n        # paso que garantiza positividad
+    def rhs(phi):
+        F = Q*np.where(Q > 0, phi[dueno], phi[vecina]) - cD*(phi[vecina] - phi[dueno])
+        r = np.zeros_like(phi); np.add.at(r, dueno, -F); np.add.at(r, vecina, F)
+        return r/area
+    phi = np.exp(-((cen[:, 0] - 0.5)**2 + (cen[:, 1] - 0.25)**2)/0.01)
+    m0 = np.sum(phi*area); t0 = time.perf_counter()
+    for _ in range(n): phi = phi + dt*rhs(phi)
+    return phi, m0, n, time.perf_counter() - t0, rhs, dt
+
+fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+for k, kappa in enumerate((0.0, 1e-3)):
+    phi, m0, n, t, rhs, dt = simular(kappa)
+    print(f"κ = {kappa:g}: {n} pasos en {t:.2f} s; masa final/inicial - 1 = {np.sum(phi*area)/m0 - 1:.1e}; "
+          f"mín {phi.min():.2e}, máx {phi.max():.3f}")
+    ax[k].tripcolor(P[:, 0], P[:, 1], T, facecolors=phi, cmap="viridis"); ax[k].set_aspect("equal")
+    ax[k].set_title(f"κ = {kappa:g}, t = 2")
+c = np.ones(len(T))
+for _ in range(100): c = c + dt*rhs(c)
+print(f"un campo constante tras 100 pasos se desvía de 1 en {abs(c - 1).max():.1e}")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>La masa total se conserva hasta el redondeo y un campo constante permanece constante, porque los caudales de cara tienen divergencia discreta nula. Con el paso elegido, todos los coeficientes del esquema explícito son no negativos y la solución queda entre 0 y el máximo inicial, sin valores negativos. El precio es la difusión numérica de upwind: aun sin difusión física (\(\kappa = 0\)), el máximo cae de 1 a 0.13 en \(t = 2\); con \(\kappa = 10^{-3}\) cae a 0.10. En esta malla, con celdas de unos 0.025, la difusión numérica \(|u|h/2\) es del orden de \(10^{-2}\), diez veces la física. Es la razón para usar reconstrucción de segundo orden con limitadores, construida con el gradiente de Green-Gauss del bloque anterior.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Dos leyes de conservación con las mismas soluciones suaves</span>
+<p>Multiplicando Burgers por \(2u\) se obtiene \((u^2)_t + (\tfrac23u^3)_x = 0\) (LeVeque, 2002, ec. 11.35, p. 216). Calcula con SymPy la velocidad del choque de cada ley para \(u_l = 2\), \(u_r = 1\), y compárala con la velocidad aparente del esquema no conservativo del primer bloque.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import sympy as sp
+ul, ur = sp.Integer(2), sp.Integer(1)
+s1 = (ur**2/2 - ul**2/2)/(ur - ul)                            # Burgers: q = u, f = u²/2
+s2 = (sp.Rational(2, 3)*ur**3 - sp.Rational(2, 3)*ul**3)/(ur**2 - ul**2)  # q = u², f = 2u³/3
+print("velocidad para la ley de u:  s1 =", s1, "=", float(s1))
+print("velocidad para la ley de u²: s2 =", s2, "=", round(float(s2), 4))
+</textarea></div>
+<p>\(s_1 = 3/2\) y \(s_2 = 14/9 \approx 1.556\): dos choques distintos con las mismas soluciones suaves. El esquema no conservativo dio 1.37, que no corresponde a ninguna de las dos. Solo la forma conservativa elige la ley que se quiere resolver.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · La conservación con una velocidad que no es solenoidal</span>
+<p>Repite la práctica con la velocidad evaluada en el centro de cada cara, \(Q_f = \mathbf{u}(\mathbf{r}_f)\cdot\mathbf{S}_f\), en lugar de la diferencia de \(\psi\). ¿Se sigue conservando la masa? ¿Y un campo constante? Explica la diferencia.</p>
+<details><summary>Ver solución</summary>
+<p>La masa se sigue conservando, porque la forma conservativa la garantiza para <em>cualquier</em> \(Q_f\): lo que sale de una celda entra en la vecina. Pero la divergencia discreta ya no es exactamente cero (es un error de truncamiento de segundo orden), y un campo constante deja de ser constante: aparecen fuentes y sumideros espurios del orden de esa divergencia. Por eso los modelos oceánicos cuidan que el campo de velocidades que transporta los trazadores tenga divergencia discreta nula, lo que se conoce como consistencia entre la ecuación de continuidad y la de los trazadores.</p>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+from scipy.spatial import Delaunay
+rng = np.random.default_rng(0); n = 41
+I, J = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
+P = np.c_[I.ravel(), J.ravel()].astype(float)/(n - 1)
+inte = (I.ravel() > 0) & (I.ravel() < n - 1) & (J.ravel() > 0) & (J.ravel() < n - 1)
+P[inte] += 0.3/(n - 1)*rng.uniform(-1, 1, (inte.sum(), 2))
+T = Delaunay(P).simplices
+A, B, C = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]
+area = 0.5*((B[:, 0] - A[:, 0])*(C[:, 1] - A[:, 1]) - (B[:, 1] - A[:, 1])*(C[:, 0] - A[:, 0]))
+T[area < 0] = T[area < 0][:, [0, 2, 1]]; area = abs(area); cen = P[T].mean(1)
+caras = {}
+for c, t in enumerate(T):
+    for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+        caras.setdefault((min(a, b), max(a, b)), []).append((c, a, b))
+dueno, vecina, fa, fb = map(np.array, zip(*[(v[0][0], v[1][0], v[0][1], v[0][2]) for v in caras.values() if len(v) == 2]))
+S = np.c_[P[fb, 1] - P[fa, 1], -(P[fb, 0] - P[fa, 0])]
+fc = 0.5*(P[fa] + P[fb]); x, y = fc[:, 0], fc[:, 1]
+u = 2*np.sin(np.pi*x)**2*np.sin(np.pi*y)*np.cos(np.pi*y)          # u = ψ_y
+v = -2*np.sin(np.pi*x)*np.cos(np.pi*x)*np.sin(np.pi*y)**2         # v = -ψ_x
+Q = u*S[:, 0] + v*S[:, 1]
+div = np.zeros(len(T)); np.add.at(div, dueno, Q); np.add.at(div, vecina, -Q)
+print(f"divergencia discreta máxima por unidad de área: {abs(div/area).max():.2e}")
+sale = np.zeros(len(T)); np.add.at(sale, dueno, np.maximum(Q, 0)); np.add.at(sale, vecina, np.maximum(-Q, 0))
+nst = int(np.ceil(2.0/(0.9*np.min(area/sale)))); dt = 2.0/nst
+def rhs(phi):
+    F = Q*np.where(Q > 0, phi[dueno], phi[vecina])
+    r = np.zeros_like(phi); np.add.at(r, dueno, -F); np.add.at(r, vecina, F); return r/area
+c = np.ones(len(T))
+for _ in range(nst): c = c + dt*rhs(c)
+print(f"campo constante tras t = 2: masa final/inicial - 1 = {np.sum(c*area)/np.sum(area) - 1:.1e}; "
+      f"valores entre {c.min():.3f} y {c.max():.3f}")
+</textarea></div>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>LeVeque, R. J. (2002). <em>Finite Volume Methods for Hyperbolic Problems</em>. Cambridge University Press, Cambridge. Caps. 4, 11, 12 y 15.</li>
+  <li>Moukalled, F., Mangani, L. y Darwish, M. (2016). <em>The Finite Volume Method in Computational Fluid Dynamics</em>. Springer, Cham. Caps. 6, 8 y 9.</li>
+</ul>
+
+<div class="pie-mod"><a href="m08-mallas.html">← 08 · Geometría computacional y mallas</a><a href="m10-elementos-finitos.html">10 · Elementos finitos →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-burgers canvas');
+  const sm = document.getElementById('db-m'), sl = document.getElementById('db-l'), sr = document.getElementById('db-r');
+  const nombres = ['Godunov', 'Lax-Friedrichs local', 'Lax-Friedrichs', 'Murman (Roe escalar)', 'upwind no conservativo'];
+  const f = (q) => 0.5 * q * q;
+  function F(ql, qr, m, h, dt) {
+    if (m === 0) {
+      if (ql <= qr) return ql < 0 && qr > 0 ? 0 : Math.min(f(ql), f(qr));
+      return Math.max(f(ql), f(qr));
+    }
+    if (m === 1) return 0.5 * (f(ql) + f(qr)) - 0.5 * Math.max(Math.abs(ql), Math.abs(qr)) * (qr - ql);
+    if (m === 2) return 0.5 * (f(ql) + f(qr)) - 0.5 * (h / dt) * (qr - ql);
+    const a = qr !== ql ? (f(qr) - f(ql)) / (qr - ql) : ql;
+    return 0.5 * (f(ql) + f(qr)) - 0.5 * Math.abs(a) * (qr - ql);
+  }
+  function dibujar() {
+    const m = +sm.value, uL = +sl.value, uR = +sr.value, J = 200, h = 6 / J, x = [];
+    let U = [];
+    for (let i = 0; i < J; i++) { x.push(-3 + (i + 0.5) * h); U.push(x[i] < 0 ? uL : uR); }
+    const vmax = Math.max(Math.abs(uL), Math.abs(uR), 0.1), n = Math.ceil(1 / (0.8 * h / vmax)), dt = 1 / n;
+    for (let k = 0; k < n; k++) {
+      const N = new Array(J);
+      if (m === 4) {
+        for (let i = 0; i < J; i++) {
+          const um = U[Math.max(i - 1, 0)], up = U[Math.min(i + 1, J - 1)];
+          N[i] = U[i] >= 0 ? U[i] - (dt / h) * U[i] * (U[i] - um) : U[i] - (dt / h) * U[i] * (up - U[i]);
+        }
+      } else {
+        const Fl = [];
+        for (let i = 0; i <= J; i++) Fl.push(F(U[Math.max(i - 1, 0)], U[Math.min(i, J - 1)], m, h, dt));
+        for (let i = 0; i < J; i++) N[i] = U[i] - (dt / h) * (Fl[i + 1] - Fl[i]);
+      }
+      U = N;
+    }
+    const ex = x.map((xi) => (uL > uR ? (xi < 0.5 * (uL + uR) ? uL : uR) : Math.min(Math.max(xi, uL), uR)));
+    let err = 0;
+    for (let i = 0; i < J; i++) err += h * Math.abs(U[i] - ex[i]);
+    document.getElementById('db-m-v').textContent = nombres[m];
+    document.getElementById('db-l-v').textContent = uL.toFixed(1);
+    document.getElementById('db-r-v').textContent = uR.toFixed(1);
+    Curso.graf(cv, [
+      { x, y: ex, nombre: 'exacta', color: 2, guiones: [5, 4] },
+      { x, y: U, nombre: nombres[m], color: 0, ancho: 2 },
+    ], { xlim: [-3, 3], ylim: [-2.3, 2.3], xlab: 'x', ylab: 'u' });
+    const tipo = uL > uR ? `choque, velocidad ${(0.5 * (uL + uR)).toFixed(2)}` : (uL < uR ? 'rarefacción' : 'constante');
+    document.getElementById('db-lect').textContent = `${tipo} · error L1 ${err.toFixed(4)}`;
+  }
+  [sm, sl, sr].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

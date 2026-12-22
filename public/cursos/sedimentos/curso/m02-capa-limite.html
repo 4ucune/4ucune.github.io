@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · La capa límite turbulenta y la ley de la pared · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">02 · La capa límite turbulenta y la ley de la pared</div>
+  <ol>
+    <li><a href="#intro">Por qué empezar por el fondo</a></li>
+    <li><a href="#esfuerzo">El esfuerzo en la columna de agua</a></li>
+    <li><a href="#longitud">La longitud de mezcla</a></li>
+    <li><a href="#ley-log">La ley logarítmica</a></li>
+    <li><a href="#subcapa">La subcapa viscosa y las regiones de la pared</a></li>
+    <li><a href="#nikuradse">Nikuradse y la rugosidad de arena</a></li>
+    <li><a href="#z0">La longitud de rugosidad z₀</a></li>
+    <li><a href="#arrastre">Del perfil al coeficiente de arrastre</a></li>
+    <li><a href="#medir">Cómo se mide u*</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 02</span><h1 id="intro">La capa límite turbulenta y la ley de la pared</h1></div>
+
+<p class="lead">Todo el transporte de sedimentos empieza en una capa delgada junto al fondo, donde el flujo pasa de cero a la velocidad de la corriente. La cantidad que gobierna lo que sucede ahí es el esfuerzo cortante en el fondo, \(\tau_b\), o su equivalente en unidades de velocidad, la velocidad de fricción \(u_* = \sqrt{\tau_b/\rho}\). Este módulo deduce el perfil logarítmico de velocidad, que relaciona \(u_*\) con la velocidad que se puede medir, explica cómo la rugosidad del lecho entra en ese perfil a partir de los experimentos de Nikuradse, y llega a los coeficientes de arrastre con que se calcula \(\tau_b\) a partir de la velocidad media. El módulo 03 hace lo mismo para la capa límite del oleaje; el 04 usa \(u_*\) para decidir cuándo se mueve un grano.</p>
+
+<h2 id="esfuerzo">El esfuerzo en la columna de agua</h2>
+<p><strong>Promedio de Reynolds.</strong> En un flujo turbulento, la velocidad horizontal se separa en una media y una fluctuación, \(u = U + u'\), y lo mismo la vertical, \(w = W + w'\), con \(W = 0\) en un flujo uniforme. Al promediar la ecuación de cantidad de movimiento aparece, además del esfuerzo viscoso, el esfuerzo de Reynolds \(-\rho\,\overline{u'w'}\): el transporte vertical de cantidad de movimiento horizontal por los remolinos. El esfuerzo cortante total a la altura \(z\) es</p>
+$$\tau(z) = \rho\nu\,\frac{dU}{dz} - \rho\,\overline{u'w'}.$$
+<p>Junto a la pared, las fluctuaciones se anulan y solo queda el término viscoso; lejos de ella, el término turbulento domina por varios órdenes de magnitud.</p>
+
+<p><strong>El balance de fuerzas.</strong> En un canal abierto ancho, con flujo permanente y uniforme de profundidad \(h\) y pendiente \(S\), la componente de la gravedad a lo largo del canal sobre la capa de agua entre \(z\) y la superficie se equilibra con el esfuerzo que esa capa recibe por debajo (en la superficie libre, sin viento, \(\tau = 0\)):</p>
+$$\tau(z) = \rho g S\,(h - z) = \tau_b\left(1 - \frac{z}{h}\right), \qquad \tau_b = \rho g h S.$$
+<p>El esfuerzo varía linealmente, desde \(\tau_b\) en el fondo hasta cero en la superficie. Es la misma deducción del módulo 00 para \(\tau_b = \rho g R_h S\), ahora aplicada a cada altura. En una corriente de marea o en un río con aceleración, el balance incluye otros términos, pero cerca del fondo la forma lineal sigue siendo una buena aproximación.</p>
+<p><strong>La capa de esfuerzo constante.</strong> Para \(z \ll h\), el esfuerzo es prácticamente igual al del fondo, \(\tau \approx \tau_b = \rho u_*^2\). Esa franja, que en la práctica abarca de algunos centímetros a una fracción de la profundidad, es donde vale la ley de la pared.</p>
+
+<h2 id="longitud">La longitud de mezcla</h2>
+<p>En 1925, en una conferencia en Dresde publicada en la <em>Zeitschrift für angewandte Mathematik und Mechanik</em>, Ludwig Prandtl propuso un modo de calcular el esfuerzo de Reynolds. Partió del coeficiente de intercambio de Boussinesq, \(\tau = \rho\,\varepsilon\,dU/dz\), y argumentó que \(\varepsilon\) debía ser el producto de una longitud por una velocidad. Introdujo la longitud \(l\), la distancia que recorre en promedio un paquete de fluido antes de perder su identidad, análoga al recorrido libre medio de la teoría cinética, y supuso que tanto la fluctuación de velocidad como la velocidad transversal eran proporcionales a \(l\,|dU/dz|\) (Prandtl, 1925, p. 137). El resultado (ec. 9, p. 138) es</p>
+$$\tau = \rho\,l^2\left|\frac{dU}{dz}\right|\frac{dU}{dz}.$$
+<p>Prandtl lo llamó "Mischungsweg", camino de mezcla. En ese trabajo, aplicado a tuberías, tomó \(l\) constante en una parte del flujo; para chorros y estelas propuso \(l\) proporcional al ancho de la zona de mezcla (p. 138). La forma \(l \propto z\) junto a una pared llegó poco después.</p>
+
+<p><strong>La hipótesis de semejanza de von Kármán.</strong> En 1930, Theodore von Kármán buscó una expresión para la longitud de mezcla a partir de la idea de que, lejos de la pared, el mecanismo de las fluctuaciones es localmente semejante de un punto a otro y solo cambian las escalas de longitud y de tiempo. De ahí obtuvo (von Kármán, 1930, p. 9 de la traducción de la NACA)</p>
+$$l = \kappa\,\frac{dU/dz}{d^2U/dz^2},$$
+<p>con \(\kappa\) una constante adimensional que, según él, es la única constante de la teoría (p. 9). Comparando con las mediciones de Donch y de Nikuradse en canales y tuberías, obtuvo \(\kappa = 0.38\) (p. 12). Es la constante que hoy se llama de von Kármán.</p>
+
+<h2 id="ley-log">La ley logarítmica</h2>
+<p>Hay dos caminos para llegar a la ley logarítmica. Los dos dan el mismo resultado, y conviene conocerlos porque cada uno muestra un aspecto distinto.</p>
+
+<p><strong>Camino 1: la longitud de mezcla.</strong></p>
+<p><em>Paso 1.</em> En la capa de esfuerzo constante y fuera de la subcapa viscosa, \(\tau = \rho u_*^2\) y el esfuerzo es casi todo turbulento: \(u_*^2 = l^2 (dU/dz)^2\).</p>
+<p><em>Paso 2.</em> Junto a una pared, el único tamaño disponible para los remolinos es la distancia a ella. Se supone \(l = \kappa z\). (La expresión de von Kármán da lo mismo si el perfil resulta logarítmico: con \(dU/dz = u_*/(\kappa z)\), \(d^2U/dz^2 = -u_*/(\kappa z^2)\) y el cociente es \(-z\).)</p>
+<p><em>Paso 3.</em> Entonces \(u_* = \kappa z\, dU/dz\), es decir,</p>
+$$\frac{dU}{dz} = \frac{u_*}{\kappa z} \quad\Longrightarrow\quad U(z) = \frac{u_*}{\kappa}\ln\frac{z}{z_0},$$
+<p>donde \(z_0\) es una constante de integración con unidades de longitud: la altura a la que el perfil logarítmico extrapolado se anula. Es la <em>longitud de rugosidad</em>. Toda la información sobre el lecho, liso o rugoso, queda en \(z_0\).</p>
+
+<p><strong>Camino 2: el análisis dimensional.</strong> Pope (2000, pp. 271-274) presenta el argumento sin longitud de mezcla. El gradiente de velocidad cerca de la pared depende, en general, de \(u_*\), de \(z\), de la viscosidad y de la escala exterior del flujo (la profundidad \(h\)):</p>
+$$\frac{dU}{dz} = \frac{u_*}{z}\,\Phi\!\left(\frac{z u_*}{\nu}, \frac{z}{h}\right).$$
+<p>Cerca de la pared (\(z/h \ll 1\)), la escala exterior deja de importar. Si además \(z u_*/\nu \gg 1\), la viscosidad tampoco importa, y \(\Phi\) solo puede ser una constante, que se escribe \(1/\kappa\). Integrando se obtiene la misma ley. El argumento muestra por qué la ley logarítmica es tan general: no depende de ninguna hipótesis sobre la turbulencia, solo de que exista una zona donde ni la viscosidad ni la profundidad son relevantes.</p>
+
+<p><strong>El valor de κ.</strong> Las fuentes no coinciden en el tercer decimal. Von Kármán (1930, p. 12) obtuvo 0.38. El coeficiente 5.75 de los logaritmos decimales de Nikuradse (1933) corresponde a \(\kappa = \ln 10/5.75 = 0.40\), aunque al comparar con la ley de defecto de von Kármán Nikuradse encontró un buen acuerdo con 0.36 (p. 19 de la traducción). Pope (2000, ec. 7.44, p. 274) usa \(\kappa = 0.41\). En la ingeniería costera se usa \(\kappa = 0.40\): Soulsby (1997, p. 46) señala que hubo debate sobre su valor en el mar y sobre si cambia con sedimento en suspensión, y recomienda usar el valor universal de 0.40 y tratar los efectos del sedimento por separado (módulo 06). En este curso se usa 0.40.</p>
+
+<p><strong>Dónde vale.</strong> En el mar, según Soulsby (1997, p. 46), la ley logarítmica vale desde unos centímetros sobre el fondo hasta un 20-30 % de la profundidad en aguas someras, o del espesor de la capa límite en aguas profundas, para flujo permanente sin estratificación, sobre un fondo plano (aunque tenga ondulaciones), lejos de estructuras y fuera de la zona de rompientes. Una corriente de marea puede tratarse como cuasipermanente en los 2-3 m inferiores, salvo alrededor de una hora antes y después de la estoa (pp. 46-47).</p>
+
+<h2 id="subcapa">La subcapa viscosa y las regiones de la pared</h2>
+<p>Muy cerca de una pared lisa, el esfuerzo turbulento se anula y \(\tau_b = \rho\nu\,dU/dz\). Con las variables de pared \(u^+ = U/u_*\) y \(z^+ = z u_*/\nu\), esto da \(u^+ = z^+\). La escala \(\nu/u_*\) es la longitud viscosa. Pope (2000, pp. 271-274) distingue tres regiones en una pared lisa:</p>
+<ul>
+  <li>la <strong>subcapa viscosa</strong>, \(z^+ \lt 5\), donde el esfuerzo de Reynolds es despreciable frente al viscoso y \(u^+ \approx z^+\);</li>
+  <li>la <strong>región logarítmica</strong>, \(z^+ \gt 30\) (y \(z/h\) pequeño), donde \(u^+ = \kappa^{-1}\ln z^+ + B\), con \(\kappa = 0.41\) y \(B = 5.2\) (ec. 7.43-7.44, p. 274);</li>
+  <li>la <strong>capa de amortiguamiento</strong> (<em>buffer layer</em>), entre las dos, donde los esfuerzos viscoso y turbulento son comparables.</li>
+</ul>
+<p>Nikuradse, con sus tuberías lisas, había escrito la misma ley en logaritmos decimales como \(u/v_* = 5.5 + 5.75\log(v_* y/\nu)\) (Nikuradse, 1933, ec. 14 de la traducción, pp. 15-16), donde \(v_*\) es su notación para la velocidad de fricción.</p>
+<p>Para el sedimento, la escala viscosa importa porque se compara con el tamaño del grano. Con \(u_* = 2\) cm/s y \(\nu = 10^{-6}\) m²/s, la longitud viscosa es 0.05 mm y la subcapa viscosa mide unos 0.25 mm. Un grano de arena fina queda dentro de ella; uno de grava la atraviesa. Esa comparación, expresada como un número de Reynolds del grano, es la abscisa del diagrama de Shields (módulo 04).</p>
+
+<h2 id="nikuradse">Nikuradse y la rugosidad de arena</h2>
+<p>Johann Nikuradse, en el laboratorio de Prandtl en Gotinga, publicó en 1933 los experimentos que todavía sirven de base para tratar la rugosidad. Pegó arena tamizada de construcción a las paredes de tuberías con una laca, lo más densamente posible. Ensayó seis rugosidades relativas, con \(r/k\) entre 15 y 507, donde \(r\) es el radio de la tubería y \(k\) el tamaño de los granos, y midió la pérdida de carga y los perfiles de velocidad en un amplio rango de números de Reynolds (Nikuradse, 1933, pp. 6-10; Pope, 2000, p. 295). Lograr una rugosidad que no cambiara durante los ensayos le costó: la laca se lavaba y la arena se desprendía, hasta que adoptó dos capas de laca secadas tres o cuatro semanas cada una (pp. 8-9).</p>
+<p><strong>Tres regímenes.</strong> Nikuradse (1933, p. 11) encontró tres tramos en la curva del factor de fricción \(\lambda\) contra el número de Reynolds:</p>
+<ol>
+  <li>Con números de Reynolds bajos, la rugosidad no influye y las curvas de todas las rugosidades coinciden con la de la tubería lisa. Él lo interpretó así: la capa laminar junto a la pared es más gruesa que las protuberancias.</li>
+  <li>En un tramo de transición, \(\lambda\) depende del número de Reynolds y de la rugosidad relativa. Las protuberancias tienen un tamaño comparable al de la capa laminar, y las que la atraviesan generan remolinos que disipan energía.</li>
+  <li>Con números de Reynolds altos, \(\lambda\) depende solo de la rugosidad relativa: es el régimen de la "ley cuadrática de resistencia". Todas las protuberancias atraviesan la capa laminar y la resistencia es, sobre todo, el arrastre de forma sobre los granos.</li>
+</ol>
+<p><strong>El perfil sobre una pared rugosa.</strong> En el régimen rugoso, los perfiles de las distintas rugosidades caen sobre una sola recta si se grafican contra \(\log(y/k)\) (ec. 13, p. 15):</p>
+$$\frac{u}{v_*} = 8.48 + 5.75\,\log\frac{y}{k}.$$
+<p>Para el caso general, Nikuradse escribió \(u/v_* = A + 5.75\log(y/k)\) y dio \(A\) en función del número de Reynolds de la rugosidad, \(\log(v_* k/\nu)\), por tramos (ecs. 21a-d, p. 18):</p>
+<table class="tabla">
+<thead><tr><th>Tramo</th><th>\(\log(v_*k/\nu)\)</th><th>\(A\)</th></tr></thead>
+<tbody>
+<tr><td>liso</td><td>0 a 0.55</td><td>\(5.5 + 5.75\log(v_*k/\nu)\)</td></tr>
+<tr><td>transición I</td><td>0.55 a 0.85</td><td>\(6.59 + 3.5\log(v_*k/\nu)\)</td></tr>
+<tr><td>transición II</td><td>0.85 a 1.15</td><td>\(9.58\)</td></tr>
+<tr><td>transición III</td><td>1.15 a 1.83</td><td>\(11.5 - 1.62\log(v_*k/\nu)\)</td></tr>
+<tr><td>rugoso</td><td>más de 1.83</td><td>\(8.48\)</td></tr>
+</tbody>
+</table>
+<p>El tramo liso es la ley de la tubería lisa reescrita con \(k\); el régimen rugoso empieza en \(\log(v_*k/\nu) = 1.83\), es decir, \(v_*k/\nu \approx 68\) (p. 19). Pope (2000, p. 298) resume los mismos datos: con su rugosidad \(s\), la pared es completamente rugosa para \(s u_*/\nu \gt 70\), con \(B = 8.5\), y efectivamente lisa para \(s u_*/\nu \lt 5\).</p>
+<div class="caja"><span class="t">La rugosidad equivalente de arena</span>
+<p>El tamaño \(k\) de los experimentos de Nikuradse es el de arena densamente pegada. Cualquier otra superficie se caracteriza por la <em>rugosidad equivalente de arena</em> \(k_s\): el tamaño de los granos de Nikuradse que producirían la misma resistencia en el régimen rugoso. Para un lecho de arena plano, \(k_s\) es del orden del diámetro de los granos; con ondulaciones o dunas puede ser mucho mayor (módulo 07).</p></div>
+
+<h2 id="z0">La longitud de rugosidad z₀</h2>
+<p>Las dos formas de la ley, la de Nikuradse con \(k_s\) y la de la longitud de mezcla con \(z_0\), son la misma. Se pueden igualar para obtener \(z_0\).</p>
+<p><strong>Régimen rugoso.</strong> Con \(\kappa = \ln 10/5.75\),</p>
+$$\frac{U}{u_*} = 8.48 + 5.75\log\frac{z}{k_s} = 5.75\log\frac{z}{z_0} \quad\Longrightarrow\quad \log\frac{k_s}{z_0} = \frac{8.48}{5.75} = 1.475 \quad\Longrightarrow\quad z_0 = \frac{k_s}{29.8} \approx \frac{k_s}{30}.$$
+<p><strong>Régimen liso.</strong> De la ley de la tubería lisa,</p>
+$$5.5 + 5.75\log\frac{z u_*}{\nu} = 5.75\log\frac{z}{z_0} \quad\Longrightarrow\quad z_0 = \frac{\nu}{u_*}\,10^{-5.5/5.75} = \frac{\nu}{9.05\,u_*}.$$
+<p>Son exactamente las dos expresiones que usa Soulsby (1997, ecs. 23c y 23d, p. 47): \(z_0 = k_s/30\) para flujo hidrodinámicamente rugoso (\(u_*k_s/\nu \gt 70\)) y \(z_0 = \nu/(9u_*)\) para flujo liso (\(u_*k_s/\nu \lt 5\)). Para todo el rango, Soulsby (ec. 23a) recomienda el ajuste de Christoffersen y Jonsson (1985) a los datos de Nikuradse:</p>
+$$z_0 = \frac{k_s}{30}\left[1 - \exp\left(-\frac{u_*k_s}{27\nu}\right)\right] + \frac{\nu}{9u_*}.$$
+<p>Una versión más simple, la suma de los dos límites, es la que usaron Colebrook y White (1937) (ec. 23b): \(z_0 = k_s/30 + \nu/(9u_*)\).</p>
+<p><strong>En la práctica.</strong> Los fangos y las arenas finas planas suelen ser hidrodinámicamente lisos o de transición, y las arenas gruesas y gravas, rugosos. Es habitual tratar todos los flujos sobre arena como rugosos; Soulsby (1997, p. 47) estima que eso produce un error menor que el 10 % en \(u_*\) para granos mayores que 60 μm, siempre que se esté por encima del umbral de movimiento. Para un lecho plano de arena, la relación más usada es \(k_s = 2.5\,d_{50}\) (ec. 24, p. 48), de donde</p>
+$$z_0 = \frac{d_{50}}{12}$$
+<p>(ec. 25). Pero no hay acuerdo: Soulsby cita alternativas que van de \(1.25\,d_{35}\) a \(3\,d_{90}\), y para una misma muestra dan valores de \(k_s\) entre 0.22 y 1.44 mm (p. 48). Como \(\tau_b\) depende de \(k_s\) solo a través de un logaritmo, la incertidumbre en el esfuerzo es mucho menor que en \(k_s\) (problema 1).</p>
+<p>Sobre fondos naturales, con ondulaciones o sedimentos mezclados, \(z_0\) se mide. Soulsby (1997, tabla 7, p. 49) recopila valores medios de campo:</p>
+<table class="tabla">
+<thead><tr><th>Tipo de fondo</th><th>\(z_0\) (mm)</th></tr></thead>
+<tbody>
+<tr><td>Fango</td><td>0.2</td></tr>
+<tr><td>Fango y arena</td><td>0.7</td></tr>
+<tr><td>Limo y arena</td><td>0.05</td></tr>
+<tr><td>Arena sin ondulaciones</td><td>0.4</td></tr>
+<tr><td>Arena con ondulaciones</td><td>6</td></tr>
+<tr><td>Arena y conchas; arena y grava; fango, arena y grava</td><td>0.3</td></tr>
+<tr><td>Grava</td><td>3</td></tr>
+</tbody>
+</table>
+<p>Hay que notar que una arena sin ondulaciones da en el campo \(z_0 = 0.4\) mm, mucho más que \(d_{50}/12 \approx 0.02\) mm para arena media. Los valores de campo incluyen formas de fondo, organismos y otras irregularidades: son rugosidades <em>totales</em>. La de \(d_{50}/12\) es la rugosidad de <em>grano</em>, la que actúa sobre los granos individuales. La distinción entre el esfuerzo total y el de grano (o de piel) es central en el transporte (módulos 05 y 07).</p>
+
+<div class="demo" id="demo-perfil">
+  <div class="t">Perfil logarítmico sobre un lecho de arena</div>
+  <canvas width="700" height="330"></canvas>
+  <div class="ctl">
+    <label>U media (m/s) <input type="range" id="pf-u" min="0.05" max="2" step="0.01" value="0.6"> <span id="pf-u-v"></span></label>
+    <label>h (m) <input type="range" id="pf-h" min="0.5" max="30" step="0.1" value="5"> <span id="pf-h-v"></span></label>
+    <label>k<sub>s</sub> (mm) <input type="range" id="pf-k" min="-1.5" max="2" step="0.01" value="-0.3"> <span id="pf-k-v"></span></label>
+  </div>
+  <div class="lect" id="pf-lect"></div>
+</div>
+<p class="nota">La demo resuelve \(\bar U = (u_*/\kappa)[\ln(h/z_0) - 1]\) con \(z_0\) de Christoffersen y Jonsson (Soulsby, 1997, ec. 23a), \(\kappa = 0.40\), \(\nu = 1.36\times10^{-6}\) m²/s y \(\rho = 1027\) kg/m³. El eje vertical es logarítmico: el perfil es una recta mientras vale la ley logarítmica. Se dibuja hasta la superficie aunque, en rigor, la ley solo vale en la parte inferior.</p>
+
+<h2 id="arrastre">Del perfil al coeficiente de arrastre</h2>
+<p>Muchas veces solo se conoce la velocidad media en la vertical, \(\bar U\), por ejemplo la que da un modelo promediado en profundidad. El esfuerzo se calcula entonces con la ley cuadrática (Soulsby, 1997, ec. 30, p. 53)</p>
+$$\tau_b = \rho\,C_D\,\bar U^2.$$
+<p><strong>El coeficiente de arrastre logarítmico.</strong> Si se supone que el perfil logarítmico vale en toda la columna, el promedio vertical es</p>
+$$\bar U = \frac{1}{h}\int_{z_0}^{h}\frac{u_*}{\kappa}\ln\frac{z}{z_0}\,dz = \frac{u_*}{\kappa}\left[\ln\frac{h}{z_0} - 1 + \frac{z_0}{h}\right] \approx \frac{u_*}{\kappa}\left[\ln\frac{h}{z_0} - 1\right].$$
+<p>Como \(C_D = u_*^2/\bar U^2\),</p>
+$$C_D = \left[\frac{\kappa}{\ln(h/z_0) - 1}\right]^2 = \left[\frac{0.40}{1 + \ln(z_0/h)}\right]^2,$$
+<p>que es la ec. 37 de Soulsby (1997, p. 55), "la fórmula muy usada". Para \(h = 10\) m da \(C_D \approx 0.0019\) con \(z_0 = 0.4\) mm (arena sin ondulaciones) y \(C_D \approx 0.0045\) con \(z_0 = 6\) mm (arena con ondulaciones). El valor por defecto que Soulsby recomienda cuando no hay información, \(C_D = 0.0025\) (p. 55), queda entre los dos.</p>
+<p><strong>Leyes de potencia.</strong> La alternativa es \(C_D = \alpha\,(z_0/h)^\beta\) (ec. 33, p. 53). Soulsby da tres pares de coeficientes: Manning-Strickler, \(\alpha = 0.0474\) y \(\beta = 1/3\); Dawson et al. (1983), \(\alpha = 0.0190\) y \(\beta = 0.208\); y su propio ajuste a experimentos de canal con lechos planos, móviles e inmóviles, que con \(z_0 = d_{50}/12\) equivale a \(\alpha = 0.0415\) y \(\beta = 2/7\) (p. 54). Recomienda este último para el esfuerzo de grano. La forma logarítmica tiene la base física más sólida, pero la de potencia es más cómoda para manipular, y ambas están igual de respaldadas por los datos (p. 55).</p>
+<p><strong>El perfil de potencia 1/7.</strong> Para corrientes de marea, Soulsby (1990, citado en Soulsby, 1997, ec. 28, p. 49) propone un perfil empírico en toda la columna: \(U(z) = (z/0.32h)^{1/7}\,\bar U\) para \(0 \lt z \lt 0.5h\) y \(U = 1.07\,\bar U\) para \(0.5h \lt z \lt h\). El 96 % de un conjunto amplio de mediciones de campo quedó dentro del 10 % de esta curva (p. 51), aunque tiene menos base física que el perfil logarítmico.</p>
+
+<h2 id="medir">Cómo se mide u*</h2>
+<p>La velocidad de fricción no se mide directamente. Los métodos principales son:</p>
+<ol>
+  <li><strong>El perfil.</strong> Se mide la velocidad a varias alturas dentro de la capa logarítmica y se ajusta una recta a \(U\) contra \(\ln z\): la pendiente es \(u_*/\kappa\) y la ordenada da \(z_0\). Es el método clásico de los trípodes con correntómetros; el bloque de práctica lo aplica.</li>
+  <li><strong>La covarianza.</strong> Con un velocímetro acústico de alta frecuencia se miden \(u'\) y \(w'\) y se calcula \(-\overline{u'w'}\) en un punto de la capa de esfuerzo constante.</li>
+  <li><strong>La disipación.</strong> Se estima la disipación turbulenta a partir del espectro de las fluctuaciones y se usa el balance entre producción y disipación.</li>
+  <li><strong>El arrastre.</strong> Se mide la velocidad a una altura fija, por ejemplo 1 m, y se aplica un coeficiente de arrastre a esa altura, como los \(C_{100}\) de la tabla 7 de Soulsby (1997, p. 49).</li>
+</ol>
+<p>Los métodos 2 y 3 se tratan en el módulo 18 (instrumentación). El 1 tiene un error que conviene conocer: como \(u_*\) sale de una pendiente, pequeños errores en las velocidades o en las alturas producen errores grandes en \(u_*\), y mucho mayores en \(z_0\), que sale de una exponencial.</p>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-perfil canvas');
+  const su = document.getElementById('pf-u'), sh = document.getElementById('pf-h'), sk = document.getElementById('pf-k');
+  const kap = 0.40, nu = 1.36e-6, rho = 1027;
+  const z0cj = (us, ks) => ks / 30 * (1 - Math.exp(-us * ks / (27 * nu))) + nu / (9 * us);
+  function resolver(Ub, h, ks) {           // iteración de punto fijo para u*
+    let us = 0.05 * Ub;
+    for (let i = 0; i < 100; i++) { const z0 = z0cj(us, ks); us = kap * Ub / (Math.log(h / z0) - 1); }
+    return us;
+  }
+  function dibujar() {
+    const Ub = +su.value, h = +sh.value, ks = Math.pow(10, +sk.value) / 1000;
+    document.getElementById('pf-u-v').textContent = Ub.toFixed(2);
+    document.getElementById('pf-h-v').textContent = h.toFixed(1);
+    document.getElementById('pf-k-v').textContent = (ks * 1000).toPrecision(3);
+    const us = resolver(Ub, h, ks), z0 = z0cj(us, ks);
+    const z = [], U = [];
+    for (let i = 0; i <= 200; i++) { const zz = Math.pow(10, -4 + i / 200 * (Math.log10(h) + 4)); if (zz > z0) { z.push(zz); U.push(us / kap * Math.log(zz / z0)); } }
+    const zs = [], Us = [];
+    const zv = 11.6 * nu / us;            // la recta lineal se dibuja solo hasta z+ = 11.6
+    for (let i = 0; i <= 60; i++) { const zz = Math.pow(10, -4 + i / 60 * (Math.log10(zv) + 4)); zs.push(zz); Us.push(us * us * zz / nu); }
+    Curso.graf(cv, [
+      { x: U, y: z, nombre: 'perfil logarítmico' },
+      { x: Us, y: zs, nombre: 'subcapa viscosa u = u*² z/ν', guiones: [4, 4], color: 1 },
+      { x: [Ub, Ub], y: [1e-4, h], nombre: 'U media', guiones: [2, 3], color: 4 },
+    ], { logy: true, xlim: [0, 1.25 * U[U.length - 1]], ylim: [1e-4, h], xlab: 'U (m/s)', ylab: 'z (m)', aspecto: 0.5 });
+    const Re = us * ks / nu, tau = rho * us * us, CD = (us / Ub) ** 2;
+    const reg = Re > 70 ? 'rugoso' : (Re < 5 ? 'liso' : 'de transición');
+    document.getElementById('pf-lect').textContent =
+      `u* = ${(us * 100).toFixed(2)} cm/s · τb = ${tau.toFixed(3)} Pa · z0 = ${(z0 * 1000).toPrecision(3)} mm (ks/30 = ${(ks / 30 * 1000).toPrecision(3)} mm) · u*ks/ν = ${Re.toPrecision(3)}, régimen ${reg} · CD = ${CD.toFixed(4)} · subcapa viscosa ≈ ${(5 * nu / us * 1000).toPrecision(2)} mm`;
+  }
+  [su, sh, sk].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+
+<h2 id="practica">Práctica</h2>
+
+<p>Primero, la función \(A\) de Nikuradse comparada con la fórmula de Christoffersen y Jonsson. Si \(U/u_* = A + 5.75\log(z/k_s)\) y también \(U/u_* = 5.75\log(z/z_0)\), entonces \(A = 5.75\log(k_s/z_0)\).</p>
+
+<div class="py" data-titulo="la función de rugosidad de Nikuradse y z₀ de Christoffersen y Jonsson"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+def A_nikuradse(x):                       # x = log10(u* ks / nu); ecs. 21a-d de Nikuradse (1933)
+    return np.select([x <= 0.55, x <= 0.85, x <= 1.15, x <= 1.83],
+                     [5.5 + 5.75*x, 6.59 + 3.5*x, 9.58 + 0*x, 11.5 - 1.62*x], 8.48)
+
+def z0_cj(Re_k, ks=1.0):                   # Soulsby (1997), ec. 23a, con Re_k = u* ks / nu
+    return ks/30 * (1 - np.exp(-Re_k/27)) + ks/(9*Re_k)
+
+x = np.linspace(0, 3, 400); Re_k = 10**x
+A_cj = 5.75 * np.log10(1 / z0_cj(Re_k))    # A = 5.75 log(ks/z0), con ks = 1
+A_cw = 5.75 * np.log10(1 / (1/30 + 1/(9*Re_k)))   # Colebrook-White, ec. 23b
+
+plt.figure(figsize=(7, 3.8))
+plt.plot(x, A_nikuradse(x), "k", lw=2, label="Nikuradse (1933), ecs. 21a-d")
+plt.plot(x, A_cj, label="Christoffersen y Jonsson (Soulsby ec. 23a)")
+plt.plot(x, A_cw, "--", label="Colebrook-White (ec. 23b)")
+plt.plot(x, 5.5 + 5.75*x, ":", label="pared lisa")
+plt.axhline(8.48, color="0.6", lw=0.8)
+plt.ylim(4, 11); plt.xlabel("log10(u* ks / ν)"); plt.ylabel("A"); plt.legend(fontsize=8); plt.show()
+
+print("Rugoso:  ks/z0 =", round(10**(8.48/5.75), 1), " (Soulsby usa 30)")
+print("Liso:    z0 u*/ν = 1 /", round(10**(5.5/5.75), 2), " (Soulsby usa 1/9)")
+for xx in (0.7, 1.0, 1.5):
+    print(f"log Re_k = {xx}: A Nikuradse = {float(A_nikuradse(np.array(xx))):.2f},  A C-J = {5.75*np.log10(1/z0_cj(10**xx)):.2f}")
+</textarea></div>
+
+<p>La curva de Nikuradse tiene un máximo en la transición, alrededor de \(u_*k_s/\nu \approx 10\): ahí la arena pegada ofrece más resistencia que en el régimen rugoso pleno. La fórmula de Christoffersen y Jonsson reproduce esa joroba de forma suave, gracias al término exponencial. La de Colebrook y White, que solo suma los dos límites, no la tiene: crece de manera monótona. Esa joroba es característica de la arena uniforme densamente pegada y no aparece en todas las superficies rugosas, así que perderla no es un error grave. Para el transporte, lo que más importa es que los dos límites estén bien.</p>
+
+<p>Ahora el ajuste de un perfil medido. Se generan "mediciones" a seis alturas, con un error aleatorio de 1 cm/s, y se estiman \(u_*\) y \(z_0\) por mínimos cuadrados. Luego se repite muchas veces para ver la dispersión de las estimaciones.</p>
+
+<div class="py" data-titulo="u* y z₀ a partir de un perfil de velocidad"><textarea>
+rng = np.random.default_rng(1)
+kap = 0.40
+us_v, z0_v = 0.025, 0.4e-3                          # valores "verdaderos": u* = 2.5 cm/s, z0 = 0.4 mm
+z = np.array([0.15, 0.3, 0.5, 0.8, 1.2, 2.0])       # alturas de los correntómetros (m)
+U_v = us_v/kap * np.log(z/z0_v)
+
+def ajuste(z, U):
+    m, b = np.polyfit(np.log(z), U, 1)              # U = m ln z + b, con m = u*/κ y b = -m ln z0
+    return kap*m, np.exp(-b/m)
+
+U = U_v + rng.normal(0, 0.01, z.size)
+us, z0 = ajuste(z, U)
+print(f"una realización: u* = {us*100:.2f} cm/s (verdadero 2.50), z0 = {z0*1000:.3f} mm (verdadero 0.400)")
+
+N = 2000
+res = np.array([ajuste(z, U_v + rng.normal(0, 0.01, z.size)) for _ in range(N)])
+p = lambda a: np.percentile(a, [5, 50, 95])
+print("u* (cm/s), percentiles 5-50-95:", np.round(p(res[:,0])*100, 2))
+print("z0 (mm),   percentiles 5-50-95:", np.round(p(res[:,1])*1000, 3))
+print("τb (Pa),   percentiles 5-50-95:", np.round(p(1027*res[:,0]**2), 3), " verdadero", round(1027*us_v**2, 3))
+
+fig, ax = plt.subplots(1, 2, figsize=(8, 3.2))
+ax[0].semilogy(U, z, "o"); zz = np.logspace(np.log10(z0), np.log10(2.5), 50)
+ax[0].semilogy(us/kap*np.log(zz/z0), zz); ax[0].set_xlabel("U (m/s)"); ax[0].set_ylabel("z (m)")
+ax[1].hist(np.log10(res[:,1]*1000), 40); ax[1].set_xlabel("log10 z0 (mm)"); ax[1].set_title("dispersión de z0", fontsize=9)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>Con un error de solo 1 cm/s, \(u_*\) varía alrededor de ±10 % y \(z_0\) varía en un factor de varias veces. Por eso los valores de \(z_0\) obtenidos de perfiles en el campo deben tomarse como órdenes de magnitud, y por eso la tabla 7 de Soulsby da promedios de muchas mediciones.</p>
+
+<p>Por último, los coeficientes de arrastre en función de la profundidad relativa, y un caso concreto.</p>
+
+<div class="py" data-titulo="coeficientes de arrastre y un caso de cálculo"><textarea>
+zh = np.logspace(-6, -1.5, 200)                     # z0/h
+CD_log = (0.40 / (1 + np.log(zh)))**2               # Soulsby ec. 37
+CD_ms  = 0.0474 * zh**(1/3)                         # Manning-Strickler
+CD_daw = 0.0190 * zh**0.208                         # Dawson et al. (1983)
+CD_s97 = 0.0415 * zh**(2/7)                         # Soulsby, para z0 = d50/12
+
+plt.figure(figsize=(6.5, 3.6))
+for c, n in ((CD_log, "logarítmico (ec. 37)"), (CD_ms, "Manning-Strickler"), (CD_daw, "Dawson et al."), (CD_s97, "Soulsby, piel")):
+    plt.loglog(zh, c, label=n)
+plt.axhline(0.0025, color="0.6", lw=0.8); plt.xlabel("z0 / h"); plt.ylabel("CD"); plt.legend(fontsize=8); plt.show()
+
+# Caso: canal estuarino de 6 m de profundidad, U media 0.8 m/s, arena de d50 = 0.25 mm, agua de mar a 10 °C
+rho, nu, h, Ub, d50 = 1027, 1.36e-6, 6.0, 0.8, 0.25e-3
+for nombre, z0 in (("grano, d50/12", d50/12), ("campo, arena sin ondulaciones", 0.4e-3), ("campo, arena con ondulaciones", 6e-3)):
+    CD = (0.40/(np.log(h/z0) - 1))**2
+    us = np.sqrt(CD)*Ub
+    print(f"{nombre:32s} z0 = {z0*1000:6.3f} mm  CD = {CD:.5f}  u* = {us*100:5.2f} cm/s  τb = {rho*us**2:5.2f} Pa  u*ks/ν = {us*30*z0/nu:7.1f}")
+</textarea></div>
+
+<p>El esfuerzo de grano es varias veces menor que el total sobre un lecho con ondulaciones. Para decidir si los granos se mueven (módulo 04) se usa el de grano; para la hidrodinámica de un modelo, el total.</p>
+
+<div class="quiz">
+  <div class="q">En un perfil logarítmico, si la velocidad de fricción se duplica y z₀ no cambia, la velocidad a 1 m del fondo…</div>
+  <button data-ok data-fb="U = (u*/κ) ln(z/z0): con z0 fijo, U es proporcional a u*.">se duplica</button>
+  <button data-fb="Eso valdría para el esfuerzo: τb ∝ u*².">se cuadruplica</button>
+  <button data-fb="La dependencia con u* es lineal, no logarítmica; el logaritmo es de z/z0.">aumenta en ln 2</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Un lecho de arena tiene ks = 0.5 mm y u* = 1 cm/s, en agua con ν = 10⁻⁶ m²/s. ¿En qué régimen está el flujo?</div>
+  <button data-fb="u*ks/ν = 0.01 × 0.0005 / 10⁻⁶ = 5. Está justo en el límite del régimen liso.">rugoso</button>
+  <button data-ok data-fb="u*ks/ν = 5: en el límite entre liso y transición. La viscosidad todavía importa; si se usa z0 = ks/30, se subestima z0.">liso o en el comienzo de la transición</button>
+  <button data-fb="El régimen no depende de la profundidad, sino de u*ks/ν.">no se puede saber sin la profundidad</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Por qué la incertidumbre en ks afecta poco al esfuerzo calculado a partir de la velocidad media?</div>
+  <button data-fb="La relación con ks no es lineal; la clave es otra.">porque τb es proporcional a ks</button>
+  <button data-ok data-fb="CD = [κ/(ln(h/z0) − 1)]²: multiplicar ks por 6 solo suma ln 6 ≈ 1.8 a un denominador que en el mar suele valer entre 6 y 13.">porque ks entra a través de un logaritmo</button>
+  <button data-fb="ks sí importa; lo que pasa es que importa poco.">porque en el régimen rugoso τb no depende de ks</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · El ejemplo 3.1 de Soulsby</span>
+<p>Calcula la velocidad a 2 m sobre un lecho plano de arena uniforme de 0.2 mm, si el esfuerzo en el fondo es 0.2 Pa y \(\rho = 1027\) kg/m³, usando \(z_0 = d/12\). Soulsby (1997, ejemplo 3.1, p. 52) obtiene 0.41 m/s. ¿Cuánto cambia el resultado si se usa \(z_0 = 0.4\) mm, el valor medio de campo para arena sin ondulaciones?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+us = np.sqrt(0.2/1027)
+for z0 in (0.2e-3/12, 0.4e-3):
+    print(f"z0 = {z0*1000:.4f} mm: u* = {us*100:.3f} cm/s, U(2 m) = {us/0.40*np.log(2/z0):.3f} m/s")
+</textarea></div>
+<p>Con \(z_0 = d/12\), \(u_* = 1.40\) cm/s y \(U(2\ \text{m}) = 0.41\) m/s. Con la rugosidad de campo, para el mismo esfuerzo, la velocidad baja a 0.30 m/s. Visto al revés: para la misma velocidad medida, el fondo más rugoso implica un esfuerzo mayor.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · La viscosidad turbulenta</span>
+<p>Combina el esfuerzo lineal \(\tau = \tau_b(1 - z/h)\) con el perfil logarítmico \(dU/dz = u_*/(\kappa z)\) para obtener la viscosidad turbulenta \(\nu_t\), definida por \(\tau = \rho\,\nu_t\,dU/dz\). ¿Dónde es máxima y cuánto vale su promedio vertical?</p>
+<details><summary>Ver solución</summary>
+<p>\(\nu_t = \dfrac{\tau/\rho}{dU/dz} = \dfrac{u_*^2(1 - z/h)}{u_*/(\kappa z)} = \kappa u_* z\left(1 - \dfrac{z}{h}\right).\)</p>
+<p>Es una parábola, nula en el fondo y en la superficie, con máximo \(\kappa u_* h/4\) a media profundidad. Su promedio es \(\kappa u_* h/6\). Hay una inconsistencia que conviene notar: si se usa esta \(\nu_t\) con el esfuerzo lineal, el perfil que resulta es exactamente logarítmico en toda la columna, pero en la práctica la ley logarítmica solo se ajusta en la parte inferior. Aun así, esta viscosidad parabólica es la base del perfil de Rouse para el sedimento en suspensión (módulo 06).</p>
+</details></div>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Problema 1 · Sensibilidad a k<sub>s</sub></span>
+<p>Soulsby (1997, p. 48) muestra que, para una misma muestra de arena, las distintas recetas dan \(k_s\) entre 0.22 y 1.44 mm. Para una corriente de 1 m/s en 10 m de profundidad, ¿qué rango de esfuerzo en el fondo se obtiene? Expresa la variación en porcentaje y compárala con la de \(k_s\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+for ks in (0.219e-3, 1.44e-3):
+    z0 = ks/30; CD = (0.40/(np.log(10/z0) - 1))**2
+    print(f"ks = {ks*1000:.3f} mm: CD = {CD:.5f}, τb = {1027*CD*1.0**2:.3f} Pa")
+</textarea></div>
+<p>\(k_s\) cambia en un factor de 6.6; \(\tau_b\), en un factor de 1.36. Es la razón por la que Soulsby considera aceptable el desacuerdo sobre \(k_s\), aunque un 36 % en \(\tau_b\) se traduce en diferencias mayores en el transporte, que crece con una potencia de \(\tau_b\) (módulo 05).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · El espesor de la subcapa viscosa en el mar</span>
+<p>Para cuarzo en agua de mar a 10 °C, calcula el espesor de la subcapa viscosa (\(5\nu/u_*\)) cuando \(u_*\) es 0.5, 1, 2 y 4 cm/s, y compáralo con \(k_s = 2.5\,d_{50}\) para arena fina (0.15 mm), media (0.35 mm) y gruesa (0.8 mm). ¿Cuándo es razonable tratar el fondo como rugoso? Relaciona la respuesta con la afirmación de Soulsby de que tratar todas las arenas como rugosas produce un error menor que el 10 % en \(u_*\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 2"><textarea>
+nu = 1.36e-6
+print("u* (cm/s)  subcapa (mm)   u*ks/ν para d50 = 0.15, 0.35, 0.8 mm")
+for us in (0.005, 0.01, 0.02, 0.04):
+    print(f"   {us*100:4.1f}       {5*nu/us*1000:6.3f}      " + "   ".join(f"{us*2.5*d/nu:6.1f}" for d in (0.15e-3, 0.35e-3, 0.8e-3)))
+
+# error en u* al suponer flujo rugoso, para U media 0.5 m/s y h = 5 m
+for d in (0.15e-3, 0.35e-3, 0.8e-3):
+    ks = 2.5*d; us = 0.02
+    for _ in range(100):
+        us = 0.40*0.5/(np.log(5/(ks/30*(1-np.exp(-us*ks/(27*nu))) + nu/(9*us))) - 1)
+    us_r = 0.40*0.5/(np.log(5/(ks/30)) - 1)
+    print(f"d50 = {d*1000:.2f} mm: u* completo {us*100:.3f} cm/s, rugoso {us_r*100:.3f} cm/s, diferencia {100*(us_r/us-1):+.1f} %")
+</textarea></div>
+<p>Para arenas finas y medias con \(u_*\) del orden de 1 cm/s, \(u_*k_s/\nu\) está entre 3 y 6: el flujo es liso o de transición y la subcapa viscosa es más gruesa que los granos. Pero la diferencia en \(u_*\) entre la fórmula completa y la rugosa es de pocos por ciento, porque \(z_0\) entra en un logaritmo. Esto concuerda con la estimación de Soulsby.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · κ y la constante de 8.48</span>
+<p>Nikuradse escribió la ley rugosa con logaritmos decimales y coeficiente 5.75. Pope escribe la misma ley con \(\kappa = 0.41\) y \(B = 8.5\) en logaritmos naturales. Muestra que las dos formas dan prácticamente el mismo cociente \(k_s/z_0\). ¿Cuánto cambia \(z_0\) si se combina \(\kappa = 0.41\) con la constante 8.48 de Nikuradse sin ajustar nada?</p>
+<details><summary>Ver solución</summary>
+<p>Nikuradse: \(\ln(k_s/z_0) = 8.48 \times \ln 10/5.75 = 3.396\), \(k_s/z_0 = 29.8\). Pope: \(\ln(k_s/z_0) = \kappa B = 0.41 \times 8.5 = 3.485\), \(k_s/z_0 = 32.6\). Una diferencia del 9 % en \(z_0\), que en el esfuerzo se reduce a unos pocos por ciento. Si se usa \(\kappa = 0.41\) con la pendiente correcta pero se toma la constante de 8.48 pensando en logaritmos naturales, \(k_s/z_0 = e^{0.41\times8.48} = 32.4\). La lección es que \(\kappa\) y la constante aditiva vienen en pares y no deben mezclarse entre fuentes.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Nikuradse, J. (1933). Strömungsgesetze in rauhen Rohren. <em>VDI-Forschungsheft</em> 361. Traducción: Laws of flow in rough pipes, NACA Technical Memorandum 1292 (1950); se cita la paginación de la traducción.</li>
+  <li>Pope, S. B. (2000). <em>Turbulent Flows</em>. Cambridge University Press.</li>
+  <li>Prandtl, L. (1925). Bericht über Untersuchungen zur ausgebildeten Turbulenz. <em>Zeitschrift für angewandte Mathematik und Mechanik</em> 5(2), 136-139.</li>
+  <li>Soulsby, R. (1997). <em>Dynamics of Marine Sands</em>. Thomas Telford, Londres.</li>
+  <li>von Kármán, Th. (1930). Mechanische Ähnlichkeit und Turbulenz. <em>Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen</em>. Traducción: Mechanical similitude and turbulence, NACA Technical Memorandum 611 (1931); se cita la paginación de la traducción.</li>
+</ul>
+<p class="nota">Citados por otras fuentes, sin consulta directa: Boussinesq, Donch (1926), Colebrook y White (1937), Dawson et al. (1983), Christoffersen y Jonsson (1985) y Soulsby (1990).</p>
+
+<div class="pie-mod"><a href="m01-sedimento.html">← 01 · El sedimento y su velocidad de caída</a><a href="m03-oleaje.html">03 · El oleaje en la costa →</a></div>
+</main>
+</div>
+</body>
+</html>

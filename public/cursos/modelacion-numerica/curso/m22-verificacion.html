@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>22 · Verificación, validación e incertidumbre · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">22 · Verificación y validación</div>
+  <ol>
+    <li><a href="#intro">Cuánto creerle a un modelo</a></li>
+    <li><a href="#terminos">Cuatro preguntas distintas</a></li>
+    <li><a href="#mms">Soluciones manufacturadas</a></li>
+    <li><a href="#gci">El error de la malla: índice de convergencia</a></li>
+    <li><a href="#metricas">Medidas de comparación</a></li>
+    <li><a href="#calibrar">Calibrar y validar</a></li>
+    <li><a href="#sensibilidad">Sensibilidad e incertidumbre</a></li>
+    <li><a href="#equifinalidad">Muchos modelos igual de buenos</a></li>
+    <li><a href="#informe">Qué debe decir un informe</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 22</span><h1 id="intro">Verificación, validación e incertidumbre</h1></div>
+
+<p class="lead">Un modelo siempre da un resultado, y una figura en colores siempre parece convincente. Este módulo trata de lo que hay que hacer para que ese resultado merezca confianza: comprobar que el programa resuelve las ecuaciones que dice resolver, estimar el error de la malla, comparar con observaciones usando medidas que no engañen, y decir cuánta incertidumbre queda.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Distinguir verificación de código, verificación de solución, calibración y validación.</li>
+  <li>Aplicar el método de soluciones manufacturadas y encontrar errores de programación con el orden observado.</li>
+  <li>Informar del error de malla con el índice de convergencia.</li>
+  <li>Elegir métricas de comparación y reconocer sus trampas.</li>
+  <li>Hacer un análisis de sensibilidad y propagar la incertidumbre de los parámetros.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m06-estabilidad.html">06</a> y <a href="m17-mareas.html">17</a>.</p>
+</div>
+
+<h2 id="terminos">Cuatro preguntas distintas</h2>
+<table class="tabla">
+  <tr><th>Actividad</th><th>Pregunta</th><th>Con qué se compara</th></tr>
+  <tr><td>Verificación del código</td><td>¿El programa resuelve bien las ecuaciones?</td><td>Soluciones exactas o manufacturadas</td></tr>
+  <tr><td>Verificación de la solución</td><td>¿Qué error tiene este cálculo, con esta malla?</td><td>El mismo cálculo con otras mallas</td></tr>
+  <tr><td>Calibración</td><td>¿Qué valor de los parámetros ajusta mejor?</td><td>Una parte de las observaciones</td></tr>
+  <tr><td>Validación</td><td>¿Las ecuaciones representan bien el sistema?</td><td>Observaciones que no se usaron para calibrar</td></tr>
+</table>
+<p>Oberkampf y Roy (2010, p. 14) lo resumen con dos frases conocidas: verificar es resolver bien las ecuaciones, y validar es resolver las ecuaciones correctas. El orden importa. Un modelo sin verificar puede coincidir con las observaciones porque dos errores se compensan, y la calibración es muy buena encontrando esas compensaciones.</p>
+
+<h2 id="mms">Soluciones manufacturadas</h2>
+<p>Casi ninguna ecuación de interés tiene solución exacta con coeficientes variables y dominio arbitrario. El método de soluciones manufacturadas da la vuelta al problema (Salari y Knupp, 2000). Se elige una función suave cualquiera, \(c^*(x, y, t)\), se introduce en la ecuación y se calcula la fuente que haría falta para que fuera solución:</p>
+$$S = \frac{\partial c^*}{\partial t} + \nabla\cdot(\mathbf{u}c^*) - \nabla\cdot(K\nabla c^*).$$
+<p>Se añade \(S\) al programa, se imponen \(c^*\) en los contornos y al inicio, y se mide el error con mallas sucesivas. La función no necesita sentido físico. Necesita que todos los términos de la ecuación sean distintos de cero, para que un error en cualquiera de ellos se note. La prueba no es que el error sea pequeño, sino que disminuya con el <strong>orden formal</strong> del esquema (Oberkampf y Roy, 2010, ec. 5.23, p. 184):</p>
+$$\hat p = \frac{\ln(E_{rh}/E_h)}{\ln r}.$$
+<p>El bloque verifica un programa de advección-difusión bidimensional con difusividad variable, y después le introduce cuatro errores plausibles, de los que se cometen al programar.</p>
+
+<div class="py" data-titulo="MMS para advección-difusión 2D: el programa correcto y cuatro errores"><textarea>
+import sympy as sp, numpy as np
+x, y, t = sp.symbols("x y t"); cs = 1 + sp.Rational(1, 2)*sp.sin(2*x + y + 1)*sp.cos(3*y - x)*sp.exp(-t); us, vs = 1 + y*x/2, sp.Rational(1, 2) - y**2/4; Ks = sp.Rational(1, 20)*(1 + sp.sin(2*x)*sp.cos(y)/2)
+Ss = sp.diff(cs, t) + sp.diff(us*cs, x) + sp.diff(vs*cs, y) - sp.diff(Ks*sp.diff(cs, x), x) - sp.diff(Ks*sp.diff(cs, y), y)
+print("divergencia de la velocidad:", sp.simplify(sp.diff(us, x) + sp.diff(vs, y)), " · la fuente tiene", sp.count_ops(Ss), "operaciones: la escribe SymPy, no la mano")
+fc, fu, fv, fK, fS = [sp.lambdify((x, y, t), e, "numpy", cse=True) for e in (cs, us, vs, Ks, Ss)]
+
+def error(n, fallo=None, T=0.1):
+    h = 1/n; xc = (np.arange(n) + 0.5)*h; xf = np.arange(n + 1)*h; X, Y = np.meshgrid(xc, xc, indexing="ij"); Xu, Yu = np.meshgrid(xf, xc, indexing="ij"); Xv, Yv = np.meshgrid(xc, xf, indexing="ij")
+    U, V, Kx, Ky = fu(Xu, Yu, 0), fv(Xv, Yv, 0), fK(Xu, Yu, 0), fK(Xv, Yv, 0); m = int(np.ceil(T/(0.2*h*h/0.075))); dt = T/m; uno = np.ones(n)
+    if fallo == "K en la celda": Kx = fK(np.maximum(Xu - h/2, 0), Yu, 0)
+    def dcdt(c, t):
+        o, e, s, nn = fc(0*xc, xc, t), fc(uno, xc, t), fc(xc, 0*xc, t), fc(xc, uno, t); G = np.zeros((n + 2, n + 2)); G[1:-1, 1:-1] = c
+        if fallo == "contorno en la celda": G[0, 1:-1], G[-1, 1:-1], G[1:-1, 0], G[1:-1, -1] = o, e, s, nn
+        else: G[0, 1:-1], G[-1, 1:-1], G[1:-1, 0], G[1:-1, -1] = 2*o - c[0], 2*e - c[-1], 2*s - c[:, 0], 2*nn - c[:, -1]
+        gx, gy = G[:, 1:-1], G[1:-1, :]; cx = gx[:-1] if fallo == "advección a contracorriente" else (gx[:-1] + gx[1:])/2; cy = (gy[:, :-1] + gy[:, 1:])/2
+        Fx, Fy = U*cx - Kx*np.diff(gx, axis=0)/h, V*cy - Ky*np.diff(gy, axis=1)/h
+        if fallo == "factor 1.02 en Ky": Fy = V*cy - 1.02*Ky*np.diff(gy, axis=1)/h
+        return -np.diff(Fx, axis=0)/h - np.diff(Fy, axis=1)/h + fS(X, Y, t)
+    c = fc(X, Y, 0.0)
+    for k in range(m): a = c + dt*dcdt(c, k*dt); c = (c + a + dt*dcdt(a, (k + 1)*dt))/2
+    return np.sqrt(np.mean((c - fc(X, Y, T))**2))
+print("\n programa                          error con n = 8, 16, 32, 64                       orden observado")
+for f in (None, "K en la celda", "contorno en la celda", "advección a contracorriente", "factor 1.02 en Ky"):
+    E = [error(n, f) for n in (8, 16, 32, 64)]; print(f" {f or 'correcto':30s} " + "".join(f"{e:11.2e}" for e in E) + "      " + "".join(f"{np.log2(a/b):7.2f}" for a, b in zip(E, E[1:])))
+</textarea></div>
+<p>El programa correcto llega al orden 2. Los cuatro errores dan figuras que parecen buenas: con 64 celdas, el mayor de ellos comete un error de 0.002 en un campo de valor medio 1. Ninguna inspección visual los encontraría. El orden observado los delata a todos.</p>
+<ul>
+  <li>El contorno mal colocado y la contracorriente bajan el orden a 1. La contracorriente puede ser una decisión; el contorno, no.</li>
+  <li>Evaluar \(K\) en la celda en lugar de la cara es más sutil. El orden empieza en 1.8 y va bajando, porque el término de primer orden es pequeño y solo domina con mallas finas. Con dos mallas gruesas se habría dado por bueno.</li>
+  <li>El factor equivocado en un 2 % es el caso más grave. El error deja de disminuir y el orden cae a cero: el programa converge a la solución de otra ecuación.</li>
+</ul>
+<p>La prueba no detecta todo. No dice nada de los términos que la solución elegida anula, de las partes del programa que no se ejecutan, ni de si las ecuaciones son adecuadas.</p>
+
+<h2 id="gci">El error de la malla: índice de convergencia</h2>
+<p>En una aplicación no hay solución exacta. Se repite el cálculo con tres mallas de razón \(r\), de la fina (1) a la gruesa (3), y se estima el orden observado y el valor extrapolado:</p>
+$$\hat p = \frac{\ln\left(\dfrac{f_3 - f_2}{f_2 - f_1}\right)}{\ln r},\qquad f_{ext} = f_1 + \frac{f_1 - f_2}{r^{\hat p} - 1},\qquad \mathrm{GCI} = \frac{F_s}{r^p - 1}\left|\frac{f_2 - f_1}{f_1}\right|.$$
+<p>El índice de Roache convierte la diferencia entre mallas en una banda de incertidumbre. El factor de seguridad \(F_s\) es 3 si solo hay dos mallas, y 1.25 si hay tres y el orden observado coincide con el formal (Oberkampf y Roy, 2010, ec. 8.77, pp. 324-325). Lejos del rango asintótico ninguna de estas estimaciones es fiable, y tres mallas son lo mínimo para saberlo.</p>
+
+<div class="py" data-titulo="GCI de una marea en un canal con fricción"><textarea>
+import numpy as np
+from scipy.linalg import solve_banded
+g, M2 = 9.81, 12.4206*3600
+def marea(nx=40, dt=300.0, A=1.0, L=20e3, H0=8.0, H1=3.0, z0=0.002, ciclos=3):
+    """canal de la práctica del módulo 20, sin sedimento: devuelve t, nivel(t, x) y velocidad(t, x) del último ciclo"""
+    dx = L/nx; m = int(round(M2/dt)); dt = M2/m; xc = (np.arange(nx) + 0.5)*dx; hc = H0 + (H1 - H0)*xc/L; eta, U = np.zeros(nx), np.zeros(nx + 1); N, V = [], []
+    for it in range(1, m*ciclos + 1):
+        D = hc + eta; b0, b1 = [A*np.sin(2*np.pi*k/m)*min(1, k/m) for k in (it - 1, it)]; Df = np.r_[H0 + b0, (D[1:] + D[:-1])/2, D[-1]]
+        CD = (0.4/(np.log(Df/z0) - 1))**2; fr = 1/(1 + dt*CD*abs(U)/Df); adv = np.zeros(nx + 1); dU = np.diff(U)/dx; adv[1:-1] = U[1:-1]*np.where(U[1:-1] > 0, dU[:-1], dU[1:])
+        q = g*dt/dx*np.r_[2.0, np.ones(nx - 1), 0]*fr; Us = fr*(U - dt*adv); Us[-1] = 0; al = dt/dx*Df*q; b = eta - dt/dx*np.diff(Df*Us); b[0] += al[0]*b1
+        M = np.zeros((3, nx)); M[1] = 1 + al[1:] + al[:-1]; M[0, 1:] = M[2, :-1] = -al[1:-1]; eta = solve_banded((1, 1), M, b); U = Us - q*np.r_[np.diff(np.r_[b1, eta]), 0]
+        if it > m*(ciclos - 1): N.append(eta); V.append(U)
+    return (np.arange(m) + 1)*dt, xc, np.array(N), np.arange(nx + 1)*dx, np.array(V)
+def cantidades(nx, dt):
+    t, xc, N, xf, V = marea(nx, dt); e = np.exp(-2j*np.pi*t/M2)*2/len(t); fin = 1.5*N[:, -1] - 0.5*N[:, -2]
+    return abs(e @ fin), V[:, nx//4].max(), abs((e**1*np.exp(-2j*np.pi*t/M2)) @ fin)
+R = [cantidades(nx, dt) for nx, dt in ((10, 1200.0), (20, 600.0), (40, 300.0), (80, 150.0), (160, 75.0))]
+print("nx:                                    10        20        40        80       160")
+for i, n in enumerate(("amplitud M2 en la cabecera (m)", "velocidad máx. a 5 km (m/s)", "amplitud M4 en la cabecera (m)")):
+    f = [r[i] for r in R]; print(f"{n:33s}" + "".join(f"{v:10.4f}" for v in f)); f3, f2, f1 = f[1:4]; q = (f3 - f2)/(f2 - f1); p = np.log2(q) if q > 0 else 0; txt = f"orden {p:.2f}, extrapolado {f1 + (f1 - f2)/(2**p - 1):.4f}" if q > 0 else "sin convergencia monótona, orden no definido"
+    print(f"   con nx = 20, 40 y 80: {txt}, GCI de la malla de 80 = {125*abs((f2 - f1)/f1):.2f} %;  diferencia con nx = 160 extrapolado: {100*abs(f1 - (2*f[4] - f[3]))/f1:.2f} %")
+</textarea></div>
+<p>La amplitud de la M2 converge con el orden 1 esperado, porque la advección y el paso de tiempo son de primer orden. El GCI, 0.17 %, cubre el error real estimado con una malla más fina. Es muy pequeño, y cualquier incertidumbre física lo supera.</p>
+<p>La velocidad es otra historia. Baja entre 10 y 40 celdas y luego sube. El orden no está definido, y aplicar la fórmula a ciegas da 0.10 % cuando la diferencia es 0.24 %. El comportamiento es el de dos errores de signo contrario que se compensan de forma distinta en cada malla. La lección es general: el GCI se calcula para cada cantidad de interés, y primero se mira si las tres mallas se acercan de forma ordenada.</p>
+
+<h2 id="metricas">Medidas de comparación</h2>
+<p>Con observaciones \(O_i\) y predicciones \(P_i\), las medidas habituales son el sesgo \(\overline{P} - \overline{O}\), la raíz del error cuadrático medio, la correlación y el <strong>índice de concordancia</strong> de Willmott (1981, ec. 10, p. 192):</p>
+$$d = 1 - \frac{\sum(P_i - O_i)^2}{\sum\left(|P_i - \overline{O}| + |O_i - \overline{O}|\right)^2}.$$
+<p>Willmott recomienda dar también el error dividido en una parte sistemática, que una recta de ajuste podría corregir, y otra no sistemática (pp. 187-188). En morfodinámica, donde el fondo inicial ya se parece al final, se usa la <strong>habilidad de Brier</strong>, que compara el modelo con una predicción trivial \(B\), casi siempre «el fondo no cambia» (Sutherland y otros, 2004, sec. 3.5, pp. 925-926):</p>
+$$\mathrm{BSS} = 1 - \frac{\overline{(P - O)^2}}{\overline{(B - O)^2}}.$$
+
+<div class="demo" id="demo-met">
+  <div class="t">Qué castiga cada medida</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>sesgo (m) <input type="range" id="dm-s" min="-0.6" max="0.6" step="0.02" value="0"> <span id="dm-s-v"></span></label>
+    <label>amplitud / real <input type="range" id="dm-a" min="0" max="1.8" step="0.02" value="1"> <span id="dm-a-v"></span></label>
+    <label>desfase (h) <input type="range" id="dm-f" min="-3" max="3" step="0.1" value="1"> <span id="dm-f-v"></span></label>
+  </div>
+  <div class="lect" id="dm-lect"></div>
+</div>
+
+<div class="py" data-titulo="siete modelos frente a los mismos datos"><textarea>
+import numpy as np
+rng = np.random.default_rng(3); t = np.arange(0, 15*24, 0.5); w2, ws = 2*np.pi/12.42, 2*np.pi/12.0
+real = lambda t: 0.8*np.sin(w2*t) + 0.25*np.sin(ws*t); O = real(t) + rng.normal(0, 0.05, t.size)
+def medidas(P):
+    s = P.mean() - O.mean(); e = np.sqrt(np.mean((P - O)**2)); r = np.corrcoef(P, O)[0, 1] if P.std() > 1e-9 else np.nan; Om = O.mean()
+    b, a = np.polyfit(O, P, 1); es = np.sqrt(np.mean((a + b*O - O)**2)); d = 1 - np.sum((P - O)**2)/np.sum((abs(P - Om) + abs(O - Om))**2); return s, e, es, np.sqrt(max(e*e - es*es, 0)), r, d, 1 - e**2/O.var()
+casos = {"señal real sin ruido": real(t), "sesgo de 0.3 m": real(t) + 0.3, "amplitud 30 % menor": 0.7*real(t), "desfase de 0.5 h": real(t - 0.5), "desfase de 1.5 h": real(t - 1.5), "sin componente S2": 0.8*np.sin(w2*t), "nivel medio constante": np.full(t.size, O.mean())}
+print("modelo                     sesgo    RMSE   sistem.  no sist.     r     Willmott   habilidad frente a la media")
+for n, P in casos.items(): m = medidas(P); print(f"{n:25s} {m[0]:6.2f}  {m[1]:6.3f}   {m[2]:6.3f}   {m[3]:6.3f}   {m[4]:6.3f}    {m[5]:6.3f}        {m[6]:6.2f}")
+</textarea></div>
+<p>Las medidas cuentan historias distintas del mismo modelo:</p>
+<ul>
+  <li>La correlación no ve ni el sesgo ni la amplitud: vale 0.997 para un modelo que se equivoca en 30 cm y para otro que pierde un tercio de la marea.</li>
+  <li>El índice de Willmott es generoso. Con la marea retrasada hora y media, un desastre para la navegación, da 0.85. Un 0.95 no significa «95 % de acierto».</li>
+  <li>El RMSE tiene unidades y se puede comparar con el error de los datos, aquí 0.05 m. Un modelo no puede bajar de ahí, y si lo hace está ajustando el ruido.</li>
+  <li>La habilidad frente a una referencia responde a la pregunta más útil: ¿aporta algo el modelo?</li>
+</ul>
+<p>En señales de marea conviene comparar además amplitud y fase de cada componente, porque el origen del error se ve enseguida: el nivel medio, la fricción o la batimetría.</p>
+
+<h2 id="calibrar">Calibrar y validar</h2>
+<p>Calibrar es ajustar parámetros para mejorar el acuerdo con datos existentes; no mide la exactitud del modelo (Oberkampf y Roy, 2010, p. 44). El experimento siguiente muestra por qué. La «realidad» es el canal anterior con una rugosidad conocida. El modelo tiene la batimetría equivocada en un 15 %, como puede ocurrir con cartas antiguas. Se calibra la rugosidad con un mareógrafo en la cabecera y luego se compara con un correntímetro que no se usó.</p>
+
+<div class="py" data-titulo="una calibración que oculta un error de batimetría"><textarea>
+rng = np.random.default_rng(1)   # usa marea()
+t, xc, N, xf, V = marea(z0=0.01); nivel = N[:, -1] + rng.normal(0, 0.03, t.size); vel = V[:, 10] + rng.normal(0, 0.02, t.size)
+rm = lambda a, b: np.sqrt(np.mean((a - b)**2)); zs = np.logspace(-4, -1, 13); print("rugosidad verdadera: 0.010 m.   RMSE en función de la rugosidad del modelo")
+print("z0 (m):                     " + "".join(f"{z:8.4f}" for z in zs[::2]))
+for nombre, f in (("batimetría correcta", 1.0), ("batimetría 15 % más profunda", 1.15)):
+    S_ = [marea(z0=z, H0=8*f, H1=3*f) for z in zs]; a = np.array([rm(s[2][:, -1], nivel) for s in S_]); b = np.array([rm(s[4][:, 10], vel) for s in S_]); i = a.argmin()
+    print(f"\n{nombre}\n  nivel en la cabecera (m)  " + "".join(f"{v:8.3f}" for v in a[::2]) + f"\n  velocidad a 5 km (m/s)    " + "".join(f"{v:8.3f}" for v in b[::2]))
+    print(f"  calibrado con el nivel: z0 = {zs[i]:.4f} m, RMSE del nivel {a[i]:.3f} m;  validación con la velocidad: RMSE {b[i]:.3f} m/s, máxima {S_[i][4][:, 10].max():.2f} frente a {V[:, 10].max():.2f}, caudal máximo por metro {(S_[i][4][:, 10]*6.75*f).max():.2f} frente a {(V[:, 10]*6.75).max():.2f} m²/s")
+</textarea></div>
+<p>Con la batimetría correcta, la calibración recupera la rugosidad verdadera. Con la equivocada, el nivel se ajusta igual de bien, 2.8 cm frente a 2.6, con una rugosidad tres veces mayor que la real. Si solo hubiera un mareógrafo, el modelo se daría por bueno.</p>
+<p>El correntímetro lo descubre: el error de la velocidad se duplica y el máximo queda un 12 % por debajo. El caudal, en cambio, es casi el correcto, porque lo fija el volumen que llena el canal. Un transporte de sedimento calculado con esa velocidad, elevada a la quinta potencia, quedaría cerca de la mitad del real. Validar con una variable distinta de la que se calibró es la mejor protección contra los errores que se compensan.</p>
+
+<h2 id="sensibilidad">Sensibilidad e incertidumbre</h2>
+<p>El análisis <strong>local</strong> cambia un parámetro cada vez alrededor de un punto. Es barato, y supone que la respuesta es casi lineal y sin interacciones. El <strong>global</strong> varía todos a la vez dentro de sus rangos y reparte la varianza del resultado: el índice de primer orden \(S_i\) mide la parte debida al parámetro \(i\) por sí solo, y el índice total \(S_{Ti}\) incluye sus interacciones. El ejemplo es una marea lineal en un canal cerrado de unos 80 km, cerca de la resonancia de cuarto de onda, donde la amplificación es \(1/|\cos kL|\) con \(k = (\omega/\sqrt{gh})\sqrt{1 - ir/\omega}\).</p>
+
+<div class="py" data-titulo="sensibilidad local, global e incertidumbre del resultado"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+w = 2*np.pi/44714; nombres = ("profundidad (m)", "fricción (1e-4 1/s)", "longitud (km)", "amplitud en la boca (m)"); lo, hi = np.array([7, 0.2, 75, 0.95]), np.array([11, 1.5, 85, 1.05])
+def cabecera(p): h, r, L, A = p.T; k = w/np.sqrt(9.81*h)*np.sqrt(1 - 1j*r*1e-4/w); return A/abs(np.cos(k*L*1e3))
+c = (lo + hi)/2; base = cabecera(c[None])[0]; print(f"amplitud en la cabecera con los valores centrales: {base:.2f} m\n")
+rng = np.random.default_rng(0); n = 40000; A_, B_ = lo + (hi - lo)*rng.random((n, 4)), lo + (hi - lo)*rng.random((n, 4)); fA, fB = cabecera(A_), cabecera(B_); var = np.r_[fA, fB].var()
+print("parámetro                     rango          local: cambio de extremo a extremo (m)     S      S total")
+for i in range(4):
+    p = np.tile(c, (2, 1)); d = 0.01*(hi[i] - lo[i]); p[0, i] -= d/2; p[1, i] += d/2; loc = np.diff(cabecera(p))[0]*100; C = A_.copy(); C[:, i] = B_[:, i]; fC = cabecera(C)
+    print(f"{nombres[i]:26s} {lo[i]:5.2f} a {hi[i]:5.2f}              {loc:6.2f}                          {np.mean(fB*(fC - fA))/var:6.2f}    {np.mean((fA - fC)**2)/2/var:6.2f}")
+q = np.percentile(fA, (5, 50, 95)); lin = np.sqrt(sum((np.diff(cabecera(np.array([c - 0.005*(hi - lo)*(np.arange(4) == i), c + 0.005*(hi - lo)*(np.arange(4) == i)])))[0]*100)**2/12 for i in range(4)))
+print(f"\nincertidumbre: mediana {q[1]:.2f} m, intervalo del 90 %: {q[0]:.2f} a {q[2]:.2f} m;  desviación {fA.std():.2f} m (la propagación lineal da {lin:.2f})")
+fig, ax = plt.subplots(1, 2, figsize=(11, 3.2)); ax[0].hist(fA, 80, density=True); ax[0].axvline(base, color="k", ls="--"); ax[0].set_xlabel("amplitud en la cabecera (m)"); s = ax[1].scatter(A_[:4000, 0], fA[:4000], c=A_[:4000, 1], s=4); fig.colorbar(s, label="fricción (1e-4 1/s)"); ax[1].set_xlabel("profundidad (m)"); ax[1].set_ylabel("amplitud (m)"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>La fricción explica la mayor parte de la varianza, y los dos análisis coinciden en el orden de importancia. La suma de los índices de primer orden es 0.77: casi una cuarta parte de la incertidumbre viene de combinaciones, sobre todo de profundidad y fricción, que el análisis local no puede ver. La distribución es muy asimétrica. El valor central es 2.10 m, pero hay un 5 % de probabilidad de superar 3.16 m, cuando el canal está cerca de la resonancia y tiene poca fricción. Para una obra, esa cola importa más que la media.</p>
+
+<h2 id="equifinalidad">Muchos modelos igual de buenos</h2>
+<p>La calibración suele terminar en un único valor óptimo. Beven y Binley (1992, p. 280) señalan que a menudo hay muchos conjuntos de parámetros que representan los datos igual de bien. Su método, GLUE, no elige uno. Simula con miles de combinaciones, descarta las que no reproducen las observaciones dentro de una tolerancia y pondera las demás. La predicción pasa a ser un intervalo. La elección de la tolerancia es subjetiva y debe declararse. El problema 1 lo aplica a este canal.</p>
+
+<h2 id="informe">Qué debe decir un informe</h2>
+<ul>
+  <li>Las pruebas con que se verificó el código y el orden que se obtuvo.</li>
+  <li>El error de malla y de paso de tiempo de las cantidades que se van a usar, no de otras.</li>
+  <li>Qué datos se usaron para calibrar y cuáles para validar.</li>
+  <li>Sesgo, error cuadrático medio y al menos una medida relativa a una referencia trivial, con el número de datos y su propio error.</li>
+  <li>Los parámetros a los que el resultado es sensible y el intervalo que producen.</li>
+  <li>El rango de condiciones en que se validó. Fuera de él, el modelo extrapola.</li>
+</ul>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Un GCI a mano</span>
+<p>Una altura máxima de ola vale 1.52, 1.46 y 1.43 m con celdas de 200, 100 y 50 m. Calcula el orden observado, el valor extrapolado y el GCI de la malla fina. El esquema es formalmente de segundo orden. ¿Qué concluyes?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import numpy as np
+f3, f2, f1 = 1.52, 1.46, 1.43; p = np.log2((f3 - f2)/(f2 - f1)); print(f"orden {p:.2f}; extrapolado {f1 + (f1 - f2)/(2**p - 1):.2f} m")
+for Fs, q in ((1.25, p), (3, p), (3, 2)): print(f"GCI con Fs = {Fs} y p = {q:.0f}: {100*Fs/(2**q - 1)*abs((f2 - f1)/f1):.1f} %")
+</textarea></div>
+<p>El orden observado es 1 y el formal es 2. Las mallas no están en el rango asintótico, o algo de primer orden domina el error: un contorno, la rotura o un limitador. No se cumple la condición para usar 1.25, y lo prudente es informar con \(F_s = 3\) y el orden observado, un 6 %. Usar el orden formal daría una banda tres veces menor sin justificación.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Equifinalidad y predicción</span>
+<p>En el canal del último bloque, con 80 km y 1 m en la boca, se mide una amplitud de 2.0 m en la cabecera, con un error de 5 cm. Encuentra las combinaciones de profundidad y fricción compatibles. Con todas ellas, predice la amplitud si el nivel medio sube 0.5 m. Repite si además se sabe que la cabecera se retrasa 75 ± 5 minutos respecto a la boca.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+w = 2*np.pi/44714; rng = np.random.default_rng(2); h, r = 6 + 9*rng.random(200000), 2.0e-4*rng.random(200000)
+f = lambda h, r: 1/np.cos(w/np.sqrt(9.81*h)*np.sqrt(1 - 1j*r/w)*80e3); a, b = f(h, r), f(h + 0.5, r); lag = (-np.angle(a)/w/60) % 745.2
+print(f"retraso posible en minutos: {lag.min():.0f} a {lag.max():.0f}")
+for n, ok in (("solo la amplitud", abs(abs(a) - 2.0) < 0.05), ("amplitud y retraso", (abs(abs(a) - 2.0) < 0.05) & (abs(lag - 75) < 5))):
+    if ok.sum() == 0: print(n, ": ninguna"); continue
+    d = abs(b[ok]) - abs(a[ok]); print(f"{n:20s}: {ok.sum():5d} combinaciones; profundidad {h[ok].min():.1f} a {h[ok].max():.1f} m; fricción {1e4*r[ok].min():.2f} a {1e4*r[ok].max():.2f}e-4 1/s; cambio de amplitud {d.min():+.2f} a {d.max():+.2f} m")
+</textarea></div>
+<p>Con la amplitud sola, casi cualquier profundidad entre 6 y 12 m sirve si se elige la fricción adecuada. Todas esas combinaciones reproducen el dato, pero no coinciden ni en el signo del cambio cuando sube el nivel medio. Añadir la fase reduce las combinaciones a la décima parte y la predicción a una bajada de 5 a 7 cm. Un segundo dato de distinta naturaleza vale más que muchos del mismo tipo.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Beven, K. y Binley, A. (1992). The future of distributed models: model calibration and uncertainty prediction. <em>Hydrological Processes</em>, 6, 279-298.</li>
+  <li>Oberkampf, W. L. y Roy, C. J. (2010). <em>Verification and Validation in Scientific Computing</em>. Cambridge University Press. Caps. 1, 2, 5, 6 y 8.</li>
+  <li>Salari, K. y Knupp, P. (2000). <em>Code Verification by the Method of Manufactured Solutions</em>. Sandia National Laboratories, SAND2000-1444.</li>
+  <li>Sutherland, J., Peet, A. H. y Soulsby, R. L. (2004). Evaluating the performance of morphological models. <em>Coastal Engineering</em>, 51, 917-939.</li>
+  <li>Willmott, C. J. (1981). On the validation of models. <em>Physical Geography</em>, 2, 184-194.</li>
+</ul>
+
+<div class="pie-mod"><a href="m21-morfodinamica.html">← 21 · Morfodinámica</a><a href="m23-computacion.html">23 · Aspectos computacionales →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-met canvas'), id = (s) => document.getElementById(s);
+  function dibujar() {
+    const s = +id('dm-s').value, a = +id('dm-a').value, f = +id('dm-f').value, x = [], O = [], P = [], w = 2 * Math.PI / 12.42;
+    id('dm-s-v').textContent = s.toFixed(2); id('dm-a-v').textContent = a.toFixed(2); id('dm-f-v').textContent = f.toFixed(1);
+    for (let i = 0; i <= 300; i++) { const t = 24.84 * i / 300; x.push(t); O.push(Math.sin(w * t)); P.push(s + a * Math.sin(w * (t - f))); }
+    const n = 300, m = (v) => v.slice(0, n).reduce((p, q) => p + q, 0) / n, Om = m(O), Pm = m(P); let e = 0, D = 0, oo = 0, pp = 0, op = 0;
+    for (let i = 0; i < n; i++) { e += (P[i] - O[i]) ** 2; D += (Math.abs(P[i] - Om) + Math.abs(O[i] - Om)) ** 2; oo += (O[i] - Om) ** 2; pp += (P[i] - Pm) ** 2; op += (O[i] - Om) * (P[i] - Pm); }
+    Curso.graf(cv, [{ x, y: O, nombre: 'observado', color: 0, ancho: 2.2 }, { x, y: P, nombre: 'modelo', color: 1, ancho: 2.2, guiones: [6, 4] }], { xlim: [0, 24.84], ylim: [-2, 2], xlab: 'horas', ylab: 'nivel (m)' });
+    const r = pp > 1e-9 ? (op / Math.sqrt(oo * pp)).toFixed(2) : 'sin definir';
+    id('dm-lect').textContent = `sesgo ${(Math.abs(Pm - Om) < 5e-3 ? 0 : Pm - Om).toFixed(2)} m · RMSE ${Math.sqrt(e / n).toFixed(2)} m · correlación ${r} · Willmott ${(1 - e / D).toFixed(2)} · habilidad frente a la media ${(1 - e / oo).toFixed(2)}`;
+  }
+  ['dm-s', 'dm-a', 'dm-f'].forEach((s) => id(s).addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

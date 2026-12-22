@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 · Turbulencia y modelos de cierre · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">14 · Turbulencia y cierres</div>
+  <ol>
+    <li><a href="#intro">Lo que la malla no ve</a></li>
+    <li><a href="#escalas">Escalas y costo de resolverlas todas</a></li>
+    <li><a href="#reynolds">Promediar y perder información</a></li>
+    <li><a href="#pared">Longitud de mezcla y ley de la pared</a></li>
+    <li><a href="#dosec">Cierres de dos ecuaciones</a></li>
+    <li><a href="#estrat">Estratificación y funciones de estabilidad</a></li>
+    <li><a href="#columna">Práctica: una columna de agua</a></li>
+    <li><a href="#kpp">KPP: prescribir la forma del perfil</a></li>
+    <li><a href="#horizontal">Mezcla horizontal</a></li>
+    <li><a href="#transferir">Cuándo se puede trasladar un cierre</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 14</span><h1 id="intro">Turbulencia y modelos de cierre</h1></div>
+
+<p class="lead">Una corriente de marea de 1 m/s en 10 m de agua tiene remolinos de metros y remolinos de fracciones de milímetro. Ninguna malla costera los contiene a todos. Los modelos resuelven un flujo promediado y representan el efecto del resto con un <strong>modelo de cierre</strong>. Este módulo explica de dónde sale el problema, construye los cierres más usados en ingeniería y en oceanografía, y los programa en una columna de agua que se compara con un experimento clásico. Ningún cierre es universal: cada uno lleva constantes ajustadas a ciertos flujos, y parte del oficio es saber a cuáles.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Obtener las ecuaciones promediadas de Reynolds y señalar dónde aparece el problema de cierre.</li>
+  <li>Usar la ley de la pared y elegir la posición del primer punto de la malla.</li>
+  <li>Escribir y discretizar los cierres \(k\)-\(\varepsilon\), \(k\)-\(\omega\) y GLS en una columna de agua.</li>
+  <li>Explicar cómo actúa la estratificación sobre la mezcla y en qué se diferencia KPP de los cierres de dos ecuaciones.</li>
+  <li>Decidir si un cierre calibrado en un flujo se puede trasladar a otro.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m04-diferencias-finitas.html">04</a> (difusión implícita) y <a href="m12-fluidos.html">12</a> (canal con viscosidad variable). El curso <em>Transporte de sedimentos y dinámica costera</em> trata los cierres desde el punto de vista del sedimento; aquí interesa la implementación.</p>
+</div>
+
+<h2 id="escalas">Escalas y costo de resolverlas todas</h2>
+<p>La energía entra por los remolinos grandes, de tamaño comparable al del flujo, y se disipa en los más pequeños, cuyo tamaño fija la <strong>escala de Kolmogorov</strong> \(\eta = (\nu^3/\varepsilon)^{1/4}\). Hay tres formas de tratar ese intervalo:</p>
+<ul>
+  <li><strong>DNS</strong>: se resuelve todo. En turbulencia isótropa, el número de modos crece como \(4.4\,\mathrm{Re}_L^{9/4}\) (Pope, 2000, ec. 9.9, p. 347) y el costo total, aproximadamente como \(\mathrm{Re}^3\) (p. 336).</li>
+  <li><strong>LES</strong>: se resuelven los remolinos grandes y se modela el resto. Pope (p. 560) pone como criterio que el filtro y la malla resuelvan al menos el 80 % de la energía.</li>
+  <li><strong>RANS</strong>: se resuelve solo el flujo medio, y toda la turbulencia se modela. Es lo que hacen los modelos costeros.</li>
+</ul>
+
+<div class="py" data-titulo="escalas de una corriente de marea y costo de una DNS"><textarea>
+import numpy as np
+nu = 1e-6
+print("caso                           u* (m/s)   η cerca del fondo   η a media agua    modos de una DNS (Pope, ec. 9.9)")
+for nombre, U, H in (("canal de laboratorio, 5 cm", 0.1, 0.05), ("marea, 10 m", 1.0, 10.0)):
+    us = 0.05*U                                              # u*/U ≈ 0.05, equivalente a un coeficiente de arrastre 0.0025
+    eta = lambda z: (nu**3/(us**3/(0.41*z)))**0.25           # ε = u*³/κz en la capa logarítmica
+    Re = (0.1*U)*H/nu                                        # Reynolds con fluctuaciones del 10 % y escala H
+    txt = f"{4.4*Re**2.25:.1e}"
+    print(f"{nombre:28s}   {us:.3f}     {eta(0.01*H)*1e3:8.3f} mm         {eta(0.5*H)*1e3:6.3f} mm       {txt}")
+Re1, Re2 = 0.01*0.05/nu, 0.1*10/nu
+print(f"\nel Reynolds de la marea es {Re2/Re1:.0f} veces mayor: el costo, proporcional a Re³, crece por {(Re2/Re1)**3:.0e}")
+</textarea></div>
+<p>En la marea, los remolinos menores miden décimas de milímetro en toda la columna. Con un Reynolds dos mil veces mayor que el del laboratorio, el costo crece diez mil millones de veces. La DNS sirve para estudiar la turbulencia y calibrar modelos, no para simular una costa.</p>
+
+<h2 id="reynolds">Promediar y perder información</h2>
+<p>La <strong>descomposición de Reynolds</strong> separa cada variable en media y fluctuación, \(u = \overline{u} + u'\). Al promediar Navier-Stokes, los términos lineales no cambian de forma. El advectivo sí, porque el promedio de un producto no es el producto de los promedios:</p>
+$$\overline{u\,w} = \overline{u}\,\overline{w} + \overline{u'w'}.$$
+<p>El término nuevo actúa como un esfuerzo, \(-\rho\overline{u_i'u_j'}\): son los <strong>esfuerzos de Reynolds</strong>. Se puede deducir una ecuación para ellos, pero contiene correlaciones triples, cuya ecuación contiene cuádruples, y así sin fin. Es el <strong>problema de cierre</strong> (Pope, 2000, p. 87): en algún punto hay que sustituir una ecuación por una hipótesis.</p>
+<p>La más común es la de Boussinesq (no confundir con la aproximación de densidad del mismo nombre): los esfuerzos de Reynolds son proporcionales a la tasa de deformación del flujo medio, con una <strong>viscosidad turbulenta</strong> \(\nu_t\) (Pope, ec. 4.45, p. 93). En una columna de agua,</p>
+$$-\overline{u'w'} = \nu_t\frac{\partial\overline{u}}{\partial z},\qquad -\overline{w'b'} = \nu_b\frac{\partial\overline{b}}{\partial z}.$$
+<p>\(\nu_t\) no es una propiedad del fluido, sino del flujo. Supone que la turbulencia transporta en contra del gradiente local, y hay situaciones en que no ocurre, como la convección, donde los penachos atraviesan toda la capa.</p>
+
+<h2 id="pared">Longitud de mezcla y ley de la pared</h2>
+<p>Dimensionalmente, \(\nu_t\) es una velocidad por una longitud. La hipótesis de <strong>longitud de mezcla</strong> de Prandtl toma \(\nu_t = \ell_m^2|\partial\overline{u}/\partial z|\), con \(\ell_m = \kappa z\) cerca de la pared (Pope, 2000, ec. 7.91, p. 289). Con la velocidad de fricción \(u_* = \sqrt{\tau/\rho}\) y las variables de pared \(u^+ = u/u_*\), \(z^+ = zu_*/\nu\), aparecen dos regiones:</p>
+<ul>
+  <li>la subcapa viscosa, \(z^+ \lt 5\), con \(u^+ = z^+\) (p. 273);</li>
+  <li>la capa logarítmica, desde \(z^+\) cercano a 30, con \(u^+ = \tfrac1\kappa\ln z^+ + B\), \(\kappa = 0.41\) y \(B = 5.2\) (ec. 7.44, p. 274).</li>
+</ul>
+<p>Van Driest une las dos amortiguando la longitud de mezcla: \(\ell_m^+ = \kappa z^+[1 - \exp(-z^+/26)]\) (ecs. 7.143-7.145, p. 304). El bloque integra ese perfil y, de paso, hace la práctica del canal con longitud de mezcla.</p>
+
+<div class="py" data-titulo="ley de la pared con la longitud de mezcla de Van Driest"><textarea>
+import numpy as np
+from scipy.integrate import cumulative_trapezoid
+KAP, B = 0.41, 5.2
+
+def perfil(Re_tau=None, zmax=1e4, n=200001):
+    """u+(z+) con esfuerzo constante (pared) o lineal (canal de altura z+ = Re_tau)"""
+    zmax = Re_tau or zmax; s = np.linspace(0, np.log1p(zmax), n); z = np.expm1(s)       # malla concentrada en la pared
+    tau = 1 - z/Re_tau if Re_tau else 1.0
+    lm = KAP*z*(1 - np.exp(-z/26))*(np.sqrt(np.maximum(1 - z/Re_tau, 0)) if Re_tau else 1.0)
+    dudz = 2*tau/(1 + np.sqrt(1 + 4*tau*lm**2))
+    return z, cumulative_trapezoid(dudz*(1 + z), x=s, initial=0)
+
+z, u = perfil()
+print("   z+      u+ (Van Driest)     u+ = z+     ley logarítmica")
+for zz in (1, 5, 11, 30, 100, 1000): print(f" {zz:5d}       {np.interp(zz, z, u):7.2f}         {zz:7.1f}        {np.log(zz)/KAP + B:6.2f}")
+print(f"constante B que resulta de la integración: {np.interp(5000, z, u) - np.log(5000)/KAP:.2f}")
+
+print("\nprimer punto de la malla en z+: error del esfuerzo de fondo si se deduce de u con cada ley")
+print("   z+     ley lineal    ley logarítmica")
+for zz in (2, 5, 11, 30, 100, 500):
+    U = np.interp(zz, z, u)                                     # velocidad verdadera, con u* = 1
+    lin = U/zz                                                  # τ = ν U/z
+    us = 1.0
+    for _ in range(200): us = 0.5*us + 0.5*U/max(np.log(max(zz*us, 1.2))/KAP + B, 1e-3)
+    print(f" {zz:4d}     {100*(lin - 1):7.1f} %      {100*(us**2 - 1):7.1f} %")
+
+print("\ncanal abierto con longitud de mezcla: velocidad media U/u*")
+for Rt in (1e3, 1e5, 1e6):
+    z, u = perfil(Rt); Um = np.sum((u[1:] + u[:-1])/2*np.diff(z))/Rt
+    print(f"   Re_τ = {Rt:.0e}: U/u* = {Um:5.2f},  C_D = (u*/U)² = {1/Um**2:.4f}")
+</textarea></div>
+<p>El perfil de Van Driest pasa de la ley lineal a la logarítmica y da \(B = 5.28\), muy cerca del valor medido. La segunda tabla explica una regla práctica de la ingeniería. Si el primer punto está en \(z^+\) menor que 5, la ley lineal da el esfuerzo con un error del 2.3 % o menos. Si está por encima de 30, la logarítmica se equivoca en menos de un 4 %. Entre los dos ninguna sirve bien, y con \(z^+ = 11\) los errores son del 19 % y del 30 %. Refinar una malla que usa ley logarítmica puede empeorar el resultado si el primer punto entra en esa zona.</p>
+<p>El canal muestra el coeficiente de arrastre \(C_D = (u_*/U)^2\) que usan los modelos integrados en la vertical. Con fondo liso baja al crecer el Reynolds.</p>
+
+<div class="demo" id="demo-pared">
+  <div class="t">Dónde cae el primer punto de la malla y qué error produce cada ley de pared</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>posición del primer punto, z⁺ <input type="range" id="dw-z" min="0" max="3" step="0.02" value="1.05"> <span id="dw-z-v"></span></label>
+  </div>
+  <div class="lect" id="dw-lect"></div>
+</div>
+<p>En el mar, el fondo casi siempre es rugoso y la subcapa viscosa desaparece entre los granos y las ondulaciones. La ley se escribe con una rugosidad, \(u = \tfrac{u_*}{\kappa}\ln\tfrac{z + z_0}{z_0}\), y el esfuerzo de fondo sale de la velocidad en la primera celda. Es la corrección que arregló el canal del módulo 12.</p>
+
+<h2 id="dosec">Cierres de dos ecuaciones</h2>
+<p>La longitud de mezcla exige saber de antemano cómo es \(\ell_m\). Un cierre de <strong>una ecuación</strong> transporta la energía cinética turbulenta \(k\) y todavía prescribe la longitud. Uno de <strong>dos ecuaciones</strong> transporta también una segunda variable, de la que sale la longitud. El \(k\)-\(\varepsilon\) estándar usa la disipación (Launder y Spalding, 1974, tabla 2.1, p. 275; Pope, 2000, ecs. 10.47-10.54, pp. 374-375):</p>
+$$\nu_t = C_\mu\frac{k^2}{\varepsilon},\qquad \frac{D\varepsilon}{Dt} = \nabla\cdot\left(\frac{\nu_t}{\sigma_\varepsilon}\nabla\varepsilon\right) + C_{\varepsilon1}\frac{P\varepsilon}{k} - C_{\varepsilon2}\frac{\varepsilon^2}{k},$$
+<p>con \(C_\mu = 0.09\), \(C_{\varepsilon1} = 1.44\), \(C_{\varepsilon2} = 1.92\), \(\sigma_k = 1.0\) y \(\sigma_\varepsilon = 1.3\). La ecuación de \(\varepsilon\) es, sobre todo, un modelo: copia la forma de la de \(k\) y ajusta las constantes a flujos simples. El \(k\)-\(\omega\) transporta \(\omega \sim \varepsilon/k\). Se comporta mejor junto a las paredes y con gradientes de presión, pero depende del valor de \(\omega\) que se imponga fuera de la zona turbulenta (Pope, p. 384).</p>
+<p>Todas estas variantes caben en una sola formulación. La <strong>longitud de escala genérica</strong> (GLS) de Umlauf y Burchard (2003) transporta \(\psi = (c_\mu^0)^pk^m\ell^n\); en la notación de Warner y otros (2005, ecs. 9-15, p. 85),</p>
+$$\frac{\partial k}{\partial t} = \frac{\partial}{\partial z}\left(\frac{K_M}{\sigma_k}\frac{\partial k}{\partial z}\right) + P + B - \varepsilon,\qquad
+\frac{\partial\psi}{\partial t} = \frac{\partial}{\partial z}\left(\frac{K_M}{\sigma_\psi}\frac{\partial\psi}{\partial z}\right) + \frac{\psi}{k}(c_1P + c_3B - c_2\varepsilon),$$
+<p>donde \(P = K_MM^2\) es la producción por cizalla y \(B = -K_HN^2\), el efecto de la flotabilidad. Con \((p, m, n) = (3, \tfrac32, -1)\) es \(k\)-\(\varepsilon\); con \((-1, \tfrac12, -1)\), \(k\)-\(\omega\); con \((0, 1, 1)\), el \(k\)-\(k\ell\) de Mellor y Yamada (1982), que además necesita una función de pared (tabla 1, p. 87).</p>
+
+<h2 id="estrat">Estratificación y funciones de estabilidad</h2>
+<p>En agua estratificada, mezclar cuesta energía: hay que levantar agua densa. El efecto entra por dos vías. En las ecuaciones de \(k\) y \(\psi\), \(B\) es negativo y resta energía. En la viscosidad, las <strong>funciones de estabilidad</strong> \(S_M\) y \(S_H\) reducen la eficacia de los remolinos: \(K_M = \sqrt{2k}\,\ell S_M\), \(K_H = \sqrt{2k}\,\ell S_H\), con \(S_M\) y \(S_H\) dependientes de \(G_h = -N^2\ell^2/2k\). El bloque usa las de Kantha y Clayson en la versión de Warner y otros (2005, ecs. 30-33, p. 90). Además, la longitud se limita con \(\ell^2 \le 0.56\,k/N^2\) (ec. 42, p. 92).</p>
+<p>La constante \(c_3\) decide cuánto se profundiza la capa mezclada. Umlauf y Burchard (2003, ec. 28, p. 246) muestran que equivale a fijar el número de Richardson \(\mathrm{Ri} = N^2/M^2\) con el que la turbulencia se mantiene en equilibrio, y adoptan 0.25 con las funciones de estabilidad de Canuto y otros. El problema 1 calcula el valor que corresponde a las de este módulo.</p>
+
+<h2 id="columna">Práctica: una columna de agua</h2>
+<p>El programa resuelve \(u\), la flotabilidad \(b\), \(k\) y \(\psi\) en la vertical. Hay cuatro decisiones numéricas:</p>
+<ul>
+  <li><strong>Malla escalonada en la vertical</strong>: \(u\) y \(b\) en los centros; \(k\), \(\psi\) y las difusividades en las caras, donde se necesitan los gradientes.</li>
+  <li><strong>Difusión implícita</strong>: con \(K_M\) de 0.05 m²/s y celdas de 0.5 m, un esquema explícito pediría pasos de pocos segundos.</li>
+  <li><strong>Sumideros implícitos</strong>: los términos negativos se escriben como \(-(\cdot/k)\,k^{n+1}\) y los positivos quedan explícitos. Así, \(k\) y \(\psi\) no pueden cambiar de signo.</li>
+  <li><strong>Condiciones de frontera</strong>: en la primera cara interior se impone el equilibrio de la capa logarítmica, \(k = u_*^2/(c_\mu^0)^2\) y \(\ell = \kappa\,\Delta z\). Si no hay esfuerzo, flujo nulo.</li>
+</ul>
+
+<div class="py" data-titulo="columna de agua con cierre GLS: definición y canal neutro"><textarea>
+import numpy as np
+from scipy.linalg import solve_banded
+
+KAP, CM0 = 0.41, 0.5544                                    # von Kármán; c_μ⁰ para las funciones de Kantha-Clayson
+# Warner y otros (2005), tablas 1 y 2 (columna KC):   p     m     n      σk   σψ    c1     c2     c3⁻
+CIERRES = {"k-ε": (3.0, 1.5, -1.0, 1.0, 1.3, 1.44, 1.92, -0.52),
+           "k-ω": (-1.0, 0.5, -1.0, 2.0, 2.0, 0.555, 0.833, -0.58),
+           "gen": (2.0, 1.0, -0.67, 0.8, 1.07, 1.0, 1.22, 0.10)}
+
+def estabilidad(Gh):
+    """funciones de estabilidad de Kantha y Clayson: Warner y otros (2005), ecs. 30-33 y tabla 3"""
+    A1, A2, B1, B2, C2, C3 = 0.92, 0.74, 16.6, 10.1, 0.7, 0.2
+    Gh = np.minimum(Gh, 0.0233)
+    Gh = np.where(Gh > 0.02, Gh - (Gh - 0.02)**2/(Gh + 0.0233 - 0.04), Gh); Gh = np.maximum(Gh, -0.28)
+    SH = A2*(1 - 6*A1/B1)/(1 - 3*A2*Gh*(6*A1 + B2*(1 - C3)))
+    return (B1**(-1/3) + (18*A1**2 + 9*A1*A2*(1 - C2))*SH*Gh)/(1 - 9*A1*A2*Gh), SH
+
+def difundir(f, K, dz, dt, fuente=0.0, sumidero=0.0, flujo=(0.0, 0.0), valor=(None, None)):
+    """paso implícito de f_t = (K f_z)_z + fuente - sumidero·f. K en las caras interiores; en cada extremo, flujo o valor"""
+    r = np.r_[0, K, 0]*dt/dz**2; A = np.zeros((3, len(f)))
+    A[1] = 1 + r[:-1] + r[1:] + dt*sumidero; A[0, 1:] = -r[1:-1]; A[2, :-1] = -r[1:-1]
+    q = f + dt*fuente; q[0] += dt*flujo[0]/dz; q[-1] += dt*flujo[1]/dz
+    if valor[0] is not None: A[1, 0], A[0, 1], q[0] = 1, 0, valor[0]
+    if valor[1] is not None: A[1, -1], A[2, -2], q[-1] = 1, 0, valor[1]
+    return solve_banded((1, 1), A, q)
+
+def columna(cierre, H, N, T, dt, viento=0.0, N0=0.0, G=0.0, z0=None, c3=None, flot=1.0, funciones=estabilidad):
+    """viento = u* superficial (m/s); G = -(1/ρ)dp/dx (m/s²); N0 = estratificación inicial (1/s); z0 = rugosidad del fondo (m)"""
+    dz = H/N; zc = (np.arange(N) + 0.5)*dz; zf = np.arange(1, N)*dz          # u y b en centros; k y ψ en caras
+    u, b = np.zeros(N), N0**2*zc; k = np.full(N - 1, 1e-6); l = np.full(N - 1, 0.01)
+    KM = np.full(N - 1, 1e-6); KH = KM.copy(); serie = []
+    if cierre: p, m, n, sk, sp, c1, c2, c3m = CIERRES[cierre]; c3m = c3m if c3 is None else c3; psi = CM0**p*k**m*l**n
+    for it in range(1, int(round(T/dt)) + 1):
+        ub = KAP*u[0]/np.log((dz/2 + z0)/z0) if z0 else 0.0                    # ley de pared en el fondo
+        u = difundir(u, KM, dz, dt, fuente=G, flujo=(-ub*abs(ub), viento**2)); b = difundir(b, KH, dz, dt)
+        if cierre:
+            M2, N2 = (np.diff(u)/dz)**2, flot*np.diff(b)/dz
+            P, B, eps = KM*M2, -KH*N2, CM0**3*k**1.5/l                         # producción, flotabilidad, disipación
+            kb = [us**2/CM0**2 if us > 0 else None for us in (abs(ub), viento)]  # capa logarítmica: P = ε
+            pb = [None if x is None else CM0**p*x**m*(KAP*dz)**n for x in kb]
+            Km = (KM[1:] + KM[:-1])/2; k0 = k
+            S = c1*P + np.where(B < 0, c3m, 1.0)*B
+            k = np.maximum(difundir(k, Km/sk, dz, dt, P + np.maximum(B, 0), (eps + np.maximum(-B, 0))/k0, valor=kb), 1e-8)
+            psi = difundir(psi, Km/sp, dz, dt, psi/k0*np.maximum(S, 0), (c2*eps + np.maximum(-S, 0))/k0, valor=pb)
+            l = (psi/(CM0**p*k**m))**(1/n)
+            l = np.clip(l, 1e-5, np.where(N2 > 0, np.sqrt(0.56*k/np.maximum(N2, 1e-12)), H))     # ec. 42
+            psi = CM0**p*k**m*l**n
+            SM, SH = funciones(-N2*l**2/(2*k)); q = np.sqrt(2*k)*l
+            KM, KH = q*SM + 1e-6, q*SH + 1e-7
+        if it*dt % 3600 < dt/2:
+            i = np.where(k < 1e-5)[0]; serie.append((it*dt/3600, H - zf[i.max()] if len(i) else H))
+    return dict(z=zc, zf=zf, u=u, b=b, k=k, l=l, KM=KM, ub=ub, D=np.array(serie))
+
+h, G, z0 = 10.0, 1e-4, 0.005; us = np.sqrt(G*h)                          # canal de 10 m, u* = √(G h)
+print(f"canal neutro, u* = {us:.4f} m/s\n cierre    u* obtenida/esperada    U media (m/s)   ley log   dif. máx/u*    K máx/(u* h)")
+for c in CIERRES:
+    r = columna(c, h, 25, 1.0e5, 100.0, G=G, z0=z0); ley = us/KAP*np.log((r["z"] + z0)/z0)
+    print(f"  {c}           {r['ub']/us:.4f}               {r['u'].mean():.3f}         {ley.mean():.3f}       {abs(r['u'] - ley).max()/us:.2f}          {r['KM'].max()/(us*h):.3f}")
+print(f"valor de K máx/(u* h) para el perfil parabólico: κ/4 = {KAP/4:.3f}")
+</textarea></div>
+<p>Los tres cierres recuperan \(u_*\) exactamente, porque es una consecuencia del balance de fuerzas y no del cierre, y dan una velocidad media a menos de un 4 % de la ley logarítmica. La viscosidad máxima queda entre 0.108 y 0.117, cerca del 0.102 del perfil parabólico. Nadie le dijo al modelo que la longitud de mezcla crece desde el fondo: sale de las ecuaciones.</p>
+<p>La segunda prueba es el experimento de Kato y Phillips: un esfuerzo constante sobre agua con estratificación lineal. Es la prueba habitual de los cierres oceánicos. La configuración es la de Warner y otros (2005, sec. 3, p. 101): 50 m de profundidad, \(N_0 = 0.01\) s⁻¹ y un esfuerzo de 0.1 N/m², es decir, \(u_* = 0.01\) m/s. La referencia es la ley que propuso Price a partir de los datos, \(D = 1.05\,u_*N_0^{-1/2}t^{1/2}\) (citada por Warner y otros, ec. 60).</p>
+
+<div class="py" data-titulo="profundización por viento: cierres, sensibilidad y caso laminar"><textarea>
+import matplotlib.pyplot as plt
+caso = dict(H=50.0, N=100, T=30*3600, dt=120.0, viento=0.01, N0=0.01)
+price = lambda horas: 1.05*0.01*np.sqrt(horas*3600/0.01)
+constantes = lambda Gh: (0*Gh + 16.6**(-1/3), 0*Gh + 16.6**(-1/3))                   # S_M = S_H = valor neutro
+fila = lambda nombre, r: print(f"  {nombre:42s}" + "".join(f"{np.interp(t, r['D'][:, 0], r['D'][:, 1]):8.1f}" for t in (6, 12, 30)))
+
+print("profundidad de la capa turbulenta (m) a las   6 h     12 h    30 h")
+print("  " + "Price (ley empírica)".ljust(42) + "".join(f"{price(t):8.1f}" for t in (6, 12, 30)))
+res = {}
+for c in CIERRES: res[c] = columna(c, **caso); fila(c, res[c])
+fila("k-ε, funciones de estabilidad constantes", columna("k-ε", funciones=constantes, **caso))
+fila("k-ε, c3 = 0.5", columna("k-ε", c3=0.5, **caso)); fila("k-ε, c3 = -2", columna("k-ε", c3=-2.0, **caso))
+fila("k-ε, malla de 50 celdas", columna("k-ε", **{**caso, "N": 50}))
+fila("k-ε sin ningún efecto de la flotabilidad", columna("k-ε", flot=0.0, **caso))
+lam = columna(None, **caso)
+print(f"\nvelocidad superficial a las 30 h: k-ε {res['k-ε']['u'][-1]:.2f} m/s; con viscosidad molecular {lam['u'][-1]:.1f} m/s")
+
+fig, ax = plt.subplots(1, 3, figsize=(11, 4)); t = np.linspace(0, 30, 100); ax[0].plot(t, price(t), "k--", label="Price")
+for c, r in res.items():
+    ax[0].plot(r["D"][:, 0], r["D"][:, 1], label=c); ax[1].plot(r["u"], r["z"] - 50, label=c); ax[2].plot(r["KM"], r["zf"] - 50, label=c)
+ax[0].invert_yaxis(); ax[0].set_xlabel("horas"); ax[0].set_ylabel("profundidad de la capa (m)"); ax[1].set_xlabel("u (m/s) a las 30 h"); ax[2].set_xlabel("$K_M$ (m²/s) a las 30 h"); ax[0].legend(); ax[2].locator_params(axis="x", nbins=4)
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Los tres cierres siguen la ley empírica con menos de 2 m de diferencia, y reducir la malla a la mitad de celdas cambia el resultado en medio metro, que es el tamaño de la celda. La tabla enseña además tres cosas:</p>
+<ul>
+  <li><strong>La flotabilidad no es opcional.</strong> Sin ella, el mismo \(k\)-\(\varepsilon\) mezcla los 50 m en menos de seis horas.</li>
+  <li><strong>\(c_3\) y el límite de longitud se solapan.</strong> Subir \(c_3\) de −0.52 a 0.5 no cambia nada, porque el límite \(\ell^2 \le 0.56\,k/N^2\) entra en acción y hace el mismo trabajo. Bajarlo a −2 sí reduce la capa, en 4 m. Es fácil creer que un parámetro no importa cuando otro lo está tapando.</li>
+  <li><strong>Las funciones de estabilidad pesan poco aquí</strong>, menos de lo que sugiere su complicación. No se puede deducir de ello que pesen poco en un estuario.</li>
+</ul>
+<p>El caso laminar es absurdo a propósito: con viscosidad molecular, el mismo viento llevaría la superficie a 18 m/s.</p>
+
+<h2 id="kpp">KPP: prescribir la forma del perfil</h2>
+<p>El esquema <strong>KPP</strong> de Large, McWilliams y Doney (1994) no transporta variables turbulentas. Primero diagnostica la profundidad \(h\) de la capa límite, como el lugar donde un número de Richardson calculado con diferencias respecto de la superficie alcanza un valor crítico (ec. 21, p. 372). Después prescribe el perfil de difusividad (ec. 10, p. 370):</p>
+$$K(\sigma) = h\,w(\sigma)\,G(\sigma),\qquad \sigma = d/h.$$
+<p>Sin flujo de calor en la superficie, \(w = \kappa u_*\); y cuando la difusividad se anula suavemente en la base, \(G = \sigma(1 - \sigma)^2\) (p. 371). Bajo la capa añade mezcla según el Richardson local (ec. 28, p. 373). Su rasgo distintivo es un término <strong>no local</strong>, que transporta calor aunque el gradiente sea nulo: es la respuesta a la objeción sobre la convección planteada arriba.</p>
+
+<div class="py" data-titulo="perfil de difusividad: KPP y k-ε con la misma capa"><textarea>
+r = columna("k-ε", H=50.0, N=100, T=30*3600, dt=120.0, viento=0.01, N0=0.01)         # función definida arriba
+h = r["D"][-1, 1]; d = 50 - r["zf"]; s = d/h
+kpp = np.where(s < 1, h*0.40*0.01*s*(1 - s)**2, 0)
+i, j = r["KM"].argmax(), kpp.argmax()
+print(f"capa de {h:.1f} m a las 30 h")
+print(f"   k-ε: máximo {r['KM'][i]:.4f} m²/s a {d[i]:.1f} m;   KPP: máximo {kpp[j]:.4f} m²/s a {d[j]:.1f} m (exacto: 4κu*h/27 en h/3 = {h/3:.1f} m)")
+for x in (2, 10, 20, 30): print(f"   a {x:2d} m:  k-ε {np.interp(-x, -d, r['KM']):.4f}    KPP {np.interp(-x, -d, kpp):.4f}")
+</textarea></div>
+<p>Los dos esquemas dan difusividades del mismo orden, unos 0.02 m²/s, pero las reparten de otra manera. El \(k\)-\(\varepsilon\) tiene el máximo a 6.5 m y decae pronto hacia abajo, porque nota la estratificación local. KPP, con su forma cúbica, lo pone a un tercio de la capa y casi triplica al otro a 20 m. Los dos pueden dar la misma profundidad de mezcla y transportar de forma distinta el sedimento o los nutrientes dentro de ella.</p>
+
+<h2 id="horizontal">Mezcla horizontal</h2>
+<p>En la horizontal, las celdas costeras miden de decenas de metros a kilómetros, y lo que queda sin resolver no es turbulencia tridimensional, sino remolinos casi planos. Por eso los modelos usan dos viscosidades distintas, y la horizontal es varios órdenes de magnitud mayor. Las opciones habituales son un valor constante, uno proporcional al tamaño de la celda o la formulación de <strong>Smagorinsky</strong>, \(\nu_h = (C\Delta)^2|S|\), que nació para la atmósfera y es el modelo clásico de LES (Pope, 2000, sec. 13.4, p. 587).</p>
+<p>Hay que sumarle la difusión numérica. Con una advección de primer orden, \(\tfrac12U\Delta x(1 - C)\) (módulo 06): para 0.5 m/s y celdas de 200 m, hasta 50 m²/s, más que muchos valores físicos. Calibrar una viscosidad horizontal sin conocer la del esquema es calibrar el esquema.</p>
+
+<h2 id="transferir">Cuándo se puede trasladar un cierre</h2>
+<p>La práctica de la columna ya contiene la respuesta principal. El mismo \(k\)-\(\varepsilon\) que funciona en un canal neutro mezcla toda la columna estratificada si no se le añade la flotabilidad. Antes de llevar un cierre a un modelo regional conviene preguntar:</p>
+<ol>
+  <li><strong>¿Con qué flujos se calibró?</strong> Las constantes estándar de \(k\)-\(\varepsilon\) proceden de chorros planos y capas de mezcla (Launder y Spalding, 1974, p. 275), sin estratificación, rotación ni oleaje.</li>
+  <li><strong>¿Qué procesos nuevos hay?</strong> Con estratificación hacen falta \(B\), \(c_3\) y funciones de estabilidad. Con oleaje rompiente, una fuente de \(k\) en la superficie. Con sedimento en suspensión, la densidad de la mezcla.</li>
+  <li><strong>¿La malla puede con él?</strong> Un cierre de dos ecuaciones necesita varias celdas dentro de cada capa límite. Con pocos niveles verticales, uno más simple puede dar lo mismo.</li>
+  <li><strong>¿Las constantes van juntas?</strong> \(c_\mu^0\), \(c_3\) y las funciones de estabilidad se ajustan como conjunto. Cambiar una sola rompe la calibración.</li>
+</ol>
+<div class="nota"><strong>Una precaución sobre comparar cierres.</strong> En Kato-Phillips, los tres cierres dan casi lo mismo porque todos se calibraron para reproducir ese experimento. Que coincidan ahí no es una validación. La diferencia aparece en otros flujos.</div>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Las constantes no son independientes</span>
+<p>En la capa logarítmica, \(\partial u/\partial z = u_*/\kappa z\), \(k\) es constante y \(P = \varepsilon = u_*^3/\kappa z\). Exige que \(k\)-\(\varepsilon\) admita esa solución y deduce qué valor de \(\kappa\) implican las constantes estándar.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import sympy as sp
+z, us, kap, Cmu, C1, C2, se = sp.symbols("z u_s kappa C_mu C_1 C_2 sigma_e", positive=True)
+k = us**2/sp.sqrt(Cmu); eps = us**3/(kap*z); nut = Cmu*k**2/eps
+print("ν_t =", sp.simplify(nut), "  P =", sp.simplify(nut*(us/(kap*z))**2), "= ε")
+res = sp.diff(nut/se*sp.diff(eps, z), z) + (C1 - C2)*eps**2/k
+kk = sp.solve(sp.simplify(res*z**2), kap)[0]
+print("κ =", sp.simplify(kk)); print("con las constantes estándar: κ =", round(float(kk.subs({Cmu: 0.09, C1: 1.44, C2: 1.92, se: 1.3})), 3))
+</textarea></div>
+<p>\(\kappa^2 = \sigma_\varepsilon\sqrt{C_\mu}\,(C_{\varepsilon2} - C_{\varepsilon1})\), que da 0.433, algo mayor que 0.41. Quien cambie una constante sin tocar las demás está cambiando también, sin quererlo, la pendiente de la ley logarítmica de su modelo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · El Richardson de equilibrio</span>
+<p>En una capa homogénea en equilibrio, \(P + B = \varepsilon\) y \(c_1P + c_3B = c_2\varepsilon\). Deduce el número de Richardson de equilibrio en función de las constantes y del cociente \(S_M/S_H\). Calcula cuánto vale con las funciones de Kantha y Clayson y \(c_3 = -0.52\), y compáralo con el 0.25 que adoptan Umlauf y Burchard.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import sympy as sp
+from scipy.optimize import brentq
+c1, c2, c3, Ri, r = sp.symbols("c1 c2 c3 Ri r", positive=True)                        # r = S_H/S_M; B/P = -r Ri
+sol = sp.solve(sp.Eq(c1 - c3*r*Ri, c2*(1 - r*Ri)), Ri)[0]
+print("Ri de equilibrio =", sp.factor(sol), "  con r = S_H/S_M")
+
+A1, A2, B1, B2, C2, C3, CM0 = 0.92, 0.74, 16.6, 10.1, 0.7, 0.2, 0.5544
+def funciones(Gh):                                                                     # Kantha-Clayson sin recortar G_h
+    SH = A2*(1 - 6*A1/B1)/(1 - 3*A2*Gh*(6*A1 + B2*(1 - C3)))
+    return (B1**(-1/3) + (18*A1**2 + 9*A1*A2*(1 - C2))*SH*Gh)/(1 - 9*A1*A2*Gh), SH
+def Ri_eq(c3):
+    Rf = (1.92 - 1.44)/(1.92 - c3)                                                     # -B/P en equilibrio
+    f = lambda Gh: -2*2**0.5*Gh*funciones(Gh)[1]*(1/Rf - 1) - CM0**3                   # P + B = ε
+    Gh = brentq(f, -2.0, -1e-6); SM, SH = funciones(Gh); return Rf*SM/SH, Gh
+print("  c3       Ri      G_h    (límite de longitud: G_h = -0.28)")
+for c in (-1.0, -0.8, -0.52, -0.45): print(f" {c:5.2f}   {Ri_eq(c)[0]:.3f}   {Ri_eq(c)[1]:.3f}")
+</textarea></div>
+<p>Con \(c_3 = -0.52\) resulta 0.20, no 0.25. No es un error: Umlauf y Burchard trabajan con otras funciones de estabilidad, y cada conjunto pide su propio \(c_3\). La última columna explica además la tabla de Kato-Phillips. Con −0.52, el equilibrio cae casi exactamente en el límite de longitud, \(G_h = -0.28\). Si \(c_3\) aumenta, el equilibrio queda fuera del límite y manda el límite; por eso el resultado dejó de cambiar.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Large, W. G., McWilliams, J. C. y Doney, S. C. (1994). Oceanic vertical mixing: a review and a model with a nonlocal boundary layer parameterization. <em>Reviews of Geophysics</em>, 32(4), 363-403.</li>
+  <li>Launder, B. E. y Spalding, D. B. (1974). The numerical computation of turbulent flows. <em>Computer Methods in Applied Mechanics and Engineering</em>, 3, 269-289.</li>
+  <li>Mellor, G. L. y Yamada, T. (1982). Development of a turbulence closure model for geophysical fluid problems. <em>Reviews of Geophysics and Space Physics</em>, 20(4), 851-875.</li>
+  <li>Pope, S. B. (2000). <em>Turbulent Flows</em>. Cambridge University Press. Caps. 4, 7, 9, 10 y 13.</li>
+  <li>Umlauf, L. y Burchard, H. (2003). A generic length-scale equation for geophysical turbulence models. <em>Journal of Marine Research</em>, 61(2), 235-265.</li>
+  <li>Warner, J. C., Sherwood, C. R., Arango, H. G. y Signell, R. P. (2005). Performance of four turbulence closure models implemented using a generic length scale method. <em>Ocean Modelling</em>, 8, 81-113.</li>
+</ul>
+
+<div class="pie-mod"><a href="m13-incompresible.html">← 13 · Flujo incompresible</a><a href="m15-arakawa.html">15 · Retículas de Arakawa →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-pared canvas');
+  const sz = document.getElementById('dw-z');
+  const KAP = 0.41, B = 5.2, z = [], u = [];
+  // perfil de Van Driest por integración directa
+  let acc = 0, zp = 0;
+  const f = (x) => { const l = KAP * x * (1 - Math.exp(-x / 26)); return 2 / (1 + Math.sqrt(1 + 4 * l * l)); };
+  for (let i = 0; i <= 4000; i++) { const x = Math.expm1(Math.log1p(1500) * i / 4000); if (i) acc += (x - zp) * f((x + zp) / 2); z.push(x); u.push(acc); zp = x; }
+  const val = (x) => { let i = z.findIndex((q) => q >= x); if (i < 1) i = 1; return u[i - 1] + (u[i] - u[i - 1]) * (x - z[i - 1]) / (z[i] - z[i - 1]); };
+  function dibujar() {
+    const zp1 = Math.pow(10, +sz.value), U = val(zp1);
+    document.getElementById('dw-z-v').textContent = zp1.toFixed(zp1 < 10 ? 1 : 0);
+    const xl = [], yl = [], xv = [], yv = [], xd = [], yd = [];
+    for (let i = 0; i <= 200; i++) { const q = 3.1 * i / 200, x = Math.pow(10, q); xd.push(q); yd.push(val(x)); if (x < 14) { xv.push(q); yv.push(x); } if (x > 5) { xl.push(q); yl.push(Math.log(x) / KAP + B); } }
+    Curso.graf(cv, [
+      { x: xd, y: yd, nombre: 'Van Driest', color: 0, ancho: 2.2 },
+      { x: xv, y: yv, nombre: 'u⁺ = z⁺', color: 2, ancho: 1.3, guiones: [5, 4] },
+      { x: xl, y: yl, nombre: 'ley logarítmica', color: 3, ancho: 1.3, guiones: [5, 4] },
+      { x: [+sz.value], y: [U], nombre: 'primer punto', color: 1, soloPuntos: true, puntos: 6 },
+    ], { xlim: [0, 3.1], ylim: [0, 26], xlab: 'log₁₀ z⁺', ylab: 'u⁺' });
+    let s = 1; for (let i = 0; i < 300; i++) s = 0.5 * s + 0.5 * U / (Math.log(Math.max(zp1 * s, 1.2)) / KAP + B);
+    const el = 100 * (U / zp1 - 1), eg = 100 * (s * s - 1);
+    document.getElementById('dw-lect').textContent = `error del esfuerzo de fondo: con ley lineal ${el.toFixed(0)} % · con ley logarítmica ${eg.toFixed(0)} %${zp1 > 5 && zp1 < 30 ? ' · zona de transición: ninguna de las dos es exacta' : ''}`;
+  }
+  sz.addEventListener('input', dibujar);
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

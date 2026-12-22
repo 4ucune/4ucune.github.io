@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 · Mareas y aguas someras · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">17 · Mareas y aguas someras</div>
+  <ol>
+    <li><a href="#intro">Un modelo de marea completo</a></li>
+    <li><a href="#ecuaciones">Ecuaciones y supuestos</a></li>
+    <li><a href="#semi">Esquemas explícitos y semiimplícitos</a></li>
+    <li><a href="#riemann">Frentes: volúmenes finitos y advección conservativa</a></li>
+    <li><a href="#fronteras">Fronteras abiertas: dejar entrar y dejar salir</a></li>
+    <li><a href="#resonancia">Fricción y resonancia</a></li>
+    <li><a href="#secado">Secado e inundación</a></li>
+    <li><a href="#practica">Práctica: una laguna con canal y llanuras</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 17</span><h1 id="intro">Mareas y aguas someras</h1></div>
+
+<p class="lead">La marea es la onda más predecible del océano y, por eso, la mejor prueba para un modelo costero: se conoce la frecuencia, se puede medir la respuesta y los errores se ven enseguida en la amplitud y la fase. Este módulo reúne las piezas de los anteriores en un modelo de aguas someras: un esquema semiimplícito, fronteras abiertas que dejan entrar la marea y salir lo demás, fricción de fondo, resonancia y llanuras que se inundan y se secan.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Enumerar los supuestos de las aguas someras y reconocer cuándo dejan de valer.</li>
+  <li>Programar un esquema semiimplícito y explicar qué límite de paso elimina y qué error introduce.</li>
+  <li>Resolver una rotura de presa y decir por qué la forma de la advección importa.</li>
+  <li>Imponer una marea con la condición de Flather.</li>
+  <li>Predecir la amplificación en una cuenca y simular el secado sin perder agua.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m09-volumenes-finitos.html">09</a>, <a href="m15-arakawa.html">15</a> y <a href="m16-ondas.html">16</a>. La deducción de las ecuaciones está en <em>Oceanografía dinámica I</em>, módulo 04; el análisis armónico, en <em>Análisis de datos oceanográficos</em>, módulo 13.</p>
+</div>
+
+<h2 id="ecuaciones">Ecuaciones y supuestos</h2>
+<p>Con \(h = \eta - b\) la profundidad total, \(b\) la cota del fondo y \(\mathbf{u}\) la velocidad promediada en la vertical,</p>
+$$\frac{\partial\eta}{\partial t} + \nabla\cdot(h\mathbf{u}) = 0,\qquad
+\frac{\partial\mathbf{u}}{\partial t} + \mathbf{u}\cdot\nabla\mathbf{u} + f\,\hat{\mathbf{z}}\times\mathbf{u} = -g\nabla\eta - \frac{C_D|\mathbf{u}|\mathbf{u}}{h}.$$
+<p>Hay tres supuestos detrás. La longitud de onda es mucho mayor que la profundidad, así que la presión es hidrostática. La densidad es constante. Y la velocidad cambia poco en la vertical, de modo que su promedio representa la columna. El primero se cumple siempre para la marea. Los otros dos fallan en un estuario estratificado, que es el tema del módulo 19.</p>
+<p>La fricción cuadrática es la única parte que se calibra: \(C_D\) vale unas pocas milésimas y depende del fondo, como muestran los perfiles del módulo 14.</p>
+
+<h2 id="semi">Esquemas explícitos y semiimplícitos</h2>
+<p>Un esquema explícito limita el paso con \(\sqrt{gH}\Delta t/\Delta x\). En 50 m de agua con celdas de 200 m son unos 6 s, para una marea que tarda horas en cambiar. Casulli (1990) analizó las características y mostró que ese límite viene solo de dos términos: el gradiente del nivel en la ecuación de momento y la divergencia en la de continuidad (p. 59). Basta con tratar esos dos de forma implícita. En una dimensión, con \(\theta\) entre 1/2 y 1,</p>
+$$u^{n+1}_{i+\frac12} = u^n_{i+\frac12} - \frac{g\Delta t}{\Delta x}\left[\theta\,(\eta_{i+1} - \eta_i)^{n+1} + (1-\theta)(\eta_{i+1} - \eta_i)^n\right],$$
+<p>y lo mismo para el caudal en la continuidad. Al sustituir una en la otra queda un sistema solo para \(\eta^{n+1}\), simétrico y con diagonal dominante (Casulli, 1990, ec. 12, p. 62): tridiagonal en una dimensión y de cinco diagonales en dos. Un paso cuesta más, pero se dan muchos menos.</p>
+<p>La estabilidad no garantiza la exactitud. El bloque simula la marea M2 en un golfo de 60 km con fricción lineal, que tiene solución analítica: con \(\kappa = \tfrac{\omega}{c}\sqrt{1 - \mathrm{i}r/\omega}\), la amplitud es \(\cos\kappa(L - x)/\cos\kappa L\).</p>
+
+<div class="py" data-titulo="marea en un golfo con el esquema semiimplícito"><textarea>
+import numpy as np, time
+from scipy.linalg import solve_banded
+g = 9.81; M2 = 12.4206*3600
+
+def golfo(L, H, T=M2, r=5e-5, n=100, courant=5.0, theta=0.5, ciclos=6):
+    """devuelve x y la amplitud compleja relativa a la de la boca (x = 0); pared en x = L"""
+    dx = L/n; m = max(int(np.ceil(T/(courant*dx/np.sqrt(g*H)))), 12); dt = T/m; w = 2*np.pi/T; F = 1/(1 + r*dt)
+    eta, u, a = np.zeros(n), np.zeros(n), np.zeros(n, complex); boca0 = 0.0                 # u[i] en la cara izquierda de la celda i
+    k = np.full(n, g*dt/dx); k[0] *= 2                                                      # media celda hasta la boca
+    q = theta*dt*H/dx; kk = np.r_[theta*F*k, 0.0]; A = np.zeros((3, n))
+    A[1] = 1 + q*(kk[:-1] + kk[1:]); A[0, 1:] = -q*kk[1:-1]; A[2, :-1] = -q*kk[1:-1]
+    dif = lambda e, b: np.diff(np.r_[b, e]); div = lambda u: np.diff(np.r_[u, 0.0])
+    for it in range(1, m*ciclos + 1):
+        boca = np.cos(w*it*dt)*min(1.0, it/m); us = F*(u - (1 - theta)*k*dif(eta, boca0))
+        b = eta - (1 - theta)*dt*H/dx*div(u) - q*div(us); b[0] += q*kk[0]*boca
+        eta = solve_banded((1, 1), A, b); u = us - theta*F*k*dif(eta, boca); boca0 = boca
+        if it > m*(ciclos - 1): a += eta*np.exp(-1j*w*it*dt)*2/m
+    return (np.arange(n) + 0.5)*dx, a
+def analitica(x, L, H, T=M2, r=5e-5):
+    w = 2*np.pi/T; kap = w/np.sqrt(g*H)*np.sqrt(1 - 1j*r/w); return np.cos(kap*(L - x))/np.cos(kap*L)
+
+L, H = 60e3, 10.0; x, a = golfo(L, H); e = analitica(x, L, H)[-1]
+print(f"solución analítica en el fondo del golfo: amplitud x {abs(e):.4f}, retraso {-np.degrees(np.angle(e)):.2f}°")
+print("  Courant    Δt (s)   pasos/ciclo   θ      amplitud    retraso (°)   tiempo (s)")
+for C in (1, 5, 20, 40):
+    for th in (0.5, 0.6, 1.0):
+        t0 = time.perf_counter(); x, a = golfo(L, H, courant=C, theta=th); m = max(int(np.ceil(M2/(C*600/np.sqrt(g*H)))), 12)
+        print(f"  {C:5d}    {M2/m:7.0f}     {m:6d}      {th:.1f}     {abs(a[-1]):.4f}      {-np.degrees(np.angle(a[-1])):6.2f}       {time.perf_counter() - t0:.2f}")
+</textarea></div>
+<p>Con Courant 20 el paso es de 20 minutos y el ciclo cuesta 37 pasos en lugar de 739. El precio está en las columnas de amplitud y retraso. Con \(\theta = 1\), la respuesta se amortigua: la amplitud baja de 1.50 a 1.45 y el retraso sube de 10° a 14°. Con \(\theta = 0.5\) no hay amortiguamiento artificial, pero la amplitud se pasa un poco. Quien calibre la fricción con \(\theta = 1\) y un paso grande estará compensando la disipación del esquema con un fondo demasiado liso.</p>
+<p>El error depende de cuántos pasos hay por ciclo de marea, no del número de Courant. En la práctica se usa un \(\theta\) algo mayor que 0.5 y un centenar de pasos por ciclo o más.</p>
+
+<h2 id="riemann">Frentes: volúmenes finitos y advección conservativa</h2>
+<p>Cuando la marea sube por un canal somero, o cuando se rompe un dique, aparece un frente. Las aguas someras son un sistema hiperbólico y sus discontinuidades cumplen las condiciones de salto del módulo 09. Un esquema las reproduce solo si conserva la cantidad de movimiento \(hu\), además del volumen.</p>
+<p>Los modelos de volúmenes finitos calculan el flujo en cada cara con un problema de Riemann aproximado (HLL, Roe). Stelling y Duinmeijer (2003) mostraron que una malla escalonada también sirve si la advección se escribe a partir del caudal, \(\tfrac1h\left[\partial_x(qu) - u\,\partial_xq\right]\) (ec. 12, p. 1336), y si \(h\) en la cara se toma del lado de donde viene el agua. El bloque lo compara con la forma habitual \(u\,\partial_xu\) en una rotura de presa con solución exacta.</p>
+
+<div class="py" data-titulo="rotura de presa: advección conservativa y no conservativa en malla escalonada"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+from scipy.optimize import brentq
+g = 9.81
+def exacta(x, t, hl, hr):
+    """presa en x = 0: rarefacción a la izquierda y salto a la derecha (fondo seco si hr = 0)"""
+    cl = np.sqrt(g*hl); s = x/t; hf = (2*cl - s)**2/(9*g); uf = 2/3*(cl + s)
+    if hr == 0: return np.where(s < -cl, hl, np.where(s > 2*cl, 0, hf)), None, 2*cl
+    f = lambda h: 2*(cl - np.sqrt(g*h)) - (h - hr)*np.sqrt(g/2*(h + hr)/(h*hr)); hm = brentq(f, hr, hl); um = 2*(cl - np.sqrt(g*hm)); S = hm*um/(hm - hr)
+    return np.where(s < -cl, hl, np.where(s < um - np.sqrt(g*hm), hf, np.where(s < S, hm, hr))), hm, S
+
+def presa(hl, hr, conservativa=True, n=400, L=160.0, T=4.0):
+    dx = L/n; x = (np.arange(n) + 0.5)*dx - L/2; h = np.where(x < 0, hl, hr)*1.0; u = np.zeros(n + 1); t = 0
+    while t < T - 1e-12:
+        dt = min(0.4*dx/(2*np.sqrt(g*hl)), T - t); q = np.zeros(n + 1)
+        q[1:-1] = np.where(u[1:-1] > 0, h[:-1], h[1:])*u[1:-1]; h = h - dt/dx*np.diff(q)                              # el agua sale de la celda de origen
+        qc = (q[1:] + q[:-1])/2; uc = np.where(qc > 0, u[:-1], u[1:]); hc = (h[1:] + h[:-1])/2; v = u[1:-1]
+        if conservativa: adv = (np.diff(qc*uc) - v*np.diff(qc))/(dx*np.maximum(hc, 1e-3))
+        else: adv = np.where(v > 0, v*(v - u[:-2]), v*(u[2:] - v))/dx
+        u[1:-1] = np.where(hc > 1e-3, v - dt*(adv + g*np.diff(h)/dx), 0); t += dt
+    return x, h
+
+fig, ax = plt.subplots(1, 2, figsize=(11, 3.4)); print("presa de 10 m             frente (m)   profundidad detrás (m)   error de volumen (m²)   mínimo de h")
+for a, hr in zip(ax, (0.5, 0.0)):
+    for nombre, c in (("conservativa", True), ("no conservativa", False)):
+        x, h = presa(10.0, hr, c); ex, hm, S = exacta(x, 4.0, 10.0, hr); umbral = hr + (0.5 if hr else 0.05); frente = x[h > umbral].max(); m = np.interp(25, x, h)
+        print(f"  agua abajo {hr:.1f} m, {nombre:16s} {frente:6.1f}        {m:6.2f}            {(h.sum() - np.where(x < 0, 10, hr).sum())*0.4:9.1e}       {h.min():.1e}"); a.plot(x, h, label=nombre)
+    print(f"  exacta                              {x[ex > umbral].max():6.1f}        {np.interp(25, x, ex):6.2f}"); a.plot(x, ex, "k--", lw=1, label="exacta"); a.set_title(f"agua abajo: {hr} m"); a.set_xlabel("x (m)")
+ax[0].legend(); ax[0].set_ylabel("h (m)"); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Sobre agua, la forma conservativa coloca el frente a 0.4 m del exacto, una celda, y acierta la profundidad detrás. La no conservativa deja el frente 12 m atrás, con casi 1.5 m de agua de más, y no mejora al refinar: converge a otra cosa. Las dos conservan el volumen, así que el balance de masa no avisa del error.</p>
+<p>Sobre fondo seco, el frente conservativo se queda 8 m corto. La lámina delantera es muy delgada y el esquema de primer orden la difumina, pero la forma general es correcta y la profundidad nunca es negativa.</p>
+
+<h2 id="fronteras">Fronteras abiertas: dejar entrar y dejar salir</h2>
+<p>Imponer el nivel medido en la boca parece lo natural, pero convierte la frontera en un espejo para todo lo que llegue desde dentro. La condición de <strong>Flather</strong> impone la marea en la onda que entra y deja salir la diferencia (Marchesiello y otros, 2001, ec. 12, p. 8):</p>
+$$u_n = u_n^{ext} + \sqrt{\frac{g}{h}}\,(\eta - \eta^{ext}),$$
+<p>con \(u_n\) positiva hacia fuera. Si el interior coincide con los datos externos, el segundo término se anula. Si llega una perturbación, sale con la velocidad de una onda larga. El bloque hace pasar una marea progresiva por un canal que parte del reposo. Los transitorios del arranque tienen que salir.</p>
+
+<div class="py" data-titulo="nivel impuesto frente a la condición de Flather"><textarea>
+import numpy as np
+g = 9.81; H = 20.0; L = 300e3; n = 300; dx = L/n; c = np.sqrt(g*H); M2 = 12.4206*3600; w = 2*np.pi/M2
+eta_ext = lambda x, t: 0.5*np.cos(w*(t - x/c)); u_ext = lambda x, t: eta_ext(x, t)*c/H         # onda que avanza en +x
+x = (np.arange(n) + 0.5)*dx; xf = np.arange(n + 1)*dx; dt = 0.5*dx/c
+
+def corre(frontera, dias=5):
+    eta, u, err, prox = np.zeros(n), np.zeros(n + 1), [], 0
+    for it in range(int(dias*86400/dt)):
+        t = it*dt; tm = t + dt/2; u[1:-1] -= g*dt/dx*np.diff(eta)
+        if frontera == "nivel":                                                                 # nivel impuesto en las caras extremas
+            u[0] -= g*dt/(dx/2)*(eta[0] - eta_ext(0, t)); u[-1] -= g*dt/(dx/2)*(eta_ext(L, t) - eta[-1])
+        else:
+            vel = u_ext if frontera == "Flather" else (lambda x, t: 0.0)
+            u[0] = vel(0, tm) - c/H*(eta[0] - eta_ext(0, tm)); u[-1] = vel(L, tm) + c/H*(eta[-1] - eta_ext(L, tm))
+        eta -= H*dt/dx*np.diff(u)
+        if it*dt >= prox: err.append(np.sqrt(np.mean((eta - eta_ext(x, t + dt))**2))/(0.5/np.sqrt(2))); prox += 86400
+    return err, eta
+print("error relativo del nivel tras                0 d     1 d     2 d     3 d     4 d")
+for f in ("nivel", "Flather", "Flather, u_ext = 0"): print(f"  {f:36s}" + "".join(f"{e:8.3f}" for e in corre(f)[0]))
+</textarea></div>
+<p>Con el nivel impuesto, el error al cuarto día sigue siendo del 76 %: los transitorios del arranque rebotan entre las dos bocas y nada los elimina. Con Flather, el error baja al 0.8 % en un día, y a la mitad después.</p>
+<p>La última fila es el error más común al usar la condición. Si no se conoce la velocidad externa y se pone cero, el modelo recibe otra marea. La onda que entra por cada boca vale \(\tfrac12(\eta^{ext} + u^{ext}\sqrt{H/g})\), así que con \(u^{ext} = 0\) entra la mitad de la amplitud por cada lado. Hay que dar las dos cosas, nivel y velocidad, de la misma fuente.</p>
+
+<h2 id="resonancia">Fricción y resonancia</h2>
+<p>Un golfo cerrado por un extremo resuena cuando su longitud es un cuarto de la longitud de onda: \(T = 4L/\sqrt{gH}\). Una cuenca cerrada por los dos oscila con el período de Merian, \(T = 2L/\sqrt{gH}\) (Pugh, 1987, ec. 5:5, p. 149). Pugh (tabla 5:3, p. 150) da longitudes resonantes para la M2: unos 250 km con 50 m de profundidad y 350 km con 100 m.</p>
+
+<div class="demo" id="demo-res">
+  <div class="t">Amplitud de la marea a lo largo de un golfo con fricción</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>longitud del golfo (km) <input type="range" id="dr-l" min="20" max="600" step="5" value="200"> <span id="dr-l-v"></span></label>
+    <label>profundidad (m) <input type="range" id="dr-h" min="5" max="100" step="1" value="50"> <span id="dr-h-v"></span></label>
+    <label>fricción r (10⁻⁵ s⁻¹) <input type="range" id="dr-r" min="0" max="20" step="0.5" value="3"> <span id="dr-r-v"></span></label>
+  </div>
+  <div class="lect" id="dr-lect"></div>
+</div>
+<p>La resonancia hace que un golfo amplifique una constituyente y no otra. En el mismo sitio, la semidiurna puede multiplicarse por tres y la diurna, casi nada. Por eso el modelo se calibra con las amplitudes de varias constituyentes y no con una serie de nivel completa: un \(C_D\) mal elegido puede compensar una batimetría mala en una frecuencia, pero difícilmente en todas.</p>
+
+<h2 id="secado">Secado e inundación</h2>
+<p>En una llanura de marea, las celdas entran y salen del dominio. Hay tres problemas. La profundidad no debe hacerse negativa, no se debe crear ni perder agua, y la fricción \(C_D|u|u/h\) se dispara cuando \(h\) tiende a cero. Las soluciones habituales son sencillas:</p>
+<ul>
+  <li>La profundidad de la cara se toma como \(\max(\eta_i, \eta_{i+1}) - \max(b_i, b_{i+1})\). Si es menor que un umbral de unos centímetros, la cara se cierra.</li>
+  <li>El caudal usa la profundidad de la celda de donde sale el agua. Con el paso limitado de modo que \(u\Delta t/\Delta x \le 1\), la profundidad no puede ser negativa (Stelling y Duinmeijer, 2003, ec. 10, p. 1335). En dos dimensiones hay que limitar la suma de las salidas de cada celda.</li>
+  <li>La fricción se trata de forma implícita.</li>
+</ul>
+
+<h2 id="practica">Práctica: una laguna con canal y llanuras</h2>
+<p>La cuenca mide 10.8 por 5.4 km. Un canal de 8 m de profundidad en la boca se va haciendo más somero hacia el interior, y a los lados hay llanuras que emergen en bajamar. En la boca entra una M2 de 0.7 m. El modelo es explícito, sobre malla C, y omite la advección y la rotación, que aquí son pequeñas. El balance de agua se calcula comparando el volumen con el caudal acumulado en la boca.</p>
+
+<div class="py" data-titulo="marea en una cuenca con secado: modelo y balance"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+g = 9.81; M2 = 12.4206*3600
+def fondo(X, Y, Lx, Ly):
+    s = abs(Y - Ly/2)/(Ly/2); return -8.0*(1 - 0.7*X/Lx)*np.exp(-(s/0.25)**2) - 1.6 + 2.6*s**2
+
+def laguna(d=300.0, A=0.7, CD=0.0025, ciclos=3, hmin=0.05, Lx=10800.0, Ly=5400.0):
+    nx, ny = int(Lx/d), int(Ly/d); X, Y = np.meshgrid((np.arange(nx) + 0.5)*d, (np.arange(ny) + 0.5)*d, indexing="ij"); b = fondo(X, Y, Lx, Ly)
+    h = np.maximum(-b, 0); u, v = np.zeros((nx, ny)), np.zeros((nx, ny - 1)); w = 2*np.pi/M2                       # u[i]: cara izquierda de i; la cara 0 es la boca
+    m = int(np.ceil(M2/(0.6*d/np.sqrt(g*(-b.min() + A))))); dt = M2/m; V0 = h.sum()*d*d; entra = 0.0; bb = np.vstack([b[:1], b])
+    arm = np.zeros((3, nx, ny), complex); hlo, hhi = np.full_like(h, 99), np.zeros_like(h); serie = []
+    for it in range(1, m*ciclos + 1):
+        t = it*dt; boca = A*np.sin(w*t)*min(1, t/M2); z = b + h; zb = np.vstack([np.full((1, ny), boca), z]); hb = np.vstack([np.maximum(boca - b[:1], 0), h])
+        hu = np.maximum(zb[1:], zb[:-1]) - np.maximum(bb[1:], bb[:-1]); hv = np.maximum(z[:, 1:], z[:, :-1]) - np.maximum(b[:, 1:], b[:, :-1])
+        gu = np.diff(zb, axis=0)/d; gu[0] *= 2; gv = np.diff(z, axis=1)/d
+        u = np.where(hu > hmin, (u - g*dt*gu)/(1 + dt*CD*abs(u)/np.maximum(hu, hmin)), 0.0)                       # fricción implícita, caras secas cerradas
+        v = np.where(hv > hmin, (v - g*dt*gv)/(1 + dt*CD*abs(v)/np.maximum(hv, hmin)), 0.0)
+        fx = np.minimum(np.where(u > 0, hb[:-1], h), np.maximum(hu, 0))*u*dt/d; fy = np.minimum(np.where(v > 0, h[:, :-1], h[:, 1:]), np.maximum(hv, 0))*v*dt/d
+        fx = np.vstack([fx, np.zeros((1, ny))]); fy = np.hstack([np.zeros((nx, 1)), fy, np.zeros((nx, 1))])
+        sale = np.maximum(fx[1:], 0) - np.minimum(fx[:-1], 0) + np.maximum(fy[:, 1:], 0) - np.minimum(fy[:, :-1], 0)
+        lim = np.minimum(1, h/np.maximum(sale, 1e-12))                                                            # ninguna celda entrega más agua de la que tiene
+        if lim.min() < 1:
+            lx = np.vstack([np.ones((1, ny)), lim, np.ones((1, ny))]); ly = np.hstack([np.ones((nx, 1)), lim, np.ones((nx, 1))])
+            fx = np.where(fx > 0, fx*lx[:-1], fx*lx[1:]); fy = np.where(fy > 0, fy*ly[:, :-1], fy*ly[:, 1:])
+        h = h - np.diff(fx, axis=0) - np.diff(fy, axis=1); entra += fx[0].sum()*d*d
+        if it > m*(ciclos - 1):
+            hlo, hhi = np.minimum(hlo, h), np.maximum(hhi, h); serie.append((t, boca, fx[0].sum()*d*d/dt, h.sum()*d*d)); z = b + h
+            for q in range(3): arm[q] += z*np.exp(-1j*q*w*t)*(2 if q else 1)/m
+    return dict(X=X, Y=Y, b=b, arm=arm, hlo=hlo, hhi=hhi, serie=np.array(serie), hmin=h.min(), cierre=h.sum()*d*d - V0 - entra, V0=V0, dt=dt, d=d)
+
+r = laguna(); d = r["d"]; seco = (r["hlo"] < 0.05) & (r["hhi"] > 0.05); t, boca, Q, V = r["serie"].T; j = r["b"].shape[1]//2
+fase = lambda a: -np.degrees(np.angle(a*1j))                                                                      # retraso respecto a A sen(ωt)
+print(f"paso de {r['dt']:.1f} s; profundidad mínima {r['hmin']:.1e} m; error de cierre del volumen {r['cierre']:.1e} m³ de {r['V0']:.2e}")
+print(f"zona que se seca y se inunda: {seco.sum()*d*d/1e6:.1f} km²;  prisma de marea {np.ptp(V)/1e6:.1f} millones de m³;  caudal máximo: llenante {Q.max():.0f}, vaciante {-Q.min():.0f} m³/s")
+print("  x (km)    M2 (m)   retraso (°)    M4 (m)    nivel medio (m)")
+for i in (0, 9, 18, 27, 35): print(f"  {r['X'][i, 0]/1e3:5.2f}    {abs(r['arm'][1, i, j]):.3f}      {fase(r['arm'][1, i, j]):5.1f}       {abs(r['arm'][2, i, j]):.3f}       {r['arm'][0, i, j].real:7.3f}")
+fig, ax = plt.subplots(1, 3, figsize=(13, 3.2)); p = ax[0].pcolormesh(r["X"]/1e3, r["Y"]/1e3, r["b"], cmap="terrain", vmin=-9, vmax=4); plt.colorbar(p, ax=ax[0], label="fondo (m)")
+ax[0].contour(r["X"]/1e3, r["Y"]/1e3, seco, [0.5], colors="k"); p = ax[1].pcolormesh(r["X"]/1e3, r["Y"]/1e3, np.where(r["hlo"] > 0.05, abs(r["arm"][1]), np.nan)); plt.colorbar(p, ax=ax[1], label="amplitud M2 (m)")
+ax[2].plot((t - t[0])/3600, Q, label="caudal en la boca (m³/s)"); ax[2].plot((t - t[0])/3600, boca*5000, "--", label="nivel en la boca x 5000"); ax[2].set_xlabel("horas"); ax[2].legend(); plt.tight_layout(); plt.show()
+</textarea></div>
+<p>El volumen cierra con un error de redondeo y ninguna celda tiene profundidad negativa, aunque una tercera parte de la laguna se seca en cada ciclo. La marea apenas cambia de amplitud ni de fase: 10.8 km es muy poco frente a su longitud de onda, y la laguna sube y baja casi como una bañera. La armónica M4, que mide la deformación de la onda, es de un milímetro. En un estuario largo y somero sería de centímetros o decímetros.</p>
+
+<div class="py" data-titulo="sensibilidad a la malla y a la fricción"><textarea>
+print("  celda (m)    C_D      M2 al fondo (m)   retraso (°)    M4 (m)    prisma (10⁶ m³)")                       # usa laguna() del bloque anterior
+for dd, CD in ((600, 0.0025), (450, 0.0025), (600, 0.00125), (600, 0.005), (600, 0.02)):
+    r2 = laguna(d=float(dd), CD=CD); a = r2["arm"][:, -1, r2["b"].shape[1]//2]
+    print(f"  {dd:6d}    {CD:.5f}      {abs(a[1]):.3f}            {fase(a[1]):5.1f}        {abs(a[2]):.3f}       {np.ptp(r2['serie'][:, 3])/1e6:.1f}")
+</textarea></div>
+<p>El cambio de malla de 300 a 600 m apenas altera la marea, y duplicar la fricción o reducirla a la mitad solo mueve el retraso un par de grados. Hace falta multiplicarla por ocho para notar algo en la amplitud. De esto se sigue una advertencia: con datos de nivel dentro de esta laguna no se puede calibrar \(C_D\), porque el nivel no depende de él. Habría que medir corrientes.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · El lago en reposo</span>
+<p>Con agua quieta sobre un fondo irregular, un modelo no debería mover nada. Compara la malla escalonada, que usa \(g\,\partial_x\eta\), con un esquema de volúmenes finitos que calcula por separado el flujo \(\tfrac12gh^2\) y la pendiente del fondo \(-gh\,\partial_xb\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import numpy as np
+g = 9.81
+def lago(n, T=200.0):
+    dx = 1000/n; x = (np.arange(n) + 0.5)*dx; b = -5 + 3*np.exp(-((x - 500)/80)**2); h = -b.copy(); q = np.zeros(n); dt = 0.4*dx/8; mx = 0
+    for _ in range(int(T/dt)):
+        H = np.r_[h[0], h, h[-1]]; Q = np.r_[-q[0], q, -q[-1]]; U = Q/H; a = np.maximum(abs(U[1:]) + np.sqrt(g*H[1:]), abs(U[:-1]) + np.sqrt(g*H[:-1]))
+        f1 = (Q[1:] + Q[:-1])/2 - a/2*np.diff(H); m = Q*U + g*H**2/2; f2 = (m[1:] + m[:-1])/2 - a/2*np.diff(Q)      # flujo de Rusanov
+        q = q - dt/dx*np.diff(f2) - dt*g*h*np.gradient(b, dx); h = h - dt/dx*np.diff(f1); mx = max(mx, abs(q/h).max())
+    return mx, abs(h + b).max()
+print("volúmenes finitos con el fondo como fuente aparte")
+for n in (50, 100, 200): v, z = lago(n); print(f"  {n:4d} celdas: velocidad espuria máxima {v:.3f} m/s, error del nivel {z:.3f} m")
+eta = np.zeros(100); print("malla escalonada: aceleración máxima", abs(g*np.diff(eta)).max())
+</textarea></div>
+<p>El esquema de volúmenes finitos inventa corrientes de 0.2 a 0.8 m/s, mayores que muchas mareas, porque la discretización del flujo y la de la fuente no se cancelan entre sí. Disminuyen al refinar, pero solo a primer orden. Los modelos de volúmenes finitos corrigen esto con una reconstrucción hidrostática del nivel en las caras, que los hace <em>bien equilibrados</em>. La malla escalonada lo es de nacimiento: con \(\eta\) constante, el gradiente es cero, sea cual sea el fondo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Prisma y velocidad en la boca</span>
+<p>Si una laguna pequeña se llena y se vacía con nivel uniforme \(\eta = A\sin\omega t\), el caudal en la boca es \(Q = S(\eta)\,\omega A\cos\omega t\), con \(S\) la superficie mojada. Usa la geometría de la práctica para estimar con esta fórmula el prisma y el caudal máximo, y compáralos con el modelo.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+d = 25.0; X, Y = np.meshgrid(np.arange(d/2, 10800, d), np.arange(d/2, 5400, d), indexing="ij"); s = abs(Y - 2700)/2700
+b = -8.0*(1 - 0.7*X/10800)*np.exp(-(s/0.25)**2) - 1.6 + 2.6*s**2; w = 2*np.pi/(12.4206*3600)
+S = lambda z: (b < z).sum()*d*d; V = lambda z: np.maximum(z - b, 0).sum()*d*d
+print(f"superficie mojada: bajamar {S(-0.7)/1e6:.1f}, nivel medio {S(0)/1e6:.1f}, pleamar {S(0.7)/1e6:.1f} km²")
+t = np.linspace(0, 2*np.pi, 721); Q = np.array([S(0.7*np.sin(q))*w*0.7*np.cos(q) for q in t])
+print(f"prisma {(V(0.7) - V(-0.7))/1e6:.1f} millones de m³;  caudal máximo {Q.max():.0f} m³/s, con el nivel en {0.7*np.sin(t[Q.argmax()]):.2f} m")
+</textarea></div>
+<p>La estimación da 63.6 millones de metros cúbicos y 4617 m³/s; el modelo, 64.0 y 4627 en la llenante. Para esta laguna, la fórmula basta. El modelo hace falta para saber cómo se reparte la corriente en el interior o qué ocurre si la boca se estrecha. El caudal máximo no coincide con el nivel medio, sino algo después en la llenante, porque la superficie mojada sigue creciendo.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Casulli, V. (1990). Semi-implicit finite difference methods for the two-dimensional shallow water equations. <em>Journal of Computational Physics</em>, 86, 56-74.</li>
+  <li>Marchesiello, P., McWilliams, J. C. y Shchepetkin, A. (2001). Open boundary conditions for long-term integration of regional oceanic models. <em>Ocean Modelling</em>, 3, 1-20.</li>
+  <li>Pugh, D. T. (1987). <em>Tides, Surges and Mean Sea-Level</em>. Wiley. Cap. 5.</li>
+  <li>Stelling, G. S. y Duinmeijer, S. P. A. (2003). A staggered conservative scheme for every Froude number in rapidly varied shallow water flows. <em>International Journal for Numerical Methods in Fluids</em>, 43, 1329-1354.</li>
+</ul>
+
+<div class="pie-mod"><a href="m16-ondas.html">← 16 · Ondas y propagación</a><a href="m18-oleaje.html">18 · Oleaje espectral →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-res canvas'), id = (s) => document.getElementById(s);
+  const cos = (a, b) => [Math.cos(a) * Math.cosh(b), -Math.sin(a) * Math.sinh(b)];
+  function kap(H, T, r) { const w = 2 * Math.PI / T, c = Math.sqrt(9.81 * H), q = r / w, m = Math.sqrt(Math.hypot(1, q)), f = Math.atan2(-q, 1) / 2; return [w / c * m * Math.cos(f), w / c * m * Math.sin(f)]; }
+  const amp = (k, L, x) => { const a = cos(k[0] * (L - x), k[1] * (L - x)), b = cos(k[0] * L, k[1] * L); return Math.hypot(...a) / Math.max(Math.hypot(...b), 1e-3); };
+  function dibujar() {
+    const L = +id('dr-l').value * 1e3, H = +id('dr-h').value, r = +id('dr-r').value * 1e-5;
+    id('dr-l-v').textContent = L / 1e3; id('dr-h-v').textContent = H; id('dr-r-v').textContent = (r * 1e5).toFixed(1);
+    const x = []; for (let i = 0; i <= 150; i++) x.push(i / 150);
+    const casos = [['M2 (12.42 h)', 12.4206], ['K1 (23.93 h)', 23.9345]].map(([n, T]) => { const k = kap(H, T * 3600, r); return { n, y: x.map((q) => amp(k, L, q * L)) }; });
+    const tope = Math.min(8, Math.max(2, ...casos.map((c) => Math.max(...c.y))) * 1.2);
+    Curso.graf(cv, casos.map((c, i) => ({ x: x.map((q) => q * L / 1e3), y: c.y.map((v) => Math.min(v, 2 * tope)), nombre: c.n, color: i, ancho: 2.2 })), { xlim: [0, L / 1e3], ylim: [0, tope], xlab: 'distancia desde la boca (km)', ylab: 'amplitud / amplitud en la boca' });
+    const Lr = Math.sqrt(9.81 * H) * 12.4206 * 3600 / 4e3;
+    id('dr-lect').textContent = `longitud resonante sin fricción: M2 ${Lr.toFixed(0)} km, K1 ${(Lr * 23.9345 / 12.4206).toFixed(0)} km · amplificación en el fondo: M2 × ${casos[0].y[150].toFixed(2)}, K1 × ${casos[1].y[150].toFixed(2)}`;
+  }
+  ['dr-l', 'dr-h', 'dr-r'].forEach((s) => id(s).addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

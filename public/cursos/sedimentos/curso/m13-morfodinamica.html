@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 · Morfodinámica, escalas y subida del nivel del mar · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">13 · Morfodinámica y nivel del mar</div>
+  <ol>
+    <li><a href="#intro">El fondo como incógnita</a></li>
+    <li><a href="#exner">La ecuación de Exner</a></li>
+    <li><a href="#celeridad">Ondas de fondo</a></li>
+    <li><a href="#cuasiestatico">La aproximación cuasiestacionaria</a></li>
+    <li><a href="#escalas">Escalas de tiempo y espacio</a></li>
+    <li><a href="#bruun">La regla de Bruun</a></li>
+    <li><a href="#critica">La crítica</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 13</span><h1 id="intro">Morfodinámica, escalas y subida del nivel del mar</h1></div>
+
+<p class="lead">Hasta aquí el fondo ha sido casi siempre un dato: se calculaba el transporte sobre una geometría dada. Pero el transporte cambia la geometría, y la geometría cambia el flujo que transporta. Ese acoplamiento es la <strong>morfodinámica</strong>. Este módulo cierra el bloque de sistemas costeros con la ecuación que lo expresa, la de Exner, con las ideas de escala que permiten resolverla en la práctica, y con la aplicación más discutida de todas: cuánto retrocede una costa cuando sube el nivel del mar.</p>
+
+<h2 id="exner">La ecuación de Exner</h2>
+<p>Felix Exner, un meteorólogo vienés, escribió en la década de 1920 la ecuación de conservación del sedimento del fondo en su forma más simple (Paola y Voller, 2005, ec. 1, p. 2):</p>
+$$\frac{\partial\eta}{\partial t} = -A\,\frac{\partial U}{\partial x},$$
+<p>donde \(\eta\) es la elevación del fondo, \(U\) la velocidad media del flujo y \(A\) un coeficiente. Exner usaba la velocidad como sustituto del caudal sólido; hoy la ecuación se escribe con el transporte en lugar de la velocidad (p. 2).</p>
+<p>La forma moderna sale de un balance en un volumen de control vertical que va del fondo a la superficie. Si \(q_s\) es el transporte volumétrico por unidad de ancho (sin poros), \(C\) la concentración volumétrica media en la columna de agua de profundidad \(h\) y \(p\) la porosidad del lecho, el volumen de sedimento por unidad de área es \((1 - p)\eta + Ch\), y su balance es</p>
+$$(1 - p)\frac{\partial\eta}{\partial t} + \frac{\partial(Ch)}{\partial t} + \nabla\cdot\mathbf q_s = 0.$$
+<p>Es la forma volumétrica de la ec. 20 de Paola y Voller (2005, p. 6), que la obtienen como caso particular de un balance general que incluye subsidencia, levantamiento tectónico, compactación y precipitación química (ec. 17, p. 4). El segundo término, el cambio del sedimento almacenado en suspensión, casi siempre se desprecia. Paola y Voller muestran por qué con un análisis de escalas: la razón entre ese término y la divergencia del transporte es del orden de \((L/H)(W_s/U)\), con \(L\) la escala horizontal, \(H\) la profundidad, \(W_s\) la velocidad de caída y \(U\) la del flujo (ec. 18b, p. 5). Para un flujo de 10 m de profundidad a 1 m/s con partículas que caen a 1 cm/s, la razón es del orden de \(10^{-2}\) cuando la escala espacial es mucho mayor que 1 km. Con las escalas largas de la morfodinámica, el término de almacenamiento desaparece al promediar en el tiempo (p. 6).</p>
+
+<h2 id="celeridad">Ondas de fondo</h2>
+<p>Consideremos un canal unidimensional con un caudal de agua por unidad de ancho \(q_w\) constante, una superficie libre casi horizontal y un transporte que depende solo de la velocidad local, \(q_s = aU^b\). Como \(U = q_w/h\) y \(h = \zeta - \eta\), con \(\zeta\) la superficie libre, un fondo más alto significa menos profundidad, más velocidad y más transporte:</p>
+$$\frac{\partial q_s}{\partial\eta} = \frac{\partial q_s}{\partial U}\frac{\partial U}{\partial h}\frac{\partial h}{\partial\eta} = baU^{b-1}\cdot\left(-\frac{q_w}{h^2}\right)\cdot(-1) = \frac{b\,q_s}{h}.$$
+<p>Con eso, la ecuación de Exner sin suspensión se puede escribir como una ecuación de onda:</p>
+$$\frac{\partial\eta}{\partial t} + c_b\frac{\partial\eta}{\partial x} = 0, \qquad c_b = \frac{1}{1 - p}\frac{\partial q_s}{\partial\eta} = \frac{b\,q_s}{(1 - p)\,h}.$$
+<p>Una perturbación del fondo viaja aguas abajo con la <strong>celeridad de las ondas de fondo</strong> \(c_b\). Tres consecuencias:</p>
+<ul>
+  <li>La celeridad del fondo es mucho menor que la del agua. Con \(q_s/q_w\) del orden de \(10^{-4}\), \(c_b/U \sim bq_s/q_w\), que también es del orden de \(10^{-4}\). Esa separación de escalas es la que justifica la aproximación cuasiestacionaria de la sección siguiente.</li>
+  <li>La celeridad es mayor donde el fondo es más alto (menos profundidad, \(c_b \propto h^{-b-1}\) a caudal constante): la cresta de un montículo viaja más rápido que su base, alcanza el frente y forma un escalón. Es el mismo mecanismo que hace romper las ondas cinemáticas, y explica que las dunas tengan un frente de avalancha empinado (módulo 07).</li>
+  <li>Como \(c_b \gt 0\) cuando \(b \gt 0\), la información viaja aguas abajo, y los esquemas numéricos tienen que respetarlo: la práctica usa un esquema contracorriente.</li>
+</ul>
+
+<h2 id="cuasiestatico">La aproximación cuasiestacionaria</h2>
+<p>Como el fondo cambia mucho más despacio que el flujo, en la práctica se resuelve el flujo con el fondo congelado, se calcula el transporte, se actualiza el fondo con Exner y se repite. Es la <strong>aproximación cuasiestacionaria</strong>, y la usan todos los modelos morfodinámicos del bloque de modelación (módulos 14 a 16). Su límite aparece cuando las dos escalas se acercan, como en flujos supercríticos o con transporte muy intenso.</p>
+<p>La aproximación permite además un truco: si el fondo cambia poco en un ciclo de marea, se puede multiplicar el cambio de fondo de cada paso de tiempo hidrodinámico por un factor, el <strong>factor de aceleración morfológica</strong> (MORFAC), y simular décadas de morfología con meses de hidrodinámica. El módulo 16 discute cuándo es legítimo.</p>
+
+<h2 id="escalas">Escalas de tiempo y espacio</h2>
+<p>De Vriend (1991) planteó el problema de fondo de la morfodinámica costera: los procesos que mueven el sedimento actúan a escalas cortas (olas, mareas, tormentas), pero lo que interesa a la gestión costera es el comportamiento a escalas de decenas de kilómetros y de décadas o siglos (p. 727). Las escalas de tiempo involucradas cubren por lo menos diez órdenes de magnitud, desde la turbulencia hasta la evolución geológica (fig. 2, p. 729), y no es evidente cómo los procesos cortos producen el comportamiento largo (p. 728). El efecto que interesa suele ser un residuo débil de una señal muy ruidosa (p. 729).</p>
+<p>Para ordenar el problema, de Vriend propuso la <strong>relación primaria de escalas</strong>: suponer que cada fenómeno tiene una escala característica de espacio y tiempo, y que según la escala de interés el mismo proceso puede ser ruido, parte de la interacción morfodinámica o una condición externa. La marea, por ejemplo, es una condición externa para la erosión de una duna durante una tormenta, parte de la interacción que forma los bancos de arena, y ruido a escala histórica o geológica (pp. 729-730). Advierte también sus límites: un sistema no lineal puede transferir efectos de escalas pequeñas a grandes, y eso puede limitar incluso la predictibilidad (p. 730). Y defiende entender los procesos además de medir, porque para predecir los efectos de una intervención humana o de un cambio en las condiciones externas no basta con extrapolar el pasado (p. 731).</p>
+
+<h2 id="bruun">La regla de Bruun</h2>
+<p>Bruun (1962) propuso una respuesta sencilla a la pregunta de cuánto retrocede una playa cuando sube el nivel del mar. Si el perfil está en equilibrio con el oleaje y sube el nivel una altura \(S\), el perfil se traslada hacia arriba \(S\) y hacia tierra una distancia \(R\), conservando su forma. La arena que se erosiona de la parte alta del perfil se deposita en la parte baja, y el volumen no cambia porque, más allá de la profundidad de cierre, el oleaje no mueve el sedimento de forma neta.</p>
+<div class="caja"><span class="t">Derivación</span>
+<p>El perfil activo tiene un ancho \(W_*\), entre la berma de altura \(B\) y la profundidad de cierre \(h_*\). Trasladarlo hacia tierra una distancia \(R\) quita de la parte emergida y alta un volumen \(R(B + h_*)\) por metro de costa. Elevarlo \(S\) en todo su ancho exige un volumen \(SW_*\). Si no entra ni sale arena del perfil, los dos volúmenes son iguales:</p>
+$$R = \frac{W_*}{h_* + B}\,S = \frac{S}{\tan\beta},$$
+<p>con \(\tan\beta = (h_* + B)/W_*\) la pendiente media del perfil activo (Dean y Dalrymple, 2002, ec. 7.44, p. 187; Cooper y Pilkey, 2004, p. 160).</p>
+</div>
+<p>Como la pendiente media del perfil activo es pequeña, la regla amplifica mucho el ascenso del nivel del mar. Dean y Dalrymple (2002, p. 187) dan un ejemplo: con arena de 0.2 mm (\(A = 0.1\)), berma de 2 m y perfil activo hasta 6 m de profundidad, el ancho activo es \(W_* = (6/0.1)^{3/2} = 465\) m, la pendiente 0.0172, y cada metro de ascenso produce unos 58 m de retroceso. En muchos lugares del mundo, según la regla, el retroceso es de 50 a 100 veces el ascenso.</p>
+
+<div class="demo" id="demo-bruun">
+  <div class="t">La regla de Bruun: el perfil se traslada hacia arriba y hacia tierra</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>S (m) <input type="range" id="br-s" min="0.1" max="2" step="0.05" value="0.5"> <span id="br-s-v"></span></label>
+    <label>A (m<sup>1/3</sup>) <input type="range" id="br-a" min="0.06" max="0.2" step="0.005" value="0.1"> <span id="br-a-v"></span></label>
+    <label>h<sub>*</sub> (m) <input type="range" id="br-h" min="3" max="15" step="0.5" value="6"> <span id="br-h-v"></span></label>
+    <label>B (m) <input type="range" id="br-b" min="0.5" max="5" step="0.1" value="2"> <span id="br-b-v"></span></label>
+  </div>
+  <div class="lect" id="br-lect"></div>
+</div>
+<p class="nota">El perfil sumergido sigue \(h = Ay^{2/3}\) hasta la profundidad de cierre, con una cara de berma vertical de altura \(B\). La línea punteada es el perfil después del ascenso, trasladado \(S\) hacia arriba y \(R\) hacia tierra. Las dos áreas encerradas entre las curvas, la erosionada arriba y la depositada abajo, son iguales.</p>
+
+<h2 id="critica">La crítica</h2>
+<p>La regla de Bruun es probablemente la fórmula de ingeniería costera más usada para planificación ante el cambio climático, y también la más criticada. Bruun (1988) revisó las condiciones para su uso correcto y discutió los malos usos (p. 627). Cooper y Pilkey (2004) fueron más lejos y propusieron abandonarla, con estos argumentos:</p>
+<ul>
+  <li><strong>Supuestos restrictivos</strong> (p. 162). El balance de arena del perfil tiene que ser cerrado: nada de transporte litoral neto, ni aporte eólico, ni sobrelavado. La regla siempre predice retroceso, pero hay costas que avanzan mientras sube el nivel del mar porque reciben mucha arena. Una búsqueda en la costa este de Estados Unidos no encontró ningún sitio donde se cumplieran con certeza las condiciones.</li>
+  <li><strong>Conceptos superados</strong> (p. 163). El perfil de equilibrio \(h = Ay^{2/3}\) no describe todos los perfiles, la relación de \(A\) con el grano ha sido cuestionada, y la forma del perfil depende también del oleaje, las tormentas, el suministro de arena y la geología subyacente, que la regla ignora. La profundidad de cierre no es fija: las olas de tormenta mueven el fondo mucho más allá.</li>
+  <li><strong>Falta de validación</strong> (p. 161). Las verificaciones de campo citadas a su favor tienen problemas: en un estudio en la bahía de Chesapeake, los errores entre retroceso predicho y medido iban de +224 % a −68 % por sitio; las comparaciones con promedios estatales de erosión no muestran tendencia; los ensayos de laboratorio tienen problemas de escala.</li>
+</ul>
+<p><strong>Una regla modificada.</strong> Rosati, Dean y Walton (2013) conservan el perfil de equilibrio, pero admiten que parte de la arena vaya hacia tierra, por sobrelavado o por el viento (p. 71). Si se deposita tierra adentro un volumen \(V_D\) por metro de playa, el retroceso es (ec. 5, p. 77)</p>
+$$R = \left(W_* + \frac{V_D}{S}\right)\ln\frac{h_* + B_0}{h_* + B_0 - S} \approx S\,\frac{W_* + V_D/S}{h_* + B_0}.$$
+<p>Con \(V_D = 0\) y \(S\) pequeño se recupera la regla de Bruun (ec. 4, p. 77). El término nuevo siempre suma: la arena que se va hacia tierra no rellena el fondo, y la costa retrocede más. Con el perfil de la práctica (\(W_* = 465\) m, \(h_* = 6\) m, \(B_0 = 2\) m) y \(S = 1\) m, la forma aproximada da 58 m sin sobrelavado. Con 80 m³/m, lo que depositó el huracán Ike en la península de Bolívar, Texas (Williams, 2010, citado por Rosati et al., 2013, pp. 74-75), da 68 m. La modificación corrige una omisión, pero no responde a todas las críticas de Cooper y Pilkey: sigue suponiendo un perfil de equilibrio y exige conocer \(V_D\), que según los propios autores aún no se sabe cuantificar bien (p. 71).</p>
+<p>Un ejemplo colombiano de por qué el dato de entrada debe ser el nivel <em>relativo</em> del mar: en el mareógrafo de Tumaco, entre 1953 y 2000, el nivel relativo bajó 1.14 mm/año mientras el global subía de 1.5 a 2.0 mm/año. El informe lo atribuye, como hipótesis, al levantamiento tectónico, y lo asocia a la progradación del delta del Mira (DIMAR-CCCP, 2006a, sección 5.1.4 y fig. 11). La serie más larga obliga a matizarlo. Con los promedios anuales de 1953 a 2000 obtenemos −1.7 ± 0.9 mm/año, y de 1953 a 2018, −0.8 ± 0.6 mm/año (error estándar; Caldwell et al., 2015). Esta última no se distingue de cero con un 95 % de confianza: los años de El Niño y los huecos pesan tanto como la tendencia. En Buenaventura, la misma cuenta da +2.0 ± 0.4 mm/año entre 1953 y 2014, pero su nivel de referencia se corrigió varias veces, con saltos de decímetros. Lo que sí se sostiene es que en Tumaco no se ve el ascenso global. En la dirección contraria, el sismo de 1979 hundió el terreno cerca de 1.6 m de golpe (módulo 12). Una regla de Bruun alimentada con el ascenso global habría dado retroceso donde la tendencia medida sugiere lo contrario, y ningún promedio anual anticipa un salto de metro y medio.</p>
+<p>La regla sigue usándose porque no hay un reemplazo universal (Cooper y Pilkey, 2004, p. 157). Lo razonable es usarla como estimación de orden de magnitud, en costas donde el balance de arena sea aproximadamente cerrado, explicando sus supuestos y su incertidumbre, y nunca como única base para decisiones como las líneas de retiro. En las costas colombianas, con deltas que reciben mucho sedimento de los ríos (módulo 12) y con subsidencia tectónica, los supuestos de la regla rara vez se cumplen.</p>
+
+<div class="quiz">
+  <div class="q">Una playa se encuentra junto a la desembocadura de un río que le aporta arena de forma neta. ¿Qué predice la regla de Bruun para un ascenso del nivel del mar, y qué es probable que ocurra?</div>
+  <button data-fb="La regla no tiene un componente de acreción: siempre predice retroceso.">La regla predice avance; ocurrirá avance.</button>
+  <button data-ok data-fb="La regla supone balance cerrado; con aporte neto, la costa puede mantenerse o avanzar, como señalan Cooper y Pilkey.">La regla predice retroceso, pero con aporte neto de arena la costa puede mantenerse o incluso avanzar.</button>
+  <button data-fb="La regla sí predice algo, retroceso, aunque aquí no aplica.">La regla no predice nada porque falta la profundidad de cierre.</button>
+</div>
+
+<h2 id="practica">Práctica</h2>
+
+<div class="py" data-titulo="un montículo de arena que migra y forma un frente"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+qw, zeta, p = 2.0, 2.0, 0.4             # caudal por ancho (m²/s), superficie libre (m), porosidad
+a, b = 1e-4, 3.0                        # q_s = a U^b (m²/s): 1e-4 m²/s con U = 1 m/s
+dx = 0.5; x = np.arange(0, 400, dx)
+eta0 = 0.4*np.exp(-((x - 60)/12)**2)    # montículo de 0.4 m
+
+def qs(eta):
+    return a*(qw/(zeta - eta))**b
+
+def exner(eta, t_fin, cfl=0.5):
+    eta = eta.copy(); t = 0.0
+    while t < t_fin:
+        q = qs(eta)
+        cb = b*q/((1 - p)*(zeta - eta))
+        dt = min(cfl*dx/cb.max(), t_fin - t)
+        flujo = q                               # contracorriente: la cara i+1/2 toma el valor de la celda i
+        eta[1:] -= dt/((1 - p)*dx)*(flujo[1:] - flujo[:-1])
+        t += dt
+    return eta
+
+c_base = b*qs(0.0)/((1 - p)*zeta)
+c_cresta = b*qs(0.4)/((1 - p)*(zeta - 0.4))
+print(f"celeridad de fondo: base {c_base*86400:.1f} m/día, cresta {c_cresta*86400:.1f} m/día")
+plt.figure(figsize=(7, 3.6))
+for dias in (0, 1, 2, 4, 6):
+    e = exner(eta0, dias*86400)
+    plt.plot(x, e, label=f"{dias} días")
+    if dias:
+        print(f"{dias} días: cresta en x = {x[np.argmax(e)]:.0f} m, altura {e.max():.3f} m, "
+              f"volumen {np.sum(e)*dx:.3f} m³/m (inicial {np.sum(eta0)*dx:.3f})")
+plt.xlabel("x (m)"); plt.ylabel("η (m)"); plt.legend(); plt.grid(alpha=0.3); plt.show()
+</textarea></div>
+
+<p>La base del montículo avanza a 22 m por día y la cresta, al principio, a 53. La cresta recorre 42 m el primer día y luego se frena, hasta unos 27 m por día al final, porque pierde altura. Como la cresta va más rápido que la base, así que el frente aguas abajo se empina y forma un escalón, y la cola aguas arriba se alarga. El volumen se conserva. La altura de la cresta disminuye en parte por la física (la cresta se "derrumba" al formarse el frente) y en parte por la difusión numérica del esquema contracorriente de primer orden, que suaviza los gradientes. El módulo 14 vuelve sobre ese error numérico.</p>
+
+<div class="py" data-titulo="la regla de Bruun y su incertidumbre"><textarea>
+rng = np.random.default_rng(1)
+def bruun(S, A, hstar, B):
+    W = (hstar/A)**1.5
+    return S*W/(hstar + B), W
+
+R, W = bruun(1.0, 0.1, 6.0, 2.0)
+print(f"Ejemplo de Dean y Dalrymple: W* = {W:.0f} m, R = {R:.1f} m por metro de ascenso (libro: 465 m y 58.1 m)")
+
+# Incertidumbre: A según el grano (0.15-0.30 mm), h* entre 4 y 10 m, B entre 1 y 3 m
+n = 20000
+A_ = rng.uniform(0.085, 0.125, n); h_ = rng.uniform(4, 10, n); B_ = rng.uniform(1, 3, n)
+S = 0.5                                       # ascenso supuesto (m)
+Rm, _ = bruun(S, A_, h_, B_)
+p5, p50, p95 = np.percentile(Rm, [5, 50, 95])
+print(f"S = {S} m: retroceso mediano {p50:.0f} m, intervalo 5-95 %: {p5:.0f} a {p95:.0f} m")
+# ¿Qué parámetro pesa más? Correlación de rangos
+from scipy.stats import spearmanr
+for nombre, v in (("A", A_), ("h*", h_), ("B", B_)):
+    print(f"  correlación de rangos con {nombre}: {spearmanr(v, Rm)[0]:+.2f}")
+plt.figure(figsize=(6.2, 3.4)); plt.hist(Rm, 60, color="0.55")
+plt.xlabel("retroceso R (m) para S = 0.5 m"); plt.ylabel("frecuencia"); plt.grid(alpha=0.3); plt.show()
+</textarea></div>
+
+<p>El ejemplo del libro se reproduce. La incertidumbre es grande aunque se supongan rangos modestos: para medio metro de ascenso, el retroceso va de unos 19 a 45 m, con mediana de 30 m. Lo que más pesa es la profundidad de cierre, porque el ancho activo crece como \(h_*^{3/2}\), seguida de cerca por el parámetro \(A\). Ese resultado coincide con una de las críticas de Cooper y Pilkey: la profundidad de cierre es justamente el parámetro peor definido. Y esta incertidumbre es solo la de los parámetros; la del modelo, si sus supuestos no se cumplen, no tiene cota.</p>
+<p>Ni siquiera hay acuerdo sobre qué profundidad usar. Hallermeier (1981) recomienda para la regla de Bruun su límite exterior \(d_i\), y no el \(d_l\) que suele usarse como profundidad de cierre (p. 269; módulo 11). La diferencia es grande. Con \(A = 0.1\) m<sup>1/3</sup>, \(B = 2\) m, medio metro de ascenso y el oleaje del ejemplo del módulo 11, el retroceso es de 34 m con \(d_l = 7.5\) m y de 67 m con \(d_i = 21\) m. Quien informe un retroceso calculado con la regla debe decir qué profundidad usó y por qué.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Celeridad de una barra en un río</span>
+<p>Un río de 3 m de profundidad lleva 4 m²/s por metro de ancho y transporta 2×10⁻⁴ m²/s de arena como carga de fondo, con \(b = 3\) y porosidad 0.4. ¿A qué velocidad migra una barra de poca altura? ¿Cuánto tarda en recorrer 1 km?</p>
+<details><summary>Ver solución</summary>
+<p>\(c_b = bq_s/[(1 - p)h] = 3\times2\times10^{-4}/(0.6\times3) = 3.3\times10^{-4}\) m/s, unos 29 m por día. Para recorrer 1 km tarda unos 35 días. La velocidad del agua es \(4/3 = 1.33\) m/s: la barra va unas 4000 veces más despacio que el agua. En las crecientes, como \(c_b \propto q_s\) y \(q_s \propto U^3\), la migración se acelera mucho.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El delta del San Juan</span>
+<p>Restrepo y López (2008, p. 1) atribuyen la erosión rápida del delta del San Juan a un ascenso relativo del nivel del mar de 2.6 mm/año, por subsidencia tectónica más ascenso eustático. Con la regla de Bruun, un perfil con \(A = 0.1\), \(h_* = 8\) m y \(B = 1.5\) m, ¿qué tasa de retroceso se esperaría? ¿Es razonable aplicar la regla en un delta?</p>
+<details><summary>Ver solución</summary>
+<p>\(W_* = (8/0.1)^{3/2} = 716\) m y \(R/S = 716/9.5 = 75\). Con 2.6 mm/año, la regla da unos 0.2 m/año de retroceso. Los parámetros del perfil son hipotéticos y habría que tomarlos de levantamientos batimétricos del delta. La aplicación es dudosa por razones de fondo: un delta recibe arena del río, así que su balance no está cerrado, y el retroceso observado depende tanto de los cambios en ese aporte como del nivel del mar. Si el aporte del río disminuyera, la erosión sería mayor que la de la regla; si aumentara, el delta podría avanzar pese al ascenso. La tasa de 0.2 m/año sirve solo para comparar con las tasas de retroceso medidas en imágenes de satélite: si estas son mucho mayores, el nivel del mar no es la causa principal.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · ¿Cuándo se forma el frente?</span>
+<p>Con la ecuación de onda de fondo, un montículo forma un frente vertical cuando las características se cruzan, en un tiempo \(t_s \approx 1/\max(-\partial c_b/\partial x)\) evaluado en la condición inicial. Calcúlalo para el montículo de la práctica y compara con la simulación. ¿Qué pasa con \(t_s\) si el montículo es más alto?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+def tiempo_frente(alto, ancho=12.0):
+    e = alto*np.exp(-((x - 60)/ancho)**2)
+    cb = b*qs(e)/((1 - p)*(zeta - e))
+    return 1/np.max(-np.gradient(cb, dx))
+for alto in (0.1, 0.2, 0.4, 0.8):
+    print(f"montículo de {alto} m: frente a los {tiempo_frente(alto)/86400:.2f} días")
+# Pendiente máxima del frente en la simulación
+for dias in (0.5, 1, 2, 3):
+    e = exner(eta0, dias*86400)
+    print(f"{dias} días: pendiente máxima del frente {np.max(-np.diff(e)/dx):.3f}")
+</textarea></div>
+<p>Para el montículo de 0.4 m, el frente se forma en menos de un día. A partir de ahí la pendiente del frente en la simulación deja de crecer (y luego baja, porque el montículo pierde altura), limitada por la resolución de la malla y la difusión numérica: el esquema no puede representar un escalón más estrecho que unas pocas celdas. Un montículo más alto forma el frente antes, porque la diferencia de celeridad entre cresta y base es mayor. En la naturaleza, el frente se estabiliza en el ángulo de reposo de la arena y el montículo se convierte en una duna.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Hallermeier, R. J. (1981). A profile zonation for seasonal sand beaches from wave climate. <em>Coastal Engineering</em> 4, 253-277.</li>
+  <li>Rosati, J. D., Dean, R. G. y Walton, T. L. (2013). The modified Bruun Rule extended for landward transport. <em>Marine Geology</em> 340, 71-81. doi:10.1016/j.margeo.2013.04.018.</li>
+  <li>Bruun, P. (1988). The Bruun Rule of erosion by sea-level rise: a discussion on large-scale two- and three-dimensional usages. <em>Journal of Coastal Research</em> 4(4), 627-648.</li>
+  <li>Cooper, J. A. G. y Pilkey, O. H. (2004). Sea-level rise and shoreline retreat: time to abandon the Bruun Rule. <em>Global and Planetary Change</em> 43, 157-171.</li>
+  <li>de Vriend, H. J. (1991). Mathematical modelling and large-scale coastal behaviour. Part 1: Physical processes. <em>Journal of Hydraulic Research</em> 29(6), 727-740.</li>
+  <li>Dean, R. G. y Dalrymple, R. A. (2002). <em>Coastal Processes with Engineering Applications</em>. Cambridge University Press. Capítulo 7.</li>
+  <li>Paola, C. y Voller, V. R. (2005). A generalized Exner equation for sediment mass balance. <em>Journal of Geophysical Research</em> 110, F04014.</li>
+  <li>Restrepo, J. D. y López, S. A. (2008). Morphodynamics of the Pacific and Caribbean deltas of Colombia, South America. <em>Journal of South American Earth Sciences</em> 25, 1-21.</li>
+  <li>Caldwell, P. C., Merrifield, M. A. y Thompson, P. R. (2015). <em>Sea level measured by tide gauges from global oceans — the Joint Archive for Sea Level holdings (NCEI Accession 0019568)</em>, versión 5.5. NOAA National Centers for Environmental Information. Conjunto de datos, doi:10.7289/V5V40S7W. Series 303A (Tumaco, 1951-2018) y 085A (Buenaventura, 1953-2014).</li>
+  <li>DIMAR-CCCP (2006a). <em>Modelos de morfodinámica litoral para definir escenarios de vulnerabilidad ante amenazas naturales: bahía de Tumaco – delta del río Mira (Fase I de II)</em>. Informe técnico, Área de Modelado Integral de Zonas Costeras, Centro Control Contaminación del Pacífico, Tumaco.</li>
+</ul>
+<p class="nota">Las cifras atribuidas a Caldwell et al. (2015) son cálculos propios con sus series horarias (análisis armónico año a año, con mediana de los años buenos, y rangos entre pleamares y bajamares consecutivas). El programa se puede consultar: <a href="assets/codigo/analisis_mareas.py">analisis_mareas.py</a>. Las notas de calidad de las series advierten de desfases de reloj, huecos y cambios del nivel de referencia.</p>
+<p class="nota">Los informes DIMAR-CCCP (2006a y 2006b) no tienen paginación fija: se citan por sección, tabla y figura.</p>
+<p class="nota">Exner (1920, 1925) se cita a través de Paola y Voller (2005). La formulación de Bruun (1962) se toma de Dean y Dalrymple (2002) y de Cooper y Pilkey (2004). Las verificaciones de campo que discuten Cooper y Pilkey (Rosen, 1978; Dean, 1990; el informe SCOR, 1991; Hands, 1983) se citan a través de ellos. La celeridad de las ondas de fondo y el tiempo de formación del frente son derivaciones estándar hechas aquí, no tomadas de una fuente. En Dean y Dalrymple, la página impresa es la del PDF menos 14; en Cooper y Pilkey, la del PDF más 156; en Rosati et al., la del PDF más 70; en Hallermeier (1981), la del PDF más 252; en de Vriend, la del PDF más 725.</p>
+
+<div class="pie-mod"><a href="m12-estuarios-bocas.html">← 12 · Estuarios, bocas, deltas y manglares</a><a href="m14-numericos.html">14 · Ecuaciones y métodos numéricos →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-bruun canvas');
+  const ss = document.getElementById('br-s'), sa = document.getElementById('br-a'), sh = document.getElementById('br-h'), sb = document.getElementById('br-b');
+  function dibujar() {
+    const S = +ss.value, A = +sa.value, hs = +sh.value, B = +sb.value;
+    document.getElementById('br-s-v').textContent = S.toFixed(2);
+    document.getElementById('br-a-v').textContent = A.toFixed(3);
+    document.getElementById('br-h-v').textContent = hs.toFixed(1);
+    document.getElementById('br-b-v').textContent = B.toFixed(1);
+    const W = Math.pow(hs / A, 1.5), R = S * W / (hs + B);
+    const x0 = [], z0 = [], x1 = [], z1 = [];
+    const xmin = -R - 0.15 * W, xmax = 1.25 * W;
+    x0.push(xmin); z0.push(B); x0.push(0); z0.push(B);
+    for (let i = 0; i <= 200; i++) { const y = W * i / 200; x0.push(y); z0.push(-A * Math.pow(y, 2 / 3)); }
+    x0.push(xmax); z0.push(-hs);
+    x1.push(xmin); z1.push(B + S); x1.push(-R); z1.push(B + S);
+    for (let i = 0; i <= 200; i++) { const y = W * i / 200; x1.push(y - R); z1.push(S - A * Math.pow(y, 2 / 3)); }
+    x1.push(W - R); z1.push(S - hs); x1.push(xmax); z1.push(S - hs);
+    Curso.graf(cv, [
+      { x: x0, y: z0, nombre: 'perfil inicial' },
+      { x: x1, y: z1, nombre: 'perfil trasladado', color: 2, guiones: [6, 4] },
+      { x: [xmin, xmax], y: [0, 0], nombre: 'nivel inicial', color: 4, ancho: 0.6 },
+      { x: [xmin, xmax], y: [S, S], nombre: 'nivel nuevo', color: 3, ancho: 0.6, guiones: [2, 3] },
+    ], { xlim: [xmin, xmax], ylim: [-hs * 1.15, B + S + 1], xlab: 'distancia (m)', ylab: 'z (m)', aspecto: 0.48 });
+    document.getElementById('br-lect').textContent =
+      `W* = ${W.toFixed(0)} m · pendiente media ${((hs + B) / W).toFixed(4)} · R = ${R.toFixed(1)} m (${(R / S).toFixed(0)} veces el ascenso)`;
+  }
+  [ss, sa, sh, sb].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

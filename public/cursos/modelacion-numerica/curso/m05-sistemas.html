@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Sistemas algebraicos · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">05 · Sistemas algebraicos</div>
+  <ol>
+    <li><a href="#intro">Donde se va el tiempo</a></li>
+    <li><a href="#directos">Métodos directos y relleno</a></li>
+    <li><a href="#dispersas">Almacenar solo lo que no es cero</a></li>
+    <li><a href="#clasicos">Jacobi, Gauss-Seidel y SOR</a></li>
+    <li><a href="#parada">Cuándo detenerse</a></li>
+    <li><a href="#krylov">Gradiente conjugado, precondicionamiento y GMRES</a></li>
+    <li><a href="#newton">Sistemas no lineales: Newton</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 05</span><h1 id="intro">Sistemas algebraicos</h1></div>
+
+<p class="lead">Discretizar una ecuación elíptica, o dar un paso implícito en una parabólica, termina siempre en lo mismo: un sistema lineal \(A\mathbf{u} = \mathbf{f}\) con miles o millones de incógnitas, casi todos sus coeficientes nulos. En un modelo realista, resolver esos sistemas es lo que más tiempo consume. Este módulo compara las dos familias de métodos, los directos (eliminación gaussiana adaptada a matrices dispersas) y los iterativos (de Jacobi al gradiente conjugado y GMRES), explica qué controla la velocidad de cada uno y cómo saber cuándo detener una iteración. Cierra con el método de Newton para sistemas no lineales, que reduce cada iteración a un sistema lineal del mismo tipo.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Estimar el costo y la memoria de un método directo en una malla 2D, y explicar el relleno y el papel del reordenamiento.</li>
+  <li>Almacenar una matriz dispersa en formato CSR.</li>
+  <li>Implementar Jacobi, Gauss-Seidel y SOR, y predecir su número de iteraciones con el radio espectral.</li>
+  <li>Elegir un criterio de parada que no confunda un cambio pequeño entre iteraciones con un error pequeño.</li>
+  <li>Usar el gradiente conjugado, con y sin precondicionador, y GMRES para matrices no simétricas.</li>
+  <li>Resolver un sistema no lineal con Newton y reconocer su convergencia cuadrática.</li>
+</ul>
+<p>Prerrequisitos: <a href="m01-herramientas.html">módulo 01</a> (normas, autovalores, número de condición) y <a href="m04-diferencias-finitas.html">módulo 04</a> (laplaciano de cinco puntos, algoritmo de Thomas).</p>
+</div>
+
+<p>El problema de referencia de todo el módulo es la ecuación de Poisson \(-\nabla^2u = f\) en el cuadrado unitario, con \(u = 0\) en el borde, discretizada con el laplaciano de cinco puntos en una malla de \(m\times m\) puntos interiores. Hay \(N = m^2\) incógnitas, la matriz tiene a lo sumo cinco coeficientes no nulos por fila, y es simétrica y definida positiva.</p>
+
+<h2 id="directos">Métodos directos y relleno</h2>
+<p>La eliminación gaussiana de una matriz densa de \(N\times N\) cuesta \(O(N^3)\) operaciones y \(N^2\) posiciones de memoria. LeVeque (2007, sec. 3.7, p. 67) hace la cuenta para un problema de Poisson 3D de \(100\times100\times100\): \(N = 10^6\), \(N^3 = 10^{18}\) operaciones, más de tres años a \(10^{10}\) operaciones por segundo, y ocho terabytes solo para guardar la matriz. La salida es no tocar los ceros. Si las incógnitas se numeran fila por fila, la matriz de Poisson 2D es de banda, con ancho \(m\), y una eliminación de banda cuesta \(O(Nm^2) = O(m^4)\) (p. 68). Pero dentro de la banda la eliminación <em>rellena</em> posiciones que eran nulas, y los factores \(L\) y \(U\) son mucho menos dispersos que \(A\). Ferziger y otros (2020, sec. 5.3.1, p. 117) dan esta razón como el motivo principal para usar métodos iterativos.</p>
+<p>El relleno depende del orden de las incógnitas. Reordenamientos como la disección anidada reducen el costo a \(O(m^3)\) en 2D, que es lo mejor posible para un método de eliminación (LeVeque, 2007, p. 68). Los resolvedores dispersos modernos eligen el orden automáticamente. Para problemas muy particulares, como Poisson con coeficientes constantes en un rectángulo, hay métodos directos rápidos basados en la FFT, de costo \(O(m^2\log m)\) (p. 68).</p>
+
+<div class="py" data-titulo="el costo de los métodos directos y el relleno"><textarea>
+import numpy as np, time
+import scipy.sparse as sps, scipy.sparse.linalg as spl
+
+def poisson2d(m):
+    """Matriz de -∇² con cinco puntos en una malla m x m (Dirichlet nulo)."""
+    h = 1/(m + 1)
+    T = sps.diags([1.0, -2.0, 1.0], [-1, 0, 1], shape=(m, m))
+    I = sps.identity(m)
+    return (-(sps.kron(I, T) + sps.kron(T, I))/h**2).tocsc()
+
+np.linalg.solve(np.eye(10), np.ones(10))            # primera llamada, para no medir la carga de la biblioteca
+print("    m        N    no nulos de A   densa (s)   L+U, orden natural     L+U, reordenada (COLAMD)")
+for m in (25, 50, 100, 200):
+    A = poisson2d(m); N = m*m; b = np.ones(N)
+    if N <= 2500:
+        Ad = A.toarray(); t0 = time.perf_counter(); np.linalg.solve(Ad, b); td = f"{time.perf_counter() - t0:9.3f}"
+    else:
+        td = "        -"
+    fila = f"{m:5d}  {N:7d}   {A.nnz:10d}     {td}"
+    for orden in ("NATURAL", "COLAMD"):
+        t0 = time.perf_counter(); lu = spl.splu(A, permc_spec=orden); lu.solve(b); t = time.perf_counter() - t0
+        fila += f"   {lu.L.nnz + lu.U.nnz:10d} ({t:.3f} s)"
+    print(fila)
+print(f"\nmemoria de la matriz densa con m = 100: {(100**2)**2*8/1e6:.0f} MB;  de la dispersa: {poisson2d(100).nnz*12/1e6:.1f} MB")
+</textarea></div>
+<p>Con \(m = 200\) (40 000 incógnitas), la factorización con el orden natural tiene 16 millones de no nulos, unas 80 veces los de \(A\); el reordenamiento los baja a 3.5 millones y el tiempo a la séptima parte. Con el orden natural, el relleno crece como \(m^3\) (se multiplica por 8 al duplicar \(m\)), justo lo que predice la banda de ancho \(m\). La matriz densa con \(m = 100\) ocuparía 800 MB; la dispersa, 0.6 MB. Los tiempos dependen de la máquina; el relleno no.</p>
+
+<h2 id="dispersas">Almacenar solo lo que no es cero</h2>
+<p>El formato más usado para matrices dispersas generales es el <strong>CSR</strong> (compressed sparse row): tres vectores con los valores no nulos fila por fila, el índice de columna de cada uno, y la posición donde empieza cada fila (Saad, 2003, sec. 3.4, p. 85). El producto matriz-vector, la operación central de todos los métodos iterativos, recorre esos vectores una vez y cuesta \(O(\text{nnz})\) (sec. 3.5, p. 87). Para Poisson con coeficientes constantes ni siquiera hace falta guardar la matriz: basta con la fórmula de los cinco puntos (LeVeque, 2007, p. 71).</p>
+
+<div class="py" data-titulo="el formato CSR"><textarea>
+import numpy as np
+import scipy.sparse as sps
+
+T = sps.diags([1.0, -2.0, 1.0], [-1, 0, 1], shape=(2, 2)); I = sps.identity(2)
+A = (-(sps.kron(I, T) + sps.kron(T, I))).tocsr()       # Poisson con m = 2, sin el factor 1/h²
+A.eliminate_zeros()
+print(A.toarray())
+print("valores (data):          ", A.data)
+print("columnas (indices):      ", A.indices)
+print("inicio de fila (indptr): ", A.indptr)
+
+def matvec_csr(data, indices, indptr, x):
+    y = np.zeros(len(indptr) - 1)
+    for i in range(len(y)):
+        for k in range(indptr[i], indptr[i + 1]):
+            y[i] += data[k]*x[indices[k]]
+    return y
+x = np.array([1.0, 2.0, 3.0, 4.0])
+print("A x con el lazo CSR:", matvec_csr(A.data, A.indices, A.indptr, x), "  con scipy:", A @ x)
+</textarea></div>
+
+<h2 id="clasicos">Jacobi, Gauss-Seidel y SOR</h2>
+<p>La ecuación de cinco puntos dice que \(u_{ij}\) es el promedio de sus cuatro vecinos más un término de fuente (LeVeque, 2007, ec. 4.1, p. 69). Usar esa igualdad para actualizar \(u_{ij}\) con los valores de la iteración anterior es el método de <strong>Jacobi</strong> (ec. 4.2, p. 70); usar los valores nuevos en cuanto están disponibles es <strong>Gauss-Seidel</strong> (ec. 4.3). Ambos son casos de un esquema general: se separa \(A = M - N\) con \(M\) fácil de invertir y se itera \(M\mathbf{u}^{k+1} = N\mathbf{u}^k + \mathbf{f}\) (Ferziger y otros, 2020, ecs. 5.16-5.17, p. 117). El error cumple \(\mathbf{e}^{k+1} = M^{-1}N\mathbf{e}^k\) (ec. 5.22, p. 118), y la iteración converge si y solo si el <strong>radio espectral</strong> \(\rho\) de \(G = M^{-1}N\) es menor que 1. Si \(G\) es normal, el error se reduce exactamente en un factor \(\rho\) por iteración (LeVeque, 2007, ecs. 4.14-4.15, p. 74), y llevarlo a una fracción \(\epsilon\) toma unas \(k \approx \log\epsilon/\log\rho\) iteraciones (ec. 4.17, p. 75).</p>
+<p>Para Poisson, el radio espectral de Jacobi es \(\cos\pi h \approx 1 - \tfrac12\pi^2h^2\) (p. 74), y el de Gauss-Seidel su cuadrado, \(\approx 1 - \pi^2h^2\) (ec. 4.21, p. 76): ambos tienden a 1 al refinar, y el número de iteraciones crece como \(m^2\). La <strong>sobrerrelajación sucesiva</strong> (SOR) da un paso \(\omega\) veces más largo que el de Gauss-Seidel (ec. 4.22, p. 76). Con el valor óptimo \(\omega_{\mathrm{opt}} = 2/(1 + \sin\pi h)\), el radio espectral es \(\omega_{\mathrm{opt}} - 1 \approx 1 - 2\pi h\), y el número de iteraciones crece solo como \(m\) (p. 77). LeVeque advierte que la convergencia es muy sensible a \(\omega\), y que con \(\omega = 2\) SOR no converge.</p>
+<p>El bloque usa el orden "rojo-negro" (como un tablero de ajedrez: primero los puntos con \(i + j\) par, después los impares), que permite vectorizar Gauss-Seidel y SOR. Para Poisson, ese orden tiene los mismos radios espectrales que el lexicográfico (Saad, 2003, sec. 4.2.5, p. 112, trata los órdenes consistentes).</p>
+
+<div class="py" data-titulo="iteraciones de Jacobi, Gauss-Seidel y SOR"><textarea>
+import numpy as np
+import scipy.sparse as sps, scipy.sparse.linalg as spl
+
+def poisson2d(m):
+    h = 1/(m + 1); T = sps.diags([1.0, -2.0, 1.0], [-1, 0, 1], shape=(m, m)); I = sps.identity(m)
+    return (-(sps.kron(I, T) + sps.kron(T, I))/h**2).tocsc()
+
+def iterar(m, metodo, omega=1.0, reduccion=1e-8):
+    h = 1/(m + 1); x = np.linspace(h, 1 - h, m); X, Y = np.meshgrid(x, x, indexing="ij")
+    f = 2*np.pi**2*np.sin(np.pi*X)*np.sin(np.pi*Y)
+    ud = spl.spsolve(poisson2d(m), f.ravel()).reshape(m, m)     # solución exacta del sistema
+    U = np.zeros((m + 2, m + 2))
+    I, J = np.meshgrid(np.arange(m), np.arange(m), indexing="ij")
+    colores = ((I + J) % 2 == 0, (I + J) % 2 == 1)
+    e0 = np.max(abs(ud))
+    for k in range(1, 200000):
+        if metodo == "Jacobi":
+            U[1:-1, 1:-1] = 0.25*(U[:-2, 1:-1] + U[2:, 1:-1] + U[1:-1, :-2] + U[1:-1, 2:] + h*h*f)
+        else:                                                    # Gauss-Seidel (ω = 1) o SOR, rojo-negro
+            for c in colores:
+                gs = 0.25*(U[:-2, 1:-1] + U[2:, 1:-1] + U[1:-1, :-2] + U[1:-1, 2:] + h*h*f)
+                V = U[1:-1, 1:-1]; V[c] += omega*(gs[c] - V[c])
+        if np.max(abs(U[1:-1, 1:-1] - ud)) < reduccion*e0:
+            return k
+
+print("iteraciones para reducir el error en un factor 10^8 (observadas / predichas con ρ)")
+print("   m    Jacobi         Gauss-Seidel     SOR óptimo       ω_opt")
+for m in (15, 31, 63):
+    h = 1/(m + 1); rj = np.cos(np.pi*h); w = 2/(1 + np.sin(np.pi*h))
+    pred = lambda r: round(np.log(1e-8)/np.log(r))
+    print(f"{m:4d}   {iterar(m, 'Jacobi'):6d} / {pred(rj):5d}   {iterar(m, 'GS'):6d} / {pred(rj**2):5d}"
+          f"    {iterar(m, 'SOR', w):4d} / {pred(w - 1):4d}     {w:.4f}")
+</textarea></div>
+<p>Jacobi y Gauss-Seidel coinciden con la predicción casi a la unidad (950 contra 949, 15 284 contra 15 283), y Gauss-Seidel necesita exactamente la mitad de iteraciones que Jacobi. Al duplicar \(m\), las iteraciones se multiplican por cuatro. SOR con el \(\omega\) óptimo necesita 55, 110 y 220: se duplican al duplicar \(m\), y con \(m = 63\) son 70 veces menos que Jacobi. Las cifras de SOR superan en un 17 % la predicción porque su matriz de iteración no es normal, y el radio espectral describe solo el ritmo asintótico (LeVeque, 2007, p. 74).</p>
+
+<div class="demo" id="demo-sor">
+  <div class="t">Error de Jacobi, Gauss-Seidel y SOR en Poisson 2D (m = 31, orden rojo-negro)</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>ω de SOR <input type="range" id="ds-w" min="1" max="1.99" step="0.01" value="1.5"> <span id="ds-w-v"></span></label>
+  </div>
+  <div class="lect" id="ds-lect"></div>
+</div>
+
+<h2 id="parada">Cuándo detenerse</h2>
+<p>El criterio más común es detener la iteración cuando la diferencia entre dos iterados sucesivos es menor que una tolerancia (Ferziger y otros, 2020, sec. 5.7, p. 146). Es engañoso cuando \(\rho\) está cerca de 1, que es justamente el caso de las mallas finas: si el error se reduce un factor \(\lambda_1\) por iteración, la diferencia \(\delta^n\) entre iterados y el error \(\varepsilon^n\) están relacionados por</p>
+$$\varepsilon^n \approx \frac{\delta^n}{1 - \lambda_1}, \qquad \lambda_1 \approx \frac{\|\delta^n\|}{\|\delta^{n-1}\|}$$
+<p>(ecs. 5.86-5.89, p. 147). Con \(\lambda_1 = 0.995\), una diferencia de \(10^{-5}\) significa un error de \(2\times10^{-3}\). La estimación de \(\lambda_1\) se obtiene de los propios iterados. Además, no tiene sentido iterar mucho más allá del error de discretización: si el esquema es de segundo orden, basta con llevar el error de iteración a algo del orden de \(h^2\) (LeVeque, 2007, p. 75; Ferziger y otros, 2020, p. 117).</p>
+
+<div class="py" data-titulo="una diferencia pequeña no es un error pequeño"><textarea>
+import numpy as np
+import scipy.sparse as sps, scipy.sparse.linalg as spl
+
+m = 31; h = 1/(m + 1); x = np.linspace(h, 1 - h, m); X, Y = np.meshgrid(x, x, indexing="ij")
+u_exacta = np.sin(np.pi*X)*np.sin(np.pi*Y); f = 2*np.pi**2*u_exacta
+T = sps.diags([1.0, -2.0, 1.0], [-1, 0, 1], shape=(m, m)); I = sps.identity(m)
+A = (-(sps.kron(I, T) + sps.kron(T, I))/h**2).tocsc()
+ud = spl.spsolve(A, f.ravel()).reshape(m, m)
+
+U = np.zeros((m + 2, m + 2)); delta_ant = None
+for k in range(1, 20000):
+    Un = U.copy()
+    Un[1:-1, 1:-1] = 0.25*(U[:-2, 1:-1] + U[2:, 1:-1] + U[1:-1, :-2] + U[1:-1, 2:] + h*h*f)
+    delta = np.max(abs(Un - U)); U = Un
+    if delta < 1e-5:
+        break
+    delta_ant = delta
+lam = delta/delta_ant
+print(f"Jacobi se detiene en la iteración {k}: diferencia entre iterados = {delta:.1e}")
+print(f"error de iteración real   = {np.max(abs(U[1:-1, 1:-1] - ud)):.2e}")
+print(f"estimación δ/(1 - λ)      = {delta/(1 - lam):.2e}   (λ estimado = {lam:.6f}, cos πh = {np.cos(np.pi*h):.6f})")
+print(f"error de discretización   = {np.max(abs(ud - u_exacta)):.2e}")
+</textarea></div>
+<p>La iteración se detiene con una diferencia de \(10^{-5}\), pero el error de iteración es \(2.07\times10^{-3}\), más del doble del error de discretización (\(8.0\times10^{-4}\)): la solución no es tan buena como la malla permite. La estimación de Ferziger da \(2.08\times10^{-3}\), y el \(\lambda\) estimado coincide con \(\cos\pi h\) en ocho cifras.</p>
+
+<h2 id="krylov">Gradiente conjugado, precondicionamiento y GMRES</h2>
+<p>Si \(A\) es simétrica y definida positiva, resolver \(A\mathbf{u} = \mathbf{f}\) equivale a minimizar \(\phi(\mathbf{u}) = \tfrac12\mathbf{u}^TA\mathbf{u} - \mathbf{u}^T\mathbf{f}\), porque \(\nabla\phi = A\mathbf{u} - \mathbf{f}\) (LeVeque, 2007, ecs. 4.25-4.27, p. 78). El <strong>gradiente conjugado</strong> (CG) minimiza \(\phi\) a lo largo de direcciones \(A\)-conjugadas, de modo que cada paso no deshace lo ganado en los anteriores. Tras \(k\) pasos, la aproximación es la mejor posible, en la norma de \(A\), dentro del <strong>espacio de Krylov</strong> \(\mathcal{K}_k = \mathrm{span}(\mathbf{r}_0, A\mathbf{r}_0, \dots, A^{k-1}\mathbf{r}_0)\) (teorema 4.1, ec. 4.43, p. 88; ec. 4.50, p. 89). Cada iteración cuesta un producto matriz-vector y unos pocos productos escalares. El número de iteraciones depende del número de condición \(\kappa\): el error se reduce al menos como \(2\left(\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}\right)^k\), y hacen falta \(O(\sqrt\kappa)\) iteraciones (ecs. 4.59-4.60, p. 93). Para Poisson, \(\kappa = O(1/h^2)\), de modo que CG necesita \(O(m)\) iteraciones, como SOR óptimo, pero sin parámetros que ajustar.</p>
+<p><strong>Precondicionar</strong> es resolver un sistema equivalente con mejor condicionamiento, \(M^{-1}A\mathbf{u} = M^{-1}\mathbf{f}\), con \(M \approx A\) y fácil de invertir (Saad, 2003, sec. 9.2, p. 246). Dos opciones clásicas: la factorización de Cholesky incompleta, que conserva solo los no nulos en las posiciones de \(A\) (LeVeque, 2007, sec. 4.3.6, p. 96), y SSOR, una pasada de SOR hacia adelante y otra hacia atrás (Saad, 2003, sec. 10.2, p. 266). El bloque usa SSOR con el \(\omega\) óptimo, que es simétrica y definida positiva, como exige CG.</p>
+<p>Si \(A\) no es simétrica, como ocurre en cuanto hay advección, CG no sirve. <strong>GMRES</strong> minimiza la norma del residuo en el espacio de Krylov, construyendo una base ortonormal con el proceso de Arnoldi (LeVeque, 2007, sec. 4.4, pp. 96-97; Saad, 2003, sec. 6.5.1, p. 158). Como guarda toda la base, en la práctica se reinicia cada cierto número de pasos. BiCGSTAB es una alternativa con memoria fija (Saad, 2003, sec. 7.4.2, p. 217). Ferziger y otros (2020, sec. 5.3.7, p. 134) presentan además los métodos multimalla, que resuelven Poisson en un número de iteraciones independiente de \(m\); se mencionan aquí y se usan como caja negra en los módulos 13 y 19.</p>
+
+<div class="py" data-titulo="práctica: costo frente al tamaño de la malla"><textarea>
+import numpy as np, time
+import scipy.sparse as sps, scipy.sparse.linalg as spl
+
+def poisson2d(m):
+    h = 1/(m + 1); T = sps.diags([1.0, -2.0, 1.0], [-1, 0, 1], shape=(m, m)); I = sps.identity(m)
+    return (-(sps.kron(I, T) + sps.kron(T, I))/h**2).tocsr(), h
+
+class Contador:
+    def __init__(self): self.n = 0
+    def __call__(self, *args): self.n += 1
+
+print("Poisson con f = 1, tolerancia relativa 1e-8")
+print("    m        N    directo (s)    CG: it   (s)     CG+SSOR: it   (s)    κ(A)")
+for m in (32, 64, 128, 256):
+    A, h = poisson2d(m); b = np.ones(m*m)
+    t0 = time.perf_counter(); xd = spl.spsolve(A.tocsc(), b); td = time.perf_counter() - t0
+    c = Contador(); t0 = time.perf_counter(); xc, _ = spl.cg(A, b, rtol=1e-8, callback=c); tc = time.perf_counter() - t0
+    w = 2/(1 + np.sin(np.pi*h)); d = A.diagonal()
+    Lw = (sps.diags(d) + w*sps.tril(A, -1)).tocsr(); Uw = (sps.diags(d) + w*sps.triu(A, 1)).tocsr()
+    ssor = lambda r: w*(2 - w)*spl.spsolve_triangular(Uw, d*spl.spsolve_triangular(Lw, r, lower=True), lower=False)
+    c2 = Contador(); t0 = time.perf_counter()
+    xp, _ = spl.cg(A, b, rtol=1e-8, M=spl.LinearOperator(A.shape, ssor), callback=c2); tp = time.perf_counter() - t0
+    kappa = (np.cos(np.pi*h/2)/np.sin(np.pi*h/2))**2
+    assert np.allclose(xc, xd, rtol=1e-6) and np.allclose(xp, xd, rtol=1e-6)
+    print(f"{m:5d}  {m*m:7d}    {td:8.3f}     {c.n:6d}  {tc:6.3f}      {c2.n:6d}  {tp:6.3f}   {kappa:8.0f}")
+</textarea></div>
+<p>CG necesita 59, 119, 239 y 470 iteraciones: el doble cada vez que \(m\) se duplica, porque \(\sqrt\kappa\) crece como \(m\). Con SSOR, 23, 34, 49 y 71: crecen como \(\sqrt m\), porque el precondicionador reduce el número de condición de \(O(m^2)\) a \(O(m)\). En 2D y con estos tamaños, el resolvedor directo reordenado es el más rápido de los tres; los iterativos ganan en 3D, donde el relleno de la factorización crece mucho más, y en cuanto la memoria es el límite. Los tiempos dependen de la máquina y de la implementación (aquí, las sustituciones triangulares de SSOR son lentas); el número de iteraciones no.</p>
+
+<div class="py" data-titulo="GMRES y BiCGSTAB con advección-difusión"><textarea>
+import numpy as np
+import scipy.sparse as sps, scipy.sparse.linalg as spl
+
+class Contador:
+    def __init__(self): self.n = 0
+    def __call__(self, *args): self.n += 1
+
+m = 64; h = 1/(m + 1)
+T = sps.diags([1.0, -2.0, 1.0], [-1, 0, 1], shape=(m, m)); I = sps.identity(m)
+C = sps.diags([-1.0, 1.0], [-1, 1], shape=(m, m))/(2*h)              # ∂x centrada
+print("-∇²u + a ∂u/∂x = 1, m = 64: iteraciones y residuo relativo final")
+print("   a     CG               GMRES(20)          BiCGSTAB")
+for a in (1, 10, 50):
+    A = (-(sps.kron(I, T) + sps.kron(T, I))/h**2 + a*sps.kron(C, I)).tocsr(); b = np.ones(m*m)
+    fila = f"{a:4d}"
+    for nombre in ("cg", "gmres", "bicgstab"):
+        c = Contador()
+        if nombre == "cg":
+            x, info = spl.cg(A, b, rtol=1e-8, callback=c, maxiter=3000)
+        elif nombre == "gmres":
+            x, info = spl.gmres(A, b, rtol=1e-8, restart=20, callback=c, callback_type="pr_norm", maxiter=3000)
+        else:
+            x, info = spl.bicgstab(A, b, rtol=1e-8, callback=c, maxiter=3000)
+        fila += f"   {c.n:5d}  {np.linalg.norm(A @ x - b)/np.linalg.norm(b):.1e}"
+    print(fila)
+</textarea></div>
+<p>Con \(a = 1\) la matriz es casi simétrica y CG todavía converge. Con \(a = 10\) y \(a = 50\) llega al máximo de 3000 iteraciones con un residuo mayor que el inicial: CG no es aplicable. GMRES(20) y BiCGSTAB convergen en todos los casos. En GMRES, cada "iteración" contada es un paso interno de Arnoldi.</p>
+
+<div class="quiz">
+  <div class="q">Se refina una malla 2D de Poisson de m = 100 a m = 200. Sin precondicionador, ¿cuánto aumenta aproximadamente el número de iteraciones de CG?</div>
+  <button data-fb="Eso valdría para Jacobi o Gauss-Seidel, que dependen de κ y no de √κ.">4 veces</button>
+  <button data-ok data-fb="κ crece como m², y CG necesita O(√κ) = O(m) iteraciones.">2 veces</button>
+  <button data-fb="Solo los métodos multimalla tienen un número de iteraciones independiente de la malla.">no cambia</button>
+</div>
+
+<h2 id="newton">Sistemas no lineales: Newton</h2>
+<p>Una ecuación no lineal discretizada da un sistema \(\mathbf{G}(\mathbf{u}) = 0\). El método de Newton lo linealiza alrededor del iterado actual, \(J(\mathbf{u}^k)\,\boldsymbol{\delta} = -\mathbf{G}(\mathbf{u}^k)\), \(\mathbf{u}^{k+1} = \mathbf{u}^k + \boldsymbol{\delta}\), donde \(J\) es la matriz jacobiana. Ya se usó en el módulo 02 para el péndulo (LeVeque, 2007, sec. 2.16). En varias dimensiones, cada iteración es un sistema lineal grande y disperso con la misma estructura que el de Poisson, que se resuelve con los métodos anteriores (sec. 3.6, p. 66). Newton converge cuadráticamente, el número de cifras correctas se duplica en cada iteración, pero solo si el punto de partida es bueno; lejos de la solución puede divergir (Ferziger y otros, 2020, sec. 5.5, pp. 142-143).</p>
+<p>El bloque resuelve \(-\nabla^2u + u^3 = f\), con \(f\) elegida para que la solución sea \(\sin\pi x\,\sin\pi y\). La jacobiana es la matriz de Poisson más la diagonal \(3u_{ij}^2\).</p>
+
+<div class="py" data-titulo="Newton para un problema de Poisson no lineal"><textarea>
+import numpy as np
+import scipy.sparse as sps, scipy.sparse.linalg as spl
+
+m = 31; h = 1/(m + 1); x = np.linspace(h, 1 - h, m); X, Y = np.meshgrid(x, x, indexing="ij")
+T = sps.diags([1.0, -2.0, 1.0], [-1, 0, 1], shape=(m, m)); I = sps.identity(m)
+A = (-(sps.kron(I, T) + sps.kron(T, I))/h**2).tocsr()
+u_exacta = (np.sin(np.pi*X)*np.sin(np.pi*Y)).ravel()
+f = 2*np.pi**2*u_exacta + u_exacta**3
+
+u = np.zeros(m*m)
+print(" k    ‖δ‖∞         ‖G(u)‖∞")
+for k in range(6):
+    G = A @ u + u**3 - f
+    J = A + sps.diags(3*u**2)
+    delta = spl.spsolve(J.tocsc(), -G)
+    u = u + delta
+    print(f"{k:2d}   {np.max(abs(delta)):.3e}    {np.max(abs(G)):.3e}")
+print(f"error respecto de la solución exacta: {np.max(abs(u - u_exacta)):.2e}  (error de discretización)")
+</textarea></div>
+<p>Las correcciones bajan de \(3.3\times10^{-2}\) a \(8.6\times10^{-5}\), \(5.5\times10^{-10}\) y \(10^{-15}\): el exponente se duplica en cada paso. Después de cuatro iteraciones lo único que queda es el error de discretización, \(7.3\times10^{-4}\).</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Iteraciones y costo de Jacobi</span>
+<p>Usando \(\rho_J \approx 1 - \tfrac12\pi^2h^2\) y que basta con reducir el error hasta \(O(h^2)\), muestra que Jacobi necesita \(O(m^2\log m)\) iteraciones en una malla de \(m\times m\), y que su costo total es \(O(m^4\log m)\). ¿Qué cambia con SOR óptimo?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(\epsilon = Ch^2\), \(k = \log\epsilon/\log\rho \approx (\log C + 2\log h)/(-\tfrac12\pi^2h^2) = O(h^{-2}\log h^{-1}) = O(m^2\log m)\) (LeVeque, 2007, ecs. 4.18-4.19, p. 75). Cada iteración cuesta \(O(m^2)\), y el total es \(O(m^4\log m)\), peor que una eliminación de banda. Con SOR óptimo, \(\log\rho \approx -2\pi h\) y \(k = O(m\log m)\) (p. 77): el costo total baja a \(O(m^3\log m)\), comparable a la disección anidada.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · ¿Por qué ω = 2 no converge?</span>
+<p>Calcula el radio espectral de la matriz de iteración de SOR para la matriz de Poisson 1D con \(m = 20\) en función de \(\omega\), entre 0.1 y 2.1. ¿Dónde está el mínimo? ¿Qué pasa en \(\omega \ge 2\)?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 2"><textarea>
+import numpy as np
+m = 20; h = 1/(m + 1)
+A = (np.diag(2*np.ones(m)) - np.diag(np.ones(m - 1), 1) - np.diag(np.ones(m - 1), -1))
+D = np.diag(np.diag(A)); L = -np.tril(A, -1); U = -np.triu(A, 1)
+def rho(w):
+    G = np.linalg.solve(D - w*L, (1 - w)*D + w*U)
+    return max(abs(np.linalg.eigvals(G)))
+ws = np.arange(0.1, 2.11, 0.01); rs = [rho(w) for w in ws]
+print(f"mínimo en ω = {ws[np.argmin(rs)]:.2f} con ρ = {min(rs):.4f};  fórmula: ω_opt = {2/(1 + np.sin(np.pi*h)):.4f}, ρ = {2/(1 + np.sin(np.pi*h)) - 1:.4f}")
+for w in (1.0, 1.5, 1.9, 2.0, 2.05):
+    print(f"ω = {w:4.2f}:  ρ = {rho(w):.4f}")
+</textarea></div>
+<p>Con una resolución de 0.01 en \(\omega\), el mínimo cae junto al valor de la fórmula. Para \(\omega \gt \omega_{\mathrm{opt}}\), los autovalores son complejos con módulo exactamente \(\omega - 1\), de modo que \(\rho \ge 1\) para \(\omega \ge 2\): SOR deja de converger. El teorema de Ostrowski que cita LeVeque (2007, p. 76) asegura la convergencia para matrices simétricas definidas positivas si y solo si \(0 \lt \omega \lt 2\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Difusión implícita 2D en cada paso</span>
+<p>En el módulo 04, Crank-Nicolson en 2D pide resolver \((I - \tfrac{\Delta t}{2}\nabla_h^2)\mathbf{U}^{n+1} = \mathbf{r}\) en cada paso. LeVeque (2007, p. 196) observa que esta matriz tiene un número de condición \(O(\Delta t/h^2)\), menor que el \(O(1/h^2)\) de Poisson, y que la solución del paso anterior es un buen punto de partida para un método iterativo. Para \(m = 128\), compara el número de iteraciones de CG para Poisson y para la matriz de Crank-Nicolson con \(\Delta t = h\), \(h/10\) y \(h/100\), partiendo de cero y de \(\mathbf{U}^n\).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+import scipy.sparse as sps, scipy.sparse.linalg as spl
+class Contador:
+    def __init__(self): self.n = 0
+    def __call__(self, *args): self.n += 1
+m = 128; h = 1/(m + 1)
+T = sps.diags([1.0, -2.0, 1.0], [-1, 0, 1], shape=(m, m)); I = sps.identity(m)
+L = ((sps.kron(I, T) + sps.kron(T, I))/h**2).tocsr(); Id = sps.identity(m*m)
+x = np.linspace(h, 1 - h, m); X, Y = np.meshgrid(x, x, indexing="ij")
+Un = (16*X*(1 - X)*Y*(1 - Y)*np.exp(X - Y)).ravel()        # un estado cualquiera, no un modo propio
+c = Contador(); spl.cg(-L, np.ones(m*m), rtol=1e-8, callback=c)
+print(f"Poisson: {c.n} iteraciones, κ ≈ {(np.cos(np.pi*h/2)/np.sin(np.pi*h/2))**2:.0f}")
+print("   Δt        κ aprox.   desde cero   desde U^n")
+for dt in (h, h/10, h/100):
+    A = (Id - dt/2*L).tocsr(); r = (Id + dt/2*L) @ Un
+    c0 = Contador(); spl.cg(A, r, rtol=1e-8, callback=c0)
+    c1 = Contador(); spl.cg(A, r, x0=Un, rtol=1e-8, callback=c1)
+    kappa = (1 + dt/2*8/h**2)/(1 + dt/2*2*np.pi**2)
+    print(f"{dt:.2e}   {kappa:7.0f}      {c0.n:5d}        {c1.n:5d}")
+</textarea></div>
+<p>Poisson necesita 239 iteraciones. Crank-Nicolson con \(\Delta t = h\), 171; con \(h/10\), 49; con \(h/100\), 11: el número de iteraciones sigue a \(\sqrt\kappa\), que baja con el paso. Partir de \(\mathbf{U}^n\) no ahorra iteraciones aquí, porque el criterio de parada es relativo al lado derecho y exige reducir el residuo en un factor \(10^{-8}\) cualquiera sea el punto de partida. La ventaja del buen punto de partida aparece cuando la tolerancia se fija en términos absolutos, del orden del error de truncamiento, como se recomendó en la sección sobre criterios de parada.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Ferziger, J. H., Perić, M. y Street, R. L. (2020). <em>Computational Methods for Fluid Dynamics</em>, 4.ª ed. Springer, Cham. Cap. 5.</li>
+  <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations</em>. SIAM, Filadelfia. Caps. 3 y 4.</li>
+  <li>Saad, Y. (2003). <em>Iterative Methods for Sparse Linear Systems</em>, 2.ª ed. SIAM, Filadelfia. Caps. 3, 4, 6, 7, 9 y 10.</li>
+</ul>
+<p class="nota">El orden rojo-negro y el precondicionador SSOR se implementan aquí de forma directa; los resultados de iteraciones se comparan con las fórmulas de radio espectral y número de condición citadas.</p>
+
+<div class="pie-mod"><a href="m04-diferencias-finitas.html">← 04 · Diferencias finitas</a><a href="m06-estabilidad.html">06 · Consistencia, estabilidad, convergencia y error →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-sor canvas');
+  const sw = document.getElementById('ds-w');
+  const m = 31, h = 1 / (m + 1), M = m + 2, IT = 400;
+  const f = new Float64Array(M * M), ud = new Float64Array(M * M);
+  const lam = 2 * (2 - 2 * Math.cos(Math.PI * h)) / (h * h);      // autovalor discreto del modo (1,1)
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= m; j++) {
+    const v = Math.sin(Math.PI * i * h) * Math.sin(Math.PI * j * h);
+    f[i * M + j] = 2 * Math.PI * Math.PI * v; ud[i * M + j] = 2 * Math.PI * Math.PI * v / lam;   // solución exacta del sistema
+  }
+  const e0 = 2 * Math.PI * Math.PI / lam;
+  function correr(metodo, w) {
+    const U = new Float64Array(M * M), Un = new Float64Array(M * M), err = [];
+    for (let k = 0; k < IT; k++) {
+      if (metodo === 'J') {
+        for (let i = 1; i <= m; i++) for (let j = 1; j <= m; j++)
+          Un[i * M + j] = 0.25 * (U[(i - 1) * M + j] + U[(i + 1) * M + j] + U[i * M + j - 1] + U[i * M + j + 1] + h * h * f[i * M + j]);
+        U.set(Un);
+      } else {
+        for (let c = 0; c < 2; c++) for (let i = 1; i <= m; i++) for (let j = 1; j <= m; j++) {
+          if ((i + j) % 2 !== c) continue;
+          const gs = 0.25 * (U[(i - 1) * M + j] + U[(i + 1) * M + j] + U[i * M + j - 1] + U[i * M + j + 1] + h * h * f[i * M + j]);
+          U[i * M + j] += w * (gs - U[i * M + j]);
+        }
+      }
+      let e = 0;
+      for (let q = 0; q < M * M; q++) e = Math.max(e, Math.abs(U[q] - ud[q]));
+      err.push(Math.max(e / e0, 1e-16));
+    }
+    return err;
+  }
+  const ks = Array.from({ length: IT }, (_, k) => k + 1);
+  const eJ = correr('J', 1), eG = correr('S', 1);
+  function dibujar() {
+    const w = +sw.value, eS = correr('S', w), wopt = 2 / (1 + Math.sin(Math.PI * h));
+    document.getElementById('ds-w-v').textContent = w.toFixed(2);
+    Curso.graf(cv, [
+      { x: ks, y: eJ, nombre: 'Jacobi', color: 2 },
+      { x: ks, y: eG, nombre: 'Gauss-Seidel', color: 1 },
+      { x: ks, y: eS, nombre: 'SOR ω = ' + w.toFixed(2), color: 0, ancho: 2.5 },
+    ], { xlim: [0, IT], ylim: [1e-12, 2], logy: true, xlab: 'iteración', ylab: 'error relativo', aspecto: 0.46 });
+    const k6 = eS.findIndex((e) => e < 1e-6);
+    document.getElementById('ds-lect').textContent = `SOR con ω = ${w.toFixed(2)}: ` + (k6 >= 0 ? `error < 10⁻⁶ en ${k6 + 1} iteraciones` : `error > 10⁻⁶ tras ${IT} iteraciones`) + `   ·   ω óptimo = ${wopt.toFixed(3)}`;
+  }
+  sw.addEventListener('input', dibujar);
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

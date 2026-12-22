@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · Formas de fondo y rugosidad · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">07 · Formas de fondo y rugosidad</div>
+  <ol>
+    <li><a href="#intro">Un fondo que no se queda plano</a></li>
+    <li><a href="#regimenes">Regímenes de flujo</a></li>
+    <li><a href="#diagramas">Diagramas de existencia</a></li>
+    <li><a href="#dunas">Dunas: altura, longitud y migración</a></li>
+    <li><a href="#rizos-corriente">Rizos de corriente</a></li>
+    <li><a href="#rizos-oleaje">Rizos de oleaje</a></li>
+    <li><a href="#rugosidad">Rugosidad de grano y de forma</a></li>
+    <li><a href="#ondulado">El flujo sobre un fondo ondulado</a></li>
+    <li><a href="#marea">Formas de fondo en el mar</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 07</span><h1 id="intro">Formas de fondo y rugosidad</h1></div>
+
+<p class="lead">Un lecho de arena casi nunca se queda plano cuando el agua lo mueve. Se arruga en <strong>rizos</strong> de centímetros, crece en <strong>dunas</strong> de metros, se alisa cuando el flujo es muy fuerte y forma <strong>antidunas</strong> cuando el flujo se acerca al régimen crítico. Esas formas cambian el transporte de tres maneras: frenan el flujo con una resistencia de forma que puede superar varias veces a la fricción de los granos, levantan sedimento a la columna de agua con los vórtices que se desprenden de sus crestas, y transportan arena ellas mismas al migrar. Este módulo enseña a predecir qué forma aparece, de qué tamaño, y cuánta rugosidad aporta: el dato que faltaba en los módulos 05 y 06.</p>
+
+<div class="caja"><span class="t">Para qué se usa</span>
+<p>Casi todos los cálculos de los módulos anteriores necesitan dos números que dependen de las formas de fondo: la <strong>rugosidad total</strong> \(k_s\), que fija la relación entre velocidad media y esfuerzo (y con ella el nivel del agua en un río o la fricción de la marea en un estuario), y la <strong>altura de las formas</strong> \(\Delta\), que el método de van Rijn usa como nivel de referencia de la suspensión (\(z_a = \Delta/2\), módulo 06). Y para el transporte se necesita el esfuerzo de <em>piel</em> \(\tau_{0s}\), la parte del esfuerzo total que actúa sobre los granos (módulo 05).</p>
+</div>
+
+<div class="caja"><span class="t">Historia · Gilbert nombra las formas</span>
+<p>En los experimentos que hizo entre 1907 y 1909 en un laboratorio de la Universidad de California en Berkeley, G. K. Gilbert describió las formas del lecho como "modos de tracción". Llamó <em>dunas</em> a las ondas de arena que avanzan con la corriente, porque se mueven como un médano bajo el viento. Observó que crecen con el caudal y, sobre todo, con la profundidad (Gilbert, 1914, p. 31). A las formas que remontan la corriente, erosionándose aguas abajo y depositándose aguas arriba, las llamó <em>antidunas</em>, "porque contrastan con las dunas en su dirección de movimiento" (p. 31), y notó que van acompañadas de ondas en la superficie del agua de la misma longitud. Entre ambas describió una "fase lisa" de lecho plano con transporte intenso (p. 33). En la p. 32 cita además la descripción de Murphy de cómo avanza una duna: los granos suben por la cara suave, caen por la cresta y quedan enterrados hasta que la duna pasa de nuevo sobre ellos. La terminología de rizos, dunas, lecho plano y antidunas sigue siendo, en lo esencial, la suya.</p>
+</div>
+
+<h2 id="regimenes">Regímenes de flujo</h2>
+<p>En un canal de arena, al aumentar la velocidad aparece una secuencia que se agrupa en tres regímenes (van Rijn, 1984c, p. 1735):</p>
+<ol>
+<li><strong>Régimen inferior:</strong> lecho plano sin movimiento, rizos y dunas. La resistencia es alta porque domina la de forma.</li>
+<li><strong>Régimen de transición:</strong> las dunas se "lavan": pierden altura y se alargan.</li>
+<li><strong>Régimen superior:</strong> lecho plano con transporte intenso y antidunas. La resistencia cae a la de grano.</li>
+</ol>
+<p>Hay dos familias de criterios para distinguirlos. Unos usan el número de Froude, \(Fr = U/\sqrt{gh}\); otros, un parámetro de transporte y uno de tamaño de grano. Van Rijn argumenta que en los regímenes inferior y de transición el Froude no es el control: la transición a dunas lavadas ocurre con \(Fr \approx 0.6\) en los canales de laboratorio, pero con \(Fr \approx 0.2\)-\(0.3\) en el río Missouri, y el transporte en ese régimen no depende de \(Fr\) (p. 1735). El Froude solo manda en las antidunas, que son un fenómeno de superficie libre: su longitud es la de la onda en la superficie. Southard y Boguchwal (1990, p. 669) ponen el límite inferior del campo de antidunas en la franja \(0.84 \lt Fr \lt 1.0\), y concluyen que las antidunas se forman cuando el Froude se acerca a 1, sea cual sea la forma de fondo previa.</p>
+<p>Una consecuencia incómoda: como la resistencia baja bruscamente al lavarse las dunas, a un mismo esfuerzo total pueden corresponder dos estados del lecho, uno con dunas y velocidad baja y otro plano con velocidad alta. Por eso Southard y Boguchwal prefieren describir el estado del lecho con la velocidad media y la profundidad en lugar del esfuerzo: con \(U\) y \(h\) la correspondencia es única (p. 659).</p>
+
+<h2 id="diagramas">Diagramas de existencia</h2>
+<p>Southard y Boguchwal (1990) reunieron 1950 corridas de 39 estudios de laboratorio y las ordenaron en un diagrama tridimensional con tres variables adimensionales que separan profundidad, velocidad y tamaño de grano (ecs. 1, p. 660):</p>
+$$d^\circ = h\left(\frac{\rho\gamma'}{\mu^2}\right)^{1/3}, \qquad U^\circ = U\left(\frac{\rho^2}{\mu\gamma'}\right)^{1/3}, \qquad D^\circ = D\left(\frac{\rho\gamma'}{\mu^2}\right)^{1/3},$$
+<p>con \(\gamma' = (\rho_s - \rho)g\) el peso sumergido por unidad de volumen. \(D^\circ\) es el mismo \(D_*\) del módulo 01. Como la viscosidad cambia con la temperatura, un mismo flujo real cae en puntos distintos del diagrama según la temperatura del agua; para presentarlo con unidades físicas, lo "estandarizaron" a 10 °C: cada corrida se traduce a la profundidad, velocidad y tamaño que tendría un flujo dinámicamente equivalente en agua a 10 °C (ecs. 2-3, pp. 660-662). Por eso los límites que dan en milímetros valen para agua a 10 °C, y se desplazan con agua más caliente.</p>
+<p>Lo que el diagrama muestra con claridad (pp. 669-670):</p>
+<ul>
+<li>Hay un <strong>tamaño mínimo para las dunas</strong>, entre 0.15 y 0.20 mm: en arenas más finas, al aumentar la velocidad los rizos pasan directamente al lecho plano superior, sin dunas.</li>
+<li>Hay un <strong>tamaño máximo para los rizos</strong>, del orden de 0.8 mm: en arenas más gruesas, el primer estado con movimiento es un lecho plano del régimen inferior, y luego dunas. Soulsby (1997, p. 115) da el mismo límite de 0.8 mm.</li>
+<li>Los límites se cruzan en dos puntos triples: rizos, dunas y lecho plano superior en unos 0.2 mm; rizos, dunas y lecho plano inferior en unos 0.8 mm.</li>
+</ul>
+<p>Van Rijn (1984c) construyó un diagrama más simple, pensado para ríos, con su parámetro de grano \(D_*\) y el <strong>parámetro de transporte</strong> \(T\) del módulo 05 (ecs. 6-7, p. 1734):</p>
+$$T = \frac{u_*'^2 - u_{*,cr}^2}{u_{*,cr}^2}, \qquad u_*' = \frac{\sqrt g\,\bar u}{C'}, \qquad C' = 18\log\!\left(\frac{12R_b}{3D_{90}}\right),$$
+<p>donde \(u_*'\) es la velocidad de corte de grano, calculada con un coeficiente de Chézy que solo ve la rugosidad de los granos, y \(R_b\) el radio hidráulico del lecho. \(T\) mide cuánto excede el esfuerzo de piel al crítico. Su clasificación, ajustada con datos de canal y de campo, es (fig. 1, p. 1736):</p>
+<ul>
+<li>\(T \lt 15\): dunas. Si además \(D_* \lt 10\) (granos menores que unos 0.45 mm) y \(T \lt 3\), lo que se forma son rizos.</li>
+<li>\(15 \lt T \lt 25\): transición, con dunas lavadas.</li>
+<li>\(T \gt 25\): lecho plano superior. Las antidunas no se consideran.</li>
+</ul>
+<p>La idea física detrás de \(T\) es que las dunas se lavan cuando la velocidad de corte de grano, que es la que actúa en la cara de barlovento, empieza a poner los granos directamente en suspensión (p. 1736). Los dos diagramas no coinciden en los detalles: Southard y Boguchwal usan solo datos de laboratorio y las tres variables completas; van Rijn sacrifica la profundidad a cambio de incluir datos de ríos grandes.</p>
+
+<h2 id="dunas">Dunas: altura, longitud y migración</h2>
+<p>Van Rijn supuso que el tamaño de las dunas lo controla la carga de fondo, y buscó la altura \(\Delta\) y la longitud \(\lambda\) como funciones de \(D_{50}/h\) y \(T\). Con 84 experimentos de canal (granos de 190 a 2300 µm) y 22 datos de campo, con granos de 490 a 3600 µm, de ríos de Holanda, el Paraná, el Mississippi y canales japoneses (p. 1737), obtuvo (ecs. 14-16, pp. 1738-1739):</p>
+$$\frac{\Delta}{h} = 0.11\left(\frac{D_{50}}{h}\right)^{0.3}\left(1 - e^{-0.5T}\right)(25 - T), \qquad \frac{\Delta}{\lambda} = 0.015\left(\frac{D_{50}}{h}\right)^{0.3}\left(1 - e^{-0.5T}\right)(25 - T), \qquad \lambda = 7.3\,h,$$
+<p>válidas para \(0 \lt T \lt 25\); fuera de ese rango el lecho se supone plano. Las dos primeras tienen un máximo hacia \(T = 5\), con un error de un factor 2 (figs. 2 y 3). La longitud depende solo de la profundidad: Yalin había deducido teóricamente \(\lambda = 2\pi h\), muy cerca de \(7.3h\) (citado por van Rijn, 1984c, p. 1739). Al aumentar el flujo, la duna pierde altura pero no longitud, y por eso se "lava".</p>
+<p>Lo novedoso respecto de los métodos anteriores es justamente esa caída: en la comparación de van Rijn para arena de 0.6 mm, solo su método y el de Fredsøe predicen que la altura de la duna baja al crecer la velocidad; los de Tsubaki y Shinohara, Yalin, y Ranga Raju y Soni dan alturas crecientes o constantes (fig. 4, p. 1740). Soulsby recoge el método de van Rijn como el recomendado, por estar calibrado con el conjunto de datos más grande, junto con el de Yalin (ecs. 82-83, pp. 116-117):</p>
+$$\Delta_s = \frac{h}{6}\left(1 - \frac{\tau_{cr}}{\tau_{0s}}\right), \qquad \lambda_s = 2\pi h \qquad (\tau_{cr} \lt \tau_{0s} \lt 17.6\,\tau_{cr}) \qquad \text{(Yalin)}.$$
+<p>Un detalle práctico: van Rijn calcula el esfuerzo de piel con \(k_s = 3D_{90}\), lo que da un valor algo mayor que con \(k_s = 2.5D_{50}\) (Soulsby, 1997, p. 117). Y la temperatura importa: en el Missouri, un descenso de la temperatura del agua de 25 °C a 5 °C, que reduce \(D_*\) en un 30 %, cambió el lecho de dunas a casi plano sin que cambiaran el caudal, la pendiente ni el grano (van Rijn, 1984c, p. 1738).</p>
+
+<div class="demo" id="demo-dunas">
+  <div class="t">Formas de fondo y rugosidad según van Rijn (1984c)</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>U (m/s) <input type="range" id="fd-u" min="0.1" max="2.5" step="0.01" value="0.8"> <span id="fd-u-v"></span></label>
+    <label>h (m) <input type="range" id="fd-h" min="-0.5" max="1.4" step="0.01" value="0.7"> <span id="fd-h-v"></span></label>
+    <label>D<sub>50</sub> (mm) <input type="range" id="fd-d" min="-1" max="0.3" step="0.01" value="-0.4"> <span id="fd-d-v"></span></label>
+  </div>
+  <div class="lect" id="fd-lect"></div>
+</div>
+<p class="nota">Cuarzo en agua dulce a 20 °C, con \(D_{90} = 1.5\,D_{50}\), \(R_b = h\) y el umbral de movimiento de Soulsby (1997, ec. 77). Las curvas muestran, en función de la velocidad media, la altura relativa de las formas \(\Delta/h\) (ec. 14) y el coeficiente de Chézy total dividido por 100 (ecs. 20-21); el punto marca la velocidad elegida. Las antidunas no están en el método; la lectura avisa cuando \(Fr \gt 0.84\).</p>
+
+<p><strong>La migración transporta arena.</strong> Si todos los granos que se mueven suben por la cara de barlovento, caen por la de sotavento y quedan en reposo en el seno, la carga de fondo es el volumen de la duna que pasa por unidad de tiempo (van Rijn, 1984c, ec. 9, p. 1737; Soulsby, 1997, ec. 84, p. 118):</p>
+$$q_b = \alpha_m\,\Delta\,V_{mig},$$
+<p>donde \(V_{mig}\) es la velocidad de migración y \(\alpha_m\) combina la porosidad y la forma: para un triángulo con porosidad 0.40, \(\alpha_m = 0.60\times0.5 = 0.30\). Los valores observados van de 0.22 a 0.37, y Soulsby recomienda 0.32 si no se conocen la forma ni la porosidad. El método subestima el transporte hasta en un factor 2, porque muchos granos no se detienen en el seno: siguen rodando o pasan a suspensión (pp. 118-119). Aun así es una de las pocas formas de medir la carga de fondo en campo con una ecosonda.</p>
+
+<h2 id="rizos-corriente">Rizos de corriente</h2>
+<p>Los rizos son formas pequeñas cuya altura y longitud son mucho menores que la profundidad, y que casi no dependen de ella (van Rijn, 1984c, p. 1735). Su origen parece estar en la inestabilidad de la superficie granular frente a las fluctuaciones turbulentas cerca del lecho, mientras que las dunas responderían a los grandes remolinos de toda la columna de agua (p. 1735). Los rizos de corriente son asimétricos, con la cara empinada aguas abajo, y forman un patrón tridimensional con crestas cortas. Una regla gruesa muy citada (Soulsby, 1997, ec. 81, p. 115) es</p>
+$$\lambda_r \approx 1000\,d_{50}, \qquad \Delta_r \approx \lambda_r/7,$$
+<p>y un valor medio para todos los tamaños, en el mar, llanuras intermareales y canales, es \(\lambda_r \approx 0.14\) m y \(\Delta_r \approx 0.016\) m (p. 116). Con flujos muy intensos los rizos se lavan y queda un lecho plano con <em>sheet flow</em>, un transporte en capa de pocos milímetros. Soulsby da como criterio aproximado (ec. 85, p. 119)</p>
+$$\theta_s \gt 0.8,$$
+<p>con \(\theta_s\) el Shields de piel. Debajo del umbral de movimiento, en cambio, el lecho conserva la forma que tenía: si el flujo bajó despacio, lo más probable es que queden rizos "congelados", y es mejor calcular la rugosidad como de lecho rizado que como plano (p. 115). Donde hay mucha actividad biológica, en cambio, la bioturbación puede aplanarlos.</p>
+
+<h2 id="rizos-oleaje">Rizos de oleaje</h2>
+<p>Bajo las olas, los rizos son simétricos, de cresta aguda y muy largos en planta, alineados con las crestas de las olas. Su escala natural no es la profundidad sino la <strong>semiexcursión orbital</strong> en el fondo, \(A = U_wT/(2\pi)\): la longitud de los rizos suele estar entre 1 y 2 veces \(A\), y su altura entre 0.1 y 0.2 veces su longitud (Soulsby, 1997, p. 121).</p>
+<p>Nielsen (1981) organizó los datos con dos parámetros. El primero es el <strong>número de movilidad</strong> (ec. 2, p. 6467)</p>
+$$\psi = \frac{(A\omega)^2}{(s - 1)gd} = \frac{U_w^2}{(s - 1)gd},$$
+<p>esencialmente la relación entre la energía cinética del flujo y el peso del grano. El segundo es el Shields de piel con el factor de fricción de Jonsson (módulo 03), \(\theta' = \tfrac12 f_w\psi\). Sus conclusiones (pp. 6467-6471):</p>
+<ul>
+<li>Los rizos existen desde el inicio del movimiento hasta \(\theta' \approx 1\).</li>
+<li>Con \(\theta' \lt 0.20\), el vórtice de sotavento mantiene la pendiente máxima, que es una fracción fija del ángulo de reposo: \((\Delta/\lambda)_{max} \approx 0.32\tan\varphi\) (ec. 3). Por encima, la pendiente baja hasta anularse.</li>
+<li>Mientras \(\psi \lt 20\), la longitud es proporcional a la semiexcursión, \(\lambda \approx 1.3A\) (ec. 1). Con \(\psi\) mayores, \(\lambda/A\) baja.</li>
+<li>Los rizos de campo, bajo olas irregulares, son más cortos y más planos que los de laboratorio. Se parecen más a los de laboratorio si la velocidad orbital se calcula con la altura significativa \(H_s\).</li>
+</ul>
+<p>Para olas regulares de laboratorio, Nielsen recomendó (ecs. 7, 14 y 18, pp. 6468-6470)</p>
+$$\frac{\Delta}{\lambda} = 0.182 - 0.24\,\theta'^{1.5}, \qquad \frac{\lambda}{A} = 2.2 - 0.345\,\psi^{0.34}, \qquad \frac{\Delta}{A} = 0.275 - 0.022\,\psi^{0.5},$$
+<p>Para el campo, con olas irregulares, propuso \(\Delta/A = 21\,\psi^{-1.85}\) para \(\psi \gt 10\) (ec. 19, fig. 11, p. 6471) y \(\Delta/\lambda = 0.342 - 0.34\,\theta'^{1/4}\), donde \(\psi\), \(A\) y \(\theta'\) se calculan con la altura significativa. Las ecuaciones de campo salen mal impresas en el PDF del artículo; aquí se toman de Nielsen (1992, ecs. 3.4.6 y 3.4.8, pp. 140 y 143), que las repite. Soulsby combina la tercera y la primera para obtener primero la altura y luego la longitud, y fija el lavado de los rizos en \(\psi = 156\) o \(\theta' = 0.831\), dos límites que reconoce "no del todo compatibles" (ecs. 89a-d, p. 122).</p>
+<p>Wiberg y Harris (1994) propusieron una clasificación distinta, por la relación entre el diámetro orbital \(d_0 = 2A\) y la altura del rizo. Los <strong>rizos orbitales</strong> escalan con la excursión: \(\lambda_{orb} = 0.62\,d_0\) y \(\Delta/\lambda = 0.17\) (ecs. 6-7, p. 781). Los <strong>anorbitales</strong>, que se forman con excursiones grandes respecto del grano, escalan con el grano: \(\lambda_{ano} = 535\,D\) (ec. 8), con una pendiente que baja al aumentar la excursión (ec. 9):</p>
+$$\frac{\Delta}{\lambda} = \exp\!\left[-0.095\left(\ln\frac{d_0}{\Delta}\right)^2 + 0.442\ln\frac{d_0}{\Delta} - 2.28\right] \qquad \left(\frac{d_0}{\Delta} \gt 10\right).$$
+<p>El tipo se decide con \(d_0/\Delta_{ano}\): menos de 20, orbitales; más de 100, anorbitales; entre ambos, <strong>suborbitales</strong>, con una longitud interpolada geométricamente entre las dos (ecs. 10-11, p. 781). La ventaja práctica de su esquema es que no necesita calcular el esfuerzo de piel. Las olas largas del Pacífico sobre arena fina tienden a dar rizos anorbitales, con longitudes fijadas por el grano; las olas cortas de un mar de viento, rizos orbitales.</p>
+
+<h2 id="rugosidad">Rugosidad de grano y de forma</h2>
+<p>Sobre un lecho con formas, el esfuerzo total tiene dos partes. La <strong>fricción de piel</strong> \(\tau_{0s}\) actúa sobre los granos y es la que mueve la carga de fondo y arranca sedimento. La <strong>resistencia de forma</strong> \(\tau_{0f}\) viene de la distribución de presiones sobre la forma, como la resistencia del aire sobre un auto, y puede ser varias veces mayor que la de piel; no mueve granos, pero genera la turbulencia que mantiene la suspensión (Soulsby, 1997, p. 123). Confundirlas es un error clásico: con el esfuerzo total, cualquier fórmula de transporte sobreestima mucho la carga de fondo.</p>
+<p>Van Rijn (1984c) separa la rugosidad equivalente en dos sumandos. Para la de grano, con unos 100 datos de canal y campo de un estudio anterior, obtuvo \(k_{s,grano} = 3D_{90}\) (ec. 17, p. 1740), dentro del rango de otros autores: \(2.5D_{90}\) (Kamphuis), \(3.5D_{84}\) (Hey), \(5.1D_{84}\) (Mahmood). Para la de forma, siguiendo un planteamiento de Yalin (ecs. 18-19, p. 1741):</p>
+$$k_s = 3D_{90} + 1.1\,\Delta\left(1 - e^{-25\Delta/\lambda}\right), \qquad C = 18\log\!\left(\frac{12R_b}{k_s}\right).$$
+<p>Con pendiente nula de la forma se recupera la rugosidad de grano. Verificado con 786 datos de campo y 758 de canal que no se usaron en la calibración, su método dio los mejores resultados en condiciones de campo, mientras que el de Engelund y Hansen fue el mejor en canal pero malo en campo, probablemente porque se calibró solo con datos de canal (p. 1743; tabla 1, p. 1744). Pero van Rijn advierte que el propio Chézy "medido" tiene errores de hasta un 20 %, por mediciones, desequilibrio en crecientes y bajantes, y efectos tridimensionales, así que difícilmente se puede predecir con menos de ese error (p. 1743).</p>
+<p>Para el mar, Soulsby usa una forma equivalente en términos de la longitud de rugosidad \(z_0 = k_s/30\) (ec. 90, pp. 123-124):</p>
+$$z_{0f} = a_r\,\frac{\Delta_r^2}{\lambda_r},$$
+<p>con \(a_r\) entre 0.3 y 3 según la investigación, y un valor típico de 1. Una media de mediciones sobre lechos rizados en el mar da \(z_0 = 6\) mm (tabla 7). Para rizos de oleaje, Grant y Madsen usan \(a_r = 0.923\); Nielsen, 0.267; Raudkivi, 0.533; cada uno con su propio método para la geometría y una contribución adicional del transporte (ecs. 91-93, p. 124). La diferencia entre métodos no es menor: en el ejemplo 7.5 de Soulsby, el esfuerzo de oleaje sobre el mismo lecho rizado sale 6.8 N/m² con Nielsen y 10.8 y 11.0 N/m² con Grant-Madsen y Raudkivi (p. 127).</p>
+<p>Para dunas hay dos estrategias (pp. 124-125). La de <strong>fricción aluvial</strong> da el esfuerzo total como función del de piel suponiendo que las formas están en equilibrio con el flujo; la más simple es la de Engelund (1966), \(\theta = 2.5(\theta_s - 0.06)^{1/2}\) (citado por Soulsby, ec. 94). La de <strong>dos pasos</strong> calcula primero la geometría de las formas y luego la rugosidad, como van Rijn. En el mar es preferible la segunda, porque las corrientes de marea cambian en horas y las ondas de arena responden en días: el lecho casi nunca está en equilibrio con el flujo del momento.</p>
+
+<h2 id="ondulado">El flujo sobre un fondo ondulado</h2>
+<p>Smith y McLean (1977) midieron perfiles de velocidad sobre dunas de 60 a 100 m de largo y 1 a 3 m de alto en el río Columbia (p. 1735). Al promediarlos a lo largo de una longitud de onda, los perfiles no eran logarítmicos sino <strong>convexos</strong>: cerca del lecho, la velocidad crece con una pendiente que corresponde a la fricción de piel; más arriba, con otra mucho mayor, que corresponde al esfuerzo total con la resistencia de forma (fig. 2, p. 1738). Lo explicaron con <strong>capas límite internas</strong>: detrás de cada cresta crece una nueva capa límite, cuyo espesor promedio fija el nivel donde se empalman los dos tramos logarítmicos (ecs. 2-5, p. 1738).</p>
+<p>La resistencia de forma de una duna bidimensional de altura \(H\), por unidad de ancho, la escribieron como una fuerza de arrastre (ec. 7, p. 1739)</p>
+$$F_D = \rho\,\frac{C_D}{2}\,U_r^2\,H,$$
+<p>con \(U_r\) la velocidad de referencia en el nivel de empalme. Del Columbia sacaron \(C_D = 0.212\) para dunas asimétricas con separación del flujo y 0.84 para ondas más sinusoidales sin separación (tabla 3, p. 1738). Repartiendo esa fuerza sobre la longitud de onda, la relación entre las velocidades de corte de las capas sucesivas queda (ec. 11, p. 1739)</p>
+$$\frac{(u_*)_{n+1}}{(u_*)_n} = \left\{1 + \frac{C_D}{2\kappa^2}\frac{H}{\lambda}\left[\ln\left(a_1\left(\frac{\lambda}{(z_0)_n}\right)^{4/5}\right)\right]^2\right\}^{1/2}.$$
+<p>Esta es la base física de la partición entre piel y forma que usan los modelos. Y hay un segundo resultado que ya apareció en el módulo 06: cuando hay transporte, la rugosidad de la capa más baja crece con el exceso de esfuerzo, \(z_0 = \alpha_0(\tau_b - \tau_c)/[(\rho_s - \rho)g] + z_N\), con \(\alpha_0 = 26.3\) ajustado en el Columbia (ec. 6b, p. 1739). Es el mismo coeficiente que Soulsby usa para el tope de la capa de saltación en la concentración de referencia de Smith y McLean.</p>
+
+<h2 id="marea">Formas de fondo en el mar</h2>
+<p>En el mar la nomenclatura no está bien asentada. Muchos oceanógrafos llaman <em>ondas de arena</em> (<em>sandwaves</em>) a todas las formas grandes transversales al flujo, incluidas las equivalentes a las dunas de los ríos; los ingenieros reservan ese nombre para las formas más grandes, de cientos o miles de metros, y llaman dunas a las intermedias que suelen ir montadas sobre ellas (Soulsby, 1997, p. 113). Las ondas de arena se forman en cualquier tamaño de grano; en grava se llaman ondas de grava (p. 115).</p>
+<p>La diferencia importante con un río es el <strong>desequilibrio</strong>. Con mareas, la corriente cambia todo el tiempo y las formas no alcanzan a adaptarse, de modo que las fórmulas de equilibrio son menos confiables; por eso Soulsby considera más apropiado en el mar el método de dos pasos (p. 124). Si una de las dos corrientes, la de llenante o la de vaciante, domina, las formas migran en esa dirección: en el estuario del Taw, en Inglaterra, ondas de 15 m de largo y 0.8 m de alto avanzaban hasta 1 m por día con llenante dominante (fig. 25, pp. 117-118). En un estuario como los de Tumaco o Buenaventura, donde las corrientes de marea son fuertes y cambian de sentido, lo más prudente es medir las formas con ecosonda multihaz y usar el método de dos pasos con la geometría medida.</p>
+
+<div class="quiz">
+  <div class="q">En el método de van Rijn (1984c), al aumentar la velocidad por encima de \(T \approx 5\), las dunas…</div>
+  <button data-fb="La longitud depende solo de la profundidad (λ = 7.3h).">se alargan</button>
+  <button data-ok data-fb="La altura (ec. 14) tiene un máximo hacia T = 5 y se anula en T = 25: las dunas se lavan, con la misma longitud.">bajan de altura sin cambiar de longitud</button>
+  <button data-fb="Ese es el comportamiento de los métodos más antiguos que van Rijn critica (fig. 4).">siguen creciendo</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Qué parte del esfuerzo sobre un lecho con dunas debe usarse en una fórmula de carga de fondo?</div>
+  <button data-fb="El total incluye la resistencia de forma, que no actúa sobre los granos.">el esfuerzo total</button>
+  <button data-ok data-fb="La fricción de piel es la que mueve los granos; la de forma solo genera turbulencia (Soulsby, 1997, p. 123).">la fricción de piel</button>
+  <button data-fb="La resistencia de forma alimenta la turbulencia y la suspensión, no la carga de fondo.">la resistencia de forma</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Según Wiberg y Harris (1994), un rizo anorbital tiene una longitud que escala con…</div>
+  <button data-fb="Eso es para los orbitales: λ = 0.62 d₀.">el diámetro orbital</button>
+  <button data-ok data-fb="λ = 535 D: con excursiones grandes respecto del grano, la longitud la fija el grano.">el tamaño de grano</button>
+  <button data-fb="La profundidad controla las dunas, no los rizos.">la profundidad</button>
+</div>
+
+<h2 id="practica">Práctica</h2>
+<p>La práctica reproduce tres ejemplos de Soulsby (1997, cap. 7): las dimensiones de una onda de arena con van Rijn y Yalin (ej. 7.1), los rizos de oleaje con Nielsen (ej. 7.3), y el esfuerzo total sobre un lecho rizado y con dunas (ej. 7.4). Los tres usan agua de mar a 10 °C y 35 ‰ (\(\rho = 1027\) kg/m³, \(\nu = 1.36\times10^{-6}\) m²/s, \(s = 2.58\)).</p>
+
+<div class="py" data-titulo="clasificación y dunas de van Rijn; ejemplo 7.1 de Soulsby"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+g, kap = 9.81, 0.40
+
+def Dstar(d, s=2.65, nu=1e-6): return d*(g*(s - 1)/nu**2)**(1/3)
+def theta_cr(d, s=2.65, nu=1e-6):                 # Soulsby (1997), ec. 77
+    D = Dstar(d, s, nu); return 0.30/(1 + 1.2*D) + 0.055*(1 - np.exp(-0.020*D))
+
+def van_rijn_formas(U, h, d50, d90=None, s=2.65, nu=1e-6):
+    """Van Rijn (1984c): T (ec. 7), Δ (ec. 14), λ (ec. 16), ks (ec. 20) y Chézy (ec. 21)."""
+    d90 = d90 or 1.5*d50
+    ucr = np.sqrt(theta_cr(d50, s, nu)*(s - 1)*g*d50)
+    Cp = 18*np.log10(12*h/(3*d90))                # Chézy de grano
+    us = np.sqrt(g)*U/Cp                          # velocidad de corte de grano
+    T = (us**2 - ucr**2)/ucr**2
+    De = 0.11*h*(d50/h)**0.3*(1 - np.exp(-0.5*T))*(25 - T) if 0 < T < 25 else 0.0
+    lam = 7.3*h
+    ks = 3*d90 + 1.1*De*(1 - np.exp(-25*De/lam))
+    return dict(T=T, D=Dstar(d50, s, nu), De=De, lam=lam, ks=ks, C=18*np.log10(12*h/ks))
+
+def clase(T, D):                                  # fig. 1 de van Rijn (1984c)
+    if T <= 0: return "sin movimiento"
+    if D < 10 and T < 3: return "rizos"
+    if T < 15: return "dunas"
+    if T < 25: return "transición (dunas lavadas)"
+    return "lecho plano superior"
+
+# Ejemplo 7.1 de Soulsby: h = 10 m, d = 0.2 mm, U = 1 m/s; τcr y τ0s tomados del libro
+h, d, tcr, t0s = 10.0, 0.2e-3, 0.176, 0.952
+Ts = (t0s - tcr)/tcr
+De = 0.11*h*(d/h)**0.3*(1 - np.exp(-0.5*Ts))*(25 - Ts)
+print(f"Ts = {Ts:.2f}; van Rijn: Δ = {De:.2f} m, λ = {7.3*h:.0f} m (libro: 0.78 y 73)")
+print(f"Yalin: Δ = {h/6*(1 - tcr/t0s):.2f} m, λ = {2*np.pi*h:.0f} m (libro: 1.36 y 63)")
+
+# Un río: h = 4 m, D50 = 0.4 mm, a distintas velocidades
+print("\n U (m/s)    T     clase                        Δ (m)   Chézy (m^0.5/s)")
+for U in (0.3, 0.5, 0.8, 1.0, 1.5, 2.0, 2.5):
+    r = van_rijn_formas(U, 4.0, 0.4e-3)
+    print(f"  {U:4.1f}   {r['T']:6.2f}   {clase(r['T'], r['D']):27s} {r['De']:5.2f}   {r['C']:5.1f}")
+
+UU = np.linspace(0.2, 3, 300)
+plt.figure(figsize=(6.5, 4))
+for hh in (1, 4, 15):
+    plt.plot(UU, [van_rijn_formas(u, hh, 0.4e-3)['C'] for u in UU], label=f"h = {hh} m")
+plt.xlabel("U (m/s)"); plt.ylabel("Chézy total C (m$^{1/2}$/s)")
+plt.title("D50 = 0.4 mm"); plt.legend(); plt.grid(alpha=0.3); plt.show()
+</textarea></div>
+
+<p>Los dos métodos coinciden con el libro. El de Yalin da una onda de arena casi el doble de alta: es la diferencia típica entre métodos, y la razón por la que van Rijn advierte un error de un factor 2. La curva de Chézy reproduce la forma de la fig. 6 de van Rijn: la resistencia aumenta (el Chézy baja) al crecer las dunas, y luego disminuye bruscamente cuando se lavan. En un tramo de velocidades, un mismo río puede tener dos niveles de agua para casi el mismo caudal según el estado del lecho.</p>
+
+<div class="py" data-titulo="rizos de oleaje: Nielsen y Wiberg-Harris (ejemplo 7.3 de Soulsby)"><textarea>
+rho, s, nu = 1027, 2.58, 1.36e-6
+Uw, Tw, d = 0.310, 6.0, 0.2e-3                    # del ejemplo 7.3
+A = Uw*Tw/(2*np.pi)
+psi = Uw**2/((s - 1)*g*d)                         # número de movilidad
+fw = 0.00251*np.exp(5.21*(A/(2.5*d))**-0.19)      # Swart, Soulsby ec. 60
+th = 0.5*fw*Uw**2/((s - 1)*g*d)                   # Shields de piel
+eta = (0.275 - 0.022*psi**0.5)*A                  # Nielsen, ec. 18
+lam = eta/(0.182 - 0.24*th**1.5)                  # Nielsen, ec. 7
+print(f"A = {A:.3f} m, ψ = {psi:.1f}, fw = {fw:.4f}, θ' = {th:.3f}")
+print(f"Nielsen (laboratorio): Δ = {eta*100:.2f} cm, λ = {lam*100:.1f} cm  (libro: 4.52 y 26.5)")
+print(f"Nielsen (campo, ec. 19): Δ = {21*psi**-1.85*A*100:.2f} cm")
+
+from scipy.optimize import brentq
+
+def wiberg_harris(A, D):
+    """Wiberg y Harris (1994), ecs. 6-11. Devuelve tipo, d0/Δano, λ y Δ (Δ solo si no es suborbital)."""
+    d0 = 2*A
+    lo, lano = 0.62*d0, 535*D                     # ecs. 6 y 8
+    # Δano cumple Δ = λano·(Δ/λ)(d0/Δ) (ec. 9). Con L = ln(d0/Δ), tomando logaritmos:
+    hL = lambda L: np.log(d0/lano) + 2.28 - 1.442*L + 0.095*L**2
+    Lmin = 1.442/0.19                             # mínimo de la parábola
+    if hL(np.log(10)) <= 0:                       # d0/Δ < 10: pendiente 0.17, rizo orbital
+        return "orbital", None, lo, 0.17*lo
+    if hL(Lmin) > 0:                              # la ec. 9 no tiene solución
+        return "fuera de la ec. 9", np.nan, np.nan, np.nan
+    r = np.exp(brentq(hL, np.log(10), Lmin))      # raíz física: la menor
+    if r < 20: return "orbital", r, lo, 0.17*lo   # ec. 10
+    if r > 100: return "anorbital", r, lano, d0/r
+    L = np.exp((np.log(r) - np.log(100))/(np.log(20) - np.log(100))*(np.log(lo) - np.log(lano)) + np.log(lano))   # ec. 11
+    return "suborbital", r, L, np.nan
+
+tipo, r, L, E = wiberg_harris(A, d)
+print(f"Wiberg-Harris: d0/Δano = {r:.0f} → {tipo}, λ = {L*100:.1f} cm")
+
+# Rizos frente a la velocidad orbital, para T = 6 s y T = 14 s
+uu = np.linspace(0.08, 1.0, 200)
+plt.figure(figsize=(6.5, 4))
+for Tp in (6, 14):
+    AA = uu*Tp/(2*np.pi)
+    plt.plot(uu, [wiberg_harris(a, d)[2]*100 for a in AA], label=f"Wiberg-Harris, T = {Tp} s")
+    pp = uu**2/((s - 1)*g*d)
+    ln = np.where(pp < 156, (0.275 - 0.022*np.sqrt(pp))*AA/(0.182 - 0.24*(0.5*0.00251*np.exp(5.21*(AA/(2.5*d))**-0.19)*pp)**1.5), np.nan)
+    plt.plot(uu, ln*100, "--", label=f"Nielsen, T = {Tp} s")
+plt.xlabel("Uw (m/s)"); plt.ylabel("longitud del rizo (cm)"); plt.legend(); plt.grid(alpha=0.3); plt.show()
+</textarea></div>
+
+<p>La altura de Nielsen coincide con el libro (4.52 cm). La longitud sale 27.7 cm, un 4 % más que los 26.5 cm de Soulsby, aunque la ec. 89c está escrita igual en el libro y en Nielsen (1981, ec. 7); la misma curva aparece en Nielsen (1992, fig. 3.4.5, p. 139). La fórmula está confirmada en tres fuentes, así que la diferencia está en la aritmética del ejemplo, y el valor que hay que usar es 27.7 cm. La fórmula de campo de Nielsen da rizos cuatro veces más bajos: es el efecto de las olas irregulares. Wiberg y Harris clasifican este caso como suborbital, con una longitud de 22 cm. En la figura se ve lo que se dijo antes: con olas largas, la longitud de Wiberg-Harris deja de crecer con la velocidad orbital y se queda en el valor anorbital, \(535D \approx 11\) cm. La curva se corta donde la ec. 9 deja de tener solución: con excursiones de más de unas 24 longitudes anorbitales, el ajuste de la pendiente no da un rizo de equilibrio, y el fondo debería tender a plano. Wiberg y Harris no discuten ese límite; es una consecuencia de su ajuste empírico, no un resultado físico comprobado.</p>
+
+<div class="py" data-titulo="esfuerzo total sobre un lecho con formas (ejemplo 7.4 de Soulsby)"><textarea>
+h, U = 10.0, 0.50
+lr, Dr = 1000*0.2e-3, 1000*0.2e-3/7               # rizos, ec. 81
+z0 = 1.0*Dr**2/lr                                 # ec. 90 con a_r = 1
+CD = (kap/(1 + np.log(z0/h)))**2                  # Soulsby, ec. 37
+print(f"Rizos: λ = {lr:.2f} m, Δ = {Dr:.4f} m, z0 = {z0:.5f} m, CD = {CD:.5f}, τ0 = {rho*CD*U**2:.3f} N/m² (libro: 0.887)")
+
+r = van_rijn_formas(U, h, 0.2e-3, 313e-6, s=2.58, nu=1.36e-6)
+tau = rho*g*U**2/r['C']**2
+print(f"van Rijn: T = {r['T']:.2f}, Δ = {r['De']:.2f} m, ks = {r['ks']:.3f} m, C = {r['C']:.1f}, τ0 = {tau:.3f} N/m² (libro: 0.600)")
+Cs = 18*np.log10(12*h/(3*313e-6)); tau_s = rho*g*U**2/Cs**2
+print(f"Fricción de piel (ks = 3 D90): τ0s = {tau_s:.3f} N/m²; la forma aporta {100*(1 - tau_s/tau):.0f} % del total")
+</textarea></div>
+
+<p>El esfuerzo con rizos coincide con el libro. Con van Rijn sale 0.618 N/m², un 3 % por encima de los 0.600 de Soulsby, diferencia atribuible a redondeos y a cómo se calcula el umbral. Lo importante es el último número: aun con dunas bajas (\(T = 0.69\), \(\Delta = 0.30\) m en 10 m de agua), la fricción de piel es menos de la mitad del esfuerzo total. Si se metiera el esfuerzo total en una fórmula de carga de fondo, se usaría un esfuerzo dos veces mayor del que mueve los granos, y como el transporte crece con una potencia de 1.5 o más del exceso de esfuerzo, el error en el caudal sólido sería todavía mayor.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Por qué λ no depende de T</span>
+<p>Divide la ec. 14 de van Rijn por la ec. 15 y muestra que \(\lambda = 7.3h\). ¿Qué dice ese resultado sobre el mecanismo que fija la longitud de las dunas, comparado con el de los rizos?</p>
+<details><summary>Ver solución</summary>
+<p>El cociente de las dos ecuaciones es \(\lambda/h = 0.11/0.015 = 7.33\): todos los factores con \(D_{50}/h\) y \(T\) se cancelan. La longitud la fija la profundidad, como en el argumento de Yalin de que las dunas responden a los grandes remolinos de toda la columna de agua, cuyo tamaño escala con \(h\) (van Rijn, 1984c, pp. 1735 y 1739). Los rizos, en cambio, escalan con el grano (\(\lambda_r \approx 1000d\)) porque nacen de una inestabilidad de la capa cercana al lecho, que no "ve" la superficie.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Carga de fondo por migración</span>
+<p>En una serie de levantamientos con ecosonda, una onda de arena de 0.8 m de alto avanza 1.0 m por día (ejemplo 7.2 de Soulsby). Calcula la carga de fondo con \(\alpha_m = 0.32\), en m²/día y en m²/s, y la masa que cruza un metro de ancho en un año. ¿Por qué el resultado es probablemente una cota inferior?</p>
+<details><summary>Ver solución</summary>
+<p>\(q_b = 0.32\times0.8\times1.0 = 0.256\) m²/día \(= 2.96\times10^{-6}\) m²/s. En un año son 93.4 m³ por metro de ancho, unas 248 t de cuarzo (\(\rho_s = 2650\) kg/m³; el volumen de \(q_b\) ya es de granos, porque \(\alpha_m\) incluye la porosidad). Es una cota inferior porque supone que todos los granos se detienen en el seno; los que siguen rodando o se suspenden no quedan registrados en la migración, y el error puede llegar a un factor 2 (Soulsby, 1997, pp. 118-119).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Un río a lo largo de una creciente</span>
+<p>Un río de arena con \(D_{50} = 0.3\) mm y \(D_{90} = 0.5\) mm tiene una sección ancha en la que la profundidad y la velocidad media crecen juntas durante una creciente: \((h, U) = (2, 0.5)\), \((3, 0.8)\), \((4, 1.1)\), \((5, 1.4)\) y \((6, 1.7)\) m y m/s. Este es un caso hipotético. Para cada estado, clasifica el lecho, calcula la altura de las dunas, el Chézy total y el número de Froude. ¿En qué estado es máxima la resistencia? ¿Hay riesgo de antidunas?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+print(" h (m)  U (m/s)    T     clase                         Δ (m)   C     Fr")
+for hh, UU_ in [(2, 0.5), (3, 0.8), (4, 1.1), (5, 1.4), (6, 1.7)]:
+    r = van_rijn_formas(UU_, hh, 0.3e-3, 0.5e-3)
+    print(f"  {hh:3.0f}    {UU_:4.1f}   {r['T']:6.2f}   {clase(r['T'], r['D']):27s} {r['De']:5.2f}  {r['C']:5.1f}  {UU_/np.sqrt(g*hh):.2f}")
+</textarea></div>
+<p>En el primer estado, con \(T \lt 3\) y \(D_* \lt 10\), el lecho tiene rizos; la altura que da la ec. 14 es la de dunas, y no vale para rizos, así que ese renglón solo sirve como orden de magnitud. La resistencia máxima (el Chézy más bajo) aparece cuando \(T\) ronda 5, con las dunas más altas. En las etapas altas de la creciente las dunas se lavan y el Chézy vuelve a subir: el río "se alisa" y la misma pendiente pasa más caudal. El Froude se mantiene muy por debajo de 0.84, así que no hay antidunas. En un caso real, las dunas tardan en crecer y en lavarse, y la resistencia en la subida y en la bajada de la creciente no es la misma: es la histéresis que el método de equilibrio no captura.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Mar de fondo y mar de viento</span>
+<p>Sobre un fondo de arena fina (\(d = 0.2\) mm) llegan dos tipos de oleaje: un mar de fondo del Pacífico con \(H = 1.0\) m y \(T = 14\) s, en 12 m de agua, y un mar de viento con \(H = 0.6\) m y \(T = 4\) s, en 4 m de agua. Ambos casos son hipotéticos. Calcula con teoría lineal (módulo 03) la velocidad orbital en el fondo, y clasifica los rizos con Wiberg y Harris. ¿Cuál de los dos da rizos cuya longitud fija el grano?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 2"><textarea>
+def numero_de_onda(T, h):                         # relación de dispersión lineal
+    w = 2*np.pi/T; k = w**2/g
+    for _ in range(100): k = w**2/(g*np.tanh(k*h))
+    return k
+d2 = 0.2e-3
+for nombre, H, Tp, h2 in [("mar de fondo", 1.0, 14, 12.0), ("mar de viento", 0.6, 4, 4.0)]:
+    k = numero_de_onda(Tp, h2)
+    Uw2 = np.pi*H/(Tp*np.sinh(k*h2)); A2 = Uw2*Tp/(2*np.pi)
+    tipo, r, L, E = wiberg_harris(A2, d2)
+    print(f"{nombre}: Uw = {Uw2:.2f} m/s, d0 = {2*A2:.2f} m, d0/Δano = {r:.0f} → {tipo}, λ = {L*100:.0f} cm")
+</textarea></div>
+<p>El mar de fondo, con una excursión orbital de casi 2 m sobre arena fina, da rizos anorbitales, cuya longitud la fija el grano (\(535 \times 0.2\) mm \(\approx 11\) cm). El mar de viento, con una excursión de 0.4 m, da rizos suborbitales cerca del límite orbital (\(d_0/\Delta_{ano} \approx 23\)), de unos 23 cm: más largos que los del mar de fondo aunque la velocidad orbital es menor. Es una de las razones por las que la rugosidad del fondo en una costa del Pacífico cambia con el tipo de oleaje, y no solo con su altura.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Gilbert, G. K. (1914). <em>The Transportation of Débris by Running Water</em>. U.S. Geological Survey Professional Paper 86, Washington.</li>
+  <li>Nielsen, P. (1992). <em>Coastal Bottom Boundary Layers and Sediment Transport</em>. World Scientific, Singapur. Sección 3.4.</li>
+  <li>Nielsen, P. (1981). Dynamics and geometry of wave-generated ripples. <em>Journal of Geophysical Research</em> 86(C7), 6467-6472.</li>
+  <li>Smith, J. D. y McLean, S. R. (1977). Spatially averaged flow over a wavy surface. <em>Journal of Geophysical Research</em> 82(12), 1735-1746.</li>
+  <li>Soulsby, R. (1997). <em>Dynamics of Marine Sands</em>. Thomas Telford, Londres. Capítulo 7.</li>
+  <li>Southard, J. B. y Boguchwal, L. A. (1990). Bed configurations in steady unidirectional water flows. Part 2. Synthesis of flume data. <em>Journal of Sedimentary Petrology</em> 60(5), 658-679.</li>
+  <li>van Rijn, L. C. (1984c). Sediment transport, part III: bed forms and alluvial roughness. <em>Journal of Hydraulic Engineering</em> 110(12), 1733-1754.</li>
+  <li>Wiberg, P. L. y Harris, C. K. (1994). Ripple geometry in wave-dominated environments. <em>Journal of Geophysical Research</em> 99(C1), 775-789.</li>
+</ul>
+<p class="nota">Citados por otras fuentes, sin consulta directa: Yalin (dunas y rugosidad de forma), Fredsøe (1982), Tsubaki y Shinohara, Ranga Raju y Soni, Kamphuis, Hey y Mahmood, a través de van Rijn (1984c); Engelund (1966), Grant y Madsen (1982), Raudkivi (1988), Jinchi (1992) y White et al. (1980), a través de Soulsby (1997). Las páginas de Soulsby en este capítulo son las impresas (página del PDF = impresa + 9). Las de Gilbert (1914), también impresas (PDF = impresa + 2). Las de Nielsen (1992), impresas (PDF = impresa + 30).</p>
+
+<div class="pie-mod"><a href="m06-suspension.html">← 06 · El sedimento en suspensión</a><a href="m08-olas-corrientes.html">08 · Transporte por olas y corrientes →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-dunas canvas');
+  const su = document.getElementById('fd-u'), sh = document.getElementById('fd-h'), sd = document.getElementById('fd-d');
+  const g = 9.81, s = 2.65, nu = 1e-6;
+  const Dst = (d) => d * Math.cbrt(g * (s - 1) / (nu * nu));
+  const thcr = (d) => { const D = Dst(d); return 0.30 / (1 + 1.2 * D) + 0.055 * (1 - Math.exp(-0.020 * D)); };
+  function vr(U, h, d50) {
+    const d90 = 1.5 * d50, ucr = Math.sqrt(thcr(d50) * (s - 1) * g * d50);
+    const Cp = 18 * Math.log10(12 * h / (3 * d90)), us = Math.sqrt(g) * U / Cp;
+    const T = (us * us - ucr * ucr) / (ucr * ucr);
+    const De = (T > 0 && T < 25) ? 0.11 * h * Math.pow(d50 / h, 0.3) * (1 - Math.exp(-0.5 * T)) * (25 - T) : 0;
+    const lam = 7.3 * h, ks = 3 * d90 + 1.1 * De * (1 - Math.exp(-25 * De / lam));
+    return { T, De, lam, ks, C: 18 * Math.log10(12 * h / ks), D: Dst(d50) };
+  }
+  function clase(T, D) {
+    if (T <= 0) return 'sin movimiento';
+    if (D < 10 && T < 3) return 'rizos';
+    if (T < 15) return 'dunas';
+    if (T < 25) return 'transición (dunas lavadas)';
+    return 'lecho plano superior';
+  }
+  function dibujar() {
+    const U = +su.value, h = Math.pow(10, +sh.value), d = Math.pow(10, +sd.value) * 1e-3;
+    document.getElementById('fd-u-v').textContent = U.toFixed(2);
+    document.getElementById('fd-h-v').textContent = h.toPrecision(2);
+    document.getElementById('fd-d-v').textContent = (d * 1e3).toPrecision(2);
+    const xs = [], yd = [], yc = [];
+    for (let i = 0; i <= 300; i++) {
+      const u = 0.05 + 2.95 * i / 300, r = vr(u, h, d);
+      xs.push(u); yd.push(r.De / h); yc.push(r.C / 100);
+    }
+    const r = vr(U, h, d);
+    Curso.graf(cv, [
+      { x: xs, y: yd, nombre: 'Δ / h' },
+      { x: xs, y: yc, nombre: 'C / 100', color: 1, guiones: [5, 3] },
+      { x: [U], y: [r.De / h], puntos: 5, ancho: 0.01 },
+      { x: [U], y: [r.C / 100], puntos: 5, ancho: 0.01, color: 1 },
+    ], { xlim: [0, 3], ylim: [0, 1.0], xlab: 'U (m/s)', ylab: 'Δ/h  y  C/100', aspecto: 0.48 });
+    const Fr = U / Math.sqrt(g * h);
+    const tau = 1000 * g * U * U / (r.C * r.C), Cp = 18 * Math.log10(12 * h / (4.5 * d)), taus = 1000 * g * U * U / (Cp * Cp);
+    document.getElementById('fd-lect').textContent =
+      `D* = ${r.D.toFixed(1)} · T = ${r.T.toFixed(2)} → ${clase(r.T, r.D)} · Δ = ${r.De.toPrecision(2)} m, λ = ${r.lam.toPrecision(3)} m · ks = ${r.ks.toPrecision(2)} m · C = ${r.C.toFixed(1)} m½/s · τ0 = ${tau.toPrecision(3)} N/m², piel ${(100 * taus / tau).toFixed(0)} % · Fr = ${Fr.toFixed(2)}${Fr > 0.84 ? ' → posibles antidunas' : ''}`;
+  }
+  [su, sh, sd].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

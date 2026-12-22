@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>00 · Modelación matemática y numérica · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">00 · Modelación matemática y numérica</div>
+  <ol>
+    <li><a href="#intro">Del fenómeno al programa</a></li>
+    <li><a href="#modelos">Qué es un modelo</a></li>
+    <li><a href="#conservacion">Conservación y relaciones constitutivas</a></li>
+    <li><a href="#ciclo">El ciclo de modelación</a></li>
+    <li><a href="#solucion">Modelo, solución y simulación</a></li>
+    <li><a href="#flotante">Números de punto flotante</a></li>
+    <li><a href="#cancelacion">Cancelación</a></li>
+    <li><a href="#acumulacion">Acumulación del redondeo</a></li>
+    <li><a href="#errores">Las tres fuentes de error</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 00</span><h1 id="intro">Modelación matemática y numérica</h1></div>
+
+<p class="lead">Una simulación es el último eslabón de una cadena larga. Empieza en un fenómeno físico, pasa por una idealización, por unas ecuaciones, por una discretización y por un programa, y termina en unos números que alguien interpreta. Cada eslabón introduce un error distinto, y la mayor parte del oficio consiste en saber cuál domina en cada caso. Este módulo recorre la cadena completa con el ejemplo más sencillo posible, un cuerpo que se enfría, y termina en el eslabón que casi nunca se mira: los números que el computador puede representar.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Distinguir el modelo conceptual, el matemático y el numérico de un fenómeno, y la solución exacta del modelo de la solución numérica.</li>
+  <li>Formular un balance de conservación y cerrarlo con una relación constitutiva.</li>
+  <li>Explicar cómo representa los números reales la aritmética IEEE 754 y qué significa el épsilon de máquina.</li>
+  <li>Reconocer una cancelación catastrófica y reescribir una fórmula para evitarla.</li>
+  <li>Separar el error de modelo, el de truncamiento y el de redondeo, y estimar el paso que minimiza el error total de una derivada numérica.</li>
+</ul>
+<p>Prerrequisitos: cálculo diferencial e integral y ecuaciones diferenciales ordinarias lineales de primer orden. No hace falta saber Python: los bloques se ejecutan tal como están.</p>
+</div>
+
+<h2 id="modelos">Qué es un modelo</h2>
+<p>La palabra <em>modelo</em> se usa para cosas muy distintas. Conviene separar cuatro:</p>
+<ul>
+  <li><strong>Modelo conceptual.</strong> Es la idealización del sistema: qué se incluye y qué se deja fuera, dónde termina el sistema y empieza su entorno, qué procesos importan y cuáles se desprecian. "El cuerpo tiene una temperatura uniforme y pierde calor por su superficie hacia un agua a temperatura constante" es un modelo conceptual.</li>
+  <li><strong>Modelo físico.</strong> Es una reproducción material del sistema, en general a escala: un canal de laboratorio, una maqueta de un puerto en un tanque de olas. No se usa en este curso, pero sirve como recordatorio de que un modelo no tiene por qué ser matemático.</li>
+  <li><strong>Modelo matemático.</strong> Es el conjunto de ecuaciones que traduce el modelo conceptual, con sus condiciones iniciales y de frontera y los valores de sus parámetros.</li>
+  <li><strong>Modelo numérico.</strong> Es la versión discreta del modelo matemático: las mismas ecuaciones escritas sobre un número finito de puntos o celdas y de instantes, más el algoritmo que resuelve el sistema algebraico resultante.</li>
+</ul>
+<p>Cada modelo tiene <strong>variables</strong>, las cantidades que el modelo calcula (la temperatura, la velocidad, la elevación del mar), y <strong>parámetros</strong>, las cantidades que se le dan (una conductividad, un coeficiente de fricción, la profundidad). La diferencia no es intrínseca: en un modelo la profundidad es un parámetro, y en un modelo morfodinámico (módulo 21) pasa a ser una variable. Las <strong>escalas</strong> características de cada variable, de longitud y de tiempo, deciden qué procesos importan y, más adelante, qué malla y qué paso de tiempo hacen falta.</p>
+
+<h2 id="conservacion">Leyes de conservación y relaciones constitutivas</h2>
+<p>Los modelos de este curso se construyen con dos tipos de ecuaciones. Las <strong>leyes de conservación</strong> de la masa, la cantidad de movimiento y la energía valen para cualquier medio. Se pueden escribir en forma integral, para un volumen de control con los flujos que atraviesan su superficie, o en forma diferencial, para un punto; las dos formas son equivalentes y se deducen una de otra (Kundu et al., 2012, sec. 4.1, p. 96). Pero las leyes de conservación tienen más incógnitas que ecuaciones. Las ecuaciones que faltan son las <strong>relaciones constitutivas</strong>, que describen el material: cómo responde a un gradiente o a una deformación. Kundu et al. llevan la cuenta de ecuaciones e incógnitas a medida que deducen las ecuaciones del movimiento, precisamente para saber cuándo el sistema queda cerrado (p. 96).</p>
+<p>Las relaciones constitutivas son leyes fenomenológicas: salen de experimentos y solo en casos simples se pueden deducir de la mecánica estadística (Kundu et al., 2012, p. 7). La más conocida es la <strong>ley de Fourier</strong> de la conducción del calor (ec. 1.2, p. 7; Moukalled et al., 2016, ec. 3.70, p. 63):</p>
+$$\mathbf{q} = -k\,\nabla T,$$
+<p>donde \(\mathbf{q}\) es el flujo de calor (W/m²) y \(k\) la conductividad térmica (W m⁻¹ K⁻¹). En la frontera entre un sólido y un fluido en movimiento, el intercambio se describe con un <strong>coeficiente de transferencia convectiva</strong> \(h\) (W m⁻² K⁻¹): el flujo que sale por la superficie es proporcional a la diferencia entre la temperatura de la superficie y la del fluido lejano, \(T_\infty\). Moukalled et al. (2016, sec. 8.3.3, ec. 8.43, pp. 222-223) lo usan como condición de frontera "mixta" para una variable cualquiera. A diferencia de \(k\), \(h\) no es una propiedad del material: depende del flujo que rodea al cuerpo, y en la práctica se estima con correlaciones empíricas.</p>
+
+<h3>Un cuerpo que se enfría</h3>
+<p>Un cuerpo de volumen \(V\), superficie \(A\), densidad \(\rho\) y calor específico \(c\), a una temperatura inicial \(T_0\), se sumerge en agua a temperatura \(T_\infty\) constante. El modelo conceptual tiene tres hipótesis:</p>
+<ol>
+  <li>La temperatura dentro del cuerpo es uniforme, \(T(t)\). Es un <em>modelo concentrado</em>: no hay variación espacial.</li>
+  <li>El calor sale solo por la superficie, con un coeficiente \(h\) uniforme y constante.</li>
+  <li>\(\rho\), \(c\), \(h\) y \(T_\infty\) no cambian con la temperatura ni con el tiempo, y no hay fuentes de calor dentro del cuerpo.</li>
+</ol>
+<p><strong>Paso 1: la ley de conservación.</strong> La energía interna del cuerpo es \(\rho c V T\) (J), medida desde una referencia arbitraria. Su variación por unidad de tiempo es igual al calor que entra por la superficie, que es menos el que sale:</p>
+$$\frac{d}{dt}\left(\rho c V T\right) = -\oint_A \mathbf{q}\cdot\mathbf{n}\,dA.$$
+<p>Las dos partes tienen unidades de vatios. Hasta aquí la ecuación es exacta para un cuerpo de temperatura uniforme, pero tiene dos incógnitas: \(T\) y el flujo \(\mathbf{q}\).</p>
+<p><strong>Paso 2: la relación constitutiva.</strong> Con el coeficiente de transferencia, \(\mathbf{q}\cdot\mathbf{n} = h\,(T - T_\infty)\) en toda la superficie, y la integral vale \(hA(T - T_\infty)\).</p>
+<p><strong>Paso 3: la ecuación del modelo.</strong> Con \(\rho\), \(c\) y \(V\) constantes,</p>
+$$\frac{dT}{dt} = -\frac{T - T_\infty}{\tau}, \qquad \tau = \frac{\rho c V}{hA}, \qquad T(0) = T_0.$$
+<p>El parámetro \(\tau\) tiene unidades de tiempo: (kg/m³)(J kg⁻¹ K⁻¹)(m³) / [(W m⁻² K⁻¹)(m²)] = J/W = s. Es el <strong>tiempo característico</strong> del enfriamiento, y es la única combinación de los parámetros que importa: dos cuerpos distintos con el mismo \(\tau\) se enfrían igual.</p>
+<p><strong>Paso 4: la solución.</strong> La ecuación es lineal y de primer orden. Con \(\theta = T - T_\infty\), queda \(d\theta/dt = -\theta/\tau\), cuya solución es \(\theta = \theta_0 e^{-t/\tau}\):</p>
+$$T(t) = T_\infty + (T_0 - T_\infty)\,e^{-t/\tau}.$$
+<p>La diferencia de temperatura cae a \(e^{-1} \approx 37\) % de la inicial en un tiempo \(\tau\), y al 1 % en \(\tau\ln 100 \approx 4.6\,\tau\).</p>
+
+<div class="py" data-titulo="la solución y el balance, comprobados con SymPy"><textarea>
+import sympy as sp
+
+t, tau, Tinf, T0 = sp.symbols('t tau T_inf T_0', positive=True)
+T = sp.Function('T')
+ode = sp.Eq(T(t).diff(t), -(T(t) - Tinf)/tau)
+sol = sp.dsolve(ode, T(t), ics={T(0): T0})
+print("Solución:", sol)
+Ts = sol.rhs
+print("residuo de la EDO:", sp.simplify(Ts.diff(t) + (Ts - Tinf)/tau))
+print("T(0) =", Ts.subs(t, 0))
+# Energía perdida hasta t, por unidad de ρcV: integral de hA(T - T∞)/(ρcV) = (T - T∞)/τ
+perdida = sp.integrate((Ts - Tinf)/tau, (t, 0, t))
+print("balance: pérdida integrada - (T0 - T(t)) =", sp.simplify(perdida - (T0 - Ts)))
+
+# Error de truncamiento de dos derivadas numéricas (se usan al final del módulo)
+x, h = sp.symbols('x h')
+u = sp.Function('u')
+Dmas = (u(x + h) - u(x))/h
+D0 = (u(x + h) - u(x - h))/(2*h)
+print("D+ u - u' =", sp.series(Dmas - u(x).diff(x), h, 0, 3).doit().removeO().simplify())
+print("D0 u - u' =", sp.series(D0 - u(x).diff(x), h, 0, 4).doit().removeO().simplify())
+</textarea></div>
+<p>SymPy confirma la solución y el balance: la energía que sale por la superficie entre 0 y \(t\) es exactamente la que pierde el cuerpo, \(\rho c V\,(T_0 - T(t))\). Las dos últimas líneas preparan la sección final del módulo.</p>
+
+<h3>¿Cuándo vale la hipótesis de temperatura uniforme?</h3>
+<p>La primera hipótesis es la más fuerte. Dentro del cuerpo el calor viaja por conducción, y para que la temperatura sea casi uniforme la conducción interna tiene que ser mucho más rápida que la pérdida por la superficie. Con una longitud característica \(L = V/A\), la resistencia a la conducción interna escala como \(L/k\) y la resistencia al intercambio superficial como \(1/h\). Su cociente es el <strong>número de Biot</strong>,</p>
+$$\mathrm{Bi} = \frac{hL}{k},$$
+<p>y el modelo concentrado debería funcionar si \(\mathrm{Bi} \ll 1\). Más abajo se mide cuánto se equivoca cuando no es así.</p>
+
+<h2 id="ciclo">El ciclo de modelación</h2>
+<p>Oberkampf y Roy (2010, fig. 3.12, p. 117) dividen una simulación basada en ecuaciones diferenciales en seis fases, que parten del sistema físico de interés:</p>
+<ol>
+  <li><strong>Modelación conceptual:</strong> qué es el sistema, qué es su entorno, qué escenarios interesan y qué procesos físicos se acoplan.</li>
+  <li><strong>Modelación matemática:</strong> las ecuaciones, las condiciones iniciales y de frontera y los parámetros.</li>
+  <li><strong>Discretización y elección de algoritmos:</strong> la malla, los esquemas y el método para resolver las ecuaciones discretas.</li>
+  <li><strong>Programación:</strong> el código.</li>
+  <li><strong>Solución numérica:</strong> la ejecución, con sus parámetros de convergencia.</li>
+  <li><strong>Representación de la solución:</strong> el posprocesamiento, las figuras y la interpretación.</li>
+</ol>
+<p>Las fases no son una línea recta. Las suposiciones y las incertidumbres de una fase se propagan a todas las siguientes, y si en una fase tardía se descubre que una suposición anterior era inadecuada, hay que volver a esa fase y revisar todas las que siguen. Ese camino de regreso está dibujado en la figura con líneas discontinuas (p. 117).</p>
+<p>Dos palabras atraviesan el ciclo y se confunden con frecuencia. La guía de la AIAA de 1998 define la <strong>verificación</strong> como el proceso de determinar que la implementación de un modelo representa con exactitud la descripción conceptual del modelo y su solución (citada por Oberkampf y Roy, 2010, p. 26). Comprobar que el código resuelve bien las ecuaciones es un problema matemático; Oberkampf y Roy citan a Roache: "Verification is a mathematics issue; not a physics issue" (p. 27). La <strong>validación</strong>, en cambio, determina hasta qué punto el modelo representa el mundo real para el uso que se le quiere dar (definición del Departamento de Defensa de Estados Unidos, que la guía de la AIAA adoptó; pp. 25-26), y por eso solo se puede hacer comparando con mediciones (p. 27). Un código puede estar perfectamente verificado y resolver con exactitud un modelo que no sirve. El módulo 22 trata las dos en detalle.</p>
+
+<h2 id="solucion">Modelo, solución y simulación</h2>
+<p>Con el cuerpo que se enfría se pueden separar cuatro objetos que en la práctica se mezclan:</p>
+<ul>
+  <li>El <strong>modelo matemático</strong> es la ecuación \(dT/dt = -(T - T_\infty)/\tau\) con \(T(0) = T_0\).</li>
+  <li>La <strong>solución matemática</strong> (o exacta) es la función \(T(t) = T_\infty + (T_0 - T_\infty)e^{-t/\tau}\). Existe aunque no se pueda escribir con una fórmula, que es lo habitual.</li>
+  <li>La <strong>solución numérica</strong> es una sucesión de números \(T^0, T^1, T^2, \dots\) que aproxima la solución exacta en los instantes \(t^n = n\,\Delta t\).</li>
+  <li>La <strong>simulación</strong> es el uso de la solución numérica para responder una pregunta sobre el sistema: cuánto tarda el cuerpo en llegar a la temperatura del agua, por ejemplo.</li>
+</ul>
+<p>El método numérico más simple para una ecuación \(dT/dt = f(T)\) es el <strong>método de Euler</strong>: se reemplaza la derivada por la diferencia hacia adelante \((T^{n+1} - T^n)/\Delta t\) y se despeja \(T^{n+1} = T^n + \Delta t\,f(T^n)\) (LeVeque, 2007, ecs. 5.18-5.19, p. 120). El módulo 02 lo estudia con detalle. Aquí sirve para ver la diferencia entre la solución exacta y la numérica. El bloque usa \(\tau = 120\) s, \(T_0 = 80\) °C y \(T_\infty = 20\) °C, valores ilustrativos.</p>
+
+<div class="py" data-titulo="Euler frente a la solución exacta"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+tau, Tinf, T0 = 120.0, 20.0, 80.0         # s, °C, °C (valores ilustrativos)
+def exacta(t):
+    return Tinf + (T0 - Tinf)*np.exp(-t/tau)
+
+def euler(dt, tfin=600.0):
+    n = int(round(tfin/dt))
+    T = np.empty(n + 1); T[0] = T0
+    for k in range(n):
+        T[k + 1] = T[k] - dt*(T[k] - Tinf)/tau
+    return np.linspace(0, tfin, n + 1), T
+
+fig, ax = plt.subplots(1, 2, figsize=(9, 3.4))
+tt = np.linspace(0, 600, 400)
+ax[0].plot(tt, exacta(tt), "k", lw=2, label="exacta")
+for dt in (120.0, 60.0, 20.0):
+    tn, Tn = euler(dt)
+    ax[0].plot(tn, Tn, "o-", ms=3, label=f"Euler, Δt = {dt:.0f} s")
+ax[0].set_xlabel("t (s)"); ax[0].set_ylabel("T (°C)"); ax[0].legend(fontsize=8)
+
+dts = np.array([60.0, 30.0, 15.0, 7.5, 3.75, 1.875])
+err = []
+for dt in dts:
+    tn, Tn = euler(dt)
+    err.append(abs(Tn[-1] - exacta(tn[-1])))
+err = np.array(err)
+ax[1].loglog(dts, err, "o-", label="error en t = 600 s")
+ax[1].loglog(dts, err[-1]*dts/dts[-1], "k--", lw=0.8, label="pendiente 1")
+ax[1].set_xlabel("Δt (s)"); ax[1].set_ylabel("|error| (°C)"); ax[1].legend(fontsize=8)
+plt.tight_layout(); plt.show()
+
+p = np.log(err[:-1]/err[1:])/np.log(2)
+print("Δt (s):        ", dts)
+print("error (°C):    ", np.array2string(err, precision=4))
+print("orden observado:", np.array2string(p, precision=3))
+
+# Balance de energía discreto: lo que pierde el cuerpo = suma de lo que sale en cada paso
+tn, Tn = euler(30.0)
+flujo = (Tn[:-1] - Tinf)/tau             # pérdida por unidad de tiempo, en °C/s (×ρcV da vatios)
+print(f"\nΔt = 30 s: T0 - T(600) = {T0 - Tn[-1]:.12f} °C;  suma de flujos·Δt = {np.sum(flujo*30.0):.12f} °C")
+print(f"desbalance discreto: {abs(T0 - Tn[-1] - np.sum(flujo*30.0)):.1e} °C;  error frente a la exacta: {Tn[-1] - exacta(600):.4f} °C")
+</textarea></div>
+<p>Tres cosas se ven en el resultado:</p>
+<ul>
+  <li><strong>El error depende del paso.</strong> En \(t = 600\) s, el error es de 0.35 °C con \(\Delta t = 60\) s y de 0.016 °C con \(\Delta t = 1.875\) s. Cada vez que el paso se divide por dos, el error se divide aproximadamente por dos: el <em>orden observado</em> se acerca a 1 (0.69, 0.87, 0.94, 0.97, 0.99). Euler es un método de primer orden. Con pasos grandes el orden observado todavía no es el teórico; en el módulo 06 esto se llama estar fuera del rango asintótico.</li>
+  <li><strong>Con \(\Delta t = \tau\) el método llega a \(T_\infty\) en un solo paso</strong>, porque \(T^{1} = T^0 - (T^0 - T_\infty) = T_\infty\). La solución numérica es cualitativamente distinta de la exacta, que nunca llega. El ejercicio 2 muestra qué pasa con pasos aún mayores.</li>
+  <li><strong>Conservar no es lo mismo que acertar.</strong> Con \(\Delta t = 30\) s, el calor que pierde el cuerpo y la suma de lo que sale en cada paso coinciden en las doce cifras que se imprimen: el esquema conserva la energía en forma discreta. Pero la temperatura final tiene un error de −0.21 °C. Un esquema puede ser exactamente conservativo y al mismo tiempo impreciso, y esa distinción vuelve en los volúmenes finitos (módulo 09).</li>
+</ul>
+
+<h2 id="flotante">Números de punto flotante</h2>
+<p>El computador no trabaja con números reales sino con un conjunto finito de ellos. Un <strong>número de punto flotante</strong> se escribe (Goldberg, 1991, ec. 1, p. 7)</p>
+$$\pm\, d_0.d_1d_2\dots d_{p-1}\times\beta^{e}, \qquad 0 \le d_i \lt \beta,$$
+<p>con la base \(\beta\), la precisión \(p\) (el número de dígitos del significando) y el exponente \(e\) entre \(e_{min}\) y \(e_{max}\). En la norma IEEE 754, la <strong>doble precisión</strong>, que es la que usan NumPy y casi todos los modelos, tiene \(\beta = 2\), \(p = 53\), \(e_{max} = 1023\) y \(e_{min} = -1022\), en 64 bits con 11 de exponente (Goldberg, 1991, tabla 1, p. 18). Como en base 2 el primer dígito de un número normalizado siempre es 1, no se guarda: es el <strong>bit escondido</strong> (p. 16). Por eso caben 53 dígitos binarios en 52 bits: 1 de signo, 11 de exponente y 52 de significando suman 64.</p>
+<p>Hay dos razones por las que un real no se puede representar exactamente. La primera es que quede fuera del intervalo de exponentes. La segunda, mucho más común, es que necesite más dígitos de los que hay. El ejemplo clásico es 0.1: tiene una representación decimal finita, pero en binario es periódica, y queda estrictamente entre dos números de punto flotante (Goldberg, 1991, p. 7).</p>
+<p>Cuando un real se redondea al número de punto flotante más cercano, el error relativo está acotado por (Goldberg, 1991, p. 8)</p>
+$$\varepsilon = \frac{\beta}{2}\,\beta^{-p},$$
+<p>que en doble precisión vale \(2^{-53} \approx 1.1\times10^{-16}\). Goldberg llama a esa cota <em>épsilon de máquina</em>. Eijkhout (2022, sec. 3.3.6, p. 166) da otra definición, también común: el menor número que sumado a 1 produce algo distinto de 1. Las dos definiciones difieren en un factor 2, y NumPy usa una tercera variante: <code>np.finfo(float).eps</code> es la distancia entre 1 y el siguiente número representable, \(2^{-52} \approx 2.2\times10^{-16}\). En este curso se llama \(\varepsilon_M = 2^{-52}\) al épsilon de NumPy y \(u = \varepsilon_M/2 = 2^{-53}\) a la <strong>unidad de redondeo</strong>, la cota del error relativo de un redondeo.</p>
+
+<div class="py" data-titulo="explorar la doble precisión"><textarea>
+import numpy as np
+
+eps = np.finfo(float).eps
+print("épsilon de NumPy (distancia de 1 al siguiente número):", eps, "= 2^-52:", eps == 2.0**-52)
+print("unidad de redondeo u = eps/2 = 2^-53:", eps/2)
+print("1 + eps   == 1 ?", 1.0 + eps == 1.0)
+print("1 + eps/2 == 1 ?", 1.0 + eps/2 == 1.0)
+print("0.1 guardado en binario:", f"{0.1:.20f}")
+print("0.1 + 0.2 == 0.3 ?", 0.1 + 0.2 == 0.3, "  diferencia:", (0.1 + 0.2) - 0.3)
+print("separación entre números junto a 1e8:", np.spacing(1e8), " junto a 1:", np.spacing(1.0))
+print("épsilon en simple precisión (float32):", np.finfo(np.float32).eps)
+print("mayor double:", np.finfo(float).max, "  menor double normalizado:", np.finfo(float).tiny)
+# El épsilon se puede buscar dividiendo por 2 hasta que 1 + e deje de distinguirse de 1
+e = 1.0
+while 1.0 + e/2 > 1.0:
+    e /= 2
+print("épsilon encontrado dividiendo por 2:", e)
+</textarea></div>
+<p>El bloque muestra que el 0.1 que guarda el computador es 0.10000000000000000555…, que \(0.1 + 0.2\) no es igual a 0.3 (la diferencia es \(5.6\times10^{-17}\)) y que \(1 + u\) se redondea a 1. Muestra también que los números de punto flotante no están igualmente espaciados: junto a 1 la separación es \(2.2\times10^{-16}\), pero junto a \(10^8\) es \(1.5\times10^{-8}\). Lo que se mantiene aproximadamente constante es la separación <em>relativa</em>. En simple precisión, de 32 bits, el épsilon es \(1.2\times10^{-7}\): unas 7 cifras decimales, frente a unas 16 en doble. Goldberg (1991, p. 33) advierte que el bucle que busca el épsilon dividiendo por 2 puede fallar si un compilador optimizador lo reescribe; en Python no ocurre.</p>
+<p class="nota">Oberkampf y Roy (2010, p. 253) dicen que en simple precisión el significando ocupa 24 bits, "uno de los cuales" es el signo, y que el exponente reserva un bit para su signo. Las dos cosas no corresponden a la norma: los 24 dígitos del significando incluyen el bit escondido, el signo ocupa un bit aparte, y el exponente se guarda con un sesgo (127 en simple precisión), sin bit de signo propio (Goldberg, 1991, pp. 16 y 18). La cuenta es 1 + 8 + 23 = 32 bits.</p>
+
+<div class="quiz">
+  <div class="q">En doble precisión, ¿cuál es el resultado de <code>1e16 + 1.0 - 1e16</code>?</div>
+  <button data-fb="Junto a 10¹⁶ la separación entre números es 2: el 1 se pierde al sumar y la resta da 0.">1.0</button>
+  <button data-ok data-fb="Junto a 10¹⁶ los números representables están separados por 2, así que 10¹⁶ + 1 se redondea a 10¹⁶ (empate resuelto hacia el par) y la resta da 0.">0.0</button>
+  <button data-fb="No hay desbordamiento: 10¹⁶ está muy lejos del mayor número, 1.8×10³⁰⁸.">un error de desbordamiento</button>
+</div>
+
+<h2 id="cancelacion">Cancelación</h2>
+<p>Cada operación de punto flotante bien implementada produce un resultado con un error relativo de a lo sumo unas pocas unidades de redondeo. El problema aparece al encadenar operaciones. Cuando se restan dos cantidades casi iguales, los dígitos más significativos se cancelan y quedan sobre todo los dígitos contaminados por redondeos anteriores. Goldberg (1991, p. 10) distingue dos casos:</p>
+<ul>
+  <li>La <strong>cancelación catastrófica</strong> ocurre cuando los operandos ya traen errores de redondeo. La resta no agrega error, pero <em>expone</em> el que traían, que ahora es grande en relación con el resultado.</li>
+  <li>La <strong>cancelación benigna</strong> ocurre cuando los operandos son exactos. Entonces la resta tiene un error relativo muy pequeño.</li>
+</ul>
+<p>El ejemplo de Goldberg es la fórmula de la ecuación cuadrática \(ax^2 + bx + c = 0\). Si \(b^2 \gg ac\), entonces \(\sqrt{b^2 - 4ac} \approx |b|\), y una de las dos raíces de la fórmula usual resta dos números casi iguales. La solución es multiplicar numerador y denominador por el conjugado (Goldberg, 1991, ecs. 4 y 5, p. 10):</p>
+$$x = \frac{-b \pm\sqrt{b^2 - 4ac}}{2a} = \frac{2c}{-b \mp\sqrt{b^2 - 4ac}},$$
+<p>y usar, para cada raíz, la forma en la que \(-b\) y la raíz se suman con el mismo signo. Eijkhout (2022, sec. 3.6.1, p. 175) usa el mismo ejemplo.</p>
+
+<div class="py" data-titulo="la raíz pequeña de una cuadrática"><textarea>
+import numpy as np
+
+a, b, c = 1.0, -1e8, 1.0          # raíces cerca de 1e8 y de 1e-8
+disc = np.sqrt(b*b - 4*a*c)
+r_ingenua = (-b - disc)/(2*a)      # raíz pequeña con la fórmula de siempre
+r_estable = 2*c/(-b + disc)        # misma raíz con la fórmula (5) de Goldberg
+r_grande = (-b + disc)/(2*a)
+print(f"raíz grande: {r_grande:.17g}")
+print(f"raíz pequeña, fórmula usual:  {r_ingenua:.17g}")
+print(f"raíz pequeña, fórmula estable: {r_estable:.17g}")
+print(f"comprobación: producto de las raíces = c/a = 1 → {r_grande*r_estable:.17g} (estable), {r_grande*r_ingenua:.6g} (usual)")
+print(f"error relativo de la fórmula usual: {abs(r_ingenua - r_estable)/r_estable:.2f}")
+
+# 1 - cos(x) para x pequeño: forma directa frente a 2 sin²(x/2)
+for xx in (1e-4, 1e-6, 1e-8):
+    directa = 1 - np.cos(xx)
+    estable = 2*np.sin(xx/2)**2
+    print(f"x = {xx:.0e}: 1 - cos x = {directa:.6e}   2 sin²(x/2) = {estable:.6e}   (exacto ≈ x²/2 = {xx*xx/2:.6e})")
+</textarea></div>
+<p>Con \(x^2 - 10^8x + 1 = 0\), la fórmula usual da para la raíz pequeña \(7.45\times10^{-9}\) en lugar de \(10^{-8}\): un error del 25 % con una aritmética que tiene 16 cifras. La forma reescrita da \(10^{-8}\), y el producto de las dos raíces es 1, como debe ser. El segundo ejemplo es del mismo tipo: \(1 - \cos x\) resta dos números casi iguales cuando \(x\) es pequeño. Con \(x = 10^{-6}\) la forma directa ya se equivoca en la cuarta cifra, y con \(x = 10^{-8}\) da cero. La identidad \(1 - \cos x = 2\sin^2(x/2)\) no tiene resta y da el valor correcto, \(x^2/2\).</p>
+<p>La lección no es evitar las restas, que es imposible, sino reconocer las que se hacen entre cantidades casi iguales y con error, y reescribirlas cuando el resultado importa. En los métodos numéricos aparecen en todas partes: una derivada numérica resta valores de una función en puntos cercanos, y una ecuación de conservación resta los flujos que entran y salen de una celda.</p>
+
+<h2 id="acumulacion">Acumulación del redondeo</h2>
+<p>Un modelo hace millones de operaciones, y la repetición degrada la exactitud, en general no solo en la última cifra (Oberkampf y Roy, 2010, p. 252). Eijkhout (2022, sec. 3.6.2, pp. 176-177) lo muestra con una suma tan simple como</p>
+$$\sum_{n=1}^{10\,000}\frac{1}{n^2} = 1.644834\dots$$
+<p>calculada en simple precisión. Si se suma en el orden natural, desde \(n = 1\), la suma parcial pasa enseguida de 1, y llega un momento en que los términos \(1/n^2\) son más pequeños que la mitad de la separación entre números junto a la suma parcial: sumarlos no la cambia. Si se suma al revés, desde los términos pequeños, cada término se suma a una cantidad de tamaño parecido y no se pierde.</p>
+
+<div class="py" data-titulo="el orden de una suma"><textarea>
+import numpy as np
+
+n = np.arange(1, 10001, dtype=np.float64)
+exacto = np.sum(1.0/n[::-1]**2)     # en doble precisión, de menor a mayor
+term = (1.0/n**2).astype(np.float32)
+s_adelante = np.float32(0.0)
+for v in term:
+    s_adelante = np.float32(s_adelante + v)
+s_atras = np.float32(0.0)
+for v in term[::-1]:
+    s_atras = np.float32(s_atras + v)
+# Suma compensada de Kahan (Goldberg 1991, teorema 8), en simple precisión
+s = np.float32(0.0); comp = np.float32(0.0)
+for v in term:
+    y = np.float32(v - comp); tt_ = np.float32(s + y)
+    comp = np.float32(np.float32(tt_ - s) - y); s = tt_
+print(f"referencia (doble precisión):  {exacto:.9f}")
+print(f"simple, de 1 a 10000:          {s_adelante:.9f}   error {s_adelante - exacto:+.2e}")
+print(f"simple, de 10000 a 1:          {s_atras:.9f}   error {s_atras - exacto:+.2e}")
+print(f"simple, Kahan de 1 a 10000:    {s:.9f}   error {s - exacto:+.2e}")
+# ¿Desde qué término deja de contar la suma hacia adelante?
+parcial = np.float32(0.0); ignorado = None
+for k, v in enumerate(term, 1):
+    nuevo = np.float32(parcial + v)
+    if nuevo == parcial and ignorado is None:
+        ignorado = k
+    parcial = nuevo
+print("primer término que no cambia la suma hacia adelante: n =", ignorado,
+      f"→ se pierden {10000 - ignorado + 1} términos")
+</textarea></div>
+<p>La suma hacia adelante da 1.644725, como dice Eijkhout (p. 176): solo las cuatro primeras cifras son correctas, y el error, \(-1.1\times10^{-4}\), es unas mil veces el épsilon de simple precisión. Hacia atrás, el resultado es 1.644834042, que es el número de simple precisión más cercano al valor exacto: el error de \(-3\times10^{-8}\) es menor que la mitad de la separación entre números junto a 1.64, que es \(2^{-23} \approx 1.2\times10^{-7}\). La <strong>suma compensada de Kahan</strong> (Goldberg, 1991, teorema 8, p. 34) llega al mismo resultado sin cambiar el orden: en cada paso guarda en una variable aparte la parte del término que el redondeo descartó, y la devuelve en el paso siguiente.</p>
+<p class="nota">Eijkhout estima que se ignoran los últimos 7000 términos, con el criterio \(1/n^2 \lt 10^{-7}\). El conteo directo del bloque da 5904: a partir de \(n = 4097\) ningún término cambia la suma. La diferencia se debe a que la cifra exacta depende de la separación entre números junto a la suma parcial, no del épsilon redondeado a \(10^{-7}\). La conclusión de Eijkhout no cambia.</p>
+<p>Para un modelo, la consecuencia práctica es doble. Primero, los incrementos pequeños sobre un valor grande se pierden: si una variable vale \(10^5\) y cambia \(10^{-12}\) por paso, en doble precisión ese cambio no existe. Por eso muchos modelos trabajan con anomalías respecto de un estado de referencia y no con valores absolutos. Segundo, el resultado de una suma depende del orden de las operaciones, y un modelo que corre en paralelo puede dar resultados que difieren en las últimas cifras según el número de procesadores (Eijkhout, 2022, sec. 3.6.5, p. 179). El módulo 23 vuelve sobre esto.</p>
+
+<div class="quiz">
+  <div class="q">Un modelo guarda la elevación del mar como la distancia al centro de la Tierra, unos 6.4×10⁶ m, en simple precisión. ¿Qué resolución vertical tiene?</div>
+  <button data-fb="Esa sería la resolución en doble precisión, del orden de 10⁻⁹ m.">del orden del nanómetro</button>
+  <button data-fb="Con unas 7 cifras significativas, un número de 6.4×10⁶ m solo distingue diferencias del orden del metro, no del milímetro.">del orden del milímetro</button>
+  <button data-ok data-fb="Con un épsilon de 1.2×10⁻⁷, la separación entre números junto a 6.4×10⁶ es de unos 0.5 m: la marea quedaría escalonada. Por eso se guarda la elevación respecto de un nivel de referencia.">del orden del metro</button>
+</div>
+
+<h2 id="errores">Las tres fuentes de error</h2>
+<p>La diferencia entre lo que predice una simulación y lo que pasa en la realidad tiene tres orígenes distintos:</p>
+<ol>
+  <li><strong>Error de modelo.</strong> Es la diferencia entre la realidad y la solución exacta del modelo matemático. Viene de las hipótesis del modelo conceptual y de los valores de los parámetros. No disminuye al refinar la malla, y solo se puede estimar comparando con mediciones: es el campo de la validación.</li>
+  <li><strong>Error de truncamiento</strong> o de discretización. Es la diferencia entre la solución exacta del modelo matemático y la solución exacta del modelo discreto. Se llama así porque viene de truncar una serie de Taylor al reemplazar derivadas por diferencias. Disminuye al refinar la malla y el paso de tiempo, a un ritmo que da el orden del método.</li>
+  <li><strong>Error de redondeo.</strong> Es la diferencia entre la solución exacta del modelo discreto y la que calcula el computador con aritmética finita.</li>
+</ol>
+<p>Oberkampf y Roy (2010, p. 252) cuentan cuatro tipos de error numérico: de redondeo, de muestreo estadístico (en los métodos que usan números aleatorios), iterativo (cuando el sistema discreto se resuelve por iteraciones que se detienen antes de converger, módulo 05) y de discretización. Advierten además que el error de redondeo no se debe confundir con el de truncamiento (p. 252). Los dos ejemplos que siguen separan las tres fuentes.</p>
+
+<h3>El error de modelo: la temperatura no es uniforme</h3>
+<p>Para medir el error de la hipótesis de temperatura uniforme hace falta una referencia que no la use. El bloque resuelve la conducción en una placa de semiespesor \(L\), simétrica, con intercambio convectivo en sus caras, en variables adimensionales: \(\theta = (T - T_\infty)/(T_0 - T_\infty)\), la posición \(x/L\) y el número de Fourier \(\mathrm{Fo} = kt/(\rho c L^2)\). En esas variables el modelo concentrado es \(\bar\theta = e^{-\mathrm{Bi}\,\mathrm{Fo}}\), porque \(t/\tau = hAt/(\rho c V) = \mathrm{Bi}\,\mathrm{Fo}\) con \(L = V/A\). La placa se resuelve con una malla fina (método de líneas, módulo 03) y se comprueba que duplicar la malla no cambia el resultado: así el error numérico de la referencia es despreciable frente al error de modelo que se quiere medir.</p>
+
+<div class="py" data-titulo="modelo concentrado frente a conducción en una placa"><textarea>
+import numpy as np
+from scipy.integrate import solve_ivp
+
+def placa(Bi, N=100, Fo_fin=None):
+    """Conducción 1D en una placa de semiespesor 1 (adimensional), simétrica en x = 0
+    y con intercambio convectivo en x = 1: -dθ/dx = Bi θ. Volúmenes finitos e integrador BDF."""
+    dx = 1.0/N
+    def rhs(t, th):
+        q = np.empty(N + 1)                   # flujo -dθ/dx en las caras
+        q[0] = 0.0                            # simetría
+        q[1:-1] = -(th[1:] - th[:-1])/dx
+        thc = th[-1]/(1 + Bi*dx/2)            # temperatura de la cara exterior
+        q[-1] = Bi*thc
+        return -(q[1:] - q[:-1])/dx
+    return solve_ivp(rhs, (0, Fo_fin), np.ones(N), method="BDF", rtol=1e-8, atol=1e-11)
+
+print(" Bi     Fo (θ concentrado = e^-1)   θ medio placa   θ concentrado   error relativo")
+for Bi in (0.01, 0.1, 1.0, 10.0):
+    Fo = 1.0/Bi                                # instante en que el modelo concentrado da e^-1
+    med = placa(Bi, Fo_fin=Fo).y[:, -1].mean()
+    med2 = placa(Bi, N=200, Fo_fin=Fo).y[:, -1].mean()   # comprobación de resolución
+    lump = np.exp(-1.0)
+    print(f"{Bi:5.2f}   {Fo:10.2f}                 {med:.5f}         {lump:.5f}        {(lump - med)/med:+.3f}"
+          f"   (N = 200: {med2:.5f})")
+</textarea></div>
+<p>En el instante en que el modelo concentrado predice \(\bar\theta = e^{-1} = 0.368\), la temperatura media de la placa es 0.369 con \(\mathrm{Bi} = 0.01\), 0.380 con \(\mathrm{Bi} = 0.1\), 0.470 con \(\mathrm{Bi} = 1\) y 0.726 con \(\mathrm{Bi} = 10\). El error relativo del modelo concentrado crece de −0.3 % a −3 %, −22 % y −49 %: siempre enfría demasiado rápido, porque supone que el calor del centro llega a la superficie sin demora. Con \(N = 200\) celdas los resultados cambian como mucho en la quinta cifra, así que todo ese error es de modelo. Ningún refinamiento del paso de tiempo en el bloque de Euler lo habría corregido.</p>
+
+<h3>Truncamiento contra redondeo: la derivada numérica</h3>
+<p>Las fórmulas más simples para aproximar una derivada \(u'(\bar x)\) son la diferencia hacia adelante y la centrada (LeVeque, 2007, ecs. 1.1 y 1.3, pp. 3-4):</p>
+$$D_+u(\bar x) = \frac{u(\bar x + h) - u(\bar x)}{h}, \qquad D_0u(\bar x) = \frac{u(\bar x + h) - u(\bar x - h)}{2h}.$$
+<p>El desarrollo de Taylor, que SymPy hizo en el primer bloque, da su error de truncamiento:</p>
+$$D_+u - u' = \tfrac12 h\,u'' + \tfrac16 h^2u''' + \dots, \qquad D_0u - u' = \tfrac16 h^2u''' + \dots$$
+<p>La primera es de primer orden y la segunda de segundo. LeVeque (2007, ejemplo 1.1 y tabla 1.1, pp. 4-5) lo comprueba con \(u = \sin x\) en \(\bar x = 1\): los errores siguen aproximadamente \(0.42\,h\) y \(0.09\,h^2\) (p. 5). Según esas fórmulas, el error se puede hacer tan pequeño como se quiera reduciendo \(h\). Pero con \(h\) pequeño la diferencia \(u(\bar x + h) - u(\bar x)\) resta dos números casi iguales.</p>
+<p><strong>El error total de \(D_+\).</strong> Cada valor de \(u\) se calcula con un error relativo de a lo sumo \(u_r\) (aquí \(u_r\) es la unidad de redondeo, \(2^{-53}\), para no confundirla con la función). El numerador tiene entonces un error de hasta \(2u_r|u|\), y al dividir por \(h\) queda un error de redondeo de hasta \(2u_r|u|/h\), que <em>crece</em> al reducir \(h\). Sumando el truncamiento,</p>
+$$E(h) \approx \frac{h}{2}|u''| + \frac{2u_r|u|}{h}.$$
+<p>El primer término baja con \(h\) y el segundo sube. Derivando e igualando a cero, \(|u''|/2 = 2u_r|u|/h^2\), y el paso que minimiza el error es</p>
+$$h_{opt} = 2\sqrt{\frac{u_r|u|}{|u''|}},$$
+<p>con un error mínimo \(E(h_{opt}) = 2\sqrt{u_r|u|\,|u''|}\). Para \(\sin x\) en \(x = 1\), \(|u| = |u''| = \sin 1\), y \(h_{opt} = 2\sqrt{u_r} \approx 2\times10^{-8}\): con un paso así se obtienen unas ocho cifras correctas de la derivada, y con un paso menor se obtienen <em>menos</em>. El ejercicio 4 hace la misma cuenta para \(D_0\).</p>
+
+<div class="py" data-titulo="error de una derivada numérica en función del paso"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+x0 = 1.0
+d_exacta = np.cos(x0)
+hs = 10.0**np.arange(-1, -16.01, -0.25)
+e_mas = np.abs((np.sin(x0 + hs) - np.sin(x0))/hs - d_exacta)
+e_cen = np.abs((np.sin(x0 + hs) - np.sin(x0 - hs))/(2*hs) - d_exacta)
+
+# Cotas: truncamiento + redondeo (deducidas en el texto)
+ur = 2.0**-53
+m_mas = 0.5*hs*np.sin(x0) + 2*ur*abs(np.sin(x0))/hs
+m_cen = hs**2*np.cos(x0)/6 + ur*abs(np.sin(x0))/hs
+plt.figure(figsize=(6.6, 3.8))
+plt.loglog(hs, e_mas, "o", ms=3, label="hacia adelante D₊")
+plt.loglog(hs, e_cen, "s", ms=3, label="centrada D₀")
+plt.loglog(hs, m_mas, "C0-", lw=0.8, label="cota: h|u''|/2 + 2u|u|/h")
+plt.loglog(hs, m_cen, "C1-", lw=0.8, label="cota: h²|u'''|/6 + u|u|/h")
+plt.xlabel("h"); plt.ylabel("|error|"); plt.legend(fontsize=8); plt.show()
+
+h_opt_mas = 2*np.sqrt(ur*abs(np.sin(x0))/abs(np.sin(x0)))
+h_opt_cen = (3*ur*abs(np.sin(x0))/abs(np.cos(x0)))**(1/3)
+i1, i2 = np.argmin(e_mas), np.argmin(e_cen)
+print(f"D+: h óptimo teórico {h_opt_mas:.1e}; mínimo observado en h = {hs[i1]:.1e} con error {e_mas[i1]:.1e}")
+print(f"D0: h óptimo teórico {h_opt_cen:.1e}; mínimo observado en h = {hs[i2]:.1e} con error {e_cen[i2]:.1e}")
+print("\nComparación con la tabla 1.1 de LeVeque (2007):")
+for hh in (1e-1, 5e-2, 1e-2, 5e-3, 1e-3):
+    em = (np.sin(x0 + hh) - np.sin(x0))/hh - d_exacta
+    ec = (np.sin(x0 + hh) - np.sin(x0 - hh))/(2*hh) - d_exacta
+    print(f"h = {hh:.0e}:  D+ {em:+.4e}   D0 {ec:+.4e}")
+</textarea></div>
+<p>Para \(h\) entre \(10^{-1}\) y \(10^{-3}\), los errores del bloque coinciden en todas sus cifras con la tabla 1.1 de LeVeque, signo incluido. La figura tiene forma de V. A la derecha manda el truncamiento, con pendiente 1 para \(D_+\) y 2 para \(D_0\). A la izquierda manda el redondeo, con pendiente −1, y los puntos se dispersan porque los errores de redondeo son irregulares. El mínimo de \(D_+\) queda cerca de \(h = 10^{-8}\), con un error de \(2.5\times10^{-9}\). El de \(D_0\) queda cerca de \(h = 10^{-5}\), con un error de \(4\times10^{-13}\): un método de orden más alto no solo es más preciso, también alcanza su mejor resultado con un paso mayor. Las cotas acotan los puntos por arriba, como deben.</p>
+
+<div class="demo" id="demo-derivada">
+  <div class="t">Error de una derivada numérica de sin x: truncamiento y redondeo</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>fórmula <input type="range" id="dd-f" min="0" max="1" step="1" value="0"> <span id="dd-f-v"></span></label>
+    <label>precisión <input type="range" id="dd-p" min="0" max="1" step="1" value="0"> <span id="dd-p-v"></span></label>
+    <label>punto x̄ <input type="range" id="dd-x" min="0.1" max="3" step="0.1" value="1"> <span id="dd-x-v"></span></label>
+  </div>
+  <div class="lect" id="dd-lect"></div>
+</div>
+<p class="nota">Los puntos son el error calculado; la línea es la cota truncamiento + redondeo. En simple precisión la unidad de redondeo es \(2^{-24}\), unas \(2^{29} \approx 5\times10^8\) veces mayor que en doble, y el mínimo se desplaza hacia pasos mucho mayores. Cerca de \(\bar x = \pi/2\), donde \(u'' = -\sin\bar x\) no se anula pero \(u''' = -\cos\bar x\) sí, el truncamiento de la fórmula centrada cae mucho: los coeficientes del error dependen de la función.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · El tiempo de respuesta</span>
+<p>Un cuerpo con \(\tau = 120\) s, que obedece el modelo concentrado, se sumerge en agua. ¿Cuánto tarda en reducir su diferencia de temperatura con el agua al 1 % de la inicial? Si se duplicara el coeficiente \(h\) agitando el agua, ¿cuánto tardaría?</p>
+<details><summary>Ver solución</summary>
+<p>La diferencia vale \(\theta_0e^{-t/\tau}\). Igualándola a \(0.01\,\theta_0\), \(t = \tau\ln 100 = 4.6\,\tau = 553\) s, poco más de 9 minutos. Como \(\tau = \rho cV/(hA)\), duplicar \(h\) divide \(\tau\) por dos y el tiempo baja a 276 s. El resultado no depende de la diferencia inicial: el modelo es lineal.</p>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import numpy as np
+for tau in (120.0, 60.0):
+    print(f"τ = {tau:.0f} s: t(1 %) = τ ln 100 = {tau*np.log(100):.0f} s")
+</textarea></div>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Euler con pasos grandes</span>
+<p>Con el método de Euler aplicado al modelo de enfriamiento, escribe \(\theta^{n+1}\) en función de \(\theta^n\), con \(\theta = T - T_\infty\). ¿Para qué valores de \(\Delta t/\tau\) la solución numérica oscila? ¿Para cuáles crece sin límite, aunque la exacta decae?</p>
+<details><summary>Ver solución</summary>
+<p>\(\theta^{n+1} = \theta^n - (\Delta t/\tau)\,\theta^n = (1 - \Delta t/\tau)\,\theta^n\), así que \(\theta^n = (1 - \Delta t/\tau)^n\theta^0\). Si \(0 \lt \Delta t/\tau \lt 1\), el factor está entre 0 y 1 y la solución decae sin oscilar, como la exacta. Con \(\Delta t = \tau\), el factor es 0 y la solución llega a \(T_\infty\) en un paso, como se vio en la figura. Si \(1 \lt \Delta t/\tau \lt 2\), el factor es negativo pero de módulo menor que 1: la solución oscila alrededor de \(T_\infty\) mientras decae, algo que el cuerpo real nunca hace. Si \(\Delta t/\tau \gt 2\), el módulo del factor supera 1 y la solución crece oscilando: el método es <em>inestable</em>. El módulo 02 generaliza esta idea con la región de estabilidad, y el 06 la extiende a las ecuaciones en derivadas parciales.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Reescribir para no cancelar</span>
+<p>Eijkhout (2022, ejercicio 3.22, p. 176) propone comparar \(f(x) = \sqrt{x+1} - \sqrt{x}\) con \(g(x) = 1/(\sqrt{x+1} + \sqrt{x})\). Demuestra que son iguales en aritmética exacta y explica cuál conviene para \(x\) grande. Comprueba con código el error relativo de \(f\) para \(x = 10^6\), \(10^{12}\) y \(10^{15}\).</p>
+<details><summary>Ver solución</summary>
+<p>Multiplicando y dividiendo \(f\) por \(\sqrt{x+1} + \sqrt{x}\): \(f = [(x + 1) - x]/(\sqrt{x+1} + \sqrt{x}) = g\). Para \(x\) grande, \(\sqrt{x+1}\) y \(\sqrt{x}\) son casi iguales y cada una trae un error de redondeo relativo de orden \(u_r\), es decir, absoluto de orden \(u_r\sqrt{x}\). La resta los expone frente a un resultado de tamaño \(1/(2\sqrt x)\), así que el error relativo de \(f\) puede llegar a ser del orden de \(u_r x\). En \(g\) solo hay sumas de números positivos y una división, y el error relativo queda en unas pocas unidades de redondeo.</p>
+<div class="py" data-titulo="solución, ejercicio 3"><textarea>
+import numpy as np
+for x in (1e6, 1e12, 1e15):
+    f = np.sqrt(x + 1) - np.sqrt(x)
+    g = 1/(np.sqrt(x + 1) + np.sqrt(x))
+    print(f"x = {x:.0e}:  f = {f:.15e}   g = {g:.15e}   error relativo de f = {abs(f - g)/g:.1e}")
+</textarea></div>
+<p>El error relativo de \(f\) es de \(9\times10^{-11}\) con \(x = 10^6\), de \(8\times10^{-6}\) con \(x = 10^{12}\) y de 18 % con \(x = 10^{15}\). La cota \(u_r x\) vale \(1\times10^{-10}\), \(1\times10^{-4}\) y 0.1 en esos tres casos: los errores observados la acompañan en orden de magnitud o quedan por debajo, porque los redondeos no siempre se suman en el peor sentido.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 4 · El paso óptimo de la diferencia centrada</span>
+<p>Repite el análisis del error total para \(D_0u\). ¿Cómo depende \(h_{opt}\) de la unidad de redondeo? ¿Cuánto vale para \(\sin x\) en \(x = 1\)?</p>
+<details><summary>Ver solución</summary>
+<p>El truncamiento es \(\tfrac16h^2|u'''|\). El numerador \(u(\bar x + h) - u(\bar x - h)\) tiene un error de hasta \(2u_r|u|\), y al dividir por \(2h\) queda \(u_r|u|/h\). El error total es \(E(h) \approx \tfrac16h^2|u'''| + u_r|u|/h\). Derivando, \(\tfrac13h|u'''| = u_r|u|/h^2\), de donde</p>
+$$h_{opt} = \left(\frac{3u_r|u|}{|u'''|}\right)^{1/3}.$$
+<p>Escala como \(u_r^{1/3}\), frente a \(u_r^{1/2}\) en la diferencia hacia adelante, y el error mínimo escala como \(u_r^{2/3}\). Para \(\sin x\) en \(x = 1\), \(|u'''| = \cos 1\), y \(h_{opt} = (3u_r\tan 1)^{1/3} \approx 8\times10^{-6}\), que es lo que imprime el bloque de la derivada. El error mínimo observado, \(4\times10^{-13}\), es más de tres órdenes de magnitud menor que el de \(D_+\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · ¿Qué error domina?</span>
+<p>Un modelo de enfriamiento se usa para predecir la temperatura de un cuerpo metálico con \(\mathrm{Bi} = 1\), con el método de Euler y \(\Delta t = \tau/10\), en doble precisión. Ordena las tres fuentes de error por su tamaño en el instante \(t = \tau\) y propón qué cambiar primero.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+euler = 0.9**10                      # factor de Euler tras 10 pasos de τ/10
+exacta = np.exp(-1.0)
+print(f"Euler: θ(τ)/θ0 = {euler:.4f};  exacta: {exacta:.4f};  error relativo {(euler - exacta)/exacta:+.3f}")
+</textarea></div>
+<p>El error de modelo es de un 22 % de la diferencia de temperatura media, según el bloque de la placa. El de truncamiento se obtiene del factor de Euler: en un tiempo \(\tau\), con diez pasos, la solución numérica es \(0.9^{10} = 0.349\) veces la diferencia inicial, frente a \(e^{-1} = 0.368\) de la exacta. Es un error relativo de −5 %, del orden de \(\Delta t/(2\tau)\). El de redondeo, unas pocas veces \(10^{-16}\) por paso durante diez pasos, es despreciable. El orden es modelo &gt; truncamiento &gt; redondeo, y lo primero que hay que cambiar es el modelo, por ejemplo resolviendo la conducción dentro del cuerpo. Reducir el paso de tiempo bajaría el 5 % pero dejaría intacto el 22 %. Es un caso común: refinar la parte numérica de un modelo cuyo error dominante es físico da una sensación de precisión que no existe.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Eijkhout, V. (2022). <em>The Art of High Performance Computing</em>, vol. 1: <em>The Science of Computing</em>, 3.ª ed. (copia formateada el 15-01-2026). Texas Advanced Computing Center. Licencia CC BY 4.0.</li>
+  <li>Goldberg, D. (1991). What every computer scientist should know about floating-point arithmetic. <em>ACM Computing Surveys</em> 23(1), 5-48.</li>
+  <li>Kundu, P. K., Cohen, I. M. y Dowling, D. R. (2012). <em>Fluid Mechanics</em>, 5.ª ed. Academic Press, Waltham.</li>
+  <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations: Steady-State and Time-Dependent Problems</em>. SIAM, Filadelfia.</li>
+  <li>Moukalled, F., Mangani, L. y Darwish, M. (2016). <em>The Finite Volume Method in Computational Fluid Dynamics: An Advanced Introduction with OpenFOAM® and Matlab</em>. Springer, Cham.</li>
+  <li>Oberkampf, W. L. y Roy, C. J. (2010). <em>Verification and Validation in Scientific Computing</em>. Cambridge University Press, Cambridge.</li>
+</ul>
+<p class="nota">Citados por otras fuentes, sin consulta directa: la guía de verificación y validación de la AIAA (1998) y Roache (1998), a través de Oberkampf y Roy (2010). El número de Biot, la cota del error total de las derivadas numéricas y sus pasos óptimos se deducen en el módulo y los bloques los comprueban. Las cifras de los ejemplos de enfriamiento son ilustrativas.</p>
+
+<div class="pie-mod"><a href="index.html">← Presentación y temario</a><a href="m01-herramientas.html">01 · Herramientas matemáticas para la modelación →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-derivada canvas');
+  const sf = document.getElementById('dd-f'), sp = document.getElementById('dd-p'), sx = document.getElementById('dd-x');
+  const nomF = ['hacia adelante D₊', 'centrada D₀'], nomP = ['doble (64 bits)', 'simple (32 bits)'];
+  function dibujar() {
+    const f = +sf.value, p = +sp.value, x = +sx.value;
+    document.getElementById('dd-f-v').textContent = nomF[f];
+    document.getElementById('dd-p-v').textContent = nomP[p];
+    document.getElementById('dd-x-v').textContent = x.toFixed(1);
+    const r = p === 1 ? Math.fround : (v) => v;          // redondeo a simple precisión si corresponde
+    const ur = p === 1 ? Math.pow(2, -24) : Math.pow(2, -53);
+    const xr = r(x), exacta = Math.cos(xr);
+    const hs = [], err = [], cota = [];
+    for (let k = 0; k <= 64; k++) {
+      const h = r(Math.pow(10, -0.25 * k - 0.5));
+      if (h <= 0) continue;
+      let d;
+      if (f === 0) d = r(r(r(Math.sin(r(xr + h))) - r(Math.sin(xr))) / h);
+      else d = r(r(r(Math.sin(r(xr + h))) - r(Math.sin(r(xr - h)))) / r(2 * h));
+      const e = Math.abs(d - exacta);
+      hs.push(h); err.push(e > 0 ? e : NaN);
+      const tr = f === 0 ? 0.5 * h * Math.abs(Math.sin(xr)) : h * h * Math.abs(Math.cos(xr)) / 6;
+      const ro = (f === 0 ? 2 : 1) * ur * Math.abs(Math.sin(xr)) / h;
+      cota.push(tr + ro);
+    }
+    Curso.graf(cv, [
+      { x: hs, y: err, nombre: 'error calculado', soloPuntos: true, puntos: 2.5 },
+      { x: hs, y: cota, nombre: 'truncamiento + redondeo', color: 1 },
+    ], { logx: true, logy: true, xlim: [1e-16, 0.5], ylim: [1e-16, 10], xlab: 'h', ylab: '|error|', aspecto: 0.46 });
+    let im = 0; err.forEach((e, i) => { if (Number.isFinite(e) && (!Number.isFinite(err[im]) || e < err[im])) im = i; });
+    document.getElementById('dd-lect').textContent =
+      `mínimo calculado: error ${err[im].toExponential(1)} con h = ${hs[im].toExponential(1)}`;
+  }
+  [sf, sp, sx].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

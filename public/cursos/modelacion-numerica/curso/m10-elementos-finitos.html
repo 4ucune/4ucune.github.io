@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 · Elementos finitos · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">10 · Elementos finitos</div>
+  <ol>
+    <li><a href="#intro">Aproximar funciones, no puntos</a></li>
+    <li><a href="#debil">Forma fuerte, forma débil y Galerkin</a></li>
+    <li><a href="#unod">Elementos lineales en 1D</a></li>
+    <li><a href="#triangulos">Triángulos, ensamblaje y cuadratura</a></li>
+    <li><a href="#poisson">Práctica: Poisson y difusión en 2D</a></li>
+    <li><a href="#advectivo">Por qué Galerkin oscila con advección</a></li>
+    <li><a href="#supg">Petrov-Galerkin y SUPG</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 10</span><h1 id="intro">Elementos finitos</h1></div>
+
+<p class="lead">Las diferencias finitas aproximan derivadas en puntos; los volúmenes finitos, balances en celdas. El método de elementos finitos aproxima la <em>función</em> solución: la escribe como combinación de funciones simples, cada una distinta de cero solo en unos pocos elementos, y elige los coeficientes para que el error sea ortogonal a esas mismas funciones. El resultado es un método que se adapta naturalmente a mallas no estructuradas, que trata con elegancia las condiciones de frontera de flujo y que, para problemas de difusión, da la mejor aproximación posible en la norma de la energía. ADCIRC, TELEMAC y FVCOM (este último con una formulación de volúmenes finitos sobre triángulos) son ejemplos de modelos costeros construidos sobre mallas de elementos. El módulo termina con la debilidad del método de Galerkin en los problemas dominados por la advección y con la forma estándar de corregirla.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Pasar de la forma fuerte a la forma débil de un problema elíptico integrando por partes, y distinguir condiciones esenciales y naturales.</li>
+  <li>Construir las matrices elementales de rigidez y masa para elementos lineales en 1D y triangulares en 2D, y ensamblarlas.</li>
+  <li>Resolver Poisson y difusión 2D con triángulos y medir el orden de convergencia.</li>
+  <li>Explicar por qué Galerkin produce oscilaciones con Péclet de elemento mayor que 1 y aplicar Petrov-Galerkin y SUPG.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m05-sistemas.html">05</a> (matrices dispersas), <a href="m07-adveccion.html">07</a> (Péclet de malla) y <a href="m08-mallas.html">08</a> (triangulaciones).</p>
+</div>
+
+<h2 id="debil">Forma fuerte, forma débil y Galerkin</h2>
+<p>Sea el problema \(-\nabla\cdot(\kappa\nabla u) = f\) en \(\Omega\), con \(u = g\) en una parte de la frontera \(\Gamma_D\) y un flujo prescrito \(\kappa\,\partial u/\partial n = q\) en el resto, \(\Gamma_N\). Esta es la <strong>forma fuerte</strong>: exige que \(u\) tenga segundas derivadas. Si se multiplica por una función de prueba \(v\) que se anula en \(\Gamma_D\), se integra y se integra por partes, queda la <strong>forma débil</strong>:</p>
+$$\int_\Omega \kappa\nabla u\cdot\nabla v\,d\Omega = \int_\Omega fv\,d\Omega + \int_{\Gamma_N}qv\,d\Gamma\quad\text{para toda } v.$$
+<p>Ahora bastan primeras derivadas: funciones continuas y lineales a trozos son admisibles (Nigro y Storti, 2007, secs. 6.3-6.4, p. 158). La condición de Dirichlet se impone sobre el espacio de funciones (<strong>condición esencial</strong>); la de flujo aparece sola en la integral de frontera (<strong>condición natural</strong>), y si \(q = 0\) basta con no hacer nada. El método de <strong>Galerkin</strong> busca \(u_h = \sum_bU_bN_b\) en un espacio finito y exige la forma débil para cada función de forma \(v = N_a\) del mismo espacio. Para el problema de difusión, el error resultante es ortogonal al espacio en el producto interno de la energía, y \(u_h\) es la mejor aproximación posible en esa norma. Cuando la función de prueba \(W_a\) es distinta de \(N_a\), el método se llama de <strong>Petrov-Galerkin</strong>.</p>
+
+<h2 id="unod">Elementos lineales en 1D</h2>
+<p>Con nodos \(x_0 \lt x_1 \lt \cdots \lt x_n\), la función de forma \(N_a\) vale 1 en \(x_a\), 0 en los demás nodos, y es lineal en cada elemento: un "sombrero" de soporte compacto (Nigro y Storti, 2007, sec. 6.2, p. 152). Cada integral se calcula elemento por elemento y se suma en la matriz global: el <strong>ensamblaje</strong>. En un elemento de longitud \(h\), la matriz de rigidez y la de masa son</p>
+$$K^e = \frac{1}{h}\begin{pmatrix}1 & -1\\-1 & 1\end{pmatrix},\qquad M^e = \frac{h}{6}\begin{pmatrix}2 & 1\\1 & 2\end{pmatrix}.$$
+<p>El bloque las deduce con SymPy, resuelve el ejemplo 1 de Nigro y Storti (2007, ec. 6.18, p. 159), \(\phi'' - \phi = 0\) con \(\phi(0) = 0\), \(\phi(1) = 1\), cuya solución es \(\sinh x/\sinh 1\), y mide el orden de convergencia con elementos lineales y cuadráticos.</p>
+
+<div class="py" data-titulo="matrices elementales y convergencia en 1D"><textarea>
+import numpy as np, sympy as sp
+
+# 1. matrices elementales de un elemento lineal [0, h]
+x, h = sp.symbols("x h", positive=True)
+N = [1 - x/h, x/h]
+K = sp.Matrix(2, 2, lambda a, b: sp.integrate(sp.diff(N[a], x)*sp.diff(N[b], x), (x, 0, h)))
+M = sp.Matrix(2, 2, lambda a, b: sp.integrate(N[a]*N[b], (x, 0, h)))
+print("K^e =", K, "   M^e =", M)
+
+# 2. φ'' - φ = 0 en [0, 1]: forma débil ∫ φ' v' + φ v = 0, con elementos de grado p (nodos equiespaciados)
+def resolver(ne, p):
+    xi, w = np.polynomial.legendre.leggauss(p + 2)               # cuadratura de Gauss en [-1, 1]
+    s = np.linspace(-1, 1, p + 1)                                  # nodos locales
+    def forma(t):                                                  # funciones de Lagrange y derivadas en t
+        Nv = np.ones((p + 1, len(t))); dN = np.zeros((p + 1, len(t)))
+        for a in range(p + 1):
+            for b in range(p + 1):
+                if b == a: continue
+                Nv[a] *= (t - s[b])/(s[a] - s[b])
+            for c in range(p + 1):
+                if c == a: continue
+                term = np.ones(len(t))/(s[a] - s[c])
+                for b in range(p + 1):
+                    if b not in (a, c): term *= (t - s[b])/(s[a] - s[b])
+                dN[a] += term
+        return Nv, dN
+    Nq, dNq = forma(xi)
+    nn = ne*p + 1; A = np.zeros((nn, nn)); he = 1/ne
+    for e in range(ne):
+        idx = np.arange(e*p, e*p + p + 1); J = he/2
+        A[np.ix_(idx, idx)] += (dNq/J) @ np.diag(w*J) @ (dNq/J).T + Nq @ np.diag(w*J) @ Nq.T
+    U = np.zeros(nn); U[-1] = 1.0
+    b = -A @ U; U[1:-1] = np.linalg.solve(A[1:-1, 1:-1], b[1:-1])
+    # error L2 con cuadratura fina
+    xf, wf = np.polynomial.legendre.leggauss(8); Nf, _ = forma(xf); err = 0
+    for e in range(ne):
+        idx = np.arange(e*p, e*p + p + 1); xx = e*he + (xf + 1)*he/2
+        err += np.sum(wf*he/2*(U[idx] @ Nf - np.sinh(xx)/np.sinh(1))**2)
+    xn = np.linspace(0, 1, nn)
+    return np.sqrt(err), np.max(abs(U - np.sinh(xn)/np.sinh(1)))
+
+for p in (1, 2):
+    res = np.array([resolver(ne, p) for ne in (4, 8, 16, 32)])
+    print(f"\ngrado {p}:  elementos   error L2     error en los nodos")
+    for ne, (eL2, en) in zip((4, 8, 16, 32), res): print(f"             {ne:3d}     {eL2:.3e}      {en:.3e}")
+    print("   órdenes L2:", np.round(np.log2(res[:-1, 0]/res[1:, 0]), 2), "  órdenes en los nodos:", np.round(np.log2(res[:-1, 1]/res[1:, 1]), 2))
+</textarea></div>
+<p>Con elementos lineales, el error \(L^2\) converge con orden 2 y con cuadráticos con orden 3: en general, con polinomios de grado \(p\) el error \(L^2\) es de orden \(p + 1\) (Nigro y Storti, 2007, sec. 6.6.1, p. 166). En los nodos el error es mucho menor: diez veces con elementos lineales, y con cuadráticos converge más rápido que en el interior de los elementos (orden cercano a 4 frente a 3). Es la <strong>superconvergencia</strong> nodal de Galerkin en 1D.</p>
+
+<h2 id="triangulos">Triángulos, ensamblaje y cuadratura</h2>
+<p>En 2D, el elemento más simple es el triángulo con tres nodos y funciones de forma lineales, que coinciden con las coordenadas de área o baricéntricas. Con la transformación al triángulo de referencia, \(x = x_1 + (x_2 - x_1)\xi + (x_3 - x_1)\eta\) (Nigro y Storti, 2007, sec. 6.8.2, ec. 6.67, pp. 171-172), los gradientes de las funciones de forma son constantes en el elemento. Si \(A\) es el área del triángulo, la rigidez elemental es \(K^e_{ab} = A\,\nabla N_a\cdot\nabla N_b\) y la masa elemental, calculada exactamente, \(M^e_{ab} = \tfrac{A}{12}(1 + \delta_{ab})\). El ensamblaje suma cada \(3 \times 3\) en las filas y columnas de los nodos globales del triángulo; con matrices dispersas en formato de coordenadas, esto es una sola instrucción. En elementos de grado mayor, o con coeficientes variables, las integrales se calculan con <strong>cuadratura de Gauss</strong> en el elemento de referencia, como en el bloque 1D.</p>
+
+<h2 id="poisson">Práctica: Poisson y difusión en 2D</h2>
+<p>El bloque resuelve \(-\nabla^2u = f\) en el cuadrado unidad con la solución manufacturada \(u = e^x\sin(\pi x)\sin(2\pi y)\) (módulo 22), en mallas de Delaunay con nodos interiores perturbados, y mide el error máximo en los nodos y el error \(L^2\).</p>
+
+<div class="py" data-titulo="Poisson con triángulos lineales: ensamblaje y orden de convergencia"><textarea>
+import numpy as np, sympy as sp
+import scipy.sparse as sps, scipy.sparse.linalg as spla
+from scipy.spatial import Delaunay
+
+rng = np.random.default_rng(0)
+def malla(n, pert=0.25):
+    I, J = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing="ij")
+    P = np.c_[I.ravel(), J.ravel()].astype(float)/n
+    inte = (I.ravel() > 0) & (I.ravel() < n) & (J.ravel() > 0) & (J.ravel() < n)
+    P[inte] += pert/n*rng.uniform(-1, 1, (inte.sum(), 2))
+    return P, Delaunay(P).simplices, ~inte
+
+def gradientes_p1(P, T):
+    x, y = P[T, 0], P[T, 1]
+    b = np.c_[y[:, 1] - y[:, 2], y[:, 2] - y[:, 0], y[:, 0] - y[:, 1]]
+    c = np.c_[x[:, 2] - x[:, 1], x[:, 0] - x[:, 2], x[:, 1] - x[:, 0]]
+    dobleA = x[:, 0]*b[:, 0] + x[:, 1]*b[:, 1] + x[:, 2]*b[:, 2]
+    return abs(dobleA)/2, b/dobleA[:, None], c/dobleA[:, None]     # área y ∇N (constantes por elemento)
+
+def ensamblar(T, Ke, n):
+    filas = np.repeat(T, 3, axis=1).ravel(); cols = np.tile(T, (1, 3)).ravel()
+    return sps.csr_matrix((Ke.ravel(), (filas, cols)), shape=(n, n))   # las entradas repetidas se suman
+
+X, Y = sp.symbols("x y"); ue = sp.exp(X)*sp.sin(sp.pi*X)*sp.sin(2*sp.pi*Y)
+u_ex = sp.lambdify((X, Y), ue, "numpy")
+f = sp.lambdify((X, Y), sp.simplify(-sp.diff(ue, X, 2) - sp.diff(ue, Y, 2)), "numpy")
+
+print("   n   nodos   triángulos   error máx (nodos)   error L2")
+errores = []
+for n in (8, 16, 32, 64):
+    P, T, frontera = malla(n)
+    A, gx, gy = gradientes_p1(P, T)
+    K = ensamblar(T, A[:, None, None]*(gx[:, :, None]*gx[:, None, :] + gy[:, :, None]*gy[:, None, :]), len(P))
+    M = ensamblar(T, A[:, None, None]*(np.ones((3, 3)) + np.eye(3))/12, len(P))
+    F = M @ f(P[:, 0], P[:, 1])                                       # f interpolada y proyectada
+    U = np.zeros(len(P)); U[frontera] = u_ex(P[frontera, 0], P[frontera, 1])
+    libre = ~frontera
+    U[libre] = spla.spsolve(K[libre][:, libre].tocsc(), (F - K @ U)[libre])
+    e = U - u_ex(P[:, 0], P[:, 1])
+    errores.append((abs(e).max(), np.sqrt(e @ (M @ e))))
+    print(f"{n:4d}  {len(P):5d}     {len(T):5d}        {errores[-1][0]:.3e}        {errores[-1][1]:.3e}")
+errores = np.array(errores)
+print("órdenes:", np.round(np.log2(errores[:-1]/errores[1:]), 2).tolist())
+</textarea></div>
+<p>El error \(L^2\) converge con orden cercano a 2, el esperado para elementos lineales; el error máximo nodal se acerca a 2 más lentamente, porque las mallas son irregulares y cada una tiene una perturbación distinta. Para la <strong>difusión</strong>, \(u_t = \nabla^2u\), Galerkin da el sistema de EDO \(M\dot{\mathbf{U}} + K\mathbf{U} = \mathbf{F}\): aparece la matriz de masa, que en diferencias finitas sería la identidad. Con Crank-Nicolson, cada paso resuelve \((M + \tfrac{\Delta t}{2}K)\mathbf{U}^{n+1} = (M - \tfrac{\Delta t}{2}K)\mathbf{U}^n + \Delta t\,\mathbf{F}\) (problema 1).</p>
+
+<h2 id="advectivo">Por qué Galerkin oscila con advección</h2>
+<p>Para \(U\phi' - k\phi'' = Q\) con elementos lineales de longitud \(h\), Galerkin da en cada nodo</p>
+$$(-Pe - 1)\phi_{a-1} + 2\phi_a + (Pe - 1)\phi_{a+1} + \frac{Qh^2}{k} = 0,\qquad Pe = \frac{Uh}{2k},$$
+<p>que es la diferencia centrada (Zienkiewicz y otros, 2014, ecs. 2.18-2.20, p. 35). El <strong>número de Péclet de elemento</strong> de Zienkiewicz es la mitad del Péclet de malla del módulo 07, y la solución oscila si \(|Pe| \gt 1\) (ec. 2.21), que es la misma condición \(U\Delta x/k \gt 2\). La razón de fondo es que el operador de advección no es autoadjunto: la forma débil de Galerkin, óptima para la difusión, no lo es cuando domina la advección (p. 37). Nigro y Storti (2007, sec. 6.7, p. 169) lo describen como una difusión numérica negativa que compite con la física: cuando la supera, el problema discreto deja de estar bien planteado.</p>
+
+<h2 id="supg">Petrov-Galerkin y SUPG</h2>
+<p>La salida es ponderar más el lado de aguas arriba: \(W_a = N_a + \alpha\tfrac{h}{2}\tfrac{U}{|U|}\tfrac{dN_a}{dx}\) (Zienkiewicz y otros, 2014, ecs. 2.24-2.27, p. 39). Con \(\alpha = 0\) se recupera Galerkin, con \(\alpha = 1\) el upwind completo, y con</p>
+$$\alpha_{\text{opt}} = \coth|Pe| - \frac{1}{|Pe|}$$
+<p>la solución es exacta en los nodos para cualquier \(Pe\) (ecs. 2.28-2.29, p. 40). Con \(\alpha \gt 1 - 1/|Pe|\) nunca hay oscilaciones (ec. 2.30). El efecto equivale a añadir una difusión \(k_b = \tfrac12\alpha Uh\) (ec. 2.31, p. 43), y Brooks y Hughes (1982, ecs. 2.4.1-2.4.3, p. 206) lo resumen diciendo que el método centrado tiene, en efecto, una difusión artificial <em>negativa</em> respecto de la solución exacta. En varias dimensiones, añadir difusión en todas las direcciones borraría la solución transversalmente; la propuesta de Brooks y Hughes, <strong>SUPG</strong> (Streamline Upwind/Petrov-Galerkin), la añade solo en la dirección de la corriente, con \(W_a = N_a + \tau\,\mathbf{u}\cdot\nabla N_a\) y \(\tau = \tfrac{h}{2|\mathbf{u}|}\alpha_{\text{opt}}\) (sec. 3.3, p. 214). Como la perturbación multiplica al residuo completo de la ecuación, el método sigue siendo consistente: la solución exacta lo satisface.</p>
+
+<div class="py" data-titulo="advección-difusión 1D: Galerkin, upwind y Petrov-Galerkin óptimo"><textarea>
+import numpy as np
+
+def resolver(Pe, alfa, ne=10):
+    """U φ' - k φ'' = 0, φ(0) = 0, φ(1) = 1, elementos lineales (Zienkiewicz y otros, ec. 2.28 con Q = 0)."""
+    A = np.zeros((ne + 1, ne + 1))
+    for a in range(1, ne):
+        A[a, a - 1:a + 2] = [-Pe*(alfa + 1) - 1, 2 + 2*alfa*Pe, -Pe*(alfa - 1) - 1]
+    A[0, 0] = A[ne, ne] = 1
+    b = np.zeros(ne + 1); b[-1] = 1
+    return np.linalg.solve(A, b)
+
+x = np.linspace(0, 1, 11)
+print("  Pe    exacta en x = 0.9   Galerkin   upwind (α = 1)   α_opt    PG óptimo   mín Galerkin")
+for Pe in (0.5, 1.0, 2.5, 10.0):
+    PeL = 2*Pe*10                                                   # U L/k con 10 elementos
+    ex = np.expm1(PeL*x)/np.expm1(PeL)
+    aopt = 1/np.tanh(Pe) - 1/Pe
+    G, Up, PG = resolver(Pe, 0), resolver(Pe, 1), resolver(Pe, aopt)
+    print(f"{Pe:5.1f}      {ex[9]:.5f}         {G[9]:8.5f}     {Up[9]:.5f}      {aopt:.4f}    {PG[9]:.5f}    {G.min():8.4f}")
+    print(f"        error máx nodal: Galerkin {abs(G - ex).max():.1e}, upwind {abs(Up - ex).max():.1e}, PG óptimo {abs(PG - ex).max():.1e}")
+</textarea></div>
+<p>Con \(Pe = 0.5\), Galerkin es más preciso que upwind. Con \(Pe = 1\) todavía no oscila, aunque con 10 elementos ya no tiene dónde representar la capa límite. Con \(Pe = 2.5\) y 10, la solución de Galerkin oscila entre valores positivos y negativos. Upwind nunca oscila, pero su capa límite es demasiado gruesa. Petrov-Galerkin con \(\alpha_{\text{opt}}\) es exacto en los nodos hasta el redondeo en los cuatro casos.</p>
+
+<div class="demo" id="demo-pg">
+  <div class="t">U φ' − k φ'' = 0 con 10 elementos lineales: solución exacta y valores nodales</div>
+  <canvas width="700" height="300"></canvas>
+  <div class="ctl">
+    <label>Péclet de elemento <input type="range" id="dp-pe" min="-1" max="1.5" step="0.05" value="0.4"> <span id="dp-pe-v"></span></label>
+    <label>α (0 Galerkin, 1 upwind) <input type="range" id="dp-a" min="0" max="1" step="0.01" value="0"> <span id="dp-a-v"></span></label>
+  </div>
+  <div class="lect" id="dp-lect"></div>
+</div>
+
+<p>En 2D, el bloque reproduce un ensayo del tipo de los de Brooks y Hughes (1982): advección casi pura (\(\kappa = 10^{-4}\)) en dirección oblicua a la malla, con un escalón en el dato de entrada que se propaga como una capa interna, y condiciones naturales en la salida.</p>
+
+<div class="py" data-titulo="SUPG en 2D: advección oblicua de un escalón"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+import scipy.sparse as sps, scipy.sparse.linalg as spla
+from scipy.spatial import Delaunay
+
+def resolver(n, metodo, ang=np.radians(30), kappa=1e-4):
+    I, J = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing="ij")
+    P = np.c_[I.ravel(), J.ravel()].astype(float)/n
+    entrada = (I.ravel() == 0) | (J.ravel() == 0)                    # Dirichlet solo en la entrada
+    T = Delaunay(P).simplices
+    x, y = P[T, 0], P[T, 1]
+    b = np.c_[y[:, 1] - y[:, 2], y[:, 2] - y[:, 0], y[:, 0] - y[:, 1]]
+    c = np.c_[x[:, 2] - x[:, 1], x[:, 0] - x[:, 2], x[:, 1] - x[:, 0]]
+    dA = x[:, 0]*b[:, 0] + x[:, 1]*b[:, 1] + x[:, 2]*b[:, 2]; A = abs(dA)/2
+    gx, gy = b/dA[:, None], c/dA[:, None]
+    ux, uy = np.cos(ang), np.sin(ang); h = 1/n
+    Pe = h/(2*kappa); tau = 0.0 if metodo == "Galerkin" else h/2*(1/np.tanh(Pe) - 1/Pe)
+    ug = ux*gx + uy*gy                                                # u·∇N_b en cada elemento
+    Ke = (kappa*A[:, None, None]*(gx[:, :, None]*gx[:, None, :] + gy[:, :, None]*gy[:, None, :])
+          + A[:, None, None]/3*ug[:, None, :]                          # ∫ N_a u·∇N_b
+          + tau*A[:, None, None]*ug[:, :, None]*ug[:, None, :])        # ∫ τ (u·∇N_a)(u·∇N_b)
+    K = sps.csr_matrix((Ke.ravel(), (np.repeat(T, 3, 1).ravel(), np.tile(T, (1, 3)).ravel())), shape=(len(P), len(P)))
+    U = np.zeros(len(P)); U[entrada] = np.where((P[entrada, 0] == 0) & (P[entrada, 1] > 0.2), 1.0, 0.0)
+    libre = ~entrada
+    U[libre] = spla.spsolve(K[libre][:, libre].tocsc(), -(K @ U)[libre])
+    return P, T, U
+
+fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+print("  n   método     máx      mín     nodos fuera de [-0.05, 1.05]")
+for n in (20, 40, 80):
+    for k, metodo in enumerate(("Galerkin", "SUPG")):
+        P, T, U = resolver(n, metodo)
+        fuera = np.mean((U < -0.05) | (U > 1.05))*100
+        print(f"{n:4d}   {metodo:8s}  {U.max():6.3f}   {U.min():6.3f}        {fuera:5.1f} %")
+        if n == 40:
+            ax[k].tripcolor(P[:, 0], P[:, 1], T, U, shading="gouraud", vmin=-0.3, vmax=1.3, cmap="RdBu_r")
+            ax[k].set_title(f"{metodo}, n = 40"); ax[k].set_aspect("equal")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>Galerkin llena el dominio de oscilaciones: con \(n = 40\) la solución va de −0.40 a 1.43. SUPG las confina a la vecindad de la capa interna y reduce los extremos a −0.08 y 1.10; la fracción de nodos fuera de \([-0.05, 1.05]\) baja del 10.2 % al 2.6 %. Pero no las elimina: SUPG es un método lineal y el teorema de Godunov del módulo 07 sigue valiendo. Para frentes realmente abruptos se añade un término no lineal de "captura de discontinuidades", que aumenta la difusión transversal solo donde el gradiente es grande.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Matrices elementales del triángulo</span>
+<p>Con SymPy, integra las funciones de forma lineales sobre el triángulo de referencia \((0,0)\), \((1,0)\), \((0,1)\) y comprueba que la matriz de masa es \(\tfrac{A}{12}(1 + \delta_{ab})\) con \(A = \tfrac12\). ¿Cuánto suman todas sus entradas? ¿Por qué?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import sympy as sp
+xi, eta = sp.symbols("xi eta")
+N = [1 - xi - eta, xi, eta]
+M = sp.Matrix(3, 3, lambda a, b: sp.integrate(sp.integrate(N[a]*N[b], (eta, 0, 1 - xi)), (xi, 0, 1)))
+print("M =", M)
+print("M · 24 =", M*24)
+print("suma de todas las entradas =", sum(M))
+</textarea></div>
+<p>\(M = \tfrac{1}{24}\begin{pmatrix}2&1&1\\1&2&1\\1&1&2\end{pmatrix}\), es decir \(\tfrac{A}{12}(1 + \delta_{ab})\) con \(A = \tfrac12\). La suma de las entradas es \(\tfrac12\), el área: como \(\sum_aN_a = 1\), \(\sum_{a,b}M_{ab} = \int 1\,d\Omega\). La matriz de masa conserva la integral de la función, que es la "masa" del nombre.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Difusión 2D con matriz de masa y Crank-Nicolson</span>
+<p>Resuelve \(u_t = \nabla^2u\) en el cuadrado unidad con \(u = 0\) en la frontera y \(u(x, y, 0) = \sin\pi x\sin\pi y\), cuya solución es \(e^{-2\pi^2t}\sin\pi x\sin\pi y\), hasta \(t = 0.05\), con Crank-Nicolson y \(\Delta t = h\). Compara el error usando la matriz de masa consistente y la matriz de masa "concentrada" (diagonal, con la suma de cada fila).</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+import scipy.sparse as sps, scipy.sparse.linalg as spla
+from scipy.spatial import Delaunay
+for n in (16, 32, 64):
+    I, J = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing="ij")
+    P = np.c_[I.ravel(), J.ravel()].astype(float)/n
+    libre = (I.ravel() > 0) & (I.ravel() < n) & (J.ravel() > 0) & (J.ravel() < n)
+    T = Delaunay(P).simplices; x, y = P[T, 0], P[T, 1]
+    b = np.c_[y[:, 1] - y[:, 2], y[:, 2] - y[:, 0], y[:, 0] - y[:, 1]]; c = np.c_[x[:, 2] - x[:, 1], x[:, 0] - x[:, 2], x[:, 1] - x[:, 0]]
+    dA = x[:, 0]*b[:, 0] + x[:, 1]*b[:, 1] + x[:, 2]*b[:, 2]; A = abs(dA)/2; gx, gy = b/dA[:, None], c/dA[:, None]
+    ens = lambda Ke: sps.csr_matrix((Ke.ravel(), (np.repeat(T, 3, 1).ravel(), np.tile(T, (1, 3)).ravel())), shape=(len(P), len(P)))
+    K = ens(A[:, None, None]*(gx[:, :, None]*gx[:, None, :] + gy[:, :, None]*gy[:, None, :]))[libre][:, libre]
+    Mc = ens(A[:, None, None]*(np.ones((3, 3)) + np.eye(3))/12)[libre][:, libre]
+    Ml = sps.diags(np.asarray(Mc.sum(1)).ravel())
+    dt = 1/n; nst = int(round(0.05/dt)); dt = 0.05/nst
+    u0 = (np.sin(np.pi*P[:, 0])*np.sin(np.pi*P[:, 1]))[libre]; ex = np.exp(-2*np.pi**2*0.05)*u0
+    linea = f"h = 1/{n}:"
+    for nombre, M in (("consistente", Mc), ("concentrada", Ml)):
+        izq = spla.splu((M + dt/2*K).tocsc()); der = (M - dt/2*K).tocsr(); u = u0.copy()
+        for _ in range(nst): u = izq.solve(der @ u)
+        linea += f"  masa {nombre}: error máx {abs(u - ex).max():.2e}"
+    print(linea)
+</textarea></div>
+<p>Las dos versiones convergen. La matriz concentrada es diagonal, lo que permite esquemas explícitos baratos, y en este problema da un error comparable; en problemas de ondas, en cambio, la masa consistente representa mejor la dispersión. Es una de las decisiones que los modelos de elementos finitos costeros toman explícitamente.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Brooks, A. N. y Hughes, T. J. R. (1982). Streamline upwind/Petrov-Galerkin formulations for convection dominated flows with particular emphasis on the incompressible Navier-Stokes equations. <em>Computer Methods in Applied Mechanics and Engineering</em>, 32, 199-259.</li>
+  <li>Nigro, N. y Storti, M. (2007). <em>Métodos numéricos en fenómenos de transporte</em>. Universidad Nacional del Litoral, Santa Fe. Cap. 6.</li>
+  <li>Zienkiewicz, O. C., Taylor, R. L. y Nithiarasu, P. (2014). <em>The Finite Element Method for Fluid Dynamics</em>, 7.ª ed. Butterworth-Heinemann, Oxford. Cap. 2.</li>
+</ul>
+
+<div class="pie-mod"><a href="m09-volumenes-finitos.html">← 09 · Volúmenes finitos</a><a href="m11-espectrales-dg.html">11 · Espectrales, DG y partículas →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-pg canvas');
+  const sp = document.getElementById('dp-pe'), sa = document.getElementById('dp-a');
+  const ne = 10;
+  function resolver(Pe, a) {
+    const n = ne + 1, lo = new Array(n).fill(0), di = new Array(n).fill(1), up = new Array(n).fill(0), b = new Array(n).fill(0);
+    b[n - 1] = 1;
+    for (let k = 1; k < ne; k++) { lo[k] = -Pe * (a + 1) - 1; di[k] = 2 + 2 * a * Pe; up[k] = -Pe * (a - 1) - 1; }
+    for (let k = 1; k < n; k++) { const m = lo[k] / di[k - 1]; di[k] -= m * up[k - 1]; b[k] -= m * b[k - 1]; }
+    const x = new Array(n); x[n - 1] = b[n - 1] / di[n - 1];
+    for (let k = n - 2; k >= 0; k--) x[k] = (b[k] - up[k] * x[k + 1]) / di[k];
+    return x;
+  }
+  function dibujar() {
+    const Pe = Math.pow(10, +sp.value), a = +sa.value, PeL = 2 * Pe * ne;
+    const aopt = 1 / Math.tanh(Pe) - 1 / Pe;
+    document.getElementById('dp-pe-v').textContent = Pe.toFixed(Pe < 1 ? 2 : 1);
+    document.getElementById('dp-a-v').textContent = a.toFixed(2);
+    const xf = [], yf = [];
+    for (let i = 0; i <= 400; i++) { const x = i / 400; xf.push(x); yf.push(Math.expm1(PeL * x) / Math.expm1(PeL)); }
+    const U = resolver(Pe, a), xn = U.map((_, k) => k / ne);
+    let err = 0;
+    for (let k = 0; k <= ne; k++) err = Math.max(err, Math.abs(U[k] - Math.expm1(PeL * xn[k]) / Math.expm1(PeL)));
+    Curso.graf(cv, [
+      { x: xf, y: yf, nombre: 'exacta', color: 2, ancho: 1.5 },
+      { x: xn, y: U, nombre: 'elementos finitos', color: 0, ancho: 1.5, puntos: 4 },
+    ], { xlim: [0, 1], ylim: [-1.2, 1.4], xlab: 'x', ylab: 'φ' });
+    document.getElementById('dp-lect').textContent =
+      `α óptimo ${aopt.toFixed(3)} · error nodal máx ${err.toExponential(1)}${Pe > 1 && a < 1 - 1 / Pe ? ' · α < 1 − 1/Pe: oscila' : ''}`;
+  }
+  [sp, sa].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

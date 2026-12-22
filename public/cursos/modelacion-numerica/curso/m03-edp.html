@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Ecuaciones en derivadas parciales y problemas bien planteados · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">03 · EDP y problemas bien planteados</div>
+  <ol>
+    <li><a href="#intro">Tres comportamientos</a></li>
+    <li><a href="#clasificacion">Clasificación</a></li>
+    <li><a href="#fourier">Cada modo por separado</a></li>
+    <li><a href="#frontera">Condiciones iniciales y de frontera</a></li>
+    <li><a href="#bien">Problemas bien planteados</a></li>
+    <li><a href="#lineas">El método de líneas</a></li>
+    <li><a href="#separacion">Separación de operadores</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 03</span><h1 id="intro">Ecuaciones en derivadas parciales y problemas bien planteados</h1></div>
+
+<p class="lead">Las ecuaciones de los modelos del curso dependen del espacio y del tiempo, y se comportan de tres maneras muy distintas. Un contaminante en un río se mueve con el agua sin cambiar de forma: es transporte. El calor en una barra se reparte y suaviza cualquier irregularidad: es difusión. La presión en un fluido incompresible se ajusta de golpe en todo el dominio: es equilibrio. Cada comportamiento pide datos distintos, se rompe de maneras distintas si se le piden datos equivocados, y exige métodos numéricos distintos. Este módulo enseña a reconocerlos, a decidir si un problema está bien planteado antes de intentar resolverlo, y a convertir una ecuación en derivadas parciales en un sistema de ecuaciones ordinarias para usar lo aprendido en el módulo 02.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Clasificar una ecuación de segundo orden como elíptica, parabólica o hiperbólica, y reconocer un sistema hiperbólico de primer orden.</li>
+  <li>Predecir con el análisis de Fourier si cada modo de una ecuación lineal se conserva, decae, crece o se dispersa.</li>
+  <li>Decidir qué condiciones iniciales y de frontera necesita cada tipo de ecuación, y en qué frontera.</li>
+  <li>Explicar qué es un problema bien planteado y por qué la ecuación del calor hacia atrás no lo es.</li>
+  <li>Discretizar una EDP con el método de líneas y elegir el integrador temporal según los autovalores del sistema resultante.</li>
+  <li>Aplicar la separación de operadores de Lie y de Strang, y medir su error.</li>
+</ul>
+<p>Prerrequisitos: los <a href="m01-herramientas.html">módulos 01</a> (autovalores, Fourier, teorema de la divergencia) y <a href="m02-edo.html">02</a> (estabilidad absoluta, rigidez).</p>
+</div>
+
+<h2 id="clasificacion">Clasificación</h2>
+<p>Una ecuación lineal de segundo orden en dos variables,</p>
+$$a\,u_{xx} + b\,u_{xy} + c\,u_{yy} + d\,u_x + e\,u_y + f\,u = g,$$
+<p>se clasifica por el signo del discriminante \(b^2 - 4ac\): es <strong>elíptica</strong> si es negativo, <strong>parabólica</strong> si es nulo e <strong>hiperbólica</strong> si es positivo, por analogía con las cónicas (LeVeque, 2007, sec. E.1.1, p. 311). Los ejemplos canónicos son:</p>
+<ul>
+  <li><strong>Elíptica:</strong> la ecuación de Poisson, \(u_{xx} + u_{yy} = g\). Describe estados de equilibrio; la solución en cada punto depende de las condiciones en toda la frontera a la vez, y al discretizarla se obtiene un gran sistema de ecuaciones simultáneas (pp. 312-313). En un flujo incompresible aparece en cada paso de tiempo, para la presión (p. 312; módulo 13).</li>
+  <li><strong>Parabólica:</strong> la ecuación del calor, \(u_t = \kappa u_{xx}\) con \(\kappa \gt 0\). Su estado estacionario cumple una ecuación elíptica (p. 313).</li>
+  <li><strong>Hiperbólica:</strong> la ecuación de ondas, \(u_{tt} = c^2u_{xx}\). En este curso se usa más la forma de <em>sistema de primer orden</em>, \(\mathbf{u}_t + A\mathbf{u}_x = 0\), que se llama hiperbólico si \(A\) tiene autovalores reales y es diagonalizable; su ejemplo más simple es la <strong>advección</strong> \(u_t + au_x = 0\), con solución \(u(x, t) = u(x - at, 0)\) (ecs. E.5-E.6, p. 313). Las ecuaciones de aguas someras linealizadas son un sistema de este tipo (módulo 17).</li>
+</ul>
+<p>En varias dimensiones el criterio se generaliza a la matriz de los coeficientes de segundo orden: el operador es elíptico si esa matriz es definida positiva o negativa (ec. E.3, p. 312), lo que conecta con el módulo 01. La clasificación no es una formalidad: Morton y Mayers (2005, pp. 2-3) muestran que un mismo problema físico, el flujo alrededor de un ala, da una ecuación elíptica si el flujo es subsónico y una hiperbólica si es supersónico, y que el análisis, las condiciones de frontera y los métodos numéricos cambian por completo entre un caso y otro. Muchos modelos reales combinan los tres tipos: la advección y la difusión de una sustancia, y una ecuación elíptica para la presión (p. 3).</p>
+
+<h2 id="fourier">Cada modo por separado</h2>
+<p>Para una ecuación lineal con coeficientes constantes, el análisis de Fourier del módulo 01 lo resuelve todo, porque cada onda \(e^{i\xi x}\) evoluciona sola. Al transformar, \(\partial_x\) se convierte en la multiplicación por \(i\xi\), y la EDP se convierte en una EDO independiente para cada número de onda \(\xi\) (LeVeque, 2007, sec. E.3.2, pp. 318-319):</p>
+<ul>
+  <li><strong>Advección,</strong> \(u_t + au_x = 0\): \(\hat u(\xi, t) = e^{-i\xi at}\hat u(\xi, 0)\) (ec. E.23, p. 319). Cada modo conserva su amplitud y solo cambia de fase; todos se mueven a la misma velocidad \(a\), y la forma se conserva.</li>
+  <li><strong>Calor,</strong> \(u_t = \kappa u_{xx}\): \(\hat u(\xi, t) = e^{-\kappa\xi^2t}\hat u(\xi, 0)\) (ec. E.28, p. 320). Cada modo decae, y más rápido cuanto más corto. La solución se suaviza, y la presencia de modos que decaen a ritmos muy distintos anuncia la rigidez (p. 320).</li>
+  <li><strong>Ondas dispersivas,</strong> \(u_t = u_{xxx}\): \(\hat u(\xi, t) = e^{-i\xi^3t}\hat u(\xi, 0)\) (ec. E.41, p. 323). La amplitud se conserva, pero cada modo viaja a una velocidad distinta, \(-\xi^2\): los modos se separan y una forma inicial suave se deshace en ondas.</li>
+</ul>
+<p>Las derivadas de orden impar dan factores imaginarios y propagan sin cambiar la amplitud; las de orden par dan factores reales y amortiguan o amplifican (sec. E.3.7, p. 324). La relación \(\omega(\xi)\) que se obtiene al sustituir \(u = e^{i(\xi x - \omega t)}\) es la <strong>relación de dispersión</strong> de la ecuación (ecs. E.48-E.50, p. 325), y la misma sustitución hecha en un esquema discreto es el análisis de Von Neumann del módulo 06.</p>
+<p>La diferencia entre transporte y difusión se ve también en cómo viaja la información. En la advección, el dato inicial en \(\bar x\) afecta solo al punto \(\bar x + at\). En la ecuación del calor, una fuente puntual se convierte en una gaussiana que es distinta de cero en todo el eje para cualquier \(t \gt 0\): la información se propaga con velocidad infinita, aunque su efecto decae muy rápido con la distancia (LeVeque, 2007, ec. E.37 y p. 322). En una ecuación hiperbólica, el valor en un punto depende solo de los datos en un <strong>dominio de dependencia</strong> acotado, limitado por las características (Morton y Mayers, 2005, pp. 89-91). Esa idea es la base de la condición CFL (módulo 06).</p>
+
+<div class="demo" id="demo-modos">
+  <div class="t">El mismo dato inicial en cuatro ecuaciones (dominio periódico, solución exacta por Fourier; el dato lleva una perturbación invisible de amplitud 10⁻¹⁰ en el modo 50)</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>ecuación <input type="range" id="dm-e" min="0" max="3" step="1" value="0"> <span id="dm-e-v"></span></label>
+    <label>tiempo <input type="range" id="dm-t" min="0" max="1" step="0.01" value="0.3"> <span id="dm-t-v"></span></label>
+  </div>
+  <div class="lect" id="dm-lect"></div>
+</div>
+
+<h2 id="frontera">Condiciones iniciales y de frontera</h2>
+<p>Una ecuación de evolución necesita una <strong>condición inicial</strong> en todo el dominio y, si el dominio es acotado, <strong>condiciones de frontera</strong> para todo \(t \gt 0\) (LeVeque, 2007, ecs. 9.2-9.3, p. 181). Los tipos habituales, escritos para \(x = 0\):</p>
+<ul>
+  <li><strong>Dirichlet:</strong> se da el valor, \(u(0, t) = g_0(t)\). Una temperatura impuesta, una elevación del mar medida en la boca de un estuario.</li>
+  <li><strong>Neumann:</strong> se da la derivada normal, \(u_x(0, t) = g(t)\), que por la ley de Fourier es un flujo impuesto. Con \(g = 0\), una pared aislante o impermeable.</li>
+  <li><strong>Robin</strong> o mixta: una combinación, \(u_x = \alpha u + g\). Es la condición convectiva del módulo 00. Morton y Mayers (2005, sec. 2.13, ec. 2.102, p. 39) exigen \(\alpha \ge 0\) en \(x = 0\): con \(\alpha \lt 0\) el calor <em>entraría</em> en proporción a la temperatura de la superficie, la solución crecería exponencialmente y el problema no estaría bien planteado (p. 40).</li>
+  <li><strong>Periódica:</strong> \(u(0, t) = u(L, t)\), para dominios que se cierran sobre sí mismos (una latitud del globo) o para aislar un proceso de los efectos de borde, como en el módulo 01.</li>
+</ul>
+<p>Cuántas condiciones hacen falta y dónde depende del tipo de ecuación. La ecuación del calor de segundo orden en \(x\) necesita una condición en cada extremo. La advección \(u_t + au_x = 0\) con \(a \gt 0\) en \([0, 1]\) necesita una sola, en la frontera de <strong>entrada</strong> \(x = 0\); en la de salida la solución ya está determinada por lo que llega desde adentro, y tratar de imponer allí un valor da un problema mal planteado (LeVeque, 2007, sec. 10.12, ec. 10.71, p. 226). En un sistema hiperbólico, el número de condiciones en cada frontera es el número de características que entran por ella. Este principio, que parece técnico, es el origen de las condiciones de frontera abiertas de los modelos costeros (módulos 17 y 19).</p>
+
+<h2 id="bien">Problemas bien planteados</h2>
+<p>Un problema está <strong>bien planteado</strong> si tiene solución, si es única y si depende de forma continua de los datos: un cambio pequeño en la condición inicial o de frontera produce un cambio pequeño en la solución. Morton y Mayers (2005, sec. 5.5, ec. 5.22, p. 158) lo formalizan así: existe solución para todo dato acotado, y existe una constante \(K\) tal que dos soluciones cualesquiera cumplen \(\|v^n - w^n\| \le K\|v^0 - w^0\|\) hasta el tiempo final. La condición es casi idéntica a la definición de estabilidad de un esquema (ec. 5.20, p. 158), y no por casualidad: el teorema de equivalencia de Lax, que se estudia en el módulo 06, solo se aplica a problemas bien planteados (teorema 5.1, p. 159). Si el problema continuo no está bien planteado, ningún método numérico lo puede resolver bien.</p>
+<p><strong>El ejemplo clásico: la ecuación del calor hacia atrás.</strong> Con \(\kappa \lt 0\), o lo que es lo mismo, si se intenta reconstruir la distribución de temperatura del pasado a partir de la actual, el factor de cada modo es \(e^{|\kappa|\xi^2t}\). Que haya modos que crecen no es el problema; muchos problemas bien planteados tienen soluciones que crecen exponencialmente. El problema es que la tasa de crecimiento no está acotada: crece sin límite con \(\xi\). Una perturbación infinitesimal de número de onda suficientemente alto produce un cambio de orden 1 en un tiempo fijo, y la solución no depende de forma continua de los datos (LeVeque, 2007, sec. E.3.4, p. 322). Físicamente, la difusión borra los detalles finos, y muchos estados iniciales distintos conducen a estados finales casi idénticos; invertir el proceso es pedir que reaparezcan. Por la misma razón, un operador parabólico \(u_t = Lu\) está bien planteado solo si la matriz de sus coeficientes de segundo orden es definida positiva (sec. E.3.5, p. 323).</p>
+
+<div class="py" data-titulo="la ecuación del calor hacia atrás"><textarea>
+import numpy as np
+
+# Factor de amplificación de cada modo en t = 0.01 con κ = -1
+print("  ξ      factor e^{ξ² t} hacia atrás     factor e^{-ξ² t} hacia adelante")
+for xi in (1, 10, 50, 100):
+    print(f"{xi:4d}       {np.exp(xi**2*0.01):.3e}                 {np.exp(-xi**2*0.01):.3e}")
+print("una perturbación de 1e-10 en el modo ξ = 50 vale en t = 0.01:", f"{1e-10*np.exp(2500*0.01):.2f}")
+
+# Una gaussiana en [0, 2π) con 256 puntos, evolucionada exactamente en Fourier
+N = 256
+x = 2*np.pi*np.arange(N)/N
+xi = np.fft.fftfreq(N, d=1/N)
+u0 = np.exp(-10*(x - np.pi)**2)
+print("\n   t       máx |u| hacia adelante     máx |u| hacia atrás (sin perturbar el dato)")
+for t in (0.001, 0.005, 0.01):
+    adelante = np.real(np.fft.ifft(np.fft.fft(u0)*np.exp(-xi**2*t)))
+    atras = np.real(np.fft.ifft(np.fft.fft(u0)*np.exp(+xi**2*t)))
+    print(f"{t:6.3f}        {np.max(abs(adelante)):.4f}                 {np.max(abs(atras)):.3e}")
+c = abs(np.fft.fft(u0))/N
+print("coeficiente de Fourier de u0 más grande con |ξ| ≥ 60 (solo redondeo):", f"{c[np.abs(xi) >= 60].max():.1e}")
+</textarea></div>
+<p>En \(t = 0.01\) el modo \(\xi = 1\) casi no cambia, pero el modo \(\xi = 100\) se multiplica por \(2.7\times10^{43}\). Una perturbación de \(10^{-10}\) en el modo 50 vale 7.2: un error en la décima cifra del dato se convierte en un error mayor que la propia solución. En la segunda tabla ni siquiera hace falta perturbar el dato: el redondeo en los coeficientes de Fourier de los modos cortos, del orden de \(10^{-17}\), basta para que en \(t = 0.005\) la solución "hacia atrás" valga \(4\times10^{17}\). Hacia adelante, la misma gaussiana solo se ensancha y baja.</p>
+<p>Los problemas mal planteados no son una curiosidad: reconstruir una fuente contaminante a partir de las concentraciones medidas aguas abajo, o el estado inicial del océano a partir de observaciones posteriores, son problemas de este tipo. Se pueden abordar, pero solo agregando información o suavidad que el problema original no tiene (regularización), algo que queda fuera de este curso.</p>
+
+<h2 id="lineas">El método de líneas</h2>
+<p>La manera más general de discretizar una EDP de evolución es en dos etapas. Primero se discretiza solo el espacio: en cada punto \(x_i\) de la malla queda una incógnita \(U_i(t)\), una "línea" en el plano \((x, t)\), y la EDP se convierte en un sistema de EDO, \(\mathbf{U}'(t) = A\mathbf{U}(t) + \mathbf{g}(t)\). Después se integra ese sistema con un método del módulo 02. Es el <strong>método de líneas</strong>, o semidiscretización (LeVeque, 2007, sec. 9.2, ecs. 9.10-9.12, pp. 184-185). Para la ecuación del calor con la diferencia centrada, \(A\) es la matriz de la segunda derivada del módulo 01, y el vector \(\mathbf{g}\) lleva los valores de frontera. Aplicar Euler a ese sistema da el esquema explícito clásico, y aplicar el trapecio da Crank-Nicolson (p. 185; módulo 04).</p>
+<p>La gran ventaja es que la estabilidad del esquema completo se decide con lo que ya se sabe: el método es absolutamente estable si \(k\lambda_p\) está en la región de estabilidad del integrador para todos los autovalores \(\lambda_p\) de \(A\) (sec. 9.3, p. 186). La novedad respecto de las EDO es que los autovalores dependen de la malla:</p>
+<ul>
+  <li><strong>Difusión:</strong> los autovalores son reales y negativos, el mayor en módulo es \(\lambda_m \approx -4/h^2\) (p. 186), y Euler exige \(k \le h^2/2\) (p. 187). Al refinar la malla el límite cae con \(h^2\): el sistema es <em>rígido</em>, y es la razón por la que la difusión se integra casi siempre de forma implícita (sec. 9.4, p. 186).</li>
+  <li><strong>Advección con diferencia centrada:</strong> la matriz es antisimétrica (módulo 01) y sus autovalores son imaginarios puros, de módulo hasta \(a/h\). Euler es inestable con cualquier paso, porque su región no contiene ningún punto del eje imaginario salvo el origen; RK4 sí lo contiene hasta \(|z| = 2\sqrt2\), y el leapfrog hasta \(|z| = 1\). El paso queda limitado por \(k \lesssim h/a\): no es rígido, porque el límite cae solo con \(h\). Es la condición CFL (módulos 06 y 07).</li>
+</ul>
+
+<div class="py" data-titulo="el método de líneas: difusión rígida y advección imaginaria"><textarea>
+import numpy as np
+from scipy.integrate import solve_ivp
+
+print("Difusión u_t = u_xx en [0,1], u = 0 en los bordes, hasta t = 0.1")
+print("   m    RK45: pasos  evaluaciones   BDF: pasos  evaluaciones   error máx.   k máx. Euler = h²/2")
+for m in (20, 40, 80):
+    h = 1/(m + 1); x = np.linspace(h, 1 - h, m)
+    A = (np.diag(-2*np.ones(m)) + np.diag(np.ones(m - 1), 1) + np.diag(np.ones(m - 1), -1))/h**2
+    u0 = np.sin(np.pi*x) + 0.5*np.sin(3*np.pi*x)
+    exacta = np.exp(-np.pi**2*0.1)*np.sin(np.pi*x) + 0.5*np.exp(-9*np.pi**2*0.1)*np.sin(3*np.pi*x)
+    r = solve_ivp(lambda t, u: A @ u, (0, 0.1), u0, method="RK45", rtol=1e-6, atol=1e-9)
+    b = solve_ivp(lambda t, u: A @ u, (0, 0.1), u0, method="BDF", rtol=1e-6, atol=1e-9, jac=A)
+    print(f"{m:4d}      {r.t.size - 1:5d}      {r.nfev:6d}         {b.t.size - 1:4d}      {b.nfev:5d}      "
+          f"{np.max(abs(b.y[:, -1] - exacta)):.1e}        {h*h/2:.2e}")
+
+print("\nAdvección u_t + u_x = 0, periódica, diferencia centrada con m = 50")
+m = 50; h = 1/m
+D = (np.roll(np.eye(m), 1, axis=1) - np.roll(np.eye(m), -1, axis=1))/(2*h)
+lam = np.linalg.eigvals(-D)
+print(f"parte real máxima de los autovalores: {np.max(abs(lam.real)):.1e};  parte imaginaria máxima: {np.max(abs(lam.imag)):.2f}  (1/h = {1/h:.0f})")
+print(f"matriz antisimétrica: {np.allclose(D, -D.T)}")
+R4 = lambda z: 1 + z + z**2/2 + z**3/6 + z**4/24
+for y in (1.0, 2.8, 2.9):
+    print(f"|R(iy)| con y = {y}:  Euler {abs(1 + 1j*y):.4f}   RK4 {abs(R4(1j*y)):.4f}")
+</textarea></div>
+<p>RK45 (un Runge-Kutta explícito con paso adaptativo) necesita 49, 193 y 770 pasos: cada vez que la malla se duplica, cuatro veces más, porque el paso queda limitado por la estabilidad, \(k \propto h^2\), y no por la precisión. BDF, implícito, da 66 pasos en los tres casos con el mismo error, que es el de la discretización espacial y baja cuatro veces al duplicar \(m\). En la advección los autovalores son imaginarios puros, con módulo de hasta 49.9; \(|R|\) de Euler es mayor que 1 en todo el eje imaginario, y el de RK4 es menor que 1 hasta \(y = 2\sqrt2 \approx 2.83\).</p>
+
+<div class="quiz">
+  <div class="q">Se integra u_t = u_xx con el método de líneas y Euler explícito. Si se pasa de 100 a 1000 puntos de malla, el número de pasos de tiempo necesarios para llegar al mismo tiempo final…</div>
+  <button data-fb="El límite de Euler es k ≤ h²/2, no h/2.">se multiplica por 10</button>
+  <button data-ok data-fb="k ≤ h²/2: con h diez veces menor, el paso es cien veces menor y hay cien veces más pasos, cada uno con diez veces más puntos. El costo total crece mil veces.">se multiplica por 100</button>
+  <button data-fb="El paso máximo depende de la malla a través del autovalor −4/h².">no cambia</button>
+</div>
+
+<h2 id="separacion">Separación de operadores</h2>
+<p>Muchas ecuaciones del curso tienen varios procesos a la vez, \(u_t = \mathcal{A}(u) + \mathcal{B}(u)\): advección y difusión, transporte y reacción, procesos horizontales y verticales. Cada uno puede necesitar un método distinto: la difusión vertical, rígida, uno implícito; la advección, uno explícito; una reacción, uno que resuelva una EDO punto por punto. La <strong>separación de operadores</strong> (o método de pasos fraccionados) avanza cada proceso por separado y los alterna (LeVeque, 2007, sec. 11.4, p. 237). La separación más simple, de <strong>Lie</strong>, da un paso completo con cada operador (ec. 11.17):</p>
+$$U^* = \mathcal{N}_A(U^n, k), \qquad U^{n+1} = \mathcal{N}_B(U^*, k).$$
+<p>Aunque cada subproblema se resolviera exactamente, el resultado es solo de primer orden. Para un sistema lineal \(\mathbf{u}' = (A + B)\mathbf{u}\), la solución exacta de un paso es \(e^{(A+B)k}\) y la separada es \(e^{Bk}e^{Ak}\); sus desarrollos coinciden hasta el término lineal, pero en el cuadrático aparece \(AB + BA\) en la exacta y \(2AB\) en la separada (ecs. 11.19-11.23, p. 238). La diferencia es proporcional al <strong>conmutador</strong> \(AB - BA\): si los operadores conmutan, la separación es exacta. La separación de <strong>Strang</strong> da medio paso con \(A\), un paso con \(B\) y otro medio paso con \(A\) (ec. 11.24, p. 238),</p>
+$$U^* = \mathcal{N}_A(U^n, k/2), \qquad U^{**} = \mathcal{N}_B(U^*, k), \qquad U^{n+1} = \mathcal{N}_A(U^{**}, k/2),$$
+<p>y es de segundo orden. Los medios pasos consecutivos de pasos distintos se pueden fusionar, así que su costo es casi el de Lie. Dos advertencias de LeVeque (p. 239): las condiciones de frontera de los pasos intermedios no siempre son evidentes, y alternar dos métodos estables no garantiza un procedimiento estable.</p>
+<p>El bloque usa una difusión, \(A = 0.01\,\partial_{xx}\), y una reacción de decaimiento con tasa variable en el espacio, \(B = -r(x)\), con \(r = 5(1 + \sin 2\pi x)\). Como \(r\) varía con \(x\), los operadores no conmutan. Cada subproblema se resuelve exactamente con la exponencial de matriz, de modo que todo el error es de separación.</p>
+
+<div class="py" data-titulo="separación de Lie y de Strang"><textarea>
+import numpy as np
+from scipy.linalg import expm
+
+m = 60; h = 1/(m + 1); x = np.linspace(h, 1 - h, m)
+A = 0.01*(np.diag(-2*np.ones(m)) + np.diag(np.ones(m - 1), 1) + np.diag(np.ones(m - 1), -1))/h**2
+B = -np.diag(5*(1 + np.sin(2*np.pi*x)))
+u0 = np.sin(np.pi*x)**2
+T = 0.5
+exacta = expm(T*(A + B)) @ u0                     # sin separar
+print(f"‖AB - BA‖ = {np.linalg.norm(A @ B - B @ A):.1f}   (no conmutan)")
+print("    k        error Lie     error Strang")
+eL, eS = [], []
+for k in (0.1, 0.05, 0.025, 0.0125):
+    n = int(round(T/k)); EA, EB, EA2 = expm(k*A), expm(k*B), expm(k/2*A)
+    ul, us = u0.copy(), u0.copy()
+    for j in range(n):
+        ul = EB @ (EA @ ul)
+        us = EA2 @ (EB @ (EA2 @ us))
+    eL.append(np.max(abs(ul - exacta))); eS.append(np.max(abs(us - exacta)))
+    print(f"{k:7.4f}    {eL[-1]:.3e}     {eS[-1]:.3e}")
+print("orden observado: Lie", np.round(np.log2(np.array(eL[:-1])/eL[1:]), 2), " Strang", np.round(np.log2(np.array(eS[:-1])/eS[1:]), 2))
+
+# Difusión y advección con coeficientes constantes en un dominio periódico: conmutan
+m = 64; h = 1/m
+Ap = 0.01*(np.roll(np.eye(m), -1, 1) - 2*np.eye(m) + np.roll(np.eye(m), 1, 1))/h**2
+Bp = -(np.roll(np.eye(m), 1, 1) - np.roll(np.eye(m), -1, 1))/(2*h)
+print(f"\nperiódico con coeficientes constantes: ‖AB - BA‖ = {np.linalg.norm(Ap @ Bp - Bp @ Ap):.1e}  → sin error de separación")
+</textarea></div>
+<p>El error de Lie se divide por dos al dividir el paso por dos (orden 1), y el de Strang por cuatro (orden 2); con \(k = 0.0125\), Strang es 116 veces más preciso con el mismo costo. En cambio, la difusión y la advección con coeficientes constantes en un dominio periódico conmutan: las dos matrices son circulantes, diagonalizadas por los mismos modos de Fourier, y la separación no introduce error. Es el caso del método localmente unidimensional para la ecuación del calor en 2D, que separa \(\partial_{xx}\) de \(\partial_{yy}\) sin pérdida de orden, salvo cerca de las fronteras (LeVeque, 2007, ej. 11.1, p. 239).</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Clasificar</span>
+<p>Clasifica: (a) \(u_{xx} - 4u_{xy} + 4u_{yy} = 0\); (b) \(u_{tt} = c^2u_{xx} - \gamma u_t\) con \(\gamma \gt 0\); (c) la ecuación de Tricomi, \(y\,u_{xx} + u_{yy} = 0\).</p>
+<details><summary>Ver solución</summary>
+<p>(a) \(b^2 - 4ac = 16 - 16 = 0\): parabólica. (b) Los términos de segundo orden son los de la ecuación de ondas: \(a = -c^2\) (para \(u_{xx}\)), \(c = 1\) (para \(u_{tt}\)), \(b = 0\); el discriminante es \(4c^2 \gt 0\): hiperbólica. El término \(\gamma u_t\), de primer orden, no cambia el tipo, aunque amortigua las ondas. (c) \(b^2 - 4ac = -4y\): elíptica para \(y \gt 0\), hiperbólica para \(y \lt 0\), parabólica en \(y = 0\). El tipo puede cambiar dentro del dominio, como en el flujo transónico de Morton y Mayers.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Relación de dispersión</span>
+<p>Encuentra la relación de dispersión de \(u_t + au_x = \kappa u_{xx}\) y de \(u_t + au_x + bu_{xxx} = 0\). ¿Cuál conserva la amplitud? ¿Cuál conserva la forma?</p>
+<details><summary>Ver solución</summary>
+<p>Sustituyendo \(u = e^{i(\xi x - \omega t)}\): en la primera, \(-i\omega + ia\xi = -\kappa\xi^2\), así que \(\omega = a\xi - i\kappa\xi^2\) y \(u = e^{-\kappa\xi^2t}e^{i\xi(x - at)}\): todos los modos viajan a velocidad \(a\), pero decaen; la forma se traslada y se suaviza. En la segunda, \(\omega = a\xi - b\xi^3\), real: la amplitud se conserva, pero la velocidad de fase \(\omega/\xi = a - b\xi^2\) depende de \(\xi\) (LeVeque, 2007, ec. E.43, p. 323), y la forma se deshace. Los esquemas numéricos tienen relaciones de dispersión propias que se parecen a una u otra; por eso un esquema de advección puede suavizar (difusión numérica) o crear oscilaciones (dispersión numérica), como se verá en el módulo 07.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · ¿Dónde van las condiciones?</span>
+<p>Un estuario de 20 km se modela con \(C_t + uC_x = \kappa C_{xx}\), con \(u = 0.3\) m/s hacia el mar (que está en \(x = 20\) km). ¿Cuántas condiciones de frontera necesita y dónde? ¿Y si \(\kappa = 0\)?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(\kappa \gt 0\), la ecuación es de segundo orden en \(x\) y necesita una condición en cada extremo: por ejemplo, la concentración del río en \(x = 0\) y, en el mar, la concentración marina o, mejor, una condición que deje salir lo que llega (\(C_x = 0\) es una aproximación habitual). Con \(\kappa = 0\) solo queda la advección, con velocidad positiva: una sola condición, en la entrada \(x = 0\). Imponer además un valor en \(x = 20\) km dejaría el problema mal planteado. Con \(\kappa\) pequeño, la condición en la salida solo afecta a una capa delgada junto a la frontera, de espesor del orden de \(\kappa/u\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · El costo de la difusión explícita en 2D</span>
+<p>Se integra \(u_t = \kappa(u_{xx} + u_{yy})\) en un cuadrado con una malla de \(N\times N\) puntos, Euler explícito y diferencias centradas, hasta un tiempo fijo. ¿Cómo crece el costo con \(N\)? Compáralo con un método implícito que resuelva el sistema en \(O(N^2)\) operaciones por paso (módulo 05) y use un paso fijo.</p>
+<details><summary>Ver solución</summary>
+<p>En 2D el autovalor de mayor módulo es la suma de los de cada dirección, \(\approx -8\kappa/h^2\), y Euler exige \(k \le h^2/(4\kappa)\). El número de pasos crece como \(1/h^2 \propto N^2\), y cada paso cuesta \(O(N^2)\): el costo total es \(O(N^4)\). Duplicar la resolución multiplica el costo por 16. Con un método implícito de paso fijo, elegido por precisión y no por estabilidad, el costo es \(O(N^2)\) por paso por un número de pasos que no depende de \(N\): \(O(N^2)\) en total. La comprobación numérica del paso máximo:</p>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+for N in (10, 20, 40):
+    h = 1/(N + 1)
+    T = (np.diag(-2*np.ones(N)) + np.diag(np.ones(N - 1), 1) + np.diag(np.ones(N - 1), -1))/h**2
+    L2 = np.kron(np.eye(N), T) + np.kron(T, np.eye(N))       # laplaciano 2D
+    lam = np.min(np.linalg.eigvalsh(L2))
+    print(f"N = {N:3d}: λ mín = {lam:10.1f}   -8/h² = {-8/h**2:10.1f}   k máx Euler = {2/abs(lam):.2e}  (h²/4 = {h*h/4:.2e})")
+</textarea></div>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations</em>. SIAM, Filadelfia. Caps. 9-11 y apéndice E.</li>
+  <li>Morton, K. W. y Mayers, D. F. (2005). <em>Numerical Solution of Partial Differential Equations: An Introduction</em>, 2.ª ed. Cambridge University Press, Cambridge.</li>
+</ul>
+<p class="nota">La conmutación de los operadores periódicos con coeficientes constantes, el límite de RK4 sobre el eje imaginario y el costo de la difusión explícita en 2D se deducen en el módulo y los bloques los comprueban.</p>
+
+<div class="pie-mod"><a href="m02-edo.html">← 02 · Ecuaciones diferenciales ordinarias</a><a href="m04-diferencias-finitas.html">04 · Diferencias finitas →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-modos canvas');
+  const se = document.getElementById('dm-e'), st = document.getElementById('dm-t');
+  const N = 128, x = [], u0 = [];
+  for (let j = 0; j < N; j++) { x.push(2 * Math.PI * j / N); u0.push(Math.exp(-10 * (x[j] - Math.PI) ** 2) + 1e-10 * Math.sin(50 * x[j])); }
+  const re = new Array(N).fill(0), im = new Array(N).fill(0), kk = [];
+  for (let k = 0; k < N; k++) {                     // TFD directa del dato inicial
+    kk.push(k <= N / 2 ? k : k - N);
+    for (let j = 0; j < N; j++) { const a = -2 * Math.PI * k * j / N; re[k] += u0[j] * Math.cos(a); im[k] += u0[j] * Math.sin(a); }
+  }
+  const eqs = [
+    { nom: 'advección u_t + u_x = 0', tmax: 2 * Math.PI, f: (xi, t) => [0, -xi * t] },
+    { nom: 'calor u_t = u_xx', tmax: 0.5, f: (xi, t) => [-xi * xi * t, 0] },
+    { nom: 'calor hacia atrás u_t = −u_xx', tmax: 0.012, f: (xi, t) => [xi * xi * t, 0] },
+    { nom: 'dispersiva u_t = u_xxx', tmax: 0.5, f: (xi, t) => [0, -xi * xi * xi * t] },
+  ];
+  function dibujar() {
+    const e = eqs[+se.value], t = +st.value * e.tmax;
+    document.getElementById('dm-e-v').textContent = e.nom;
+    document.getElementById('dm-t-v').textContent = 't = ' + (t > 0 && t < 0.1 ? t.toExponential(1) : t.toFixed(2));
+    const u = new Array(N).fill(0);
+    for (let k = 0; k < N; k++) {
+      if (k === N / 2) continue;                     // el modo de Nyquist se descarta
+      const [lr, li] = e.f(kk[k], t), g = Math.exp(lr), c = Math.cos(li), s = Math.sin(li);
+      const ar = g * (re[k] * c - im[k] * s), ai = g * (re[k] * s + im[k] * c);
+      for (let j = 0; j < N; j++) { const a = 2 * Math.PI * k * j / N; u[j] += (ar * Math.cos(a) - ai * Math.sin(a)) / N; }
+    }
+    const umax = Math.max(...u.map(Math.abs));
+    Curso.graf(cv, [
+      { x, y: u0, nombre: 'dato inicial', color: 2, guiones: [5, 4] },
+      { x, y: u, nombre: 'solución en t', color: 0 },
+    ], { xlim: [0, 2 * Math.PI], ylim: [-1.2, 1.2], xlab: 'x', ylab: 'u', aspecto: 0.46 });
+    document.getElementById('dm-lect').textContent = `máx |u| = ${umax > 1e4 ? umax.toExponential(2) : umax.toFixed(4)}`;
+  }
+  [se, st].forEach((el) => el.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

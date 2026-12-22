@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>24 · Arquitectura de modelos operacionales · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">24 · Modelos operacionales</div>
+  <ol>
+    <li><a href="#intro">Leer un modelo por dentro</a></li>
+    <li><a href="#decisiones">Un modelo es una lista de decisiones</a></li>
+    <li><a href="#tabla">Siete modelos según su documentación</a></li>
+    <li><a href="#paso">Lo que la integración temporal decide</a></li>
+    <li><a href="#cfl-inverso">Un modelo que pide un Courant grande</a></li>
+    <li><a href="#swan">Lo que la difusión numérica decide</a></li>
+    <li><a href="#manual">Cómo leer un manual técnico</a></li>
+    <li><a href="#elegir">Elegir</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 24</span><h1 id="intro">Arquitectura de modelos operacionales</h1></div>
+
+<p class="lead">Nadie escribe hoy un modelo costero completo desde cero para resolver un caso. Se usa uno existente, con cientos de opciones y un manual de varios cientos de páginas. Después de 23 módulos, esas opciones ya no son nombres: cada una es una decisión que el curso ha programado y medido. Este módulo recorre los modelos más usados como conjuntos de decisiones, y enseña a encontrar en un manual lo que hace falta saber antes de creer un resultado.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Describir un modelo por su malla, retícula, coordenada vertical, integración temporal, cierres y acoplamientos.</li>
+  <li>Relacionar cada opción de un manual con el módulo que la explica.</li>
+  <li>Revisar una configuración y detectar pasos, mallas y parámetros fuera de rango.</li>
+  <li>Elegir un modelo para un problema y justificarlo.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m15-arakawa.html">15</a> a <a href="m23-computacion.html">23</a>.</p>
+</div>
+
+<h2 id="decisiones">Un modelo es una lista de decisiones</h2>
+<table class="tabla">
+  <tr><th>Decisión</th><th>Opciones principales</th><th>Qué está en juego</th><th>Módulo</th></tr>
+  <tr><td>Ecuaciones</td><td>Hidrostáticas o no; promediadas o 3D; oleaje por fases o por espectro</td><td>Qué fenómenos existen en el modelo</td><td><a href="m12-fluidos.html">12</a>, <a href="m16-ondas.html">16</a>, <a href="m18-oleaje.html">18</a></td></tr>
+  <tr><td>Malla horizontal</td><td>Curvilínea estructurada o triangular</td><td>Ajuste a la costa frente a costo por celda</td><td><a href="m08-mallas.html">08</a></td></tr>
+  <tr><td>Retícula</td><td>C u otra ubicación de las variables</td><td>Ajuste geostrófico y modos espurios</td><td><a href="m15-arakawa.html">15</a></td></tr>
+  <tr><td>Coordenada vertical</td><td>z, sigma, s o híbrida</td><td>Resolución de fondo y superficie; error de presión</td><td><a href="m19-circulacion.html">19</a></td></tr>
+  <tr><td>Integración temporal</td><td>Modos separados, ADI o semiimplícita</td><td>Paso posible y exactitud de la marea</td><td><a href="m17-mareas.html">17</a>, <a href="m19-circulacion.html">19</a></td></tr>
+  <tr><td>Advección</td><td>Orden, limitadores, rotación de la difusión</td><td>Frentes, mezcla numérica, valores negativos</td><td><a href="m07-adveccion.html">07</a></td></tr>
+  <tr><td>Turbulencia</td><td>k-ε, k-L, k-ω, GLS, KPP</td><td>Estratificación y perfiles de velocidad</td><td><a href="m14-turbulencia.html">14</a></td></tr>
+  <tr><td>Sedimento y lecho</td><td>Fórmula, capa activa, factor morfológico</td><td>Balance de masa y escala de tiempo</td><td><a href="m20-sedimentos.html">20</a>, <a href="m21-morfodinamica.html">21</a></td></tr>
+</table>
+
+<h2 id="tabla">Siete modelos según su documentación</h2>
+<table class="tabla">
+  <tr><th></th><th>Delft3D-FLOW</th><th>CROCO (familia ROMS)</th><th>FVCOM</th></tr>
+  <tr><td>Malla</td><td>Curvilínea ortogonal, retícula escalonada (Deltares, FLOW, p. 27; especificaciones, p. 2)</td><td>Curvilínea, retícula C (p. 25)</td><td>Triángulos: escalares en los nodos, velocidad en los centroides (pp. 21-22)</td></tr>
+  <tr><td>Vertical</td><td>Sigma o capas z, con corrección contra la difusión artificial en sigma (pp. 8, 89)</td><td>Coordenada s con parámetros de estiramiento (p. 15)</td><td>Coordenada generalizada que sigue el terreno (p. 6)</td></tr>
+  <tr><td>Tiempo</td><td>ADI; la advección Cyclic y WAQUA no impone límite de paso (p. 87)</td><td>Modos separados, predictor-corrector de tercer orden (p. 18)</td><td>Modos separados o semiimplícito (p. V); Runge-Kutta modificado en el modo externo (p. 22)</td></tr>
+  <tr><td>Turbulencia</td><td>Constante, algebraica, k-L o k-ε (especificaciones, p. 3)</td><td>KPP o GLS (p. 18)</td><td>Mellor-Yamada 2.5 o módulos de GOTM (pp. 14-15)</td></tr>
+  <tr><td>Oleaje</td><td>Mediante SWAN (especificaciones, p. 2)</td><td>Modelo de refracción propio o acoplado a un modelo espectral (p. 7)</td><td>Módulo propio acoplado (p. V)</td></tr>
+  <tr><td>Lecho</td><td>Suspensión, fondo y factor morfológico (p. 80)</td><td>Dos modelos de sedimento, con factor morfológico (pp. 59, 63)</td><td>Suspensión, carga de fondo y capa activa (p. 105)</td></tr>
+</table>
+<p>SCHISM y XBeach publican su manual como páginas web, sin numeración. Aquí se cita el título de la sección.</p>
+<table class="tabla">
+  <tr><th></th><th>SCHISM</th><th>XBeach</th></tr>
+  <tr><td>Para qué</td><td>Circulación 3D del arroyo al océano, con una sola malla («Home»)</td><td>Hidrodinámica y morfología de costas arenosas, a escala de kilómetros y de temporales («Welcome»)</td></tr>
+  <tr><td>Ecuaciones</td><td>Hidrostáticas, con Boussinesq («Physical formulation»)</td><td>Aguas someras promediadas en la vertical, en media lagrangiana generalizada («Shallow water equations»); modo no hidrostático que resuelve cada ola («Hydrodynamics options»)</td></tr>
+  <tr><td>Malla</td><td>Triángulos y cuadriláteros mezclados («Major Characteristics»); velocidad en los lados («Eulerian-Lagrangian method»)</td><td>Curvilínea escalonada: nivel, acción y concentración en el centro; velocidad y transporte en las caras («Grid set-up»)</td></tr>
+  <tr><td>Vertical</td><td>Híbrida s-z, o sigma localizada con un número de capas distinto en cada nodo, LSC² («Vertical grid»)</td><td>Una capa; el modo no hidrostático admite una versión reducida de dos («Reduced two layer model»)</td></tr>
+  <tr><td>Tiempo</td><td>Semiimplícito sin separación de modos; por defecto, parámetro de implicitud de 0.6 («param.nml»)</td><td>Explícito, de salto de rana («Time integration scheme»); Courant máximo de 0.7 por defecto («Input parameters»)</td></tr>
+  <tr><td>Advección</td><td>Semilagrangiana para el momento; volúmenes finitos TVD² o WENO para los trazadores («Major Characteristics»)</td><td>Contracorriente de segundo orden para la energía del oleaje («Surfbeat solver»); hay otros esquemas y el activo por defecto se llama <code>warmbeam</code> («Input parameters»)</td></tr>
+  <tr><td>Turbulencia</td><td>GLS de Umlauf y Burchard, entre otras opciones («Turbulence closure»)</td><td>Viscosidad horizontal de Smagorinsky («Horizontal viscosity»)</td></tr>
+  <tr><td>Oleaje</td><td>Modelo espectral WWM acoplado («WWM»)</td><td>Propio: estacionario, por grupos de olas o no hidrostático («Hydrodynamics options»)</td></tr>
+  <tr><td>Lecho</td><td>Módulo adaptado del de Warner y otros (2008), con ecuación de Exner («3D Sediment model»)</td><td>Transporte con concentración de equilibrio, factor morfológico y derrumbe del talud («Sediment transport», «Bottom updating»)</td></tr>
+</table>
+<p>Los dos restantes resuelven solo una parte del problema:</p>
+<ul>
+  <li><strong>SWAN</strong> resuelve la acción del oleaje con un esquema implícito, estable para cualquier paso (manual técnico, p. 69), recorriendo la malla en cuatro barridos (p. 80). El esquema básico es de primer orden, monótono y difusivo (p. 72). El manual de usuario no lo recomienda para escalas oceánicas, por eficiencia (p. 4).</li>
+  <li><strong>GAIA</strong> es el módulo de sedimento y lecho del sistema TELEMAC. Su manual de referencia permite elegir entre volúmenes y elementos finitos (p. 19), graduar la contracorriente en la ecuación de Exner entre 0.5 y 1 (p. 38) y fijar el factor morfológico (p. 25).</li>
+</ul>
+<p>Vista así, la lista de modelos se ordena sola. SCHISM reúne las ideas de Casulli del módulo 17, un esquema semiimplícito con advección semilagrangiana, en una malla no estructurada. XBeach es un esquema explícito del módulo 17 con el oleaje del 18 y el lecho del 21, hecho para celdas de pocos metros y simulaciones de horas o días.</p>
+
+<h2 id="paso">Lo que la integración temporal decide</h2>
+<p>El manual de CROCO da los límites de su esquema: \(\Delta t\sqrt{gH(1/\Delta x^2 + 1/\Delta y^2)} \le 0.89\) para el paso barotrópico (p. 21), un Courant de 0.84 para las ondas internas y 0.87 para la advección de tercer orden (p. 22). El de Delft3D recomienda, por exactitud y no por estabilidad, que \(2\Delta t\sqrt{gH(1/\Delta x^2 + 1/\Delta y^2)}\) no pase de \(4\sqrt2\) en geometrías complejas (p. 39), y como regla general que el Courant no pase de 10 (p. 38).</p>
+
+<div class="demo" id="demo-paso">
+  <div class="t">Paso máximo según el esquema y la celda</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>profundidad (m) <input type="range" id="dp-h" min="0.3" max="3.6" step="0.05" value="1.5"> <span id="dp-h-v"></span></label>
+    <label>celda (m) <input type="range" id="dp-x" min="1" max="4" step="0.05" value="2.5"> <span id="dp-x-v"></span></label>
+    <label>corriente (m/s) <input type="range" id="dp-u" min="0.2" max="3" step="0.1" value="1"> <span id="dp-u-v"></span></label>
+  </div>
+  <div class="lect" id="dp-lect"></div>
+</div>
+
+<p>¿De dónde sale la recomendación de un Courant de 10? El bloque calcula el error de velocidad de una onda en un esquema implícito centrado, como los de tipo ADI, para una marea y para una oscilación de media hora en un puerto.</p>
+
+<div class="py" data-titulo="qué ondas representa bien un esquema implícito"><textarea>
+import numpy as np
+g = 9.81
+def error_fase(T, H, dx, C):
+    """esquema implícito centrado en retícula C: tan(ωΔt/2) = (Δt c/Δx) sen(kΔx/2); error de la velocidad de fase en %"""
+    c = np.sqrt(g*H); k = 2*np.pi/(T*c); dt = C*dx/c; w = 2/dt*np.arctan(C*np.sin(k*dx/2)); return 100*(w/(k*c) - 1), dt, 2*np.pi/k/dx
+print("H = 10 m, celdas de 100 m          Courant:" + "".join(f"{C:9d}" for C in (1, 5, 10, 20, 50))); print(f"{'paso (s)':>43s}" + "".join(f"{error_fase(1e4, 10, 100, C)[1]:9.0f}" for C in (1, 5, 10, 20, 50)))
+for n, T in (("marea M2", 44714), ("marea M4", 22357), ("oscilación de 30 min", 1800), ("oscilación de 5 min", 300)): print(f"error de velocidad (%), {n:20s}" .rjust(43) + "".join(f"{error_fase(T, 10, 100, C)[0]:9.2f}" for C in (1, 5, 10, 20, 50)))
+</textarea></div>
+<p>Para la marea, un Courant de 10 o de 50 da errores despreciables: la onda mide cientos de kilómetros y el paso, comparado con su período, es corto. Para una oscilación de media hora, Courant 10 ya cuesta un 1 %, y 20 casi un 4 %. Las de cinco minutos quedan mal con cualquier Courant grande, y nada en la salida lo avisa. El límite no pertenece al modelo sino al fenómeno. Quien estudia una bahía con seiches debe calcularlo de nuevo.</p>
+
+<h2 id="cfl-inverso">Un modelo que pide un Courant grande</h2>
+<p>El manual de SCHISM contiene una advertencia que sorprende a quien viene de un modelo explícito («Mesh generation», apartado sobre el número CFL). Con \(\mathrm{CFL} = (|u| + \sqrt{gh})\Delta t/\Delta x\), recomienda que sea <strong>mayor</strong> que 0.4. La razón está en la advección semilagrangiana del módulo 07. En cada paso se interpola, y cada interpolación mezcla. Con pasos pequeños se interpola más veces para recorrer la misma distancia. El bloque mide el efecto con la interpolación lineal, la más difusiva.</p>
+
+<div class="py" data-titulo="reducir el paso empeora una advección semilagrangiana"><textarea>
+import numpy as np
+dx, u, dist = 100.0, 1.0, 20e3; x = np.arange(0, 60e3, dx); ini = lambda x: np.exp(-((x - 15e3)/1e3)**2)   # estructura de 1 km llevada 20 km
+print("  Δt (s)   u Δt/Δx   interpolaciones   altura final (exacta 1.00)   difusividad numérica (m²/s): fórmula")
+for C in (4.5, 2.25, 0.9, 0.45, 0.2, 0.05):
+    dt = C*dx/u; n = int(round(dist/(u*dt))); c = ini(x)
+    for _ in range(n): c = np.interp(x - u*dt, x, c)
+    a = C % 1; print(f"  {dt:5.0f}     {C:5.2f}        {n:6d}               {c.max():.2f}                         {a*(1 - a)*dx**2/(2*dt):6.1f}")
+print("\ncelda más gruesa que cumple CFL > 0.4 con Δt = 100 s y u = 0:  " + ",  ".join(f"h = {h} m: {np.sqrt(9.81*h)*100/0.4:.0f} m" for h in (1, 10, 100, 1000)))
+</textarea></div>
+<p>Con un Courant de 4.5, la estructura llega con el 91 % de su altura. Con uno de 0.05, con el 46 %: noventa veces más cálculo para un resultado peor. La fórmula de la última columna, \(a(1 - a)\Delta x^2/(2\Delta t)\), con \(a\) la parte decimal del Courant, explica la tabla: el paso está en el denominador. SCHISM usa interpolaciones mejores que esta, pero el sentido del efecto es el mismo.</p>
+<p>La condición es fácil de cumplir en zonas profundas, donde la onda es rápida, y exige cuidado en las someras. El manual saca la consecuencia práctica: al refinar la malla no hace falta reducir el paso, pero al engrosarla hay que volver a comprobar la condición. Un estudio de convergencia se hace con el CFL constante, no con el paso fijo. Quien traslade a este modelo la costumbre de «ante la duda, bajar el paso» empeora la solución.</p>
+
+<h2 id="swan">Lo que la difusión numérica decide</h2>
+<p>El esquema de primer orden de SWAN parece una mala elección a la vista del módulo 07. La justificación está en su manual: las distancias costeras son cortas. El bloque lo comprueba con un haz de mar de fondo de 10 km de ancho que cruza la malla en diagonal.</p>
+
+<div class="py" data-titulo="un haz de mar de fondo con esquemas de primer y segundo orden"><textarea>
+import numpy as np
+def haz(dist, dx, orden, ang=30.0, ancho=10e3):
+    """estacionario: cx N_x + cy N_y = 0, avanzando en x; devuelve la altura relativa máxima a la distancia dist"""
+    a = np.tan(np.radians(ang)); nx = int(round(dist/dx)); y = np.arange(-4*ancho, dist*a + 4*ancho, dx); ini = lambda y: np.exp(-(y/(ancho/2))**2); N = ini(y); Np = None
+    for i in range(nx):
+        if orden == 1:                                                            # contracorriente: (N_i - N_{i-1}) + a (N_j - N_{j-1}) = 0
+            Nn = np.zeros_like(N); m = 0.0
+            for j in range(N.size): m = (N[j] + a*m)/(1 + a); Nn[j] = m
+        else:                                                                     # segundo orden atrasado en x y en y (tipo SORDUP)
+            P = N if Np is None else Np; Nn = np.zeros_like(N); m1 = m2 = 0.0
+            for j in range(N.size): v = (2*N[j] - 0.5*P[j] + a*(2*m1 - 0.5*m2))/(1.5 + 1.5*a); Nn[j] = v; m2, m1 = m1, v
+            Np = N
+        N = Nn
+    return np.sqrt(max(N.max(), 0)), abs(y[N.argmax()] - dist*a)
+print("altura del haz respecto a la inicial (debería ser 1.00)\n distancia (km)    celda (m)    primer orden    segundo orden")
+for d in (10e3, 50e3, 200e3):
+    for dx in (1000.0, 500.0): print(f"     {d/1e3:5.0f}           {dx:5.0f}          {haz(d, dx, 1)[0]:.2f}            {haz(d, dx, 2)[0]:.2f}")
+</textarea></div>
+<p>En 10 km, el esquema de primer orden pierde entre un 7 y un 12 % de la altura del haz, que es menos que la incertidumbre habitual del viento o de la batimetría. En 200 km pierde la mitad o casi. El de segundo orden conserva entre el 87 y el 96 %. De ahí la recomendación de usar esquemas menos difusivos en plataformas y mares regionales (manual técnico, p. 71). Este haz es estrecho a propósito; con un oleaje ancho y uniforme la pérdida es mucho menor.</p>
+
+<h2 id="manual">Cómo leer un manual técnico</h2>
+<p>El manual no se lee de principio a fin. Se le hacen preguntas, siempre las mismas y en este orden:</p>
+<ol>
+  <li><strong>Ecuaciones.</strong> ¿Qué términos están y qué se supone? Si el modelo es hidrostático, no hay que buscar en él ondas internas cortas.</li>
+  <li><strong>Dónde está cada variable.</strong> El dibujo de la celda explica después las fronteras, los puntos secos y cómo comparar con un mareógrafo.</li>
+  <li><strong>Pasos de tiempo y sus límites.</strong> Distinguir el límite de estabilidad del de exactitud. El segundo suele estar en una recomendación, no en una ecuación.</li>
+  <li><strong>Valores por defecto.</strong> Son una elección de otra persona para otro problema. Hay que anotar los de advección, viscosidad, fricción y umbral de secado.</li>
+  <li><strong>Fronteras.</strong> Qué se impone, qué se deja salir y qué longitud tiene la zona de amortiguación.</li>
+  <li><strong>Casos de prueba.</strong> Cuáles trae el modelo y si se pueden repetir en la instalación propia antes de empezar.</li>
+</ol>
+<div class="nota"><strong>Los manuales también se equivocan.</strong> El de XBeach dice en la sección «Avalanching» que la pendiente crítica bajo el agua vale 0.3 por defecto. Su tabla «Input parameters» da 0.15 para el mismo parámetro, <code>wetslp</code>. En una duna, ese valor decide cuánta arena se derrumba. El que cuenta es el que usa el programa instalado: se busca en el registro que escribe cada simulación, y se fija de forma explícita en la configuración.</div>
+<p>El bloque siguiente convierte esas preguntas en un revisor. Los criterios son los de este curso. La configuración de ejemplo tiene varios problemas.</p>
+
+<div class="py" data-titulo="revisor de una configuración"><textarea>
+import numpy as np
+def revisar(c):
+    g, r2 = 9.81, np.sqrt(2); H, h, dx = c["prof_max"], c["prof_min"], c["dx"]; av = []
+    def regla(nombre, valor, limite, nota): av.append((nombre, valor, limite, valor <= limite, nota))
+    if c["esquema"] == "modos separados":
+        regla("CFL barotrópico", c["dt"]/c["ndtfast"]*r2*np.sqrt(g*H)/dx, 0.89, "aumentar ndtfast o reducir dt"); regla("CFL interno", c["dt"]*c["c1"]*r2/dx, 0.84, "reducir dt")
+    else: regla("Courant de la onda larga", c["dt"]*np.sqrt(g*H)/dx, 10, "es un límite de exactitud: probar con dt a la mitad")
+    regla("CFL de advección", c["dt"]*c["umax"]*r2/dx, 0.87, "reducir dt"); regla("celdas por radio de deformación (inverso)", dx*c["f"]/c["c1"], 0.5, "la malla no resuelve los remolinos internos")
+    regla("r de la batimetría", c["r_bat"], 0.2, "suavizar o refinar"); regla("espesor de la capa de fondo en lo profundo (m)", H/c["capas"]*c["estira"], 20, "la capa límite del fondo no se resuelve")
+    regla("celda / ancho del canal menor", dx/c["canal"], 0.2, "menos de cinco celdas a lo ancho"); regla("factor morfológico x Courant del lecho", c["morfac"]*c["cb"]*c["dt"]/dx, 1.0, "reducir el factor")
+    print(f"--- {c['nombre']}")
+    for n, v, l, ok, nota in av: print(f"  {'bien   ' if ok else 'REVISAR'}  {n:48s} {v:9.3g}  (límite {l:g})" + ("" if ok else f"   -> {nota}"))
+    print(f"  pasos por mes simulado: {30*86400/c['dt']:.0f}\n")
+base = dict(prof_max=1500.0, prof_min=2.0, dx=500.0, c1=2.0, f=2.7e-5, umax=1.5, capas=30, estira=0.3, canal=1200.0, r_bat=0.35, morfac=50, cb=1e-4)
+revisar({**base, "nombre": "propuesta: modos separados, celdas de 500 m", "esquema": "modos separados", "dt": 150.0, "ndtfast": 30})
+revisar({**base, "nombre": "corregida: 200 m, batimetría suavizada", "esquema": "modos separados", "dx": 200.0, "dt": 45.0, "ndtfast": 50, "r_bat": 0.18})
+revisar({**base, "nombre": "implícita, solo la bahía", "esquema": "ADI", "prof_max": 20.0, "dx": 50.0, "dt": 30.0, "c1": 0.8, "r_bat": 0.1})
+</textarea></div>
+<p>La primera propuesta incumple cuatro criterios, y dos de ellos no detendrían el cálculo: la batimetría demasiado abrupta produce corrientes falsas, y el canal de 1.2 km queda con dos celdas de ancho. Un modelo así termina, dibuja mapas y está equivocado. La versión corregida pasa todas las reglas a cambio de más de tres veces más pasos y seis veces más celdas: unas veinte veces más cara.</p>
+<p>La tercera muestra que un esquema implícito para la onda no libera de la advección, si esta se trata de forma explícita. Pasar el revisor no garantiza un buen resultado. Evita gastar una semana de cálculo en uno malo.</p>
+
+<h2 id="elegir">Elegir</h2>
+<p>La pregunta física decide antes que la reputación del modelo:</p>
+<ul>
+  <li><strong>Marea, inundación y morfología de un estuario</strong>, con llanuras que se secan: un esquema implícito y robusto en agua somera. El Courant de la onda deja de mandar.</li>
+  <li><strong>Plataforma y talud</strong>, con frentes, remolinos y surgencia: modos separados, coordenada s y advección de orden alto.</li>
+  <li><strong>Costa muy recortada, islas y varios canales</strong>: malla no estructurada.</li>
+  <li><strong>Oleaje de aproximación</strong>: un modelo espectral, forzado en alta mar por uno oceánico.</li>
+  <li><strong>Un temporal sobre una duna</strong>: un modelo de playa que resuelva los grupos de olas.</li>
+</ul>
+<p>Pesan también razones que no son numéricas: que exista un grupo cercano con experiencia, que el código sea abierto, que haya casos publicados en condiciones parecidas y que el equipo pueda mantenerlo. Un modelo bien conocido y algo menos adecuado suele dar mejores resultados que el ideal en manos de quien empieza.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Cuántos pasos barotrópicos</span>
+<p>Con los límites del manual de CROCO, calcula el paso baroclínico máximo y el número de pasos barotrópicos por cada uno para celdas de 1 km, con ondas internas de 2.5 m/s, corrientes de 1 m/s y profundidades máximas de 200 y 4000 m.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+import numpy as np
+dx = 1000.0; raiz = np.sqrt(2)/dx
+for H in (200.0, 4000.0):
+    di, da, db = 0.8437/(2.5*raiz), 0.871/(1.0*raiz), 0.89/(np.sqrt(9.81*H)*raiz); d = min(di, da); print(f"H = {H:4.0f} m: internas {di:.0f} s, advección {da:.0f} s, barotrópico {db:.2f} s -> dt = {d:.0f} s, al menos {int(np.ceil(d/db))} pasos barotrópicos")
+</textarea></div>
+<p>En la práctica se toma un margen, porque la velocidad vertical también consume parte del límite.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · La ficha de un modelo</span>
+<p>Consulta la documentación oficial de un modelo que no esté en las tablas, por ejemplo ADCIRC o WAVEWATCH III, y completa su ficha: malla, retícula, vertical, tiempo, turbulencia, oleaje y lecho, con la página o la sección de cada dato. Añade el límite de paso y los valores por defecto de la fricción y del umbral de secado. Después responde: ¿qué dos fenómenos de los estudiados en el curso no podría representar?</p>
+<details><summary>Ver orientación</summary>
+<p>Una ficha es correcta si otra persona puede comprobar cada casilla abriendo el manual en el lugar citado. Los dos fenómenos salen de las ecuaciones, no de las opciones. Un modelo promediado en la vertical no puede dar la circulación estuarina de dos capas del módulo 19. Uno hidrostático no puede dar la dispersión de las ondas cortas del módulo 16. Uno espectral no da la posición de cada cresta ni la resonancia de un puerto.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Chen, C., Beardsley, R. C., Cowles, G. y otros (2013). <em>An Unstructured Grid, Finite-Volume Community Ocean Model: FVCOM User Manual</em>. 4.ª ed. SMAST/UMASSD-13-0701.</li>
+  <li>CROCO (s. f.). <em>Croco Documentation, Release 2.1.0</em>.</li>
+  <li>Deltares (s. f.). <em>Delft3D-FLOW, User Manual</em> y <em>Delft3D, Functional Specifications</em>. Versión 4.05.01.</li>
+  <li>SCHISM (s. f.). <em>SCHISM manual</em>, versión estable en línea. <a href="https://schism-dev.github.io/schism/master/">schism-dev.github.io/schism/master</a>. Consultado el 21 de diciembre de 2026.</li>
+  <li>SWAN team (s. f.). <em>SWAN Scientific and Technical Documentation</em> y <em>SWAN User Manual</em>. Delft University of Technology.</li>
+  <li>TELEMAC-MASCARET (s. f.). <em>GAIA Reference Manual</em>. Versión 9.1.</li>
+  <li>XBeach (s. f.). <em>XBeach manual</em>, en línea. <a href="https://xbeach.readthedocs.io/en/latest/">xbeach.readthedocs.io</a>. Consultado el 21 de diciembre de 2026.</li>
+</ul>
+
+<div class="pie-mod"><a href="m23-computacion.html">← 23 · Aspectos computacionales</a><a href="proyecto.html">Proyecto final →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-paso canvas'), id = (s) => document.getElementById(s);
+  function dibujar() {
+    const H = Math.pow(10, +id('dp-h').value), dx0 = Math.pow(10, +id('dp-x').value), u = +id('dp-u').value, x = [], a = [], b = [], c = [], d = [], r = Math.SQRT2, cg = Math.sqrt(9.81 * H), ci = Math.min(2.5, 0.1 * Math.sqrt(H));
+    id('dp-h-v').textContent = H.toFixed(0); id('dp-x-v').textContent = dx0.toFixed(0); id('dp-u-v').textContent = u.toFixed(1);
+    const f = (dx) => [0.89 * dx / (cg * r), 0.84 * dx / (ci * r), 0.87 * dx / (u * r), 10 * dx / cg];
+    for (let k = 0; k <= 60; k++) { const dx = Math.pow(10, 1 + 3 * k / 60), v = f(dx); x.push(dx); a.push(v[0]); b.push(v[1]); c.push(v[2]); d.push(v[3]); }
+    Curso.graf(cv, [{ x, y: a, nombre: 'barotrópico explícito', color: 1, ancho: 2.2 }, { x, y: b, nombre: 'ondas internas', color: 0, ancho: 2.2 }, { x, y: c, nombre: 'advección', color: 2, ancho: 2.2 }, { x, y: d, nombre: 'implícito, Courant 10', color: 3, ancho: 1.6, guiones: [6, 4] }, { x: [dx0, dx0], y: [0.01, 1e5], color: 2, ancho: 1, guiones: [3, 3] }], { xlim: [10, 1e4], ylim: [0.05, 3e4], logx: true, logy: true, xlab: 'celda (m)', ylab: 'paso (s)' });
+    const v = f(dx0), l = Math.min(v[1], v[2]), p = (t) => t < 10 ? t.toFixed(1) : t.toFixed(0);
+    id('dp-lect').textContent = `modos separados: ${p(l)} s en 3D (limitan ${v[1] < v[2] ? 'las ondas internas' : 'la advección'}) y ${p(v[0])} s en 2D, ${Math.ceil(l / v[0])} pasos cortos por cada largo · implícito con Courant 10: ${p(v[3])} s`;
+  }
+  ['dp-h', 'dp-x', 'dp-u'].forEach((s) => id(s).addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

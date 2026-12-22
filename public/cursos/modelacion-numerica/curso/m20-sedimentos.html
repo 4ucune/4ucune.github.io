@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20 · Transporte de sedimentos: formulación numérica · Modelación numérica de sistemas físicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%236a4fa3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Modelación numérica de sistemas físicos</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">20 · Transporte de sedimentos</div>
+  <ol>
+    <li><a href="#intro">Un trazador que cae</a></li>
+    <li><a href="#ecuacion">La ecuación y el intercambio con el fondo</a></li>
+    <li><a href="#rouse">El perfil de equilibrio y el esquema vertical</a></li>
+    <li><a href="#caida">Caer varias celdas en un paso</a></li>
+    <li><a href="#practica">Práctica: un canal con marea</a></li>
+    <li><a href="#acoplamiento">Acoplamiento con el resto del modelo</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 20</span><h1 id="intro">Transporte de sedimentos: formulación numérica</h1></div>
+
+<p class="lead">El sedimento en suspensión se transporta como la sal, con dos diferencias: cae, y se intercambia con el fondo. Las dos son pequeñas en la ecuación y grandes en el programa. La caída puede recorrer varias celdas en un paso de tiempo, y el intercambio debe cerrar al gramo, porque el error de masa del agua aparece como erosión o depósito en el fondo. Este módulo programa ambas cosas y las usa en un canal con marea, donde el balance se comprueba hasta el redondeo.</p>
+
+<div class="caja"><span class="t">Objetivos y prerrequisitos</span>
+<p>Al terminar el módulo deberías poder:</p>
+<ul>
+  <li>Escribir la ecuación de la concentración con sus condiciones en la superficie y en el fondo.</li>
+  <li>Elegir un esquema vertical positivo y medir su error frente al perfil de Rouse.</li>
+  <li>Tratar la sedimentación con números de Courant grandes sin perder masa.</li>
+  <li>Acoplar el fondo y el agua de modo que el balance sea exacto.</li>
+  <li>Calcular cuándo basta un modelo promediado en la vertical.</li>
+</ul>
+<p>Prerrequisitos: los módulos <a href="m07-adveccion.html">07</a> y <a href="m19-circulacion.html">19</a>. La física del sedimento (umbral de movimiento, carga de fondo, suspensión, cohesivos) está en <em>Transporte de sedimentos y dinámica costera</em>, módulos 01 a 09. Aquí se repasa solo lo necesario.</p>
+</div>
+
+<h2 id="ecuacion">La ecuación y el intercambio con el fondo</h2>
+<p>Para la concentración \(c\) (kg/m³) de una fracción con velocidad de caída \(w_s\),</p>
+$$\frac{\partial c}{\partial t} + \nabla\cdot(\mathbf{u}c) = \frac{\partial}{\partial z}\left(w_sc + K_s\frac{\partial c}{\partial z}\right) + \nabla_h\cdot(K_h\nabla_hc).$$
+<p>En la superficie, el flujo total es cero. En el fondo es la diferencia entre lo que se erosiona y lo que se deposita, \(E - D\), y ese mismo flujo, con el signo contrario, cambia la masa del lecho. Hay dos familias de fórmulas:</p>
+<ul>
+  <li><strong>Arena.</strong> El agua junto al fondo se ajusta enseguida a una concentración de referencia \(C_a\), que depende del esfuerzo: \(E = w_sC_a\) y \(D = w_sc_b\).</li>
+  <li><strong>Limos y arcillas.</strong> La erosión depende del exceso de esfuerzo sobre un umbral. Warner y otros (2008, ec. 23, p. 1294) usan \(E = E_0(1 - \phi)(\tau/\tau_{ce} - 1)\) si \(\tau \gt \tau_{ce}\), limitada por la masa disponible. Es la forma que emplean también, con las fórmulas de Partheniades y Krone, otros modelos costeros (Lesser y otros, 2004, p. 893).</li>
+</ul>
+<p>La velocidad de caída de una arena natural se calcula con la fórmula de Soulsby (1997, ec. 102, p. 134):</p>
+$$w_s = \frac{\nu}{d}\left[\sqrt{10.36^2 + 1.049D_*^3} - 10.36\right],\qquad D_* = d\left[\frac{g(s - 1)}{\nu^2}\right]^{1/3}.$$
+
+<h2 id="rouse">El perfil de equilibrio y el esquema vertical</h2>
+<p>Con difusividad parabólica, \(K_s = \kappa u_*z(1 - z/h)\), y sin variaciones horizontales, la caída y la mezcla se equilibran en el <strong>perfil de Rouse</strong> (Soulsby, 1997, ecs. 105 y 107, p. 138):</p>
+$$\frac{c}{C_a} = \left[\frac{z_a}{z}\,\frac{h - z}{h - z_a}\right]^{b},\qquad b = \frac{w_s}{\kappa u_*}.$$
+
+<div class="demo" id="demo-rouse">
+  <div class="t">Perfil de Rouse y carga en suspensión</div>
+  <canvas width="700" height="320"></canvas>
+  <div class="ctl">
+    <label>diámetro (mm) <input type="range" id="dq-d" min="-1.7" max="-0.3" step="0.02" value="-0.9"> <span id="dq-d-v"></span></label>
+    <label>velocidad de fricción (m/s) <input type="range" id="dq-u" min="0.01" max="0.12" step="0.002" value="0.05"> <span id="dq-u-v"></span></label>
+  </div>
+  <div class="lect" id="dq-lect"></div>
+</div>
+
+<p>En la malla, el número que importa es el de Péclet de la caída, \(Pe = w_s\Delta z/K_s\). El flujo entre dos celdas se puede escribir de varias maneras. Con diferencias centradas, el cociente de concentraciones de equilibrio es \((1 - Pe/2)/(1 + Pe/2)\), que se hace negativo si \(Pe \gt 2\). A contracorriente es \(1/(1 + Pe)\): siempre positivo, pero demasiado mezclado. El <strong>flujo exponencial</strong> resuelve exactamente el caso de coeficientes constantes entre los dos centros:</p>
+$$F_{k+\frac12} = w_s\,\frac{c_{k+1} - e^{-Pe}c_k}{1 - e^{-Pe}},\qquad \frac{c_{k+1}}{c_k} = e^{-Pe}.$$
+
+<div class="py" data-titulo="velocidad de caída y perfil de Rouse con tres flujos verticales"><textarea>
+import numpy as np
+def caida(d, s=2.65, nu=1.0e-6): D = d*(9.81*(s - 1)/nu**2)**(1/3); return nu/d*(np.sqrt(10.36**2 + 1.049*D**3) - 10.36)
+print("d (mm):      " + "".join(f"{d:9.3f}" for d in (0.03, 0.063, 0.1, 0.2, 0.5))); print("ws (mm/s):   " + "".join(f"{1e3*caida(d*1e-3):9.2f}" for d in (0.03, 0.063, 0.1, 0.2, 0.5)))
+
+h, us, KAP = 5.0, 0.05, 0.4; za = 0.05*h
+def prueba(d, n):
+    ws = caida(d); b = ws/(KAP*us); dz = (h - za)/n; z = za + (np.arange(n) + 0.5)*dz; zi = za + np.arange(1, n)*dz
+    rouse = lambda z: (za/z*(h - z)/(h - za))**b; Pe = ws*dz/(KAP*us*zi*(1 - zi/h)); u = np.log(z/0.001); ex = rouse(z); res = []
+    for q in ((1 - Pe/2)/(1 + Pe/2), 1/(1 + Pe), np.exp(-Pe)):                      # cociente c(k+1)/c(k) con flujo neto nulo
+        c = ex[0]*np.r_[1, np.cumprod(q)]; res.append((100*(np.sum(u*c)/np.sum(u*ex) - 1), c.min()))
+    return b, Pe.max(), res
+print("\n d (mm)  capas     b     Pe máx.     error de la carga en suspensión (%): centrado   contracorriente   exponencial    mínimo del centrado")
+for d in (0.063, 0.1, 0.3):
+    for n in (5, 10, 40):
+        b, Pe, r = prueba(d*1e-3, n); print(f"  {d:5.3f}    {n:3d}    {b:5.2f}    {Pe:6.2f}   {'':38s}{r[0][0]:7.1f}         {r[1][0]:7.1f}          {r[2][0]:7.1f}          {r[0][1]:9.1e}")
+</textarea></div>
+<p>La elección depende del grano. Para limo grueso, los tres flujos sirven. Para arena de 0.3 mm, el centrado da concentraciones negativas y se equivoca en un 13 a un 19 %. El de contracorriente es positivo, pero exagera la carga en más de un 30 %, porque su difusión numérica, \(w_s\Delta z/2\), se suma a la turbulenta; con 40 capas sigue lejos. El exponencial es positivo siempre y queda por debajo del 2 % con solo cinco capas. Es el que se usa en la práctica de este módulo.</p>
+
+<h2 id="caida">Caer varias celdas en un paso</h2>
+<p>Una arena de 0.2 mm cae 2.5 cm por segundo. Con capas de 10 cm y un paso de 60 s, atraviesa quince capas de una vez: un esquema explícito a contracorriente exige pasos de 4 s. Hay dos salidas. Una es tratar la caída de forma implícita, junto con la mezcla. La otra es <strong>semilagrangiana en forma de flujo</strong>: para cada cara se calcula cuánta masa hay en la distancia \(w_s\Delta t\) por encima, aunque abarque varias celdas, y esa masa es el flujo. Como lo que sale de una celda entra en otra, la masa se conserva. Warner y otros (2008, p. 1293) usan esta segunda idea con reconstrucción de orden alto.</p>
+
+<div class="py" data-titulo="sedimentación en agua quieta con números de Courant grandes"><textarea>
+import numpy as np
+from scipy.linalg import solve_banded
+from scipy.interpolate import PchipInterpolator
+def sedimenta(metodo, dt, ws=0.025, h=5.0, n=50, T=120.0):
+    dz = h/n; z = (np.arange(n) + 0.5)*dz; zf = np.arange(n + 1)*dz; c = np.where((z > 3) & (z < 4), 1.0, 0.0); lecho = 0.0; C = ws*dt/dz; cmin = 0
+    for _ in range(int(round(T/dt))):
+        if metodo == "explícito": F = ws*np.r_[c, 0]*dt
+        elif metodo == "implícito":
+            A = np.zeros((2, n)); A[1] = 1 + C; A[0, 1:] = -C; c1 = solve_banded((0, 1), A, c); F = ws*np.r_[c1, 0]*dt
+        else:                                                                       # masa acumulada desde el fondo, interpolada en zf + ws dt
+            M = np.r_[0, np.cumsum(c)*dz]
+            if metodo == "semilagrangiano": F = np.interp(zf + ws*dt, zf, M) - M
+            else: F = PchipInterpolator(zf, M)(np.minimum(zf + ws*dt, h)) - M                    # cúbica monótona
+        c = c + np.diff(F)/dz; lecho += F[0]; cmin = min(cmin, c.min())
+        if abs(c).max() > 1e6: return None
+    ex = np.array([max(0, min(4 - ws*T, b) - max(3 - ws*T, a)) for a, b in zip(zf[:-1], zf[1:])])/dz
+    return 100*np.sum(abs(c - ex))*dz/2, cmin, np.sum(c)*dz + lecho - 1.0
+print("nube entre 3 y 4 m que cae a 25 mm/s; después de 120 s debería estar entre 0 y 1 m")
+print(" método              Δt (s)   Courant   masa mal colocada (%)   concentración mínima   error de masa")
+for m in ("explícito", "implícito", "semilagrangiano", "monótono cúbico"):
+    for dt in (3.0, 30.0):
+        r = sedimenta(m, dt); print(f" {m:18s}  {dt:4.0f}     {0.025*dt/0.1:5.1f}   " + ("    diverge" if r is None else f"      {r[0]:6.1f}                 {r[1]:8.1e}            {r[2]:8.1e}"))
+</textarea></div>
+<p>El explícito diverge en cuanto el Courant pasa de 1. El implícito es estable y positivo, pero con pasos largos difumina la nube hasta colocar mal el 60 % de la masa. El semilagrangiano hace lo contrario: con Courant 7.5 da la posición con un 6 % de error y mejora al aumentar el paso, porque interpola menos veces. Todos conservan la masa hasta el redondeo, también el que diverge. Conservar no es suficiente.</p>
+<p>¿Por qué usar entonces el implícito en la práctica? Porque con mezcla turbulenta la concentración es suave y el equilibrio entre caída y difusión importa más que la forma de un frente. En agua casi quieta, con capas de sedimento bien definidas, conviene el otro.</p>
+
+<h2 id="practica">Práctica: un canal con marea</h2>
+<p>El canal tiene 20 km de largo, está cerrado en la cabecera y su profundidad disminuye de 8 a 3 m. En la boca entra una M2 de 1 m. La hidrodinámica es la del módulo 17, promediada en la vertical y con fricción cuadrática, y la velocidad se reparte en ocho capas con un perfil logarítmico. El lecho empieza con 5 kg/m² de limo en todas partes. Interesa saber hacia dónde se mueve el sedimento cuando la marea, en promedio, no mueve agua.</p>
+<p>Tres decisiones garantizan el balance:</p>
+<ul>
+  <li>La concentración usa los mismos caudales que la continuidad, así que una concentración uniforme sin caída sigue uniforme.</li>
+  <li>Caída, mezcla y depósito se resuelven juntos en un sistema tridiagonal con el flujo exponencial. Es implícito y positivo para cualquier paso.</li>
+  <li>El depósito que recibe el lecho es exactamente el flujo que sale de la primera capa. La erosión no puede superar lo que hay en el lecho.</li>
+</ul>
+
+<div class="py" data-titulo="sedimento en suspensión en un canal con marea y balance de masa"><textarea>
+import numpy as np, matplotlib.pyplot as plt
+from scipy.linalg import solve_banded
+g, KAP, M2, RHO = 9.81, 0.4, 12.4206*3600, 1025.0
+def tri(a, d, c, f):
+    cp, x = np.empty_like(d), np.empty_like(d); cp[:, 0] = c[:, 0]/d[:, 0]; x[:, 0] = f[:, 0]/d[:, 0]
+    for k in range(1, d.shape[1]): m = d[:, k] - a[:, k]*cp[:, k-1]; cp[:, k] = c[:, k]/m; x[:, k] = (f[:, k] - a[:, k]*x[:, k-1])/m
+    for k in range(d.shape[1] - 2, -1, -1): x[:, k] -= cp[:, k]*x[:, k+1]
+    return x
+
+def canal(ws=5e-4, tau_c=0.2, E0=1e-4, A=1.0, L=20e3, H0=8.0, H1=3.0, nx=40, nz=8, dt=150.0, ciclos=8, lecho0=5.0, z0=0.0005):
+    dx, ds = L/nx, 1/nz; m = int(round(M2/dt)); dt = M2/m; xc = (np.arange(nx) + 0.5)*dx; hc = H0 + (H1 - H0)*xc/L; hf = np.r_[H0, (hc[1:] + hc[:-1])/2, H1]
+    sc, zi = (np.arange(nz) + 0.5)*ds, np.arange(1, nz)*ds; eta, U, c, lecho = np.zeros(nx), np.zeros(nx + 1), np.zeros((nx, nz)), np.full(nx, lecho0)
+    frontera, M0, serie, res = 0.0, lecho0*L, [], np.zeros(nx + 1); lecho_ini = None; cmin = 0.0
+    for it in range(1, m*ciclos + 1):
+        # hidrodinámica semiimplícita promediada en la vertical
+        t = it*dt; D = hc + eta; b0 = A*np.sin(2*np.pi*(it - 1)/m)*min(1, (it - 1)/m); b1 = A*np.sin(2*np.pi*it/m)*min(1, it/m); Df = np.r_[H0 + b0, (D[1:] + D[:-1])/2, D[-1]]
+        CD = (KAP/(np.log(Df/z0) - 1))**2; fr = 1/(1 + dt*CD*abs(U)/Df); adv = np.zeros(nx + 1); dU = np.diff(U)/dx; adv[1:-1] = U[1:-1]*np.where(U[1:-1] > 0, dU[:-1], dU[1:])
+        q = g*dt/dx*np.r_[2.0, np.ones(nx - 1), 0]*fr; Us = fr*(U - dt*adv); Us[-1] = 0; al = dt/dx*Df*q; b = eta - dt/dx*np.diff(Df*Us); b[0] += al[0]*b1
+        M = np.zeros((3, nx)); M[1] = 1 + al[1:] + al[:-1]; M[0, 1:] = M[2, :-1] = -al[1:-1]; eta1 = solve_banded((1, 1), M, b)
+        U = Us - q*np.r_[np.diff(np.r_[b1, eta1]), 0]; Dn = hc + eta1
+        # transporte: perfil logarítmico y velocidad vertical que cierra la continuidad en cada capa
+        pf = np.log(np.maximum(Df[:, None]*sc, 2*z0)/z0); F = (Df*U)[:, None]*pf/pf.mean(1)[:, None]
+        w = -np.cumsum((np.diff(F, axis=0)/dx + ((Dn - D)/dt)[:, None])*ds, axis=1)[:, :-1]
+        cara = np.vstack([c[:1], np.where(U[1:-1, None] > 0, c[:-1], c[1:]), np.zeros((1, nz))]); fw = np.zeros((nx, nz + 1)); fw[:, 1:-1] = w*np.where(w > 0, c[:, :-1], c[:, 1:])
+        masa = D[:, None]*c - dt*(np.diff(F*cara, axis=0)/dx + np.diff(fw, axis=1)/ds); fl = (F*cara).sum(1)*ds; frontera += fl[0]*dt
+        # fondo: erosión limitada por la masa disponible; caída, mezcla y depósito implícitos
+        Uc = (U[1:] + U[:-1])/2; us = np.sqrt((KAP/(np.log(Dn/z0) - 1))**2)*abs(Uc); tau = RHO*us**2
+        E = np.minimum(E0*np.maximum(tau/tau_c - 1, 0), lecho/dt); Ks = KAP*(us[:, None] + 1e-4)*Dn[:, None]*zi*(1 - zi) + 1e-6
+        dz = (Dn*ds)[:, None]; p = np.exp(-np.minimum(ws*dz/Ks, 50)); r = dt*ws/(dz*(1 - p)); o = np.zeros((nx, 1)); a, s = np.hstack([o, -r*p]), np.hstack([-r, o])
+        d = 1 + np.hstack([r*p, o]) + np.hstack([o, r]); d[:, 0] += dt*ws/dz[:, 0]; f = masa/Dn[:, None]; f[:, 0] += dt*E/dz[:, 0]
+        c = tri(a, d, s, f); lecho = lecho + dt*(ws*c[:, 0] - E); eta = eta1; cmin = min(cmin, c.min())
+        if it == m*(ciclos - 1): lecho_ini = lecho.copy()
+        if it > m*(ciclos - 1): res += fl/m; serie.append((t, U[nx//4], Dn[nx//4]*c[nx//4].mean(), c[nx//4, 0]))
+    agua = (Dn*c.mean(1)).sum()*dx
+    return dict(xc=xc, xf=np.arange(nx + 1)*dx, lecho=lecho, cambio=lecho - lecho_ini, res=res, serie=np.array(serie), error=agua + lecho.sum()*dx - M0 - frontera, M0=M0, agua=agua, frontera=frontera, cmin=cmin, minlecho=lecho.min())
+
+r = canal(); t, U, carga, cb = r["serie"].T
+print(f"masa inicial {r['M0']:.4e} kg/m;  en el agua {r['agua']:.4e};  entró por la boca {r['frontera']:.4e}")
+print(f"error del balance {r['error']:.1e} kg/m ({abs(r['error'])/r['M0']:.0e} de la masa);  concentración mínima {r['cmin']:.1e};  lecho mínimo {r['minlecho']:.2f} kg/m²")
+i = carga.argmax(); print(f"a 5 km de la boca: velocidad máxima llenante {U.max():.2f} y vaciante {-U.min():.2f} m/s; carga máxima {carga.max():.2f} kg/m²")
+print("x (km):                        " + "".join(f"{r['xc'][k]/1e3:7.1f}" for k in (1, 8, 16, 24, 32, 38))); print("lecho tras 8 ciclos (kg/m²):   " + "".join(f"{r['lecho'][k]:7.2f}" for k in (1, 8, 16, 24, 32, 38)))
+print("flujo residual (g/s por m):    " + "".join(f"{1e3*r['res'][k]:7.1f}" for k in (1, 8, 16, 24, 32, 38)))
+fig, ax = plt.subplots(1, 3, figsize=(12, 3.2)); ax[0].plot((t - t[0])/3600, U, label="velocidad (m/s)"); ax[0].plot((t - t[0])/3600, carga, label="carga (kg/m²)"); ax[0].legend(); ax[0].set_xlabel("horas"); ax[0].set_title("a 5 km de la boca")
+ax[1].plot(r["xc"]/1e3, r["lecho"]); ax[1].axhline(5, color="gray", lw=0.8); ax[1].set_ylabel("lecho (kg/m²)"); ax[2].plot(r["xf"]/1e3, 1e3*r["res"]); ax[2].axhline(0, color="gray", lw=0.8); ax[2].set_ylabel("flujo residual (g/s por m)")
+for a in ax[1:]: a.set_xlabel("x (km)")
+plt.tight_layout(); plt.show()
+</textarea></div>
+<p>El balance cierra con quince cifras. La marea no transporta agua en promedio, pero sí sedimento, y hacia tierra: el lecho pierde medio kilogramo por metro cuadrado cerca de la boca y gana la mitad de eso a 8 km. Intervienen dos mecanismos. La marea se deforma en agua somera y la llenante es algo más intensa. Y el limo tarda en caer: el que entra con la llenante se deposita más adentro, donde la corriente ya es débil, y la vaciante no llega a recogerlo todo.</p>
+<p>A partir de 12 km la velocidad no supera el umbral y el lecho no cambia.</p>
+
+<div class="py" data-titulo="sensibilidad a la caída, al umbral y al paso"><textarea>
+print("caso                                 flujo residual a 5 km (g/s por m)     carga máxima (kg/m²)    error de masa (kg/m)")   # usa canal()
+for nombre, kw in (("base (0.5 mm/s, 0.2 N/m²)", {}), ("caída 0.1 mm/s", dict(ws=1e-4)), ("caída 2 mm/s", dict(ws=2e-3)), ("umbral 0.1 N/m²", dict(tau_c=0.1)), ("umbral 0.4 N/m²", dict(tau_c=0.4)), ("paso de 300 s", dict(dt=300.0)), ("20 celdas", dict(nx=20))):
+    q = canal(**{**dict(ciclos=5), **kw}); print(f"  {nombre:32s}      {1e3*np.interp(5e3, q['xf'], q['res']):8.1f}                         {q['serie'][:, 2].max():6.2f}               {q['error']:8.1e}")
+</textarea></div>
+<p>El paso de tiempo y la malla cambian el resultado entre un 3 y un 18 %. El umbral de erosión lo cambia por seis si se reduce a la mitad, y lo anula si se duplica. Esta es la situación normal en el transporte de sedimento: el transporte residual es una diferencia pequeña entre dos flujos grandes, y depende sobre todo del parámetro peor conocido. Refinar la malla no lo arregla; medir la erosionabilidad del fondo, sí.</p>
+
+<h2 id="acoplamiento">Acoplamiento con el resto del modelo</h2>
+<ul>
+  <li><strong>Con el oleaje.</strong> Las olas mueven poca agua, pero su capa límite es delgada y el esfuerzo que producen en el fondo es grande. Suman al de la corriente de forma no lineal, y suelen ser las que levantan el sedimento que la corriente transporta.</li>
+  <li><strong>Con la densidad.</strong> A partir de algunos kilogramos por metro cúbico, la suspensión pesa: \(\rho = \rho_w + (1 - \rho_w/\rho_s)c\). La estratificación que forma apaga la turbulencia, con los términos de flotabilidad del módulo 14.</li>
+  <li><strong>Con la turbulencia.</strong> La difusividad del sedimento no es exactamente la del agua. El cociente entre las dos es un parámetro de calibración.</li>
+  <li><strong>Con el fondo.</strong> Si la profundidad cambia, cambia la corriente. Es el tema del módulo 21.</li>
+</ul>
+<div class="nota"><strong>Dónde está la incertidumbre.</strong> El esquema de este módulo cierra la masa con doce cifras. La fórmula de erosión puede equivocarse en un factor de varias veces. Conservar la masa no hace buena la predicción, pero hace posible saber que el error está en la física y no en el programa.</div>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · El paso explícito</span>
+<p>Con caída y mezcla explícitas en un sistema de capas de espesor \(\Delta z\), ¿qué paso máximo admite cada término para limo (0.5 mm/s) y arena fina (8 mm/s), con \(K_s = 0.02\) m²/s y capas de 0.1 y 0.5 m? ¿Cuál limita?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, ejercicio 1"><textarea>
+for dz in (0.1, 0.5):
+    for nombre, ws in (("limo", 5e-4), ("arena fina", 8e-3)): print(f"Δz = {dz} m, {nombre:10s}: por la caída {dz/ws:7.1f} s;  por la mezcla {dz**2/(2*0.02):6.2f} s")
+</textarea></div>
+<p>Limita la mezcla en los dos sedimentos, y por mucho. Por eso los modelos tratan la difusión vertical de forma implícita desde el principio, y resulta natural incluir la caída en el mismo sistema.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · ¿Basta un modelo promediado en la vertical?</span>
+<p>Un modelo promediado supone que la concentración está siempre cerca del equilibrio. La suspensión tarda en ajustarse un tiempo del orden de \(h/w_s\), y en ese tiempo recorre \(Uh/w_s\). Compara esas escalas con el período de la marea y con una celda de 100 m, para limo de 0.5 mm/s y arenas de 0.1 y 0.3 mm, en 5 m de agua y con 0.8 m/s.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+import numpy as np
+def caida(d, s=2.65, nu=1.0e-6): D = d*(9.81*(s - 1)/nu**2)**(1/3); return nu/d*(np.sqrt(10.36**2 + 1.049*D**3) - 10.36)
+for nombre, ws in (("limo", 5e-4), ("arena de 0.1 mm", caida(1e-4)), ("arena de 0.3 mm", caida(3e-4))):
+    T = 5/ws; print(f"{nombre:16s} ws = {1e3*ws:5.1f} mm/s   tiempo de ajuste {T/60:6.1f} min = {T/44714:.4f} ciclos   distancia {0.8*T:7.0f} m")
+</textarea></div>
+<p>La arena de 0.3 mm se ajusta en dos minutos y menos de una celda: se puede calcular con una fórmula de equilibrio. La de 0.1 mm necesita unos 500 m, cinco celdas, y conviene transportarla. El limo tarda casi un cuarto de ciclo de marea y recorre 8 km. Con él, un modelo de equilibrio no tiene sentido, y el retraso es precisamente lo que produce el transporte residual de la práctica.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Lesser, G. R., Roelvink, J. A., van Kester, J. A. T. M. y Stelling, G. S. (2004). Development and validation of a three-dimensional morphological model. <em>Coastal Engineering</em>, 51, 883-915.</li>
+  <li>Soulsby, R. (1997). <em>Dynamics of Marine Sands</em>. Thomas Telford. Cap. 8.</li>
+  <li>Warner, J. C., Sherwood, C. R., Signell, R. P., Harris, C. K. y Arango, H. G. (2008). Development of a three-dimensional, regional, coupled wave, current, and sediment-transport model. <em>Computers &amp; Geosciences</em>, 34, 1284-1306.</li>
+</ul>
+
+<div class="pie-mod"><a href="m19-circulacion.html">← 19 · Circulación costera 3D</a><a href="m21-morfodinamica.html">21 · Morfodinámica →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-rouse canvas'), id = (s) => document.getElementById(s);
+  function dibujar() {
+    const d = Math.pow(10, +id('dq-d').value), us = +id('dq-u').value, nu = 1e-6, dm = d * 1e-3, D = dm * Math.cbrt(9.81 * 1.65 / nu / nu);
+    const ws = nu / dm * (Math.sqrt(10.36 ** 2 + 1.049 * D ** 3) - 10.36), b = ws / (0.4 * us), a = 0.02;
+    id('dq-d-v').textContent = d.toFixed(3); id('dq-u-v').textContent = us.toFixed(3);
+    const c = (z) => Math.pow(a / z * (1 - z) / (1 - a), b), X = [], Z = [], q = []; let S = 0, bajo = 0, tot = 0;
+    for (let i = 0; i <= 400; i++) { const z = a + (1 - a) * i / 400, v = c(z); X.push(v); Z.push(z); tot += v; if (z < 0.2) bajo += v; }
+    const u = []; for (const z of Z) u.push(Math.log(z / 2e-4) / Math.log(1 / 2e-4));
+    Curso.graf(cv, [{ x: X, y: Z, nombre: 'concentración / Ca', color: 0, ancho: 2.4 }, { x: u, y: Z, nombre: 'velocidad / superficie', color: 2, ancho: 1.3, guiones: [5, 4] }], { xlim: [0, 1.02], ylim: [0, 1], xlab: '', ylab: 'z / h' });
+    const tipo = b > 2.5 ? 'apenas hay suspensión' : b > 1.2 ? 'suspensión cerca del fondo' : b > 0.3 ? 'suspensión en parte de la columna' : 'casi uniforme en la vertical';
+    id('dq-lect').textContent = `velocidad de caída ${(1e3 * ws).toFixed(1)} mm/s · número de Rouse ${b.toFixed(2)}: ${tipo} · ${(100 * bajo / tot).toFixed(0)} % de la masa en el 20 % inferior`;
+  }
+  ['dq-d', 'dq-u'].forEach((s) => id(s).addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

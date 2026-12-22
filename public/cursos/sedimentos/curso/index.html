@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transporte de sedimentos y dinámica costera</title>
+<meta name="description" content="Curso de posgrado sobre transporte de sedimentos y dinámica costera: inicio del movimiento, carga de fondo, suspensión, formas de fondo, olas y corrientes, sedimentos cohesivos, transporte litoral, morfodinámica, modelación numérica, instrumentación, teledetección y obras costeras, con Python ejecutable en el navegador.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><span class="marca">Transporte de sedimentos y dinámica costera</span><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido">
+  <div class="titulo">Transporte de sedimentos y dinámica costera</div>
+  <ol>
+    <li><a href="#presentacion">Presentación</a></li>
+    <li><a href="#como">Cómo usar el curso</a></li>
+    <li><a href="#temario">Temario</a></li>
+    <li><a href="#requisitos">Requisitos</a></li>
+    <li><a href="#notacion">Notación</a></li>
+    <li><a href="#referencias">Referencias</a></li>
+  </ol>
+</nav>
+
+<main>
+<h1 id="presentacion">Transporte de sedimentos y dinámica costera</h1>
+
+<p class="lead">¿Cuánta corriente hace falta para mover un grano de arena? ¿Por qué una playa pierde arena en invierno y la recupera en verano? ¿Por qué un espigón llena de arena un lado y erosiona el otro? ¿Qué tan confiable es el mapa de sedimento en suspensión que sale de una imagen de satélite? Este curso trata de <strong class="c">cómo el agua en movimiento arranca, transporta y deposita sedimento</strong>, de cómo eso cambia la forma de la costa, y de cómo se mide, se modela y se gestiona.</p>
+
+<p>El curso está pensado para el posgrado y para el estudio autónomo. Empieza por la física del grano y de la capa límite turbulenta. Sigue con las fórmulas de transporte, que se deducen o se discuten a partir de sus artículos originales. Después pasa a las playas, los estuarios y la morfodinámica, a la modelación numérica, a la observación en campo y por satélite, y termina con el diseño de obras costeras. Los casos de estudio son costas colombianas: Tumaco, Buenaventura y Bocas de Ceniza.</p>
+
+<h2 id="como">Cómo usar el curso</h2>
+<ul>
+  <li><strong>Python en el navegador.</strong> Los bloques de código corren aquí mismo, sin instalar nada (con <a href="https://pyodide.org">Pyodide</a>: NumPy, SciPy y Matplotlib). La primera ejecución descarga Python y tarda unos segundos. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ejecuta el bloque.</li>
+  <li><strong>Los bloques de una misma página comparten variables</strong>, como las celdas de un notebook: ejecútalos en orden.</li>
+  <li><strong>Visualizaciones interactivas</strong> con deslizadores, para ver el efecto de cada parámetro.</li>
+  <li><strong>Las derivaciones van completas</strong>, paso a paso, y cada resultado importante se comprueba numéricamente.</li>
+  <li><strong>Preguntas y ejercicios</strong> en cada módulo, con la solución oculta.</li>
+  <li><strong>Cada afirmación lleva su fuente</strong>, con página, ecuación o figura. Solo se citan documentos que se han consultado. Cuando un resultado se toma de una fuente secundaria porque el original no estuvo disponible, se indica con "citado por".</li>
+</ul>
+<div class="caja"><span class="t">Alcance de esta edición</span>
+<p>Versión 1, diciembre de 2026. Comprende 23 módulos (00 a 22) y un proyecto final. Conviene tener presentes tres límites:</p>
+<ul>
+  <li><strong>Datos reales e hipotéticos.</strong> Los casos colombianos usan datos publicados, con su fuente. Cuando un ejercicio o una práctica necesita un valor que no está publicado, usa uno hipotético y lo dice. Esos valores sirven para aprender el método, no para diseñar.</li>
+  <li><strong>Fuentes que se contradicen.</strong> Cuando dos estudios dan resultados distintos, se presentan los dos y se explica la diferencia.</li>
+  <li><strong>Uso profesional.</strong> Un estudio o un diseño reales exigen mediciones del sitio y la normativa vigente.</li>
+</ul></div>
+
+<h2 id="temario">Temario</h2>
+
+<p><strong>Bloque I · Fundamentos</strong></p>
+<ol class="modulos">
+  <li><span class="n">00</span><span class="nom"><a href="m00-historia.html">Una historia del transporte de sedimentos</a></span>
+    <span class="cont">La fuerza tractiva de du Boys. Los experimentos de Gilbert en Berkeley. Hjulström y las velocidades críticas. Shields en Berlín y la leyenda de su diagrama. Meyer-Peter y Müller en Zúrich. Einstein y la probabilidad. Rouse y la suspensión. Bagnold y la potencia de la corriente. De los ríos a la costa.</span></li>
+  <li><span class="n">01</span><span class="nom"><a href="m01-sedimento.html">El sedimento y su velocidad de caída</a></span>
+    <span class="cont">Escalas granulométricas de Udden-Wentworth y φ de Krumbein. Parámetros de Folk y Ward por momentos y gráficos. Densidad, porosidad y forma. Ley de Stokes. Arrastre a número de Reynolds alto. Fórmulas de Dietrich, Soulsby y Ferguson y Church. Sedimentación obstaculizada (Richardson y Zaki).</span></li>
+  <li><span class="n">02</span><span class="nom"><a href="m02-capa-limite.html">La capa límite turbulenta y la ley de la pared</a></span>
+    <span class="cont">Descomposición de Reynolds. Longitud de mezcla de Prandtl. Perfil logarítmico y constante de von Kármán. Paredes lisas y rugosas: los experimentos de Nikuradse. Rugosidad equivalente y \(z_0\). Velocidad de fricción a partir de perfiles, de la covarianza y de la energía turbulenta.</span></li>
+  <li><span class="n">03</span><span class="nom"><a href="m03-oleaje.html">El oleaje en la costa</a></span>
+    <span class="cont">Teoría lineal. Asomeramiento, refracción y rotura. Velocidad orbital en el fondo. Capa límite de oleaje y factor de fricción de Jonsson. Tensor de radiación. Disipación por rotura (Battjes y Janssen). Interacción de olas y corrientes en el fondo (Grant y Madsen).</span></li>
+</ol>
+
+<p><strong>Bloque II · Transporte</strong></p>
+<ol class="modulos">
+  <li><span class="n">04</span><span class="nom"><a href="m04-umbral.html">El inicio del movimiento</a></span>
+    <span class="cont">Balance de fuerzas sobre un grano. Parámetro de Shields y número de Reynolds de partícula. El diagrama de Shields y sus versiones. Fórmulas explícitas (Soulsby y Whitehouse). Pendiente, mezclas y efectos de ocultamiento. El umbral bajo olas.</span></li>
+  <li><span class="n">05</span><span class="nom"><a href="m05-carga-fondo.html">La carga de fondo</a></span>
+    <span class="cont">Meyer-Peter y Müller y su corrección por Wong y Parker. Einstein. Bagnold. van Rijn (1984a). Engelund y Hansen. Carga de fondo en flujo oscilatorio (Ribberink).</span></li>
+  <li><span class="n">06</span><span class="nom"><a href="m06-suspension.html">El sedimento en suspensión</a></span>
+    <span class="cont">Ecuación de advección y difusión. Perfil de Rouse. Concentración de referencia. Arrastre desde el fondo (García y Parker). van Rijn (1984b). Estratificación por sedimento.</span></li>
+  <li><span class="n">07</span><span class="nom"><a href="m07-formas-fondo.html">Formas de fondo y rugosidad</a></span>
+    <span class="cont">Rizos, dunas y fondo plano. Diagramas de existencia (Southard y Boguchwal). Rizos de oleaje (Nielsen, Wiberg y Harris). Rugosidad de forma y de grano (van Rijn 1984c). Flujo sobre un fondo ondulado (Smith y McLean).</span></li>
+  <li><span class="n">08</span><span class="nom"><a href="m08-olas-corrientes.html">Transporte por olas y corrientes</a></span>
+    <span class="cont">Capa límite combinada (Grant y Madsen, Fredsøe). Modelo energético de Bailard. Fórmula SANTOSS (van der A et al.). La visión unificada de van Rijn (2007). Asimetría, aceleración y migración de barras.</span></li>
+  <li><span class="n">09</span><span class="nom"><a href="m09-cohesivos.html">Sedimentos cohesivos</a></span>
+    <span class="cont">Arcillas, floculación y velocidad de caída de flóculos. Erosión y depositación: Partheniades y Krone. Consolidación. Fango fluido. Winterwerp y van Kesteren.</span></li>
+</ol>
+
+<p><strong>Bloque III · Sistemas costeros</strong></p>
+<ol class="modulos">
+  <li><span class="n">10</span><span class="nom"><a href="m10-transporte-litoral.html">Transporte longitudinal y modelos de una línea</a></span>
+    <span class="cont">Corriente longitudinal (Longuet-Higgins). Fórmulas CERC, de Komar e Inman y de Kamphuis. La ecuación de Pelnard-Considère. Espigones y GENESIS.</span></li>
+  <li><span class="n">11</span><span class="nom"><a href="m11-perfiles.html">Transporte transversal, perfiles y tormentas</a></span>
+    <span class="cont">Perfil de equilibrio de Bruun y Dean. Estados morfodinámicos de Wright y Short. Barras. Escala de impacto de tormentas de Sallenger.</span></li>
+  <li><span class="n">12</span><span class="nom"><a href="m12-estuarios-bocas.html">Estuarios, bocas, deltas y manglares</a></span>
+    <span class="cont">Distorsión de la marea (Friedrichs y Aubrey). Estabilidad de bocas (Escoffier). Morfodinámica de bocas de marea. Desembocaduras (Wright). Sedimentación en manglares. Los deltas de Colombia.</span></li>
+  <li><span class="n">13</span><span class="nom"><a href="m13-morfodinamica.html">Morfodinámica, escalas y subida del nivel del mar</a></span>
+    <span class="cont">La ecuación de Exner y su forma generalizada. Escalas de tiempo y espacio. La regla de Bruun y su crítica.</span></li>
+</ol>
+
+<p><strong>Bloque IV · Modelación</strong></p>
+<ol class="modulos">
+  <li><span class="n">14</span><span class="nom"><a href="m14-numericos.html">Ecuaciones y métodos numéricos</a></span>
+    <span class="cont">Ecuaciones de aguas someras y tridimensionales. Discretización, estabilidad y mallas.</span></li>
+  <li><span class="n">15</span><span class="nom"><a href="m15-turbulencia.html">Cierres de turbulencia</a></span>
+    <span class="cont">Viscosidad turbulenta. Modelos algebraicos, \(k\)-\(\varepsilon\) y \(k\)-\(\omega\). Condiciones en el fondo.</span></li>
+  <li><span class="n">16</span><span class="nom"><a href="m16-modelos-morfologicos.html">Transporte y morfología en los modelos</a></span>
+    <span class="cont">Delft3D, TELEMAC-GAIA y XBeach. Acoplamiento hidrodinámica y morfología. Factor de aceleración morfológica (MORFAC).</span></li>
+  <li><span class="n">17</span><span class="nom"><a href="m17-calibracion.html">Calibración, validación e incertidumbre</a></span>
+    <span class="cont">Métricas de desempeño de modelos morfológicos. Sensibilidad e incertidumbre.</span></li>
+</ol>
+
+<p><strong>Bloque V · Observación</strong></p>
+<ol class="modulos">
+  <li><span class="n">18</span><span class="nom"><a href="m18-instrumentacion.html">Instrumentación</a></span>
+    <span class="cont">Sensores ópticos y acústicos. Calibración de turbidez a concentración. ADCP y ADV. Tamaño de partícula en el agua.</span></li>
+  <li><span class="n">19</span><span class="nom"><a href="m19-teledeteccion.html">Teledetección</a></span>
+    <span class="cont">Corrección atmosférica. Sedimento en suspensión y turbidez desde satélite. Batimetría derivada de satélite. Líneas de costa con CoastSat.</span></li>
+</ol>
+
+<p><strong>Bloque VI · Ingeniería</strong></p>
+<ol class="modulos">
+  <li><span class="n">20</span><span class="nom"><a href="m20-obras.html">Obras costeras y sus efectos</a></span>
+    <span class="cont">Espigones, rompeolas, diques y escolleras. Efectos sobre el transporte litoral.</span></li>
+  <li><span class="n">21</span><span class="nom"><a href="m21-diseno.html">Diseño</a></span>
+    <span class="cont">Estabilidad de escolleras (Hudson y van der Meer). Rebase (EurOtop). Socavación.</span></li>
+  <li><span class="n">22</span><span class="nom"><a href="m22-gestion.html">Gestión del sedimento</a></span>
+    <span class="cont">Dragado, alimentación de playas y soluciones basadas en la naturaleza.</span></li>
+  <li><span class="n">—</span><span class="nom"><a href="proyecto.html">Proyecto final</a></span>
+    <span class="cont">Un caso integrador en una costa colombiana: datos, transporte, evolución de la línea de costa y una alternativa de manejo.</span></li>
+</ol>
+
+<h2 id="requisitos">Requisitos</h2>
+<p>Mecánica de fluidos (ecuaciones de Navier-Stokes, análisis dimensional, capa límite), cálculo vectorial y ecuaciones diferenciales. Conviene haber visto <em>Introducción a la oceanografía física</em> o un curso equivalente, sobre todo para el oleaje y las mareas. No hace falta experiencia previa en Python.</p>
+
+<h2 id="notacion">Notación</h2>
+<p>La notación de los libros y artículos de transporte de sedimentos varía mucho. En el curso se usa la siguiente; cuando una fuente usa otra, se dice.</p>
+<table class="tabla">
+<thead><tr><th>Símbolo</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td>\(\rho,\ \rho_s\)</td><td>Densidad del agua y del sedimento (kg/m³)</td></tr>
+<tr><td>\(s = \rho_s/\rho\)</td><td>Densidad relativa; para el cuarzo en agua dulce, \(s \approx 2.65\)</td></tr>
+<tr><td>\(R = s - 1\)</td><td>Densidad relativa sumergida</td></tr>
+<tr><td>\(d,\ d_{50}\)</td><td>Diámetro del grano y diámetro mediano</td></tr>
+<tr><td>\(\nu\)</td><td>Viscosidad cinemática del agua (m²/s)</td></tr>
+<tr><td>\(\tau_b,\ u_* = \sqrt{\tau_b/\rho}\)</td><td>Esfuerzo cortante en el fondo y velocidad de fricción</td></tr>
+<tr><td>\(\theta = \tau_b/[(\rho_s-\rho)gd]\)</td><td>Parámetro de Shields (esfuerzo adimensional)</td></tr>
+<tr><td>\(\mathrm{Re}_* = u_*d/\nu\)</td><td>Número de Reynolds de partícula (o de frontera)</td></tr>
+<tr><td>\(w_s\)</td><td>Velocidad de caída</td></tr>
+<tr><td>\(q_b,\ q_s\)</td><td>Transporte volumétrico por unidad de ancho, de fondo y en suspensión (m²/s)</td></tr>
+<tr><td>\(q_* = q_b/\sqrt{Rgd^3}\)</td><td>Transporte adimensional (número de Einstein)</td></tr>
+<tr><td>\(\kappa\)</td><td>Constante de von Kármán</td></tr>
+<tr><td>\(h\)</td><td>Profundidad</td></tr>
+</tbody>
+</table>
+
+<h2 id="referencias">Referencias</h2>
+<p>Cada módulo lista sus fuentes. Estas son las obras de consulta general:</p>
+<ul class="refs">
+  <li>Soulsby, R. (1997). <em>Dynamics of Marine Sands: A Manual for Practical Applications</em>. Thomas Telford, Londres.</li>
+  <li>Fredsøe, J. y Deigaard, R. (1992). <em>Mechanics of Coastal Sediment Transport</em>. World Scientific, Advanced Series on Ocean Engineering, vol. 3.</li>
+  <li>van Rijn, L. C. (1993). <em>Principles of Sediment Transport in Rivers, Estuaries and Coastal Seas</em>. Aqua Publications, Ámsterdam.</li>
+  <li>Nielsen, P. (1992). <em>Coastal Bottom Boundary Layers and Sediment Transport</em>. World Scientific, Advanced Series on Ocean Engineering, vol. 4.</li>
+  <li>Bosboom, J. y Stive, M. J. F. (2023). <em>Coastal Dynamics</em>, versión 1.2. TU Delft Open, Delft. Acceso abierto.</li>
+  <li>U.S. Army Corps of Engineers (2002). <em>Coastal Engineering Manual</em>, EM 1110-2-1100. Washington, D.C.</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

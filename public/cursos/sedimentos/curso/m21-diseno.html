@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21 · Diseño · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">21 · Diseño</div>
+  <ol>
+    <li><a href="#intro">Del efecto a la estructura</a></li>
+    <li><a href="#hudson">Hudson: de Iribarren a K<sub>D</sub></a></li>
+    <li><a href="#vandermeer">Van der Meer: daño, duración y permeabilidad</a></li>
+    <li><a href="#rebase">Rebase: EurOtop</a></li>
+    <li><a href="#socavacion">Socavación y pie</a></li>
+    <li><a href="#probabilistico">Diseño probabilístico</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 21</span><h1 id="intro">Diseño</h1></div>
+
+<p class="lead">El módulo 20 trató el diseño funcional: dónde poner una obra y qué hace a la costa. Este módulo trata el diseño estructural: qué tamaño de roca resiste el oleaje, qué altura de coronación limita el rebase y cómo se protege el pie de la socavación. Son problemas de ingeniería con una larga historia experimental. Las fórmulas que se usan hoy son ajustes a miles de ensayos de laboratorio, con una dispersión que el diseñador debe conocer y tratar como incertidumbre, igual que en el módulo 17.</p>
+
+<h2 id="hudson">Hudson: de Iribarren a K<sub>D</sub></h2>
+<p>En el Waterways Experiment Station, en Vicksburg, se ensayaron rompeolas de escollera a escala casi sin interrupción desde 1942 (Hudson, 1959, p. 611). Al principio los datos se correlacionaban con la fórmula de Iribarren, que se basa en el equilibrio de fuerzas con un coeficiente de fricción entre las piezas. Los ensayos mostraron que esa fricción, medida como la tangente del ángulo de reposo, variaba apreciablemente con la forma de las piezas y con su colocación, de modo que el coeficiente experimental de Iribarren no podía determinarse con precisión. Hudson abandonó esa correlación y dedujo una ecuación más general (pp. 612-614).</p>
+<p>El razonamiento es un equilibrio de órdenes de magnitud. La fuerza del chorro de una ola que rompe sobre una pieza de tamaño \(l\) es una fuerza de arrastre, \(F \sim C\,l^2\,\gamma_w v^2/g\), con la velocidad del chorro dada por la celeridad en la rotura, \(v^2 \sim g\,H_b\) (ecs. 4-7, p. 616). La resistencia de una pieza colocada sin trabar es su peso sumergido, \(W' = k_v\,l^3(\gamma_r - \gamma_w)\) (ec. 8, p. 616). Igualando y escribiendo \(l\) en función del peso de la pieza \(W_r\), se llega a la forma adimensional (ecs. 9-12, pp. 616-617):</p>
+$$\frac{\gamma_r^{1/3}\,H}{(S_r-1)\,W_r^{1/3}} = f(\ldots),\qquad S_r = \frac{\gamma_r}{\gamma_w}.$$
+<p>El lado izquierdo es el <strong>número de estabilidad</strong> \(N_s\) (p. 618). Con \(W_r = \gamma_r D_n^3\), es \(N_s = H/(\Delta D_n)\) con \(\Delta = S_r - 1\): la altura de ola medida en diámetros sumergidos de piedra. Hudson ajustó a los datos de "no daño" una recta de pendiente 1/3 en escala log-log, \(N_s = a(\cot\alpha)^{1/3}\), y definiendo \(K_\Delta = a^3\) obtuvo su fórmula (ecs. 16-18, p. 623):</p>
+$$W_r = \frac{\gamma_r\,H^3}{K_\Delta\,(S_r - 1)^3\cot\alpha}.$$
+<p>Con los ensayos de entonces, \(K_\Delta\) valía 3.2 para piedra de cantera y 9.5 para tetrápodos (p. 623). El criterio de "no daño" se definía como la remoción de hasta el 1 % de las piezas del manto (p. 618). La fórmula es simple, pero el peso crece con el cubo de la altura de ola: un error del 10 % en \(H\) es un error del 33 % en el peso de la piedra.</p>
+<p>El Rock Manual (CIRIA et al., 2007) señala sus limitaciones: olas regulares, sin efecto del período ni de la duración de la tormenta, sin una descripción del nivel de daño y solo para estructuras permeables y sin rebase (p. 565). Reescrita con oleaje irregular, usando \(H_{1/10} = 1.27H_s\), queda (ec. 5.134, p. 565)</p>
+$$\frac{H_s}{\Delta D_{n50}} = \frac{(K_D\cot\alpha)^{1/3}}{1.27},$$
+<p>con \(K_D = 2\) para olas que rompen y 4 para olas que no rompen, para un daño del 0 al 5 %. Comparando con unos 800 ensayos, el manual recomienda \(K_D = 1\) para núcleo impermeable y \(K_D = 4\) para núcleo permeable si se acepta que un 5 % de los casos tenga más daño que el previsto, y verificar con otras fórmulas y con ensayos en modelo físico (p. 566). Font, en la Universidad Central de Venezuela, defendió a partir de sus ensayos usar <em>funciones de daño</em> en lugar de la altura de ola de "no daño", y encontró una influencia determinante de la duración de la tormenta en el daño avanzado (p. 1567).</p>
+
+<h2 id="vandermeer">Van der Meer: daño, duración y permeabilidad</h2>
+<p>La tesis de van der Meer (1988), con unos 200 ensayos con oleaje irregular en Delft, resolvió esas limitaciones. El daño se mide por el área erosionada \(A_e\) del perfil del manto, adimensionalizada: \(S = A_e/D_{n50}^2\). Su relación con el número de olas \(N\) es \(S \propto \sqrt N\), confirmada por la razón \(S(3000)/S(1000) = 1.64\) en sus ensayos, frente a \(\sqrt3 = 1.73\) teórico (p. 61). Las variables que gobiernan la estabilidad estática son \(S/\sqrt N\), \(H_s/\Delta D_{n50}\), el parámetro de Iribarren \(\xi_m = \tan\alpha/\sqrt{s_m}\) (con el peralte \(s_m = 2\pi H_s/gT_m^2\), ec. 2.16, p. 26), \(\cot\alpha\) y la permeabilidad nominal \(P\), que va de 0.1 para un núcleo impermeable a 0.6 para una estructura homogénea (p. 7). Las fórmulas son (ecs. 3.23-3.25, p. 7):</p>
+$$\text{olas en voluta (plunging):}\quad \frac{H_s}{\Delta D_{n50}}\sqrt{\xi_m} = 6.2\,P^{0.18}\left(\frac{S}{\sqrt N}\right)^{0.2},$$
+$$\text{olas en oscilación (surging):}\quad \frac{H_s}{\Delta D_{n50}} = 1.0\,P^{-0.13}\left(\frac{S}{\sqrt N}\right)^{0.2}\sqrt{\cot\alpha}\;\xi_m^{P},$$
+<p>y la transición entre ambas, donde las dos fórmulas se cruzan, ocurre en \(\xi_{m} = \left(6.2\,P^{0.31}\sqrt{\tan\alpha}\right)^{1/(P+0.5)}\).</p>
+<p>Los niveles de daño de la tesis para un manto de dos capas son: inicio de daño \(S = 2\) para taludes de 1.5 a 3 y \(S = 3\) para taludes de 4 y 5; falla (la capa de filtro se hace visible) \(S = 8\) para taludes de 1.5 y 2, 12 para 3 y 17 para 4 y 5 (tabla 3.2, p. 61). El Rock Manual reproduce las fórmulas (ecs. 5.136-5.138, p. 567) con la desviación estándar de los coeficientes: 6.2 con \(\sigma = 0.4\) y 1.0 con \(\sigma = 0.08\). Agrega un nivel de daño intermedio (tabla 5.23, p. 569) y limita \(N\) a 7500, porque después el manto alcanza un equilibrio (p. 569). La tesis da la validez como \(N \lt 8500\) (p. 7). Las fórmulas valen para aguas profundas al pie, \(h \gt 3H_s\) (p. 569); en aguas someras el manual da otras versiones.</p>
+<p>Las fórmulas recogen la física de la rotura del módulo 3. Para olas en voluta (\(\xi_m\) pequeño), la estabilidad aumenta con \(\xi_m\): olas más largas sobre el mismo talud rompen con menos violencia. Para olas en oscilación (\(\xi_m\) grande), disminuye: el descenso de la ola por el talud arrastra las piedras. El mínimo de estabilidad está en la transición. Un núcleo permeable (\(P\) alto) disipa energía dentro de la estructura y aumenta la estabilidad.</p>
+
+<div class="demo" id="demo-vdm">
+  <div class="t">Número de estabilidad según van der Meer y Hudson</div>
+  <canvas width="700" height="340"></canvas>
+  <div class="ctl">
+    <label>permeabilidad P <input type="range" id="vm-p" min="0.1" max="0.6" step="0.05" value="0.4"> <span id="vm-p-v"></span></label>
+    <label>talud cot α <input type="range" id="vm-c" min="1.5" max="6" step="0.5" value="2"> <span id="vm-c-v"></span></label>
+    <label>daño S <input type="range" id="vm-s" min="1" max="17" step="1" value="2"> <span id="vm-s-v"></span></label>
+    <label>número de olas N <input type="range" id="vm-n" min="500" max="7500" step="500" value="3000"> <span id="vm-n-v"></span></label>
+  </div>
+  <div class="lect" id="vm-lect"></div>
+</div>
+<p class="nota">Curvas de las ecs. 3.23 y 3.24 de van der Meer (1988) en función de \(\xi_m\). La línea horizontal es Hudson con \(K_D = 4\) (ec. 5.134 del Rock Manual), que no depende de \(\xi_m\), ni de \(P\), \(S\) o \(N\).</p>
+
+<h2 id="rebase">Rebase: EurOtop</h2>
+<p>La altura de coronación se fija por el <strong>rebase</strong> (<em>overtopping</em>) admisible: el caudal medio de agua que pasa sobre la cresta, \(q\), en litros por segundo y por metro de obra. EurOtop (2018) recoge las fórmulas basadas en la base de datos del proyecto CLASH. Para un talud liso, el caudal medio es (ecs. 5.10 y 5.11, p. 115)</p>
+$$\frac{q}{\sqrt{gH_{m0}^3}} = \frac{0.023}{\sqrt{\tan\alpha}}\,\gamma_b\,\xi_{m-1,0}\exp\left[-\left(2.7\frac{R_c}{\xi_{m-1,0}H_{m0}\gamma_b\gamma_f\gamma_\beta\gamma_v}\right)^{1.3}\right],$$
+$$\text{con un máximo de}\quad \frac{q}{\sqrt{gH_{m0}^3}} = 0.09\exp\left[-\left(1.5\frac{R_c}{H_{m0}\gamma_f\gamma_\beta\gamma^*}\right)^{1.3}\right],$$
+<p>donde \(R_c\) es el francobordo (cota de la cresta sobre el nivel del agua) y los \(\gamma\) son factores de influencia: berma, rugosidad, oblicuidad y muro. Los rompeolas de escollera tienen taludes empinados, alrededor de 1:1.5, para los que rige el máximo. La fórmula de valor medio (ec. 6.5, p. 174) predice el promedio de las mediciones, con dispersión \(\sigma(0.09) = 0.0135\) y \(\sigma(1.5) = 0.15\). Para diseño, EurOtop recomienda fuertemente aumentar el caudal en una desviación estándar (ec. 6.6, p. 174):</p>
+$$\frac{q}{\sqrt{gH_{m0}^3}} = 0.1035\exp\left[-\left(1.35\frac{R_c}{H_{m0}\gamma_f\gamma_\beta}\right)^{1.3}\right].$$
+<p>El factor de rugosidad del manto, \(\gamma_f\), vale 1 para un talud liso impermeable, 0.40 para escollera en dos capas sobre núcleo permeable, 0.38 para tetrápodos y entre 0.44 y 0.50 para otras piezas (tabla 6.2, p. 175). Por eso un talud de escollera necesita una cresta de al menos la mitad de altura que uno liso para el mismo rebase (p. 174). Los límites admisibles dependen de lo que haya detrás: para un rompeolas de escollera con \(H_{m0} \gt 5\) m, 1 l/s por m sin daño y de 5 a 10 l/s por m si el lado de abrigo se diseña para el rebase (tabla 3.1, p. 47). Para personas y vehículos los límites son menores (tabla 3.3). La fe de erratas de noviembre de 2019 corrige las ecs. 5.2 y 5.5 de remonte (pp. 107 y 109) y las pp. 142-143; no afecta a las ecuaciones usadas aquí.</p>
+
+<h2 id="socavacion">Socavación y pie</h2>
+<p>Muchas obras fallan por abajo, no por arriba. Estudios en el Reino Unido encontraron que alrededor del 34 % de las fallas de muros costeros se deben directamente a la erosión de la playa o del material de cimentación, y que la socavación es al menos parcialmente responsable de otro 14 % (CIRIA, 1986, citado por CIRIA et al., 2007, p. 627). Cerca de una obra, el oleaje y las corrientes se intensifican: la reflexión de un muro vertical, por ejemplo, forma una onda estacionaria con velocidades máximas cerca del fondo. El esfuerzo cortante supera el umbral del módulo 5 y el lecho se erosiona (p. 627). Ya se vio en el módulo 20 que, en ensayos de laboratorio, la socavación al pie de un muro durante una tormenta fue cercana al 60 % de la erosión que habría sufrido la tierra sin muro (Barnett, 1987, citado por Dean y Dalrymple, 2002, p. 405).</p>
+<p>El Rock Manual da una visión general de las medidas y remite, para la predicción de la socavación, a manuales especializados como Sumer y Fredsøe (2002) y Hoffmans y Verheij (1997) (p. 627). Para mantos de piezas de hormigón en aguas someras recomienda una doble fila de escollera en el pie, sobre un filtro, y una protección contra la socavación de al menos 2 m de ancho (p. 625).</p>
+<p><strong>Dos mecanismos.</strong> Sumer y Fredsøe (2002) distinguen la socavación por olas que no rompen y la socavación por olas que rompen.</p>
+<p>Frente a un rompeolas o un muro que refleja olas que no rompen, se forma una onda estacionaria. La corriente estacionaria de segundo orden ("steady streaming") que la acompaña organiza el fondo en celdas, con erosión y depósito alternados cada cuarto de longitud de onda. Si la arena es fina y va en suspensión, la socavación máxima se produce a \(L/4\) de la estructura; si es gruesa y viaja por el fondo, la socavación queda junto al pie. Para un rompeolas vertical, Xie (1981) da la socavación máxima en suspensión (ec. 7.11, p. 340) y sin ella (ec. 7.12, p. 341):</p>
+$$\frac{S}{H} = \frac{0.4}{\left[\sinh(2\pi h/L)\right]^{1.35}}, \qquad \frac{S}{H} = \frac{0.3}{\left[\sinh(2\pi h/L)\right]^{1.35}}.$$
+<p>Para un rompeolas en talud con arena gruesa, el 0.3 se sustituye por \(f(\alpha) = 0.3 - 1.77\,e^{-\alpha/15}\), con \(\alpha\) el ángulo del talud en grados, válido entre 30° y 90° (Sumer y Fredsøe, 2000, ecs. 7.18-7.19, p. 353). Un talud más tendido refleja menos y socava menos. Para arena fina en suspensión no se espera socavación junto al pie de un rompeolas en talud, pero sí a \(L/4\), donde puede amenazar la estabilidad del talud por deslizamiento del suelo (p. 353).</p>
+<p>Las olas que rompen cerca o sobre un muro dirigen chorros hacia el fondo, y la socavación es máxima junto al muro. El conocimiento es "muy limitado" (p. 402). La expresión empírica de Fowler (1992), para un muro vertical sobre una playa de pendiente 1:15, es (ec. 8.7, p. 407):</p>
+$$\frac{S}{H_0} = \left(22.72\,\frac{h_w}{L_0} + 0.25\right)^{1/2}, \qquad -0.011 < \frac{h_w}{L_0} < 0.045,\quad 0.015 < \frac{H_0}{L_0} < 0.040,$$
+<p>donde \(h_w\) es la profundidad al pie del muro (negativa si el pie queda en seco), y \(H_0\), \(L_0\) la altura significativa y la longitud de onda en aguas profundas (ec. 8.8, p. 408). La regla práctica más usada, que apoyan esos datos y los de campo, es \(S/H_0 \lt 1\) (p. 408). El fondo tarda en ajustarse. En la simulación de McDougal et al. (1996), el 99 % de la socavación de equilibrio se alcanzó a las 14 000 olas, unas 39 horas con olas de 10 s, pero la mitad ocurrió en las primeras 6 horas (citado por Sumer y Fredsøe, 2002, p. 413). Una tormenta de un día puede hacer la mayor parte del daño.</p>
+<p><strong>Muros en talud y tsunamis.</strong> Para muros en talud no hay métodos aceptados. Las reglas del Coastal Engineering Manual (2001), citadas por Sumer y Fredsøe (2002, pp. 412-413), son estas:</p>
+<ul>
+  <li>la fórmula del muro vertical da una estimación conservadora;</li>
+  <li>las estructuras más porosas sufren menos socavación;</li>
+  <li>la socavación aumenta mucho con corrientes paralelas a la obra y con olas oblicuas.</li>
+</ul>
+<p>Para un muro diseñado contra tsunamis, como los de Tumaco (módulo 20), hay un mecanismo adicional. El agua que rebasa el muro vuelve al mar como un chorro, y la socavación depende del caudal de retorno y de la profundidad del agua que lo recibe. Nishimura et al. (1978) observaron daños por socavación al pie de muros en la costa del Pacífico de Japón, pero no dieron un método de predicción (citado por Sumer y Fredsøe, 2002, pp. 418-419).</p>
+<p><strong>Protección.</strong> La protección del pie debe llegar más abajo que la socavación prevista (p. 419). Sin protección, el ancho del hoyo de socavación junto a un rompeolas es \(W = 1.0\,L/4\) para un rompeolas vertical, \(0.6\,L/4\) para un talud 1:1.2 y \(0.3\,L/4\) para 1:1.75. Con un delantal de ese ancho, la socavación es prácticamente nula (Sumer y Fredsøe, 2000, citado en 2002, p. 362). Con un delantal más angosto pero de varias capas, las piedras se deslizan al hoyo y forman un talud protector. En un ensayo con talud 1:1.2, cuatro o cinco capas redujeron la socavación de \(S/H = 0.7\) a 0.3 (pp. 363-364). Las reglas mínimas de la práctica estadounidense son un delantal de 0.6 a 1.0 m de espesor y 1.5 m de ancho. El Coastal Engineering Manual las considera insuficientes cuando la profundidad al pie es menor que dos veces la altura de ola máxima sin romper, o cuando el coeficiente de reflexión supera 0.25, es decir, con taludes más empinados que 1:3 (Hales, 1980, citado en p. 364). La lógica es la del módulo 5: la protección debe ser lo bastante gruesa para no moverse y tener un filtro que impida que la arena del lecho salga entre las piedras.</p>
+
+<h2 id="probabilistico">Diseño probabilístico</h2>
+<p>Las fórmulas tienen dispersión y el oleaje de diseño es incierto. El Rock Manual advierte que un diseño determinista debe acompañarse de un análisis de sensibilidad, que incluya los coeficientes de las fórmulas, o sustituirse por un cálculo probabilístico (p. 570). Dos ideas lo ordenan.</p>
+<p><strong>Probabilidad de encuentro.</strong> Si una tormenta tiene período de retorno \(T_R\) años, la probabilidad de que ocurra al menos una vez en una vida útil de \(L\) años es</p>
+$$P_e = 1 - \left(1 - \frac{1}{T_R}\right)^L.$$
+<p>Una obra de 50 años diseñada para la tormenta de 50 años tiene un 64 % de probabilidad de enfrentarla. Para bajar al 10 %, hay que diseñar para \(T_R \approx 475\) años.</p>
+<p><strong>Incertidumbre de la fórmula.</strong> El coeficiente 6.2 de van der Meer tiene \(\sigma = 0.4\). Como el daño va con la quinta potencia del número de estabilidad (\(S \propto N_s^5\) a igualdad de lo demás), un 6 % de incertidumbre en el coeficiente es un 30 % en el daño. La práctica muestra cómo se combina todo en un cálculo de Monte Carlo.</p>
+<p><strong>Cuánto riesgo se acepta: la ROM.</strong> Las Recomendaciones para Obras Marítimas de Puertos del Estado (España) convierten la pregunta en dos tablas. La vida útil mínima depende del índice de repercusión económica (IRE), que compara el costo de reconstruir la obra y de las actividades que se pierden con un parámetro económico del país: 15 años si el IRE es 5 o menos, 25 si está entre 6 y 20, y 50 si pasa de 20 (ROM 0.0-01, tabla 2.1, p. 56). La probabilidad conjunta de fallo admisible en esa vida útil, frente a todos los modos de fallo de los estados límite últimos, depende del índice de repercusión social y ambiental (ISA), que valora la posible pérdida de vidas, el daño ambiental y la alarma social. Es de 0.20 si el ISA es menor que 5, 0.10 entre 5 y 19, 0.01 entre 20 y 29, y 0.0001 desde 30 (tabla 2.2, p. 57). Tres advertencias de la propia norma:</p>
+<ul>
+  <li><strong>Es una probabilidad bayesiana.</strong> No se trata de una frecuencia que se pueda medir, sino de un grado de confianza que reúne todas las incertidumbres (p. 56).</li>
+  <li><strong>Es un tope.</strong> La mayoría de las obras de oleaje tienen un ISA bajo y deben proyectarse por optimización económica, sin superar ese tope (p. 57).</li>
+  <li><strong>Para obras de abrigo, el caso cambia con la función.</strong> La ROM 1.0-09 indica que se pueden considerar de repercusión social y ambiental no significativa o baja, salvo si protegen mercancías peligrosas o son diques de defensa ante inundaciones. En esos casos recomienda una repercusión alta o muy alta (p. 143). Los muros contra tsunami de Tumaco del módulo 20 estarían en ese grupo.</li>
+</ul>
+<p>Si toda la probabilidad de fallo se atribuye a que se exceda el temporal de diseño, lo que es una simplificación, el período de retorno necesario sale de invertir la probabilidad de encuentro: \(T_R = 1/[1 - (1 - p_f)^{1/L}]\).</p>
+
+<div class="py" data-titulo="ROM 0.0: período de retorno para la vida útil y la probabilidad de fallo"><textarea>
+import numpy as np
+
+vidas = {"IRE ≤ 5": 15, "IRE 6-20": 25, "IRE > 20": 50}                 # ROM 0.0-01, tabla 2.1
+pf = {"ISA < 5": 0.20, "ISA 5-19": 0.10, "ISA 20-29": 0.01, "ISA ≥ 30": 1e-4}  # tabla 2.2 (ELU)
+TR = lambda p, L: 1/(1 - (1 - p)**(1/L))
+print(f"{'':10s}" + "".join(f"{k:>12s}" for k in pf))
+for nv, L in vidas.items():
+    print(f"{nv:10s}" + "".join(f"{TR(p, L):12.0f}" for p in pf.values()))
+</textarea></div>
+<p>La tabla muestra cuánto pesa la clasificación. Una obra de repercusión económica media y social baja (25 años, \(p_f = 0.10\)) se diseña para un temporal de unos 240 años. Si la obra protege vidas y su ISA sube al intervalo de 20 a 29, el mismo cálculo pide unos 2 500 años, y con un ISA de 30 o más, cifras de 10<sup>5</sup> años que ya no tienen sentido estadístico. Por eso la ROM aclara que, para esas obras, la probabilidad es solo una referencia formal y que se proyectan "con todas las garantías de seguridad posibles", sin optimización económica (p. 57). Esos períodos de retorno no se pueden estimar con 20 o 40 años de datos de oleaje (módulo 3); en esos casos el diseño se apoya en escenarios y no en una extrapolación.</p>
+
+
+<p><strong>Un régimen extremal para el Caribe colombiano.</strong> Agudelo et al. (2005) estimaron el oleaje de las tormentas tropicales en aguas profundas, desde 1985, a partir del viento máximo medido por satélite. La altura significativa es de 6.63 m para 36.57 años de período de retorno y de 6.85 m para 50 años, y el período de pico sigue \(T_p = 5.7\,H_s^{0.36}\) (p. 44). El régimen medio, con observaciones de barcos corregidas con una boya, da 1.5 m como altura superada la mitad del tiempo y 3.6 m para una probabilidad del 99.5 %; el oleaje dominante viene del NE, con el 32 % de los casos (p. 42).</p>
+<p>Una obra con 50 años de vida útil y \(p_f = 0.10\) pide un período de retorno de 475 años. La recta de Gumbel que pasa por los dos valores del artículo, una extrapolación propia, daría \(H_s \approx 8.4\) m y \(T_p \approx 12\) s. Son unos 20 años de datos para estimar un evento de 475, así que el número vale como orden de magnitud. Además, es oleaje de mar abierto: para diseñar hay que propagarlo hasta el pie de la obra, donde la profundidad puede limitar la ola (módulo 3).</p>
+
+<h2 id="practica">Práctica</h2>
+<p>Se diseña el manto de un rompeolas hipotético frente a una costa del Pacífico colombiano. El oleaje de diseño es hipotético: \(H_s = 3.0\) m y \(T_m = 8\) s en aguas profundas al pie. Las condiciones reales deben venir de un estudio de clima marítimo (módulo 3) con datos locales.</p>
+
+<div class="py" data-titulo="tamaño de la escollera: Hudson y van der Meer"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+g, rho_w, rho_r = 9.81, 1025.0, 2650.0
+Delta = rho_r/rho_w - 1
+
+def Ns_hudson(cot, KD=4.0):
+    """Rock Manual, ec. 5.134: Hs/(Δ Dn50) = (KD cot α)^(1/3) / 1.27"""
+    return (KD*cot)**(1/3)/1.27
+
+def Ns_vdm(Hs, Tm, cot, P, S, N, c_pl=6.2, c_s=1.0):
+    """Van der Meer (1988), ecs. 3.23-3.25: número de estabilidad Hs/(Δ Dn50)"""
+    tan = 1/cot
+    xi = tan/np.sqrt(2*np.pi*Hs/(g*Tm**2))
+    xi_cr = (c_pl/c_s*P**0.31*np.sqrt(tan))**(1/(P + 0.5))
+    plunging = c_pl*P**0.18*(S/np.sqrt(N))**0.2/np.sqrt(xi)
+    surging = c_s*P**-0.13*(S/np.sqrt(N))**0.2*np.sqrt(cot)*xi**P
+    return np.where(xi < xi_cr, plunging, surging), xi, xi_cr
+
+Hs, Tm, cot, P, S, N = 3.0, 8.0, 2.0, 0.4, 2.0, 3000
+nh = Ns_hudson(cot)
+nv, xi, xcr = Ns_vdm(Hs, Tm, cot, P, S, N)
+for nombre, ns in (("Hudson, KD = 4", nh), ("van der Meer", float(nv))):
+    Dn = Hs/(Delta*ns); M = rho_r*Dn**3
+    print(f"{nombre:15s}: Ns = {ns:.2f}  Dn50 = {Dn:.2f} m  M50 = {M/1000:.1f} t")
+print(f"ξm = {float(xi):.2f}, transición en ξ = {float(xcr):.2f} → olas {'en voluta' if xi < xcr else 'en oscilación'}")
+
+# sensibilidad al período y a la permeabilidad
+print("\nM50 (t) según van der Meer, Hs = 3 m, S = 2, N = 3000:")
+for P_ in (0.1, 0.4, 0.6):
+    fila = []
+    for Tm_ in (5, 8, 12):
+        ns_, _, _ = Ns_vdm(Hs, Tm_, cot, P_, S, N)
+        fila.append(rho_r*(Hs/(Delta*float(ns_)))**3/1000)
+    print(f"  P = {P_}: " + "  ".join(f"Tm = {t:2d} s → {m:5.1f}" for t, m in zip((5, 8, 12), fila)))
+</textarea></div>
+
+<p>Con \(\cot\alpha = 2\), \(P = 0.4\), daño de inicio (\(S = 2\)) y 3000 olas (una tormenta de unas 7 horas con \(T_m = 8\) s), las dos fórmulas casi coinciden: unas 4.5 t de piedra, con \(D_{n50}\) de 1.2 m. La coincidencia depende del caso. Con \(T_m = 8\) s, \(\xi_m = 2.89\) y las olas rompen en voluta. La tabla de sensibilidad muestra lo que Hudson no ve. Un núcleo impermeable (\(P = 0.1\)) duplica la masa necesaria (9.3 t frente a 4.4 t). El período también importa: con \(P = 0.4\), pasar de 5 a 12 s multiplica la masa por 2.5. Con \(P = 0.6\) y \(T_m = 12\) s, las olas ya están en la rama de oscilación y la masa vuelve a bajar.</p>
+
+<div class="py" data-titulo="daño con incertidumbre: Monte Carlo"><textarea>
+rng = np.random.default_rng(21)
+
+def dano_vdm(Hs, Tm, cot, P, N, Dn, c_pl, c_s):
+    """Despeja S de las ecs. 3.23-3.24 para una piedra dada."""
+    tan = 1/cot
+    xi = tan/np.sqrt(2*np.pi*Hs/(g*Tm**2))
+    xi_cr = (c_pl/c_s*P**0.31*np.sqrt(tan))**(1/(P + 0.5))
+    ns = Hs/(Delta*Dn)
+    S_pl = np.sqrt(N)*(ns*np.sqrt(xi)/(c_pl*P**0.18))**5
+    S_s = np.sqrt(N)*(ns/(c_s*P**-0.13*np.sqrt(cot)*xi**P))**5
+    return np.where(xi < xi_cr, S_pl, S_s)
+
+Dn = 3.0/(Delta*float(Ns_vdm(3.0, 8.0, 2.0, 0.4, 2.0, 3000)[0]))   # piedra de van der Meer
+M = 20000
+c_pl = rng.normal(6.2, 0.4, M); c_s = rng.normal(1.0, 0.08, M)
+Hs_m = 3.0*rng.normal(1.0, 0.10, M)        # 10 % de incertidumbre en la ola de diseño (hipótesis)
+P_m = rng.uniform(0.3, 0.5, M)             # permeabilidad incierta (hipótesis)
+for nombre, hs, cp, cs, pp in (("solo fórmula", np.full(M, 3.0), c_pl, c_s, np.full(M, 0.4)),
+                               ("fórmula + ola + P", Hs_m, c_pl, c_s, P_m)):
+    Sd = dano_vdm(hs, 8.0, 2.0, pp, 3000, Dn, cp, cs)
+    print(f"{nombre:18s}: mediana S = {np.median(Sd):.2f}; P(S > 5) = {np.mean(Sd > 5):.3f}; P(S > 8, falla) = {np.mean(Sd > 8):.4f}")
+
+# con piedra un 50 % más pesada
+Dn2 = Dn*1.5**(1/3)
+Sd2 = dano_vdm(Hs_m, 8.0, 2.0, P_m, 3000, Dn2, c_pl, c_s)
+print(f"piedra ×1.5 en masa : mediana S = {np.median(Sd2):.2f}; P(S > 8) = {np.mean(Sd2 > 8):.4f}")
+plt.hist(np.clip(dano_vdm(Hs_m, 8.0, 2.0, P_m, 3000, Dn, c_pl, c_s), 0, 20), bins=80, alpha=0.6, label="M50 de diseño")
+plt.hist(np.clip(Sd2, 0, 20), bins=80, alpha=0.6, label="M50 × 1.5")
+plt.axvline(8, color="k", ls="--"); plt.xlabel("daño S"); plt.ylabel("casos"); plt.legend(); plt.show()
+</textarea></div>
+
+<p>Con la piedra de diseño (4.4 t), si solo se considera la dispersión de los coeficientes de la fórmula, el daño mediano es el de diseño (\(S = 2\)) y la probabilidad de falla (\(S \gt 8\)) es de 1 en 10 000. Agregar una incertidumbre hipotética del 10 % en la ola de diseño y una permeabilidad entre 0.3 y 0.5 apenas cambia la mediana, pero multiplica por 30 la probabilidad de falla (0.3 %) y por 12 la de daño intermedio (\(S \gt 5\), 3.6 %). Es el efecto de la potencia 5: las colas de la distribución de \(H_s\) se amplifican en el daño. Aumentar la masa un 50 % devuelve la probabilidad de falla a 1 en 10 000 y baja el daño mediano a 1. Es el tipo de decisión que el análisis probabilístico permite justificar: cuánto cuesta reducir el riesgo.</p>
+
+<div class="py" data-titulo="cota de coronación por rebase (EurOtop)"><textarea>
+from scipy.optimize import brentq
+
+def q_eurotop(Rc, Hm0, gf=0.40, gb=1.0, diseño=True):
+    """EurOtop (2018), ec. 6.6 (diseño) o 6.5 (valor medio), en l/s por m"""
+    a, b = (0.1035, 1.35) if diseño else (0.09, 1.5)
+    return 1000*a*np.sqrt(g*Hm0**3)*np.exp(-(b*Rc/(Hm0*gf*gb))**1.3)
+
+Hm0 = 3.0
+for gf, nombre in ((0.40, "escollera 2 capas, núcleo permeable"), (1.0, "talud liso impermeable")):
+    for qadm in (1.0, 10.0):
+        Rc = brentq(lambda r: q_eurotop(r, Hm0, gf) - qadm, 0.01, 20)
+        Rc_m = brentq(lambda r: q_eurotop(r, Hm0, gf, diseño=False) - qadm, 0.01, 20)
+        print(f"{nombre:36s} q = {qadm:4.1f} l/s/m: Rc = {Rc:.2f} m (diseño), {Rc_m:.2f} m (valor medio)")
+# efecto de 0.5 m de ascenso del nivel del mar sobre una cresta fija
+Rc0 = brentq(lambda r: q_eurotop(r, Hm0) - 1.0, 0.01, 20)
+print(f"\ncon la cresta para 1 l/s/m (Rc = {Rc0:.2f} m), si el nivel sube 0.5 m: q = {q_eurotop(Rc0 - 0.5, Hm0):.1f} l/s/m")
+</textarea></div>
+
+<p>Para un rebase de 1 l/s por m con \(H_{m0} = 3\) m, el manto de escollera necesita un francobordo de 4.2 m con la fórmula de diseño, medio metro más que con la de valor medio. Un talud liso necesitaría 10.4 m: la rugosidad y la permeabilidad del manto reducen la cresta a menos de la mitad, como dice EurOtop. Admitir 10 l/s por m baja la cresta en un metro. Si el nivel del mar sube 0.5 m sobre una cresta fija, el rebase se triplica, de 1 a 3.1 l/s por m: el rebase es muy sensible al francobordo y el ascenso del nivel del mar debe entrar en el diseño desde el principio.</p>
+
+
+<div class="py" data-titulo="Socavación al pie de un muro: Fowler (1992) y Xie (1981), con oleaje del Pacífico">
+<textarea>
+import numpy as np
+g = 9.81
+def L_lineal(T, h):
+    """Longitud de onda por la relación de dispersión (iteración de punto fijo)."""
+    L0 = g*T**2/(2*np.pi); L = L0
+    for _ in range(200):
+        L = L0*np.tanh(2*np.pi*h/L)
+    return L
+def fowler(H0, T, hw):
+    """Socavación por olas que rompen frente a un muro vertical (ec. 8.7) y si se está en su rango (ec. 8.8)."""
+    L0 = g*T**2/(2*np.pi)
+    valido = (-0.011 < hw/L0 < 0.045) and (0.015 < H0/L0 < 0.040)
+    return H0*np.sqrt(max(22.72*hw/L0 + 0.25, 0)), valido, H0/L0
+def xie(H, T, h, suspension=True):
+    """Socavación máxima por ola estacionaria frente a un muro vertical (ecs. 7.11 y 7.12)."""
+    L = L_lineal(T, h)
+    return (0.4 if suspension else 0.3)*H/np.sinh(2*np.pi*h/L)**1.35, L
+
+# dos climas de Tumaco (Uninorte-CCCP, 2021, p. 48): mar de fondo típico y el oleaje mayor del noroeste
+casos = [("mar de fondo SW, Hs 0.9 m, Tp 14 s", 0.9, 14.0), ("oleaje NW, Hs 2.2 m, Tp 7 s", 2.2, 7.0)]
+print("1) muro en la zona de rompientes, olas que rompen (Fowler)")
+for nombre, H0, T in casos:
+    for hw in (0.5, 1.0, 2.0):
+        S, ok, est = fowler(H0, T, hw)
+        print(f"  {nombre}, hw = {hw:3.1f} m: S = {S:4.2f} m  "
+              f"({'en rango' if ok else f'fuera de rango: H0/L0 = {est:.4f} < 0.015'})")
+print("2) pie en aguas más profundas, olas que no rompen (Xie, arena fina en suspensión)")
+for nombre, H0, T in casos:
+    for h in (4.0, 6.0, 9.0):
+        Sx, L = xie(H0, T, h)
+        rompe = H0 > 0.78*h
+        print(f"  {nombre}, h = {h:3.1f} m: h/L = {h/L:.3f}, S = {Sx:4.2f} m, a L/4 = {L/4:4.1f} m del pie"
+              f"{'  (pero H > 0.78 h: rompería)' if rompe else ''}{'  (h/L < 0.05: fuera de los datos)' if h/L < 0.05 else ''}")
+# talud del muro trapezoidal de Tumaco: 2.5 m de avance horizontal en 7.5 m de altura
+alfa = np.degrees(np.arctan(7.5/2.5))
+print(f"\ntalud del muro: {alfa:.0f}° → f(α) = {0.3 - 1.77*np.exp(-alfa/15):.3f} (0.3 para un muro vertical)")
+</textarea></div>
+
+<p>El bloque aplica las dos fórmulas a dos climas de Tumaco: el mar de fondo típico del suroeste (\(H_s\) 0.9 m, \(T_p\) 14 s) y el oleaje mayor del noroeste de enero y febrero (\(H_s\) hasta 2.2 m, con períodos desde 7 s) (Uninorte-CCCP, 2021, p. 48).</p>
+<ul>
+  <li><strong>Muro en la zona de rompientes.</strong> Con el oleaje del noroeste, la fórmula de Fowler está en su rango y da una socavación de 1.4 a 2.0 m para profundidades al pie de 0.5 a 2 m, es decir, entre 0.6 y 0.9 veces \(H_0\), dentro de la regla \(S/H_0 \lt 1\). Con el mar de fondo, el cálculo da 0.5 a 0.6 m, pero la fórmula está <strong>fuera de su rango</strong>: el peralte \(H_0/L_0 = 0.003\) es cinco veces menor que el mínimo ensayado (0.015). Fowler no sirve para el mar de fondo largo y tendido que domina en el Pacífico colombiano.</li>
+  <li><strong>Pie en aguas más profundas, sin rotura.</strong> Con la ecuación de Xie para arena fina, la socavación máxima es de 0.7 a 1.6 m con el oleaje del noroeste y de 1.0 a 1.4 m con el mar de fondo. El hoyo queda a \(L/4\) del pie: 10 a 14 m con 7 s, y 26 a 32 m con 14 s. Con 4 m de profundidad y 14 s, \(h/L = 0.046\) cae por debajo de los datos de Xie.</li>
+</ul>
+<p>El cálculo usa la altura en aguas profundas como altura incidente, sin propagar el oleaje (módulo 3). El talud de los muros trapezoidales de Tumaco, con 2.5 m de avance en 7.5 m de altura, es de 72°, casi vertical: \(f(\alpha) = 0.285\) frente a 0.3. A efectos de socavación por ola estacionaria, ese muro se comporta como uno vertical.</p>
+<p>La lección es doble. Para un mismo sitio, la socavación cambia de mecanismo y de lugar según el clima de oleaje: junto al pie con olas que rompen, a decenas de metros con mar de fondo reflejado. Y las fórmulas disponibles se ajustaron con olas más peraltadas que las del Pacífico colombiano. Para un diseño real habría que recurrir a un modelo de perfil con reflexión, como el de McDougal et al. (1996), o a ensayos físicos.</p>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · El cubo de Hudson</span>
+<p>Un rompeolas se diseñó con Hudson para \(H_s = 3\) m. Un estudio posterior de clima marítimo da 3.5 m. ¿En qué proporción debe aumentar la masa de las piedras? Si se mantiene la piedra original, ¿cuánto aumenta el daño según van der Meer?</p>
+<details><summary>Ver solución</summary>
+<p>Con Hudson, \(M \propto H^3\): \((3.5/3)^3 = 1.59\), un 59 % más de masa. Con van der Meer, a igualdad de período, \(S \propto N_s^5\) en la rama de oscilación, y en la de voluta además cambia \(\xi_m\) (que disminuye como \(H_s^{-1/2}\)), así que \(S \propto (H_s\sqrt{\xi_m})^5 \propto H_s^{3.75}\). En oscilación, \(S \propto (H_s/\xi_m^P)^5 \propto H_s^{5 + 2.5P}\), es decir \(H_s^6\) con \(P = 0.4\). El daño crece entre \((1.167)^{3.75} = 1.78\) veces (voluta) y \((1.167)^{6} = 2.52\) veces (oscilación). Por eso la incertidumbre en la ola de diseño domina el diseño de mantos.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Probabilidad de encuentro</span>
+<p>Una obra de abrigo en Buenaventura tendrá una vida útil de 50 años. ¿Qué período de retorno de diseño da una probabilidad del 10 % de que se presente el evento en su vida útil? ¿Y del 5 %?</p>
+<details><summary>Ver solución</summary>
+<p>Despejando, \(T_R = 1/[1 - (1 - P_e)^{1/L}]\). Con \(P_e = 0.10\) y \(L = 50\), \((0.9)^{1/50} = 0.99789\) y \(T_R = 475\) años. Con \(P_e = 0.05\), \((0.95)^{1/50} = 0.998975\) y \(T_R = 975\) años. Estimar la ola de 475 o 975 años requiere extrapolar mucho más allá de los registros disponibles (módulo 3), y esa extrapolación es otra fuente de incertidumbre que debe entrar en el análisis.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 1 · Talud y permeabilidad</span>
+<p>Con las funciones de la práctica, calcula la masa \(M_{50}\) necesaria para \(H_s = 3\) m, \(T_m = 8\) s, \(S = 2\) y \(N = 3000\) con taludes de 1.5, 2, 3 y 4, para \(P = 0.1\) y \(P = 0.4\). ¿Qué combinación minimiza el volumen de roca del manto por metro de obra, si el manto tiene un espesor de \(2D_{n50}\) y su longitud sobre el talud crece con \(\sqrt{1+\cot^2\alpha}\)?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+alto = 8.0                                  # altura del manto sobre el talud (m), hipotética
+for P_ in (0.1, 0.4):
+    for cot_ in (1.5, 2.0, 3.0, 4.0):
+        ns_, xi_, xcr_ = Ns_vdm(3.0, 8.0, cot_, P_, 2.0, 3000)
+        Dn_ = 3.0/(Delta*float(ns_))
+        vol = 2*Dn_*alto*np.sqrt(1 + cot_**2)
+        print(f"P = {P_}, cot α = {cot_}: ξm = {float(xi_):.2f} ({'voluta' if xi_ < xcr_ else 'oscilación'}), "
+              f"M50 = {rho_r*Dn_**3/1000:5.2f} t, volumen del manto = {vol:5.1f} m³/m")
+</textarea></div>
+<p>En todos los casos las olas rompen en voluta. Tender el talud reduce mucho la masa de cada piedra: de 6.8 t con talud 1:1.5 a 1.6 t con 1:4, para \(P = 0.4\). Pero el manto se alarga, y el volumen de roca por metro crece de 40 a 55 m³. El mínimo de volumen está en el talud más empinado. La elección real depende además de la disponibilidad de piedra grande en la cantera, del equipo de colocación, de la estabilidad geotécnica y del rebase. Un núcleo impermeable aumenta el volumen del manto en un 30 % y duplica la masa de cada piedra.</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Agudelo, P., Restrepo, A. F., Molares, R., Tejada, C. E., Torres, R. y Osorio, A. F. (2005). Determinación del clima de oleaje medio y extremal en el Caribe colombiano. <em>Boletín Científico CIOH</em> 23, 33-45. doi:10.26640/22159045.137.</li>
+  <li>CIRIA, CUR y CETMEF (2007). <em>The Rock Manual. The use of rock in hydraulic engineering</em> (2.ª ed.). C683, CIRIA, Londres.</li>
+  <li>Dean, R. G. y Dalrymple, R. A. (2002). <em>Coastal Processes with Engineering Applications</em>. Cambridge University Press.</li>
+  <li>EurOtop (2018). <em>Manual on wave overtopping of sea defences and related structures</em> (2.ª ed.), y su fe de erratas de noviembre de 2019. www.overtopping-manual.com.</li>
+  <li>Font, J. B. <em>Damage functions for a rubble-mound breakwater under the effect of swells</em>. Coastal Engineering Proceedings (ICCE), cap. 96, pp. 1567 y ss. (12.ª conferencia, 1970).</li>
+  <li>Hudson, R. Y. (1959). Laboratory investigation of rubble-mound breakwaters. <em>Transactions of the ASCE</em>, Paper No. 3213 (reimpresión, con discusiones, del artículo de <em>J. Waterways and Harbors Division</em> 85(WW3)).</li>
+  <li>Sumer, B. M. y Fredsøe, J. (2002). <em>The Mechanics of Scour in the Marine Environment</em>. Advanced Series on Ocean Engineering, vol. 17. World Scientific, Singapur.</li>
+  <li>Uninorte-CCCP (2021). <em>Estudios para implementación de acciones para mitigar los efectos por amenaza de tsunami y cambio climático en los municipios de Tumaco y Francisco Pizarro (Salahonda), Nariño. Informe final</em>. Universidad del Norte, CCCP y DIMAR.</li>
+  <li>Van der Meer, J. W. (1988). <em>Rock slopes and gravel beaches under wave attack</em>. Tesis doctoral, Delft University of Technology.</li>
+  <li>Puertos del Estado (2001). <em>ROM 0.0-01. Procedimiento general y bases de cálculo en el proyecto de obras marítimas y portuarias</em>. Madrid.</li>
+  <li>Puertos del Estado (2009). <em>ROM 1.0-09. Recomendaciones del diseño y ejecución de las obras de abrigo. Parte 1: Bases y factores para el proyecto. Agentes climáticos</em>. Madrid.</li>
+</ul>
+<p class="nota">En Agudelo et al. (2005), la página impresa es la del PDF más 32. En la ROM 0.0-01, la página impresa es la del PDF + 5; en la ROM 1.0-09, coincide con la del PDF. En Sumer y Fredsøe (2002), la página impresa es la del PDF menos 18. Xie (1981), Fowler (1992), McDougal et al. (1996), Nishimura et al. (1978), Hales (1980) y el Coastal Engineering Manual (2001) se citan a través de ese libro, y Sumer y Fredsøe (2000) a través de su versión de 2002. En la ec. 8.9 (McDougal et al., p. 412), el último exponente no es legible en el ejemplar consultado, y por eso la ecuación no se usa. En Uninorte-CCCP (2021), la página impresa coincide con la del PDF. En Hudson, cada página del PDF tiene dos páginas impresas: la de la izquierda es \(2n + 608\) para la página \(n\) del PDF (pp. 611-656 de la versión de Transactions; vol. 126). En van der Meer, la página impresa es la del PDF menos 12; en el Rock Manual, la del PDF menos 36; en EurOtop, la del PDF menos 16. Iribarren se cita a través de Hudson; CIRIA (1986) y Hoffmans y Verheij (1997) a través del Rock Manual; Barnett (1987) a través de Dean y Dalrymple. La afirmación sobre \(S \propto N_s^5\) se deduce de las ecuaciones de van der Meer. La fórmula de la probabilidad de encuentro es un resultado elemental de probabilidad. Las condiciones de oleaje, la incertidumbre del 10 % en la ola y el intervalo de permeabilidad de la práctica son hipotéticos.</p>
+
+<div class="pie-mod"><a href="m20-obras.html">← 20 · Obras costeras y sus efectos</a><a href="m22-gestion.html">22 · Gestión del sedimento →</a></div>
+</main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-vdm canvas');
+  const ids = ['vm-p', 'vm-c', 'vm-s', 'vm-n'];
+  const el = Object.fromEntries(ids.map((i) => [i, document.getElementById(i)]));
+  function dibujar() {
+    const P = +el['vm-p'].value, cot = +el['vm-c'].value, S = +el['vm-s'].value, N = +el['vm-n'].value;
+    ids.forEach((i) => { document.getElementById(i + '-v').textContent = el[i].value; });
+    const tan = 1 / cot;
+    const xcr = Math.pow(6.2 * Math.pow(P, 0.31) * Math.sqrt(tan), 1 / (P + 0.5));
+    const f = Math.pow(S / Math.sqrt(N), 0.2);
+    const xs = [], pl = [], su = [], env = [];
+    for (let i = 0; i <= 200; i++) {
+      const xi = 0.5 + 7.5 * i / 200; xs.push(xi);
+      const a = 6.2 * Math.pow(P, 0.18) * f / Math.sqrt(xi);
+      const b = 1.0 * Math.pow(P, -0.13) * f * Math.sqrt(cot) * Math.pow(xi, P);
+      pl.push(a); su.push(b); env.push(xi < xcr ? a : b);
+    }
+    const nh = Math.cbrt(4 * cot) / 1.27;
+    Curso.graf(cv, [
+      { x: xs, y: pl, nombre: 'voluta (3.23)', guiones: [5, 4], ancho: 1, color: 1 },
+      { x: xs, y: su, nombre: 'oscilación (3.24)', guiones: [5, 4], ancho: 1, color: 2 },
+      { x: xs, y: env, nombre: 'van der Meer', ancho: 3, color: 0 },
+      { x: [0.5, 8], y: [nh, nh], nombre: 'Hudson K_D = 4', color: 4 },
+    ], { xlim: [0.5, 8], ylim: [0, 5], xlab: 'ξm', ylab: 'Hs/(Δ Dn50)', aspecto: 0.48 });
+    let mn = Infinity; env.forEach((v) => { if (v < mn) mn = v; });
+    document.getElementById('vm-lect').textContent =
+      `transición en ξm = ${xcr.toFixed(2)} · Ns mínimo = ${mn.toFixed(2)} · Hudson: ${nh.toFixed(2)} · ` +
+      `a igual Hs, la masa varía como Ns⁻³: van der Meer (mínimo) / Hudson = ${Math.pow(nh / mn, 3).toFixed(2)}`;
+  }
+  ids.forEach((i) => el[i].addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+</body>
+</html>

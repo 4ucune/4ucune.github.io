@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · El sedimento y su velocidad de caída · Transporte de sedimentos y dinámica costera</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%23c4902f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Transporte de sedimentos y dinámica costera</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+  <a class="volver" href="index.html">← Temario</a>
+  <div class="titulo">01 · El sedimento y su velocidad de caída</div>
+  <ol>
+    <li><a href="#intro">Qué hay que saber de un grano</a></li>
+    <li><a href="#escalas">El tamaño: escalas y unidades φ</a></li>
+    <li><a href="#distribucion">La distribución de tamaños</a></li>
+    <li><a href="#densidad">Densidad, porosidad y concentración</a></li>
+    <li><a href="#stokes">La ley de Stokes</a></li>
+    <li><a href="#arrastre">Más allá de Stokes: el coeficiente de arrastre</a></li>
+    <li><a href="#formulas">Fórmulas para granos naturales</a></li>
+    <li><a href="#forma">Forma y redondez</a></li>
+    <li><a href="#obstaculizada">Sedimentación obstaculizada</a></li>
+    <li><a href="#practica">Práctica</a></li>
+    <li><a href="#problemas">Problemas</a></li>
+    <li><a href="#fuentes">Fuentes del módulo</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 01</span><h1 id="intro">El sedimento y su velocidad de caída</h1></div>
+
+<p class="lead">Antes de preguntar cómo lo mueve el agua, hay que describir el sedimento. Para el transporte importan sobre todo tres propiedades de los granos: su tamaño (y cómo se reparten los tamaños en una muestra), su densidad y la velocidad a la que caen en agua quieta. Esta última reúne a las otras dos y a la forma del grano en un solo número, y aparece en casi todo el curso: decide si un grano viaja en suspensión o pegado al fondo (módulo 06), cuánto tarda en depositarse en un estuario (módulo 12) y cómo se interpreta una medición acústica u óptica (módulo 18). Este módulo define las escalas de tamaño y los parámetros estadísticos de una muestra, deduce la ley de Stokes y construye, paso a paso, las fórmulas de velocidad de caída que se usan para granos naturales.</p>
+
+<h2 id="escalas">El tamaño: escalas y unidades φ</h2>
+<p><strong>La escala de Udden-Wentworth.</strong> En 1922, Chester Wentworth propuso nombres precisos para las clases de tamaño, después de consultar a unos sesenta colegas del Servicio Geológico de los Estados Unidos sobre cómo usaban palabras como canto, guijarro o arena (Wentworth, 1922, pp. 377-378). Las clases se separan por potencias de 2 en milímetros (Wentworth, 1922, p. 381); Blott y Pye (2001, tabla I, p. 1239) comparan su versión con las de Udden (1914) y Wentworth (1922). Los límites principales son:</p>
+<table class="tabla">
+<thead><tr><th>Clase (inglés)</th><th>Clase</th><th>Desde (mm)</th><th>φ</th></tr></thead>
+<tbody>
+<tr><td>Boulder</td><td>Bloque</td><td>256</td><td>−8</td></tr>
+<tr><td>Cobble</td><td>Canto</td><td>64</td><td>−6</td></tr>
+<tr><td>Pebble</td><td>Guijarro</td><td>4</td><td>−2</td></tr>
+<tr><td>Granule</td><td>Gránulo</td><td>2</td><td>−1</td></tr>
+<tr><td>Very coarse sand</td><td>Arena muy gruesa</td><td>1</td><td>0</td></tr>
+<tr><td>Coarse sand</td><td>Arena gruesa</td><td>1/2</td><td>1</td></tr>
+<tr><td>Medium sand</td><td>Arena media</td><td>1/4</td><td>2</td></tr>
+<tr><td>Fine sand</td><td>Arena fina</td><td>1/8</td><td>3</td></tr>
+<tr><td>Very fine sand</td><td>Arena muy fina</td><td>1/16</td><td>4</td></tr>
+<tr><td>Silt</td><td>Limo</td><td>1/256</td><td>8</td></tr>
+<tr><td>Clay</td><td>Arcilla</td><td>menos de 1/256</td><td>más de 8</td></tr>
+</tbody>
+</table>
+<p>El término <em>granule</em> lo propuso el mismo Wentworth para los granos demasiado grandes para llamarse arena y demasiado pequeños para llamarse guijarros (p. 380). La traducción al español de los nombres no está normalizada; aquí se usan los de la tabla.</p>
+
+<p><strong>Las unidades φ.</strong> Como las clases son potencias de 2, conviene trabajar con el logaritmo en base 2 del diámetro. Krumbein (1934, apéndice, p. 76) introdujo, "en parte por comodidad tipográfica", la variable</p>
+$$\varphi = -\log_2\frac{d}{d_0}, \qquad d_0 = 1\ \text{mm},$$
+<p>que llamó "módulo de Wentworth". Con ella, la escala de Wentworth se vuelve aritmética: \(\varphi = -1, 0, 1, 2\) para 2, 1, 1/2 y 1/4 mm, y se puede interpolar linealmente entre clases. El signo menos hace que \(\varphi\) crezca al disminuir el tamaño, lo que da números positivos para la arena y los finos. Krumbein lo escribe con \(d\) en milímetros; aquí se añade \(d_0 = 1\) mm para que el argumento del logaritmo sea adimensional. La conversión inversa es \(d = d_0\,2^{-\varphi}\).</p>
+<div class="caja aviso"><span class="t">Cuidado con los signos</span>
+<p>Un \(\varphi\) mayor significa un grano <em>más fino</em>. Una muestra "más gruesa" tiene un \(\varphi\) medio menor. Y en las fórmulas de transporte, que usan el diámetro en metros, hay que convertir: un \(\varphi_{50} = 2.3\) corresponde a \(d_{50} = 2^{-2.3}\) mm \(= 0.20\) mm.</p></div>
+
+<h2 id="distribucion">La distribución de tamaños</h2>
+<p>Una muestra natural tiene granos de muchos tamaños. Al tamizarla se obtiene el porcentaje de masa retenido en cada tamiz, y de ahí la curva acumulada: el porcentaje de la muestra más grueso (o más fino) que cada tamaño. De la curva acumulada se leen los percentiles \(\varphi_5, \varphi_{16}, \ldots, \varphi_{95}\). Krumbein (1934, p. 75) defendía que, para el trabajo rutinario, la curva acumulada basta, porque de ella se obtienen directamente la mediana, los cuartiles y los demás valores de interés.</p>
+<p><strong>Convención.</strong> En sedimentología, \(\varphi_{16}\) es el tamaño tal que el 16 % de la muestra es <em>más grueso</em>. En ingeniería es frecuente lo contrario: \(d_{16}\) es el diámetro tal que el 16 % de la muestra es <em>más fino</em>. Por eso \(d_{84}\) (ingeniería) corresponde a \(\varphi_{16}\) (sedimentología). Hay que mirar siempre qué convención usa cada fuente.</p>
+
+<p><strong>Los parámetros gráficos de Folk y Ward (1957).</strong> Con los percentiles de la curva acumulada en unidades \(\varphi\) (convención sedimentológica), Folk y Ward definieron cuatro medidas. Las diseñaron para que reflejaran bien las colas de la distribución, porque en sedimentos bimodales, como el de la barra del río Brazos que estudiaban, las medidas basadas solo en la parte central de la curva engañan (Folk y Ward, 1957, pp. 12-14):</p>
+<ul>
+  <li><strong>Media gráfica</strong> (p. 12): \(M_z = \dfrac{\varphi_{16} + \varphi_{50} + \varphi_{84}}{3}\). Los autores interpretan \(\varphi_{16}\) como el tamaño promedio del tercio más grueso y \(\varphi_{84}\) como el del tercio más fino, de modo que los tres términos describen la muestra completa.</li>
+  <li><strong>Desviación estándar gráfica inclusiva</strong> (p. 13): \(\sigma_I = \dfrac{\varphi_{84} - \varphi_{16}}{4} + \dfrac{\varphi_{95} - \varphi_5}{6.6}\). Promedia una medida de la parte central y otra de las colas. En una distribución normal, \(\varphi_{84}-\varphi_{16}\) abarca 2 desviaciones estándar y \(\varphi_{95}-\varphi_5\), 3.3; dividir la primera por 4 y la segunda por 6.6 da la mitad de \(\sigma\) en cada caso, y la suma es \(\sigma\).</li>
+  <li><strong>Asimetría gráfica inclusiva</strong> (p. 14): \(Sk_I = \dfrac{\varphi_{16} + \varphi_{84} - 2\varphi_{50}}{2(\varphi_{84} - \varphi_{16})} + \dfrac{\varphi_5 + \varphi_{95} - 2\varphi_{50}}{2(\varphi_{95} - \varphi_5)}\). Vale 0 para una curva simétrica y está entre −1 y +1. Con \(\varphi\), una asimetría positiva indica una cola hacia los finos.</li>
+  <li><strong>Curtosis gráfica</strong> (p. 14): \(K_G = \dfrac{\varphi_{95} - \varphi_5}{2.44\,(\varphi_{75} - \varphi_{25})}\). En una curva normal, el intervalo entre los percentiles 5 y 95 es 2.44 veces el intercuartílico, así que \(K_G = 1\).</li>
+</ul>
+<p>Folk y Ward (1957, p. 13) propusieron además una escala verbal de selección, que es la que se usa todavía:</p>
+<table class="tabla">
+<thead><tr><th>\(\sigma_I\) (φ)</th><th>Selección</th></tr></thead>
+<tbody>
+<tr><td>menos de 0.35</td><td>muy bien seleccionado</td></tr>
+<tr><td>0.35 a 0.50</td><td>bien seleccionado</td></tr>
+<tr><td>0.50 a 1.00</td><td>moderadamente seleccionado</td></tr>
+<tr><td>1.00 a 2.00</td><td>mal seleccionado</td></tr>
+<tr><td>2.00 a 4.00</td><td>muy mal seleccionado</td></tr>
+<tr><td>más de 4.00</td><td>extremadamente mal seleccionado</td></tr>
+</tbody>
+</table>
+<p>Su crítica a la mediana sigue siendo válida: un sedimento con 40 % de guijarros y 60 % de arena fina puede tener la misma mediana que uno con 60 % de arena fina y 40 % de arcilla (Folk y Ward, 1957, p. 13). Para el transporte, la diferencia es enorme: el primero tiene una fracción que casi no se mueve y el segundo, una que viaja en suspensión.</p>
+
+<p><strong>El método de los momentos.</strong> La alternativa a leer percentiles es calcular los momentos de la distribución con todas las clases. Con \(f_i\) el porcentaje en la clase \(i\) y \(m_i\) el punto medio de la clase en unidades \(\varphi\), los momentos logarítmicos son (Blott y Pye, 2001, tabla II, p. 1240):</p>
+$$\bar x_\varphi = \frac{\sum f_i m_i}{100}, \qquad \sigma_\varphi = \sqrt{\frac{\sum f_i (m_i - \bar x_\varphi)^2}{100}},$$
+$$Sk_\varphi = \frac{\sum f_i (m_i - \bar x_\varphi)^3}{100\,\sigma_\varphi^3}, \qquad K_\varphi = \frac{\sum f_i (m_i - \bar x_\varphi)^4}{100\,\sigma_\varphi^4}.$$
+<p>Antes de las computadoras, los momentos eran muy laboriosos de calcular y por eso se usaban las aproximaciones gráficas (Blott y Pye, 2001, p. 1240). El programa GRADISTAT de Blott y Pye calcula ambos. Los momentos requieren conocer la distribución completa, incluidas las colas: hay que tener al menos una clase más gruesa que el grano más grande y no dejar una fracción fina sin clasificar (p. 1242). Con la curtosis de los momentos, una distribución normal da 3, no 1 como \(K_G\).</p>
+<p><strong>¿Dan lo mismo los dos métodos?</strong> Alcántara-Carrió et al. (2001) los compararon con muestras de dunas, de playa intermareal y de la plataforma interna. En el tamaño medio y la selección coinciden: el coeficiente de determinación entre ambos métodos fue de 0.99 a 1.00 en los tres ambientes. En la asimetría y la curtosis no: fue de 0.27 a 0.64 para la asimetría y de 0.62 a 0.82 para la curtosis (tabla 1, p. 35). Para la curtosis propusieron normalizarla como \(K_G' = K_G/(K_G+1)\), como ya habían sugerido Folk y Ward, y con eso obtuvieron una relación lineal con la de los momentos y rangos de clasificación nuevos (ecs. IX a XI y tabla 3, pp. 35-36). Para la asimetría, la normalización no dio buenos ajustes, y por eso concluyen que, si se quiere interpretar el ambiente sedimentario, hay que usar la asimetría del método gráfico (p. 36). La lección práctica: \(d_{50}\), \(M_z\) y \(\sigma\) se pueden comparar entre estudios que usaron métodos distintos; la asimetría y la curtosis, no.</p>
+
+<p>El bloque siguiente genera el tamizado de una arena sintética, una mezcla de dos poblaciones, y calcula los dos conjuntos de parámetros.</p>
+
+<div class="py" data-titulo="tamizado sintético: parámetros de Folk y Ward y momentos"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+from math import erf, sqrt
+
+def fd_normal(x, mu, s):                   # función de distribución normal
+    return 0.5 * (1 + erf((x - mu) / (s * sqrt(2))))
+
+# Muestra sintética: 85 % arena media (φ ~ N(1.8, 0.45)) y 15 % arena muy fina (φ ~ N(3.6, 0.35))
+def F(phi):                                # fracción MÁS GRUESA que phi (convención sedimentológica)
+    return 0.85 * fd_normal(phi, 1.8, 0.45) + 0.15 * fd_normal(phi, 3.6, 0.35)
+
+tamices = np.arange(-1.0, 5.01, 0.5)      # aberturas en φ (de -1 a 5, cada 1/2 φ)
+acum = np.array([F(p) for p in tamices]) * 100
+ret = np.diff(np.concatenate([[0], acum, [100]]))       # % retenido en cada clase (y el fondo)
+print("abertura (mm)   φ    % retenido   % acumulado más grueso")
+for p, a, r in zip(tamices, acum, ret[:-1]):
+    print(f"   {2**-p:7.3f}    {p:4.1f}   {r:7.2f}      {a:7.2f}")
+print(f"   fondo               {ret[-1]:7.2f}")
+
+def percentil(P):                          # interpolación lineal en la curva acumulada
+    return np.interp(P, acum, tamices)
+
+p = {k: percentil(k) for k in (5, 16, 25, 50, 75, 84, 95)}
+Mz = (p[16] + p[50] + p[84]) / 3
+sI = (p[84] - p[16]) / 4 + (p[95] - p[5]) / 6.6
+SkI = (p[16] + p[84] - 2*p[50]) / (2*(p[84] - p[16])) + (p[5] + p[95] - 2*p[50]) / (2*(p[95] - p[5]))
+KG = (p[95] - p[5]) / (2.44 * (p[75] - p[25]))
+print(f"\nFolk y Ward: Mz = {Mz:.2f} φ ({2**-Mz:.3f} mm), σI = {sI:.2f} φ, SkI = {SkI:+.2f}, KG = {KG:.2f}")
+print(f"mediana φ50 = {p[50]:.2f} φ ({2**-p[50]:.3f} mm)")
+
+# Momentos logarítmicos con los puntos medios de clase (el fondo se asigna a la clase 5.0–5.5 φ)
+lim = np.concatenate([[tamices[0] - 0.5], tamices, [tamices[-1] + 0.5]])
+m = (lim[:-1] + lim[1:]) / 2
+f = ret
+xb = (f * m).sum() / 100
+sd = np.sqrt((f * (m - xb)**2).sum() / 100)
+sk = (f * (m - xb)**3).sum() / (100 * sd**3)
+ku = (f * (m - xb)**4).sum() / (100 * sd**4)
+print(f"Momentos:    media = {xb:.2f} φ, σ = {sd:.2f} φ, asimetría = {sk:+.2f}, curtosis = {ku:.2f}  (normal: 3)")
+
+fig, ax = plt.subplots(1, 2, figsize=(8, 3.2))
+ax[0].bar(m, f, width=0.45); ax[0].set_xlabel("φ"); ax[0].set_ylabel("% retenido"); ax[0].invert_xaxis()
+ax[1].plot(tamices, acum, "o-"); ax[1].set_xlabel("φ"); ax[1].set_ylabel("% acumulado más grueso"); ax[1].invert_xaxis()
+for k in (16, 50, 84): ax[1].axhline(k, color="0.7", lw=0.8)
+plt.tight_layout(); plt.show()
+</textarea></div>
+
+<p>La cola de arena muy fina da una asimetría positiva con los dos métodos. Las medidas no coinciden exactamente: los parámetros gráficos son aproximaciones a los momentos. Folk y Ward (1957, p. 12) lo comprobaron en las muestras de la barra del Brazos, casi todas fuertemente bimodales. Su media gráfica se apartó de la media por momentos 0.12 φ en promedio cuadrático, la mitad que la media de Inman (1952), \((\varphi_{16}+\varphi_{84})/2\), que se apartó 0.25 φ.</p>
+
+<h2 id="densidad">Densidad, porosidad y concentración</h2>
+<p>La mayoría de las arenas son sobre todo de cuarzo, con densidad cercana a 2650 kg/m³ (Soulsby, 1997, p. 31). Esa es la densidad por defecto si no se mide. Pero las arenas de playa pueden tener minerales pesados o fragmentos de conchas, y los sedimentos volcánicos, como los de algunas costas del Pacífico colombiano, pueden tener densidades distintas: conviene medirla. La densidad del agua es típicamente 1000 kg/m³ para agua dulce y 1027 kg/m³ para agua de mar (Soulsby, 1997, p. 34).</p>
+<p>Para describir la mezcla de agua y sedimento hay varias medidas, que se convierten unas en otras (Soulsby, 1997, tablas 3 y 4, p. 34):</p>
+<ul>
+  <li><strong>Concentración volumétrica</strong> \(C\): volumen de granos sobre volumen de mezcla. Es la más usada en teoría.</li>
+  <li><strong>Concentración másica</strong> \(C_M = \rho_s C\) (kg/m³ o mg/L): masa de granos sobre volumen de mezcla. Es la que se obtiene al pesar muestras filtradas.</li>
+  <li><strong>Porosidad</strong> \(\varepsilon = 1 - C\): volumen de agua sobre volumen total, en un lecho asentado.</li>
+  <li><strong>Densidad aparente</strong> \(\rho_B = \rho(1 - C) + \rho_s C\).</li>
+</ul>
+<p>La porosidad de un lecho de arena natural depende de la selección y la compactación: Soulsby (1997, tabla 5, p. 35) da valores entre 0.46 (bien seleccionado, suelto) y 0.30 (bien mezclado, compacto), con 0.40 para un lecho de selección y compactación intermedias. La porosidad importa en la ecuación de Exner (módulo 13): un volumen de arena transportada no es un volumen de lecho, porque el lecho tiene huecos. El ángulo de reposo, que aparece en los efectos de pendiente sobre el umbral, se puede tomar como 32° para propósitos generales (Soulsby, 1997, p. 35).</p>
+
+<h2 id="stokes">La ley de Stokes</h2>
+<p>En 1850, George Gabriel Stokes leyó ante la Sociedad Filosófica de Cambridge un largo trabajo sobre el efecto de la fricción interna de los fluidos en el movimiento de los péndulos. Como caso límite del movimiento oscilatorio de una esfera, obtuvo la resistencia de una esfera de radio \(a\) que se mueve con velocidad uniforme \(V\) muy lenta (Stokes, 1851, reimpreso en 1901, p. 59, ec. 126):</p>
+$$F = 6\pi\mu a V,$$
+<p>con \(\mu\) la viscosidad dinámica. Stokes notó la consecuencia que nos interesa: la resistencia crece con el radio y no con la superficie, de modo que el cociente entre resistencia y masa crece muy rápido al disminuir el tamaño, y por eso "los polvos finos permanecen casi suspendidos" en un fluido (p. 59).</p>
+<p><strong>Paso 1: el equilibrio de fuerzas.</strong> Un grano que cae en agua quieta acelera hasta que el arrastre iguala a su peso sumergido. A partir de ahí cae con velocidad constante, la velocidad de caída \(w_s\). El peso sumergido de una esfera de diámetro \(d = 2a\) es</p>
+$$W' = (\rho_s - \rho)\,g\,\frac{\pi d^3}{6}.$$
+<p><strong>Paso 2: igualar al arrastre de Stokes.</strong> Con \(F = 6\pi\mu a w_s = 3\pi\mu d\,w_s\):</p>
+$$3\pi\mu d\,w_s = (\rho_s - \rho)\,g\,\frac{\pi d^3}{6} \quad\Longrightarrow\quad w_s = \frac{(\rho_s - \rho)\,g\,d^2}{18\,\mu} = \frac{R\,g\,d^2}{18\,\nu},$$
+<p>con \(R = (\rho_s - \rho)/\rho\) y \(\nu = \mu/\rho\). Es la forma que da Stokes en el art. 43 (p. 60), escrita con el diámetro. La velocidad crece con el cuadrado del diámetro.</p>
+<p><strong>Paso 3: cuándo vale.</strong> La deducción supone que el movimiento es tan lento que la parte de la resistencia que depende del cuadrado de la velocidad es despreciable (Stokes, p. 60). En términos modernos, que el número de Reynolds del grano, \(\mathrm{Re} = w_s d/\nu\), sea menor que 1 aproximadamente (Ferguson y Church, 2004, p. 933). Para cuarzo en agua, eso ocurre para limos y arenas muy finas, por debajo de unos 0.1 mm (p. 934).</p>
+<p>Stokes aplicó su fórmula a las gotas de las nubes: con unidades en pulgadas obtuvo \(V = 6372\times1000\,a^2\) y, para una gota de una milésima de pulgada de diámetro, 1.593 pulgadas por segundo (p. 60). El primer bloque de la práctica repite su cuenta.</p>
+
+<h2 id="arrastre">Más allá de Stokes: el coeficiente de arrastre</h2>
+<p>Para granos más grandes, el flujo alrededor del grano se separa y aparece una estela. La fuerza deja de ser proporcional a la velocidad. Se escribe entonces con un coeficiente de arrastre \(C_D\):</p>
+$$F = C_D\,\frac{1}{2}\rho w_s^2\,\frac{\pi d^2}{4}.$$
+<p><strong>Paso 1: la velocidad de caída en términos de \(C_D\).</strong> Igualando al peso sumergido,</p>
+$$C_D\,\frac{1}{2}\rho w_s^2\,\frac{\pi d^2}{4} = (\rho_s - \rho)\,g\,\frac{\pi d^3}{6} \quad\Longrightarrow\quad w_s^2 = \frac{4Rgd}{3C_D}.$$
+<p><strong>Paso 2: los dos límites.</strong> Comparando con la ley de Stokes se ve que, en el régimen viscoso, \(C_D = 24/\mathrm{Re}\). En el otro extremo, para \(10^3 \lesssim \mathrm{Re} \lesssim 10^5\), \(C_D\) tiende a una constante \(C_2\): unos 0.4 para esferas lisas y alrededor de 1 para granos naturales, que no son esféricos y tienen aristas (Ferguson y Church, 2004, ec. 2, p. 933). Entonces</p>
+$$w_s = \sqrt{\frac{4Rgd}{3C_2}},$$
+<p>que crece solo con la raíz cuadrada del diámetro. Entre los dos límites, para \(1 \lesssim \mathrm{Re} \lesssim 10^3\) (aproximadamente de 0.1 a 4 mm para cuarzo en agua), hay una transición donde importan tanto la viscosidad como la inercia (Ferguson y Church, 2004, p. 933). Es justamente el rango de las arenas, y por eso hacen falta fórmulas para granos naturales.</p>
+<p><strong>Paso 3: la forma adimensional.</strong> El problema tiene una sola variable independiente adimensional. Soulsby (1997, ec. 98, p. 133) usa el tamaño de grano adimensional</p>
+$$D_* = \left[\frac{g(s-1)}{\nu^2}\right]^{1/3} d,$$
+<p>con \(s = \rho_s/\rho\), de modo que \(s - 1 = R\). Dietrich (1982, p. 1617) usa \(D_*^3\), que él escribe \(D_* = (\rho_s-\rho)gD^3/(\rho\nu^2)\), y una velocidad adimensional \(W_* = \rho w_s^3/[(\rho_s-\rho)g\nu]\). En esas variables la ley de Stokes es \(W_* = D_*^2/5832\), con \(5832 = 18^3\) (Dietrich, 1982, ec. 8). Hay que fijarse en qué definición de \(D_*\) usa cada autor.</p>
+
+<h2 id="formulas">Fórmulas para granos naturales</h2>
+<p><strong>Ferguson y Church (2004).</strong> Buscaron la expresión más simple que se reduzca a Stokes para granos pequeños y a un \(C_D\) constante para granos grandes. Si se escribe cada límite como el inverso de una velocidad, \(1/w_s = 18\nu/(Rgd^2)\) y \(1/w_s = \sqrt{3C_2/(4Rgd)}\), la función más simple con esos dos límites es su suma (Ferguson y Church, 2004, p. 934). Reordenando,</p>
+$$w_s = \frac{R\,g\,d^2}{C_1\nu + \left(0.75\,C_2\,R\,g\,d^3\right)^{1/2}},$$
+<p>(ec. 4, p. 934), con \(C_1 = 18\) y \(C_2 = 0.4\) para esferas lisas. Para granos naturales, los coeficientes son algo mayores. Con el diámetro de tamiz recomiendan \(C_1 = 18\) y \(C_2 = 1.0\) (figs. 2 y 3, p. 936); para granos muy angulosos, \(C_1 = 24\) y \(C_2 = 1.2\); y con el diámetro nominal (el de la esfera de igual volumen), \(C_1 = 20\) y \(C_2 = 1.1\), equivalentes a la fórmula de Dietrich (tabla 1, p. 935). El diámetro nominal es, en promedio, un 10 % mayor que el de tamiz (p. 937). Los dos coeficientes tienen significado físico: \(C_1\) es la constante de la ley de Stokes y \(C_2\), el coeficiente de arrastre asintótico (p. 937).</p>
+
+<p><strong>Soulsby (1997).</strong> Propone, para arenas naturales y con el diámetro de tamiz (ec. 102, p. 134),</p>
+$$w_s = \frac{\nu}{d}\left[\left(10.36^2 + 1.049\,D_*^3\right)^{1/2} - 10.36\right].$$
+<p>Soulsby la obtuvo optimizando dos coeficientes de una ley de arrastre que combina un término viscoso y uno de cuerpo romo, con datos de granos irregulares (p. 134). Después la comparó, junto con las de Gibbs et al. (1971), Hallermeier (1981) y van Rijn (1984), con 115 mediciones de velocidad de caída de arenas naturales y de granos irregulares livianos, recopiladas por Hallermeier (1981). La suya dio los mejores resultados: el 66 % de las predicciones quedó dentro del 10 % de lo medido y el 90 %, dentro del 20 % (tabla 11, p. 134). Soulsby advierte que el buen ajuste puede deberse en parte a que los coeficientes se optimizaron con esos mismos datos.</p>
+<p><strong>De dónde sale la fórmula de Soulsby.</strong> Se puede reconstruir. Supón una ley de arrastre de la forma \(C_D = A/\mathrm{Re} + B\), con \(\mathrm{Re} = w_s d/\nu\).</p>
+<p><em>Paso 1.</em> Con \(w_s^2 = 4Rgd/(3C_D)\): \(\tfrac{4}{3}Rgd = w_s^2\left(\dfrac{A\nu}{w_s d} + B\right) = \dfrac{A\nu}{d}w_s + Bw_s^2\).</p>
+<p><em>Paso 2.</em> Es una ecuación cuadrática en \(w_s\): \(Bw_s^2 + (A\nu/d)\,w_s - \tfrac{4}{3}Rgd = 0\). Su raíz positiva es</p>
+$$w_s = \frac{\nu}{d}\left[\left(\left(\frac{A}{2B}\right)^2 + \frac{4}{3B}\,\frac{Rgd^3}{\nu^2}\right)^{1/2} - \frac{A}{2B}\right] = \frac{\nu}{d}\left[\left(\left(\frac{A}{2B}\right)^2 + \frac{4}{3B}\,D_*^3\right)^{1/2} - \frac{A}{2B}\right].$$
+<p><em>Paso 3.</em> Comparando con la fórmula de Soulsby, \(A/(2B) = 10.36\) y \(4/(3B) = 1.049\). Entonces \(B = 1.27\) y \(A = 26.3\): la fórmula equivale a la ley de arrastre</p>
+$$C_D \approx \frac{26.3}{\mathrm{Re}} + 1.27.$$
+<p>Con \(D_*\) pequeño, \(w_s \approx 4Rgd^2/(3A\nu) = Rgd^2/(19.7\,\nu)\), algo más lenta que una esfera (\(C_1 = 18\)). Para granos gruesos, \(w_s \approx \sqrt{4Rgd/(3B)}\), con un coeficiente de arrastre asintótico de 1.27. Son valores muy parecidos a los coeficientes "naturales" de Ferguson y Church. Esta reconstrucción es algebra propia de este curso; Soulsby solo dice que la fórmula sale de una ley de arrastre combinada.</p>
+
+<p><strong>Dietrich (1982).</strong> Reunió datos de 14 estudios experimentales y ajustó una ecuación empírica que incluye por separado el tamaño, la densidad, la forma y la redondez (Dietrich, 1982, p. 1615). Para esferas, su ajuste es un polinomio de cuarto grado (ec. 9, p. 1618):</p>
+$$\log W_* = -3.76715 + 1.92944\,\log D_* - 0.09815\,(\log D_*)^2 - 0.00575\,(\log D_*)^3 + 0.00056\,(\log D_*)^4,$$
+<p>con su definición de \(D_*\) (la de Soulsby al cubo) y logaritmos decimales. Dietrich advierte que no debe aplicarse para \(D_* \gt 5\times10^9\), y que para \(D_* \lt 0.05\) conviene usar directamente la ley de Stokes (p. 1618). Para granos naturales, la ecuación completa añade correcciones por forma y redondez que no se reproducen aquí.</p>
+
+<div class="demo" id="demo-ws">
+  <div class="t">Velocidad de caída de un grano según cada fórmula</div>
+  <canvas width="700" height="330"></canvas>
+  <div class="ctl">
+    <label>d (mm) <input type="range" id="ws-d" min="-2" max="1" step="0.01" value="-0.7"> <span id="ws-d-v"></span></label>
+    <label>ρs (kg/m³) <input type="range" id="ws-r" min="1100" max="5000" step="10" value="2650"> <span id="ws-r-v"></span></label>
+    <label>ν (10⁻⁶ m²/s) <input type="range" id="ws-n" min="0.8" max="1.8" step="0.01" value="1.0"> <span id="ws-n-v"></span></label>
+  </div>
+  <div class="lect" id="ws-lect"></div>
+</div>
+<p class="nota">El agua dulce tiene \(\nu \approx 1.0\times10^{-6}\) m²/s a 20 °C (Ferguson y Church, 2004, p. 933); el agua de mar a 10 °C y 35 de salinidad, \(\nu \approx 1.36\times10^{-6}\) m²/s (Soulsby, 1997, ejemplo 8.1, p. 136). La gráfica usa \(\rho = 1000\) kg/m³.</p>
+
+<h2 id="forma">Forma y redondez</h2>
+<p>Los granos naturales no son esferas, y la forma reduce la velocidad de caída. Dietrich (1982) la describe con dos índices:</p>
+<ul>
+  <li><strong>El factor de forma de Corey</strong>, \(\mathrm{CSF} = c/\sqrt{ab}\), con \(a\), \(b\) y \(c\) los ejes mayor, intermedio y menor del grano (ec. 10, p. 1619). Vale 1 para una esfera y menos para granos aplanados. Para la mayoría de los sedimentos naturales, su valor medio está probablemente entre 0.5 y 0.8, y suele disminuir hacia 0.5 al disminuir el tamaño (p. 1620).</li>
+  <li><strong>La redondez de Powers</strong>, un índice visual que crece al redondearse el grano; en los ejemplos de Dietrich toma los valores 2, 3.5 y 6, este último el más redondeado (fig. 9, p. 1623).</li>
+</ul>
+<p>El efecto es grande. Para una arena gruesa típica, con redondez de Powers 3.5 y \(\mathrm{CSF} = 0.7\), la velocidad de caída es alrededor de 0.68 veces la de una esfera del mismo diámetro nominal, con contribuciones parecidas de la forma y de la redondez (Dietrich, 1982, p. 1615). Para granos finos (\(D_*\) pequeño), la reducción es menor, y para los gruesos, mayor. La redondez varía mucho menos que la forma en los granos naturales, así que en general importa menos (p. 1615). Soulsby (1997, pp. 133-134) resume la consecuencia práctica: no conviene tratar los granos de arena como esferas, y la fórmula de Gibbs et al. (1971) para esferas, muy usada en el pasado para arenas, es inapropiada para ellas.</p>
+
+<h2 id="obstaculizada">Sedimentación obstaculizada</h2>
+<p>Cuando hay muchos granos, el flujo alrededor de cada uno interactúa con el de sus vecinos, el agua desplazada tiene que subir entre ellos y el arrastre aumenta. La velocidad de caída disminuye. Richardson y Zaki (1954) midieron este efecto en sedimentación y fluidización, y lo expresaron como</p>
+$$\frac{w_{s,C}}{w_s} = \varepsilon^n = (1 - C)^n,$$
+<p>donde \(\varepsilon\) es la porosidad de la suspensión. Encontraron que, para \(\mathrm{Re} \lt 0.2\), \(n = 4.65 + 19.5\,d/D\), con \(D\) el diámetro del recipiente, y que para \(\mathrm{Re} \gt 500\), \(n = 2.39\), independiente de \(d/D\) (Richardson y Zaki, 1954, ecs. 33 y 34; p. S94 de la reimpresión de 1997). En sedimentación natural, \(d/D \to 0\) y \(n \approx 4.65\) en el régimen viscoso.</p>
+<p>Soulsby (1997, ec. 103, p. 135) incorporó el efecto en su fórmula multiplicando el término del cuerpo romo:</p>
+$$w_{s,C} = \frac{\nu}{d}\left[\left(10.36^2 + 1.049\,(1-C)^{4.7}D_*^3\right)^{1/2} - 10.36\right].$$
+<p>Para \(D_*\) pequeño el cociente tiende a \((1-C)^{4.7}\), y para \(D_*\) grande a \((1-C)^{2.35}\) (p. 136): los mismos exponentes de Richardson y Zaki, redondeados. En la práctica, el efecto solo hace falta para concentraciones mayores que 0.05, que suelen darse a pocos milímetros del lecho; por debajo, la diferencia es menor que el 20 % (Soulsby, 1997, p. 136). Para el fango la situación es distinta, porque los flóculos ocupan mucho más volumen que la arcilla que contienen (módulo 09).</p>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cv = document.querySelector('#demo-ws canvas');
+  const sd = document.getElementById('ws-d'), sr = document.getElementById('ws-r'), sn = document.getElementById('ws-n');
+  const g = 9.81, rho = 1000;
+  const stokes = (d, R, nu) => R * g * d * d / (18 * nu);
+  const fc = (d, R, nu, C1, C2) => R * g * d * d / (C1 * nu + Math.sqrt(0.75 * C2 * R * g * d * d * d));
+  const soulsby = (d, R, nu) => { const Ds = Math.cbrt(g * R / (nu * nu)) * d; return nu / d * (Math.sqrt(10.36 * 10.36 + 1.049 * Ds * Ds * Ds) - 10.36); };
+  const dietrichEsfera = (d, R, nu) => {
+    const D3 = R * g * d * d * d / (nu * nu); if (D3 < 0.05) return stokes(d, R, nu);
+    const L = Math.log10(D3);
+    const W = Math.pow(10, -3.76715 + 1.92944 * L - 0.09815 * L * L - 0.00575 * L * L * L + 0.00056 * L * L * L * L);
+    return Math.cbrt(W * R * g * nu);
+  };
+  function dibujar() {
+    const d0 = Math.pow(10, +sd.value) / 1000, rs = +sr.value, nu = +sn.value * 1e-6, R = (rs - rho) / rho;
+    document.getElementById('ws-d-v').textContent = (d0 * 1000).toPrecision(3);
+    document.getElementById('ws-r-v').textContent = rs.toFixed(0);
+    document.getElementById('ws-n-v').textContent = (+sn.value).toFixed(2);
+    const x = []; for (let i = 0; i <= 200; i++) x.push(Math.pow(10, -2 + i / 200 * 3) / 1000);
+    const mm = x.map((v) => v * 1000);
+    Curso.graf(cv, [
+      { x: mm, y: x.map((d) => stokes(d, R, nu)), nombre: 'Stokes', guiones: [4, 4] },
+      { x: mm, y: x.map((d) => dietrichEsfera(d, R, nu)), nombre: 'Dietrich, esferas' },
+      { x: mm, y: x.map((d) => fc(d, R, nu, 18, 1.0)), nombre: 'F-C, natural (tamiz)' },
+      { x: mm, y: x.map((d) => soulsby(d, R, nu)), nombre: 'Soulsby' },
+      { x: [d0 * 1000], y: [soulsby(d0, R, nu)], color: 4, puntos: 4, soloPuntos: true },
+    ], { logx: true, logy: true, xlim: [0.01, 10], ylim: [1e-5, 1], xlab: 'd (mm)', ylab: 'ws (m/s)', aspecto: 0.47 });
+    const a = stokes(d0, R, nu), b = fc(d0, R, nu, 18, 1.0), c = soulsby(d0, R, nu), e = dietrichEsfera(d0, R, nu);
+    const Ds = Math.cbrt(g * R / (nu * nu)) * d0;
+    document.getElementById('ws-lect').textContent =
+      `D* = ${Ds.toFixed(2)} · Stokes ${(a * 100).toPrecision(3)} cm/s · Dietrich (esfera) ${(e * 100).toPrecision(3)} · Ferguson-Church ${(b * 100).toPrecision(3)} · Soulsby ${(c * 100).toPrecision(3)} cm/s · Re = ws d/ν = ${(c * d0 / nu).toPrecision(3)}`;
+  }
+  [sd, sr, sn].forEach((e) => e.addEventListener('input', dibujar));
+  document.addEventListener('temacambio', dibujar);
+  window.addEventListener('resize', dibujar);
+  dibujar();
+});
+</script>
+
+<h2 id="practica">Práctica</h2>
+
+<p>Primero, la cuenta de Stokes para una gota de nube, en sus unidades (pulgadas y segundos) y en el sistema internacional.</p>
+
+<div class="py" data-titulo="la gota de nube de Stokes (1851)"><textarea>
+# Stokes (1851; reimpr. 1901, p. 60): g = 386 in/s², √(μ') = 0.116 in/s^(1/2) (μ' = viscosidad cinemática del aire),
+# σ/ρ − 1 = 1000 "para tener en cuenta la rareza del aire a la altura de la nube".
+g_in, mu_k, ratio = 386.0, 0.116**2, 1000.0
+coef = 2 / 9 * g_in * ratio / mu_k          # V = coef · a²
+print(f"V = {coef:.4g} · a²   (Stokes escribe 6372 × 1000 a²)")
+for diam in (1e-3, 1e-4):                   # pulgadas
+    a = diam / 2
+    V = coef * a**2
+    print(f"diámetro {diam:g} in = {diam*25.4*1000:6.1f} μm  ->  V = {V:.4g} in/s = {V*2.54:.4g} cm/s")
+</textarea></div>
+
+<p>El factor \(2/9\) es el mismo de \(R g d^2/(18\nu)\) escrito con el radio: \(d^2/18 = 4a^2/18 = 2a^2/9\). Para la gota de 25 μm, el resultado de Stokes es 1.59 pulgadas por segundo, unos 4 cm/s.</p>
+
+<p>Ahora la comparación de fórmulas para cuarzo en agua de mar a 10 °C, con la comprobación del ejemplo 8.1 de Soulsby (1997, p. 136): para \(d = 0.2\) mm, \(\rho_s = 2650\) kg/m³, \(\rho = 1027\) kg/m³ y \(\nu = 1.36\times10^{-6}\) m²/s, el libro obtiene \(D_* = 4.06\) y \(w_s = 0.0202\) m/s.</p>
+
+<div class="py" data-titulo="velocidad de caída: Stokes, Dietrich, Ferguson y Church, Soulsby"><textarea>
+import numpy as np
+import matplotlib.pyplot as plt
+
+g = 9.81
+def Dstar(d, R, nu):           return (g * R / nu**2)**(1/3) * d
+def ws_stokes(d, R, nu):       return R * g * d**2 / (18 * nu)
+def ws_fc(d, R, nu, C1=18, C2=1.0):
+    return R * g * d**2 / (C1 * nu + np.sqrt(0.75 * C2 * R * g * d**3))
+def ws_soulsby(d, R, nu, C=0.0):
+    Ds = Dstar(d, R, nu)
+    return nu / d * (np.sqrt(10.36**2 + 1.049 * (1 - C)**4.7 * Ds**3) - 10.36)
+def ws_dietrich_esfera(d, R, nu):
+    D3 = R * g * d**3 / nu**2                    # el D* de Dietrich
+    L = np.log10(D3)
+    W = 10**(-3.76715 + 1.92944*L - 0.09815*L**2 - 0.00575*L**3 + 0.00056*L**4)
+    return np.where(D3 < 0.05, ws_stokes(d, R, nu), np.cbrt(W * R * g * nu))
+
+# Comprobación: ejemplo 8.1 de Soulsby (1997)
+rho, rho_s, nu = 1027.0, 2650.0, 1.36e-6
+R = rho_s / rho - 1
+print(f"s = {rho_s/rho:.2f}, D* = {Dstar(0.2e-3, R, nu):.2f}, ws = {ws_soulsby(0.2e-3, R, nu):.4f} m/s  (libro: 2.58, 4.06, 0.0202)")
+
+# Comprobación: el polinomio de Dietrich para esferas se reduce a Stokes con D* pequeño
+dd = 20e-6
+print(f"d = 20 μm: Dietrich (esfera) / Stokes = {ws_dietrich_esfera(dd, R, nu) / ws_stokes(dd, R, nu):.3f}")
+
+d = np.logspace(-5, -2, 300)                     # de 10 μm a 10 mm
+plt.figure(figsize=(7.2, 4))
+plt.loglog(d*1e3, ws_stokes(d, R, nu), "--", label="Stokes")
+plt.loglog(d*1e3, ws_dietrich_esfera(d, R, nu), label="Dietrich (1982), esferas")
+plt.loglog(d*1e3, ws_fc(d, R, nu, 18, 0.4), ":", label="Ferguson-Church, esferas lisas")
+plt.loglog(d*1e3, ws_fc(d, R, nu, 18, 1.0), label="Ferguson-Church, granos naturales")
+plt.loglog(d*1e3, ws_soulsby(d, R, nu), label="Soulsby (1997)")
+plt.ylim(1e-5, 1); plt.xlabel("d (mm)"); plt.ylabel("ws (m/s)"); plt.legend(fontsize=8)
+plt.title("Cuarzo en agua de mar a 10 °C"); plt.show()
+
+print("\n d (mm)   Stokes    F-C nat.   Soulsby    Re (Soulsby)")
+for dm in (0.063, 0.125, 0.25, 0.5, 1.0, 2.0):
+    di = dm / 1000; w = ws_soulsby(di, R, nu)
+    print(f"{dm:6.3f}  {ws_stokes(di,R,nu)*100:8.3f}  {ws_fc(di,R,nu)*100:8.3f}  {w*100:8.3f} cm/s  {w*di/nu:8.2f}")
+</textarea></div>
+
+<p>Para arena fina, las fórmulas de granos naturales dan velocidades parecidas entre sí. Para 0.5 mm, la ley de Stokes ya da más del doble de la velocidad de las fórmulas para granos naturales, porque el número de Reynolds del grano es de unos 24, lejos del régimen viscoso. Para 2 mm, la sobrestima más de diez veces.</p>
+
+<div class="quiz">
+  <div class="q">Una muestra tiene φ50 = 3. ¿Cuál es su diámetro mediano?</div>
+  <button data-fb="Eso sería φ = −3: los φ positivos son granos menores que 1 mm.">8 mm</button>
+  <button data-ok data-fb="d = 2^(−3) mm = 0.125 mm: el límite entre arena fina y muy fina.">0.125 mm</button>
+  <button data-fb="φ es un logaritmo en base 2, no en base 10.">0.001 mm</button>
+</div>
+
+<div class="quiz">
+  <div class="q">En el régimen de Stokes, si el diámetro de un grano se reduce a la mitad, su velocidad de caída…</div>
+  <button data-fb="En el régimen inercial sería un factor 1/√2; en el de Stokes la dependencia es más fuerte.">se reduce a 1/√2</button>
+  <button data-fb="La velocidad de Stokes depende del cuadrado del diámetro.">se reduce a la mitad</button>
+  <button data-ok data-fb="ws ∝ d²: a la mitad del diámetro, un cuarto de la velocidad.">se reduce a la cuarta parte</button>
+</div>
+
+<div class="quiz">
+  <div class="q">¿Por qué la fórmula de Gibbs et al. (1971) no es adecuada para arenas naturales?</div>
+  <button data-ok data-fb="Se dedujo para esferas, y los granos naturales caen más despacio por su forma y sus aristas (Soulsby, 1997, p. 134).">Porque se dedujo para esferas</button>
+  <button data-fb="Usa unidades cgs, pero eso no es un error físico.">Porque usa unidades cgs</button>
+  <button data-fb="Incluye la viscosidad; el problema es otro.">Porque no incluye la viscosidad</button>
+</div>
+
+<div class="quiz">
+  <div class="q">Un lecho de arena tiene porosidad 0.40. ¿Cuál es la concentración volumétrica de sedimento en el lecho?</div>
+  <button data-fb="Esa es la porosidad, la fracción de agua.">0.40</button>
+  <button data-ok data-fb="C = 1 − ε = 0.60: el 60 % del volumen del lecho son granos.">0.60</button>
+  <button data-fb="La concentración volumétrica no depende de la densidad del grano.">0.60 × 2650 kg/m³</button>
+</div>
+
+<div class="ej"><span class="t">Ejercicio 1 · ¿Cuánto tarda en caer?</span>
+<p>En un estuario de 8 m de profundidad, con agua de mar a 10 °C (\(\nu = 1.36\times10^{-6}\) m²/s, \(\rho = 1027\) kg/m³), ¿cuánto tarda en llegar al fondo, desde la superficie y en agua quieta, un grano de cuarzo de 4 μm (limo fino), uno de 63 μm (límite entre limo y arena) y uno de 0.25 mm? Usa la fórmula de Soulsby. ¿Qué te dice el resultado sobre la posibilidad de que el limo fino se deposite durante una estoa de marea de una hora?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 1"><textarea>
+h = 8.0
+for dm in (0.004, 0.063, 0.25):
+    di = dm / 1000; w = ws_soulsby(di, R, nu)
+    t = h / w
+    print(f"d = {dm*1000:5.0f} μm: ws = {w*1000:8.4f} mm/s,  tiempo de caída {t/3600:9.2f} h  ({t/86400:6.2f} días)")
+</textarea></div>
+<p>El grano de 0.25 mm cae los 8 m en unos 5 minutos; el de 63 μm, en aproximadamente una hora; el de 4 μm, en unos 10 días. Un limo fino aislado no tiene tiempo de depositarse en una estoa: en la práctica, el limo y la arcilla se depositan porque forman flóculos, que caen mucho más rápido que las partículas sueltas. Es el tema del módulo 09.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Diámetro de tamiz y diámetro nominal</span>
+<p>Ferguson y Church (2004) recomiendan \(C_1 = 18\), \(C_2 = 1.0\) con el diámetro de tamiz y \(C_1 = 20\), \(C_2 = 1.1\) con el diámetro nominal, que en promedio es un 10 % mayor. Comprueba que las dos versiones dan velocidades de caída parecidas para el mismo grano, entre 0.1 y 2 mm.</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución 2"><textarea>
+for dm in (0.1, 0.25, 0.5, 1.0, 2.0):
+    ds = dm / 1000
+    w1 = ws_fc(ds, R, nu, 18, 1.0)
+    w2 = ws_fc(1.1 * ds, R, nu, 20, 1.1)
+    print(f"d_tamiz = {dm:4.2f} mm:  tamiz {w1*100:6.3f} cm/s   nominal {w2*100:6.3f} cm/s   diferencia {100*(w2/w1-1):+5.1f} %")
+</textarea></div>
+<p>Las diferencias son de unos pocos por ciento. Lo importante es no mezclar: usar los coeficientes del diámetro nominal con un diámetro de tamiz subestima la velocidad.</p>
+</details></div>
+
+<h2 id="problemas">Problemas</h2>
+
+<div class="ej"><span class="t">Problema 1 · Los límites de la fórmula de Ferguson y Church</span>
+<p>Demuestra que la ecuación de Ferguson y Church se reduce a la ley de Stokes cuando \(d \to 0\) y a \(w_s = \sqrt{4Rgd/(3C_2)}\) cuando \(d \to \infty\). ¿Para qué diámetro son iguales los dos términos del denominador, con cuarzo en agua a 20 °C y los coeficientes naturales? ¿Qué número de Reynolds tiene ese grano?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(d \to 0\), \(\sqrt{0.75C_2Rgd^3} \ll C_1\nu\) y queda \(w_s = Rgd^2/(C_1\nu)\), la ley de Stokes si \(C_1 = 18\). Con \(d \to \infty\) domina la raíz: \(w_s = Rgd^2/\sqrt{0.75C_2Rgd^3} = \sqrt{Rgd/(0.75C_2)} = \sqrt{4Rgd/(3C_2)}\). Los términos son iguales cuando \(C_1\nu = \sqrt{0.75C_2Rgd^3}\), es decir, \(d = \left[C_1^2\nu^2/(0.75C_2Rg)\right]^{1/3}\). Con \(C_1 = 18\), \(C_2 = 1\), \(R = 1.65\) y \(\nu = 10^{-6}\) m²/s, \(d \approx 0.30\) mm. Ahí \(w_s\) es la mitad de la velocidad de Stokes, unos 4 cm/s, y \(\mathrm{Re} \approx 12\): el centro de la transición.</p>
+<div class="py" data-titulo="solución, problema 1"><textarea>
+C1, C2, Rq, nuq = 18, 1.0, 1.65, 1.0e-6
+dc = (C1**2 * nuq**2 / (0.75 * C2 * Rq * g))**(1/3)
+w = ws_fc(dc, Rq, nuq, C1, C2)
+print(f"d = {dc*1e3:.3f} mm, ws = {w*100:.2f} cm/s, Stokes = {ws_stokes(dc, Rq, nuq)*100:.2f} cm/s, Re = {w*dc/nuq:.1f}")
+</textarea></div>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Una arena volcánica</span>
+<p>Una arena de playa con granos de 0.3 mm tiene una densidad de 2900 kg/m³ por su contenido de minerales máficos. ¿En qué porcentaje cambia su velocidad de caída respecto de un cuarzo del mismo tamaño, en agua de mar a 10 °C? ¿Y su parámetro de Shields para un mismo esfuerzo en el fondo? ¿Cuál de los dos efectos es mayor y por qué?</p>
+<details><summary>Ver solución</summary>
+<div class="py" data-titulo="solución, problema 2"><textarea>
+d3 = 0.3e-3
+Rq_, Rv_ = 2650/1027 - 1, 2900/1027 - 1
+wq, wv = ws_soulsby(d3, Rq_, nu), ws_soulsby(d3, Rv_, nu)
+print(f"R cuarzo = {Rq_:.3f}, R volcánica = {Rv_:.3f}")
+print(f"ws: cuarzo {wq*100:.2f} cm/s, volcánica {wv*100:.2f} cm/s ({100*(wv/wq-1):+.1f} %)")
+print(f"θ volcánica / θ cuarzo = {Rq_/Rv_:.3f}  ({100*(Rq_/Rv_-1):+.1f} %)")
+</textarea></div>
+<p>El parámetro de Shields es inversamente proporcional a \(R\), que pasa de 1.58 a 1.82: \(\theta\) baja un 13 %. La velocidad de caída sube algo menos, porque en la transición depende de \(R\) con un exponente entre 1/2 (régimen inercial) y 1 (Stokes). Ambos efectos van en el mismo sentido: la arena pesada es más difícil de levantar y de mantener en suspensión, y por eso los minerales pesados se concentran en ciertas partes de la playa.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Momentos y parámetros gráficos en una distribución normal</span>
+<p>Para una distribución exactamente normal en \(\varphi\), con media \(\mu\) y desviación \(\sigma\), calcula \(M_z\), \(\sigma_I\), \(Sk_I\) y \(K_G\) a partir de los percentiles teóricos. ¿Reproducen \(\mu\), \(\sigma\), 0 y 1? Usa que \(\varphi_{16} \approx \mu - \sigma\), \(\varphi_5 \approx \mu - 1.645\sigma\) y \(\varphi_{25} \approx \mu - 0.674\sigma\).</p>
+<details><summary>Ver solución</summary>
+<p>\(M_z = [(\mu-\sigma) + \mu + (\mu+\sigma)]/3 = \mu\). \(\sigma_I = 2\sigma/4 + 3.29\sigma/6.6 = 0.5\sigma + 0.498\sigma \approx \sigma\). Por simetría, \(Sk_I = 0\). \(K_G = 3.29\sigma/(2.44\times1.349\sigma) = 3.29/3.29 \approx 1.00\). Los coeficientes 4, 6.6 y 2.44 están elegidos justamente para eso; Folk y Ward (1957, p. 13) dicen que el intervalo entre los percentiles 5 y 95 abarca 3.3 desviaciones estándar, y que el intervalo 5-95 es 2.44 veces el intercuartílico (p. 14).</p>
+</details></div>
+
+<h2 id="fuentes">Fuentes del módulo</h2>
+<ul class="refs">
+  <li>Alcántara-Carrió, J., Cabrera, L., Alonso, I., Alejo, I., Rey, S. y Gago, L. (2001). Parámetros granulométricos: comparación entre el método gráfico y el método de los momentos. <em>Geotemas</em> 3(1), 33-37.</li>
+  <li>Blott, S. J. y Pye, K. (2001). GRADISTAT: a grain size distribution and statistics package for the analysis of unconsolidated sediments. <em>Earth Surface Processes and Landforms</em> 26, 1237-1248.</li>
+  <li>Dietrich, W. E. (1982). Settling velocity of natural particles. <em>Water Resources Research</em> 18(6), 1615-1626.</li>
+  <li>Ferguson, R. I. y Church, M. (2004). A simple universal equation for grain settling velocity. <em>Journal of Sedimentary Research</em> 74(6), 933-937.</li>
+  <li>Folk, R. L. y Ward, W. C. (1957). Brazos River bar: a study in the significance of grain size parameters. <em>Journal of Sedimentary Petrology</em> 27(1), 3-26.</li>
+  <li>Krumbein, W. C. (1934). Size frequency distributions of sediments. <em>Journal of Sedimentary Petrology</em> 4(2), 65-77.</li>
+  <li>Richardson, J. F. y Zaki, W. N. (1954). Sedimentation and fluidisation: part I. <em>Transactions of the Institution of Chemical Engineers</em> 32, 35-53. Reimpreso en <em>Chemical Engineering Research and Design</em> 75 (suplemento), S82-S100 (1997); se cita la paginación de la reimpresión.</li>
+  <li>Soulsby, R. (1997). <em>Dynamics of Marine Sands</em>. Thomas Telford, Londres.</li>
+  <li>Stokes, G. G. (1851). On the effect of the internal friction of fluids on the motion of pendulums. <em>Transactions of the Cambridge Philosophical Society</em> 9, p. [8] y siguientes. Reimpreso en <em>Mathematical and Physical Papers</em>, vol. III, Cambridge University Press (1901); se cita la paginación de la reimpresión.</li>
+  <li>Wentworth, C. K. (1922). A scale of grade and class terms for clastic sediments. <em>Journal of Geology</em> 30(5), 377-392.</li>
+</ul>
+<p class="nota">En Alcántara-Carrió et al. (2001), la página impresa es la del PDF + 32. Citados por otras fuentes, sin consulta directa: Udden (1914), Inman (1952), Gibbs et al. (1971), Hallermeier (1981), van Rijn (1984) y Corey (1949).</p>
+
+<div class="pie-mod"><a href="m00-historia.html">← 00 · Una historia del transporte de sedimentos</a><a href="m02-capa-limite.html">02 · La capa límite turbulenta →</a></div>
+</main>
+</div>
+</body>
+</html>
