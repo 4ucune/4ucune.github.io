@@ -140,7 +140,7 @@ plt.legend(fontsize=8); plt.title("coherencia entre x y su copia retrasada con r
 plt.show()
 </textarea></div>
 
-<p>El retraso no reduce la coherencia: \(|H| = 1\) en todas las frecuencias. Lo que la reduce es el ruido, y lo hace donde la señal es débil comparada con él.</p>
+<p>Un retraso puro no reduce la coherencia verdadera: \(|H| = 1\) en todas las frecuencias. Lo que la reduce es el ruido, y lo hace donde la señal es débil comparada con él. La coherencia <em>estimada</em> sí baja si el retraso no es pequeño frente a la longitud de los segmentos. Aquí son 7 pasos frente a 256 y no se nota; la sección <a href="#incertidumbre">Sesgo de la coherencia y error de la fase</a> calcula cuándo importa.</p>
 
 <h2 id="significancia">¿Es significativa?</h2>
 
@@ -184,7 +184,7 @@ print(f"desviación estándar de la fase con γ² = 0.6: {np.degrees(sd):.1f}° 
 
 <p>Los percentiles de la simulación coinciden con la fórmula en todos los casos, como en la tabla de Thompson. Con Welch, el número correcto de realizaciones independientes es \(18K/19\), no \(K\): los segmentos traslapados no son del todo independientes. La diferencia es pequeña, pero usar \(K\) haría el nivel un poco más bajo y declararía significativas coherencias que no lo son.</p>
 
-<p>Para la fase, Gille (clase 16) cita la aproximación de Bendat y Piersol para su desviación estándar, en radianes:</p>
+<p>Para la fase, la desviación estándar aproximada, en radianes, es (Bendat y Piersol, 2010, ec. 9.91, p. 310; la usa también Gille, clase 16):</p>
 
 $$ \sigma_\phi \approx \sqrt{\frac{1-\gamma^2}{2\,n_d\,\gamma^2}} , $$
 
@@ -199,7 +199,7 @@ $$ \sigma_\phi \approx \sqrt{\frac{1-\gamma^2}{2\,n_d\,\gamma^2}} , $$
 
 <h2 id="incertidumbre">Sesgo de la coherencia y error de la fase</h2>
 
-<p>El umbral de significancia responde si hay relación, no con qué precisión se conocen la coherencia y la fase. Con \(K\) realizaciones independientes hay tres resultados útiles. Primero, la coherencia estimada está sesgada hacia arriba: si la verdadera es cero, su media es exactamente \(1/K\), y en general</p>
+<p>El umbral de significancia responde si hay relación, no con qué precisión se conocen la coherencia y la fase. Con \(K\) realizaciones independientes hay tres resultados útiles. Primero, la coherencia estimada está sesgada hacia arriba: si la verdadera es cero, su media es exactamente \(1/K\), y en general (Bendat y Piersol, 2010, ec. 9.75, p. 305)</p>
 
 $$E[\hat\gamma^2]\approx\gamma^2+\frac{(1-\gamma^2)^2}{K}.$$
 
@@ -207,22 +207,51 @@ $$E[\hat\gamma^2]\approx\gamma^2+\frac{(1-\gamma^2)^2}{K}.$$
 
 $$\sigma_\phi\approx\frac{\sigma_{|H|}}{|H|}\approx\sqrt{\frac{1-\gamma^2}{2K\gamma^2}}\ \text{ rad}.$$
 
-<p>Tercero, de ahí sale el error de un retraso, \(\sigma_\tau=\sigma_\phi/(2\pi f)\). Una fase con error de 10° da un retraso preciso en frecuencias altas e inútil en las bajas.</p>
+<p>Son las ecs. 9.90 y 9.91 de Bendat y Piersol (2010, pp. 309-310), que advierten que la igualdad entre los dos errores vale mientras sean menores de un 20 %. La propia coherencia tiene un error aleatorio (ec. 9.82, p. 306),</p>
+
+$$\sigma_{\hat\gamma^2}\approx\sqrt{\frac{2\gamma^2}{K}}\,(1-\gamma^2),$$
+
+<p>que se anula cuando \(\gamma^2\to1\): una coherencia alta se conoce mejor que los espectros con los que se calcula. Con \(\gamma^2=0.5\) y 100 promedios, el intervalo del 95 % va de 0.4 a 0.6 (ejemplo 9.3, p. 308).</p>
+
+<p>Tercero, del error de la fase sale el de un retraso, \(\sigma_\tau=\sigma_\phi/(2\pi f)\). Una fase con error de 10° da un retraso preciso en frecuencias altas e inútil en las bajas.</p>
 
 <div class="py" data-titulo="error de la fase: fórmula y simulación"><textarea>
 import numpy as np
 rng = np.random.default_rng(19); g_ = lambda *s: (rng.normal(size=s) + 1j * rng.normal(size=s)) / np.sqrt(2)
-print("  γ²     K     media de γ² estimada (fórmula)    σ de la fase: simulada   fórmula    error relativo de la ganancia")
+print("  γ²     K     media de γ² estimada (fórmula)    σ de la fase: simulada   fórmula    error relativo de la ganancia    σ de γ²: simulada (fórmula)")
 for c2 in (0.0, 0.3, 0.6, 0.9):
     for Kc in (8, 32):
         x1 = g_(20000, Kc); x2 = np.exp(1j * 0.7) * (np.sqrt(c2) * x1 + np.sqrt(1 - c2) * g_(20000, Kc))
         s12 = (np.conj(x1) * x2).mean(1); s11, s22 = (np.abs(x1)**2).mean(1), (np.abs(x2)**2).mean(1); coh = np.abs(s12)**2 / s11 / s22
         t = f"  {c2:.1f}   {Kc:3d}        {coh.mean():.3f}  ({c2 + (1 - c2)**2 / Kc:.3f})"
-        if c2: fa = np.angle(s12 * np.exp(-0.7j)); ga = np.abs(s12 / s11) / np.sqrt(c2); sf = np.sqrt((1 - c2) / (2 * Kc * c2)); t += f"                 {np.degrees(fa.std()):5.1f}°         {np.degrees(sf):5.1f}°        {ga.std():.2f}"
+        if c2: fa = np.angle(s12 * np.exp(-0.7j)); ga = np.abs(s12 / s11) / np.sqrt(c2); sf = np.sqrt((1 - c2) / (2 * Kc * c2)); t += f"                 {np.degrees(fa.std()):5.1f}°         {np.degrees(sf):5.1f}°        {ga.std():.2f}                       {coh.std():.3f}  ({np.sqrt(2 * c2 / Kc) * (1 - c2):.3f})"
         print(t)
 </textarea></div>
 
 <p>Las fórmulas funcionan bien salvo con coherencia baja y pocos promedios, donde la fase simulada es más incierta que la prevista. Con \(\gamma^2=0.3\) y 8 promedios, la relación puede ser estadísticamente significativa o no, pero su fase tiene un error de unos 27°. La primera línea explica una trampa habitual: con 8 promedios, dos series sin relación muestran una coherencia al cuadrado media de 0.125.</p>
+
+<h3>Un retraso largo también sesga</h3>
+
+<p>Si \(x_2\) es \(x_1\) retrasada un tiempo \(\tau\), dos segmentos simultáneos de longitud \(T\) solo comparten una parte \(T-\tau\) de la señal. Lo demás es, a efectos del promedio, ruido. Sin ventana, el espectro cruzado y la ganancia se reducen por el factor \(1-\tau/T\), y la coherencia por su cuadrado (Bendat y Piersol, 2010, ec. 9.65, p. 301):</p>
+
+$$E[\hat\gamma^2]\approx\left(1-\frac{\tau}{T}\right)^2\gamma^2.$$
+
+<p>Con una ventana \(w\), el factor es la autocorrelación de la ventana en ese desfase, \(\rho_w(\tau)=\sum w(t)\,w(t+\tau)/\sum w(t)^2\), también al cuadrado. El remedio es alinear las series antes de calcular: se busca el retraso con la covarianza cruzada, se desplaza una de ellas y se suma después \(-2\pi f\tau\) a la fase.</p>
+
+<div class="py" data-titulo="coherencia perdida por un retraso, y cómo se recupera"><textarea>
+import numpy as np
+from scipy import signal as sg
+rng = np.random.default_rng(37); T_s = 256; n_t = T_s * 600; s0 = rng.normal(size=n_t + T_s)
+print("τ/T      sin ventana: γ² estimada (teoría)      Hann: γ² estimada (teoría)      Hann, tras alinear   (verdadera: 0.8)")
+for tau in (0, 16, 64, 128):
+    x1 = s0[T_s:]; x2 = s0[T_s - tau:n_t + T_s - tau] + 0.5 * rng.normal(size=n_t); t = f"{tau / T_s:5.3f}"        # x2(t) = x1(t − τ) + ruido
+    for v in ("boxcar", "hann"):
+        w = sg.get_window(v, T_s); rho = np.sum(w[tau:] * w[:T_s - tau]) / np.sum(w**2)
+        c = sg.coherence(x1, x2, window=v, nperseg=T_s)[1][2:-2].mean(); t += f"            {c:.3f}  ({0.8 * rho**2:.3f})       "
+    c = sg.coherence(x1[:n_t - tau], x2[tau:], window="hann", nperseg=T_s)[1][2:-2].mean(); print(t + f"            {c:.3f}")
+</textarea></div>
+
+<p>Con un retraso de un cuarto del segmento, la coherencia cae de 0.80 a 0.45 sin ventana y a 0.35 con Hann. Con medio segmento, y la ventana de Hann, casi desaparece, aunque las dos series sigan igual de relacionadas. Al alinearlas se recupera 0.80. Conviene revisarlo siempre que una señal tarde en llegar de un sitio a otro: una onda atrapada a la costa entre dos mareógrafos lejanos, o el efecto de una crecida aguas abajo.</p>
 
 <h2 id="transferencia">Función de transferencia</h2>
 
@@ -233,7 +262,8 @@ $$ H_{12}(f_k) = \frac{G_{12}(f_k)}{G_{11}(f_k)} = |H_{12}|\,e^{-i\phi_{12}}, \q
 <p>La ganancia \(|H|\) se comporta como un coeficiente de regresión espectral en cada frecuencia (p. 512): es el análogo de la pendiente \(b = \overline{x_1 x_2}/\overline{x_1^2}\) de una regresión lineal, como subraya Gille (SIOC 221A, clase 17). Y como en la regresión, importa cuál variable es la "entrada":</p>
 <ul>
   <li>Si el ruido está en la <strong>salida</strong>, \(G_{12}\) no cambia (el ruido no está correlacionado con la entrada) y \(G_{11}\) tampoco: el estimador no tiene sesgo, solo se vuelve más ruidoso donde la coherencia es baja.</li>
-  <li>Si el ruido está en la <strong>entrada medida</strong>, \(G_{11}\) crece a \(G_{11} + G_{nn}\) mientras \(G_{12}\) no cambia: la ganancia se subestima por el factor \(G_{11}/(G_{11}+G_{nn})\). Es la misma dilución de la pendiente que ocurre en una regresión con error en la variable independiente.</li>
+  <li>Si el ruido está en la <strong>entrada medida</strong>, \(G_{11}\) crece a \(G_{11} + G_{nn}\) mientras \(G_{12}\) no cambia: la ganancia se subestima por el factor \(G_{11}/(G_{11}+G_{nn})\). Es la misma dilución de la pendiente que ocurre en una regresión con error en la variable independiente. Con un ruido del 10 % de la entrada, la ganancia baja un 9 % (Bendat y Piersol, 2010, ecs. 9.66-9.69, p. 302).</li>
+  <li>Si hay <strong>otra entrada</strong> correlacionada con la medida y no se incluye, la ganancia también queda sesgada (p. 302). Es el caso de la sección <a href="#multiple">Dos causas a la vez</a>.</li>
 </ul>
 
 <div class="py" data-titulo="función de transferencia: ruido en la salida o en la entrada"><textarea>
@@ -266,7 +296,7 @@ k = 60
 print(f"en f = {f[k]:.3f}: |H| exacta {abs(H_real[k]):.3f} · ruido en la salida {abs(H_sal[k]):.3f} · ruido en la entrada {abs(H_ent[k]):.3f}")
 </textarea></div>
 
-<p>Cuando la salida depende de varias entradas correlacionadas entre sí, la coherencia ordinaria con cada una por separado no basta: la suma de las coherencias puede superar 1. Thomson y Emery (secc. 5.6.7.1, siguiendo a Bendat y Piersol) presentan el análisis espectral de <strong>entradas múltiples</strong>, con coherencias múltiples y parciales. Lo usaron Cartwright (1968), Groves y Hannan (1968) y Wunsch (1972) para explicar el nivel del mar con la presión atmosférica y el viento. Por ejemplo, en la tabla 5.10 del libro (Aberdeen, según Cartwright), la varianza residual del nivel del mar baja de 181 a 38 cm² en la banda de 0 a 0.5 cpd al incluir la presión y sus derivadas espaciales.</p>
+<p>Cuando la salida depende de varias entradas correlacionadas entre sí, la coherencia ordinaria con cada una por separado no basta: la suma de las coherencias puede superar 1 (Bendat y Piersol, 2010, p. 212). Thomson y Emery (secc. 5.6.7.1, siguiendo a Bendat y Piersol) presentan el análisis espectral de <strong>entradas múltiples</strong>, con coherencias múltiples y parciales. Lo usaron Cartwright (1968), Groves y Hannan (1968) y Wunsch (1972) para explicar el nivel del mar con la presión atmosférica y el viento. Por ejemplo, en la tabla 5.10 del libro (Aberdeen, según Cartwright), la varianza residual del nivel del mar baja de 181 a 38 cm² en la banda de 0 a 0.5 cpd al incluir la presión y sus derivadas espaciales.</p>
 
 <h2 id="barometro">Nivel del mar y presión atmosférica</h2>
 
@@ -347,7 +377,11 @@ plt.tight_layout(); plt.show()
 
 $$\begin{pmatrix}S_{11}&S_{12}\\S_{21}&S_{22}\end{pmatrix}\begin{pmatrix}H_1\\H_2\end{pmatrix}=\begin{pmatrix}S_{1y}\\S_{2y}\end{pmatrix}, \qquad \gamma^2_{y\cdot12}=\frac{H_1^*S_{1y}+H_2^*S_{2y}}{S_{yy}}.$$
 
-<p>\(\gamma^2_{y\cdot12}\) es la <strong>coherencia múltiple</strong>. La <strong>parcial</strong> mide lo que añade una entrada después de descontar la otra: \(\gamma^2_{y1\cdot2}=(\gamma^2_{y\cdot12}-\gamma^2_{y2})/(1-\gamma^2_{y2})\). Si las dos entradas son muy coherentes entre sí, la matriz está casi singular y las \(H\) individuales quedan mal determinadas, aunque la predicción conjunta sea buena. Es la colinealidad del módulo 05.</p>
+<p>\(\gamma^2_{y\cdot12}\) es la <strong>coherencia múltiple</strong>, la parte del espectro de salida que explican las dos entradas juntas (Bendat y Piersol, 2010, ec. 7.35, p. 212). La <strong>parcial</strong> mide lo que añade una entrada después de descontar la otra: \(\gamma^2_{y1\cdot2}=(\gamma^2_{y\cdot12}-\gamma^2_{y2})/(1-\gamma^2_{y2})\). Si las dos entradas son muy coherentes entre sí, la matriz está casi singular y las \(H\) individuales quedan mal determinadas, aunque la predicción conjunta sea buena. Es la colinealidad del módulo 05.</p>
+
+<p class="nota"><strong>Dos definiciones de la coherencia parcial.</strong> La de arriba quita la otra entrada tanto de \(X_1\) como de la salida, y da la fracción de lo que <em>quedaba por explicar</em>. Bendat y Piersol la usaron en ediciones anteriores. En la cuarta (2010, ecs. 7.66 y 7.69, pp. 219-220) quitan la otra entrada solo de \(X_1\), y dan la fracción del espectro <em>total</em> de la salida: \(\gamma^2_{y\cdot12}-\gamma^2_{y2}\). Con la segunda, las contribuciones se suman, pero dependen del orden en que se quitan las entradas. Al dar una coherencia parcial hay que decir cuál es.</p>
+
+<p>Las fórmulas de error anteriores sirven también aquí, con un promedio menos por cada entrada descontada (sec. 9.3, p. 313).</p>
 
 <div class="py" data-titulo="separar la presión y el viento"><textarea>
 import numpy as np
@@ -358,12 +392,12 @@ op = dict(fs=24.0, nperseg=24 * 40); sp_ = lambda a, b: csd(a, b, **op)[1]; ff_ 
 S11, S22, Syy, S12, S1y, S2y = sp_(pres, pres), sp_(vien, vien), sp_(niv, niv).real, sp_(pres, vien), sp_(pres, niv), sp_(vien, niv); det = S11 * S22 - np.abs(S12)**2
 H1 = (S22 * S1y - S12 * S2y) / det; H2 = (S11 * S2y - np.conj(S12) * S1y) / det; g1y, g2y, g12 = np.abs(S1y)**2 / (S11 * Syy).real, np.abs(S2y)**2 / (S22 * Syy).real, np.abs(S12)**2 / (S11 * S22).real
 mult = ((np.conj(H1) * S1y + np.conj(H2) * S2y) / Syy).real; par1 = (mult - g2y) / (1 - g2y); par2 = (mult - g1y) / (1 - g1y)
-print("periodo (d)   coh. presión–viento   nivel–presión  nivel–viento   múltiple   parcial presión, viento    |H1| simple   |H1| conjunta (verdadera: 1)")
+print("periodo (d)   coh. presión–viento   nivel–presión  nivel–viento   múltiple   parcial presión, viento    aporte del viento al total    |H1| simple   |H1| conjunta (verdadera: 1)")
 for a, b in [(0.05, 0.15), (0.15, 0.4), (0.4, 1.0), (1.0, 3.0)]:
-    m = (ff_ &gt;= a) &amp; (ff_ &lt; b); q = lambda z: np.mean(z[m]); print(f" {1 / b:4.1f}–{1 / a:4.1f}          {q(g12):.2f}                {q(g1y):.2f}           {q(g2y):.2f}          {q(mult):.2f}          {q(par1):.2f}      {q(par2):.2f}             {np.abs(q(S1y / S11)):.2f}            {np.abs(q(H1)):.2f}")
+    m = (ff_ &gt;= a) &amp; (ff_ &lt; b); q = lambda z: np.mean(z[m]); print(f" {1 / b:4.1f}–{1 / a:4.1f}          {q(g12):.2f}                {q(g1y):.2f}           {q(g2y):.2f}          {q(mult):.2f}          {q(par1):.2f}      {q(par2):.2f}                  {q(mult - g1y):.2f}                 {np.abs(q(S1y / S11)):.2f}            {np.abs(q(H1)):.2f}")
 </textarea></div>
 
-<p>La regresión simple atribuye a la presión una respuesta de 1.48 en los periodos largos, cuando la verdadera es 1. El exceso es la respuesta al viento, que llega correlacionado. El sistema de dos entradas recupera 1 en todas las bandas. La coherencia parcial del viento cae de 0.85 a 0.09 al pasar de periodos largos a cortos, aunque la coherencia simple con el nivel siga en 0.46: en los periodos cortos el viento parecía importar solo por su relación con la presión. Esta es una razón frecuente por la que un nivel del mar medido "no responde" exactamente como un barómetro invertido.</p>
+<p>La regresión simple atribuye a la presión una respuesta de 1.48 en los periodos largos, cuando la verdadera es 1. El exceso es la respuesta al viento, que llega correlacionado. El sistema de dos entradas recupera 1 en todas las bandas. La coherencia parcial del viento cae de 0.85 a 0.09 al pasar de periodos largos a cortos, aunque la coherencia simple con el nivel siga en 0.46: en los periodos cortos el viento parecía importar solo por su relación con la presión. La columna del aporte al total da la otra medida: en los periodos largos, el viento explica el 85 % de lo que la presión deja sin explicar, pero eso es solo el 6 % del espectro del nivel. Esta es una razón frecuente por la que un nivel del mar medido "no responde" exactamente como un barómetro invertido.</p>
 
 <h2 id="rotatorio">Espectro rotatorio</h2>
 
