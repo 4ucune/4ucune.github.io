@@ -203,7 +203,7 @@ print(f"varianza en r = 0: {var0:.2f} (señal {A} + ruido {ruido})")
 
 $$-2\ln p(\mathbf d|L,\sigma,\sigma_r)=\mathbf d^T\mathbf C^{-1}\mathbf d+\ln\det\mathbf C+N\ln2\pi, \qquad \mathbf C=\sigma^2\boldsymbol\rho(L)+\sigma_r^2\mathbf I.$$
 
-<p>El primer término premia el ajuste. El segundo castiga las covarianzas demasiado flexibles, que asignan probabilidad a casi cualquier conjunto de datos. El equilibrio aparece sin añadir una penalización. En la literatura de aprendizaje automático este mismo cálculo se llama <em>proceso gaussiano</em>, y \(L,\sigma,\sigma_r\) son sus hiperparámetros.</p>
+<p>El primer término premia el ajuste. El segundo castiga las covarianzas demasiado flexibles, que asignan probabilidad a casi cualquier conjunto de datos. El equilibrio aparece sin añadir una penalización. En la literatura de aprendizaje automático este mismo cálculo se llama <em>proceso gaussiano</em>, y \(L,\sigma,\sigma_r\) son sus hiperparámetros (Rasmussen y Williams, 2006, ec. 2.30 y secc. 5.4.1). Un cuidado: la verosimilitud puede tener varios máximos, cada uno con una interpretación distinta de los datos, por ejemplo una escala corta con poco ruido o una larga con mucho (ídem, p. 115 y fig. 5.5). El bloque recorre una malla de valores para no quedarse en uno cualquiera.</p>
 
 <div class="py" data-titulo="escala de correlación por máxima verosimilitud"><textarea>
 import numpy as np

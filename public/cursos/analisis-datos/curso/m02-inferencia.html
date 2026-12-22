@@ -238,7 +238,7 @@ for ruido in [0.0, 0.5, 1.0]:
 
 <p>Las fórmulas de error existen para la media, la correlación y poco más. Para una mediana, un percentil o un cociente de varianzas hace falta otro camino. El <strong>bootstrap</strong> usa los propios datos como población: se sortean \(N\) valores <em>con reemplazo</em>, se calcula el estadístico, y se repite muchas veces. La dispersión de esos valores estima el error (Thomson y Emery, 2014, secc. 3.19).</p>
 
-<p>Funciona porque la distribución empírica \(\hat F\) tiende a la verdadera \(F\), y con ella la distribución de \(\hat\theta^*-\hat\theta\) tiende a la de \(\hat\theta-\theta\). El razonamiento da dos advertencias. Primera: supone datos independientes. Sortear valores sueltos destruye la autocorrelación, y el error sale tan optimista como el de \(\sigma/\sqrt N\). La solución es sortear <strong>bloques</strong> contiguos, más largos que la escala de decorrelación (módulo 03). Segunda: no puede inventar información que no está en la muestra, y falla con el máximo.</p>
+<p>Funciona porque la distribución empírica \(\hat F\) tiende a la verdadera \(F\), y con ella la distribución de \(\hat\theta^*-\hat\theta\) tiende a la de \(\hat\theta-\theta\). El razonamiento da dos advertencias. Primera: supone datos independientes. Sortear valores sueltos destruye la autocorrelación, y el error sale tan optimista como el de \(\sigma/\sqrt N\). La solución es sortear <strong>bloques</strong> contiguos, más largos que la escala de decorrelación (módulo 03; Efron y Tibshirani, 1993, secc. 8.6). Segunda: no puede inventar información que no está en la muestra, y falla con el máximo (ídem, p. 81).</p>
 
 <div class="py" data-titulo="cobertura del bootstrap simple y por bloques"><textarea>
 import numpy as np
@@ -305,11 +305,11 @@ print(f"error por Monte Carlo        : {Q_mc.std():.0f} m³/s")
 
 <p>Un mapa de correlaciones entre un índice climático y la temperatura en 1000 puntos son 1000 pruebas de hipótesis. Con \(\alpha=0.05\) se esperan 50 puntos "significativos" aunque no haya ninguna relación. Si son independientes, la probabilidad de no tener ningún falso positivo es \(0.95^{1000}\), prácticamente cero.</p>
 
-<p>Hay dos respuestas. <strong>Bonferroni</strong> controla la probabilidad de cometer <em>algún</em> error: exige \(p<\alpha/m\), y pierde casi toda la potencia. Benjamini y Hochberg propusieron controlar otra cosa, la <strong>tasa de falsos descubrimientos</strong>: la fracción esperada de errores entre los puntos que se declaran significativos. Se ordenan los valores \(p_{(1)}\le\dots\le p_{(m)}\) y se aceptan todos hasta el último que cumple</p>
+<p>Hay dos respuestas. <strong>Bonferroni</strong> controla la probabilidad de cometer <em>algún</em> error: exige \(p<\alpha/m\), y pierde mucha potencia. Benjamini y Hochberg (1995) propusieron controlar otra cosa, la <strong>tasa de falsos descubrimientos</strong>: la fracción esperada de errores entre los puntos que se declaran significativos. Se ordenan los valores \(p_{(1)}\le\dots\le p_{(m)}\) y se aceptan todos hasta el último que cumple</p>
 
 $$p_{(i)}\le\frac{i}{m}\,q.$$
 
-<p>La lógica es directa. Si \(m_0\) hipótesis nulas son ciertas, sus valores \(p\) son uniformes, y con un umbral \(t\) se esperan \(m_0t\) falsos positivos. Si se declararon \(i\) puntos, la fracción de falsos es a lo sumo \(mt/i\). Exigir que sea menor que \(q\) da la recta de la fórmula.</p>
+<p>La lógica es directa. Si \(m_0\) hipótesis nulas son ciertas, sus valores \(p\) son uniformes, y con un umbral \(t\) se esperan \(m_0t\) falsos positivos. Si se declararon \(i\) puntos, la fracción de falsos es a lo sumo \(mt/i\). Exigir que sea menor que \(q\) da la recta de la fórmula. Su teorema 1 (p. 293) demuestra que, con pruebas independientes, la tasa queda acotada por \((m_0/m)\,q\), algo menor que \(q\).</p>
 
 <div class="py" data-titulo="un mapa con señal en el 10 % de los puntos"><textarea>
 import numpy as np
@@ -326,7 +326,7 @@ print("criterio                   puntos declarados   fracción falsa   señal d
 for k, v in res.items(): a, b, c = np.mean(v, 0); print(f"  {k:24s}    {a:6.1f}            {100 * b:4.0f} %            {100 * c:4.0f} %")
 </textarea></div>
 
-<p>Sin corregir, un tercio de los puntos marcados es falso. Bonferroni no comete errores, pero pierde más de la mitad de la señal. El control de falsos descubrimientos detecta el 88 % con un 4 % de errores, cerca del 5 % pedido. En un campo geofísico los puntos vecinos están correlacionados. El método sigue siendo válido con correlación positiva, pero las manchas de falsos positivos tienen el tamaño de la escala de correlación y parecen patrones coherentes.</p>
+<p>Sin corregir, un tercio de los puntos marcados es falso. Bonferroni casi no comete errores, pero pierde más de la mitad de la señal. El control de falsos descubrimientos detecta el 88 % con un 4 % de errores, de acuerdo con la cota del teorema: \(0.9\times5\,\%=4.5\,\%\). En un campo geofísico los puntos vecinos están correlacionados. La demostración original no cubre ese caso; trabajos posteriores la extendieron a ciertos tipos de correlación positiva. Aun así, la tasa es un promedio sobre muchos mapas. En uno solo, las manchas de falsos positivos tienen el tamaño de la escala de correlación y parecen patrones coherentes.</p>
 
 <h2 id="practica">Práctica</h2>
 

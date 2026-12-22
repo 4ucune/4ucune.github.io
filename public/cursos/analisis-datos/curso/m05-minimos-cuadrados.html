@@ -298,6 +298,8 @@ $$E\!\left[\frac{\text{SSE}}N\right]=\sigma^2\left(1-\frac MN\right), \qquad E[\
 
 $$\text{AIC}=N\ln\frac{\text{SSE}}N+2M, \qquad \text{BIC}=N\ln\frac{\text{SSE}}N+M\ln N.$$
 
+<p>Akaike (1974, p. 719) lo definió en general como \(-2\ln(\text{verosimilitud máxima})+2k\), con \(k\) parámetros ajustados. La forma de arriba es el caso de errores gaussianos independientes, salvo constantes que no cambian la comparación. Por eso solo se pueden comparar modelos ajustados a los <em>mismos</em> datos.</p>
+
 <p>La <strong>validación cruzada</strong> mide el error directamente, dejando fuera datos. Para mínimos cuadrados no hace falta repetir el ajuste: con \(\mathbf H=\mathbf G(\mathbf G^T\mathbf G)^{-1}\mathbf G^T\), el residuo del dato \(i\) cuando no se usó en el ajuste es \(e_i/(1-H_{ii})\).</p>
 
 <div class="py" data-titulo="cuántos armónicos tiene el ciclo anual"><textarea>

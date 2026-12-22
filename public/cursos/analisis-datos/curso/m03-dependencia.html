@@ -178,7 +178,10 @@ for a in [0.0, 0.5, 0.9, 0.98]:
 
 $$\operatorname{var}(r)\approx\frac{1}{\sigma_x^2\sigma_y^2N^2}\sum_{n,m}\langle x_nx_m\rangle\langle y_ny_m\rangle=\frac1N\sum_j\left(1-\frac{|j|}{N}\right)\rho_x(j)\,\rho_y(j) \quad\Rightarrow\quad N^*=\frac{N}{\sum_j\rho_x(j)\rho_y(j)}.$$
 
-<p>Aparece el <em>producto</em> de las autocorrelaciones, porque los errores solo se acumulan si las dos series tienen memoria a la vez. Si una es ruido blanco, \(N^*=N\) aunque la otra sea muy roja. Para dos AR(1), la suma es \((1+a_xa_y)/(1-a_xa_y)\).</p>
+<p>Aparece el <em>producto</em> de las autocorrelaciones, porque los errores solo se acumulan si las dos series tienen memoria a la vez. Si una es ruido blanco, \(N^*=N\) aunque la otra sea muy roja. Para dos AR(1), la suma es \((1+a_xa_y)/(1-a_xa_y)\). Son las ecs. 30 y 31 de Bretherton et al. (1999).</p>
+
+<div class="caja aviso"><span class="t">No hay un solo N*</span>
+<p>El tamaño efectivo depende de lo que se estima. Para la <strong>media</strong> cuenta \(\sum\rho(j)\). Para una <strong>varianza, una covarianza o una correlación</strong> cuentan los productos: \(\sum\rho_x(j)\rho_y(j)\), o \(\sum\rho^2(j)\) si es una sola serie (Bretherton et al., 1999, secc. 5, pp. 2003–2004, que los llaman de orden 1 y de orden 2). Con \(a=0.9\), \(N\) datos valen por \(N/19\) para la media y por \(N/9.5\) para la varianza.</p></div>
 
 <p>Una alternativa sin fórmulas son los <strong>sustitutos de fase aleatoria</strong>: se toma la transformada de Fourier de una serie, se conservan las amplitudes, se sortean las fases y se vuelve al tiempo. El resultado tiene el mismo espectro, y por lo tanto la misma autocorrelación, pero ninguna relación con la otra serie. La correlación observada se compara con las de cientos de sustitutos.</p>
 

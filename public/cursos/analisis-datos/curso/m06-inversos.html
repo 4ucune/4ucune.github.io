@@ -167,7 +167,7 @@ $$\hat{\mathbf m}=(\mathbf G^T\mathbf W^{-1}\mathbf G+\mathbf P^{-1})^{-1}\mathb
 
 <p>Con \(\mathbf W=\sigma^2\mathbf I\) y \(\mathbf P=\sigma_m^2\mathbf I\) es exactamente el amortiguamiento, con parámetro \(\gamma=\sigma^2/\sigma_m^2\): la varianza del ruido entre la varianza esperada de la solución. Si se conocen, \(\gamma\) no se ajusta: se calcula. Y si se cree que la solución es suave, lo correcto es ponerlo en \(\mathbf P\), con covarianzas entre parámetros vecinos.</p>
 
-<p>Cuando no se conocen, los datos ayudan a elegir. La <strong>curva L</strong> dibuja \(\|\hat{\mathbf m}\|\) contra \(\|\mathbf G\hat{\mathbf m}-\mathbf d\|\) y toma la esquina. La <strong>validación cruzada generalizada</strong> minimiza el error estimado al predecir un dato que se deja fuera:</p>
+<p>Cuando no se conocen, los datos ayudan a elegir. La <strong>curva L</strong> dibuja \(\|\hat{\mathbf m}\|\) contra \(\|\mathbf G\hat{\mathbf m}-\mathbf d\|\), los dos en escala logarítmica, y toma la esquina (Hansen, 1992). La <strong>validación cruzada generalizada</strong> minimiza el error estimado al predecir un dato que se deja fuera, sin necesidad de conocer \(\sigma^2\) (Golub, Heath y Wahba, 1979, ec. 1.4):</p>
 
 $$\text{GCV}(\gamma)=\frac{\|\mathbf G\hat{\mathbf m}_\gamma-\mathbf d\|^2/N}{\left[1-\operatorname{tr}(\mathbf H_\gamma)/N\right]^2}, \qquad \operatorname{tr}\mathbf H_\gamma=\sum_i\frac{s_i^2}{s_i^2+\gamma}.$$
 
@@ -191,7 +191,7 @@ Cp = P - P @ K_.T @ np.linalg.solve(K_ @ P @ K_.T + sn**2 * np.eye(N_), K_ @ P);
 fig, ax = plt.subplots(figsize=(6.6, 3.6)); ax.plot(zz, mv, "k", label="verdadera"); ax.plot(zz, sol[:, int(np.argmin(gcv))], label="GCV"); ax.plot(zz, P @ K_.T @ np.linalg.solve(K_ @ P @ K_.T + sn**2 * np.eye(N_), dg_), "--", label="covarianza correcta"); ax.legend(); ax.set_xlabel("z"); plt.tight_layout(); plt.show()
 </textarea></div>
 
-<p>Con \(\gamma=\sigma^2/\sigma_m^2\) no hay nada que ajustar, y el error queda cerca del óptimo. La validación cruzada generalizada acierta en la mediana, pero en algunos casos falla por completo: el percentil 95 de su error es casi 2, porque su curva es muy plana y a veces elige un amortiguamiento mínimo. La curva L es más estable y algo peor en promedio. Conviene calcular las dos y desconfiar si difieren mucho.</p>
+<p>Con \(\gamma=\sigma^2/\sigma_m^2\) no hay nada que ajustar, y el error queda cerca del óptimo. La validación cruzada generalizada acierta en la mediana, pero en algunos casos falla por completo: el percentil 95 de su error es casi 2, porque su curva es muy plana y a veces elige un amortiguamiento mínimo. Hansen (1992, p. 573) señala esa misma dificultad, y otra: con errores muy correlacionados entre sí, la validación cruzada puede fallar por completo. La curva L es más estable y algo peor en promedio. Conviene calcular las dos y desconfiar si difieren mucho.</p>
 <p>La covarianza correcta iguala al mejor amortiguamiento posible, que solo se puede elegir conociendo la respuesta, y además predice su propio error: 0.11 esperado y 0.10 obtenido. Es el caso ideal. Si \(\mathbf P\) está mal elegida, esa predicción de error también lo estará, y nada en los datos lo avisará.</p>
 
 <h2 id="resol">Matrices de resolución</h2>

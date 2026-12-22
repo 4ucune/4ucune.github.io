@@ -230,13 +230,13 @@ print(f"IC 95 %: el espectro verdadero está entre {lo:.2f} y {hi:.2f} veces el 
 
 $$\frac{2|X_k|^2}{N\sigma^2}=\frac{(\operatorname{Re}X_k)^2+(\operatorname{Im}X_k)^2}{N\sigma^2/2}\sim\chi^2_2.$$
 
-<p>Una \(\chi^2_\nu\) tiene media \(\nu\) y varianza \(2\nu\): con \(\nu=2\) la desviación es igual a la media, <em>para cualquier N</em>. Alargar el registro añade frecuencias, no precisión. Solo promediar \(K\) estimaciones independientes la mejora, con \(\nu=2K\).</p>
+<p>Una \(\chi^2_\nu\) tiene media \(\nu\) y varianza \(2\nu\): con \(\nu=2\) la desviación es igual a la media, <em>para cualquier N</em>. Alargar el registro añade frecuencias, no precisión. Solo promediar \(K\) estimaciones independientes la mejora, con \(\nu=2K\). Hay que separar dos defectos: el periodograma <strong>no tiene sesgo cuando \(N\to\infty\)</strong>, porque la fuga desaparece poco a poco, pero su varianza no baja nunca (Percival y Walden, 1993, pp. 198–202).</p>
 
 <p>Welch consigue esas estimaciones cortando la serie, y paga con resolución. Thomson (1982) propuso otra vía: usar <em>toda</em> la serie varias veces, con ventanas \(w^{(j)}\) ortogonales entre sí. La mejor familia se obtiene al pedir que cada ventana concentre la mayor fracción posible de su energía en una banda de semiancho \(W\):</p>
 
 $$\max_{w}\ \frac{\int_{-W}^{W}|\hat w(f)|^2df}{\int_{-1/2}^{1/2}|\hat w(f)|^2df} \;\Rightarrow\; \sum_m\frac{\sin2\pi W(n-m)}{\pi(n-m)}w_m=\lambda w_n.$$
 
-<p>Es un problema de valores propios, y sus soluciones son las <strong>sucesiones esferoidales discretas</strong> (DPSS). Unas \(2NW-1\) tienen \(\lambda\approx1\), casi sin fuga. El producto \(NW\) es la única decisión: fija a la vez la resolución, \(2W\), y los grados de libertad, \(2(2NW-1)\).</p>
+<p>Es un problema de valores propios, y sus soluciones son las <strong>sucesiones esferoidales discretas</strong> (DPSS). Unas \(2NW-1\) tienen \(\lambda\approx1\), casi sin fuga. El producto \(NW\) es la única decisión: fija a la vez la resolución, \(2W\), y cuántas ventanas útiles hay. Con \(K\) ventanas se tienen \(\nu=2K\) grados de libertad, y \(K\) debe ser menor que \(2NW\) (Percival y Walden, 1993, pp. 334–335): a partir de ahí las ventanas dejan escapar energía.</p>
 
 <div class="py" data-titulo="periodograma, Welch y multitaper con un espectro de gran rango"><textarea>
 import numpy as np
@@ -259,9 +259,12 @@ for n, P in R.items():
     for a, b in [(0.42, 0.48), (0.108, 0.113)]: m = (fr_ &gt; a) &amp; (fr_ &lt; b); s += f"      {P[:, m].mean() / teo(fr_[m]).mean():8.2f} ×     {(P[:, m].std(0) / P[:, m].mean(0)).mean():.2f}    "
     print(s); ax.semilogy(fr_[1:], P[0][1:], lw=0.8, label=n)
 ax.semilogy(fm, teo(fm), "k", lw=1.2, label="verdadero"); ax.legend(fontsize=7); ax.set_xlabel("frecuencia (ciclos por dato)"); plt.tight_layout(); plt.show()
+for n in (1024, 4096, 16384):                                      # la fuga del periodograma al alargar el registro
+    f = np.fft.rfftfreq(n); m = (f &gt; 0.42) &amp; (f &lt; 0.48); P = [2 * np.abs(np.fft.rfft(lfilter([1], ar, rmt.normal(size=n + 1000))[1000:]))[m]**2 / n for i in range(200)]
+    print(f"periodograma con N = {n:5d}: {np.mean(P) / teo(f[m]).mean():5.1f} × el valor correcto")
 </textarea></div>
 
-<p>El espectro de prueba abarca más de cuatro órdenes de magnitud. En su parte baja, el periodograma da 49 veces el valor correcto: es fuga, y más datos no la quitan. Con siete ventanas el multitaper también falla, porque la séptima deja escapar un 6 % de su energía. Con cinco, todas con \(\lambda>0.999\), el sesgo baja al 12 %. Welch con ventana de Hann, cuyos lóbulos decaen muy rápido, es el mejor en esa zona. En los picos, los tres métodos suavizados pierden entre un 14 y un 23 % de altura, que es el precio de la resolución. No hay un método superior en todo: el multitaper gana con registros cortos que no se pueden dividir, y exige revisar \(\lambda_j\).</p>
+<p>El espectro de prueba abarca más de cuatro órdenes de magnitud. En su parte baja, el periodograma da 49 veces el valor correcto: es fuga. Más datos la reducen, pero despacio, como \(1/N\): las últimas líneas muestran que con 16 veces más datos todavía da unas 4 veces el valor correcto. Con siete ventanas el multitaper también falla, porque la séptima deja escapar un 6 % de su energía. Con cinco, todas con \(\lambda>0.999\), el sesgo baja al 12 %. Welch con ventana de Hann, cuyos lóbulos decaen muy rápido, es el mejor en esa zona. En los picos, los tres métodos suavizados pierden entre un 14 y un 23 % de altura, que es el precio de la resolución. No hay un método superior en todo: el multitaper gana con registros cortos que no se pueden dividir, y exige revisar \(\lambda_j\). Thomson (1982, secc. V, p. 1065) no fija el número de ventanas: da a cada una un peso que depende de la frecuencia, menor donde el espectro es bajo y su fuga pesaría más. El proceso de prueba es el AR(4) de Percival y Walden (1993, ec. 46a).</p>
 
 <h2 id="real">Espectro del nivel del mar</h2>
 

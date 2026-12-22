@@ -447,9 +447,15 @@ ax[1].legend(fontsize=8, ncol=3); ax[1].set_xlabel("hora"); plt.tight_layout(); 
 
 $$\mathbf K=\mathbf X'(\mathbf H\mathbf X')^T\left[(\mathbf H\mathbf X')(\mathbf H\mathbf X')^T+(N_e-1)\mathbf R\right]^{-1}.$$
 
-<p>Cada miembro se corrige con las observaciones <em>más un ruido propio</em> de covarianza \(\mathbf R\). Sin ese ruido, la dispersión del conjunto resultaría \((\mathbf I-\mathbf K\mathbf H)\mathbf P(\mathbf I-\mathbf K\mathbf H)^T\), menor que la correcta. El modelo puede ser no lineal, y no hace falta su linealización.</p>
+<p>Cada miembro se corrige con las observaciones <em>más un ruido propio</em> de covarianza \(\mathbf R\). Sin ese ruido, la dispersión del conjunto resultaría \((\mathbf I-\mathbf K\mathbf H)\mathbf P(\mathbf I-\mathbf K\mathbf H)^T\), menor que la correcta. El modelo puede ser no lineal, y no hace falta su linealización. Evensen (2009, pp. 42–43) demuestra que con ese ruido el conjunto corregido tiene la covarianza correcta. El ruido añade su propio error de muestreo; los filtros de <strong>raíz cuadrada</strong> lo evitan transformando las desviaciones de forma determinista (ídem, cap. 13).</p>
 
-<p>El precio es el error de muestreo. Con \(N_e\) miembros, la correlación entre dos variables independientes sale del orden de \(1/\sqrt{N_e}\), y \(\mathbf P\) tiene rango \(N_e-1\) como máximo. Una observación frente a Perú corregiría el mar de Noruega. Se controla con dos recursos: la <strong>localización</strong>, que multiplica las covarianzas por una función que se anula con la distancia, y la <strong>inflación</strong>, que aumenta un poco la dispersión en cada ciclo para que el filtro no se confíe y deje de escuchar a los datos.</p>
+<p>El precio es el error de muestreo. Con \(N_e\) miembros, la correlación entre dos variables independientes sale del orden de \(1/\sqrt{N_e}\), y \(\mathbf P\) tiene rango \(N_e-1\) como máximo. Una observación frente a Perú corregiría el mar de Noruega. Se controla con dos recursos: la <strong>localización</strong>, que multiplica las covarianzas por una función que se anula con la distancia, y la <strong>inflación</strong>, que aumenta un poco la dispersión en cada ciclo para que el filtro no se confíe y deje de escuchar a los datos (Evensen, 2009, cap. 15).</p>
+
+<p>El banco de pruebas habitual es el modelo de Lorenz (1996, ec. 1): \(K\) variables en un círculo de latitud, con advección, disipación y un forzamiento \(F\),</p>
+
+$$\frac{dX_k}{dt}=(X_{k+1}-X_{k-2})\,X_{k-1}-X_k+F.$$
+
+<p>Con \(F=8\) es caótico. Lorenz hizo corresponder la unidad de tiempo con 5 días, de modo que el paso de 0.05 son 6 horas, y con \(K=36\) los errores pequeños se duplican en unos 2.1 días. Aquí usamos 40 variables. Para localizar multiplicamos por la función de Gaspari y Cohn (1999, ec. 4.10), que se parece a una gaussiana, se anula a partir de una distancia finita y es una correlación válida, así que no estropea \(\mathbf P\).</p>
 
 <div class="py" data-titulo="filtro de conjuntos en el modelo caótico de Lorenz (1996)"><textarea>
 import numpy as np

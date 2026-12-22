@@ -266,13 +266,13 @@ print(f"r(viento, (viento - 6)^2)  = {np.corrcoef(viento, y_cuadrado)[0, 1]:+.3f
 
 <h2 id="extremos">Valores extremos y periodos de retorno</h2>
 
-<p>El diseño de un muelle no depende de la media, sino de un valor que quizá nunca se haya medido. El <strong>teorema de los valores extremos</strong> juega aquí el papel del teorema del límite central. Si \(M_n\) es el máximo de \(n\) datos independientes con distribución \(F\), entonces \(P(M_n\le x)=F(x)^n\). Al crecer \(n\), y con la escala adecuada, ese límite solo puede tener una forma, la <strong>distribución generalizada de valores extremos</strong>:</p>
+<p>El diseño de un muelle no depende de la media, sino de un valor que quizá nunca se haya medido. El <strong>teorema de los valores extremos</strong> juega aquí el papel del teorema del límite central. Si \(M_n\) es el máximo de \(n\) datos independientes con distribución \(F\), entonces \(P(M_n\le x)=F(x)^n\). Al crecer \(n\), y con la escala adecuada, ese límite, si existe, solo puede tener una forma, la <strong>distribución generalizada de valores extremos</strong> (Coles, 2001, teorema 3.1.1, p. 48):</p>
 
 $$G(x)=\exp\left\{-\left[1+\xi\,\frac{x-\mu}{\sigma}\right]^{-1/\xi}\right\}, \qquad \xi\to0:\ \exp\!\left[-e^{-(x-\mu)/\sigma}\right].$$
 
-<p>El signo de \(\xi\) decide la física del extremo: con \(\xi<0\) hay un tope que no se puede superar, con \(\xi=0\) (Gumbel) la cola decae como una exponencial, y con \(\xi>0\) decae como una potencia. El <strong>nivel de retorno</strong> \(x_T\), que se supera en promedio una vez cada \(T\) años, cumple \(G(x_T)=1-1/T\). La probabilidad de que se supere al menos una vez en \(n\) años es \(1-(1-1/T)^n\): el evento de 100 años tiene un 63 % de probabilidad de ocurrir en un siglo, no la certeza.</p>
+<p>El signo de \(\xi\) decide la física del extremo: con \(\xi<0\) hay un tope que no se puede superar, con \(\xi=0\) (Gumbel) la cola decae como una exponencial, y con \(\xi>0\) decae como una potencia. El <strong>nivel de retorno</strong> \(x_T\), que se supera en promedio una vez cada \(T\) años, cumple \(G(x_T)=1-1/T\) (Coles, 2001, p. 49). La probabilidad de que se supere al menos una vez en \(n\) años es \(1-(1-1/T)^n\): el evento de 100 años tiene un 63 % de probabilidad de ocurrir en un siglo, no la certeza.</p>
 
-<p>Se ajusta a los máximos anuales por máxima verosimilitud. La dificultad es de información: treinta años de datos son treinta números.</p>
+<p>Se ajusta a los máximos anuales por máxima verosimilitud. La dificultad es de información: treinta años de datos son treinta números. Por eso el bloque añade a la verosimilitud una penalización suave que descarta valores de \(\xi\) poco creíbles, mucho mayores que 0.2 en valor absoluto. Es información previa, no de los datos, y estrecha el intervalo: hay que declararla al publicar.</p>
 
 <div class="py" data-titulo="nivel de retorno de 100 años con 30 años de datos"><textarea>
 import numpy as np
@@ -301,8 +301,8 @@ for Ny in (30, 100):
 print("probabilidad de superar el nivel de 100 años en 50 años:", f"{1 - 0.99**50:.2f}")
 </textarea></div>
 
-<p>Con 30 años, el nivel de 100 años queda entre 5.7 y 7.8 m: dos metros de incertidumbre en una cantidad cuyo valor central es 6.8. Con un siglo de datos el intervalo se reduce, pero sigue por encima de un metro. Las dos familias ajustan igual de bien los datos y difieren al extrapolar. Publicar un periodo de retorno sin su intervalo es omitir la parte más importante del resultado.</p>
-<p>Hay dos supuestos que revisar siempre. Los máximos deben ser independientes, uno por año, y el proceso, estacionario: con un nivel del mar que sube, \(\mu\) depende del tiempo, y "el evento de 100 años" cambia de tamaño. Tomar solo el máximo anual desperdicia datos. La alternativa es usar todos los excesos sobre un umbral, que siguen una distribución de Pareto generalizada con el mismo \(\xi\).</p>
+<p>Con 30 años, el nivel de 100 años queda entre 5.7 y 7.8 m: dos metros de incertidumbre en una cantidad cuyo valor central es 6.8. Con un siglo de datos el intervalo se reduce, pero sigue por encima de un metro. Las dos familias ajustan igual de bien los datos y difieren al extrapolar. Publicar un periodo de retorno sin su intervalo es omitir la parte más importante del resultado. E incluso el intervalo es optimista: supone que el modelo es correcto fuera del rango observado, algo que no se puede comprobar. Coles (2001, p. 57) recomienda leerlo como una cota inferior de la incertidumbre y, para periodos largos, calcularlo con el perfil de la verosimilitud y no con la aproximación normal.</p>
+<p>Hay dos supuestos que revisar siempre. Los máximos deben ser independientes, uno por año, y el proceso, estacionario: con un nivel del mar que sube, \(\mu\) depende del tiempo, y "el evento de 100 años" cambia de tamaño. Tomar solo el máximo anual desperdicia datos. La alternativa es usar todos los excesos sobre un umbral, que siguen aproximadamente una distribución de Pareto generalizada con el mismo \(\xi\) si el umbral es alto (Coles, 2001, teorema 4.1, p. 75). Como una tormenta produce varios excesos seguidos, antes hay que agruparlos y conservar solo el máximo de cada grupo (ídem, p. 99).</p>
 
 <h2 id="practica">Práctica</h2>
 

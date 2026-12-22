@@ -238,7 +238,7 @@ $$\delta\lambda_\alpha \approx \lambda_\alpha\,\sqrt{2/N},$$
 $$\delta\boldsymbol\Phi_\alpha \approx \frac{\delta\lambda_\alpha}{\Delta\lambda_\alpha}\,\boldsymbol\Phi_{\alpha'},$$
 <p>donde \(\Delta\lambda_\alpha\) es la separación hasta el valor propio más cercano, \(\lambda_{\alpha'}\). La consecuencia, que es su "regla práctica" (secc. 5): si \(\delta\lambda\) es comparable a la separación con un valor propio vecino o mayor que ella, el error de la FEO es del tamaño de la FEO vecina. Los dos modos forman un "multiplete efectivamente degenerado", y cada muestra elige una combinación distinta de ellos; solo el subespacio que generan juntos está bien determinado. North et al. muestran un ejemplo con 300 realizaciones de un campo parecido a la altura geopotencial de 500 mb en el que los patrones verdaderos "apenas son reconocibles" (fig. 3), y concluyen que pueden hacer falta miles de realizaciones independientes. Gille (clase 14) resume la regla: si dos valores propios vecinos difieren en menos de \(\delta\lambda = \lambda\sqrt{2/N}\), es poco probable que los modos representen patrones únicos y significativos.</p>
 
-<p>El \(N\) de la fórmula es el número de realizaciones <strong>independientes</strong>, no el número de mapas. Con datos autocorrelacionados hay que usar el \(N^*\) del módulo 03.</p>
+<p>El \(N\) de la fórmula es el número de realizaciones <strong>independientes</strong>, no el número de mapas. Con datos autocorrelacionados hay que usar un \(N^*\), y no el de la media: un valor propio es una varianza, así que le corresponde el de \(\sum\rho^2(j)\) (módulo 03; Bretherton et al., 1999, secc. 5). Lo comprobamos después de la tabla.</p>
 
 <div class="py" data-titulo="la regla de North con dos modos casi degenerados"><textarea>
 import numpy as np
@@ -262,6 +262,33 @@ for N in [50, 300, 3000, 30000]:
 </textarea></div>
 
 <p>La tabla da, para cada tamaño de muestra, la mediana en 50 repeticiones del producto punto entre la FEO estimada y la verdadera (1 = idénticas). La FEO 1, bien separada de las demás (\(\Delta\lambda = 4\)), se estima bien desde \(N = 50\). Las FEOs 2 y 3, separadas por solo 0.5, se mezclan mientras \(\delta\lambda_2\) es mayor que esa separación, y solo se resuelven cuando \(N\) es de varios miles, como anticipan North et al.</p>
+
+<p><strong>Dos tamaños efectivos.</strong> El bloque siguiente hace dos cuentas. La primera compara el error simulado del primer valor propio con la regla de North usando \(N\), el \(N^*\) de la media, \(N(1-a)/(1+a)\), y el cuadrático, \(N(1-a^2)/(1+a^2)\). La segunda traslada la idea del tiempo al espacio: un campo suave de 40 puntos no equivale a 40 series independientes. Bretherton et al. (1999, ec. 5) miden sus <strong>grados de libertad espaciales</strong> con los valores propios:</p>
+
+$$N^*_{ef}=\frac{\left(\sum_k\lambda_k\right)^2}{\sum_k\lambda_k^2}.$$
+
+<p>Vale \(M\) si todos los modos tienen la misma varianza y 1 si uno solo la tiene toda.</p>
+
+<div class="py" data-titulo="qué N* usar en la regla de North, y cuántos puntos independientes tiene un campo"><textarea>
+import numpy as np
+from scipy.signal import lfilter
+
+rng = np.random.default_rng(6); N, reps, lam = 500, 600, np.array([10.0, 4.0, 1.0])
+print("  a     error relativo de λ1: simulado   con N   con N* de la media   con N* cuadrático")
+for a in (0.0, 0.5, 0.8, 0.9):
+    z = lfilter([1], [1, -a], rng.normal(size=(reps, 3, N + 200)), axis=2)[:, :, 200:] * np.sqrt(1 - a**2)
+    Y = z * np.sqrt(lam)[:, None]; Y -= Y.mean(2, keepdims=True)
+    l1 = np.linalg.eigvalsh(Y @ Y.transpose(0, 2, 1) / N)[:, -1]
+    err = lambda n: np.sqrt(2 / n)
+    print(f" {a:.1f}               {l1.std() / lam[0]:.3f}              {err(N):.3f}         {err(N * (1 - a) / (1 + a)):.3f}                {err(N * (1 - a**2) / (1 + a**2)):.3f}")
+
+x = np.arange(40); C = np.exp(-0.5 * (np.subtract.outer(x, x) / 4.0)**2); l = np.linalg.eigvalsh(C)
+print(f"campo de 40 puntos con escala de 4 puntos: grados de libertad espaciales = {l.sum()**2 / (l**2).sum():.1f}")
+Yc = np.linalg.cholesky(C + 1e-9 * np.eye(40)) @ rng.normal(size=(40, 60)); lm = np.linalg.eigvalsh(Yc @ Yc.T / 60)
+print(f"estimados con solo 60 mapas independientes: {lm.sum()**2 / (lm**2).sum():.1f}")
+</textarea></div>
+
+<p>Con datos independientes las tres fórmulas coinciden. Con \(a=0.9\), usar \(N\) da un error tres veces menor que el real, y el \(N^*\) de la media lo exagera en un 50 %. El cuadrático acierta con un 5 % de diferencia. En el espacio, los 40 puntos valen por 6. Ese número da una idea de cuántas pruebas independientes hay de verdad en un mapa (módulo 02). Con pocos mapas la estimación sale baja, 5.1 aquí: los autores recomiendan tener al menos 10 veces más tiempos independientes que grados de libertad (p. 2004).</p>
 
 <p><strong>La prueba N.</strong> La otra herramienta compara la fracción de varianza de cada modo con la que tendrían datos sin estructura del mismo tamaño. Gille (clases 13 y 14, citando a Preisendorfer, 1988) la describe así: generar 100 o 1000 conjuntos de ruido gaussiano de las mismas dimensiones que los datos, calcular sus FEOs, tomar para cada número de modo el percentil 95 de la fracción de varianza, y retener solo los modos que superan ese umbral. Si los datos son autocorrelacionados, el ruido debe filtrarse para imitar ese suavizado. Gille advierte que es una prueba imperfecta, porque la fracción del modo 2 depende de la del modo 1, y así sucesivamente, pero sirve como orden de magnitud para decidir si interpretar 2, 4 o 15 modos. La aplicamos en el ejercicio 2.</p>
 
@@ -295,9 +322,9 @@ for i in range(3):                                                  # signo: má
     if U[np.argmax(abs(U[:, i])), i] < 0: U[:, i] *= -1; Vt[i] *= -1
 cp = Vt * s[:, None]                                                # amplitudes (°C)
 
-# N* de la CP1 con la aproximación AR(1) del módulo 03, y la regla de North
+# N* de la CP1 para una varianza, con la aproximación AR(1), y la regla de North
 a = np.corrcoef(cp[0, :-1], cp[0, 1:])[0, 1]
-Nef = nt * (1 - a) / (1 + a)
+Nef = nt * (1 - a**2) / (1 + a**2)
 print(f"autocorrelación a un mes de la CP1: {a:.3f}  →  N* ≈ {Nef:.0f} realizaciones independientes")
 print("modo  varianza (%)   δλ de North (%)   separación con el siguiente (%)")
 for i in range(5):
@@ -328,7 +355,7 @@ plt.tight_layout(); plt.show()
 
 <p>La primera FEO explica el 54 % de la varianza de las anomalías. Su patrón es una lengua de anomalías del mismo signo a lo largo del ecuador, con el máximo (más de 1 °C por cada desviación estándar de su amplitud) en el Pacífico central y oriental, entre 200° y 260°E, y valores grandes también junto a la costa de Sudamérica; hacia el oeste y en los subtrópicos las anomalías son pequeñas o de signo contrario. Su amplitud se parece mucho al índice tipo Niño 3.4 calculado con los mismos datos: la correlación es de 0.97. Sus cuatro máximos, separados entre sí por más de dos años, caen al final de 1972, 1982, 1997 y 2015, y en la tabla ONI del CPC de NOAA esos años terminan con valores de 1.8, 2.1, 2.4 y 2.6 °C, es decir, con episodios cálidos. Así que, en estos datos, el modo que más varianza explica describe la misma variabilidad que el índice con que NOAA vigila El Niño. Esa conclusión viene de comparar con un índice independiente, no de la FEO sola: recuerda que las FEOs no son modos físicos.</p>
 
-<p>La regla de North muestra lo frágiles que son los modos siguientes. La amplitud de la CP1 tiene una autocorrelación de 0.965 a un mes; con la aproximación AR(1) del módulo 03 eso deja unas 14 realizaciones independientes en 66 años. El número es aproximado (El Niño no es un proceso AR(1), y la fórmula es solo una aproximación), pero el orden de magnitud basta. Con él, el error de la fracción de varianza de la FEO 1 es de unos ±20 puntos, mucho menor que su separación de la FEO 2 (42 puntos): la FEO 1 está bien determinada. La FEO 2 (12 %, ±5) queda apenas separada de la 3 (6.8 puntos). En cambio, las FEOs 3, 4 y 5 (5.5, 3.9 y 3.5 %) están separadas por menos que su error: forman un multiplete efectivamente degenerado, y no tiene sentido interpretar sus patrones por separado. North et al. (1982, secc. 5) concluyen que en muchos casos de interés climático los errores de muestreo son inaceptables incluso con unos pocos cientos de realizaciones independientes; con apenas unas decenas, como aquí, solo resisten los modos muy separados de sus vecinos.</p>
+<p>La regla de North muestra lo frágiles que son los modos siguientes. La amplitud de la CP1 tiene una autocorrelación de 0.965 a un mes; para una varianza, la aproximación AR(1) deja unas 28 realizaciones independientes en 66 años. (Con la fórmula de la media serían 14, y los errores saldrían un 40 % mayores.) El número es aproximado (El Niño no es un proceso AR(1), y la fórmula es solo una aproximación), pero el orden de magnitud basta. Con él, el error de la fracción de varianza de la FEO 1 es de unos ±14 puntos, mucho menor que su separación de la FEO 2 (42 puntos): la FEO 1 está bien determinada. La FEO 2 (12 %, ±3) está separada de la 3 por 6.8 puntos, el doble de su error. La FEO 3 (5.5 %, ±1.5) está en el límite: su separación de la 4 es de 1.6 puntos, casi igual al error. Las FEOs 4 y 5 (3.9 y 3.5 %) están separadas por menos que su error: forman un multiplete efectivamente degenerado, y no tiene sentido interpretar sus patrones por separado. North et al. (1982, secc. 5) concluyen que en muchos casos de interés climático los errores de muestreo son inaceptables incluso con unos pocos cientos de realizaciones independientes; con apenas unas decenas, como aquí, solo resisten los modos muy separados de sus vecinos.</p>
 
 <h2 id="acopladas">Dos campos a la vez: covarianza máxima</h2>
 
@@ -337,6 +364,8 @@ plt.tight_layout(); plt.show()
 $$\max_{\|\mathbf a\|=\|\mathbf b\|=1}\ \mathbf a^T\mathbf C_{xy}\mathbf b \quad\Rightarrow\quad \mathbf C_{xy}\mathbf b=\sigma\mathbf a,\ \ \mathbf C_{xy}^T\mathbf a=\sigma\mathbf b.$$
 
 <p>Son los vectores singulares de la covarianza cruzada: el <strong>análisis de covarianza máxima</strong>. Los multiplicadores de Lagrange de las dos restricciones resultan ser el mismo número, \(\sigma\). Si en lugar de la covarianza se maximiza la correlación, hay que blanquear antes cada campo, \(\mathbf C_{xx}^{-1/2}\mathbf C_{xy}\mathbf C_{yy}^{-1/2}\), y se obtiene el <strong>análisis de correlación canónica</strong>. Este último invierte matrices de covarianza mal condicionadas, y con más lugares que tiempos siempre encuentra correlaciones de 1. Por eso se aplica solo a unas pocas FEOs de cada campo.</p>
+
+<p>Bretherton, Smith y Wallace (1992) compararon estos métodos con datos sintéticos. Con un registro infinito, la covarianza máxima y la correlación canónica recuperan exactamente la señal acoplada, y las FEOs calculadas sobre los dos campos juntos quedan sesgadas hacia los modos propios de cada campo (p. 552). Con registros cortos, la canónica sin truncar deja de ser competitiva, salvo que la señal esté muy localizada, y las FEOs conjuntas suelen dar patrones más estables, a cambio de ese sesgo (p. 541). Ellos llaman SVD a la covarianza máxima.</p>
 
 <div class="py" data-titulo="covarianza máxima con validación fuera de la muestra"><textarea>
 import numpy as np
