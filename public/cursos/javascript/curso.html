@@ -828,7 +828,7 @@ const B = 1e8, disc = Math.sqrt(B * B - 4), x1 = (B + disc) / 2;
 console.log("Raíz pequeña: fórmula escolar", (B - disc) / 2, "| reescrita como 1/x1:", 1 / x1);
 </textarea>
 <p>La fórmula ingenua llega a dar una varianza sin sentido, incluso negativa, mientras que la de Welford apenas se mueve: las dos son algebraicamente idénticas. La lección es que en punto flotante <strong>importa cómo se escribe la fórmula</strong>. Y la tolerancia absoluta de <code>casiIgual</code> (sección 2.3) solo sirve para números de orden 1: para presiones en Pa usa una relativa, <code>|a − b| ≤ tol · max(|a|, |b|)</code>.</p>
-<p>La referencia clásica es Goldberg (1991), <em>What every computer scientist should know about floating-point arithmetic</em>, ACM Computing Surveys 23(1).</p>
+<p>La referencia clásica es Goldberg (1991), <em>What every computer scientist should know about floating-point arithmetic</em>, ACM Computing Surveys 23(1). La actualización de la varianza es de Welford (1962), <em>Note on a method for calculating corrected sums of squares and products</em>, Technometrics 4(3), pp. 419–420: la fórmula I da <code>Sₙ = Sₙ₋₁ + ((n − 1)/n)(xₙ − mₙ₋₁)²</code>, que es lo mismo que <code>e · (x − m)</code> del código, porque <code>xₙ − mₙ = ((n − 1)/n)(xₙ − mₙ₋₁)</code>.</p>
 
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">Tras <code>const a = [1,2,3]; const b = a; b.push(4);</code> ¿qué vale <code>a</code>?</p>
@@ -2869,7 +2869,7 @@ console.log(envuelta());
 </ul></div>
 
 <h3>9.5 Contratos: cuándo heredar y cuándo componer</h3>
-<p>Que una clase <em>pueda</em> extender a otra no significa que deba. El criterio es el <b>principio de sustitución de Liskov</b>: donde el programa espera un objeto de la clase madre, debe poder recibir uno de la hija <strong>sin enterarse</strong>. En concreto, un método sobrescrito:</p>
+<p>Que una clase <em>pueda</em> extender a otra no significa que deba. El criterio es el <b>principio de sustitución de Liskov</b>: donde el programa espera un objeto de la clase madre, debe poder recibir uno de la hija <strong>sin enterarse</strong>. Liskov y Wing (1994, p. 1812) lo enuncian así: toda propiedad demostrable de los objetos de la madre debe cumplirse también para los de la hija. En concreto, un método sobrescrito:</p>
 <ul>
 <li>no puede <b>exigir más</b> que el original (rechazar entradas que antes se aceptaban);</li>
 <li>no puede <b>prometer menos</b> (devolver algo que el original garantizaba no devolver);</li>
@@ -2915,6 +2915,7 @@ const nivel = new Serie(); cargar(nivel, [[0, 1.1], [1, 1.3], [3, 1.2], [4, 3.9]
 console.log("Reglas compuestas:", revisar(nivel, rango(0, 3), salto(1), paso(1)));
 </textarea>
 <p>Con herencia harían falta <code>SerieRegular</code>, <code>SerieConRango</code>, <code>SerieRegularConRango</code>… una clase por combinación: con <code>k</code> reglas, hasta <code>2ᵏ</code>. Con composición, <code>k</code> funciones. Usa herencia cuando la hija <strong>cumple entero el contrato</strong> de la madre y solo añade o concreta, como los errores personalizados del Módulo 10.</p>
+<p>Fuente: Liskov y Wing (1994), <em>A behavioral notion of subtyping</em>, ACM Transactions on Programming Languages and Systems 16(6), pp. 1811–1841. Su introducción explica por qué no basta con que coincidan los tipos de los métodos: una pila y una cola pueden tener las mismas firmas y no son intercambiables.</p>
 
 <h3>Ejercicio</h3>
 <div class="exercise"><b>Ejercicio 9.1 — Clase <code>Boya</code></b>
@@ -3136,6 +3137,7 @@ comprobar("media aritmética", equivariante(mediaA));
 comprobar("media vectorial", equivariante(mediaB));
 </textarea>
 <p>El caso reducido muestra el error de un vistazo: basta con que el giro lleve una de dos direcciones al otro lado del norte. Que la segunda pase 2000 casos no la <em>demuestra</em>, pero la prueba más la deducción sí convencen. En proyectos reales se usa una librería como <code>fast-check</code> junto a <code>node:test</code>.</p>
+<p>La idea se popularizó con QuickCheck: Claessen y Hughes (2000), <em>QuickCheck: a lightweight tool for random testing of Haskell programs</em>, ICFP ’00, pp. 268–279. La reducción de contraejemplos aparece allí como una extensión de Andy Gill (p. 275). Los autores avisan de algo que también vale aquí: hablar de pruebas al azar no significa nada si no se dice <strong>con qué distribución</strong> se generan los datos (p. 268). Por eso <code>generar</code> se limita a sectores de 120°.</p>
 
 <h3>Ejercicio</h3>
 <div class="exercise"><b>Ejercicio 10.1 — Encuentra los tres errores</b>
@@ -3440,6 +3442,35 @@ for (const C of [1, 4, 10, 30]) {
 console.table(filas);
 </textarea>
 <p>El tiempo medido puede pasar algo de la cota superior porque los temporizadores redondean hacia arriba. Fíjate en que de 10 a 30 trabajadores ya casi no se gana: manda la tarea más larga. Y la línea <code>const i = siguiente++</code> es segura porque entre dos <code>await</code> nadie más se ejecuta; si hubiera un <code>await</code> entre leer y escribir, dos trabajadores tomarían la misma tarea.</p>
+<p><b>¿Importa el orden de las tareas?</b> Sí. Ningún reparto baja de las dos cotas inferiores, así que de la cota superior sale que <em>cualquier</em> orden tarda como mucho <code>2 − 1/C</code> veces el óptimo. Si conoces las duraciones, aunque sea de forma aproximada (el tamaño del archivo sirve), empieza por las <b>más largas</b>: la garantía mejora a <code>4/3 − 1/(3C)</code>. Ambas son de Graham (1969), y ninguna se puede mejorar: hay casos que las alcanzan.</p>
+<textarea class="code" data-run>
+// Cálculo del reparto sin esperar de verdad: cada tarea va al trabajador que antes queda libre
+function reparto(dur, C) {
+  const libre = new Array(C).fill(0);
+  for (const d of dur) libre[libre.indexOf(Math.min(...libre))] += d;
+  return Math.max(...libre);
+}
+const largasPrimero = d => d.toSorted((a, b) => b - a);
+function optimo(dur, C) {                                    // búsqueda exhaustiva con poda: solo para pocos datos
+  const d = largasPrimero(dur), libre = new Array(C).fill(0); let mejor = Infinity;
+  (function poner(i) {
+    if (Math.max(...libre) >= mejor) return;
+    if (i === d.length) { mejor = Math.max(...libre); return; }
+    for (const v of new Set(libre)) { const k = libre.indexOf(v); libre[k] += d[i]; poner(i + 1); libre[k] = v; }
+  })(0);
+  return mejor;
+}
+const casos = [
+  ["12 cortas y al final una larga", [...Array(12).fill(1), 4], 4],
+  ["el peor caso para 'largas primero'", [5, 5, 4, 4, 3, 3, 3], 3],
+  ["duraciones variadas", [7, 2, 9, 4, 6, 3, 8, 5, 10, 1], 3],
+];
+console.table(casos.map(([caso, d, C]) => {
+  const op = optimo(d, C), a = reparto(d, C), b = reparto(largasPrimero(d), C);
+  return { caso, C, óptimo: op, "orden dado": a, "razón": +(a / op).toFixed(3), "cota 2−1/C": +(2 - 1 / C).toFixed(3), "largas primero": b, "razón ": +(b / op).toFixed(3), "cota 4/3−1/3C": +(4 / 3 - 1 / (3 * C)).toFixed(3) };
+}));
+</textarea>
+<p>En los dos primeros casos la razón coincide con la cota: son los peores posibles. Fuente: Graham (1969), <em>Bounds on multiprocessing timing anomalies</em>, SIAM Journal on Applied Mathematics 17(2): teorema 1 (p. 419) y teorema 2 (p. 421), este último para tareas sin dependencias entre sí.</p>
 
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">¿En qué orden se imprime? <code>setTimeout(()=>log("A"),0); Promise.resolve().then(()=>log("B")); log("C");</code></p>
@@ -3674,6 +3705,7 @@ console.log("Presupuesto por fotograma a 60 Hz: 16.7 ms");
 <p>¿Cuánto se gana? Si una fracción <code>s</code> del trabajo no se puede repartir, la <b>ley de Amdahl</b> limita la aceleración con <code>P</code> hilos a</p>
 <p style="text-align:center"><code>S(P) = 1 / (s + (1 − s)/P)  &lt;  1/s</code></p>
 <p>Con solo un 10 % en serie, ni con infinitos hilos se pasa de 10 veces. Aquí la parte en serie es crear los hilos y pasar mensajes, así que conviene para tareas largas y no para cálculos de milisegundos.</p>
+<p>El argumento es de Amdahl (1967), <em>Validity of the single processor approach to achieving large scale computing capabilities</em>, AFIPS Spring Joint Computer Conference, pp. 483–485. El artículo no escribe la fórmula, que se le atribuyó después: razona que un 40 % de instrucciones de gestión, reducible como mucho a la mitad y difícil de repartir, limita por sí solo la ganancia a entre 5 y 7 veces (p. 483).</p>
 <textarea class="code" data-run>
 // El código del worker suele ir en su propio archivo; aquí se crea desde un texto
 const fuente = `onmessage = ({ data: { semilla, n } }) => {
@@ -4161,6 +4193,7 @@ graficar(sandbox, [{ x: cpd, y: amp, etiqueta: "amplitud" }], { titulo: "Espectr
 for (const [nombre, T, A] of comp) { const k = Math.round(N / T); console.log(nombre, "real:", A, "| leída en el espectro:", Math.max(amp[k - 1], amp[k], amp[k + 1]).toFixed(3)); }
 </textarea>
 <p>Las amplitudes leídas quedan algo por debajo de las reales cuando el periodo no cae justo en una frecuencia de la rejilla, <code>k/N</code>. Es una limitación del método, no del código; por eso la marea se analiza ajustando las frecuencias conocidas por mínimos cuadrados y no leyendo picos.</p>
+<p>El artículo original es Cooley y Tukey (1965), <em>An algorithm for the machine calculation of complex Fourier series</em>, Mathematics of Computation 19, pp. 297–301. Factoriza <code>N</code> en cualquier producto, no solo en potencias de 2, y ya señala que el cálculo cabe en el mismo arreglo de los datos (p. 297), como aquí. Curiosidad: dividir en tres partes sería formalmente lo más eficiente, pero gana solo un 6 % frente a dividir en 2 o en 4, que tienen otras ventajas (p. 299).</p>
 
 <h3>14.10 Integrar ecuaciones diferenciales y verificar el orden</h3>
 <p>Un esquema numérico no se da por bueno porque "la gráfica se ve bien", sino porque su error baja <strong>al ritmo que dice la teoría</strong>. Si el error es <code>E ≈ C·Δtᵖ</code>, al dividir el paso por 2 se obtiene el orden observado: <code>p = log₂(E(Δt)/E(Δt/2))</code>.</p>
@@ -4614,7 +4647,8 @@ des.onclick = app.deshacer; reh.onclick = app.rehacer;
 
 <h3>15.6 Dibujar un millón de puntos: diezmar sin mentir</h3>
 <p>Una gráfica de 800 píxeles de ancho no puede mostrar un millón de puntos: unos 1250 caen en cada columna. Dibujarlos todos es lento; quedarse con uno de cada 1250 es rápido pero <strong>engaña</strong>, porque un pico de un solo dato desaparece casi siempre.</p>
-<p>¿Qué hace falta para que la línea se vea <em>igual</em>? Dentro de una columna de píxeles, la línea solo pinta el segmento vertical entre su mínimo y su máximo. Y para unir con las columnas vecinas hacen falta el primer punto y el último. Así que bastan <b>4 puntos por columna</b> —primero, mínimo, máximo y último— sin importar cuántos haya. De un millón se pasa a un máximo de <code>4 × ancho</code>.</p>
+<p>¿Qué hace falta para que la línea se vea igual? Dentro de una columna de píxeles, la línea solo pinta el segmento vertical entre su mínimo y su máximo. Y para unir con las columnas vecinas hacen falta el primer punto y el último. Así que bastan <b>4 puntos por columna</b> —primero, mínimo, máximo y último— sin importar cuántos haya. De un millón se pasa a un máximo de <code>4 × ancho</code>.</p>
+<p>El método se llama <b>M4</b> y es de Jugel, Jerzak, Hackenbroich y Markl (2014), <em>M4: a visualization-oriented time series data aggregation</em>, Proceedings of the VLDB Endowment 7(10). Demuestran que la imagen es <strong>idéntica píxel a píxel</strong> para líneas de dos colores, sin suavizado (teoremas 1 y 2, p. 802), siempre que cada grupo coincida con una columna de píxeles. También muestran que quedarse solo con mínimo y máximo no basta, porque falla la unión entre columnas (pp. 801–802). El <code>&lt;canvas&gt;</code> suaviza los bordes, así que aquí la igualdad es muy buena, pero no exacta.</p>
 <textarea class="code" data-run data-sandbox>
 const N = 1_000_000, y = new Float64Array(N);
 let s = 5; const azar = () => (s = (s * 48271) % 2147483647) / 2147483647;
@@ -6627,7 +6661,7 @@ console.log(x);
 <tr><td>Entra (parámetro)</td><td>Quien acepta cualquier estación sirve donde hay que atender boyas, <strong>y no al revés</strong></td><td>Contravariante: sentido contrario</td></tr>
 <tr><td>Entra y sale</td><td>Solo sirve el tipo exacto</td><td>Invariante</td></tr>
 </table>
-<p>Es el principio de Liskov (sección 9.5) escrito en los tipos: no exigir más, no prometer menos. TypeScript lo aplica a las funciones, pero hace una excepción por comodidad con los arreglos modificables, que trata como covariantes. Eso abre un agujero real.</p>
+<p>Es la parte del principio de Liskov (sección 9.5) que se puede comprobar con tipos: no exigir más, no prometer menos. La otra parte, el <em>comportamiento</em>, queda fuera: ningún compilador detecta que <code>SerieRegular</code> rechaza un hueco. Liskov y Wing (1994, p. 1812) insisten en esa insuficiencia. TypeScript lo aplica a las funciones, pero hace una excepción por comodidad con los arreglos modificables, que trata como covariantes. Eso abre un agujero real.</p>
 <textarea class="code" data-run data-lang="ts">
 interface Estacion { id: string }
 interface Boya extends Estacion { bateria: number }
