@@ -317,6 +317,7 @@ html.incrustado .pager button,html.incrustado .mv-ctrl button,html.incrustado .o
 <li>Procesar series de tiempo y perfiles, calcular estadísticas y graficar en el navegador.</li>
 <li>Trabajar con asincronía (descargar datos de una API) y construir páginas interactivas.</li>
 <li>Traducir lo que ya sabes de Python/MATLAB a JavaScript sin caer en las trampas típicas.</li>
+<li>Razonar con rigor sobre lo que escribes: error de redondeo, coste de los algoritmos, concurrencia, transacciones, seguridad y tipos.</li>
 </ul></div>
 
 <h3>Cómo usar esta página</h3>
@@ -580,6 +581,46 @@ console.log("'hola'        :", cadenaDePrototipos("hola"));
 <tr><td><code>await</code> en el nivel superior</td><td>No</td><td>Sí</td></tr>
 </table>
 <p>En proyectos modernos (y en el backend con Node.js) se trabaja casi siempre con <b>módulos</b>. Lo verás en los Módulos 13 y 17.</p>
+<h3>1.12 Formas, cachés en línea y cómo medir sin engañarse</h3>
+<p>¿Cuánto importa que los objetos tengan "la misma forma"? En cada lugar del código donde se lee <code>obj.x</code>, el motor anota qué formas ha visto y en qué posición estaba <code>x</code>. Esa nota se llama <b>caché en línea</b> (<em>inline cache</em>). Con una sola forma (acceso <em>monomórfico</em>) basta una comparación y una lectura de memoria. Con unas pocas hay que probar varias. Con muchas (<em>megamórfico</em>) el motor renuncia a la nota y busca la propiedad en una tabla general.</p>
+<p>Comprobarlo exige medir bien, y medir JavaScript tiene tres trampas:</p>
+<ul>
+<li><b>Calentamiento</b>: las primeras ejecuciones corren en el intérprete. Hay que descartarlas.</li>
+<li><b>Ruido</b>: el recolector y el sistema operativo interrumpen. Se repite y se informa la <b>mediana</b>, no una sola medida ni la media, que se deja arrastrar por los valores extremos.</li>
+<li><b>Código muerto</b>: si el resultado no se usa, el compilador puede eliminar el cálculo y mediríamos nada.</li>
+</ul>
+<textarea class="code" data-run>
+const N = 200_000;
+// Mismos valores, distinta forma: cambia qué propiedades hay antes de x
+const fabricas = [
+  x => ({ x }), x => ({ a: 0, x }), x => ({ b: 0, x }), x => ({ c: 0, x }),
+  x => ({ d: 0, x }), x => ({ e: 0, x }), x => ({ f: 0, x }), x => ({ g: 0, x }),
+];
+const unaForma    = Array.from({ length: N }, (_, i) => fabricas[1](i));
+const ochoFormas  = Array.from({ length: N }, (_, i) => fabricas[i % 8](i));
+
+// Cada medición usa su propia función: la caché en línea pertenece a la función, no a los datos
+const nuevaSuma = nombre => new Function("arr", `/* ${nombre} */
+  let s = 0; for (let i = 0; i < arr.length; i++) s += arr[i].x; return s;`);
+
+function medir(f, datos, { calentar = 20, repetir = 41 } = {}) {
+  let control = 0;
+  for (let k = 0; k < calentar; k++) control += f(datos);
+  const t = [];
+  for (let k = 0; k < repetir; k++) {
+    const t0 = performance.now();
+    control += f(datos);                       // el resultado se acumula: no es código muerto
+    t.push(performance.now() - t0);
+  }
+  t.sort((a, b) => a - b);
+  return { mediana_ms: +t[repetir >> 1].toFixed(3), p10: +t[repetir * 0.1 | 0].toFixed(3), p90: +t[repetir * 0.9 | 0].toFixed(3), control };
+}
+const uno = medir(nuevaSuma("mono"), unaForma), ocho = medir(nuevaSuma("mega"), ochoFormas);
+console.table([{ caso: "una forma", ...uno }, { caso: "ocho formas", ...ocho }]);
+console.log("Misma suma:", uno.control === ocho.control, "| razón de medianas:", (ocho.mediana_ms / uno.mediana_ms).toFixed(1));
+</textarea>
+<p>La razón cambia con el motor y con el equipo, y algunos navegadores redondean el reloj por seguridad; por eso el bloque informa también los percentiles 10 y 90. Si los intervalos de dos variantes se solapan, <strong>no has demostrado que una sea más rápida</strong>. Y antes de optimizar formas, comprueba con el perfilador que ese bucle es de verdad el que consume el tiempo.</p>
+
 <div class="quiz"><p class="q">¿Dónde se guarda normalmente un arreglo de 10 000 temperaturas en JavaScript?</p>
 <div class="opts"><button>En la pila, dentro de la variable</button><button data-ok>En el heap; la variable guarda una referencia (dirección)</button><button>En el disco duro</button></div>
 <p class="why" hidden>Los arreglos y objetos viven en el heap porque su tamaño puede cambiar y su vida puede superar la de la función que los creó. La variable solo guarda la "flecha" hacia ellos.</p></div>
@@ -748,6 +789,46 @@ console.log("original:", original, "| copia:", copia);
 <li><b>Python</b>: se comporta igual que JavaScript. <code>b = a</code> con listas comparte la lista; con enteros no "se nota" porque los enteros son inmutables. Si dominas eso en Python, ya entiendes JavaScript.</li>
 <li>Las <code>classdef</code> <em>handle</em> de MATLAB son el equivalente exacto de los objetos de JavaScript.</li>
 </ul></div>
+
+<h3>2.6 El error de redondeo, con números</h3>
+<p>Cada operación en doble precisión devuelve el resultado exacto redondeado al double más cercano. Eso se escribe así:</p>
+<p style="text-align:center"><code>fl(a ∘ b) = (a ∘ b)(1 + δ),  |δ| ≤ u = 2⁻⁵³ ≈ 1.1·10⁻¹⁶</code></p>
+<p>Ojo: <code>Number.EPSILON</code> es <code>2u</code>, la distancia entre 1 y el siguiente double. El modelo dice que <em>una</em> operación casi no se equivoca. Los problemas vienen de encadenarlas, y hay dos mecanismos distintos.</p>
+<p><b>1. Acumulación.</b> Al sumar <code>n</code> términos en orden, el primero sufre <code>n − 1</code> redondeos. A primer orden en <code>u</code>:</p>
+<p style="text-align:center"><code>|error| ≤ (n − 1) · u · Σ|xᵢ|</code></p>
+<p>La <b>suma compensada</b> (Kahan) recupera en cada paso lo que se perdió al redondear, <code>c = (t − s) − y</code>, y lo resta en el siguiente. Su cota deja de crecer con <code>n</code> a primer orden: <code>2u·Σ|xᵢ|</code>.</p>
+<p><b>2. Cancelación.</b> Restar dos números casi iguales es una operación exacta o casi, pero deja a la vista el error que ya traían. Si <code>a</code> y <code>b</code> tienen error relativo <code>u</code>, el de <code>a − b</code> puede llegar a <code>u(|a| + |b|)/|a − b|</code>. Es lo que arruina la fórmula "de una pasada" de la varianza, <code>media(x²) − media(x)²</code>, cuando la media es mucho mayor que la desviación.</p>
+<textarea class="code" data-run>
+// 1) Acumulación. Math.fround redondea a precisión simple (u = 2^-24): el efecto se ve antes
+const f = Math.fround, n = 10_000_000, d = f(0.1);
+let s = 0, k = 0, c = 0;
+for (let i = 0; i < n; i++) {
+  s = f(s + d);                                  // suma directa
+  const y = f(d - c), t = f(k + y);              // suma compensada de Kahan
+  c = f(f(t - k) - y); k = t;
+}
+console.log(`Sumar 0.1 diez millones de veces en Float32: directa = ${s}, Kahan = ${k} (exacto ≈ 1000000)`);
+
+// 2) Cancelación: presión de fondo en Pa a ~4000 m, con una oscilación de 100 Pa
+const N = 10_000, p = Float64Array.from({ length: N }, (_, i) => 4.05e7 + 100 * Math.sin(2 * Math.PI * i / 100));
+const varianzas = q => {
+  let a = 0, b = 0, m = 0, M2 = 0;
+  q.forEach((x, i) => {
+    a += x; b += x * x;                          // acumulados ingenuos
+    const e = x - m; m += e / (i + 1); M2 += e * (x - m);   // Welford: trabaja con desviaciones
+  });
+  return { ingenua: b / N - (a / N) ** 2, welford: M2 / N };
+};
+console.log("Varianza exacta de la oscilación: 5000 Pa²");
+console.log("  en doble precisión:       ", varianzas(p));
+console.log("  sumando 1e10 a los datos: ", varianzas(p.map(x => x + 1e10)), "← la varianza no debería cambiar");
+
+// 3) Lo mismo en una fórmula conocida: raíz pequeña de x² − 1e8·x + 1 = 0
+const B = 1e8, disc = Math.sqrt(B * B - 4), x1 = (B + disc) / 2;
+console.log("Raíz pequeña: fórmula escolar", (B - disc) / 2, "| reescrita como 1/x1:", 1 / x1);
+</textarea>
+<p>La fórmula ingenua llega a dar una varianza sin sentido, incluso negativa, mientras que la de Welford apenas se mueve: las dos son algebraicamente idénticas. La lección es que en punto flotante <strong>importa cómo se escribe la fórmula</strong>. Y la tolerancia absoluta de <code>casiIgual</code> (sección 2.3) solo sirve para números de orden 1: para presiones en Pa usa una relativa, <code>|a − b| ≤ tol · max(|a|, |b|)</code>.</p>
+<p>La referencia clásica es Goldberg (1991), <em>What every computer scientist should know about floating-point arithmetic</em>, ACM Computing Surveys 23(1).</p>
 
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">Tras <code>const a = [1,2,3]; const b = a; b.push(4);</code> ¿qué vale <code>a</code>?</p>
@@ -960,6 +1041,40 @@ for (const t of [18.1, 18.3, NaN, 18.9, 99, 19.0]) {
 <div class="box py"><b>No hay <code>range()</code> ni <code>1:n</code></b>
 <p>Para crear una secuencia como <code>range(5)</code> de Python o <code>0:4</code> de MATLAB:</p>
 <p><code>Array.from({ length: 5 }, (_, i) => i)</code> → <code>[0, 1, 2, 3, 4]</code>. Para un <code>linspace</code>, ver el Módulo 14.</p></div>
+
+<h3>3.8 El algoritmo de la coerción, paso a paso</h3>
+<p>Las conversiones automáticas parecen caprichosas, pero siguen un algoritmo escrito en la especificación ECMAScript. La pieza central es <code>ToPrimitive(valor, pista)</code>, que convierte un objeto en primitivo:</p>
+<ol>
+<li>Si el objeto tiene un método <code>[Symbol.toPrimitive]</code>, se llama con la pista: <code>"number"</code>, <code>"string"</code> o <code>"default"</code>.</li>
+<li>Si no lo tiene, se prueban <code>valueOf()</code> y <code>toString()</code>, en ese orden, y se toma el primero que devuelva un primitivo. Si la pista es <code>"string"</code>, el orden se invierte.</li>
+<li>Si ninguno devuelve un primitivo, se lanza <code>TypeError</code>.</li>
+</ol>
+<p>El operador <code>+</code> pide la pista <code>"default"</code>; <code>-</code>, <code>*</code>, <code>/</code> y <code>&lt;</code> piden <code>"number"</code>; las plantillas <code>`${x}`</code> piden <code>"string"</code>. (Las fechas son la excepción: con <code>"default"</code> se convierten en texto.) Con esto se deduce cualquier caso "raro". Por ejemplo, <code>[] + {}</code>: el arreglo vacío da <code>""</code> (su <code>valueOf</code> devuelve el propio arreglo, que no es primitivo, y se pasa a <code>toString</code>), el objeto da <code>"[object Object]"</code>, y como hay un texto, se concatenan.</p>
+<textarea class="code" data-run>
+// Ver el algoritmo en acción
+const espia = { [Symbol.toPrimitive](pista) { console.log("   pista:", pista); return pista === "string" ? "texto" : 7; } };
+console.log("espia + 1 →", espia + 1);
+console.log("espia * 2 →", espia * 2);
+console.log("`${espia}` →", `${espia}`);
+console.log("espia == 7 →", espia == 7);
+
+// Aplicación: una magnitud que se opera como número y se imprime con unidades
+class Profundidad {
+  #m;
+  constructor(metros) { this.#m = metros; }
+  [Symbol.toPrimitive](pista) { return pista === "string" ? `${this.#m} m` : this.#m; }
+}
+const a = new Profundidad(120), b = new Profundidad(35);
+console.log(`Diferencia entre ${a} y ${b}: ${a - b}`, "| ¿a más profunda?", a > b);
+console.log("[] + {} →", [] + {});
+
+// == no es una relación de equivalencia: falla la transitividad
+console.log('"0" == 0:', "0" == 0, '| 0 == "":', 0 == "", '| "0" == "":', "0" == "");
+const nan = NaN, obj = {};
+console.log("Ni siquiera es reflexiva:", nan == nan, "| dos objetos iguales por dentro:", obj == {});
+</textarea>
+<p>Que <code>==</code> no sea transitiva significa que no puedes razonar con ella ("si a es igual a b y b a c…"). Es el argumento de fondo para usar <code>===</code>. Para comparar también <code>NaN</code> existe <code>Object.is</code>, que distingue además <code>0</code> de <code>-0</code>.</p>
+<p>Los algoritmos completos están en la <a href="https://tc39.es/ecma262/multipage/abstract-operations.html#sec-toprimitive" target="_blank" rel="noopener">especificación: ToPrimitive</a> e <a href="https://tc39.es/ecma262/multipage/abstract-operations.html#sec-islooselyequal" target="_blank" rel="noopener">IsLooselyEqual</a>.</p>
 
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">¿Qué imprime <code>console.log("10" + 5 - 2)</code>?</p>
@@ -1250,6 +1365,47 @@ function buscar(arr, objetivo, ini = 0, fin = arr.length - 1) {
 console.log(buscar([0, 5, 10, 20, 50, 100, 200, 500], 100)); // 5
 </textarea>
 
+<h3>4.9 El coste de la recursión: profundidad, trampolines y memoria</h3>
+<p>Una función recursiva tiene dos costes independientes: <b>cuántos marcos</b> hay a la vez en la pila (profundidad) y <b>cuántas llamadas</b> se hacen en total (trabajo).</p>
+<p><b>Profundidad.</b> La pila tiene un tamaño fijo, así que una recursión de profundidad proporcional a los datos acaba en <code>RangeError</code>. La especificación prevé que las llamadas en posición final no gasten pila, pero de los grandes motores solo el de Safari lo hace. La alternativa portátil es el <b>trampolín</b>: la función no se llama a sí misma, sino que <em>devuelve</em> la siguiente llamada, y un bucle la ejecuta.</p>
+<p><b>Trabajo.</b> Si el problema se divide en subproblemas que se repiten, la recursión directa los recalcula una y otra vez. <b>Memorizar</b> guarda cada resultado la primera vez. El coste pasa a ser <em>número de subproblemas distintos × trabajo por subproblema</em>.</p>
+<p>Ejemplo útil: la <b>distancia de edición</b> entre dos textos (inserciones, borrados y cambios de letra necesarios), para reconocer nombres de estaciones mal escritos. Con <code>D(i, j)</code> la distancia entre las primeras <code>i</code> letras de uno y las primeras <code>j</code> del otro:</p>
+<p style="text-align:center"><code>D(i, j) = mín{ D(i−1, j) + 1,  D(i, j−1) + 1,  D(i−1, j−1) + [aᵢ ≠ bⱼ] }</code></p>
+<p>Sin memoria, cada llamada abre tres: crecimiento exponencial. Con memoria hay solo <code>(m + 1)(n + 1)</code> subproblemas.</p>
+<textarea class="code" data-run>
+// Profundidad: ¿cuántos marcos caben? (depende del navegador y del tamaño de cada marco)
+let prof = 0;
+const caer = () => { prof++; caer(); };
+try { caer(); } catch (e) { console.log(`${e.name} tras ${prof} llamadas anidadas`); }
+
+const trampolin = f => (...args) => { let r = f(...args); while (typeof r === "function") r = r(); return r; };
+const sumaHasta = trampolin(function paso(n, acum = 0) { return n === 0 ? acum : () => paso(n - 1, acum + n); });
+console.log("Suma de 1 a 1 000 000 con trampolín:", sumaHasta(1_000_000));
+
+// Trabajo: distancia de edición con y sin memoria
+function distancia(a, b, conMemoria) {
+  let llamadas = 0;
+  const memo = new Map();
+  const D = (i, j) => {
+    const clave = i * (b.length + 1) + j;                 // un entero único por subproblema
+    if (conMemoria && memo.has(clave)) return memo.get(clave);
+    llamadas++;
+    const r = i === 0 ? j : j === 0 ? i
+      : Math.min(D(i - 1, j) + 1, D(i, j - 1) + 1, D(i - 1, j - 1) + (a[i - 1] !== b[j - 1]));
+    if (conMemoria) memo.set(clave, r);
+    return r;
+  };
+  return { distancia: D(a.length, b.length), llamadas };
+}
+for (const [a, b] of [["Tolú", "Tolu"], ["Coveñas", "Cobenas"], ["Barú 03", "Baru-3"]])
+  console.log(a, "↔", b, "| directa:", distancia(a, b, false), "| con memoria:", distancia(a, b, true));
+
+const catalogo = ["Cartagena", "Coveñas", "Santa Marta", "Riohacha", "Turbo"];
+const corregir = s => catalogo.map(c => [distancia(s, c, true).distancia, c]).sort((p, q) => p[0] - q[0])[0];
+console.log("'Cartajena' →", corregir("Cartajena"), "| 'Rioacha' →", corregir("Rioacha"));
+</textarea>
+<p>Memorizar solo es correcto si la función es <b>pura</b>: mismo argumento, mismo resultado. Y la memoria ocupa sitio: una caché que nunca se vacía es una fuga (Módulo 7).</p>
+
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">¿Qué devuelve <code>const f = x => { x * 2 }; f(3)</code>?</p>
 <div class="opts"><button><code>6</code></button><button data-ok><code>undefined</code></button><button>Error de sintaxis</button></div>
@@ -1535,6 +1691,81 @@ console.log("Memoria del Float64Array:", (tipado.byteLength / 1e6).toFixed(0), "
 // La gran ventaja del TypedArray es la memoria predecible y compacta.
 </textarea>
 
+<h3>5.7 Iteradores y generadores: procesar sin cargar todo</h3>
+<p><code>for…of</code>, el <em>spread</em> y <code>Array.from</code> no trabajan con arreglos, sino con cualquier objeto que cumpla el <b>protocolo de iteración</b>: un método <code>[Symbol.iterator]()</code> que devuelve un objeto con <code>next()</code>, y este entrega <code>{ value, done }</code>. Un <b>generador</b> (<code>function*</code>) lo implementa por ti: cada <code>yield</code> entrega un valor y <em>congela</em> la función, con sus variables, hasta que le pidan el siguiente.</p>
+<p>La consecuencia práctica es la <b>evaluación perezosa</b>. Una cadena <code>.map().filter()</code> sobre arreglos calcula todo y crea un arreglo por etapa, así que su memoria crece con <code>n</code>. Con generadores viaja un dato a la vez por toda la tubería: la memoria no depende de <code>n</code> y se puede parar a mitad.</p>
+<textarea class="code" data-run>
+let leidos = 0;
+function* sensor() {                                   // fuente potencialmente infinita
+  for (let i = 0; ; i++) { leidos++; yield { t: i, hs: 1.5 + Math.sin(i / 40) + 0.3 * Math.sin(i * 1.7) }; }
+}
+function* filtrar(it, cond) { for (const x of it) if (cond(x)) yield x; }
+function* transformar(it, f) { for (const x of it) yield f(x); }
+function* tomar(it, n) { if (n <= 0) return; for (const x of it) { yield x; if (--n === 0) return; } }
+function* ventanas(it, w) {                            // ventana deslizante con un búfer fijo
+  const buf = [];
+  for (const x of it) { buf.push(x); if (buf.length > w) buf.shift(); if (buf.length === w) yield [...buf]; }
+}
+
+// Primeros 3 momentos en que la media de 5 lecturas de Hs supera 2.3 m
+const alertas = tomar(filtrar(transformar(ventanas(sensor(), 5),
+  v => ({ t: v.at(-1).t, media: v.reduce((s, x) => s + x.hs, 0) / v.length })), m => m.media > 2.3), 3);
+console.log("Tubería creada; datos leídos hasta ahora:", leidos);     // 0: nadie ha pedido nada
+console.log([...alertas].map(a => `t=${a.t}: ${a.media.toFixed(2)} m`));
+console.log("Datos leídos en total:", leidos, "(la fuente era infinita)");
+
+// Cualquier objeto puede ser iterable
+const perfil = { z: [0, 10, 20], T: [28, 27, 25], *[Symbol.iterator]() { for (let i = 0; i < this.z.length; i++) yield [this.z[i], this.T[i]]; } };
+for (const [z, T] of perfil) console.log(z, "m →", T, "°C");
+</textarea>
+<p>Un iterador se consume: recorrerlo dos veces da vacío la segunda. Y cada paso cuesta algo más que en un bucle simple, así que para arreglos numéricos que ya están en memoria el bucle sigue siendo la mejor opción.</p>
+
+<h3>5.8 Matrices en memoria: pasos y orden de los bucles</h3>
+<p>JavaScript no tiene matrices. Un arreglo de arreglos es un arreglo de <em>direcciones</em> a filas dispersas por el heap. Lo eficiente es un solo <code>TypedArray</code> y una regla para calcular la posición:</p>
+<p style="text-align:center"><code>posición(i, j) = inicio + i·pasoFila + j·pasoColumna</code></p>
+<p>Es exactamente lo que hacen numpy (<em>strides</em>) y MATLAB, que solo cambia el orden: en numpy por defecto <code>pasoColumna = 1</code> (por filas) y en MATLAB <code>pasoFila = 1</code> (por columnas). Con esta idea, <b>transponer o tomar una submatriz no copia nada</b>: basta con cambiar los pasos y el inicio.</p>
+<p>El orden de los bucles también importa. La memoria llega al procesador en líneas de 64 bytes, es decir, 8 doubles. Si recorres posiciones consecutivas aprovechas los 8; si saltas de fila en fila en una matriz grande, usas uno y desperdicias siete. En el producto <code>C = A·B</code>, el orden <code>i, j, k</code> recorre <code>B</code> por columnas; el orden <code>i, k, j</code> hace las mismas operaciones, pero recorre todo por filas.</p>
+<textarea class="code" data-run>
+class Matriz {
+  constructor(datos, filas, cols, inicio = 0, pf = cols, pc = 1) { Object.assign(this, { datos, filas, cols, inicio, pf, pc }); }
+  static ceros(m, n) { return new Matriz(new Float64Array(m * n), m, n); }
+  en(i, j) { return this.datos[this.inicio + i * this.pf + j * this.pc]; }
+  get T() { return new Matriz(this.datos, this.cols, this.filas, this.inicio, this.pc, this.pf); }     // intercambia los pasos
+  sub(i0, i1, j0, j1) { return new Matriz(this.datos, i1 - i0, j1 - j0, this.inicio + i0 * this.pf + j0 * this.pc, this.pf, this.pc); }
+  aFilas() { return Array.from({ length: this.filas }, (_, i) => Array.from({ length: this.cols }, (_, j) => this.en(i, j))); }
+}
+const A = new Matriz(Float64Array.from({ length: 12 }, (_, i) => i), 3, 4);
+console.log("A:", A.aFilas());
+console.log("Transpuesta sin copiar:", A.T.aFilas(), "| misma memoria:", A.T.datos === A.datos);
+console.log("Filas 1–2, columnas 1–2:", A.sub(1, 3, 1, 3).aFilas());
+
+// Sumar la misma matriz recorriéndola por filas o por columnas
+const M = 3000, g = new Float64Array(M * M).fill(1);
+const porFilas = () => { let s = 0; for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) s += g[i * M + j]; return s; };
+const porColumnas = () => { let s = 0; for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) s += g[i * M + j]; return s; };
+for (const f of [porFilas, porColumnas]) { f(); const t0 = performance.now(), s = f(); console.log(`${f.name}: ${(performance.now() - t0).toFixed(0)} ms (suma ${s})`); }
+
+// Mismo producto, dos órdenes de bucle
+const n = 500, a = new Float64Array(n * n).map((_, i) => Math.sin(i)), b = new Float64Array(n * n).map((_, i) => Math.cos(i));
+function ijk(c) {
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    let s = 0; for (let k = 0; k < n; k++) s += a[i * n + k] * b[k * n + j];
+    c[i * n + j] = s;
+  }
+}
+function ikj(c) {
+  c.fill(0);
+  for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) {
+    const r = a[i * n + k]; for (let j = 0; j < n; j++) c[i * n + j] += r * b[k * n + j];
+  }
+}
+const cronometrar = f => { const c = new Float64Array(n * n); f(c); const t0 = performance.now(); f(c); return [c, performance.now() - t0]; };
+const [c1, t1] = cronometrar(ijk), [c2, t2] = cronometrar(ikj);
+let dif = 0; for (let i = 0; i < n * n; i++) dif = Math.max(dif, Math.abs(c1[i] - c2[i]));
+console.log(`n = ${n}: ijk ${t1.toFixed(0)} ms, ikj ${t2.toFixed(0)} ms | diferencia máxima ${dif.toExponential(1)}`);
+</textarea>
+<p>Sumar por columnas hace exactamente las mismas operaciones y suele tardar varias veces más: el tiempo se va en esperar a la memoria. En el producto la ventaja de <code>ikj</code> es menor, depende del procesador y puede no verse si la matriz cabe entera en la caché; prueba con <code>n = 300</code> y con <code>n = 800</code>. Por eso se mide en lugar de suponer.</p>
+
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">¿Qué devuelve <code>[3, 20, 100].sort()</code>?</p>
 <div class="opts"><button><code>[3, 20, 100]</code></button><button data-ok><code>[100, 20, 3]</code></button><button><code>[20, 3, 100]</code></button></div>
@@ -1804,6 +2035,43 @@ console.log("Unión:", [...new Set([...A, ...B])]);
 <tr><td>Tiene una estructura fija conocida (un registro: id, lat, lon…). Lo vas a convertir a JSON.</td><td>Las claves se añaden y quitan dinámicamente, son muchas, o no son strings (p. ej. objetos o números como clave).</td></tr>
 </table>
 
+<h3>6.8 Tablas hash para buscar vecinos: un índice espacial</h3>
+<p>Un <code>Map</code> es una <b>tabla hash</b>: convierte la clave en un número, ese número en una casilla, y va directo a ella. Por eso buscar, añadir y borrar cuestan en promedio lo mismo con cien elementos que con un millón, O(1), mientras que <code>arr.find</code> cuesta O(n).</p>
+<p>Un uso muy rentable en oceanografía es el <b>emparejamiento espacial</b>: perfiles con pasadas de satélite, boyas con nodos de un modelo. Comparar todos con todos cuesta <code>n(n − 1)/2</code> distancias. La alternativa es una rejilla de celdas de lado <code>r</code>, el radio buscado. Dos puntos a menos de <code>r</code> están por fuerza en la misma celda o en una de las 8 contiguas. Con densidad uniforme <code>ρ = n/L²</code>, cada punto se compara con unos <code>9r²ρ</code> candidatos, así que</p>
+<p style="text-align:center"><code>coste con rejilla / coste directo ≈ 9 r² / L²</code></p>
+<textarea class="code" data-run>
+// Generador con semilla: los mismos puntos en cada ejecución
+let semilla = 7; const azar = () => { semilla = (semilla * 48271) % 2147483647; return semilla / 2147483647; };
+const L = 200, r = 2, n = 6000;                                   // km, km, puntos
+const p = Array.from({ length: n }, () => ({ x: azar() * L, y: azar() * L }));
+const cerca = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 <= r * r;   // sin raíz: se comparan cuadrados
+
+let comp1 = 0, pares1 = 0, t0 = performance.now();
+for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { comp1++; if (cerca(p[i], p[j])) pares1++; }
+const tDirecto = performance.now() - t0;
+
+t0 = performance.now();
+const NC = Math.ceil(L / r) + 2, clave = (cx, cy) => (cx + 1) * NC + (cy + 1);   // clave entera y única
+const rejilla = new Map();
+p.forEach((q, i) => {
+  const k = clave(Math.floor(q.x / r), Math.floor(q.y / r));
+  if (!rejilla.has(k)) rejilla.set(k, []);
+  rejilla.get(k).push(i);
+});
+let comp2 = 0, pares2 = 0;
+p.forEach((q, i) => {
+  const cx = Math.floor(q.x / r), cy = Math.floor(q.y / r);
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++)
+    for (const j of rejilla.get(clave(cx + dx, cy + dy)) ?? [])
+      if (j > i) { comp2++; if (cerca(q, p[j])) pares2++; }
+});
+const tRejilla = performance.now() - t0;
+console.table([{ método: "directo", comparaciones: comp1, pares: pares1, ms: +tDirecto.toFixed(1) },
+               { método: "rejilla", comparaciones: comp2, pares: pares2, ms: +tRejilla.toFixed(1) }]);
+console.log("Razón de comparaciones:", (comp2 / comp1).toExponential(2), "| predicha 9r²/L²:", (9 * r * r / L / L).toExponential(2));
+</textarea>
+<p>Dos advertencias. Con longitudes y latitudes, un grado de longitud mide <code>cos(lat)</code> veces uno de latitud: proyecta a kilómetros antes de hacer la rejilla. Y las claves de un <code>Map</code> que son objetos se comparan por referencia: <code>mapa.get([3, 4])</code> nunca encuentra nada; por eso la clave de arriba es un entero.</p>
+
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">¿Qué imprime <code>JSON.stringify({ t: NaN })</code>?</p>
 <div class="opts"><button><code>{"t":NaN}</code></button><button data-ok><code>{"t":null}</code></button><button><code>{}</code></button></div>
@@ -2044,6 +2312,37 @@ for (let k = 0; k < ITER; k++) {
 console.timeEnd("reutilizando un búfer");
 console.log(acc1 === acc2 ? "Mismo resultado ✔" : "Distinto ✘");
 </textarea>
+
+<h3>7.8 Copiar, transferir, compartir: quién es dueño de los bytes</h3>
+<p>Con datos grandes, la pregunta no es solo cuánta memoria hay, sino <b>quién la posee</b>. Un <code>TypedArray</code> es una <em>vista</em> sobre un <code>ArrayBuffer</code>, y hay cuatro operaciones que se confunden:</p>
+<table class="tbl">
+<tr><th>Operación</th><th>Qué pasa con los bytes</th><th>Coste</th></tr>
+<tr><td><code>x.subarray(a, b)</code></td><td>Otra vista sobre los mismos bytes. <strong>Mantiene vivo el búfer entero.</strong></td><td>O(1)</td></tr>
+<tr><td><code>x.slice(a, b)</code></td><td>Copia solo ese tramo en un búfer nuevo.</td><td>O(b − a)</td></tr>
+<tr><td><code>structuredClone(x)</code></td><td>Copia completa (es lo que ocurre al enviar datos a un <em>Worker</em>).</td><td>O(n)</td></tr>
+<tr><td><code>structuredClone(x, { transfer: [x.buffer] })</code></td><td>Los bytes <b>cambian de dueño</b>; el original queda vacío.</td><td>O(1)</td></tr>
+</table>
+<p>De la primera fila sale una fuga poco conocida: guardar 10 valores con <code>subarray</code> de una serie de 80 MB retiene los 80 MB. La última es la manera de pasar un campo grande a otro hilo sin duplicarlo.</p>
+<textarea class="code" data-run>
+const N = 5_000_000, serie = new Float64Array(N).fill(1.5);
+const MB = x => (x.buffer.byteLength / 1e6).toFixed(5) + " MB";
+const vista = serie.subarray(0, 10), copia = serie.slice(0, 10);
+console.log("Búfer que retiene subarray:", MB(vista), "| slice:", MB(copia));
+vista[0] = 99;
+console.log("Tras escribir en la vista → original:", serie[0], "| copia:", copia[0]);
+
+let t0 = performance.now();
+const clon = structuredClone(serie);
+const tCopia = performance.now() - t0;
+t0 = performance.now();
+const movida = structuredClone(serie, { transfer: [serie.buffer] });
+const tTransferir = performance.now() - t0;
+console.log(`Copiar 40 MB: ${tCopia.toFixed(1)} ms | transferir: ${tTransferir.toFixed(2)} ms`);
+console.log("Original tras transferir → longitud:", serie.length, "| nueva dueña:", movida.length, "valores");
+console.log("La vista antigua también quedó vacía:", vista.length);
+console.log("El clon es independiente:", clon.length, clon[0]);
+</textarea>
+<p>Transferir evita además las <b>condiciones de carrera</b>: en cada momento solo un hilo puede tocar los datos. Existe también <code>SharedArrayBuffer</code>, memoria que varios hilos ven a la vez; exige sincronizar con <code>Atomics</code> y que el servidor envíe unas cabeceras de aislamiento (<code>Cross-Origin-Opener-Policy</code> y <code>Cross-Origin-Embedder-Policy</code>).</p>
 
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">Dos objetos se referencian mutuamente y ninguna variable los apunta. ¿Qué pasa?</p>
@@ -2294,6 +2593,95 @@ console.log(pares);
 console.log("10.5   18.2\t35.1    7.9".split(/\s+/).map(Number));
 </textarea>
 
+<h3>8.6 Unicode: qué es "un carácter"</h3>
+<p>Un string de JavaScript es una secuencia de <b>unidades de 16 bits</b> (UTF-16). Eso no coincide con lo que una persona llama letra, y hay tres niveles distintos:</p>
+<ul>
+<li><b>Unidad de código</b>: lo que cuentan <code>length</code> y <code>s[i]</code>.</li>
+<li><b>Punto de código</b>: lo que recorre <code>for…of</code>. Los que pasan de U+FFFF ocupan dos unidades (un <em>par sustituto</em>).</li>
+<li><b>Grafema</b>: lo que se ve. Puede juntar varios puntos de código, como una vocal más una tilde combinante.</li>
+</ul>
+<p>El caso que rompe análisis reales es que <code>ñ</code> se puede codificar de dos formas: un punto de código, U+00F1, o dos, <code>n</code> + U+0303. Se ven idénticas y <strong>no son iguales</strong>. Aparece al mezclar listas de archivos de macOS con las de Windows, o textos copiados de un PDF. Se arregla <b>normalizando</b> al leer.</p>
+<textarea class="code" data-run>
+const a = "Coveñas", b = "Coven\u0303as";                // se ven igual
+console.log(a, b, "| ¿iguales?", a === b, "| longitudes:", a.length, b.length);
+console.log("Normalizados a NFC:", a.normalize("NFC") === b.normalize("NFC"));
+
+const seg = new Intl.Segmenter("es", { granularity: "grapheme" });
+for (const s of ["ola", b, "🌊", "👩‍🔬"])
+  console.log(s, { unidades: s.length, puntos: [...s].length, grafemas: [...seg.segment(s)].length });
+
+// Clave de búsqueda sin tildes ni mayúsculas: descomponer (NFD) y quitar las marcas (\p{M})
+const clave = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+console.log(clave("Bahía de Tolú"), "|", clave("BAHIA DE TOLU"));
+
+// Ordenar en español: el orden por código manda las tildes y la ñ al final
+const n = ["Zapata", "Ñame", "Nuquí", "Ábaco", "Olaya"];
+console.log("sort():  ", n.toSorted());
+console.log("collator:", n.toSorted(new Intl.Collator("es").compare));
+</textarea>
+<p>Cuidado con la clave sin tildes: también convierte <code>ñ</code> en <code>n</code>. Sirve para buscar, no como identificador.</p>
+
+<h3>8.7 Expresiones regulares que nunca terminan</h3>
+<p>El motor de expresiones regulares de JavaScript funciona por <b>retroceso</b> (<em>backtracking</em>): prueba una forma de repartir el texto y, si falla, vuelve atrás y prueba otra. Casi siempre es rápido. Pero si el patrón permite repartir el mismo texto de muchas maneras, un texto que <em>casi</em> encaja obliga a probarlas todas.</p>
+<p>Mira <code>/^(\d+\s*)+$/</code>, pensado para "una lista de números". Como el espacio es opcional, una tira de <code>n</code> dígitos se puede partir en grupos de tantas formas como maneras de poner o no un corte en los <code>n − 1</code> huecos: <strong>2ⁿ⁻¹</strong>. Si al final hay una letra, ninguna sirve y hay que recorrerlas. Cada dígito más duplica el tiempo.</p>
+<textarea class="code" data-run>
+const ambigua = /^(\d+\s*)+$/;
+const clara   = /^\d+(\s+\d+)*\s*$/;             // el separador es obligatorio: una sola forma de repartir
+const ms = (re, s) => { const t0 = performance.now(); const r = re.test(s); return [r, performance.now() - t0]; };
+
+const filas = [];
+for (let n = 16; n <= 24; n += 2) {
+  const texto = "1".repeat(n) + "x";              // casi encaja: falla en el último carácter
+  filas.push({ n, repartos: 2 ** (n - 1), ambigua_ms: +ms(ambigua, texto)[1].toFixed(2), clara_ms: +ms(clara, texto)[1].toFixed(3) });
+}
+console.table(filas);
+for (const s of ["12 7 30", "12", "12 7 x"]) console.log(JSON.stringify(s), "→", ms(ambigua, s)[0], ms(clara, s)[0]);
+</textarea>
+<p>Con 60 dígitos la primera tardaría años. En un servidor, un solo texto malicioso puede bloquear el proceso: es un ataque conocido como <b>ReDoS</b>. La regla: no anides repeticiones (<code>(a+)+</code>) ni pongas seguidas dos que acepten lo mismo, y limita la longitud de lo que llega de afuera antes de aplicarle un patrón. Algunos motores detectan ciertos casos y los aceleran, pero no conviene depender de ello.</p>
+
+<h3>8.8 Leer archivos binarios con DataView</h3>
+<p>Muchos instrumentos no guardan texto, sino <b>registros binarios</b> de tamaño fijo descritos en una tabla del manual: "bytes 0–3, tiempo; bytes 4–5, temperatura en centésimas…". Para leerlos hacen falta tres datos por campo: posición, tipo y <b>orden de los bytes</b>. El entero 1000 es <code>0x03E8</code>; un equipo <em>little-endian</em> guarda <code>E8 03</code> y uno <em>big-endian</em>, <code>03 E8</code>. Si te equivocas no hay error: sale un número absurdo.</p>
+<p>Los <code>TypedArray</code> usan el orden del procesador y exigen posiciones alineadas (un <code>Float64</code> solo en múltiplos de 8). <code>DataView</code> no tiene esas limitaciones: lee cualquier tipo en cualquier byte, con el orden que indiques.</p>
+<textarea class="code" data-run>
+// Formato inventado: cabecera de 8 bytes y registros de 10 bytes
+//   cabecera: "CTDX" | uint16 versión | uint16 nº de registros
+//   registro: uint32 tiempo (s, época Unix) | int16 T (0.001 °C) | uint16 p (0.1 dbar) | uint16 suma de control
+const suma16 = (dv, ini, n) => { let s = 0; for (let i = 0; i < n; i++) s = (s + dv.getUint8(ini + i)) & 0xffff; return s; };
+
+function escribir(datos) {
+  const buf = new ArrayBuffer(8 + 10 * datos.length), dv = new DataView(buf);
+  [..."CTDX"].forEach((c, i) => dv.setUint8(i, c.charCodeAt(0)));
+  dv.setUint16(4, 1, true); dv.setUint16(6, datos.length, true);         // true = little-endian
+  datos.forEach(({ t, T, p }, k) => {
+    const o = 8 + 10 * k;
+    dv.setUint32(o, t, true); dv.setInt16(o + 4, Math.round(T * 1000), true); dv.setUint16(o + 6, Math.round(p * 10), true);
+    dv.setUint16(o + 8, suma16(dv, o, 8), true);
+  });
+  return buf;
+}
+function leer(buf) {
+  const dv = new DataView(buf);
+  const marca = String.fromCharCode(...new Uint8Array(buf, 0, 4));
+  if (marca !== "CTDX") throw new Error(`No es un archivo CTDX (empieza por "${marca}")`);
+  const n = dv.getUint16(6, true);
+  if (buf.byteLength !== 8 + 10 * n) throw new Error("Archivo truncado");
+  return Array.from({ length: n }, (_, k) => {
+    const o = 8 + 10 * k;
+    return { fecha: new Date(dv.getUint32(o, true) * 1000).toISOString(), T: dv.getInt16(o + 4, true) / 1000,
+             p: dv.getUint16(o + 6, true) / 10, ok: dv.getUint16(o + 8, true) === suma16(dv, o, 8) };
+  });
+}
+const archivo = escribir([{ t: 1764979200, T: 28.114, p: 1.2 }, { t: 1764979201, T: 27.95, p: 2.4 }, { t: 1764979202, T: -0.35, p: 3.5 }]);
+console.log("Bytes:", archivo.byteLength, "|", [...new Uint8Array(archivo, 0, 18)].map(b => b.toString(16).padStart(2, "0")).join(" "));
+console.table(leer(archivo));
+
+const dv = new DataView(archivo);
+console.log("T del primer registro con el orden equivocado:", dv.getInt16(12, false) / 1000, "°C");
+dv.setUint8(18 + 4, dv.getUint8(18 + 4) ^ 0b100);                          // un bit cambiado en el segundo registro
+console.log("Tras alterar un bit:", leer(archivo).map(r => `${r.T} ${r.ok ? "✔" : "✘"}`));
+</textarea>
+<p>La suma de control detecta el bit alterado, pero no todos los daños: dos bytes intercambiados dan la misma suma. Por eso los formatos serios usan un CRC.</p>
+
 <h3>Ejercicios</h3>
 <div class="exercise"><b>Ejercicio 8.1 — Decodificar una sentencia NMEA (GPS)</b>
 <p>Los GPS de los buques emiten sentencias <code>$GPGGA</code>. La latitud viene como <code>ddmm.mmmm</code> y la longitud como <code>dddmm.mmmm</code>, seguidas del hemisferio. Escribe una función que devuelva <code>{ hora, lat, lon, satelites }</code> con lat/lon en grados decimales (negativos para S y W).</p>
@@ -2480,6 +2868,54 @@ console.log(envuelta());
 <li><b>MATLAB</b>: las instancias de JavaScript se comportan como las <code>classdef … &lt; handle</code> (se pasan por referencia), nunca como las clases de valor.</li>
 </ul></div>
 
+<h3>9.5 Contratos: cuándo heredar y cuándo componer</h3>
+<p>Que una clase <em>pueda</em> extender a otra no significa que deba. El criterio es el <b>principio de sustitución de Liskov</b>: donde el programa espera un objeto de la clase madre, debe poder recibir uno de la hija <strong>sin enterarse</strong>. En concreto, un método sobrescrito:</p>
+<ul>
+<li>no puede <b>exigir más</b> que el original (rechazar entradas que antes se aceptaban);</li>
+<li>no puede <b>prometer menos</b> (devolver algo que el original garantizaba no devolver);</li>
+<li>debe conservar los <b>invariantes</b>: lo que siempre es cierto entre una llamada y otra, como "los tiempos están ordenados".</li>
+</ul>
+<p>El ejemplo engañoso es "una serie regular <em>es una</em> serie temporal". Como dato, sí. Como objeto modificable, no: una serie regular no acepta cualquier instante. La alternativa es la <b>composición</b>: en vez de <em>ser</em> una serie, el objeto <em>tiene</em> una serie y una regla.</p>
+<textarea class="code" data-run>
+class Serie {
+  #t = []; #v = [];                                    // privados: nadie rompe el invariante desde afuera
+  agregar(t, v) {
+    if (this.#t.length && t <= this.#t.at(-1)) throw new RangeError("los tiempos deben crecer");
+    this.#t.push(t); this.#v.push(v); return this;
+  }
+  get n() { return this.#t.length; }
+  *[Symbol.iterator]() { for (let i = 0; i < this.n; i++) yield [this.#t[i], this.#v[i]]; }
+}
+// ✘ Herencia que exige más que la madre
+class SerieRegular extends Serie {
+  #dt; #ultimo;
+  constructor(dt) { super(); this.#dt = dt; }
+  agregar(t, v) {
+    if (this.#ultimo !== undefined && t - this.#ultimo !== this.#dt) throw new RangeError(`paso distinto de ${this.#dt}`);
+    this.#ultimo = t; return super.agregar(t, v);
+  }
+}
+// Esta función es correcta para cualquier Serie... según el contrato de Serie
+const cargar = (serie, datos) => { for (const [t, v] of datos) serie.agregar(t, v); return serie.n; };
+const conHueco = [[0, 1.1], [1, 1.3], [3, 1.2]];
+for (const s of [new Serie(), new SerieRegular(1)])
+  try { console.log(s.constructor.name, "→", cargar(s, conHueco), "datos"); }
+  catch (e) { console.log(s.constructor.name, "→ ✘", e.message); }
+
+// ✔ Composición: el control de calidad se compone de reglas independientes, sin jerarquía
+const rango = (a, b) => ([, v]) => (v >= a && v <= b) || `fuera de [${a}, ${b}]`;
+const salto = max => ([, v], previo) => !previo || Math.abs(v - previo[1]) <= max || `salto > ${max}`;
+const paso  = dt  => ([t], previo) => !previo || t - previo[0] === dt || `hueco de ${t - previo[0]}`;
+const revisar = (serie, ...reglas) => {
+  let previo; const avisos = [];
+  for (const dato of serie) { for (const r of reglas) { const x = r(dato, previo); if (x !== true) avisos.push(`t=${dato[0]}: ${x}`); } previo = dato; }
+  return avisos;
+};
+const nivel = new Serie(); cargar(nivel, [[0, 1.1], [1, 1.3], [3, 1.2], [4, 3.9], [5, 1.2]]);
+console.log("Reglas compuestas:", revisar(nivel, rango(0, 3), salto(1), paso(1)));
+</textarea>
+<p>Con herencia harían falta <code>SerieRegular</code>, <code>SerieConRango</code>, <code>SerieRegularConRango</code>… una clase por combinación: con <code>k</code> reglas, hasta <code>2ᵏ</code>. Con composición, <code>k</code> funciones. Usa herencia cuando la hija <strong>cumple entero el contrato</strong> de la madre y solo añade o concreta, como los errores personalizados del Módulo 10.</p>
+
 <h3>Ejercicio</h3>
 <div class="exercise"><b>Ejercicio 9.1 — Clase <code>Boya</code></b>
 <p>Crea una clase <code>Boya</code> con <code>id</code> y un arreglo privado <code>#mediciones</code>. Métodos: <code>registrar(hs, tp)</code> (altura significativa y periodo pico; rechaza valores no positivos lanzando un error) y <code>resumen()</code>, que devuelva <code>{ n, hsMedia, hsMax, tpMedio }</code>. Crea una subclase <code>BoyaDireccional</code> que además registre la dirección y calcule la dirección media <em>vectorial</em> (promediar senos y cosenos, no los ángulos).</p>
@@ -2656,6 +3092,50 @@ console.log(promedioPonderado([18, 19, 20], [1, 2, 1]));
 <li>Usa un <em>linter</em> como <b>ESLint</b> en VS Code: detecta variables sin usar, nombres mal escritos, etc., mientras escribes.</li>
 <li>Para proyectos grandes, considera <b>TypeScript</b>: JavaScript con tipos estáticos (piensa en las <em>type hints</em> de Python, pero verificadas antes de ejecutar).</li>
 </ul>
+
+<h3>10.6 Pruebas basadas en propiedades</h3>
+<p>Una prueba con un ejemplo solo cubre los casos que se te ocurrieron. La alternativa es enunciar una <b>propiedad</b> que debe cumplirse para <em>cualquier</em> entrada y dejar que el programa busque un contraejemplo al azar. No hace falta conocer la respuesta correcta, solo una relación entre respuestas. Buenas fuentes de propiedades:</p>
+<ul>
+<li><b>Simetría</b>: si giro todas las direcciones 30°, la media gira 30°.</li>
+<li><b>Ida y vuelta</b>: <code>leer(escribir(x))</code> devuelve <code>x</code>.</li>
+<li><b>Conservación</b>: remuestrear por bloques conserva la suma.</li>
+<li><b>Comparación</b>: la versión rápida coincide con la lenta y evidente.</li>
+</ul>
+<p>Cuando aparece un fallo, el caso suele ser enorme y confuso. Por eso se <b>reduce</b>: se intenta simplificar mientras siga fallando, hasta quedarse con el ejemplo más pequeño.</p>
+<textarea class="code" data-run>
+const mod = (a, n) => ((a % n) + n) % n, rad = Math.PI / 180;
+// Dos "medias" de direcciones. ¿Cuál es correcta?
+const mediaA = d => mod(d.reduce((s, x) => s + x, 0) / d.length, 360);
+const mediaB = d => mod(Math.atan2(d.reduce((s, x) => s + Math.sin(x * rad), 0), d.reduce((s, x) => s + Math.cos(x * rad), 0)) / rad, 360);
+
+const difAngular = (a, b) => Math.abs(mod(a - b + 180, 360) - 180);
+// Propiedad: girar los datos gira la media en el mismo ángulo
+const equivariante = media => ({ dirs, giro }) => difAngular(media(dirs.map(x => mod(x + giro, 360))), media(dirs) + giro) < 1e-6;
+
+let s = 2026; const azar = () => { s = (s * 48271) % 2147483647; return s / 2147483647; };   // semilla fija: el fallo se puede repetir
+const entero = (a, b) => a + Math.floor(azar() * (b - a + 1));
+// Direcciones dentro de un sector de 120°: ahí la media está bien definida
+const generar = () => { const c = entero(0, 359); return { dirs: Array.from({ length: entero(1, 12) }, () => mod(c + entero(-60, 60), 360)), giro: entero(1, 359) }; };
+
+function* masSimples({ dirs, giro }) {
+  for (let i = 0; i < dirs.length && dirs.length > 1; i++) yield { dirs: dirs.toSpliced(i, 1), giro };         // quitar un dato
+  if (giro > 1) { yield { dirs, giro: Math.floor(giro / 2) }; yield { dirs, giro: giro - 1 }; }                // giro menor
+  for (let i = 0; i < dirs.length; i++) if (dirs[i] > 0) yield { dirs: dirs.with(i, Math.floor(dirs[i] / 2)), giro };
+}
+function comprobar(nombre, propiedad, casos = 2000) {
+  for (let k = 1; k <= casos; k++) {
+    const caso = generar();
+    if (propiedad(caso)) continue;
+    let min = caso, pasos = 0, seguir = true;
+    while (seguir) { seguir = false; for (const c of masSimples(min)) if (!propiedad(c)) { min = c; pasos++; seguir = true; break; } }
+    return console.log(`✘ ${nombre}: falla en el caso ${k}\n   original:`, JSON.stringify(caso), `\n   reducido en ${pasos} pasos:`, JSON.stringify(min));
+  }
+  console.log(`✔ ${nombre}: ${casos} casos sin contraejemplo`);
+}
+comprobar("media aritmética", equivariante(mediaA));
+comprobar("media vectorial", equivariante(mediaB));
+</textarea>
+<p>El caso reducido muestra el error de un vistazo: basta con que el giro lleve una de dos direcciones al otro lado del norte. Que la segunda pase 2000 casos no la <em>demuestra</em>, pero la prueba más la deducción sí convencen. En proyectos reales se usa una librería como <code>fast-check</code> junto a <code>node:test</code>.</p>
 
 <h3>Ejercicio</h3>
 <div class="exercise"><b>Ejercicio 10.1 — Encuentra los tres errores</b>
@@ -2882,6 +3362,85 @@ console.log(filas);
 <div class="box deep"><b>Para profundizar: Web Workers</b>
 <p>La asincronía sirve para <em>esperar</em> sin bloquear, pero un cálculo pesado (un FFT de millones de puntos) sigue ocupando el único hilo. Para eso existen los <strong>Web Workers</strong> (y <code>worker_threads</code> en Node): hilos separados con su propia memoria que se comunican con el principal mediante mensajes. Es lo más parecido a <code>parfor</code> de MATLAB o a <code>multiprocessing</code> de Python.</p></div>
 
+<h3>11.8 Redes que fallan: cancelar, esperar y reintentar</h3>
+<p>Una descarga puede no responder nunca, y <code>fetch</code> no tiene tiempo límite por defecto. Un cliente robusto necesita tres piezas:</p>
+<ul>
+<li><b>Cancelar</b>: un <code>AbortController</code> entrega una <em>señal</em>; al abortarla, todas las operaciones que la escuchan terminan con error. <code>AbortSignal.timeout(ms)</code> crea una que se dispara sola.</li>
+<li><b>Reintentar solo lo que tiene sentido</b>: un 503 o un corte de red son pasajeros; un 404 seguirá siendo 404.</li>
+<li><b>Esperar cada vez más</b>, y con azar: <code>espera = azar(0, base · 2ᵏ)</code>. Si mil clientes fallan a la vez y todos esperan exactamente 1 s, vuelven a tumbar el servidor a la vez. El azar los reparte.</li>
+</ul>
+<p>Si cada intento falla con probabilidad <code>p</code> independiente, fallan los <code>n</code> con <code>pⁿ</code>, y el número medio de intentos es <code>(1 − pⁿ)/(1 − p)</code>. Con <code>p = 0.3</code>, cuatro intentos dejan un 0.8 % de fallos por solo 1.4 peticiones de media. La palabra clave es <em>independiente</em>: si el servidor está caído, reintentar no ayuda.</p>
+<textarea class="code" data-run>
+let semilla = 11; const azar = () => { semilla = (semilla * 48271) % 2147483647; return semilla / 2147483647; };
+const dormir = (ms, señal) => new Promise((ok, mal) => {
+  if (señal?.aborted) return mal(señal.reason);
+  const id = setTimeout(ok, ms);
+  señal?.addEventListener("abort", () => { clearTimeout(id); mal(señal.reason); }, { once: true });   // libera el temporizador
+});
+class ErrorHttp extends Error { constructor(estado) { super(`HTTP ${estado}`); this.estado = estado; } }
+async function servidor(pFallo, señal) {                      // simula la red: 2 ms y fallos pasajeros
+  await dormir(2, señal);
+  if (azar() < pFallo) throw new ErrorHttp(503);
+  return { temp: 27.8 };
+}
+async function conReintentos(tarea, { intentos = 4, base = 2, señal } = {}) {
+  for (let k = 0; ; k++) {
+    try { return { valor: await tarea(señal), usados: k + 1 }; }
+    catch (e) {
+      const pasajero = !(e instanceof ErrorHttp) || e.estado >= 500 || e.estado === 429;
+      if (señal?.aborted || !pasajero || k + 1 >= intentos) throw Object.assign(e, { usados: k + 1 });
+      await dormir(azar() * base * 2 ** k, señal);
+    }
+  }
+}
+const p = 0.3, n = 4, N = 3000;
+const r = await Promise.allSettled(Array.from({ length: N }, () => conReintentos(() => servidor(p), { intentos: n })));
+const fallos = r.filter(x => x.status === "rejected").length / N;
+const usados = r.reduce((s, x) => s + (x.value?.usados ?? x.reason.usados), 0) / N;
+console.log(`Fallo final: ${(100 * fallos).toFixed(2)} % (teoría ${(100 * p ** n).toFixed(2)} %) | intentos medios: ${usados.toFixed(3)} (teoría ${((1 - p ** n) / (1 - p)).toFixed(3)})`);
+
+try { await conReintentos(async () => { throw new ErrorHttp(404); }); }
+catch (e) { console.log(`${e.message}: ${e.usados} intento, no se repite`); }
+
+const t0 = performance.now();
+try { await conReintentos(s => dormir(10_000, s), { señal: AbortSignal.timeout(80) }); }
+catch (e) { console.log(`Servidor mudo: ${e.name} a los ${(performance.now() - t0).toFixed(0)} ms`); }
+</textarea>
+<p>Con <code>fetch</code> real la señal se pasa igual: <code>fetch(url, { signal: AbortSignal.timeout(5000) })</code>. Reintentar un <code>GET</code> es seguro; reintentar un <code>POST</code> puede duplicar datos (Módulo 16).</p>
+
+<h3>11.9 Paralelo, pero con límite</h3>
+<p><code>Promise.all</code> sobre 2000 archivos lanza 2000 peticiones de golpe: el servidor te bloquea y todas las respuestas ocupan memoria a la vez. En serie, en cambio, casi todo el tiempo se va en esperar. Lo razonable es un número fijo <code>C</code> de "trabajadores" que toman la siguiente tarea en cuanto quedan libres.</p>
+<p>Si cada tarea tarda <code>tᵢ</code>, el tiempo total está acotado por</p>
+<p style="text-align:center"><code>máx(Σtᵢ / C,  máx tᵢ)  ≤  T  ≤  Σtᵢ / C + (1 − 1/C) · máx tᵢ</code></p>
+<p>La cota inferior es evidente. La superior sale de mirar la tarea que termina la última: mientras esperaba, los <code>C</code> trabajadores estaban ocupados con las demás, así que empezó como mucho en <code>(Σtᵢ − t_últ)/C</code>, y terminó <code>t_últ</code> después.</p>
+<textarea class="code" data-run>
+async function porLotes(tareas, C) {
+  const salida = new Array(tareas.length);
+  let siguiente = 0, activas = 0, maxActivas = 0;
+  async function trabajador() {
+    while (siguiente < tareas.length) {
+      const i = siguiente++;                    // sin carrera: no hay await entre leer e incrementar
+      maxActivas = Math.max(maxActivas, ++activas);
+      try { salida[i] = { ok: true, valor: await tareas[i]() }; }
+      catch (error) { salida[i] = { ok: false, error }; }
+      activas--;
+    }
+  }
+  await Promise.all(Array.from({ length: C }, trabajador));
+  return { salida, maxActivas };
+}
+const dur = Array.from({ length: 30 }, (_, i) => 20 + (i * 37) % 61);          // duraciones en ms
+const tareas = dur.map((ms, i) => () => new Promise((ok, mal) => setTimeout(() => (i === 13 ? mal(new Error("archivo dañado")) : ok(i)), ms)));
+const total = dur.reduce((a, b) => a + b), mayor = Math.max(...dur), filas = [];
+for (const C of [1, 4, 10, 30]) {
+  const t0 = performance.now(), { salida, maxActivas } = await porLotes(tareas, C);
+  filas.push({ C, "a la vez": maxActivas, ms: Math.round(performance.now() - t0), "cota inf.": Math.round(Math.max(total / C, mayor)),
+    "cota sup.": Math.round(total / C + (1 - 1 / C) * mayor), fallidas: salida.filter(s => !s.ok).length, "en orden": salida.every((s, i) => !s.ok || s.valor === i) });
+}
+console.table(filas);
+</textarea>
+<p>El tiempo medido puede pasar algo de la cota superior porque los temporizadores redondean hacia arriba. Fíjate en que de 10 a 30 trabajadores ya casi no se gana: manda la tarea más larga. Y la línea <code>const i = siguiente++</code> es segura porque entre dos <code>await</code> nadie más se ejecuta; si hubiera un <code>await</code> entre leer y escribir, dos trabajadores tomarían la misma tarea.</p>
+
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">¿En qué orden se imprime? <code>setTimeout(()=>log("A"),0); Promise.resolve().then(()=>log("B")); log("C");</code></p>
 <div class="opts"><button>A, B, C</button><button data-ok>C, B, A</button><button>C, A, B</button></div>
@@ -3086,6 +3645,67 @@ cont.addEventListener("click", ev => {          // UN listener para todos
 <li>Modificar el DOM es caro: cuando vayas a insertar muchos elementos, constrúyelos primero y añádelos de una vez.</li>
 </ul>
 
+<h3>12.6 Lo que cuesta pintar: estilo, disposición y pintura</h3>
+<p>Tras cada cambio, el navegador recorre una cadena: <b>estilo</b> (qué reglas CSS aplican) → <b>disposición</b> (<em>layout</em>: posición y tamaño de cada caja) → <b>pintura</b> → <b>composición</b>. Lo hace una vez por fotograma. A 60 Hz hay <code>1000/60 ≈ 16.7 ms</code> para todo, incluido tu JavaScript.</p>
+<p>El navegador es perezoso: acumula tus cambios y calcula la disposición al final. Pero si <em>preguntas</em> una medida (<code>offsetWidth</code>, <code>getBoundingClientRect()</code>), tiene que calcularla en ese instante para no mentirte. Alternar escritura y lectura en un bucle fuerza una disposición completa por vuelta: de O(n) se pasa a O(n²). Se llama <b>disposición forzada</b> (<em>layout thrashing</em>), y se arregla leyendo todo primero y escribiendo después.</p>
+<textarea class="code" data-run data-sandbox>
+function preparar(n) {
+  sandbox.innerHTML = "";
+  const caja = document.createElement("div");
+  caja.style.cssText = "height:120px;overflow:auto;font-size:11px";
+  caja.append(...Array.from({ length: n }, (_, i) => Object.assign(document.createElement("div"), { textContent: "estación " + i })));
+  sandbox.append(caja); caja.offsetHeight;
+  return [...caja.children];
+}
+const intercalado = els => { for (const el of els) { const w = el.offsetWidth; el.style.width = w - 10 + "px"; } };     // leer, escribir, leer...
+const separado = els => { const w = els.map(el => el.offsetWidth); els.forEach((el, i) => (el.style.width = w[i] - 10 + "px")); };
+const medir = (f, n) => { const els = preparar(n), t0 = performance.now(); f(els); els[0].offsetWidth; return performance.now() - t0; };
+
+const filas = [];
+for (const n of [200, 400, 800])
+  filas.push({ elementos: n, intercalado_ms: +medir(intercalado, n).toFixed(1), separado_ms: +medir(separado, n).toFixed(1) });
+console.table(filas);
+console.log("Presupuesto por fotograma a 60 Hz: 16.7 ms");
+</textarea>
+<p>Consejos que salen de aquí: agrupa lecturas y escrituras; anima con <code>transform</code> y <code>opacity</code>, que normalmente solo exigen componer; y para animaciones usa <code>requestAnimationFrame</code>, que llama a tu función justo antes de pintar, en lugar de <code>setInterval</code>.</p>
+
+<h3>12.7 Web Workers: cálculo sin congelar la página</h3>
+<p>Todo lo del Módulo 11 reparte <em>esperas</em>, no cálculo: un bucle de 5 segundos congela la página aunque esté dentro de una función <code>async</code>. Para calcular en paralelo de verdad hay que usar otro hilo, un <b>Web Worker</b>. Tiene su propio heap y su propio event loop, no ve el DOM y se comunica solo por <b>mensajes</b>, que se copian o se transfieren (sección 7.8).</p>
+<p>¿Cuánto se gana? Si una fracción <code>s</code> del trabajo no se puede repartir, la <b>ley de Amdahl</b> limita la aceleración con <code>P</code> hilos a</p>
+<p style="text-align:center"><code>S(P) = 1 / (s + (1 − s)/P)  &lt;  1/s</code></p>
+<p>Con solo un 10 % en serie, ni con infinitos hilos se pasa de 10 veces. Aquí la parte en serie es crear los hilos y pasar mensajes, así que conviene para tareas largas y no para cálculos de milisegundos.</p>
+<textarea class="code" data-run>
+// El código del worker suele ir en su propio archivo; aquí se crea desde un texto
+const fuente = `onmessage = ({ data: { semilla, n } }) => {
+  let s = semilla, dentro = 0;
+  const azar = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) { const x = azar(), y = azar(); if (x * x + y * y < 1) dentro++; }
+  postMessage(dentro);
+};`;
+const url = URL.createObjectURL(new Blob([fuente], { type: "text/javascript" }));
+const pedirCalculo = datos => new Promise((ok, mal) => {
+  const w = new Worker(url);
+  w.onmessage = e => { ok(e.data); w.terminate(); };           // terminate libera el hilo y su memoria
+  w.onerror = e => { mal(new Error(e.message)); w.terminate(); };
+  w.postMessage(datos);
+});
+const total = 24_000_000, nucleos = navigator.hardwareConcurrency || 2;
+let latidos = 0; const id = setInterval(() => latidos++, 10);  // si la página se congelara, no habría latidos
+await pedirCalculo({ semilla: 1, n: 2_000_000 });               // calentar: el primer hilo paga el arranque
+const filas = []; let base;
+for (const P of [1, 2, 4].filter(p => p === 1 || p <= nucleos)) {
+  const t0 = performance.now();
+  const partes = await Promise.all(Array.from({ length: P }, (_, k) => pedirCalculo({ semilla: 1000 + 7919 * k, n: total / P })));
+  const ms = performance.now() - t0; base ??= ms;
+  filas.push({ hilos: P, ms: Math.round(ms), aceleración: +(base / ms).toFixed(2), "π estimado": +(4 * partes.reduce((a, b) => a + b) / total).toFixed(5) });
+}
+clearInterval(id); URL.revokeObjectURL(url);
+console.table(filas);
+console.log(`Núcleos lógicos: ${nucleos} | la página siguió viva: ${latidos} latidos durante el cálculo`);
+console.log("Error estadístico esperado de π:", (4 * Math.sqrt(Math.PI / 4 * (1 - Math.PI / 4) / total)).toExponential(1));
+</textarea>
+<p>Cada hilo recibe una semilla distinta: con la misma, todos repetirían el mismo cálculo y el error no bajaría. Aun así, semillas distintas de un generador tan simple no garantizan secuencias independientes; para un estudio serio se usan generadores pensados para trabajar en paralelo.</p>
+
 <h3>Ejercicio</h3>
 <div class="exercise"><b>Ejercicio 12.1 — Buscador de estaciones</b>
 <p>Crea un <code>&lt;input&gt;</code> de texto y una lista. A medida que el usuario escribe, muestra solo las estaciones cuyo nombre contenga el texto (sin distinguir mayúsculas). Muestra también cuántas coinciden.</p>
@@ -3228,6 +3848,43 @@ console.log(ss.median([3, 1, 4, 1, 5]), ss.standardDeviation([2, 4, 4, 4, 5, 5, 
 <li><b>Git</b> para el control de versiones.</li>
 <li>Más adelante, <b>TypeScript</b> para proyectos medianos y grandes.</li>
 </ul>
+<h3>13.6 Grafos de dependencias y versiones semánticas</h3>
+<p>Al ejecutar <code>main.js</code>, el motor primero descubre todos los <code>import</code> y forma un <b>grafo dirigido</b>: cada módulo apunta a los que necesita. Después evalúa cada uno <em>una sola vez</em>, siempre detrás de sus dependencias. Eso es un <b>orden topológico</b>, y existe si y solo si el grafo no tiene ciclos. Con un ciclo (A importa B y B importa A), JavaScript no falla al cargar, pero uno de los dos se evalúa cuando el otro todavía está a medias, y leer una <code>const</code> aún sin inicializar lanza <code>ReferenceError</code>.</p>
+<p>npm resuelve otro problema sobre el mismo grafo: qué <b>versión</b> de cada paquete sirve a todos. Una versión <code>MAYOR.MENOR.PARCHE</code> es una promesa: el parche corrige, la menor añade sin romper y la mayor puede romper. El rango <code>^1.4.2</code> acepta desde 1.4.2 hasta antes de 2.0.0. Con mayor 0 la promesa se estrecha: <code>^0.3.1</code> llega solo hasta antes de 0.4.0.</p>
+<textarea class="code" data-run>
+// Orden de evaluación: recorrido en profundidad, cada módulo detrás de sus dependencias
+function ordenar(grafo, raiz) {
+  const estado = new Map(), orden = [], camino = [];
+  (function visitar(m) {
+    if (estado.get(m) === "listo") return;
+    if (estado.get(m) === "abierto") throw new Error("Ciclo: " + [...camino.slice(camino.indexOf(m)), m].join(" → "));
+    estado.set(m, "abierto"); camino.push(m);
+    for (const d of grafo[m] ?? []) visitar(d);
+    camino.pop(); estado.set(m, "listo"); orden.push(m);
+  })(raiz);
+  return orden;
+}
+const visor = { "main.js": ["perfil.js", "grafica.js"], "perfil.js": ["estadistica.js", "io.js"], "grafica.js": ["estadistica.js"], "io.js": [] };
+console.log("Orden:", ordenar(visor, "main.js").join(", "));
+try { ordenar({ ...visor, "estadistica.js": ["perfil.js"] }, "main.js"); } catch (e) { console.log("✘", e.message); }
+
+// Rangos semánticos con ^
+const leer = v => v.split(".").map(Number);
+const comparar = (a, b) => { const x = leer(a), y = leer(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
+function cumple(v, rango) {
+  if (!rango.startsWith("^")) return comparar(v, rango) === 0;
+  const min = rango.slice(1), [M, m, p] = leer(min);
+  const tope = M > 0 ? `${M + 1}.0.0` : m > 0 ? `0.${m + 1}.0` : `0.0.${p + 1}`;       // sube el primer número distinto de cero
+  return comparar(v, min) >= 0 && comparar(v, tope) < 0;
+}
+const publicadas = ["0.3.1", "0.3.9", "0.4.0", "1.4.2", "1.9.0", "1.10.3", "2.0.0"];
+for (const r of ["^1.4.2", "^0.3.1", "1.9.0"]) console.log(r.padEnd(7), "→", publicadas.filter(v => cumple(v, r)));
+const mejor = (...rangos) => publicadas.filter(v => rangos.every(r => cumple(v, r))).sort(comparar).at(-1) ?? "ninguna: npm instalará dos copias";
+console.log("^1.4.2 y ^1.9.0 →", mejor("^1.4.2", "^1.9.0"), "| ^1.4.2 y ^2.0.0 →", mejor("^1.4.2", "^2.0.0"));
+console.log("Comparar versiones como texto falla:", "1.10.3" > "1.9.0");
+</textarea>
+<p>Consecuencia para la <b>reproducibilidad</b>: con <code>^</code>, instalar hoy y dentro de un año da versiones distintas. El archivo <code>package-lock.json</code> fija las exactas, con una huella criptográfica de cada paquete. Súbelo a Git e instala con <code>npm ci</code>, que lo respeta al pie de la letra.</p>
+
 </section>
 
 <!-- ===================================================== MÓDULO 14 -->
@@ -3465,6 +4122,140 @@ console.table(resumen);
 <tr><td>Graficar</td><td><code>plot(x,y)</code></td><td><code>plt.plot(x,y)</code></td><td><code>graficar(div,[{x,y}])</code>, Plotly.js</td></tr>
 <tr><td>Medir tiempo</td><td><code>tic; …; toc</code></td><td><code>time.perf_counter()</code></td><td><code>console.time</code> / <code>performance.now()</code></td></tr>
 </table></div>
+
+<h3>14.9 La transformada rápida de Fourier, desde cero</h3>
+<p>La transformada discreta de una serie de <code>N</code> datos es <code>X[k] = Σ x[n]·e^(−2πi·kn/N)</code>. Calcularla tal cual cuesta <code>N²</code>. La FFT separa los datos de índice par e impar:</p>
+<p style="text-align:center"><code>X[k] = P[k] + w·I[k],   X[k + N/2] = P[k] − w·I[k],   w = e^(−2πi·k/N)</code></p>
+<p>porque <code>P</code> e <code>I</code>, transformadas de tamaño <code>N/2</code>, se repiten con periodo <code>N/2</code> y <code>w</code> cambia de signo. El coste cumple <code>C(N) = 2C(N/2) + O(N)</code>, es decir, <code>O(N log₂ N)</code>. Para un año de datos cada minuto (N ≈ 5·10⁵) son unas 28 000 veces menos operaciones.</p>
+<textarea class="code" data-run data-sandbox>
+function fft(re, im) {                                     // en el sitio; N debe ser potencia de 2
+  const N = re.length;
+  if (N & (N - 1)) throw new RangeError("N debe ser potencia de 2");
+  for (let i = 1, j = 0; i < N; i++) {                     // reordenar: invertir los bits del índice
+    let b = N >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b;
+    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
+  }
+  for (let m = 2; m <= N; m *= 2) for (let k = 0; k < m / 2; k++) {
+    const wr = Math.cos(2 * Math.PI * k / m), wi = -Math.sin(2 * Math.PI * k / m);
+    for (let i = k; i < N; i += m) {
+      const j = i + m / 2, tr = wr * re[j] - wi * im[j], ti = wr * im[j] + wi * re[j];
+      re[j] = re[i] - tr; im[j] = im[i] - ti; re[i] += tr; im[i] += ti;
+    }
+  }
+}
+// Comprobación 1: contra la definición. Comprobación 2: Parseval, Σ|x|² = Σ|X|²/N
+const x = Float64Array.from({ length: 256 }, (_, i) => Math.sin(i * i * 0.01) + 0.3 * Math.cos(i));
+const re = x.slice(), im = new Float64Array(256); fft(re, im);
+let dif = 0;
+for (let k = 0; k < 256; k++) { let a = 0, b = 0; for (let n = 0; n < 256; n++) { const f = -2 * Math.PI * k * n / 256; a += x[n] * Math.cos(f); b += x[n] * Math.sin(f); } dif = Math.max(dif, Math.hypot(a - re[k], b - im[k])); }
+const E1 = x.reduce((s, v) => s + v * v, 0), E2 = re.reduce((s, v, k) => s + v * v + im[k] ** 2, 0) / 256;
+console.log("Diferencia máxima con la definición:", dif.toExponential(1), "| Parseval:", E1.toFixed(10), E2.toFixed(10));
+
+// Marea horaria: 4096 h (~171 días), con ventana de Hann para reducir la fuga espectral
+const N = 4096, comp = [["M2", 12.4206, 0.12], ["S2", 12, 0.04], ["K1", 23.9345, 0.09], ["O1", 25.8193, 0.07]];
+const r = Float64Array.from({ length: N }, (_, t) => (0.5 - 0.5 * Math.cos(2 * Math.PI * t / N)) * comp.reduce((s, [, T, A]) => s + A * Math.cos(2 * Math.PI * t / T), 0));
+const q = new Float64Array(N); fft(r, q);
+const cpd = [], amp = [];
+for (let k = 0; k * 24 / N < 2.6; k++) { cpd.push(k * 24 / N); amp.push(4 * Math.hypot(r[k], q[k]) / N); }   // 2/N por ser real y otro 2 por la ventana
+graficar(sandbox, [{ x: cpd, y: amp, etiqueta: "amplitud" }], { titulo: "Espectro de amplitud de una marea sintética", xlabel: "ciclos por día", ylabel: "amplitud (m)" });
+for (const [nombre, T, A] of comp) { const k = Math.round(N / T); console.log(nombre, "real:", A, "| leída en el espectro:", Math.max(amp[k - 1], amp[k], amp[k + 1]).toFixed(3)); }
+</textarea>
+<p>Las amplitudes leídas quedan algo por debajo de las reales cuando el periodo no cae justo en una frecuencia de la rejilla, <code>k/N</code>. Es una limitación del método, no del código; por eso la marea se analiza ajustando las frecuencias conocidas por mínimos cuadrados y no leyendo picos.</p>
+
+<h3>14.10 Integrar ecuaciones diferenciales y verificar el orden</h3>
+<p>Un esquema numérico no se da por bueno porque "la gráfica se ve bien", sino porque su error baja <strong>al ritmo que dice la teoría</strong>. Si el error es <code>E ≈ C·Δtᵖ</code>, al dividir el paso por 2 se obtiene el orden observado: <code>p = log₂(E(Δt)/E(Δt/2))</code>.</p>
+<p>Lo probamos con la <b>oscilación inercial</b>, <code>du/dt = f·v</code>, <code>dv/dt = −f·u</code>. Con <code>w = u + iv</code> queda <code>dw/dt = −i·f·w</code>, de solución <code>w = w₀·e^(−ift)</code>: la rapidez no cambia. El esquema de Euler hace <code>wₙ₊₁ = (1 − i·fΔt)·wₙ</code>, cuyo factor tiene módulo <code>√(1 + f²Δt²) &gt; 1</code>: <strong>gana energía con cualquier paso</strong>. Runge–Kutta 4 reproduce la exponencial hasta <code>(fΔt)⁴</code> y pierde una cantidad minúscula.</p>
+<textarea class="code" data-run data-sandbox>
+const f = 2 * 7.2921e-5 * Math.sin(11 * Math.PI / 180), Ti = 2 * Math.PI / f;   // 11° N
+const F = ([u, v]) => [f * v, -f * u];
+const mas = (a, k, h) => a.map((x, i) => x + h * k[i]);
+const euler = (y, h) => mas(y, F(y), h);
+const rk4 = (y, h) => { const a = F(y), b = F(mas(y, a, h / 2)), c = F(mas(y, b, h / 2)), d = F(mas(y, c, h)); return y.map((x, i) => x + h / 6 * (a[i] + 2 * b[i] + 2 * c[i] + d[i])); };
+function integrar(paso, n, periodos = 1) {
+  let y = [0.3, 0]; const h = periodos * Ti / n, tray = [y];
+  for (let i = 0; i < n; i++) tray.push(y = paso(y, h));
+  return tray;
+}
+const error = (paso, n) => { const [u, v] = integrar(paso, n).at(-1); return Math.hypot(u - 0.3, v); };   // tras un periodo se vuelve al inicio
+console.log(`Periodo inercial a 11° N: ${(Ti / 3600).toFixed(1)} h`);
+const filas = [];
+for (const n of [50, 100, 200, 400]) {
+  const e = error(euler, n), r = error(rk4, n), ant = filas.at(-1);
+  filas.push({ "pasos por periodo": n, "error Euler": e, "orden E": ant ? Math.log2(ant["error Euler"] / e) : NaN, "error RK4": r, "orden RK4": ant ? Math.log2(ant["error RK4"] / r) : NaN });
+}
+console.table(filas.map(q => ({ ...q, "error Euler": q["error Euler"].toExponential(2), "error RK4": q["error RK4"].toExponential(2), "orden E": q["orden E"].toFixed(2), "orden RK4": q["orden RK4"].toFixed(2) })));
+
+const e = integrar(euler, 300, 3), r = integrar(rk4, 300, 3);
+graficar(sandbox, [{ x: e.map(p => p[0]), y: e.map(p => p[1]), etiqueta: "Euler" }, { x: r.map(p => p[0]), y: r.map(p => p[1]), etiqueta: "RK4" }],
+  { titulo: "Tres periodos inerciales con 100 pasos por periodo", xlabel: "u (m/s)", ylabel: "v (m/s)" });
+console.log("Rapidez final (inicial 0.3 m/s): Euler", Math.hypot(...e.at(-1)).toFixed(4), "| predicha", (0.3 * (1 + (2 * Math.PI / 100) ** 2) ** 150).toFixed(4), "| RK4", Math.hypot(...r.at(-1)).toFixed(6));
+</textarea>
+<p>Euler no es "menos exacto" sin más: su error es <em>sistemático</em> y crece con el tiempo de integración. Tres periodos bastan para que la espiral se vea a simple vista.</p>
+
+<h3>14.11 Azar reproducible y bootstrap</h3>
+<p><code>Math.random()</code> no acepta semilla: cada ejecución da otro resultado y nadie puede repetir tu análisis. Para trabajo científico se usa un generador propio con semilla, y la semilla se publica con el resultado. El de abajo (<em>mulberry32</em>) cabe en una línea y basta para ejercicios; con solo 2³² estados no sirve para simulaciones enormes, y ninguno de este tipo sirve para seguridad (para eso está <code>crypto.getRandomValues</code>).</p>
+<p>Con él se construye el <b>bootstrap</b>: para saber cuánto varía un estadístico sin fórmula conocida (una mediana, un percentil), se remuestrean los propios datos con reemplazo muchas veces y se mira la dispersión. Supone datos <strong>independientes</strong>. Las series oceanográficas no lo son: datos seguidos se parecen. Se corrige remuestreando <b>bloques</b> más largos que la memoria de la serie.</p>
+<p>Para comprobarlo usamos una serie con memoria, <code>xₜ = φxₜ₋₁ + εₜ</code>, donde la varianza de la media de <code>n</code> datos se conoce: aproximadamente <code>σ²/n · (1 + φ)/(1 − φ)</code>.</p>
+<textarea class="code" data-run>
+const mulberry32 = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const normal = u => () => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u());       // Box–Muller
+console.log("Misma semilla, misma secuencia:", mulberry32(42)() === mulberry32(42)());
+
+const u = mulberry32(2026), z = normal(u), phi = 0.8, n = 500;
+const serie = () => { const x = new Float64Array(n); x[0] = z() / Math.sqrt(1 - phi ** 2); for (let i = 1; i < n; i++) x[i] = phi * x[i - 1] + z(); return x; };
+const media = x => { let s = 0; for (const v of x) s += v; return s / x.length; };
+function bootstrap(x, bloque, B = 400) {                 // bloque = 1: bootstrap ordinario
+  const m = new Float64Array(B);
+  for (let b = 0; b < B; b++) {
+    let s = 0, k = 0;
+    while (k < n) { const i0 = Math.floor(u() * (n - bloque + 1)); for (let j = 0; j < bloque && k < n; j++, k++) s += x[i0 + j]; }
+    m[b] = s / n;
+  }
+  return m.sort();
+}
+// ¿Con qué frecuencia el intervalo "del 95 %" contiene la media verdadera (0)?
+const R = 300, filas = [];
+const series = Array.from({ length: R }, serie);
+for (const bloque of [1, 10, 40]) {
+  let dentro = 0, ancho = 0;
+  for (const x of series) { const m = bootstrap(x, bloque), a = m[10], b = m[389]; ancho += b - a; if (a <= 0 && b >= 0) dentro++; }
+  filas.push({ bloque, "cobertura real (%)": +(100 * dentro / R).toFixed(1), "ancho medio": +(ancho / R).toFixed(3) });
+}
+console.table(filas);
+const varTeo = 1 / (1 - phi ** 2) / n * (1 + phi) / (1 - phi), medias = series.map(media);
+console.log("Desviación de la media: simulada", Math.sqrt(medias.reduce((s, v) => s + v * v, 0) / R).toFixed(3), "| teoría", Math.sqrt(varTeo).toFixed(3), "| ancho 95 % correcto:", (2 * 1.96 * Math.sqrt(varTeo)).toFixed(3));
+</textarea>
+<p>El bootstrap ordinario promete un 95 % y acierta muchas menos veces: es un intervalo demasiado optimista. Con bloques mejora, aunque sigue algo corto con <code>n = 500</code>. El método de bloques que se usa aquí es el de Künsch (1989), <em>The jackknife and the bootstrap for general stationary observations</em>, The Annals of Statistics 17(3).</p>
+
+<h3>14.12 WebAssembly: el otro lenguaje del navegador</h3>
+<p><b>WebAssembly</b> (wasm) es un formato binario de instrucciones que el navegador traduce a código máquina casi directamente. No sustituye a JavaScript: es el destino al que se compilan C, C++, Rust o Fortran para ejecutarse en una página. Así funcionan en el navegador SQLite, los lectores de HDF5 y Python mismo (Pyodide).</p>
+<p>Un módulo wasm trabaja sobre una <b>memoria lineal</b>, un bloque de bytes que JavaScript ve como un <code>ArrayBuffer</code>. Pasar un arreglo consiste en escribirlo en esa memoria y entregar su posición, igual que un puntero en C. Para verlo sin instalar un compilador, este módulo está escrito a mano, byte a byte: suma <code>n</code> doubles.</p>
+<textarea class="code" data-run>
+const bytes = new Uint8Array([
+  0x00, 0x61, 0x73, 0x6d, 1, 0, 0, 0,                       // "\0asm", versión 1
+  0x01, 6, 1, 0x60, 1, 0x7f, 1, 0x7c,                       // tipos: (i32) → f64
+  0x03, 2, 1, 0,                                            // una función, del tipo 0
+  0x05, 4, 1, 0, 0x80, 1,                                   // memoria: 128 páginas de 64 KiB = 8 MiB
+  0x07, 14, 2, 3, 0x6d, 0x65, 0x6d, 2, 0, 4, 0x73, 0x75, 0x6d, 0x61, 0, 0,   // exporta "mem" y "suma"
+  0x0a, 42, 1, 40, 2, 1, 0x7c, 1, 0x7f,                     // código; locales: s (f64), p (i32)
+  0x20, 0, 0x41, 3, 0x74, 0x21, 0,                          // n = n << 3   (de elementos a bytes)
+  0x03, 0x40,                                               // bucle
+    0x20, 1, 0x20, 2, 0x2b, 3, 0, 0xa0, 0x21, 1,            //   s = s + memoria[p]
+    0x20, 2, 0x41, 8, 0x6a, 0x22, 2, 0x20, 0, 0x49, 0x0d, 0,//   p += 8; si p < n, repetir
+  0x0b, 0x20, 1, 0x0b,                                      // devolver s
+]);
+console.log("¿Módulo válido?", WebAssembly.validate(bytes), "| tamaño:", bytes.length, "bytes");
+const { instance } = await WebAssembly.instantiate(bytes);
+const { mem, suma } = instance.exports;
+
+const N = 1_000_000, x = new Float64Array(mem.buffer, 0, N);   // vista sobre la memoria del módulo: no se copia
+for (let i = 0; i < N; i++) x[i] = Math.sin(i) * 0.5;
+const sumaJS = (a, n) => { let s = 0; for (let i = 0; i < n; i++) s += a[i]; return s; };
+const mediana = f => { const t = []; for (let k = 0; k < 41; k++) { const t0 = performance.now(); f(); t.push(performance.now() - t0); } return t.sort((a, b) => a - b)[20]; };
+console.log("wasm:", suma(N), "| JavaScript:", sumaJS(x, N), "| idénticas:", suma(N) === sumaJS(x, N));
+console.log(`Mediana de 41: wasm ${mediana(() => suma(N)).toFixed(2)} ms, JavaScript ${mediana(() => sumaJS(x, N)).toFixed(2)} ms`);
+</textarea>
+<p>Los tiempos salen parecidos: en un bucle numérico sencillo el JIT ya genera un código equivalente. Wasm compensa por otras razones: reutilizar bibliotecas científicas ya escritas y probadas, un rendimiento predecible sin calentamiento, y las instrucciones vectoriales (SIMD). El último resultado coincide bit a bit porque ambos suman en el mismo orden con la misma aritmética IEEE 754.</p>
 
 <h3>Ejercicio</h3>
 <div class="exercise"><b>Ejercicio 14.1 — Anomalías de temperatura</b>
@@ -3771,7 +4562,90 @@ regenerar();
 console.log("Aplicación lista. Mueve los deslizadores o carga un CSV.");
 </textarea>
 
-<h3>15.5 Retos para seguir</h3>
+<h3>15.5 Arquitectura: estado, acciones y deshacer</h3>
+<p>En la aplicación de la sección anterior, cada manejador de eventos cambia variables y redibuja. Funciona, pero al crecer aparecen errores del tipo "si cargo un archivo <em>después</em> de cambiar el umbral, la gráfica no coincide". El remedio es separar tres cosas:</p>
+<ul>
+<li><b>Estado</b>: un único objeto que describe por completo lo que se ve. No se modifica: se sustituye.</li>
+<li><b>Reductor</b>: una función pura <code>(estado, acción) → estado nuevo</code>.</li>
+<li><b>Vista</b>: una función del estado. Mismo estado, misma pantalla.</li>
+</ul>
+<p>Entonces la aplicación es una <b>máquina de estados</b>, y el estado final es el resultado de aplicar el reductor a la lista de acciones. De ahí salen gratis tres cosas difíciles de otro modo: <strong>deshacer</strong> (guardar los estados anteriores), <strong>reproducir un error</strong> (repetir la lista de acciones) y <strong>probar sin navegador</strong>.</p>
+<textarea class="code" data-run data-sandbox>
+const inicial = { umbral: 0.5, variable: "temp", marcados: [] };
+function reductor(e, a) {
+  switch (a.tipo) {
+    case "umbral":   return a.valor > 0 && a.valor <= 2 ? { ...e, umbral: a.valor } : e;       // acción inválida: mismo estado
+    case "variable": return { ...e, variable: a.valor };
+    case "marcar":   return { ...e, marcados: e.marcados.includes(a.z) ? e.marcados.filter(z => z !== a.z) : [...e.marcados, a.z] };
+    default:         throw new Error("Acción desconocida: " + a.tipo);
+  }
+}
+function crearAlmacen(reductor, inicial) {
+  let pasado = [], presente = inicial, futuro = [];
+  const oyentes = new Set(), avisar = () => oyentes.forEach(f => f(presente));
+  return {
+    get estado() { return presente; }, get puede() { return { deshacer: pasado.length > 0, rehacer: futuro.length > 0 }; },
+    despachar(a) { const s = reductor(presente, a); if (s === presente) return; pasado = [...pasado, presente]; presente = s; futuro = []; avisar(); },
+    deshacer() { if (pasado.length) { futuro = [presente, ...futuro]; presente = pasado.at(-1); pasado = pasado.slice(0, -1); avisar(); } },
+    rehacer() { if (futuro.length) { pasado = [...pasado, presente]; [presente, ...futuro] = futuro; avisar(); } },
+    suscribir(f) { oyentes.add(f); return () => oyentes.delete(f); },
+  };
+}
+// Pruebas sin interfaz
+const acciones = [{ tipo: "umbral", valor: 0.2 }, { tipo: "marcar", z: 40 }, { tipo: "umbral", valor: -3 }, { tipo: "variable", valor: "sal" }];
+const app = crearAlmacen(reductor, inicial); acciones.forEach(app.despachar);
+console.log("Estado tras 4 acciones (una inválida):", app.estado);
+console.log("Reproducir la lista da lo mismo:", JSON.stringify(acciones.reduce(reductor, inicial)) === JSON.stringify(app.estado));
+app.deshacer(); app.deshacer(); console.log("Tras deshacer dos veces:", app.estado);
+app.rehacer();
+const antes = app.estado; app.despachar({ tipo: "umbral", valor: 0.8 });
+console.log("Es otro estado:", antes !== app.estado, "| lo que no cambió se comparte, no se copia:", antes.marcados === app.estado.marcados);
+console.log("El estado inicial sigue intacto:", inicial);
+
+// Interfaz: la vista solo lee el estado y solo despacha acciones
+sandbox.innerHTML = `<label>Umbral ΔT <input type="range" min="0.1" max="2" step="0.1"></label> <b></b> <button>Deshacer</button> <button>Rehacer</button>`;
+const [barra, texto, des, reh] = [sandbox.querySelector("input"), sandbox.querySelector("b"), ...sandbox.querySelectorAll("button")];
+const pintar = e => { barra.value = e.umbral; texto.textContent = `${e.umbral.toFixed(1)} °C · ${e.variable}`; des.disabled = !app.puede.deshacer; reh.disabled = !app.puede.rehacer; };
+app.suscribir(pintar); pintar(app.estado);
+barra.onchange = () => app.despachar({ tipo: "umbral", valor: +barra.value });
+des.onclick = app.deshacer; reh.onclick = app.rehacer;
+</textarea>
+<p>Guardar todos los estados no multiplica la memoria: cada uno comparte con el anterior las partes que no cambiaron (<b>compartición estructural</b>), justo lo que hace el <em>spread</em> al copiar solo referencias. Es la idea detrás de React y Redux.</p>
+
+<h3>15.6 Dibujar un millón de puntos: diezmar sin mentir</h3>
+<p>Una gráfica de 800 píxeles de ancho no puede mostrar un millón de puntos: unos 1250 caen en cada columna. Dibujarlos todos es lento; quedarse con uno de cada 1250 es rápido pero <strong>engaña</strong>, porque un pico de un solo dato desaparece casi siempre.</p>
+<p>¿Qué hace falta para que la línea se vea <em>igual</em>? Dentro de una columna de píxeles, la línea solo pinta el segmento vertical entre su mínimo y su máximo. Y para unir con las columnas vecinas hacen falta el primer punto y el último. Así que bastan <b>4 puntos por columna</b> —primero, mínimo, máximo y último— sin importar cuántos haya. De un millón se pasa a un máximo de <code>4 × ancho</code>.</p>
+<textarea class="code" data-run data-sandbox>
+const N = 1_000_000, y = new Float64Array(N);
+let s = 5; const azar = () => (s = (s * 48271) % 2147483647) / 2147483647;
+for (let i = 0; i < N; i++) y[i] = Math.sin(i / 60000) + 0.1 * (azar() - 0.5);
+y[333_333] = 2.4; y[700_001] = -2.1;                       // dos picos de un solo dato
+
+function cuatroPorColumna(y, ancho) {
+  const X = [], Y = [];
+  for (let c = 0; c < ancho; c++) {
+    const a = Math.floor(c * y.length / ancho), b = Math.floor((c + 1) * y.length / ancho);
+    if (a >= b) continue;
+    let iMin = a, iMax = a;
+    for (let i = a; i < b; i++) { if (y[i] < y[iMin]) iMin = i; if (y[i] > y[iMax]) iMax = i; }
+    for (const i of [...new Set([a, iMin, iMax, b - 1])].sort((p, q) => p - q)) { X.push(i); Y.push(y[i]); }   // en orden de tiempo, sin repetir
+  }
+  return { X, Y };
+}
+const ancho = 700, t0 = performance.now(), d = cuatroPorColumna(y, ancho), ms = performance.now() - t0;
+const cada = Math.floor(N / d.X.length), X1 = [], Y1 = [];
+for (let i = 0; i < N; i += cada) { X1.push(i); Y1.push(y[i]); }
+const extremos = v => { let a = Infinity, b = -Infinity; for (const q of v) { if (q < a) a = q; if (q > b) b = q; } return [+a.toFixed(3), +b.toFixed(3)]; };
+console.table([{ serie: "original", puntos: N, "mín, máx": extremos(y).join(", ") },
+  { serie: `1 de cada ${cada}`, puntos: X1.length, "mín, máx": extremos(Y1).join(", ") },
+  { serie: "4 por columna", puntos: d.X.length, "mín, máx": extremos(d.Y).join(", ") }]);
+console.log(`Diezmar el millón de puntos: ${ms.toFixed(0)} ms`);
+graficar(sandbox, [{ x: d.X, y: d.Y, etiqueta: "4 por columna" }, { x: X1, y: Y1.map(v => v - 4), etiqueta: "1 de cada " + cada + " (desplazada −4)" }],
+  { titulo: "Los picos sobreviven arriba y desaparecen abajo", xlabel: "índice", ylabel: "señal" });
+</textarea>
+<p>Dos cuidados: al ampliar una zona hay que volver a diezmar desde los datos originales, y el resultado sirve <strong>solo para dibujar</strong>. Calcular la media o el espectro con la serie diezmada daría resultados sesgados, porque los extremos quedan sobrerrepresentados.</p>
+
+<h3>15.7 Retos para seguir</h3>
 <ol>
 <li><b>Otro criterio de capa de mezcla</b>: usa la densidad (Δσ = 0.03 kg/m³) en lugar de la temperatura y compara ambos resultados.</li>
 <li><b>Ecuación de estado completa</b>: implementa TEOS-10 (o busca una librería) en lugar de la lineal.</li>
@@ -3959,6 +4833,84 @@ await mostrar(await fetchLocal("/api/estaciones"));   // ahora son 3
 <li><b>Token</b> (por ejemplo, JWT): el servidor entrega un token firmado y el cliente lo envía en la cabecera <code>Authorization: Bearer &lt;token&gt;</code>.</li>
 </ul>
 <p>Y siempre <b>HTTPS</b>: sin cifrado, cualquiera en la misma red Wi-Fi podría leer contraseñas y tokens.</p>
+
+<h3>16.9 Caché HTTP: no pedir dos veces lo mismo</h3>
+<p>La petición más rápida es la que no se hace. HTTP define dos mecanismos complementarios:</p>
+<ul>
+<li><b>Frescura</b>: el servidor dice cuánto tiempo vale la respuesta, <code>Cache-Control: max-age=600</code>. Mientras no caduque, el navegador usa su copia sin preguntar.</li>
+<li><b>Validación</b>: la respuesta lleva una huella, <code>ETag: "a1b2"</code>. Cuando la copia caduca, el cliente pregunta <code>If-None-Match: "a1b2"</code>, y si nada cambió el servidor contesta <code>304 Not Modified</code>, sin cuerpo.</li>
+</ul>
+<p>Cuidado con los nombres: <code>no-cache</code> <em>no</em> prohíbe guardar, sino que obliga a validar antes de usar la copia. El que prohíbe guardar es <code>no-store</code>, el indicado para datos privados.</p>
+<p>La elección de <code>max-age</code> es un compromiso medible: un dato que se renueva cada <code>D</code> segundos, visto con una caché de <code>M</code>, se muestra con un retraso adicional de hasta <code>M</code>.</p>
+<textarea class="code" data-run>
+let reloj = 0, version = 1;                               // tiempo simulado en segundos
+const datos = () => JSON.stringify({ version, hs: Array.from({ length: 200 }, (_, i) => +(1.5 + Math.sin(i / 9 + version)).toFixed(3)) });
+async function huella(texto) {                            // ETag = primeros bytes del SHA-256 del contenido
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+  return '"' + [...new Uint8Array(h, 0, 6)].map(b => b.toString(16).padStart(2, "0")).join("") + '"';
+}
+const red = { peticiones: 0, bytes: 0 };
+async function servidor(req) {
+  const cuerpo = datos(), etag = await huella(cuerpo), headers = { ETag: etag, "Cache-Control": "max-age=600" };
+  const r = req.headers.get("If-None-Match") === etag ? new Response(null, { status: 304, headers }) : new Response(cuerpo, { status: 200, headers });
+  red.peticiones++; red.bytes += r.status === 200 ? cuerpo.length : 0;
+  return r;
+}
+const cache = new Map();
+async function pedirConCache(url) {
+  const c = cache.get(url);
+  if (c && reloj - c.guardado < c.maxAge) return { origen: "copia fresca", datos: c.datos };
+  const r = await servidor(new Request(url, { headers: c ? { "If-None-Match": c.etag } : {} }));
+  if (r.status === 304) { c.guardado = reloj; return { origen: "304: copia validada", datos: c.datos }; }
+  const nuevo = { datos: await r.json(), etag: r.headers.get("ETag"), maxAge: +/max-age=(\d+)/.exec(r.headers.get("Cache-Control"))[1], guardado: reloj };
+  cache.set(url, nuevo);
+  return { origen: "200: descarga completa", datos: nuevo.datos };
+}
+for (const [t, v] of [[0, 1], [300, 1], [700, 1], [900, 2], [1400, 2]]) {
+  reloj = t; version = v;
+  const r = await pedirConCache("https://api.ejemplo.org/oleaje");
+  console.log(`t=${String(t).padStart(4)} s · ${r.origen.padEnd(23)} · versión vista ${r.datos.version}, real ${version}${r.datos.version !== version ? "  ← dato atrasado" : ""}`);
+}
+console.log("Total:", red, "| sin caché habrían sido 5 peticiones y ~", 5 * datos().length, "bytes");
+</textarea>
+<p>Las reglas completas están en las normas <a href="https://www.rfc-editor.org/rfc/rfc9111.html" target="_blank" rel="noopener">RFC 9111</a> (caché; las directivas de respuesta, en la sección 5.2.2) y <a href="https://www.rfc-editor.org/rfc/rfc9110.html" target="_blank" rel="noopener">RFC 9110</a> (<code>If-None-Match</code> en la 13.1.2 y el código 304 en la 15.4.5).</p>
+
+<h3>16.10 Métodos seguros, idempotentes y claves para no duplicar</h3>
+<p>Envías un <code>POST</code> con una medición y la conexión se corta. ¿Se guardó? No hay forma de saberlo: se pudo perder la petición o la respuesta. Reintentar puede duplicar el dato, y no reintentar puede perderlo. HTTP clasifica los métodos justo por esto:</p>
+<table class="tbl">
+<tr><th>Método</th><th>¿Seguro? (no pide cambios)</th><th>¿Idempotente? (repetirlo equivale a hacerlo una vez)</th></tr>
+<tr><td><code>GET</code>, <code>HEAD</code></td><td>Sí</td><td>Sí</td></tr>
+<tr><td><code>PUT</code>, <code>DELETE</code></td><td>No</td><td>Sí</td></tr>
+<tr><td><code>POST</code>, <code>PATCH</code></td><td>No</td><td>No está garantizado</td></tr>
+</table>
+<p>Un <code>POST</code> se vuelve repetible con una <b>clave de idempotencia</b>: el cliente genera un identificador único <em>por operación</em>, no por intento, y lo envía en cada reintento. El servidor recuerda las claves ya atendidas y devuelve la misma respuesta sin repetir el efecto.</p>
+<textarea class="code" data-run>
+let s = 3; const azar = () => (s = (s * 48271) % 2147483647) / 2147483647;
+function crearServidor() {
+  const filas = [], hechas = new Map();
+  return { filas, post(dato, clave) {
+    if (clave && hechas.has(clave)) return hechas.get(clave);            // ya atendida: misma respuesta, sin efecto
+    filas.push(dato); const resp = { estado: 201, id: filas.length };
+    if (clave) hechas.set(clave, resp);                                  // en una base real, en la MISMA transacción que el dato
+    return resp;
+  } };
+}
+const pIda = 0.15, pVuelta = 0.15;                                       // probabilidad de perder la petición y la respuesta
+function enviar(srv, dato, clave) {
+  if (azar() < pIda) throw new Error("se perdió la petición");
+  const r = srv.post(dato, clave);
+  if (azar() < pVuelta) throw new Error("se perdió la respuesta");       // el cliente ve el MISMO error en ambos casos
+  return r;
+}
+const N = 2000;
+for (const conClave of [false, true]) {
+  const srv = crearServidor(); let intentos = 0;
+  for (let i = 0; i < N; i++) { const clave = conClave ? crypto.randomUUID() : undefined; for (;;) { intentos++; try { enviar(srv, i, clave); break; } catch { /* reintentar */ } } }
+  console.log(conClave ? "con clave:" : "sin clave:", { enviados: N, intentos, guardados: srv.filas.length, duplicados: srv.filas.length - new Set(srv.filas).size });
+}
+console.log("Duplicados esperados sin clave: N·pV/(1−pV) =", Math.round(N * pVuelta / (1 - pVuelta)));
+</textarea>
+<p>La predicción sale de contar respuestas perdidas: cada petición que llega se guarda, y con probabilidad <code>pV</code> obliga a otra que también se guardará. El número de guardados por dato es geométrico, de media <code>1/(1 − pV)</code>. Las definiciones de método seguro e idempotente están en la <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2" target="_blank" rel="noopener">RFC 9110, sección 9.2</a>.</p>
 
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">Un usuario pide <code>GET /api/estaciones/E99</code> y esa estación no existe. ¿Qué código debe responder el servidor?</p>
@@ -4311,6 +5263,110 @@ app.use("/api/mediciones", rutasMediciones);
 <div class="box key"><b>La memoria en un servidor (conexión con el Módulo 7)</b>
 <p>Una página web vive minutos; un servidor, meses. Una caché que crece sin límite, un arreglo global donde se acumulan peticiones o un <code>setInterval</code> que nunca se cancela son fugas que acaban tumbando el proceso. Vigila <code>process.memoryUsage()</code> y guarda los datos en la base de datos, no en arreglos en memoria.</p></div>
 
+<h3>17.10 Contraseñas y tokens firmados</h3>
+<p>Dos problemas distintos que se resuelven con criptografía distinta.</p>
+<p><b>Guardar contraseñas.</b> Nunca se guardan, ni cifradas: se guarda una <b>derivación</b> de la que no se puede volver. Tiene que llevar una <em>sal</em> aleatoria por usuario (dos personas con la misma contraseña no comparten resultado, y no valen las tablas precalculadas) y ser <strong>deliberadamente lenta</strong>. Si probar una contraseña cuesta <code>c</code> segundos, recorrer un espacio de <code>V</code> cuesta de media <code>V·c/2</code>: el legítimo paga <code>c</code> una vez, el atacante millones.</p>
+<p><b>Tokens.</b> El servidor entrega al cliente unos datos y una <b>firma</b> <code>HMAC(clave, datos)</code>. Cualquiera puede <em>leer</em> el contenido, pero sin la clave no puede fabricar una firma válida. Así funciona un JWT: tres partes en base64url separadas por puntos, <code>cabecera.datos.firma</code>. Firmar no es cifrar: no pongas secretos dentro.</p>
+<textarea class="code" data-run>
+const enc = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+const deB64u = t => Uint8Array.from(atob(t.replaceAll("-", "+").replaceAll("_", "/")), c => c.charCodeAt(0));
+
+// 1) Contraseñas: PBKDF2 con sal, y el coste según las iteraciones
+async function derivar(clave, sal, iteraciones) {
+  const k = await crypto.subtle.importKey("raw", enc.encode(clave), "PBKDF2", false, ["deriveBits"]);
+  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: sal, iterations: iteraciones }, k, 256));
+}
+const sal1 = crypto.getRandomValues(new Uint8Array(16)), sal2 = crypto.getRandomValues(new Uint8Array(16));
+console.log("Misma contraseña, sales distintas:", (await derivar("ola-ejemplo", sal1, 1000)).slice(0, 16), (await derivar("ola-ejemplo", sal2, 1000)).slice(0, 16));
+for (const it of [1_000, 10_000, 100_000]) { const t0 = performance.now(); await derivar("ola-ejemplo", sal1, it); console.log(`${it} iteraciones: ${(performance.now() - t0).toFixed(1)} ms por intento`); }
+
+// 2) Token firmado, con caducidad
+const secreto = await crypto.subtle.importKey("raw", crypto.getRandomValues(new Uint8Array(32)), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+async function emitir(datos) {
+  const cuerpo = b64u(enc.encode(JSON.stringify({ alg: "HS256", typ: "JWT" }))) + "." + b64u(enc.encode(JSON.stringify(datos)));
+  return cuerpo + "." + b64u(await crypto.subtle.sign("HMAC", secreto, enc.encode(cuerpo)));
+}
+async function verificar(token, ahora) {
+  const [cab, cuerpo, firma] = token.split(".");
+  // El algoritmo lo fija el servidor; NUNCA se toma de la cabecera que envía el cliente
+  if (!await crypto.subtle.verify("HMAC", secreto, deB64u(firma ?? ""), enc.encode(cab + "." + cuerpo))) return "✘ firma inválida";
+  const d = JSON.parse(new TextDecoder().decode(deB64u(cuerpo)));
+  return ahora >= d.exp ? "✘ caducado" : `✔ ${d.sub} (${d.rol})`;
+}
+const token = await emitir({ sub: "laura", rol: "lectura", exp: 1000 });
+console.log("Token:", token);
+const [c, d, f] = token.split(".");
+const falso = [c, b64u(enc.encode(JSON.stringify({ sub: "laura", rol: "admin", exp: 9e9 }))), f].join(".");
+console.log("En plazo:", await verificar(token, 500), "| tarde:", await verificar(token, 1500), "| con el rol cambiado:", await verificar(falso, 500));
+</textarea>
+<p>Se usa <code>crypto.subtle.verify</code> y no <code>===</code> porque comparar textos termina en el primer carácter distinto, y el tiempo que tarda revela cuántos se acertaron. En producción no escribas esto a mano: usa una librería mantenida, y para contraseñas prefiere <b>Argon2id</b> (<a href="https://www.rfc-editor.org/rfc/rfc9106.html" target="_blank" rel="noopener">RFC 9106</a>), que además exige mucha memoria y encarece el ataque con tarjetas gráficas. El formato JWT y los pasos para validarlo están en la <a href="https://www.rfc-editor.org/rfc/rfc7519.html#section-7.2" target="_blank" rel="noopener">RFC 7519, sección 7.2</a>.</p>
+
+<h3>17.11 Streams y contrapresión</h3>
+<p>Un servidor que lee entero un archivo de 2 GB para enviarlo necesita 2 GB <em>por petición</em>. Un <b>stream</b> lo procesa a trozos. Aparece entonces un problema nuevo: si el disco produce a 500 MB/s y la red del cliente traga 1 MB/s, lo que no cabe se acumula en memoria. La <b>contrapresión</b> (<em>backpressure</em>) es la señal que viaja al revés, del consumidor al productor: "para, estoy lleno".</p>
+<p>Sin ella, la cola crece como <code>(ritmo de entrada − ritmo de salida) × tiempo</code>. Con ella queda acotada por un tamaño que eliges. La API estándar la incluye: el productor solo recibe una llamada a <code>pull</code> cuando hay hueco en la cola.</p>
+<textarea class="code" data-run>
+const dormir = ms => new Promise(r => setTimeout(r, ms));
+const N = 60, KB = 64;                                                    // 60 trozos de 64 KB
+async function probar(respetar) {
+  let producidos = 0, consumidos = 0, maxCola = 0;
+  const trozo = () => { producidos++; maxCola = Math.max(maxCola, producidos - consumidos); return new Uint8Array(KB * 1024); };
+  const fuente = respetar
+    ? new ReadableStream({ pull(c) { producidos < N ? c.enqueue(trozo()) : c.close(); } }, { highWaterMark: 4 })      // produce si se lo piden
+    : new ReadableStream({ start(c) { while (producidos < N) c.enqueue(trozo()); c.close(); } });                     // empuja todo de golpe
+  let bytes = 0;
+  const contar = new TransformStream({ transform(t, c) { bytes += t.length; c.enqueue(t); } });                       // etapa intermedia
+  for (const lector = fuente.pipeThrough(contar).getReader(); ;) {
+    const { done } = await lector.read(); if (done) break;
+    consumidos++; await dormir(1);                                        // consumidor lento
+  }
+  return { modo: respetar ? "con contrapresión" : "sin contrapresión", "MB pasados": +(bytes / 1048576).toFixed(2), "máx. en cola": maxCola, "KB retenidos": maxCola * KB };
+}
+console.table([await probar(false), await probar(true)]);
+</textarea>
+<p>Ambas transfieren lo mismo, pero una retiene el archivo completo y la otra unos pocos trozos, <strong>sea cual sea el tamaño del archivo</strong>. En Node se escribe con <code>pipeline</code>, que además propaga los errores y cierra todo si el cliente se desconecta:</p>
+<textarea class="code" data-label="src/descarga.js · Node.js + Express">
+import { createReadStream } from "node:fs";
+import { createGzip } from "node:zlib";
+import { pipeline } from "node:stream/promises";
+
+app.get("/api/series.csv", async (req, res) => {
+  res.set({ "Content-Type": "text/csv", "Content-Encoding": "gzip" });
+  try { await pipeline(createReadStream("datos/series.csv"), createGzip(), res); }
+  catch (err) { console.error("descarga interrumpida:", err.code); }   // las cabeceras ya salieron: no se puede enviar un 500
+});
+</textarea>
+
+<h3>17.12 ¿Cuántas peticiones aguanta? Colas y latencia</h3>
+<p>Un proceso de Node atiende el trabajo de CPU de una petición a la vez, así que es una <b>cola con un solo servidor</b>. Dos resultados clásicos ayudan a dimensionarlo.</p>
+<p><b>Ley de Little</b>: en régimen estable, el número medio de peticiones dentro del sistema es <code>L = λ·W</code>, con <code>λ</code> llegadas por segundo y <code>W</code> el tiempo medio de estancia. Vale para cualquier distribución.</p>
+<p><b>Cola M/M/1</b>: si las llegadas son al azar (Poisson) y el servicio es exponencial de media <code>1/μ</code>, el balance entre estados da una probabilidad <code>(1 − ρ)ρⁿ</code> de tener <code>n</code> peticiones, con ocupación <code>ρ = λ/μ</code>. Sumando, <code>L = ρ/(1 − ρ)</code>, y por Little:</p>
+<p style="text-align:center"><code>W = 1/(μ − λ) = (1/μ) / (1 − ρ)</code></p>
+<p>Al 50 % de ocupación se tarda el doble que en vacío; al 90 %, diez veces; al 100 % la cola crece sin límite. <strong>La latencia no sube en proporción a la carga: explota cerca del final.</strong></p>
+<textarea class="code" data-run data-sandbox>
+let s = 99; const azar = () => (s = (s * 48271) % 2147483647) / 2147483647, expo = tasa => -Math.log(1 - azar()) / tasa;
+const mu = 100;                                              // el servidor atiende 100 peticiones/s (10 ms cada una)
+function simular(lambda, n = 300_000) {
+  let llegada = 0, libre = 0, suma = 0; const w = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    llegada += expo(lambda);
+    const inicio = Math.max(llegada, libre);                 // espera si el servidor está ocupado
+    libre = inicio + expo(mu); w[i] = libre - llegada; suma += w[i];
+  }
+  w.sort();
+  return { W: suma / n, p95: w[Math.floor(0.95 * n)], L: suma / llegada };
+}
+const filas = [], rho = [0.3, 0.5, 0.7, 0.8, 0.9, 0.95];
+for (const r of rho) {
+  const x = simular(r * mu), W = 1 / (mu - r * mu);
+  filas.push({ "ocupación": r, "W sim. (ms)": +(1000 * x.W).toFixed(1), "W teoría": +(1000 * W).toFixed(1), "p95 sim.": +(1000 * x.p95).toFixed(1), "p95 teoría": +(1000 * W * Math.log(20)).toFixed(1), "L sim.": +x.L.toFixed(2), "λW": +(r * mu * x.W).toFixed(2) });
+}
+console.table(filas);
+graficar(sandbox, [{ x: rho, y: filas.map(f => f["W sim. (ms)"]), etiqueta: "media" }, { x: rho, y: filas.map(f => f["p95 sim."]), etiqueta: "percentil 95" }],
+  { titulo: "La latencia explota al acercarse a la saturación", xlabel: "ocupación ρ", ylabel: "ms" });
+</textarea>
+<p>Con <code>ρ = 0.95</code> la simulación se aparta más de la teoría: cerca de la saturación las colas tardan mucho en deshacerse y harían falta más peticiones para promediar bien. Consecuencias: deja holgura (por debajo del 70 % de ocupación); informa el <b>percentil 95</b> y no solo la media, porque uno de cada veinte usuarios espera el triple; y pon un límite de peticiones por cliente, que responda <code>429 Too Many Requests</code>, antes de que la cola se dispare. La demostración original de la ley es de Little (1961), <em>A proof for the queuing formula L = λW</em>, Operations Research 9(3).</p>
+
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">Un middleware no llama a <code>next()</code> ni envía respuesta. ¿Qué pasa?</p>
 <div class="opts"><button>Express pasa automáticamente a la siguiente ruta</button><button data-ok>La petición queda "colgada" hasta que el cliente agota su tiempo de espera</button><button>Se envía un 404</button></div>
@@ -4589,6 +5645,73 @@ app.listen(3000, () => console.log("API con SQLite en http://localhost:3000"));
 <tr><td><b>MongoDB</b></td><td>Documental (NoSQL)</td><td>Guarda documentos tipo JSON con estructura flexible.</td></tr>
 </table>
 <p>En proyectos grandes se suelen usar un <b>ORM</b> o un <em>query builder</em> (Prisma, Drizzle, Sequelize, Knex): permiten trabajar con la base de datos desde objetos de JavaScript y gestionar los cambios de esquema (<em>migraciones</em>). Aprende primero SQL: un ORM no te exime de entender lo que ocurre debajo.</p>
+
+<h3>18.7 Índices: por qué una consulta tarda 1 ms o 10 s</h3>
+<p>Sin ayuda, <code>WHERE fecha &gt;= …</code> obliga a leer la tabla entera: O(n). Un <b>índice</b> es una copia ordenada de una o varias columnas que apunta a las filas. Se guarda como <b>árbol B</b>: cada nodo ocupa una página de disco y tiene cientos de hijos. Con <code>m</code> hijos por nodo, la altura es <code>log_m(n)</code>: para mil millones de filas y <code>m = 200</code> bastan 4 niveles.</p>
+<p>En un <b>índice compuesto</b> el orden de las columnas es decisivo, igual que en una guía ordenada por apellido y luego nombre. <code>(estacion_id, fecha)</code> sirve para "estación E01 entre dos fechas", que es un tramo contiguo. No sirve para buscar solo por fecha, que queda dispersa entre las estaciones. Regla: primero las columnas con <code>=</code>, al final la del rango.</p>
+<textarea class="code" data-run>
+// Un índice, visto como arreglo ordenado con búsqueda binaria
+const nEst = 50, porEst = 4000, tabla = [];
+let s = 17; const azar = () => (s = (s * 48271) % 2147483647) / 2147483647;
+for (let i = 0; i < nEst * porEst; i++) tabla.push({ est: Math.floor(azar() * nEst), t: Math.floor(azar() * 1e6), temp: 20 + 10 * azar() });
+
+let lecturas = 0;
+const leer = i => { lecturas++; return tabla[i]; };
+const indice = (...cols) => Uint32Array.from(tabla.keys()).sort((a, b) => { for (const c of cols) { const d = tabla[a][c] - tabla[b][c]; if (d) return d; } return a - b; });
+const primero = (idx, cumple) => { let a = 0, b = idx.length; while (a < b) { const m = (a + b) >> 1; cumple(leer(idx[m])) ? (b = m) : (a = m + 1); } return a; };
+
+const E = 7, t1 = 500_000, t2 = 520_000;                      // WHERE est = 7 AND t >= 500000 AND t < 520000
+function recorrerTodo() { let n = 0; for (let i = 0; i < tabla.length; i++) { const f = leer(i); if (f.est === E && f.t >= t1 && f.t < t2) n++; } return n; }
+function porEstYFecha(idx) { let n = 0; for (let k = primero(idx, f => f.est > E || (f.est === E && f.t >= t1)); k < idx.length; k++) { const f = leer(idx[k]); if (f.est !== E || f.t >= t2) break; n++; } return n; }
+function porFechaYEst(idx) { let n = 0; for (let k = primero(idx, f => f.t >= t1); k < idx.length; k++) { const f = leer(idx[k]); if (f.t >= t2) break; if (f.est === E) n++; } return n; }
+
+const planes = [["recorrer la tabla", recorrerTodo], ["índice (t, est)", porFechaYEst, indice("t", "est")], ["índice (est, t)", porEstYFecha, indice("est", "t")]];
+console.table(planes.map(([plan, f, idx]) => { lecturas = 0; const filas = f(idx); return { plan, filas, "filas leídas": lecturas }; }));
+console.log("Altura de un árbol B con 200 hijos por nodo y 1e9 filas:", Math.ceil(Math.log(1e9) / Math.log(200)));
+</textarea>
+<p>En una base real no hay que adivinar: se le pregunta qué plan va a seguir. <code>SCAN</code> es recorrer todo; <code>SEARCH … USING INDEX</code>, usar el índice.</p>
+<textarea class="code" data-lang="sql">
+EXPLAIN QUERY PLAN
+SELECT fecha, temp FROM mediciones
+WHERE estacion_id = 'E01' AND fecha >= '2025-02-01' AND fecha < '2025-03-01';
+-- SCAN mediciones
+
+CREATE INDEX idx_est_fecha ON mediciones (estacion_id, fecha);
+-- la misma consulta ahora:
+-- SEARCH mediciones USING INDEX idx_est_fecha (estacion_id=? AND fecha>? AND fecha<?)
+</textarea>
+<p>No es gratis: cada índice ocupa espacio y hay que actualizarlo en cada <code>INSERT</code>. Crea los que tus consultas usan, no uno por columna. Y una función sobre la columna, como <code>WHERE substr(fecha, 1, 4) = '2025'</code>, impide usar el índice para esa columna: escríbelo como un rango.</p>
+
+<h3>18.8 Transacciones: cuando dos escriben a la vez</h3>
+<p>Una <b>transacción</b> agrupa varias operaciones con cuatro garantías, <b>ACID</b>: <em>atomicidad</em> (todo o nada), <em>consistencia</em> (se respetan las restricciones), <em>aislamiento</em> (las simultáneas no se estorban) y <em>durabilidad</em> (lo confirmado sobrevive a un corte de luz).</p>
+<p>La que más errores causa es el aislamiento. En el patrón <b>leer → calcular → escribir</b>, si dos clientes leen el mismo valor, el segundo en escribir borra el trabajo del primero: es la <b>actualización perdida</b>. No aparece en tus pruebas, sino con usuarios de verdad. Hay tres remedios:</p>
+<ul>
+<li><b>Que calcule la base</b>: <code>UPDATE t SET n = n + 1</code> es una sola operación.</li>
+<li><b>Bloqueo optimista</b>: cada fila lleva un número de versión, y se escribe solo si no ha cambiado; si cambió, se repite.</li>
+<li><b>Transacción serializable</b>: la base garantiza un resultado equivalente a ejecutarlas una tras otra, y aborta la que no pueda cumplirlo.</li>
+</ul>
+<textarea class="code" data-run>
+const pausa = () => new Promise(r => setTimeout(r, Math.random() * 3));      // cada viaje a la base tarda
+const crearBD = () => { let fila = { n: 0, version: 0 }; return {
+  leer: async () => { await pausa(); return { ...fila }; },
+  escribir: async n => { await pausa(); fila = { n, version: fila.version + 1 }; },
+  incrementar: async () => { await pausa(); fila = { n: fila.n + 1, version: fila.version + 1 }; },                    // UPDATE ... SET n = n + 1
+  escribirSi: async (n, v) => { await pausa(); if (fila.version !== v) return 0; fila = { n, version: v + 1 }; return 1; },   // ... WHERE version = ?
+}; };
+const CLIENTES = 8, VECES = 10;
+async function ensayar(nombre, sumarUno) {
+  const bd = crearBD(); let intentos = 0;
+  await Promise.all(Array.from({ length: CLIENTES }, async () => { for (let k = 0; k < VECES; k++) { const k2 = await sumarUno(bd); intentos += k2; } }));
+  const { n } = await bd.leer();
+  return { estrategia: nombre, esperado: CLIENTES * VECES, obtenido: n, perdidas: CLIENTES * VECES - n, intentos };
+}
+console.table([
+  await ensayar("leer y escribir", async bd => { const { n } = await bd.leer(); await bd.escribir(n + 1); return 1; }),
+  await ensayar("incrementa la base", async bd => { await bd.incrementar(); return 1; }),
+  await ensayar("versión optimista", async bd => { for (let k = 1; ; k++) { const { n, version } = await bd.leer(); if (await bd.escribirSi(n + 1, version)) return k; } }),
+]);
+</textarea>
+<p>Aunque JavaScript tenga un solo hilo, la carrera existe: entre los dos <code>await</code> se cuelan los demás clientes. El bloqueo optimista nunca pierde datos, pero repite trabajo cuando hay mucha competencia por la misma fila; ahí conviene que calcule la base. La trampa llega a sitios inesperados: <code>total += await f()</code> lee <code>total</code> <em>antes</em> de esperar, así que tiene la misma carrera; por eso el contador de intentos del ejemplo primero espera y después suma.</p>
 
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">¿Qué columna de <code>mediciones</code> es la clave foránea?</p>
@@ -4954,7 +6077,65 @@ app.listen(PUERTO, () => console.log(`Visor en http://localhost:${PUERTO}`));
 </table>
 <p>Lista mínima antes de publicar: HTTPS activado, secretos en variables de entorno (no en Git), límites en las consultas, mensajes de error genéricos para el público y una prueba real desde un teléfono.</p>
 
-<h3>19.5 Siguientes pasos en tu formación</h3>
+<h3>19.5 ¿Son buenas tus probabilidades? Calibración</h3>
+<p>Si tu visor dice "70 % de probabilidad de mar peligroso", el público tiene derecho a preguntar si eso es verdad. Una sola predicción no se puede juzgar; muchas, sí. Un pronóstico está <b>calibrado</b> si, de todas las veces que dijo 70 %, ocurrió el 70 %.</p>
+<p>La medida habitual es la <b>puntuación de Brier</b>, el error cuadrático medio entre la probabilidad <code>p</code> y lo ocurrido <code>o</code> (0 o 1). Agrupando los casos por la probabilidad emitida, con <code>n_k</code> casos, frecuencia observada <code>ō_k</code> y frecuencia global <code>ō</code>, se separa en tres partes:</p>
+<p style="text-align:center"><code>BS = Σ n_k(p_k − ō_k)²/N − Σ n_k(ō_k − ō)²/N + ō(1 − ō)</code></p>
+<p>La <em>fiabilidad</em> es el castigo por no estar calibrado (cuanto menor, mejor); la <em>resolución</em>, el premio por distinguir días buenos de malos; la <em>incertidumbre</em> depende del clima y no de ti. Se obtiene sumando y restando <code>ō_k</code> dentro del cuadrado: los términos cruzados se anulan porque <code>ō_k</code> es la media de su grupo.</p>
+<textarea class="code" data-run data-sandbox>
+let s = 21; const azar = () => (s = (s * 48271) % 2147483647) / 2147483647, N = 40_000;
+const casos = Array.from({ length: N }, () => { const p = Math.min(0.999, Math.max(0.001, azar() ** 2)); return { p, o: azar() < p ? 1 : 0 }; });   // p: probabilidad verdadera
+const redondear = p => Math.round(p * 10) / 10;
+const pronosticos = {
+  "calibrado": c => redondear(c.p),
+  "exagerado": c => redondear(c.p ** 2 / (c.p ** 2 + (1 - c.p) ** 2)),        // empuja hacia 0 y 1
+  "siempre el clima": null,
+};
+const om = casos.reduce((t, c) => t + c.o, 0) / N, filas = [], curvas = [];
+for (const [nombre, f] of Object.entries(pronosticos)) {
+  const g = new Map(); let BS = 0;
+  for (const c of casos) { const p = f ? f(c) : om; BS += (p - c.o) ** 2 / N; const q = g.get(p) ?? { n: 0, o: 0 }; q.n++; q.o += c.o; g.set(p, q); }
+  let fiab = 0, res = 0; const x = [], y = [];
+  for (const [p, q] of [...g].sort((a, b) => a[0] - b[0])) { const ok = q.o / q.n; fiab += q.n * (p - ok) ** 2 / N; res += q.n * (ok - om) ** 2 / N; x.push(p); y.push(ok); }
+  filas.push({ pronóstico: nombre, Brier: +BS.toFixed(4), fiabilidad: +fiab.toFixed(4), resolución: +res.toFixed(4), incertidumbre: +(om * (1 - om)).toFixed(4), "suma de las partes": +(fiab - res + om * (1 - om)).toFixed(4) });
+  if (f) curvas.push({ x, y, etiqueta: nombre });
+}
+console.table(filas);
+graficar(sandbox, [...curvas, { x: [0, 1], y: [0, 1], etiqueta: "ideal" }], { titulo: "Diagrama de fiabilidad", xlabel: "probabilidad anunciada", ylabel: "frecuencia observada" });
+</textarea>
+<p>El pronóstico "siempre el clima" está perfectamente calibrado y no sirve para nada: su resolución es cero. El exagerado distingue casi igual de bien que el calibrado, pero su fiabilidad es peor, y eso se puede corregir sin mejorar el modelo, solo reasignando las probabilidades. Publicar este diagrama junto al visor es la forma honesta de decir "puedes confiar en esto". La descomposición es de Murphy (1973), <em>A new vector partition of the probability score</em>, Journal of Applied Meteorology 12(4).</p>
+
+<h3>19.6 Seguridad del frontend: XSS y política de contenido</h3>
+<p>Tu visor muestra textos que escribieron otros: nombres de estaciones, comentarios. Si los insertas con <code>innerHTML</code>, un texto puede traer código que se ejecuta con los permisos de quien lo mira. Es la <b>inyección de código</b> (<em>cross-site scripting</em>, XSS), hermana de la inyección SQL y con la misma raíz: <strong>mezclar datos con instrucciones</strong>.</p>
+<p>La defensa principal es no usar <code>innerHTML</code> con datos ajenos, sino <code>textContent</code>. Si necesitas plantillas, hay que escapar cada valor. Una <b>plantilla etiquetada</b> lo hace automático: JavaScript entrega por separado las partes fijas, escritas por ti, y los valores, que vienen de afuera.</p>
+<textarea class="code" data-run data-sandbox>
+const escapar = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+class Seguro { constructor(h) { this.html = h; } }                                   // marca lo que ya fue escapado
+const uno = v => v instanceof Seguro ? v.html : Array.isArray(v) ? v.map(uno).join("") : escapar(v);
+const html = (partes, ...valores) => new Seguro(partes.reduce((s, p, i) => s + uno(valores[i - 1]) + p));
+
+window.__ataques = 0;
+const estaciones = [{ nombre: "Bahía Norte", nota: "sin novedad" }, { nombre: "Isla <Fuerte>", nota: `<img src="data:," onerror="window.__ataques++">` }];
+const espera = ms => new Promise(r => setTimeout(r, ms));
+
+sandbox.innerHTML = estaciones.map(e => `<li>${e.nombre}: ${e.nota}</li>`).join("");   // ✘ texto pegado
+await espera(150);
+console.log("Con innerHTML directo → código ajeno ejecutado:", window.__ataques, "vez | nombre visible:", JSON.stringify(sandbox.querySelectorAll("li")[1].textContent));
+
+window.__ataques = 0;
+sandbox.innerHTML = html`<ul>${estaciones.map(e => html`<li>${e.nombre}: ${e.nota}</li>`)}</ul>`.html;   // ✔ valores escapados
+await espera(150);
+console.log("Con plantilla que escapa → ejecutado:", window.__ataques, "veces | nombre visible:", JSON.stringify(sandbox.querySelectorAll("li")[1].textContent));
+delete window.__ataques;
+</textarea>
+<p>Escapar así vale para el contenido de las etiquetas y para atributos entre comillas. <strong>No basta</strong> en otros contextos: un enlace <code>href="${url}"</code> con <code>javascript:…</code> pasa intacto, así que en las direcciones hay que comprobar además que empiecen por <code>https:</code>.</p>
+<p>Como segunda barrera, la cabecera <b>Content-Security-Policy</b> le dice al navegador de dónde puede cargar cada cosa. Aunque se cuele un fragmento malicioso, no se ejecuta:</p>
+<textarea class="code" data-lang="http" data-label="Cabecera de respuesta">
+Content-Security-Policy: default-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'none'
+</textarea>
+<p>Con esa política, los <code>&lt;script&gt;</code> escritos dentro del HTML y los atributos <code>onclick="…"</code> dejan de funcionar: todo tu código debe ir en archivos <code>.js</code>.</p>
+
+<h3>19.7 Siguientes pasos en tu formación</h3>
 <ol>
 <li><b>Git y GitHub</b>: control de versiones desde el primer día de cualquier proyecto.</li>
 <li><b>HTML semántico y CSS</b> (Flexbox, Grid, diseño responsive): el aspecto importa mucho cuando el público no es experto.</li>
@@ -5397,6 +6578,119 @@ media("27.8");   // VS Code subraya el error, aunque el archivo sea .js
 <li>Crea un <code>tsconfig.json</code> con <code>"allowJs": true</code> y empieza a renombrar archivos a <code>.ts</code>, uno a uno, empezando por los que definen tus datos.</li>
 <li>Activa <code>"strict": true</code> en cuanto puedas.</li>
 </ol>
+
+<h3>20.13 Programar con tipos: condicionales, <code>infer</code> y plantillas</h3>
+<p>El sistema de tipos de TypeScript es, en sí mismo, un pequeño lenguaje funcional que se ejecuta al compilar. Tiene "funciones" (genéricos), "condicionales" (<code>A extends B ? X : Y</code>), "bucles" (tipos mapeados y recursión) y "extracción de partes" (<code>infer</code>). Con eso se calculan tipos a partir de otros.</p>
+<p>Un ejemplo útil de verdad: que el compilador lea la ruta <code>"/api/estaciones/:id/mediciones/:fecha"</code> y deduzca qué parámetros existen. Se razona por casos sobre el texto:</p>
+<ul>
+<li>si tiene la forma <code>…:P/Resto</code>, hay un parámetro <code>P</code> y se sigue con <code>Resto</code>;</li>
+<li>si tiene la forma <code>…:P</code>, es el último;</li>
+<li>si no, no hay ninguno: <code>never</code>, el conjunto vacío de tipos.</li>
+</ul>
+<textarea class="code" data-run data-lang="ts">
+type Parametros<R extends string> =
+  R extends `${string}:${infer P}/${infer Resto}` ? P | Parametros<Resto>
+  : R extends `${string}:${infer P}` ? P
+  : never;
+
+function construir<R extends string>(ruta: R, params: Record<Parametros<R>, string | number>): string {
+  return ruta.replace(/:(\w+)/g, (_, k: string) => encodeURIComponent(String((params as Record<string, string | number>)[k])));
+}
+console.log(construir("/api/estaciones/:id/mediciones/:fecha", { id: "E01", fecha: "2025-02-01" }));
+// @ts-expect-error  falta "fecha": el compilador lo sabe leyendo la ruta
+console.log(construir("/api/estaciones/:id/mediciones/:fecha", { id: "E01" }));
+
+// Tipo mapeado + condicional: solo las claves cuyo valor es numérico
+type ClavesNumericas<T> = { [K in keyof T]: T[K] extends number ? K : never }[keyof T];
+interface Medicion { estacion: string; fecha: string; temp: number; sal: number }
+
+function media<T>(filas: T[], campo: ClavesNumericas<T>): number {
+  return filas.reduce((s, f) => s + (f[campo] as number), 0) / filas.length;
+}
+const filas: Medicion[] = [{ estacion: "E01", fecha: "2025-02-01", temp: 27.8, sal: 35.1 }, { estacion: "E01", fecha: "2025-02-02", temp: 28.2, sal: 34.9 }];
+console.log("media de temp:", media(filas, "temp").toFixed(2));
+// @ts-expect-error  no se puede promediar un texto
+console.log("media de estacion:", media(filas, "estacion"));
+
+// infer también "abre" otros tipos: qué hay dentro de una promesa
+type Contenido<T> = T extends Promise<infer U> ? Contenido<U> : T;
+const x: Contenido<Promise<Promise<number>>> = 27.8;
+console.log(x);
+</textarea>
+<p>El comentario <code>// @ts-expect-error</code> es una prueba al revés: exige que la línea siguiente <em>tenga</em> un error de tipos, y falla si no lo tiene. Úsalo para comprobar que tus tipos rechazan lo que deben. Y con mesura: un tipo que nadie del equipo entiende es peor que un <code>Record&lt;string, string&gt;</code>.</p>
+
+<h3>20.14 Varianza: cuándo un tipo puede ocupar el lugar de otro</h3>
+<p>Una <code>Boya</code> es una <code>Estacion</code> con más datos: es un <b>subtipo</b>. ¿Es entonces un "lector de boyas" un subtipo de "lector de estaciones"? Depende de si el tipo <em>sale</em> o <em>entra</em>:</p>
+<table class="tbl">
+<tr><th>Posición</th><th>Regla</th><th>Nombre</th></tr>
+<tr><td>Sale (valor devuelto)</td><td>Quien da boyas sirve donde piden estaciones</td><td>Covariante: mismo sentido</td></tr>
+<tr><td>Entra (parámetro)</td><td>Quien acepta cualquier estación sirve donde hay que atender boyas, <strong>y no al revés</strong></td><td>Contravariante: sentido contrario</td></tr>
+<tr><td>Entra y sale</td><td>Solo sirve el tipo exacto</td><td>Invariante</td></tr>
+</table>
+<p>Es el principio de Liskov (sección 9.5) escrito en los tipos: no exigir más, no prometer menos. TypeScript lo aplica a las funciones, pero hace una excepción por comodidad con los arreglos modificables, que trata como covariantes. Eso abre un agujero real.</p>
+<textarea class="code" data-run data-lang="ts">
+interface Estacion { id: string }
+interface Boya extends Estacion { bateria: number }
+
+// Salida: covariante
+const darBoya = (): Boya => ({ id: "B1", bateria: 12.6 });
+const darEstacion: () => Estacion = darBoya;                         // ✔
+console.log(darEstacion().id);
+
+// Entrada: contravariante
+const describir = (e: Estacion) => console.log("estación", e.id);
+const revisar = (b: Boya) => console.log("batería", b.bateria.toFixed(1), "V");
+const atenderBoya: (b: Boya) => void = describir;                    // ✔ quien acepta todo acepta boyas
+atenderBoya({ id: "B1", bateria: 12.6 });
+// @ts-expect-error  revisar necesita "bateria", y una Estacion cualquiera no la tiene
+const atenderEstacion: (e: Estacion) => void = revisar;
+
+// El agujero: los arreglos modificables se tratan como covariantes
+const boyas: Boya[] = [{ id: "B1", bateria: 12.6 }];
+const estaciones: Estacion[] = boyas;                                // aceptado... y es el MISMO arreglo
+estaciones.push({ id: "MAR-01" });                                   // legal para Estacion[]
+try { boyas.forEach(revisar); }                                      // legal para Boya[]
+catch (e) { console.log("✘ Sin errores de tipos, pero falla al ejecutar:", (e as Error).message); }
+
+// Solución: si la función no modifica, dilo. readonly elimina la "entrada" y la covarianza vuelve a ser segura
+function listar(es: readonly Estacion[]) {
+  // @ts-expect-error  no existe push en un arreglo de solo lectura
+  es.push;
+  return es.map(e => e.id).join(", ");
+}
+console.log(listar(boyas));
+</textarea>
+<p>Regla práctica: declara <code>readonly T[]</code> en todo parámetro que no vayas a modificar. Documenta la intención y cierra este agujero.</p>
+
+<h3>20.15 Unidades que el compilador vigila</h3>
+<p>Los tipos de TypeScript son <b>estructurales</b>: importa la forma, no el nombre. Dos alias de <code>number</code> son intercambiables, así que <code>type Metros = number</code> no protege de nada. Para distinguirlos se añade una <b>marca</b>: una propiedad que solo existe para el compilador.</p>
+<p>Con esto se evita la clase de error más cara en ciencia: mezclar unidades. La conversión queda como la única puerta entre un tipo y otro, y en ejecución no cuesta nada, porque la marca se borra al compilar.</p>
+<textarea class="code" data-run data-lang="ts">
+declare const marca: unique symbol;
+type Con<U extends string> = number & { readonly [marca]: U };
+type Metros = Con<"m">; type Decibares = Con<"dbar">; type Grados = Con<"°">; type Radianes = Con<"rad">;
+
+const m = (x: number) => x as Metros, dbar = (x: number) => x as Decibares, grados = (x: number) => x as Grados;
+const aRad = (g: Grados) => (g * Math.PI / 180) as Radianes;
+
+const RHO = 1025, G = 9.81;                                              // kg/m³, m/s²
+const presion = (z: Metros) => dbar(RHO * G * z / 1e4);                  // hidrostática, densidad constante; 1 dbar = 1e4 Pa
+const coriolis = (lat: Radianes) => 2 * 7.2921e-5 * Math.sin(lat);       // s⁻¹
+
+const z = m(1000), lat = grados(11);
+console.log(`p(${z} m) = ${presion(z).toFixed(1)} dbar | f = ${coriolis(aRad(lat)).toExponential(3)} s⁻¹`);
+
+// @ts-expect-error  grados donde se piden radianes: sin la marca, el resultado sería erróneo en silencio
+console.log("Con grados por error, f =", coriolis(lat).toExponential(3), "← signo contrario");
+// @ts-expect-error  un número sin unidad tampoco pasa
+presion(1000);
+
+// Limitación: la aritmética devuelve number a secas, y hay que volver a marcar
+const suma = z + m(50);                                                  // number, no Metros
+const total = m(suma);
+console.log(typeof z, total, "m → en ejecución, la marca no existe");
+</textarea>
+<p>La última parte es la limitación honesta: el compilador no hace análisis dimensional, así que <code>metros + decibares</code> compila y da <code>number</code>. Las marcas protegen las <strong>fronteras entre funciones</strong>, que es donde se cometen casi todos estos errores.</p>
 
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">¿Qué pasa con los tipos de TypeScript cuando el código se ejecuta?</p>
