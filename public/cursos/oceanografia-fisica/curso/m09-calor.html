@@ -147,9 +147,9 @@ for nombre, cm in [("media del océano", 120), ("latitudes altas", 35), ("alisio
 
 $$L=-\frac{u_*^3}{\kappa B}, \qquad \frac{\kappa z}{u_*}\frac{\partial u}{\partial z}=\phi\!\left(\frac zL\right) \;\Rightarrow\; u(z)=\frac{u_*}{\kappa}\left[\ln\frac{z}{z_0}-\psi\!\left(\frac zL\right)\right], \qquad C_D=\frac{\kappa^2}{\left[\ln(z/z_0)-\psi\right]^2}.$$
 
-<p>Con el mar más cálido que el aire, \(B>0\), \(L<0\), \(\psi>0\) y el coeficiente aumenta: la convección ayuda a transportar momento. Con el mar más frío ocurre lo contrario. Sobre el mar, además, la rugosidad depende del propio viento. Se usa la relación de Charnock más el límite de pared lisa, \(z_0=a\,u_*^2/g+0.11\,\nu/u_*\). El flujo depende del coeficiente, y el coeficiente del flujo: hay que iterar.</p>
+<p>Con el mar más cálido que el aire, \(B>0\), \(L<0\), \(\psi>0\) y el coeficiente aumenta: la convección ayuda a transportar momento. Con el mar más frío ocurre lo contrario. Sobre el mar, además, la rugosidad depende del propio viento. Se usa la relación de Charnock más el límite de pared lisa, \(z_0=a\,u_*^2/g+0.11\,\nu/u_*\) (Fairall et al., 2003, ec. 6). El flujo depende del coeficiente, y el coeficiente del flujo: hay que iterar.</p>
 
-<p>Las funciones \(\psi\) son empíricas. Aquí se usan las formas de Businger y Dyer: con \(x=(1-16z/L)^{1/4}\) en el caso inestable, y \(\psi=-5z/L\) en el estable.</p>
+<p>Las funciones \(\psi\) son empíricas. Aquí se usan las formas de Businger y Dyer: con \(x=(1-16z/L)^{1/4}\) en el caso inestable, y \(\psi=-5z/L\) en el estable. Las rugosidades son las de COARE 3.0, el algoritmo de Fairall et al. (2003): el parámetro de Charnock vale \(a=0.011\) hasta 10 m/s y crece linealmente hasta 0.018 a 18 m/s (p. 577), y la rugosidad para el calor y la humedad es \(\min(1.1\times10^{-4},\ 5.5\times10^{-5}R_r^{-0.6})\) m, con \(R_r=z_0u_*/\nu\) (ec. 28).</p>
 
 <div class="py" data-titulo="coeficientes de arrastre y de calor según la estabilidad"><textarea>
 import numpy as np
@@ -157,7 +157,8 @@ def psi(ze):
     if ze &gt;= 0: return -5 * min(ze, 1.0), -5 * min(ze, 1.0)
     x = (1 - 16 * ze)**0.25
     return 2 * np.log((1 + x) / 2) + np.log((1 + x * x) / 2) - 2 * np.arctan(x) + np.pi / 2, 2 * np.log((1 + x * x) / 2)
-def flujos(U, Ts, Ta, q_s=None, q_a=None, z=10.0, a=0.011):
+def flujos(U, Ts, Ta, z=10.0):
+    a = np.interp(U, [10, 18], [0.011, 0.018])                            # Charnock de COARE 3.0
     ra, cpa, Le, ka, gg, nu = 1.2, 1005.0, 2.45e6, 0.4, 9.81, 1.5e-5
     es = lambda T: 611.2 * np.exp(17.67 * T / (T + 243.5))
     q_s = 0.98 * 0.622 * es(Ts) / 1.013e5; q_a = 0.8 * 0.622 * es(Ta) / 1.013e5
@@ -175,7 +176,9 @@ for U in (3, 8, 15):
         r = flujos(U, 20.0, 20.0 - dT); print(f"  {U:5d}      {dT:+5d}         {r['zL']:+7.3f}    {r['CD']:6.2f}    {r['CH']:6.2f}     {r['tau']:6.3f}    {r['Hs']:7.1f}   {r['Hl']:7.1f}")
 </textarea></div>
 
-<p>Con viento de 3 m/s, el coeficiente de arrastre cambia casi tres veces entre un aire 2 °C más cálido que el mar y uno 6 °C más frío. Con 15 m/s, el cambio es menor que el 10 %, porque la turbulencia mecánica domina. También se ve el efecto de Charnock: el coeficiente neutro crece con el viento, y el esfuerzo crece más rápido que su cuadrado. El flujo latente supera al sensible en todos los casos con mar más cálido. Los algoritmos en uso siguen esta misma estructura, con funciones y rugosidades ajustadas a mediciones.</p>
+<p>Con viento de 3 m/s, el coeficiente de arrastre cambia casi tres veces entre un aire 2 °C más cálido que el mar y uno 6 °C más frío. Con 15 m/s, el cambio es menor que el 10 %, porque la turbulencia mecánica domina. También se ve el efecto de Charnock: el coeficiente neutro crece con el viento, y el esfuerzo crece más rápido que su cuadrado. El flujo latente supera al sensible en todos los casos con mar más cálido. </p>
+
+<p>COARE añade a esta estructura otras funciones de estabilidad, una ráfaga que depende de la convección, y la película fría y la capa cálida de la superficie, porque la temperatura que cuenta es la de la interfase y no la del agua a unos metros. Tras compararlo con miles de mediciones directas de una hora, sus autores le atribuyen una exactitud del 5 % hasta 10 m/s y del 10 % entre 10 y 20 m/s (Fairall et al., 2003, p. 571). Se refiere al promedio de muchas mediciones, no a cada hora.</p>
 
 <h2 id="luz">La luz dentro del agua</h2>
 
@@ -304,7 +307,7 @@ for h in [5, 10, 20, 50]:
 
 <h2 id="kt">Cuánto se hunde la capa de mezcla: Kraus y Turner</h2>
 
-<p>El balance de calor dice cuánta energía entra, no en qué espesor se reparte. Kraus y Turner (1967) añadieron un segundo balance, el de energía mecánica (DPO, secc. S7.4.1 del suplemento). Una capa mezclada de espesor \(h\) y temperatura \(T\), sobre agua de temperatura \(T_b\), tiene más energía potencial cuanto más honda sea su agua ligera. Para enfriar la superficie o para profundizar la capa hay que trabajar contra la gravedad o a favor de ella:</p>
+<p>El balance de calor dice cuánta energía entra, no en qué espesor se reparte. Kraus y Turner (1967, ec. 8) añadieron un segundo balance, el de energía mecánica (DPO, secc. S7.4.1 del suplemento). Una capa mezclada de espesor \(h\) y temperatura \(T\), sobre agua de temperatura \(T_b\), tiene más energía potencial cuanto más honda sea su agua ligera. Para enfriar la superficie o para profundizar la capa hay que trabajar contra la gravedad o a favor de ella:</p>
 
 $$h\frac{dT}{dt}=\frac{Q}{\rho c_p}-w_e\,(T-T_b), \qquad \underbrace{\tfrac12 g\alpha h\,(T-T_b)\,w_e}_{\text{trabajo para incorporar agua fría}} = \underbrace{m\,u_*^3}_{\text{viento}}-\underbrace{\frac{g\alpha h}{2\rho c_p}\,Q}_{\text{flotabilidad}},$$
 
@@ -312,7 +315,7 @@ $$h\frac{dT}{dt}=\frac{Q}{\rho c_p}-w_e\,(T-T_b), \qquad \underbrace{\tfrac12 g\
 
 $$h_{MO}=\frac{2m\,\rho c_p\,u_*^3}{g\alpha\,Q}.$$
 
-<p>Es la longitud de Monin–Obukhov del océano. Primavera y otoño no son simétricos: la capa se retira en días, dejando agua cálida atrapada debajo, y se profundiza en meses, porque debe gastar trabajo en cada metro.</p>
+<p>Es la longitud de Monin–Obukhov del océano. El factor \(m\) es la fracción de la energía del viento que llega a la base de la capa. Kraus y Turner estimaron la entrada como \(\rho u_*^3\) (su ec. 27, con \(u_*\) en el agua) y despreciaron la disipación, es decir, \(m=1\). Reconocieron que la mezcla real debía ser menor (p. 105), y por eso aquí se usa \(m=0.6\). Primavera y otoño no son simétricos: la capa se retira en días, dejando agua cálida atrapada debajo, y se profundiza en meses, porque debe gastar trabajo en cada metro.</p>
 
 <div class="py" data-titulo="el ciclo anual de la capa de mezcla"><textarea>
 import numpy as np
@@ -346,7 +349,7 @@ ax[1].plot(d, r[:, 2]); ax[1].invert_yaxis(); ax[1].set_ylabel("espesor (m)"); a
 </textarea></div>
 
 <p>La asimetría aparece sola: la capa se retira a poco más de 10 m en junio, en cuanto el calentamiento supera al viento, y necesita hasta febrero para llegar a su máximo. La superficie es más cálida unos dos meses después del solsticio y más fría cerca del equinoccio de marzo, cuando el flujo de calor cambia de signo. A 60 m, en cambio, el agua más cálida llega en diciembre, no por el sol, sino porque la capa que se profundiza le lleva el calor del verano.</p>
-<p>El viento manda en la amplitud: con un 20 % menos, el ciclo anual de la superficie crece casi la mitad, porque el mismo calor se reparte en menos agua. El modelo exagera dos cosas. Deposita todo el calor en el primer metro, aunque la luz penetra (sección anterior), y convierte en profundización toda la energía de la convección invernal, cuando se aprovecha solo una fracción.</p>
+<p>El viento manda en la amplitud: con un 20 % menos, el ciclo anual de la superficie crece casi la mitad, porque el mismo calor se reparte en menos agua. El bloque exagera dos cosas. Deposita todo el calor en el primer metro, aunque la luz penetra (sección anterior). El modelo original sí incluye esa penetración, y no es un detalle: con valores típicos de verano, Kraus y Turner (1967, p. 104) obtienen una capa mínima de 26 m sin ella y de 87 m si la luz se atenúa en 20 m, más honda que la observada. Además, el bloque convierte en profundización toda la energía de la convección invernal, cuando se aprovecha solo una fracción.</p>
 
 <h2 id="practica">Práctica</h2>
 

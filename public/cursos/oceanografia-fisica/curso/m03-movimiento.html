@@ -164,7 +164,7 @@ $$\mathbf G = \begin{pmatrix}u_x&u_y\\v_x&v_y\end{pmatrix} = \frac{1}{2}\begin{p
 
 $$\lambda^2 = \tfrac14\left(s_n^2+s_s^2-\zeta^2\right) \equiv \tfrac14 W.$$
 
-<p>\(W\) es el <strong>parámetro de Okubo–Weiss</strong>. Donde \(W<0\) domina la rotación y las partículas quedan juntas, como en el centro de un remolino. Donde \(W>0\) domina la deformación y una mancha se estira en filamentos exponencialmente.</p>
+<p>\(W\) es el <strong>parámetro de Okubo–Weiss</strong>. Okubo (1970, ecs. 4 a 6 y fig. 1) lo obtuvo al clasificar los puntos singulares de un campo de velocidad lineal, e incluyó la divergencia: \(\lambda=\tfrac12(\delta\pm\sqrt W)\). Por eso, en una zona de convergencia los objetos flotantes se acercan aunque haya deformación, si \(\delta<-\sqrt W\). Weiss (1991, ecs. 15 y 27) llegó a la misma cantidad desde otra pregunta: dónde crecen los gradientes de vorticidad o de cualquier trazador pasivo en un flujo bidimensional sin divergencia. Donde \(W<0\) domina la rotación y las partículas quedan juntas, como en el centro de un remolino. Donde \(W>0\) domina la deformación y una mancha se estira en filamentos exponencialmente.</p>
 
 <div class="py" data-titulo="Okubo–Weiss y el destino de dos manchas"><textarea>
 import numpy as np
@@ -191,6 +191,8 @@ ax.set_xlabel("km"); ax.set_ylabel("km"); ax.legend(); plt.tight_layout(); plt.s
 </textarea></div>
 
 <p>Tras ocho días, la mancha del centro sigue siendo un círculo de 5 km. La que empezó sobre la silla se extiende más de 100 km a cada lado del punto de partida, con la misma área. Al principio crece como \(e^{\lambda t}\), pero se queda corta frente a la exponencial porque sale de la zona de deformación máxima. Así prepara la mezcla un remolino: no difunde nada, pero multiplica el perímetro sobre el que actuará la difusión.</p>
+
+<p>El criterio depende de que la deformación cambie despacio siguiendo a la partícula. Weiss (1991, p. 283) señala que la validez de ese supuesto es la principal cuestión sin resolver de su análisis. \(W\) sirve para describir un campo instantáneo, pero no garantiza qué agua queda atrapada en un remolino que se mueve y evoluciona.</p>
 
 <h2 id="medir">Cómo se mide la velocidad</h2>
 

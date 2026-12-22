@@ -257,7 +257,7 @@ plt.tight_layout(); plt.show()
 
 <h2 id="cajas">El vuelco puede tener dos estados: las dos cajas de Stommel</h2>
 
-<p>El agua polar es fría, lo que la hace densa, y dulce, lo que la hace ligera. Stommel (1961) mostró con dos cajas que esta competencia basta para que haya más de un equilibrio (Vallis, secc. 21.3; DPO, secc. S7.10.4). La caja tropical y la polar mantienen una diferencia de temperatura \(\Delta T\) fija, impuesta por la atmósfera, y una diferencia de salinidad \(\Delta S\) variable. El vuelco es proporcional a la diferencia de densidad, y el agua dulce \(F\) (escrita como flujo equivalente de sal \(F_S\)) aumenta \(\Delta S\):</p>
+<p>El agua polar es fría, lo que la hace densa, y dulce, lo que la hace ligera. Stommel (1961) mostró con dos cajas que esta competencia basta para que haya más de un equilibrio (Vallis, secc. 21.3; DPO, secc. S7.10.4). Aquí se resuelve una versión simplificada, la más usada hoy. La caja tropical y la polar mantienen una diferencia de temperatura \(\Delta T\) fija, impuesta por la atmósfera, y una diferencia de salinidad \(\Delta S\) variable. El vuelco es proporcional a la diferencia de densidad, y el agua dulce \(F\) (escrita como flujo equivalente de sal \(F_S\)) aumenta \(\Delta S\):</p>
 
 $$q=k\,(\alpha\Delta T-\beta\Delta S), \qquad \frac{d\Delta S}{dt}=2F_S-2|q|\,\Delta S.$$
 
@@ -265,7 +265,9 @@ $$q=k\,(\alpha\Delta T-\beta\Delta S), \qquad \frac{d\Delta S}{dt}=2F_S-2|q|\,\D
 
 $$E=|1-x|\,x.$$
 
-<p>Para \(x<1\) (domina la temperatura, el agua se hunde en el polo), \(E=x(1-x)\), que tiene un máximo de \(1/4\) en \(x=1/2\). Si \(E<1/4\) hay dos soluciones en esa rama y una tercera con \(x>1\), donde el vuelco va al revés. Al linealizar en torno a un equilibrio, la perturbación crece si \(d(|1-x|x)/dx<0\): la solución con \(1/2<x<1\) es inestable. Lo que la desestabiliza es una retroalimentación: menos vuelco trae menos sal al polo, lo que debilita más el vuelco.</p>
+<p>Para \(x<1\) (domina la temperatura, el agua se hunde en el polo), \(E=x(1-x)\), que tiene un máximo de \(1/4\) en \(x=1/2\). Si \(E<1/4\) hay dos soluciones en esa rama y una tercera con \(x>1\), donde el vuelco va al revés. Al linealizar en torno a un equilibrio, la perturbación crece si \(d(|1-x|x)/dx<0\): la solución con \(1/2 &lt; x &lt; 1\) es inestable. Lo que la desestabiliza es una retroalimentación: menos vuelco trae menos sal al polo, lo que debilita más el vuelco.</p>
+
+<p>En el modelo original la temperatura también varía. Las dos propiedades se relajan hacia valores externos, y la salinidad más despacio que la temperatura (Stommel, 1961, p. 227). Esa diferencia de ritmos es indispensable: con los mismos parámetros y ritmos iguales, queda un solo equilibrio. Con la sal seis veces más lenta aparecen tres: dos estables, uno dominado por la temperatura y otro por la sal, y entre ellos un punto de silla (figs. 6 y 7). Fijar \(\Delta T\) equivale a suponer que la temperatura responde de inmediato, e imponer \(F_S\), a que la atmósfera no reacciona a la salinidad del mar.</p>
 
 <div class="py" data-titulo="histéresis del vuelco al variar el agua dulce"><textarea>
 import numpy as np
@@ -309,11 +311,17 @@ $$\tau_x + \overline{p\,\frac{\partial\eta}{\partial x}} \approx 0.$$
 
 <p>El segundo término es el <strong>esfuerzo de forma</strong>: la presión de una capa empuja a la de abajo por las ondulaciones de la interfase, sin fricción (Vallis, seccs. 3.6 y 21.7). Los remolinos bajan el momento del viento de isopicna en isopicna hasta las cordilleras del fondo, y ahí lo recibe la Tierra.</p>
 
-<p>Los mismos remolinos aplanan las isopicnas. Se representan con un transporte \(\psi_r=K\,s\), con \(s\) la pendiente y \(K\) una difusividad. El viento, con su transporte de Ekman, las empina con \(\psi_E=-\tau/(\rho_0f)\). El agua se mueve con la suma, la <strong>circulación residual</strong> (Vallis, secc. 21.8):</p>
+<p>Los mismos remolinos aplanan las isopicnas. Se representan con un transporte \(\psi_r=K\,s\), con \(s\) la pendiente y \(K\) una difusividad. El viento, con su transporte de Ekman, las empina con \(\psi_E=-\tau/(\rho_0f)\). El agua se mueve con la suma, la <strong>circulación residual</strong> (Marshall y Radko, 2003, ecs. 13 y 15; Vallis, secc. 21.8):</p>
 
 $$\psi_{res} = -\frac{\tau}{\rho_0f} - K\,|s|.$$
 
 <p>En el límite \(\psi_{res}\approx0\) la pendiente queda determinada, \(|s|=\tau/(\rho_0|f|K)\), y el viento térmico da el transporte de la corriente.</p>
+
+<p>Queda elegir \(K\). Marshall y Radko (2003, ecs. 16 y 17) suponen que los remolinos son más intensos donde las isopicnas están más inclinadas, \(K=k|s|\). Entonces, con \(\psi_{res}=0\),</p>
+
+$$|s|=\left(\frac{\tau}{\rho_0|f|k}\right)^{1/2}, \qquad h=\frac23\left(\frac{\tau_0}{\rho_0|f|k}\right)^{1/2}L_y,$$
+
+<p>donde \(h\) es la profundidad de la termoclina en el borde norte, para un viento que crece linealmente desde la Antártida hasta \(\tau_0\) en un ancho \(L_y\) (ecs. 28 y 29). La estratificación deja de ser un dato: es \(N^2=\Delta b/h\), con \(\Delta b\) el contraste de flotabilidad en la superficie.</p>
 
 <div class="py" data-titulo="pendiente, transporte y vuelco residual en el océano Austral"><textarea>
 import numpy as np
@@ -326,11 +334,18 @@ def acc(tau, K, he=1000.0, N0=2.2e-3, H=4000.0):
 print("  τ (N/m²)  K (m²/s)   pendiente    u superficial (cm/s)   transporte (Sv)")
 for tau, K in [(0.15, 1000), (0.15, 2000), (0.20, 1000), (0.20, 1333)]:
     s, u, T = acc(tau, K); print(f"  {tau:.2f}      {K:5d}     {s:.1e}      {100 * u:6.1f}               {T:6.0f}")
+# cierre K = k|s| con las constantes de la tabla 1 de Marshall y Radko (2003); la estratificación sale de la solución
+f_m, k_m, Ly_m, db_m = 1e-4, 1e6, 2.0e6, 7e-3
+print("\nK proporcional a la pendiente:\n  τ/ρ0 (m²/s²)   h (m)   K en el borde norte (m²/s)   transporte baroclino (Sv)")
+for t0 in (2.0e-4, 2.5e-4):
+    sn = np.sqrt(t0 / (f_m * k_m)); h_m = 2 / 3 * sn * Ly_m
+    zz = np.linspace(0, 1, 2001); g_ = zz * (1 - zz)**(2 / 3); T_m = db_m * h_m**2 / f_m * np.sum(0.5 * (g_[1:] + g_[:-1])) * (zz[1] - zz[0]) / 1e6
+    print(f"    {t0:.1e}      {h_m:5.0f}           {k_m * sn:5.0f}                       {T_m:5.0f}")
 E_k = 0.15 / (ro_a * abs(f_a)) * Lon / 1e6; print(f"\nEkman hacia el norte en todo el circuito: {E_k:.0f} Sv")
 for frac in (1.0, 0.8, 0.5): print(f"  remolinos que compensan el {100 * frac:3.0f} %: vuelco residual = {E_k * (1 - frac):4.1f} Sv")
 </textarea></div>
 
-<p>El transporte sale del orden de los 100 Sv, el tamaño correcto. Depende tanto de la difusividad de los remolinos como del viento, y esa es la dificultad: las dos últimas filas muestran que, si \(K\) aumenta en la misma proporción que \(\tau\), la corriente no cambia. Es la <em>saturación por remolinos</em>. En el vuelco ocurre algo parecido: los 23 Sv del transporte de Ekman se reducen a unos pocos cuando los remolinos compensan la mayor parte. Suponer que todo el transporte de Ekman del océano Austral se convierte en vuelco es un error frecuente.</p>
+<p>El transporte sale del orden de los 100 Sv, el tamaño correcto. Depende tanto de la difusividad de los remolinos como del viento, y esa es la dificultad: las dos últimas filas de la primera tabla muestran que, si \(K\) aumenta en la misma proporción que \(\tau\), la corriente no cambia. Es la <em>saturación por remolinos</em>. La segunda tabla da un caso intermedio: con \(K=k|s|\), un 25 % más de viento sube \(K\) solo un 12 %, y el transporte baroclino crece en la misma proporción que el viento (Marshall y Radko, 2003, ec. 33). Ese cierre no representa la saturación, como advierten sus autores (p. 2352). Tampoco da todo el transporte: en su solución con un viento más realista, la parte baroclina es de 75 Sv, muy por debajo de lo observado (p. 2349). En el vuelco ocurre algo parecido: los 23 Sv del transporte de Ekman se reducen a unos pocos cuando los remolinos compensan la mayor parte. Suponer que todo el transporte de Ekman del océano Austral se convierte en vuelco es un error frecuente. Marshall y Radko muestran además qué fija el vuelco residual: el flujo de flotabilidad que recibe la capa de mezcla, que en su solución da unos 12 Sv (p. 2348). Sin ese aporte, el agua no puede cambiar de densidad al llegar a la superficie, y el viento y los remolinos se compensan.</p>
 
 <h2 id="practica">Práctica</h2>
 

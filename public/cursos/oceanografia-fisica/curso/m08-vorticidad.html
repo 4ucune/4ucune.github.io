@@ -324,7 +324,7 @@ plt.tight_layout(); plt.show()
 
 <ul>
 <li>Cada capa solo cambia su vorticidad potencial donde aflora en la superficie y el viento la toca. Bajo la superficie, el flujo es geostrófico y sigue contornos de \(f/H\) constante.</li>
-<li>En el giro subtropical, el bombeo de Ekman empuja el agua de la capa de mezcla hacia el ecuador, donde la superficie es menos densa. El agua se desliza por debajo siguiendo su isopicna: es la <strong>subducción</strong>, término que DPO atribuye a Luyten, Pedlosky y Stommel (1983). Así se forma el Agua Central del giro.</li>
+<li>En el giro subtropical, el bombeo de Ekman empuja el agua de la capa de mezcla hacia el ecuador, donde la superficie es menos densa. El agua se desliza por debajo siguiendo su isopicna: es la <strong>subducción</strong>, el proceso que Luyten, Pedlosky y Stommel (1983) pusieron en el centro de su modelo. Así se forma el Agua Central del giro.</li>
 <li>En el borde este no puede haber flujo normal, así que las interfases tienen profundidad constante a lo largo de él. Las líneas de corriente subducidas se curvan hacia el suroeste y dejan regiones sin ventilar: las <strong>zonas de sombra</strong> en el sureste, de agua estancada y pobre en oxígeno, que efectivamente se observan. En el oeste queda una alberca sin ventilar, con agua que entra y sale de la corriente de frontera sin pasar por la superficie.</li>
 </ul>
 
@@ -360,9 +360,9 @@ plt.tight_layout(); plt.show()
 
 <h2 id="ventilada">La termoclina ventilada, calculada</h2>
 
-<p>El balance de Sverdrup da el transporte total, no en qué profundidad ocurre. El modelo de Luyten, Pedlosky y Stommel (1983) lo reparte entre capas usando solo la conservación de la vorticidad potencial (Vallis, secc. 20.6; DPO, seccs. 4.2.3 y S7.8.5). Hay dos capas en movimiento sobre un abismo en reposo. La inferior aflora al norte de una latitud \(y_2\), donde recibe directamente el bombeo de Ekman. Al sur queda cubierta por la capa 1 y nada la toca.</p>
+<p>El balance de Sverdrup da el transporte total, no en qué profundidad ocurre. El modelo de Luyten, Pedlosky y Stommel (1983) lo reparte entre capas usando el balance de Sverdrup y la conservación de la vorticidad potencial (Vallis, secc. 20.6; DPO, seccs. 4.2.3 y S7.8.5). Aquí se numeran 1 y 2 las capas que el artículo original llama 2 y 3. Hay dos capas en movimiento sobre un abismo en reposo. La inferior aflora al norte de una latitud \(y_2\), donde recibe directamente el bombeo de Ekman. Al sur queda cubierta por la capa 1 y nada la toca.</p>
 
-<p><strong>Al norte de \(y_2\)</strong> solo se mueve la capa 2. Con \(\beta hv=fw_E\) y la geostrofía de gravedad reducida \(fv=\gamma_2h_x\), con \(\gamma_i=g\,\Delta\rho_i/\rho_0\), al integrar desde la costa oriental, donde \(h=H\):</p>
+<p><strong>Al norte de \(y_2\)</strong> solo se mueve la capa 2. Con \(\beta hv=fw_E\) y la geostrofía de gravedad reducida \(fv=\gamma_2h_x\), con \(\gamma_i=g\,\Delta\rho_i/\rho_0\), al integrar desde la costa oriental, donde \(h=H\) (ídem, ecs. 2.7 a 2.10):</p>
 
 $$h^2 = H^2 + D_0^2, \qquad D_0^2(x,y) = -\frac{2f^2}{\beta\gamma_2}\int_x^{x_e}w_E\,dx'.$$
 
@@ -370,9 +370,9 @@ $$h^2 = H^2 + D_0^2, \qquad D_0^2(x,y) = -\frac{2f^2}{\beta\gamma_2}\int_x^{x_e}
 
 $$h_2=\frac{f}{f_2}\,h, \qquad h_1=\left(1-\frac{f}{f_2}\right)h, \qquad h^2=\frac{D_0^2+H^2}{1+\dfrac{\gamma_1}{\gamma_2}\left(1-\dfrac{f}{f_2}\right)^2},$$
 
-<p>donde la última expresión sale de repartir el transporte de Sverdrup entre las dos capas. Sin mezcla, sin fricción y con una sola condición de borde, el modelo da la estructura completa de la termoclina.</p>
+<p>donde la última expresión sale de repartir el transporte de Sverdrup entre las dos capas (ídem, ecs. 2.16 a 2.20). Sin mezcla, sin fricción y con una sola condición de borde, el modelo da la estructura completa de la termoclina.</p>
 
-<p>Hay una región adonde la solución no llega. En la costa oriental \(h\) debe ser constante para que no haya flujo hacia la pared. La línea de corriente que sale de la esquina \((x_e,y_2)\) lleva \(h=H\) y se separa de la costa hacia el oeste al avanzar al sur. Entre ella y la costa queda la <strong>zona de sombra</strong>, donde la capa 2 no recibe agua de la superficie. Su frontera cumple \(D_0^2=\tfrac{\gamma_1}{\gamma_2}(1-f/f_2)^2H^2\).</p>
+<p>Hay una región adonde la solución no llega. En la costa oriental \(h\) debe ser constante para que no haya flujo hacia la pared. La línea de corriente que sale de la esquina \((x_e,y_2)\) lleva \(h=H\) y se separa de la costa hacia el oeste al avanzar al sur. Entre ella y la costa queda la <strong>zona de sombra</strong>, donde la capa 2 no recibe agua de la superficie. Su frontera cumple \(D_0^2=\tfrac{\gamma_1}{\gamma_2}(1-f/f_2)^2H^2\) (ídem, ec. 2.21b). Que el agua de la sombra esté en reposo no se deduce de las ecuaciones: los autores lo adoptan como la opción más natural, guiados en parte por las observaciones (p. 296).</p>
 
 <div class="py" data-titulo="la termoclina ventilada y su zona de sombra"><textarea>
 import numpy as np

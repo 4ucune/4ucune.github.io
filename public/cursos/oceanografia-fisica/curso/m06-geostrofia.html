@@ -142,13 +142,13 @@ $$u\rho_x + v\rho_y + w\rho_z = 0.$$
 
 $$u\,v_z - v\,u_z = -\frac{N^2}{f}\,w \quad\Longrightarrow\quad \frac{\partial\varphi}{\partial z} = -\frac{N^2\,w}{f\,|\vec u|^2},$$
 
-<p>donde \(\varphi\) es la dirección de la corriente. La velocidad horizontal <strong>gira con la profundidad</strong> siempre que haya velocidad vertical, sin fricción alguna. En un giro subtropical del hemisferio norte, donde el agua baja, gira en sentido horario al descender. Stommel y Schott llamaron <strong>espiral beta</strong> a este giro.</p>
+<p>donde \(\varphi\) es la dirección de la corriente. La velocidad horizontal <strong>gira con la profundidad</strong> siempre que haya velocidad vertical, sin fricción alguna. En un giro subtropical del hemisferio norte, donde el agua baja, gira en sentido horario al descender. Stommel y Schott (1977) llamaron <strong>espiral beta</strong> a este giro.</p>
 
 <p>Si ahora \(u=u_0+u'(z)\) y \(v=v_0+v'(z)\), con \(u',v'\) conocidas por el viento térmico, se despeja \(w\) y se deriva para usar el balance de vorticidad:</p>
 
 $$\beta\,(v_0+v') + f^2\frac{\partial}{\partial z}\left[\frac{(u_0+u')v_z-(v_0+v')u_z}{N^2}\right] = 0.$$
 
-<p>Hay una ecuación como esta en cada profundidad, y solo dos incógnitas, \(u_0\) y \(v_0\). Es un problema de mínimos cuadrados.</p>
+<p>Hay una ecuación como esta en cada profundidad, y solo dos incógnitas, \(u_0\) y \(v_0\). Es un problema de mínimos cuadrados. Stommel y Schott (1977, ecs. 1 y 2) lo escriben con la altura de las superficies de densidad en lugar de \(N^2\), pero las hipótesis son las mismas: flujo geostrófico, balance lineal de vorticidad y ningún flujo a través de las isopicnas.</p>
 
 <div class="py" data-titulo="velocidad absoluta por mínimos cuadrados"><textarea>
 import numpy as np
@@ -181,6 +181,8 @@ for e in (0.005, 0.02, 0.05):                                         # error re
 </textarea></div>
 
 <p>Sin errores, el método recupera la velocidad absoluta a 1500 m a partir de la cizalla y nada más. Con un 2 % de error en la cizalla, la componente zonal queda con una incertidumbre del 20 %, y con un 5 % aparece además un sesgo hacia cero. La razón es que la señal está en la segunda derivada de la velocidad, que amplifica el ruido. El sesgo surge porque los errores están en la matriz del sistema y no solo en los datos. El método funciona con secciones promediadas en áreas grandes, no con dos estaciones.</p>
+
+<p>El artículo original muestra la misma fragilidad con datos reales. En el centro del giro subtropical del Atlántico Norte, a 1000 m, obtuvo \(u_0=0.34\pm0.03\) y \(v_0=0.06\pm0.013\) cm/s. Con otro trazado posible de la pendiente de las isopicnas, los valores pasaron a 0.55 ± 0.06 y 0.25 ± 0.04 cm/s (Stommel y Schott, 1977, p. 326). La diferencia es varias veces mayor que los errores estándar, que solo miden el ajuste. Los autores la atribuyen a variaciones de gran escala y largo plazo del campo de densidad.</p>
 
 <h2 id="limites">Barotrópico, baroclínico y nivel de no movimiento</h2>
 

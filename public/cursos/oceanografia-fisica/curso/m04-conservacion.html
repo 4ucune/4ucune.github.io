@@ -210,11 +210,17 @@ print(f"difusividad equivalente A_H = −⟨S'v'⟩ / (∂S/∂y) = {-flujo / dS
 
 $$\frac{\partial\overline{T'^2}}{\partial t} + \nabla\cdot(\ldots) = \underbrace{-2\,\overline{w'T'}\,\frac{\partial\overline T}{\partial z}}_{\text{producción}} - \underbrace{2\kappa_T\overline{|\nabla T'|^2}}_{\chi}.$$
 
-<p>La turbulencia crea varianza al revolver el gradiente medio, y la difusión molecular la destruye. En estado estacionario, y sin transporte neto de varianza, los dos términos se igualan. Con \(\overline{w'T'}=-K\,\partial\overline T/\partial z\) queda la <strong>relación de Osborn y Cox</strong>:</p>
+<p>La turbulencia crea varianza al revolver el gradiente medio, y la difusión molecular la destruye. En estado estacionario, y sin transporte neto de varianza, los dos términos se igualan. Con \(\overline{w'T'}=-K\,\partial\overline T/\partial z\) queda la <strong>relación de Osborn y Cox</strong> (1972, ecs. 4 y 5, p. 339, y apéndice A):</p>
 
 $$K = \frac{\chi}{2\,(\partial\overline T/\partial z)^2} = \kappa_T\,\frac{\overline{|\nabla T'|^2}}{(\partial\overline T/\partial z)^2}.$$
 
-<p>La difusividad turbulenta es la molecular multiplicada por el aumento de la varianza del gradiente (el <em>número de Cox</em>). La turbulencia no sustituye a la difusión molecular: le fabrica gradientes. El mismo razonamiento con la energía cinética turbulenta, si una fracción fija \(\Gamma\approx0.2\) de lo disipado se gasta en subir agua densa, da la <strong>relación de Osborn</strong>, \(K_\rho=\Gamma\,\varepsilon/N^2\). Con ella trabajan los perfiladores de microestructura.</p>
+<p>La difusividad turbulenta es la molecular multiplicada por el aumento de la varianza del gradiente (el <em>número de Cox</em>). La turbulencia no sustituye a la difusión molecular: le fabrica gradientes. Con sus primeros instrumentos de caída libre, frente a San Diego, Osborn y Cox obtuvieron valores de entre 3×10<sup>−6</sup> y 6×10<sup>−6</sup> m²/s, multiplicados por un factor de 2 ± 1 que refleja un límite del método: solo medían la componente vertical de \(\nabla T'\), y las otras dos hay que suponerlas.</p>
+
+<p>El mismo razonamiento sirve con la energía cinética turbulenta. En estado estacionario, lo que produce la cizalla se reparte entre la disipación \(\varepsilon\) y el trabajo de subir agua densa. Si \(R_f\) es la fracción de la producción que se gasta en ese trabajo (el número de Richardson de flujo), la <strong>relación de Osborn</strong> (1980, ecs. 7 a 10) es</p>
+
+$$K_\rho=\Gamma\,\frac{\varepsilon}{N^2}, \qquad \Gamma=\frac{R_f}{1-R_f}\lesssim0.2 .$$
+
+<p>El límite sale de tomar \(R_f\le0.15\), por encima del cual la turbulencia no se sostiene. Osborn lo propuso como una <strong>cota superior</strong> de \(K_\rho\). La práctica posterior lo usa como igualdad, y así trabajan casi todos los perfiladores de microestructura.</p>
 
 <div class="py" data-titulo="difusividad a partir de la microestructura"><textarea>
 import numpy as np
@@ -238,7 +244,7 @@ for lugar, eps, N2 in [("termoclina tranquila", 1e-10, 2e-5), ("sobre topografí
     print(f"{lugar:26s} ε = {eps:.0e} W/kg, N² = {N2:.0e} s⁻²  →  K = {0.2 * eps / N2:.0e} m²/s")
 </textarea></div>
 
-<p>Las dos estimaciones de \(K\) coinciden, aunque una usa el flujo y la otra solo los gradientes de temperatura. El segundo método es el que se puede aplicar en el mar, donde \(w'\) es difícil de medir. La relación de Osborn muestra el contraste del océano: del orden de 10<sup>−6</sup> m²/s en una termoclina tranquila, cien veces más sobre topografía abrupta y diez mil veces más en la capa mezclada. El valor \(\Gamma=0.2\) es empírico y no universal, y suele ser la mayor fuente de incertidumbre.</p>
+<p>Las dos estimaciones de \(K\) coinciden, aunque una usa el flujo y la otra solo los gradientes de temperatura. El segundo método es el que se puede aplicar en el mar, donde \(w'\) es difícil de medir. La relación de Osborn muestra el contraste del océano: del orden de 10<sup>−6</sup> m²/s en una termoclina tranquila, cien veces más sobre topografía abrupta y diez mil veces más en la capa mezclada. Como \(\Gamma=0.2\) es una cota y no una constante, estas cifras son máximos. Los experimentos que reunió Osborn (1980, tabla 1) dan valores de \(\Gamma\) entre 0.01 y 0.33 según la estabilidad del flujo.</p>
 
 <h2 id="newton">De la conservación a la dinámica</h2>
 

@@ -160,13 +160,13 @@ for k in ["est61", "est64"]:
 
 <h2 id="omp">Análisis multiparámetro óptimo</h2>
 
-<p>Con temperatura y salinidad caben tres tipos de agua. Si se añaden trazadores, caben más, y cuando hay más ecuaciones que fuentes se puede además estimar el error. Es el <strong>análisis multiparámetro óptimo</strong>, OMP (DPO, secc. 6.7). Para una muestra con propiedades \(\vec d\) y \(n\) fuentes en las columnas de \(\mathbf G\),</p>
+<p>Con temperatura y salinidad caben tres tipos de agua. Si se añaden trazadores, caben más, y cuando hay más ecuaciones que fuentes se puede además estimar el error. Es el <strong>análisis multiparámetro óptimo</strong>, OMP (Tomczak y Large, 1989; DPO, secc. 6.7). Para una muestra con propiedades \(\vec d\) y \(n\) fuentes en las columnas de \(\mathbf G\),</p>
 
 $$\min_{\vec x}\ (\mathbf G\vec x-\vec d)^{T}\,\mathbf W\,(\mathbf G\vec x-\vec d), \qquad x_i\ge0, \qquad \sum_i x_i=1.$$
 
-<p>La matriz \(\mathbf W\) hace comparables grados, salinidades y µmol/kg: cada renglón se divide por su incertidumbre, que incluye la del valor de la fuente, casi siempre mayor que la del instrumento. La conservación de la masa se añade como un renglón con peso muy grande. La restricción de signo hace que el problema deje de ser lineal, pero los mínimos cuadrados no negativos lo resuelven de forma exacta.</p>
+<p>La matriz \(\mathbf W\) hace comparables grados, salinidades y µmol/kg: cada renglón se divide por su incertidumbre, que incluye la del valor de la fuente, casi siempre mayor que la del instrumento. Es una versión simplificada del peso de Tomczak y Large (1989, ec. 12), que compara dos cosas: cuánto difiere la propiedad entre las fuentes y cuánto varía dentro de cada una. En el océano Índico, eso dio 62.9 a la temperatura y a la salinidad, 46.1 al oxígeno y solo 10.7 al fosfato (su tabla 1). La conservación de la masa se añade como un renglón más. Aquí lleva un peso muy grande, que la impone. Ellos le dieron el mismo que a la temperatura, y advierten que así la masa no se conserva mejor que las demás propiedades (p. 16 148). La restricción de signo hace que el problema deje de ser lineal, pero los mínimos cuadrados no negativos lo resuelven de forma exacta.</p>
 
-<p>Los nutrientes y el oxígeno no se conservan. La versión extendida añade una incógnita, la cantidad de fósforo remineralizado \(\Delta P\), con proporciones fijas entre elementos (los cocientes de Redfield): respirar suma 1 de fosfato y 16 de nitrato, y resta alrededor de 170 de oxígeno.</p>
+<p>Los nutrientes y el oxígeno no se conservan. Tomczak y Large lo resolvieron dejando fuera el nitrato, y propusieron usar fosfato preformado, que sí se conserva. La versión extendida, posterior, añade una incógnita, la cantidad de fósforo remineralizado \(\Delta P\), con proporciones fijas entre elementos (los cocientes de Redfield): respirar suma 1 de fosfato y 16 de nitrato, y resta alrededor de 170 de oxígeno.</p>
 
 <div class="py" data-titulo="OMP con cuatro fuentes y respiración"><textarea>
 import numpy as np
@@ -251,7 +251,11 @@ for oceano, edad in [("Pacífico", 510), ("Índico", 250), ("Atlántico", 275)]:
 
 <h2 id="walin">Cuánta agua se forma: la cuenta de Walin</h2>
 
-<p>¿Cuántos sverdrups de una masa de agua produce la atmósfera? Walin (1982) lo reformuló como un presupuesto en el espacio de densidad en lugar del geográfico (DPO, cap. 4). Para que el agua cruce la isopicna \(\sigma\) hacia densidades mayores hay que quitarle flotabilidad justo donde aflora, de modo que la <strong>transformación</strong> es</p>
+<p>¿Cuántos sverdrups de una masa de agua produce la atmósfera? Walin (1982) cambió el mapa por la temperatura: contó el agua que cruza cada isoterma en lugar de la que cruza cada latitud. Si \(Q(T)\) es el calor que recibe toda la superficie más fría que \(T\) y \(F(T)\) el que llega por difusión a través de la isoterma, el flujo de volumen hacia el lado frío es (su ec. 2.7)</p>
+
+$$c\,G(T)=-\frac{\partial F}{\partial T}-\frac{\partial Q}{\partial T},$$
+
+<p>con \(c\) la capacidad calorífica por unidad de volumen. Con los flujos de calor de su época, Walin estimó una circulación de 70 ± 30 Sv para todo el océano y de unos 10 Sv para el Atlántico Norte (p. 187). El método se aplica hoy también con la densidad, que añade el efecto del agua dulce (DPO, cap. 4). Para que el agua cruce la isopicna \(\sigma\) hacia densidades mayores hay que quitarle flotabilidad justo donde aflora, de modo que la <strong>transformación</strong> es</p>
 
 $$F(\sigma) = \frac{1}{\delta\sigma}\int_{\sigma<\sigma_s<\sigma+\delta\sigma}\mathcal D\,dA, \qquad \mathcal D = -\frac{\alpha\,Q}{c_p}-\beta S\,(P-E)\rho_0,$$
 
@@ -281,7 +285,7 @@ ax.axhline(0, color="k", lw=0.6); ax.set_xlabel("σ0 (kg/m³)"); ax.set_ylabel("
 </textarea></div>
 
 <p>La transformación alcanza su máximo en \(\sigma_0=26.7\), donde afloran las aguas que más calor pierden. Desde ahí se lee la formación. Se destruyen 37 Sv de agua más ligera, y ese volumen reaparece en dos clases: 22 Sv de agua modal y 14.5 Sv de agua densa. La suma es cero porque la atmósfera no crea agua, solo la cambia de clase. La lluvia de latitudes altas aligera el agua y resta unos 7 Sv a la transformación que haría el enfriamiento solo.</p>
-<p>El campo es idealizado y las cifras no describen el Atlántico. Con flujos reales, el método da la formación <em>por la atmósfera</em>. La diferencia con lo que se observa salir de la cuenca es una medida de la mezcla interior.</p>
+<p>El campo es idealizado y las cifras no describen el Atlántico. Con flujos reales, el método da la formación <em>por la atmósfera</em>. La diferencia con lo que se observa salir de la cuenca es una medida de la mezcla interior, el término \(\partial F/\partial T\) de Walin. Según él, ese término cuenta poco en aguas frías y medias, pero es indispensable en las más cálidas, donde casi cancela el calentamiento de la superficie (1982, p. 194).</p>
 
 <h2 id="formacion">Agua Profunda del Atlántico Norte y Agua de Fondo Antártica</h2>
 

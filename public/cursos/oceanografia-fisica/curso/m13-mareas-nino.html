@@ -267,7 +267,7 @@ $$0=-g\frac{\partial\eta}{\partial x}+\frac{g}{\rho_0}\frac{\partial\rho}{\parti
 
 $$u=\tfrac32u_R(1-\zeta^2)+U_g\,(1-9\zeta^2-8\zeta^3), \qquad U_g=\frac{g\,\beta S_x\,H^3}{48A}.$$
 
-<p>El primer término es el río. El segundo es la <strong>circulación gravitacional</strong>, de transporte nulo: sale por arriba y entra por el fondo. Es la solución de Hansen y Rattray (1965). El exponente de \(H\) tiene consecuencias prácticas: profundizar un canal de navegación de 10 a 12 m aumenta la circulación en un 73 %, y con ella la entrada de sal.</p>
+<p>El primer término es el río. El segundo es la <strong>circulación gravitacional</strong>, de transporte nulo: sale por arriba y entra por el fondo. Es la solución de Hansen y Rattray (1965, ecs. 15 y 17) sin viento; su parámetro \(\nu Ra\) es \(48\,U_g/u_R\). Hay entrada por el fondo solo si la circulación gravitacional supera a la mitad de la del río, \(U_g>u_R/2\), es decir, \(\nu Ra>24\). Ellos dan un valor de unos 30 (p. 110), y el estuario del río James, con el que comparan, está muy por encima, cerca de 750. El exponente de \(H\) tiene consecuencias prácticas: profundizar un canal de navegación de 10 a 12 m aumenta la circulación en un 73 %, y con ella la entrada de sal.</p>
 
 <div class="py" data-titulo="circulación gravitacional e intrusión salina"><textarea>
 import numpy as np
@@ -283,7 +283,7 @@ for Hh, A in [(10, 3e-3), (12, 3e-3), (10, 1.5e-3)]:
 ax.axvline(0, color="k", lw=0.6); ax.set_xlabel("u (cm/s), positivo hacia el mar"); ax.set_ylabel("z/H"); ax.legend(fontsize=8); plt.tight_layout(); plt.show()
 </textarea></div>
 
-<p>El transporte neto es siempre el del río, pero al profundizar dos metros la entrada por el fondo se triplica, porque compite con la salida del río. Reducir la mezcla a la mitad, como ocurre en mareas muertas, tiene un efecto parecido: por eso muchos estuarios se estratifican y se salinizan más en mareas muertas que en vivas. El modelo toma \(S_x\) como dato. En la realidad la circulación modifica ese gradiente, y la longitud de la intrusión salina es parte de la solución.</p>
+<p>El transporte neto es siempre el del río, pero al profundizar dos metros la entrada por el fondo se triplica, porque compite con la salida del río. Reducir la mezcla a la mitad, como ocurre en mareas muertas, tiene un efecto parecido: por eso muchos estuarios se estratifican y se salinizan más en mareas muertas que en vivas. El bloque toma \(S_x\) como dato. En la realidad la circulación modifica ese gradiente, y la longitud de la intrusión salina es parte de la solución. Hansen y Rattray (1965, ec. 18) ya lo calculan, a partir del balance de sal, con el caudal, la mezcla y la profundidad.</p>
 
 <h2 id="ecuador">La dinámica ecuatorial</h2>
 
@@ -350,7 +350,7 @@ print(f"la escala de 350 km de OCN 620 corresponde a c = β L² = {beta * 350e3*
 
 <h2 id="recarga">Por qué termina El Niño: el oscilador de recarga</h2>
 
-<p>La retroalimentación de Bjerknes explica por qué crece una anomalía, no por qué se detiene ni por qué cambia de signo. Hace falta una variable lenta. En el <strong>oscilador de recarga</strong> es el contenido de calor de la franja ecuatorial (DPO, secc. 10.8.2; Vallis, secc. 22.9). Sean \(T\) la anomalía de temperatura del este y \(h\) la profundidad de la termoclina en el oeste:</p>
+<p>La retroalimentación de Bjerknes explica por qué crece una anomalía, no por qué se detiene ni por qué cambia de signo. Hace falta una variable lenta. En el <strong>oscilador de recarga</strong> es el contenido de calor de la franja ecuatorial (Jin, 1997a, ec. 2.6; DPO, secc. 10.8.2; Vallis, secc. 22.9). Sean \(T\) la anomalía de temperatura del este y \(h\) la profundidad de la termoclina en el oeste:</p>
 
 $$\frac{dT}{dt}=R\,T+\gamma\,h, \qquad \frac{dh}{dt}=-r\,h-\alpha b\,T.$$
 
@@ -358,7 +358,7 @@ $$\frac{dT}{dt}=R\,T+\gamma\,h, \qquad \frac{dh}{dt}=-r\,h-\alpha b\,T.$$
 
 $$\lambda=\frac{R-r}{2}\pm\sqrt{\frac{(R+r)^2}{4}-\gamma\alpha b}.$$
 
-<p>Hay oscilación si \(\gamma\alpha b>(R+r)^2/4\), y crece si \(R>r\). El acoplamiento con el viento, \(b\), aparece dentro de \(R\) y en la descarga: un mismo parámetro decide si el sistema decae, oscila o se dispara.</p>
+<p>Hay oscilación si \(\gamma\alpha b>(R+r)^2/4\), y crece si \(R>r\). Con los parámetros de Jin, y con \(\mu\) el acoplamiento relativo, oscila para \(\mu\) entre 0.18 y 0.89 y crece a partir de 2/3 (1997a, ec. 2.8 y fig. 2). El acoplamiento con el viento, \(b\), aparece dentro de \(R\) y en la descarga: un mismo parámetro decide si el sistema decae, oscila o se dispara.</p>
 
 <div class="py" data-titulo="el oscilador de recarga con ruido"><textarea>
 import numpy as np
@@ -379,7 +379,7 @@ ax[0].plot(tj, T_, label="T (°C)"); ax[0].plot(tj, h_ / 10, label="h (10 m)", l
 ax[1].plot(T_[::20], h_[::20], ".", ms=1.5); ax[1].set_xlabel("T (°C)"); ax[1].set_ylabel("h (m)"); plt.tight_layout(); plt.show()
 </textarea></div>
 
-<p>El periodo de unos tres a cuatro años no se impone: sale de los tiempos de ajuste del océano. Con acoplamiento débil, la oscilación está amortiguada y necesita el ruido atmosférico para mantenerse. Por encima de \(\mu=2/3\) crece sola, y con acoplamiento muy fuerte deja de oscilar. En la simulación con ruido, el contenido de calor adelanta a la temperatura unos doce meses, y esa es la base física del pronóstico de El Niño: el estado del océano ecuatorial informa con meses de anticipación, aunque el ruido limita la confianza. En el diagrama de fase, las trayectorias giran siempre en el mismo sentido: carga, evento, descarga.</p>
+<p>El periodo de unos tres a cuatro años no se impone: sale de los tiempos de ajuste del océano. En el valor crítico es de 3.4 años, el mismo que da Jin (1997a, p. 816), quien encuentra de 3 a 5 años en casi todo el intervalo. En su segunda parte deduce estas ecuaciones de un modelo acoplado más completo (Jin, 1997b). Con acoplamiento débil, la oscilación está amortiguada y necesita el ruido atmosférico para mantenerse. Por encima de \(\mu=2/3\) crece sola, y con acoplamiento muy fuerte deja de oscilar. En la simulación con ruido, el contenido de calor adelanta a la temperatura unos doce meses, y esa es la base física del pronóstico de El Niño: el estado del océano ecuatorial informa con meses de anticipación, aunque el ruido limita la confianza. En el diagrama de fase, las trayectorias giran siempre en el mismo sentido: carga, evento, descarga.</p>
 
 <h2 id="nino-tumaco">El Niño en el mareógrafo de Tumaco</h2>
 
