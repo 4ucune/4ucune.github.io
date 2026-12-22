@@ -184,19 +184,20 @@ S = np.array([[crecimiento(2*np.pi/x, np.pi/w, 2).real*3.156e7 for x in Lx] for 
 
 <div class="py" data-titulo="el error del factor morfológico es proporcional a M"><textarea>
 import numpy as np
-from scipy.integrate import solve_ivp
-# modelo mínimo: un canal cuya profundidad responde a la marea. dz/dt = ε [ q(t, z) - q_eq ],  con velocidad u = (1 + 0.1·fase)·sen t / z
-eps, T = 2e-4, 2*np.pi; q = lambda t, z: np.abs((np.sin(t) + 0.15)/z)**3; F = lambda t, z: q(t, z) - 0.2
-s = np.linspace(0, T, 4001); Fm = lambda z: np.trapezoid(F(s, z), s)/T; N = 4800; fin = N*T
-ref = solve_ivp(lambda t, z: eps*F(t, z), (0, fin), [1.0], rtol=1e-9, atol=1e-11, max_step=0.3).y[0, -1]; med = solve_ivp(lambda t, z: [eps*Fm(z[0])], (0, fin), [1.0], rtol=1e-9, atol=1e-11).y[0, -1]
-print(f"profundidad inicial 1; tras {N} ciclos: con M = 1, {ref:.5f};  ecuación promediada, {med:.5f}\n\n   M     ciclos simulados    cambio por ciclo      error al final (empezando en estoa)    error (empezando a mitad de llenante)   leído a mitad de ciclo"); a = None
-for M in (10, 40, 160, 480):
-    e = [];
-    for f0 in (0, T/4): e.append(solve_ivp(lambda t, z: M*eps*F(t + f0, z), (0, fin/M), [1.0], rtol=1e-10, atol=1e-12, max_step=0.1).y[0, -1] - ref)
-    sol = solve_ivp(lambda t, z: M*eps*F(t, z), (0, fin/M), [1.0], rtol=1e-10, atol=1e-12, max_step=0.1, dense_output=True); mit = max(abs(sol.sol(fin/M - T + r)[0] - ref) for r in np.linspace(0, T, 40))
-    print(f"{M:5d}       {N//M:5d}              {M*eps*np.ptp(np.cumsum(F(s, ref))*s[1]):.3f}                 {e[0]:+.5f}                               {e[1]:+.5f}                           {mit:.5f}")
+from math import sin, pi
+# modelo mínimo: un canal cuya profundidad responde a la marea. dz/dt = ε [ q(t, z) - q_eq ],  con velocidad u = (sen t + 0.15) / z
+eps, T, N = 1e-3, 2*pi, 960; F = lambda t, z: abs((sin(t) + 0.15)/z)**3 - 0.2
+def simula(M, ciclos, fase=0.0, n=60):                                 # Runge-Kutta 4 con n pasos por ciclo; devuelve z en cada paso
+    h = T/n; z, Z, e = 1.0, [1.0], M*eps*h
+    for i in range(ciclos*n): t = fase + (i % n)*h; a = F(t, z); b = F(t + h/2, z + e*a/2); c = F(t + h/2, z + e*b/2); d = F(t + h, z + e*c); z += e*(a + 2*b + 2*c + d)/6; Z.append(z)
+    return np.array(Z)
+ref = simula(1, N)[-1]; s = np.linspace(0, T, 20001); q3 = np.mean(abs(np.sin(s) + 0.15)[:-1]**3); z = 1.0; h = eps*T*N/2000; G = lambda z: q3/z**3 - 0.2
+for _ in range(2000): a = G(z); b = G(z + h*a/2); c = G(z + h*b/2); z += h*(a + 2*b + 2*c + G(z + h*c))/6
+print(f"profundidad inicial 1; tras {N} ciclos: con M = 1, {ref:.5f};  ecuación promediada, {z:.5f}\n\n   M     ciclos simulados    cambio por ciclo      error al final (empezando en estoa)    error (empezando a mitad de llenante)   leído a mitad de ciclo")
+for M in (2, 8, 32, 96):
+    A, B = simula(M, N//M), simula(M, N//M, T/4); u = A[-61:]; print(f"{M:5d}       {N//M:5d}              {np.ptp(u):.3f}                 {u[-1] - ref:+.5f}                               {B[-1] - ref:+.5f}                           {abs(u - ref).max():.5f}")
 </textarea></div>
-<p>Al multiplicar \(M\) por cuatro, el error se multiplica por cuatro: es de primer orden. Con \(M = 480\) quedan solo diez ciclos y el error es de 0.015 sobre un cambio total de 0.31, un 5 %. Leer el resultado a mitad de un ciclo casi lo duplica. Y la fase con que se empieza importa mucho: en este ejemplo, arrancar en otro momento de la marea reduce el error más de diez veces. No es una regla general, sino una señal de que buena parte del error es el transitorio de un ciclo incompleto.</p>
+<p>Al pasar \(M\) de 8 a 32, el error se multiplica por algo más de cuatro, y de 32 a 96, por tres: es de primer orden. Con \(M = 96\) quedan solo diez ciclos y el error es de 0.015 sobre un cambio total de 0.31, un 5 %. Leer el resultado a mitad de un ciclo casi lo duplica. Y la fase con que se empieza importa mucho: en este ejemplo, arrancar en otro momento de la marea reduce el error más de diez veces. No es una regla general, sino una señal de que buena parte del error es el transitorio de un ciclo incompleto.</p>
 <p>Como el error es de primer orden, sirve Richardson (módulo <a href="m22-verificacion.html">22</a>). Con dos simulaciones, \(M\) y \(M/2\), la extrapolación \(2z_{M/2} - z_M\) da una estimación mejor que las dos, y su diferencia mide el error. Es la versión cuantitativa de la prueba que se recomienda al final de esta sección.</p>
 
 <h3>La prueba en la duna</h3>

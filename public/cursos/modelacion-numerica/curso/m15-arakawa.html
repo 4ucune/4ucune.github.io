@@ -241,7 +241,7 @@ $$\text{(E)}\quad \overline{\,q\,\overline{V}^x\,}^y,\quad -\overline{\,q\,\over
 
 <div class="py" data-titulo="tres formas del término no lineal en la retícula C"><textarea>
 import numpy as np, matplotlib.pyplot as plt
-n, g, f, H = 32, 1.0, 1.0, 1.0; d = 0.25; e = lambda a: np.roll(a, -1, 0); o = lambda a: np.roll(a, 1, 0); N = lambda a: np.roll(a, -1, 1); S = lambda a: np.roll(a, 1, 1)
+n, g, f, H = 32, 1.0, 1.0, 1.0; d = 0.25; J = np.concatenate; e = lambda a: J((a[1:], a[:1])); o = lambda a: J((a[-1:], a[:-1])); N = lambda a: J((a[:, 1:], a[:, :1]), 1); S = lambda a: J((a[:, -1:], a[:, :-1]), 1)   # vecinos periódicos
 def flujos(h, u, v):                                                  # h en centros; u en la cara oeste; v en la cara sur; q en la esquina suroeste
     hu, hv = 0.5*(h + o(h)), 0.5*(h + S(h)); hq = 0.25*(h + o(h) + S(h) + o(S(h))); q = (f + (v - o(v))/d - (u - S(u))/d)/hq; return hu*u, hv*v, q, hq
 def tend(z, forma):

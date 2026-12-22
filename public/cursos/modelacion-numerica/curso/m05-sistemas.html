@@ -314,14 +314,14 @@ def ciclo(u, f, h, pre=2, post=2):
 N = 64; x = np.linspace(0, 1, N + 1); X, Y = np.meshgrid(x, x, indexing="ij"); print("un barrido de Jacobi amortiguado (ω = 4/5) multiplica cada onda por:", end="  ")
 for k in (1, 4, 16, 32, 48, 63): u = np.sin(k*np.pi*X)*np.sin(k*np.pi*Y); print(f"k = {k}: {(u - 0.8*residuo(u, 0*u, 1/N)*-(1/N)**2/4)[1:-1, 1:-1].ravel() @ u[1:-1, 1:-1].ravel()/np.sum(u[1:-1, 1:-1]**2):+.2f}", end="   ")
 print("\n\n   N      ciclos V hasta 1e-8    factor por ciclo    tiempo (s)    CG: iteraciones    CG con un ciclo V    tiempo CG (s)")
-for N in (32, 64, 128, 256, 512):
+for N in (16, 32, 64, 128, 256):
     x = np.linspace(0, 1, N + 1); h = 1/N; X, Y = np.meshgrid(x, x, indexing="ij"); f = np.random.default_rng(0).normal(size=X.shape); f[[0, -1]] = 0; f[:, [0, -1]] = 0; u = np.zeros_like(f); r0 = np.linalg.norm(f); t0 = time.perf_counter(); H = [1.0]
     while H[-1] > 1e-8: u = ciclo(u, f, h); H.append(np.linalg.norm(residuo(u, f, h))/r0)
     tm = time.perf_counter() - t0; n = N - 1; D = sp.diags([-1, 2, -1], [-1, 0, 1], shape=(n, n)); A = ((sp.kron(D, sp.eye(n)) + sp.kron(sp.eye(n), D))/h**2).tocsr(); b = f[1:-1, 1:-1].ravel(); it = [0, 0]
     def M(v): F = np.zeros((N + 1, N + 1)); F[1:-1, 1:-1] = v.reshape(n, n); return ciclo(np.zeros_like(F), F, h, 1, 1)[1:-1, 1:-1].ravel()
     t0 = time.perf_counter(); sla.cg(A, b, rtol=1e-8, callback=lambda _: it.__setitem__(0, it[0] + 1)); tc = time.perf_counter() - t0; sla.cg(A, b, rtol=1e-8, M=sla.LinearOperator(A.shape, matvec=M), callback=lambda _: it.__setitem__(1, it[1] + 1)); print(f"  {N:4d}            {len(H) - 1:2d}                {(H[-1]/H[1])**(1/(len(H) - 2)):.3f}            {tm:.3f}             {it[0]:4d}                 {it[1]:2d}               {tc:.3f}")
 </textarea></div>
-<p>Hacen falta 8 ciclos con 32 celdas por lado y 8 con 512. Cada uno divide el residuo por nueve. El CG sin precondicionar pasa mientras tanto de 99 a 1463 iteraciones, y con un cuarto de millón de incógnitas tarda unas veinte veces más. Usado como precondicionador, un ciclo más barato, con un solo barrido antes y otro después, da también 8 iteraciones constantes. Para que el CG siga siendo válido, el ciclo tiene que ser simétrico, y por eso el orden de los colores se invierte en la segunda parte.</p>
+<p>Hacen falta 8 ciclos con 32 celdas por lado y 8 con 256. Cada uno divide el residuo por nueve. El CG sin precondicionar pasa mientras tanto de 99 a 763 iteraciones, y con 65 000 incógnitas tarda varias veces más. La ventaja sigue creciendo con la malla. Usado como precondicionador, un ciclo más barato, con un solo barrido antes y otro después, da también 8 iteraciones constantes. Para que el CG siga siendo válido, el ciclo tiene que ser simétrico, y por eso el orden de los colores se invierte en la segunda parte.</p>
 <table class="tabla">
 <tr><th>Dificultad</th><th>Qué falla</th><th>Remedio</th></tr>
 <tr><td>celdas muy aplanadas, como en un modelo oceánico</td><td>el error solo se suaviza en la dirección de acoplamiento fuerte, la vertical</td><td>suavizar por columnas completas, o engrosar solo en la horizontal</td></tr>
