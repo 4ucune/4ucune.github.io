@@ -234,7 +234,7 @@ plt.tight_layout(); plt.show()
 <h2 id="vectorial">Aguas someras no lineales en la retícula C</h2>
 <p>En un modelo real no se resuelve la ecuación de vorticidad, sino la de cantidad de movimiento. Conviene escribirla en <strong>forma vectorial invariante</strong> (Vallis, 2017, sec. 2.2.6, p. 66). Con la vorticidad potencial \(q = (f + \zeta)/h\) y los caudales \(U = hu\), \(V = hv\),</p>
 $$\frac{\partial u}{\partial t} = qV - \frac{\partial}{\partial x}\left(g\eta + \frac{u^2 + v^2}{2}\right),\qquad \frac{\partial v}{\partial t} = -qU - \frac{\partial}{\partial y}\left(g\eta + \frac{u^2 + v^2}{2}\right).$$
-<p>Coriolis y la advección quedan en un solo término, \(q\,\hat{\mathbf z}\times h\mathbf{u}\), que es perpendicular al flujo y no hace trabajo. En la retícula C, \(q\) está en las esquinas, \(U\) y \(V\) en las caras, y hay que promediar. El orden de los promedios decide qué se conserva. Con \(\overline{\,\cdot\,}^x\) el promedio entre dos vecinos en \(x\),</p>
+<p>Coriolis y la advección quedan en un solo término, \(q\,\hat{\mathbf z}\times h\mathbf{u}\), que es perpendicular al flujo y no hace trabajo. En la retícula C, \(q\) está en las esquinas, \(U\) y \(V\) en las caras, y hay que promediar. El orden de los promedios decide qué se conserva. Sadourny (1975, ecs. 3 y 4, p. 683) propuso dos esquemas que solo se distinguen en eso. Con \(\overline{\,\cdot\,}^x\) el promedio entre dos vecinos en \(x\),</p>
 $$\text{(E)}\quad \overline{\,q\,\overline{V}^x\,}^y,\quad -\overline{\,q\,\overline{U}^y\,}^x\qquad\qquad \text{(Z)}\quad \overline{q}^y\,\overline{V}^{xy},\quad -\overline{q}^x\,\overline{U}^{xy}.$$
 <p>La primera conserva la energía. La demostración es una línea: al multiplicar por \(U\) y por \(V\) y sumar en toda la malla, los promedios se pueden pasar de un factor a otro, y las dos contribuciones son \(\sum q\,\overline{V}^x\,\overline{U}^y\) y su opuesta. La segunda conserva la enstrofía potencial \(\tfrac12\sum hq^2\), porque equivale a transportar \(q\) con diferencias centradas y el caudal de la continuidad. Ninguna de las dos conserva ambas. Para eso hacen falta más puntos, como en el jacobiano de Arakawa.</p>
 <p>El bloque las compara con la forma advectiva directa, \(\mathbf{u}\cdot\nabla\mathbf{u}\) con diferencias centradas, en un flujo turbulento y sin viscosidad.</p>
@@ -267,7 +267,7 @@ for a, forma in zip(ax[1:], ("advectiva", "energía", "enstrofía")):
     R = integrales(z)/I0; print(f"{forma:12s}     {dI[0]:+.1e}          {dI[1]:+.1e}         {R[0]:7.3f}      {R[1]:7.2f}       {t:5.1f}{'  (inestable)' if t < TF - 0.1 else ''}"); a.imshow(flujos(*z)[2], cmap="RdBu_r", vmin=0, vmax=2); a.set_title(f"{forma}, t = {t:.0f}", fontsize=9)
 plt.tight_layout(); plt.show()
 </textarea></div>
-<p>Las dos primeras columnas comprueban la demostración: la tendencia de la cantidad protegida es cero hasta el redondeo. La simulación larga muestra cuál importa más. La forma advectiva acaba siendo inestable. La que conserva la energía también lo es, y antes: la energía no crece, pero se acumula en las escalas de la malla, la enstrofía se multiplica por seis y el cálculo termina rompiéndose. La que conserva la enstrofía llega al final con un 3 % menos de energía. En flujos casi bidimensionales, la enstrofía es la que controla el ruido.</p>
+<p>Las dos primeras columnas comprueban la demostración: la tendencia de la cantidad protegida es cero hasta el redondeo. La simulación larga muestra cuál importa más. La forma advectiva acaba siendo inestable. La que conserva la energía también lo es, y antes: la energía no crece, pero se acumula en las escalas de la malla, la enstrofía se multiplica por seis y el cálculo termina rompiéndose. La que conserva la enstrofía llega al final con un 3 % menos de energía. En flujos casi bidimensionales, la enstrofía es la que controla el ruido. Sadourny (1975, p. 684 y figs. 2 y 3) encontró lo mismo: el esquema que conserva la enstrofía aguanta más tiempo y necesita una disipación unas diez veces menor. En el otro, la energía parece estable hasta que el cálculo estalla, y mirar solo la energía no avisa.</p>
 <p>Con amplitudes menores, las tres pueden sobrevivir mucho tiempo. Que un modelo sea estable en una prueba suave no demuestra que lo sea en un temporal.</p>
 
 <h2 id="triangulos">La retícula C sobre triángulos y hexágonos</h2>
@@ -325,6 +325,7 @@ for nombre, c in casos.items(): print(f"{nombre:36s} c = {c:5.2f} m/s   R = {c/f
   <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics with Applications to Geophysics</em>, 2.ª ed. Springer. Cap. 4.</li>
   <li>Haidvogel, D. B. y Beckmann, A. (1999). <em>Numerical Ocean Circulation Modeling</em>. Imperial College Press. Cap. 3.</li>
   <li>Mesinger, F. y Arakawa, A. (1976). <em>Numerical Methods Used in Atmospheric Models</em>. GARP Publications Series 17, vol. I. Cap. 3.</li>
+  <li>Sadourny, R. (1975). The dynamics of finite-difference models of the shallow-water equations. <em>Journal of the Atmospheric Sciences</em>, 32, 680-689.</li>
   <li>Vallis, G. K. (2017). <em>Atmospheric and Oceanic Fluid Dynamics</em>, 2.ª ed. Cambridge University Press. Cap. 2.</li>
 </ul>
 

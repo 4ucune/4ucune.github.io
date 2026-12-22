@@ -369,7 +369,7 @@ print("volúmenes finitos con el fondo como fuente aparte")
 for n in (50, 100, 200): v, z = lago(n); print(f"  {n:4d} celdas: velocidad espuria máxima {v:.3f} m/s, error del nivel {z:.3f} m")
 eta = np.zeros(100); print("malla escalonada: aceleración máxima", abs(g*np.diff(eta)).max())
 </textarea></div>
-<p>El esquema de volúmenes finitos inventa corrientes de 0.2 a 0.8 m/s, mayores que muchas mareas, porque la discretización del flujo y la de la fuente no se cancelan entre sí. Disminuyen al refinar, pero solo a primer orden. Los modelos de volúmenes finitos corrigen esto con una reconstrucción hidrostática del nivel en las caras, que los hace <em>bien equilibrados</em>. La malla escalonada lo es de nacimiento: con \(\eta\) constante, el gradiente es cero, sea cual sea el fondo.</p>
+<p>El esquema de volúmenes finitos inventa corrientes de 0.2 a 0.8 m/s, mayores que muchas mareas, porque la discretización del flujo y la de la fuente no se cancelan entre sí. Disminuyen al refinar, pero solo a primer orden. Los modelos de volúmenes finitos corrigen esto con una reconstrucción hidrostática en las caras (Audusse y otros, 2004; módulo <a href="m09-volumenes-finitos.html">09</a>), que los hace <em>bien equilibrados</em>. La malla escalonada lo es de nacimiento: con \(\eta\) constante, el gradiente es cero, sea cual sea el fondo.</p>
 </details></div>
 
 <div class="ej"><span class="t">Problema 1 · Prisma y velocidad en la boca</span>
@@ -398,6 +398,7 @@ print(f"prisma {(V(0.7) - V(-0.7))/1e6:.1f} millones de m³;  caudal máximo {Q.
 
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
+  <li>Audusse, E., Bouchut, F., Bristeau, M.-O., Klein, R. y Perthame, B. (2004). A fast and stable well-balanced scheme with hydrostatic reconstruction for shallow water flows. <em>SIAM Journal on Scientific Computing</em>, 25(6), 2050-2065.</li>
   <li>Casulli, V. (1990). Semi-implicit finite difference methods for the two-dimensional shallow water equations. <em>Journal of Computational Physics</em>, 86, 56-74.</li>
   <li>Marchesiello, P., McWilliams, J. C. y Shchepetkin, A. (2001). Open boundary conditions for long-term integration of regional oceanic models. <em>Ocean Modelling</em>, 3, 1-20.</li>
   <li>Pugh, D. T. (1987). <em>Tides, Surges and Mean Sea-Level</em>. Wiley. Caps. 3, 4, 5 y 7.</li>

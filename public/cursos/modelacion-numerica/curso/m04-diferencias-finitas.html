@@ -125,7 +125,7 @@ for nombre in ("transformación suave", "puntos aleatorios"):
 <h2 id="compactas">Diferencias compactas</h2>
 <p>Subir el orden con más puntos complica los contornos. La alternativa es relacionar las derivadas de puntos vecinos entre sí (Durran, 2010, sec. 3.3.4, p. 114):</p>
 $$\alpha u'_{j-1} + u'_j + \alpha u'_{j+1} = b\,\frac{u_{j+1} - u_{j-1}}{2h}.$$
-<p>Hay dos incógnitas y se imponen dos condiciones de Taylor: los términos en \(u'\) dan \(1 + 2\alpha = b\), y los términos en \(h^2u'''\), \(\alpha = b/6\). Resulta \(\alpha = \tfrac14\) y \(b = \tfrac32\), de cuarto orden y con solo tres puntos. El precio es un sistema tridiagonal por cada línea de la malla, que el algoritmo de Thomas resuelve en \(O(N)\).</p>
+<p>Hay dos incógnitas y se imponen dos condiciones de Taylor: los términos en \(u'\) dan \(1 + 2\alpha = b\), y los términos en \(h^2u'''\), \(\alpha = b/6\). Resulta \(\alpha = \tfrac14\) y \(b = \tfrac32\), de cuarto orden y con solo tres puntos. Es el esquema clásico de Padé, y Lele (1992, ecs. 2.1 y 2.1.6, p. 17) lo generaliza a una familia que llega al décimo orden con más vecinos. El precio es un sistema tridiagonal por cada línea de la malla, que el algoritmo de Thomas resuelve en \(O(N)\).</p>
 <p>Para comparar esquemas del mismo orden se usa el <strong>número de onda modificado</strong>. Aplicado a \(e^{ikx}\), el esquema devuelve \(i\tilde k\,e^{ikx}\) en lugar de \(ik\,e^{ikx}\), con</p>
 $$\tilde kh = \frac{3\sin kh}{2 + \cos kh}\ \text{ (compacta)},\qquad \tilde kh = \frac{8\sin kh - \sin2kh}{6}\ \text{ (explícita de orden 4)}.$$
 
@@ -147,8 +147,8 @@ for N in (20, 40, 80, 160):
     x = 2*np.pi*np.arange(N)/N; h_ = x[1]; u = f(x); R = np.roll; o4 = (8*(R(u, -1) - R(u, 1)) - (R(u, -2) - R(u, 2)))/(12*h_); c = np.zeros(N); c[0] = 1; c[1] = c[-1] = 0.25; cp = solve_circulant(c, 1.5*(R(u, -1) - R(u, 1))/(2*h_))
     e = [np.sqrt(np.mean((o4 - df(x))**2)), np.sqrt(np.mean((cp - df(x))**2)), compacta(N, 3), compacta(N, 1)]; print(f"  {N:3d}  " + "".join(f"   {v:.2e} ({np.log2(p/v) if p else float('nan'):4.2f})     " for v, p in zip(e, prev or [None]*4))); prev = e
 </textarea></div>
-<p>El orden no lo dice todo. Para un error de fase del 1 %, la fórmula compacta necesita 5.6 puntos por longitud de onda, como la explícita de sexto orden, y la explícita de cuarto, 8.3. En tres dimensiones, esa diferencia divide el número de celdas por más de tres.</p>
-<p>Las dos últimas columnas tratan de los contornos, donde la fórmula centrada no se puede usar. Un cierre de tercer orden deja el error global en orden 3.5, en la norma cuadrática: solo unos pocos puntos son peores. Un cierre de primer orden lo arruina todo, con orden 1.5. El sistema tridiagonal propaga además el error de la frontera hacia el interior. La regla práctica es que el contorno puede tener un orden menos que el interior, no más.</p>
+<p>El orden no lo dice todo. Para un error de fase del 1 %, la fórmula compacta necesita 5.6 puntos por longitud de onda, como la explícita de sexto orden, y la explícita de cuarto, 8.3. En tres dimensiones, esa diferencia divide el número de celdas por más de tres. Lele (1992, tabla III, p. 21) expresa lo mismo como <em>eficiencia de resolución</em>, la fracción de las ondas de la malla que el esquema representa con un error dado. Para el 1 % da 0.35 a la compacta y 0.23 a la explícita de cuarto orden.</p>
+<p>Las dos últimas columnas tratan de los contornos, donde la fórmula centrada no se puede usar. Un cierre compacto de tercer orden (Lele, 1992, ec. 4.1.3 con \(\alpha = 2\), p. 25) deja el error global en orden 3.5, en la norma cuadrática: solo unos pocos puntos son peores. Un cierre de primer orden lo arruina todo, con orden 1.5. El sistema tridiagonal propaga además el error de la frontera hacia el interior. La regla práctica es que el contorno puede tener un orden menos que el interior, no más.</p>
 
 <h2 id="frontera">Condiciones de frontera</h2>
 <p>Una condición de Dirichlet se impone directamente: el valor de frontera pasa al lado derecho del sistema (LeVeque, 2007, ec. 9.9, p. 183). Una condición de Neumann, \(u'(0) = \sigma\), pide aproximar una derivada en el borde, y ahí es fácil perder precisión. LeVeque (2007, sec. 2.12, pp. 29-31) compara tres maneras de hacerlo para el problema estacionario \(u'' = f\), con \(u'(0) = \sigma\) y \(u(1) = \beta\):</p>
@@ -373,6 +373,7 @@ print(f"temperatura en superficie: {U[-1]:.3f} °C,  en el fondo: {U[0]:.3f} °C
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
   <li>Cushman-Roisin, B. y Beckers, J.-M. (2011). <em>Introduction to Geophysical Fluid Dynamics: Physical and Numerical Aspects</em>, 2.ª ed. Academic Press, Waltham. Cap. 5.</li>
+  <li>Lele, S. K. (1992). Compact finite difference schemes with spectral-like resolution. <em>Journal of Computational Physics</em>, 103, 16-42.</li>
   <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations</em>. SIAM, Filadelfia. Caps. 1, 2 y 9.</li>
   <li>Morton, K. W. y Mayers, D. F. (2005). <em>Numerical Solution of Partial Differential Equations: An Introduction</em>, 2.ª ed. Cambridge University Press, Cambridge. Caps. 2 y 3.</li>
   <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics: With Applications to Geophysics</em>, 2.ª ed. Springer, Nueva York. Cap. 3.</li>

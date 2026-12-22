@@ -91,28 +91,33 @@ $$\frac{\partial h_s}{\partial t} + \frac{\partial(h_su)}{\partial x} + \frac{\p
 <p>Son ecuaciones de volúmenes finitos sobre celdas que se mueven, con \(h_s\,\Delta s\) como espesor. La primera es la misma ley de conservación del espacio del módulo <a href="m08-mallas.html">08</a>. En el fondo y en la superficie \(\omega = 0\), de forma exacta, y esa es la gran ventaja. El precio está en el gradiente de presión, que es la sección siguiente, y en la difusión: mezclar a lo largo de \(s\) sobre un talud mezcla agua de profundidades distintas.</p>
 <h3>Lo que mezcla el esquema y no el mar</h3>
 <p>La tabla dice que las isopicnas no tienen mezcla numérica. Conviene medir cuánta tienen las demás. Una onda interna sube y baja la columna sin mezclarla: tras cada ciclo, la temperatura debería volver a ser la misma. En niveles fijos, el agua cruza las caras de las celdas dos veces por ciclo, y cada cruce la difumina un poco.</p>
+<p>Para medirlo hace falta separar la mezcla de la deformación. Burchard y Rennau (2008, ec. 19, p. 298) lo hacen con la varianza. Si \(\mathcal A\) es el operador de advección del modelo, advectar \(T^2\) solo lo cambia de sitio, y advectar \(T\) y elevar al cuadrado incluye además lo que se ha mezclado. La diferencia es la varianza que destruye el esquema en cada paso y en cada celda:</p>
+$$D = \frac{\mathcal A(T^2) - \left[\mathcal A(T)\right]^2}{\Delta t},\qquad K_{num} = \frac{\sum D}{2\sum(\partial T/\partial z)^2}.$$
+<p>\(K_{num}\) es la difusividad que destruiría la misma varianza. Para la contracorriente se puede escribir a mano, \(\tfrac12|w|\Delta z(1 - c)\), con \(c\) el número de Courant (ec. 18). La medida sirve en un modelo 3D completo: basta con advectar un trazador más.</p>
 
 <div class="py" data-titulo="mezcla numérica de una termoclina que sube y baja"><textarea>
 import numpy as np
-n = 40; H = 40.0; dz = H/n; zc = (np.arange(n) + 0.5)*dz; T0 = lambda z: np.tanh((z - 20)/6)
+n = 40; H = 40.0; dz = H/n; T0 = lambda z: np.tanh((z - 20)/6)
 def limit(a, b): return np.where(a*b > 0, 2*a*b/np.where(a + b == 0, 1, a + b), 0)
 def mezcla(metodo, amp, ciclos=10, periodo=6*3600, nn=1):               # una onda interna sube y baja la columna; T es la temperatura. La solución exacta vuelve al inicio en cada ciclo
-    m = n*nn; d = H/m; z = (np.arange(m) + 0.5)*d; zf = np.arange(m + 1)*d; forma = np.sin(np.pi*zf/H); T = T0(z); h = np.full(m, d); om = 2*np.pi/periodo; pasos = int(np.ceil(periodo*amp*om/(0.4*d))); dt = periodo/pasos; Ti = T.copy()
+    m = n*nn; d = H/m; z = (np.arange(m) + 0.5)*d; zf = np.arange(m + 1)*d; forma = np.sin(np.pi*zf/H); T = T0(z); om = 2*np.pi/periodo; pasos = int(np.ceil(periodo*amp*om/(0.4*d))); dt = periodo/pasos; Ti = T.copy(); D = G = 0.0
     for k in range(ciclos*pasos):
-        w = amp*om*np.cos(om*(k + 0.5)*dt)*forma                       # 1D: la convergencia vertical la compensa el flujo horizontal, que trae agua de la misma celda
-        if metodo == "isopicna": continue                               # la capa se mueve con el agua: no hay flujo entre capas
-        s = np.zeros(m); D = np.diff(T)
-        if metodo == "limitado": s[1:-1] = limit(D[1:], D[:-1])
-        if metodo == "centrado": s[1:-1] = 0.5*(D[1:] + D[:-1])
-        cu = np.abs(w[1:-1])*dt/d; Tf = np.where(w[1:-1] > 0, T[:-1] + 0.5*(1 - cu)*s[:-1], T[1:] - 0.5*(1 - cu)*s[1:]); F = np.r_[0, w[1:-1]*Tf, 0]; T = T - dt/d*(np.diff(F) - T*np.diff(w))
-    G = np.gradient(T, d); return T, Ti, z, d, ciclos*periodo
+        if metodo == "isopicna": break                                  # la capa se mueve con el agua: no hay flujo entre capas
+        w = amp*om*np.cos(om*(k + 0.5)*dt)*forma; cu = np.abs(w[1:-1])*dt/d; a = dt/d*np.diff(w)
+        def advecta(q):
+            s = np.zeros(m); e = np.diff(q)
+            if metodo == "limitado": s[1:-1] = limit(e[1:], e[:-1])
+            if metodo == "centrado": s[1:-1] = 0.5*(e[1:] + e[:-1])
+            F = np.r_[0, w[1:-1]*np.where(w[1:-1] > 0, q[:-1] + 0.5*(1 - cu)*s[:-1], q[1:] - 0.5*(1 - cu)*s[1:]), 0]
+            return (q*(1 + a/2) - dt/d*np.diff(F))/(1 - a/2)            # la convergencia vertical la compensa el flujo horizontal, con agua de la misma celda a mitad de paso
+        N = advecta(T); D += np.sum(advecta(T*T) - N*N); G += 2*dt*np.sum(np.diff(T)**2)/d**2; T = N       # varianza destruida (Burchard y Rennau, 2008)
+    return T, Ti, d, D/G if G else 0.0
 print("esquema        capas    amplitud (m)    variación máx. (°)    gradiente máximo / inicial    difusividad numérica (m²/s)")
-def K_eq(T, Ti, z, d, t):                                              # difusión constante que ensancharía la termoclina lo mismo
-    var = lambda q: np.sum(np.gradient(q, d)*(z - 20)**2)/np.sum(np.gradient(q, d)); return (var(T) - var(Ti))/(2*t)
 for met, amp, nn in (("contracorriente", 5, 1), ("limitado", 5, 1), ("centrado", 5, 1), ("contracorriente", 5, 2), ("limitado", 5, 2), ("limitado", 2, 1), ("isopicna", 5, 1)):
-    T, Ti, z, d, t = mezcla(met, amp, nn=nn); print(f"{met:16s} {n*nn:3d}         {amp:2d}               {abs(T - Ti).max():.3f}                    {np.gradient(T, d).max()/np.gradient(Ti, d).max():.3f}                      {K_eq(T, Ti, z, d, t):.1e}")
+    T, Ti, d, K = mezcla(met, amp, nn=nn); print(f"{met:16s} {n*nn:3d}         {amp:2d}               {abs(T - Ti).max():.3f}                    {np.gradient(T, d).max()/np.gradient(Ti, d).max():.3f}                      {K:.1e}")
 </textarea></div>
-<p>Con 40 capas de 1 m y una onda de 5 m, la contracorriente equivale a una difusividad de \(2\times10^{-4}\) m²/s, y en diez ciclos reduce el gradiente de la termoclina a menos de la tercera parte. El esquema con limitador la baja a \(2\times10^{-5}\), que sigue siendo comparable a la mezcla real del interior del océano. Doblar las capas la reduce a menos de la mitad. Con capas que se mueven con el agua es cero. Un modelo que pierde su termoclina en unas semanas no necesita otro cierre de turbulencia: necesita otro esquema de advección.</p>
+<p>Con 40 capas de 1 m y una onda de 5 m, la contracorriente equivale a una difusividad de \(3\times10^{-4}\) m²/s, mucho mayor que la mezcla real del interior del océano, del orden de \(10^{-5}\). En diez ciclos reduce el gradiente de la termoclina a la tercera parte. El esquema con limitador la baja a \(3\times10^{-6}\), unas noventa veces menos, y el gradiente solo pierde un 5 %. Doblar las capas divide la mezcla de la contracorriente por dos y la del limitador por más de siete: el orden también cuenta aquí. Con capas que se mueven con el agua es cero. Un modelo que pierde su termoclina en unas semanas quizá no necesite otro cierre de turbulencia, sino otro esquema de advección.</p>
+<div class="nota"><strong>Deformar no es mezclar.</strong> Una difusividad calculada a partir del ensanchamiento de la termoclina cuenta también los errores que la deforman sin mezclarla. En esta prueba basta con evaluar el término de compensación al principio del paso, y no a la mitad, para que la termoclina se ensanche seis veces más de lo que corresponde a la varianza destruida.</div>
 
 <h2 id="presion">El error de presión sobre pendientes</h2>
 <p>En coordenadas que siguen el terreno, el gradiente horizontal se obtiene restando dos términos grandes:</p>
@@ -324,7 +329,7 @@ print(f"modelo: entra {qe:.3f} m²/s con {se:.1f};  sale {qs:.3f} m²/s con {ss:
 v = {Qr: qs - qe, Ss: ss, Se: se}; print(f"Knudsen con esas salinidades: entra {float(sol[Qe].subs(v)):.3f}, sale {float(sol[Qs].subs(v)):.3f} m²/s")
 tot = r["sal"][i].sum()*r["ds"]; res = qe*se - qs*ss; print(f"flujo de sal: por la circulación residual {res:.2f}, por la marea {tot - res:.2f}, neto {tot:.2f} (hacia tierra)")
 </textarea></div>
-<p>Las fórmulas dan menos de lo que circula en el modelo: 0.10 frente a 0.18 m²/s de entrada. La última línea explica por qué. Después de 16 ciclos todavía entra sal en la sección, así que el estuario no ha llegado al equilibrio y falta una de las hipótesis. La marea casi no aporta flujo de sal en este punto. Comprobar si el estado es estacionario va antes de aplicar una relación que lo supone.</p>
+<p>Las fórmulas dan menos de lo que circula en el modelo: 0.10 frente a 0.18 m²/s de entrada. La última línea explica por qué. Después de 16 ciclos todavía entra sal en la sección, así que el estuario no ha llegado al equilibrio y falta una de las hipótesis. La marea casi no aporta flujo de sal en este punto. Comprobar si el estado es estacionario va antes de aplicar una relación que lo supone. Además, como señalan MacCready y Geyer (2010, ecs. 1 y 2, p. 36, y p. 43), las relaciones de Knudsen son solo un diagnóstico: dicen qué intercambio es compatible con las salinidades, no qué lo produce.</p>
 </details></div>
 
 <div class="ej"><span class="t">Problema 2 · Los modos verticales</span>
@@ -337,8 +342,10 @@ tot = r["sal"][i].sum()*r["ds"]; res = qe*se - qs*ss; print(f"flujo de sal: por 
 
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
+  <li>Burchard, H. y Rennau, H. (2008). Comparative quantification of physically and numerically induced mixing in ocean models. <em>Ocean Modelling</em>, 20, 293-311.</li>
   <li>Cushman-Roisin, B. y Beckers, J.-M. (2011). <em>Introduction to Geophysical Fluid Dynamics: Physical and Numerical Aspects</em>. Academic Press. Caps. 12 y 20.</li>
   <li>Haidvogel, D. B. y Beckmann, A. (1999). <em>Numerical Ocean Circulation Modeling</em>. Imperial College Press. Cap. 4.</li>
+  <li>MacCready, P. y Geyer, W. R. (2010). Advances in estuarine physics. <em>Annual Review of Marine Science</em>, 2, 35-58.</li>
   <li>Marchesiello, P., McWilliams, J. C. y Shchepetkin, A. (2001). Open boundary conditions for long-term integration of regional oceanic models. <em>Ocean Modelling</em>, 3, 1-20.</li>
   <li>Shchepetkin, A. F. y McWilliams, J. C. (2005). The regional oceanic modeling system (ROMS): a split-explicit, free-surface, topography-following-coordinate oceanic model. <em>Ocean Modelling</em>, 9, 347-404.</li>
 </ul>

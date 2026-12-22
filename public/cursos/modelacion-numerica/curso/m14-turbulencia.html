@@ -230,6 +230,7 @@ for y1, n in ((0.2, 120), (1, 120), (3, 120), (0.2, 40), (0.2, 240)): y, U, *_ =
 
 <h2 id="estrat">Estratificación y funciones de estabilidad</h2>
 <p>En agua estratificada, mezclar cuesta energía: hay que levantar agua densa. El efecto entra por dos vías. En las ecuaciones de \(k\) y \(\psi\), \(B\) es negativo y resta energía. En la viscosidad, las <strong>funciones de estabilidad</strong> \(S_M\) y \(S_H\) reducen la eficacia de los remolinos: \(K_M = \sqrt{2k}\,\ell S_M\), \(K_H = \sqrt{2k}\,\ell S_H\), con \(S_M\) y \(S_H\) dependientes de \(G_h = -N^2\ell^2/2k\). El bloque usa las de Kantha y Clayson en la versión de Warner y otros (2005, ecs. 30-33, p. 90). Además, la longitud se limita con \(\ell^2 \le 0.56\,k/N^2\) (ec. 42, p. 92).</p>
+<p>Las funciones no son equivalentes. Los modelos del tipo Mellor-Yamada apagan la turbulencia con un número de Richardson crítico de unos 0.2, cerca del 1/4 de la estabilidad lineal. Canuto y otros (2001, p. 1413) recuerdan que las mediciones y las simulaciones de grandes remolinos indican un valor próximo a 1. Lo obtienen al incluir en las correlaciones de presión la flotabilidad, la producción anisótropa y la vorticidad, que la forma de Mellor y Yamada y la de Kantha y Clayson omiten (p. 1415). La diferencia se nota en la capa superficial: ya Martin (1985, citado en la p. 1419) había necesitado mezcla hasta \(\mathrm{Ri} \approx 1\) para reproducir las profundidades observadas.</p>
 <p>La constante \(c_3\) decide cuánto se profundiza la capa mezclada. Umlauf y Burchard (2003, ec. 28, p. 246) muestran que equivale a fijar el número de Richardson \(\mathrm{Ri} = N^2/M^2\) con el que la turbulencia se mantiene en equilibrio, y adoptan 0.25 con las funciones de estabilidad de Canuto y otros. El problema 1 calcula el valor que corresponde a las de este módulo.</p>
 
 <h2 id="columna">Práctica: una columna de agua</h2>
@@ -418,6 +419,7 @@ $$C_S = \frac1\pi\left(\frac{2}{3C}\right)^{3/4} = 0.17.$$
 
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
+  <li>Canuto, V. M., Howard, A., Cheng, Y. y Dubovikov, M. S. (2001). Ocean turbulence. Part I: One-point closure model—momentum and heat vertical diffusivities. <em>Journal of Physical Oceanography</em>, 31, 1413-1426.</li>
   <li>Large, W. G., McWilliams, J. C. y Doney, S. C. (1994). Oceanic vertical mixing: a review and a model with a nonlocal boundary layer parameterization. <em>Reviews of Geophysics</em>, 32(4), 363-403.</li>
   <li>Launder, B. E. y Spalding, D. B. (1974). The numerical computation of turbulent flows. <em>Computer Methods in Applied Mechanics and Engineering</em>, 3, 269-289.</li>
   <li>Mellor, G. L. y Yamada, T. (1982). Development of a turbulence closure model for geophysical fluid problems. <em>Reviews of Geophysics and Space Physics</em>, 20(4), 851-875.</li>

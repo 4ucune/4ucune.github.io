@@ -135,7 +135,7 @@ plt.tight_layout(); plt.show()
 <p>Upwind no crea extremos, pero aplana la gaussiana a 0.790 y reduce la variación total de 3.996 a 3.577. Lax-Wendroff conserva el pico (0.994) pero produce valores entre −0.195 y 1.195, y la variación total crece a 5.200; Beam-Warming es peor aún. Ningún esquema lineal da las dos cosas a la vez, como predice Godunov.</p>
 
 <h2 id="tvd">Esquemas TVD y limitadores de flujo</h2>
-<p>La <strong>variación total</strong> de una función de malla es \(TV(Q) = \sum_i|Q_i - Q_{i-1}|\) (LeVeque, 2002, ec. 6.18, p. 109). La solución exacta de la advección la conserva; un esquema es <strong>TVD</strong> (de variación total decreciente) si nunca la aumenta, y todo esquema TVD preserva la monotonía (p. 110). El término viene de Harten, que lo llamó primero "no creciente".</p>
+<p>La <strong>variación total</strong> de una función de malla es \(TV(Q) = \sum_i|Q_i - Q_{i-1}|\) (LeVeque, 2002, ec. 6.18, p. 109). La solución exacta de la advección la conserva; un esquema es <strong>TVD</strong> (de variación total decreciente) si nunca la aumenta, y todo esquema TVD preserva la monotonía (p. 110). El término viene de Harten (1983, ec. 2.4, p. 360), que lo llamó primero "no creciente".</p>
 <p>La idea del <strong>limitador de flujo</strong> es escribir el flujo en cada interfaz como el de upwind más una corrección que, sin limitar, daría Lax-Wendroff, y multiplicar esa corrección por una función \(\phi(\theta)\) de la suavidad local de los datos:</p>
 $$\theta_{i-1/2} = \frac{Q_{I} - Q_{I-1}}{Q_i - Q_{i-1}},$$
 <p>la razón entre el salto en la interfaz aguas arriba y el salto en la interfaz propia (ecs. 6.34-6.36, p. 114). Donde los datos son suaves, \(\theta \approx 1\); junto a una discontinuidad o un extremo, \(\theta\) se aleja de 1 o se vuelve negativo. Con \(\phi = 0\) se recupera upwind, con \(\phi = 1\) Lax-Wendroff, con \(\phi = \theta\) Beam-Warming. Los limitadores de alta resolución son funciones no lineales (ec. 6.39b, p. 115):</p>
@@ -197,7 +197,7 @@ for tipo in ("upwind", "Lax-Wendroff", "minmod", "superbee", "MC", "van Leer"):
 </div>
 
 <h3>Demostración del teorema de Harten</h3>
-<p>Un esquema se escribe con los saltos entre celdas, \(\Delta_{i-\frac12} = Q_i - Q_{i-1}\):</p>
+<p>Es el lema 2.2 de Harten (1983, p. 362). Un esquema se escribe con los saltos entre celdas, \(\Delta_{i-\frac12} = Q_i - Q_{i-1}\):</p>
 $$Q_i^{n+1} = Q_i - C_{i-1}\,\Delta_{i-\frac12} + D_i\,\Delta_{i+\frac12}.$$
 <p>Al restar la ecuación de la celda \(i\) de la de \(i + 1\) queda</p>
 $$\Delta_{i+\frac12}^{n+1} = (1 - C_i - D_i)\,\Delta_{i+\frac12} + D_{i+1}\,\Delta_{i+\frac32} + C_{i-1}\,\Delta_{i-\frac12}.$$
@@ -207,11 +207,11 @@ $$C_{i-1} = \nu + \frac{\nu(1 - \nu)}{2}\left[\frac{\phi(\theta_{i+\frac12})}{\t
 <p>La condición \(0 \le C \le 1\) se cumple para todo \(\nu\) entre 0 y 1 si el corchete no sale de \([-2, 2]\). Basta con \(0 \le \phi \le 2\) y \(0 \le \phi/\theta \le 2\): es la región de Sweby.</p>
 
 <h2 id="weno">Más allá del segundo orden: WENO y pasos de tiempo que no oscilan</h2>
-<p>Un esquema TVD baja a primer orden en cada máximo. En un modelo que transporta un pico de concentración durante días, eso es lo que más se nota. Los esquemas <strong>WENO</strong> renuncian a la condición TVD estricta (Durran, 2010, sec. 5.7, pp. 243-250). Calculan el valor en la cara con tres parábolas distintas, cada una con tres celdas, y las promedian:</p>
+<p>Un esquema TVD baja a primer orden en cada máximo. En un modelo que transporta un pico de concentración durante días, eso es lo que más se nota. Los esquemas <strong>WENO</strong> renuncian a la condición TVD estricta (Durran, 2010, sec. 5.7, pp. 243-250). Calculan el valor en la cara con tres parábolas distintas, cada una con tres celdas, y las promedian (Jiang y Shu, 1996, tabla II y ec. 2.16, p. 205):</p>
 $$q_{i+\frac12} = \sum_{r=1}^3w_rp_r,\qquad w_r \propto \frac{\gamma_r}{(\epsilon + \beta_r)^2},\qquad \gamma = \left(\tfrac1{10}, \tfrac6{10}, \tfrac3{10}\right).$$
-<p>Cada \(\beta_r\) mide la oscilación de su parábola: la suma de los cuadrados de sus derivadas en la celda. Donde la solución es suave, los tres son casi iguales, los pesos tienden a \(\gamma_r\) y la combinación es la fórmula lineal de quinto orden. Junto a un frente, la parábola que lo cruza tiene \(\beta\) enorme y su peso se anula.</p>
+<p>Cada \(\beta_r\) mide la oscilación de su parábola: la suma de los cuadrados de sus derivadas en la celda (Jiang y Shu, 1996, ec. 3.1, p. 207). Con esta medida el esquema llega al quinto orden; con la original de Liu y otros se quedaba en el cuarto (pp. 202-203). Donde la solución es suave, los tres son casi iguales, los pesos tienden a \(\gamma_r\) y la combinación es la fórmula lineal de quinto orden. Junto a un frente, la parábola que lo cruza tiene \(\beta\) enorme y su peso se anula.</p>
 <h3>El paso de tiempo también cuenta</h3>
-<p>La demostración de Harten vale para un paso de Euler. Con un Runge-Kutta cualquiera puede perderse. Se conserva si el método es una <strong>media de pasos de Euler</strong> con pesos positivos, porque la variación total es convexa: \(TV(\alpha a + (1 - \alpha)b) \le \alpha TV(a) + (1 - \alpha)TV(b)\) (LeVeque, 2002, sec. 10.4.2, p. 195; Durran, 2010, pp. 56-57). El de tres etapas y tercer orden es</p>
+<p>La demostración de Harten vale para un paso de Euler. Con un Runge-Kutta cualquiera puede perderse. Se conserva si el método es una <strong>media de pasos de Euler</strong> con pesos positivos, porque la variación total es convexa: \(TV(\alpha a + (1 - \alpha)b) \le \alpha TV(a) + (1 - \alpha)TV(b)\) (LeVeque, 2002, sec. 10.4.2, p. 195; Durran, 2010, pp. 56-57). Estos métodos se llaman <strong>SSP</strong>, que conservan la estabilidad fuerte. El óptimo de tres etapas y tercer orden (Gottlieb y otros, 2001, ec. 4.2, p. 100) es</p>
 $$Q^{(1)} = \mathcal{E}(Q^n),\quad Q^{(2)} = \tfrac34Q^n + \tfrac14\mathcal{E}(Q^{(1)}),\quad Q^{n+1} = \tfrac13Q^n + \tfrac23\mathcal{E}(Q^{(2)}),$$
 <p>donde \(\mathcal{E}\) es un paso de Euler completo.</p>
 
@@ -244,7 +244,7 @@ def burgers(rk, nu=0.3, N=100, pasos=60):                              # u_t + (
 print(f"\nchoque de Burgers, MUSCL y dos Runge-Kutta de orden 2: exceso sobre el máximo inicial con media de pasos de Euler {burgers(True):.3f}; con coeficientes negativos {burgers(False):.3f}")
 </textarea></div>
 <p>En la onda suave, WENO llega al orden 5 y conserva el máximo. MUSCL no pasa de 2 y lo recorta. Con 80 celdas, el error es 240 veces menor. En el escalón, los dos son comparables en calidad, pero tras cinco vueltas la gaussiana conserva el 97 % de su altura con WENO y el 75 % con MUSCL. El quinto orden lineal da errores parecidos y oscila un 7 %, como exige Godunov. WENO también se sale del rango, en 0.0006: es <em>esencialmente</em> no oscilatorio, no estrictamente. Si la variable no puede ser negativa, hace falta un limitador adicional.</p>
-<p>La última línea usa un mismo esquema espacial con dos Runge-Kutta de segundo orden. El que es media de pasos de Euler no produce ningún exceso. El otro, con un coeficiente negativo, sube un 7 % por encima del máximo. Los dos tienen el mismo orden y son estables en el análisis lineal habitual.</p>
+<p>La última línea usa un mismo esquema espacial con dos Runge-Kutta de segundo orden. El que es media de pasos de Euler no produce ningún exceso. El otro, con un coeficiente negativo, sube un 7 % por encima del máximo. Los dos tienen el mismo orden y son estables en el análisis lineal habitual. El experimento, un choque de Burgers entre 1 y −0.5, es de Gottlieb y otros (2001, ecs. 2.7-2.8 y fig. 2.1, p. 91).</p>
 <table class="tabla">
 <tr><th>Esquema</th><th>Evaluaciones por paso</th><th>Celdas a cada lado</th><th>Cuándo conviene</th></tr>
 <tr><td>contracorriente</td><td>1</td><td>1</td><td>como referencia, o dentro de otro esquema</td></tr>
@@ -432,11 +432,15 @@ print(f"N necesario para igualar a MC: unas {Nnec:.0f} celdas por lado;"
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
   <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics: With Applications to Geophysics</em>, 2.ª ed. Springer, Nueva York. Caps. 2, 5 y 7.</li>
+  <li>Gottlieb, S., Shu, C.-W. y Tadmor, E. (2001). Strong stability-preserving high-order time discretization methods. <em>SIAM Review</em>, 43(1), 89-112.</li>
+  <li>Harten, A. (1983). High resolution schemes for hyperbolic conservation laws. <em>Journal of Computational Physics</em>, 49, 357-393.</li>
+  <li>Jiang, G.-S. y Shu, C.-W. (1996). Efficient implementation of weighted ENO schemes. <em>Journal of Computational Physics</em>, 126, 202-228.</li>
   <li>LeVeque, R. J. (2002). <em>Finite Volume Methods for Hyperbolic Problems</em>. Cambridge University Press, Cambridge. Caps. 6 y 10.</li>
   <li>LeVeque, R. J. (2007). <em>Finite Difference Methods for Ordinary and Partial Differential Equations</em>. SIAM, Filadelfia. Cap. 10.</li>
   <li>Moukalled, F., Mangani, L. y Darwish, M. (2016). <em>The Finite Volume Method in Computational Fluid Dynamics</em>. Springer, Cham. Cap. 11.</li>
   <li>Sweby, P. K. (1984). High resolution schemes using flux limiters for hyperbolic conservation laws. <em>SIAM Journal on Numerical Analysis</em>, 21(5), 995-1011.</li>
 </ul>
+<p class="nota">Liu y otros, autores del primer esquema WENO, se citan a través de Jiang y Shu (1996).</p>
 
 <div class="pie-mod"><a href="m06-estabilidad.html">← 06 · Consistencia, estabilidad, convergencia y error</a><a href="m08-mallas.html">08 · Geometría computacional y mallas →</a></div>
 </main>

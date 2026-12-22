@@ -244,7 +244,10 @@ plt.tight_layout(); plt.show()
 $$-\frac{dS_{xy}}{dx} = \rho c_f\,\frac2\pi u_{orb}V - \frac{d}{dx}\left(\rho h\nu_t\frac{dV}{dx}\right).$$
 <p>La fricción está linealizada: \(\tfrac2\pi\) es el promedio de \(|\cos|\), y supone que la corriente es débil frente a la velocidad orbital \(u_{orb} = \tfrac H2\sqrt{g/h}\). Sin mezcla, y con olas que rompen con \(H = \gamma h\) sobre una playa plana de pendiente efectiva \(m\), se despeja a mano:</p>
 $$V = \frac{5\pi}{16}\,\frac{\gamma}{c_f}\,g\,m\,h\,\frac{\sin\theta}{c}.$$
-<p>La corriente crece en proporción a la profundidad y se corta de golpe en el rompimiento. Es la solución clásica de Longuet-Higgins. Una discontinuidad así no se observa, y la mezcla lateral, con \(\nu_t = N x\sqrt{gh}\), es la que la suaviza.</p>
+<p>La corriente crece en proporción a la profundidad y se corta de golpe en el rompimiento. Es la solución clásica de Longuet-Higgins (1970a, p. 6778), que con \(c_f \approx 0.01\) concuerda con las mediciones. Una discontinuidad así no se observa, y la mezcla lateral, con \(\nu_t = N x\sqrt{gh}\), es la que la suaviza. Longuet-Higgins (1970b, ec. 5, p. 6791) estima que \(N\) no pasa de 0.016.</p>
+<p>Con esa mezcla también hay solución exacta. La forma del perfil depende de un solo número, que compara la mezcla con la fricción (1970b, ec. 12, p. 6792):</p>
+$$P = \frac{\pi N m}{\gamma c_f}.$$
+<p>Con \(X = x/x_b\), el perfil es la suma de una recta y una potencia dentro de la zona de rompientes, y una potencia decreciente fuera. Los exponentes son las raíces de \(P\,p\,(p + \tfrac32) = 1\) (ecs. 14 a 25). El bloque la compara con el cálculo numérico.</p>
 
 <div class="py" data-titulo="corriente litoral con distinta mezcla lateral"><textarea>
 import numpy as np, matplotlib.pyplot as plt
@@ -257,13 +260,17 @@ def corriente(N, n=600, nivel=True):                                  # x desde 
     return x/xb2, solve_banded((1, 1), A, b), P, Fy, dx, m, xb2
 x, V, P, Fy, dx, m, xb2 = corriente(0); i = np.searchsorted(x, 0.5); an = 5*np.pi/16*gam/cf*m*g*(m*x[i]*xb2)*s_c
 print(f"sin mezcla, a media zona de rompientes: numérica {V[i]:.3f} m/s, analítica {an:.3f} m/s;  fuerza total {Fy.sum()*dx:.0f} N/m, S_xy en el rompimiento {P[np.searchsorted(x, 1.0) - 1]*s_c:.0f} N/m")
-print("\n mezcla N     V máxima (m/s)    posición (x/x_b)    V en el rompimiento    V en 1.5 x_b    fricción total / fuerza total"); fig, ax = plt.subplots(figsize=(8, 3.2))
-for N in (0, 0.002, 0.005, 0.01, 0.02):
+print("\n mezcla N     V máxima (m/s)    posición (x/x_b)    V en el rompimiento    V en 1.5 x_b    fricción total / fuerza total       P    V máxima exacta"); fig, ax = plt.subplots(figsize=(8, 3.2))
+def exacta(N, m):                                                      # Longuet-Higgins (1970b): perfil con mezcla, en función de X = x/x_b
+    P = np.pi*N*m/(gam*cf); X = np.linspace(1e-6, 1, 2000); V0 = 5*np.pi/16*gam/cf*m*g*hb*s_c
+    if N == 0: return P, V0
+    s = np.sqrt(9/16 + 1/P); p1, p2 = -0.75 + s, -0.75 - s; A = 1/(1 - 2.5*P); return P, V0*A*(X + (p2 - 1)/(p1 - p2)*X**p1).max()
+for N in (0, 0.002, 0.005, 0.01, 0.015):
     x, V, P, Fy, dx, m, xb2 = corriente(N); h = np.maximum(m*x*xb2, 1e-3); H = np.where(x < 1, gam*h, Hb*(hb/h)**0.25); fr = np.sum(rho*cf*(2/np.pi)*0.5*H*np.sqrt(g/h)*V)*dx
-    print(f"{N:7.3f}         {V.max():6.2f}              {x[V.argmax()]:5.2f}                {np.interp(1.0, x, V):6.2f}              {np.interp(1.5, x, V):5.2f}             {fr/(Fy.sum()*dx):.3f}"); ax.plot(x, V, label=f"N = {N}")
+    print(f"{N:7.3f}         {V.max():6.2f}              {x[V.argmax()]:5.2f}                {np.interp(1.0, x, V):6.2f}              {np.interp(1.5, x, V):5.2f}             {fr/(Fy.sum()*dx):.3f}               {exacta(N, m)[0]:.3f}      {exacta(N, m)[1]:.2f}"); ax.plot(x, V, label=f"N = {N}")
 ax.set_xlim(0, 2); ax.legend(fontsize=8); ax.set_xlabel("distancia a la orilla / anchura de la zona de rompientes"); ax.set_ylabel("corriente litoral (m/s)"); plt.tight_layout(); plt.show()
 </textarea></div>
-<p>Con olas de 1.5 m y 12° en el rompimiento, la corriente es de medio a un metro por segundo. La mezcla cambia el perfil: baja el máximo a la mitad, lo mueve hacia la orilla y lleva corriente más allá del rompimiento. Lo que no cambia es la última columna. Integrada en toda la playa, la fricción equilibra exactamente a \(S_{xy}\) en el rompimiento, haya la mezcla que haya. Es una comprobación excelente para cualquier modelo, y la razón de que las fórmulas de transporte litoral total dependan solo de las olas en el rompimiento.</p>
+<p>Con olas de 1.5 m y 12° en el rompimiento, la corriente es de medio a un metro por segundo. La mezcla cambia el perfil: baja el máximo casi a la mitad, lo mueve hacia la orilla y lleva corriente más allá del rompimiento. El máximo numérico coincide con el exacto con un error de 1 a 3 %, mayor cuanto más brusco es el perfil. Las mediciones de laboratorio que analizó Longuet-Higgins corresponden a \(P\) menores que 0.4 (1970b, p. 6790). Lo que no cambia es la última columna. Integrada en toda la playa, la fricción equilibra exactamente a \(S_{xy}\) en el rompimiento, haya la mezcla que haya. Es una comprobación excelente para cualquier modelo, y la razón de que las fórmulas de transporte litoral total dependan solo de las olas en el rompimiento.</p>
 
 <h2 id="discretizacion">Dificultades de discretizar el espectro</h2>
 <p>Al repartir la energía en sectores, todo el oleaje de un sector viaja en la misma dirección. Lejos de una tormenta, los sectores se separan y aparecen manchas donde debería haber un campo continuo. Es el <strong>efecto rociador</strong> (<em>garden-sprinkler effect</em>; Holthuijsen, 2007, p. 176). Un esquema de primer orden lo oculta con su difusión; uno más exacto lo deja ver.</p>
@@ -343,6 +350,8 @@ orilla = sp.solve(sp.Eq(eo, eb + K*(db + eo)), eo)[0]; print("sobreelevación en
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
   <li>Holthuijsen, L. H. (2007). <em>Waves in Oceanic and Coastal Waters</em>. Cambridge University Press. Caps. 6 a 9.</li>
+  <li>Longuet-Higgins, M. S. (1970a). Longshore currents generated by obliquely incident sea waves, 1. <em>Journal of Geophysical Research</em>, 75(33), 6778-6789.</li>
+  <li>Longuet-Higgins, M. S. (1970b). Longshore currents generated by obliquely incident sea waves, 2. <em>Journal of Geophysical Research</em>, 75(33), 6790-6801.</li>
   <li>Longuet-Higgins, M. S. y Stewart, R. W. (1964). Radiation stresses in water waves; a physical discussion, with applications. <em>Deep-Sea Research</em>, 11, 529-562.</li>
   <li>SWAN team. <em>SWAN Scientific and Technical Documentation</em>. Delft University of Technology.</li>
 </ul>

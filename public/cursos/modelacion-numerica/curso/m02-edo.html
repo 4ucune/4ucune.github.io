@@ -227,7 +227,7 @@ print("\nR del trapecio con z = kλ = -10^5:", (1 - 1e5/2)/(1 + 1e5/2), "   R de
 <ul>
   <li><strong>Euler implícito-explícito</strong>: \(G = \dfrac{1 + i\omega\Delta t}{1 + \kappa\Delta t}\). Orden 1.</li>
   <li><strong>Trapecio con Adams-Bashforth 2</strong>: \(\dfrac{y^{n+1} - y^n}{\Delta t} = \tfrac32f_E^n - \tfrac12f_E^{n-1} + \tfrac12(f_I^{n+1} + f_I^n)\). Orden 2, con una sola evaluación por paso.</li>
-  <li><strong>Runge-Kutta implícito-explícito</strong> de dos etapas, con \(\gamma = 1 - 1/\sqrt2\) y \(\delta = -1/\sqrt2\). Orden 2.</li>
+  <li><strong>Runge-Kutta implícito-explícito</strong> de dos etapas, con \(\gamma = 1 - 1/\sqrt2\) y \(\delta = -1/\sqrt2\). Orden 2. Es el esquema (2,2,2) de Ascher y otros (1997, sec. 2.6, p. 158).</li>
 </ul>
 <h3>De dónde salen γ y δ</h3>
 <p>Un Runge-Kutta se define por sus pesos \(b_i\), nodos \(c_i\) y coeficientes \(a_{ij}\). Al desarrollar en serie una etapa y compararla con \(y(t + \Delta t)\), el orden 1 exige \(\sum b_i = 1\), y el orden 2, \(\sum b_ic_i = \tfrac12\). En el par implícito-explícito hay que cumplirlo en las dos tablas y también en los productos cruzados. Con una etapa en \(c = \gamma\) y otra en \(c = 1\), la parte implícita da \((1 - \gamma)\gamma + \gamma = \tfrac12\), es decir, \(\gamma^2 - 2\gamma + \tfrac12 = 0\), cuya raíz menor es \(1 - 1/\sqrt2\). La parte explícita da \((1 - \delta)\gamma = \tfrac12\), de donde sale \(\delta\).</p>
@@ -259,7 +259,7 @@ print("   pasos   " + "".join(f"{m:>22s}" for m in ("Euler impl.-expl.", "CN + A
 for n in (40, 80, 160, 320):
     e = [abs(integra(m, n) - exacta) for m in ("Euler impl.-expl.", "CN + AB2", "RK impl.-expl. 2")]; print(f"   {n:4d}    " + "".join(f"     {v:.2e} ({np.log2(p/v) if p else float('nan'):4.2f})" for v, p in zip(e, prev or [None]*3))); prev = e
 </textarea></div>
-<p>La combinación de trapecio y Adams-Bashforth es la más precisa en una solución suave, y es la que usan muchos códigos espectrales. Pero con \(\kappa\Delta t\) grande su factor tiende a 1: los modos que la difusión debería borrar persisten y cambian de signo en cada paso. Es el defecto del trapecio que ya se vio. El Runge-Kutta los elimina, a cambio de un error unas catorce veces mayor y el doble de trabajo. Ninguno de los tres es estable para la oscilación pura, como muestra la última columna: la amplitud crece un 12 %, un 2.7 % o un 0.8 % por paso con \(\omega\Delta t = 0.5\). Con algo de difusión y pasos menores, el crecimiento desaparece o es inapreciable. Hay que comprobarlo con la \(\omega\) más alta del problema.</p>
+<p>La combinación de trapecio y Adams-Bashforth es la más precisa en una solución suave, y es la que usan muchos códigos espectrales. Pero con \(\kappa\Delta t\) grande su factor tiende a 1: los modos que la difusión debería borrar persisten y cambian de signo en cada paso. Es el defecto del trapecio que ya se vio. El Runge-Kutta los elimina, a cambio de un error unas catorce veces mayor y el doble de trabajo. Ninguno de los tres es estable para la oscilación pura, como muestra la última columna: la amplitud crece un 12 %, un 2.7 % o un 0.8 % por paso con \(\omega\Delta t = 0.5\). Con algo de difusión y pasos menores, el crecimiento desaparece o es inapreciable. Hay que comprobarlo con la \(\omega\) más alta del problema. Ascher y otros (1997, p. 161) llegan a la misma conclusión para el primero: sobre el eje imaginario, el Euler implícito-explícito es inestable con cualquier paso.</p>
 
 <h2 id="invariantes">Oscilaciones e invariantes</h2>
 <p>Una partícula que se mueve libremente en un sistema en rotación, como una masa de agua en el océano sin viento ni fricción, describe una <strong>oscilación inercial</strong>:</p>
@@ -448,6 +448,7 @@ print(f"paso máximo estable de Euler: {2/abs(lam_max):.2f} s;  600 s es {600/(2
 
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
+  <li>Ascher, U. M., Ruuth, S. J. y Spiteri, R. J. (1997). Implicit-explicit Runge-Kutta methods for time-dependent partial differential equations. <em>Applied Numerical Mathematics</em>, 25, 151-167.</li>
   <li>Cushman-Roisin, B. y Beckers, J.-M. (2011). <em>Introduction to Geophysical Fluid Dynamics: Physical and Numerical Aspects</em>, 2.ª ed. Academic Press, Waltham. Cap. 2.</li>
   <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics: With Applications to Geophysics</em>, 2.ª ed. Springer, Nueva York. Cap. 2.</li>
   <li>Hairer, E., Nørsett, S. P. y Wanner, G. (1993). <em>Solving Ordinary Differential Equations I: Nonstiff Problems</em>, 2.ª ed. Springer, Berlín. Sec. II.16.</li>

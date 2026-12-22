@@ -335,7 +335,7 @@ for nombre, A in (("concentrada", -D/h), ("consistente", -np.linalg.solve(M, D))
 <p>En las ecuaciones de Stokes, y en las de aguas someras, hay dos campos acoplados: la velocidad y la presión o el nivel. Parece natural usar el mismo elemento para ambos. Con esa elección aparecen presiones discretas que no producen ninguna fuerza sobre la velocidad: el tablero de ajedrez del módulo <a href="m13-incompresible.html">13</a>, en versión de elementos finitos.</p>
 <p>La condición que lo impide es la de <strong>Babuška y Brezzi</strong>, o <em>inf-sup</em> (Zienkiewicz y otros, 2014, sec. 3.6, p. 106). Pide que para toda presión haya una velocidad que la "sienta", con una constante que no se degrade al refinar:</p>
 $$\inf_{p_h}\ \sup_{\mathbf{v}_h}\ \frac{\int p_h\,\nabla\cdot\mathbf{v}_h\,d\Omega}{\|\nabla\mathbf{v}_h\|\,\|p_h\|} \ge \beta \gt 0,\qquad \beta\ \text{independiente de } h.$$
-<p>La constante se puede calcular. Si \(K\) es la rigidez de la velocidad, \(B\) la divergencia discreta y \(M_p\) la masa de la presión, \(\beta^2\) es el menor autovalor no nulo de \(BK^{-1}B^T\mathbf{p} = \lambda M_p\mathbf{p}\). Los autovalores nulos cuentan las presiones invisibles. Una siempre existe: la constante.</p>
+<p>La constante se puede calcular. Si \(K\) es la rigidez de la velocidad, \(B\) la divergencia discreta y \(M_p\) la masa de la presión, \(\beta^2\) es el menor autovalor no nulo de \(BK^{-1}B^T\mathbf{p} = \lambda M_p\mathbf{p}\). Los autovalores nulos cuentan las presiones invisibles. Una siempre existe: la constante. Las demás son los <strong>modos espurios</strong> de presión (Boffi y otros, 2013, sec. 8.10, p. 507), y basta con que haya uno para que la condición no se cumpla.</p>
 
 <div class="py" data-titulo="compatibilidad de cuatro parejas velocidad-presión"><textarea>
 import numpy as np, scipy.linalg as sl
@@ -369,7 +369,7 @@ print("velocidad-presión      n   incógnitas u, p    presiones invisibles   co
 for tv, tp in (("P1", "P1"), ("P1", "P0"), ("P1+burbuja", "P1"), ("P2", "P1")):
     for n in (4, 8, 12): r = compatibilidad(tv, tp, n); print(f"{tv + ' - ' + tp:18s} {n:5d}     {r[0]:5d}, {r[1]:4d}             {r[2]:3d}              {r[3]:.3f}")
 </textarea></div>
-<p>La pareja lineal-lineal (P1-P1) tiene cuatro presiones invisibles en lugar de una, y además su \(\beta\) se reduce a la mitad cada vez que la malla se afina al doble. Con presión constante por triángulo (P1-P0) es peor: una cuarta parte de las presiones son invisibles, porque hay más ecuaciones de continuidad que velocidades para cumplirlas. Las otras dos parejas son estables, y \(\beta\) no depende de la malla. La primera añade a la velocidad una <strong>burbuja</strong> en el centro de cada triángulo. La segunda usa velocidad cuadrática y presión lineal (Taylor-Hood).</p>
+<p>La pareja lineal-lineal (P1-P1) tiene cuatro presiones invisibles en lugar de una, y además su \(\beta\) se reduce a la mitad cada vez que la malla se afina al doble. Con presión constante por triángulo (P1-P0) es peor: una cuarta parte de las presiones son invisibles, porque hay más ecuaciones de continuidad que velocidades para cumplirlas. Las otras dos parejas son estables, y \(\beta\) no depende de la malla. La primera añade a la velocidad una <strong>burbuja</strong> en el centro de cada triángulo (elemento MINI; Boffi y otros, 2013, sec. 8.4.2, p. 470). La segunda usa velocidad cuadrática y presión lineal (Taylor-Hood; sec. 8.8.2, p. 496). Los dos fallos también son clásicos: Boffi y otros los presentan como primeros ejemplos de lo que no funciona (sec. 8.3, pp. 466-467).</p>
 <p>Hay dos salidas: elegir una pareja compatible o conservar la pareja sencilla y <strong>estabilizar</strong>. El método de separación de Zienkiewicz y otros (2014, sec. 3.6) hace lo segundo: el paso de presión añade un término diagonal que elimina la restricción. En los modelos costeros la decisión reaparece con otro nombre, el de la posición relativa del nivel y la velocidad (módulos <a href="m08-mallas.html">08</a> y <a href="m15-arakawa.html">15</a>).</p>
 
 <h2 id="problemas">Problemas</h2>
@@ -429,6 +429,7 @@ for n in (16, 32, 64):
 
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
+  <li>Boffi, D., Brezzi, F. y Fortin, M. (2013). <em>Mixed Finite Element Methods and Applications</em>. Springer, Berlín. Cap. 8.</li>
   <li>Brooks, A. N. y Hughes, T. J. R. (1982). Streamline upwind/Petrov-Galerkin formulations for convection dominated flows with particular emphasis on the incompressible Navier-Stokes equations. <em>Computer Methods in Applied Mechanics and Engineering</em>, 32, 199-259.</li>
   <li>Durran, D. R. (2010). <em>Numerical Methods for Fluid Dynamics: With Applications to Geophysics</em>, 2.ª ed. Springer, Nueva York. Sec. 6.5.</li>
   <li>Nigro, N. y Storti, M. (2007). <em>Métodos numéricos en fenómenos de transporte</em>. Universidad Nacional del Litoral, Santa Fe. Cap. 6.</li>

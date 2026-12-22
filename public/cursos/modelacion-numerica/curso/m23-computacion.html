@@ -106,7 +106,7 @@ print(f"precisión simple: {t[0]/t[1]:.1f} veces más rápida y la mitad de memo
 <h3>El techo de un programa</h3>
 <p>La frase «la memoria manda» se puede volver una cuenta. Sea \(I\) la <strong>intensidad aritmética</strong> de un cálculo: operaciones por cada byte que se trae de la memoria. Con un ancho de banda \(\beta\) y una capacidad aritmética \(\pi\), la velocidad no puede superar</p>
 $$v \le \min(\pi,\ I\beta).$$
-<p>Es el modelo del tejado (<em>roofline</em>; Eijkhout, 2022, vol. 1, sec. 1.6.1.4, p. 47). Bajo la parte inclinada, un procesador con más aritmética no sirve de nada. El laplaciano de cinco puntos escrito con operaciones sobre arreglos completos hace una operación por cada 24 bytes, dos números leídos y uno escrito: \(I = 0.042\).</p>
+<p>Es el modelo del tejado (<em>roofline</em>) de Williams y otros (2009, p. 66; Eijkhout, 2022, vol. 1, sec. 1.6.1.4, p. 47). Los autores llaman a \(I\) <em>intensidad operacional</em>, para dejar claro que solo cuentan los bytes que pasan entre la memoria y la caché, no los que el procesador pide a la caché. Bajo la parte inclinada, un procesador con más aritmética no sirve de nada. El laplaciano de cinco puntos escrito con operaciones sobre arreglos completos hace una operación por cada 24 bytes, dos números leídos y uno escrito: \(I = 0.042\).</p>
 
 <div class="py" data-titulo="el techo de rendimiento de un laplaciano y de un producto de matrices"><textarea>
 import numpy as np, time
@@ -118,7 +118,7 @@ def laplaciano(): np.add(u[2:, 1:-1], u[:-2, 1:-1], out=w); np.add(w, u[1:-1, 2:
 print("cálculo                       operaciones por byte    límite (10⁹/s)    medido (10⁹/s)    fracción de la aritmética máxima")
 for nombre, f, ops, by in (("laplaciano de 5 puntos", laplaciano, 5*(n - 2)**2, 5*24*(n - 2)**2), ("producto de matrices", lambda: A@A, 2*m**3, 3*8*m*m)): v = ops/mejor(f); print(f"{nombre:28s}  {ops/by:10.3f}             {min(pico, ops/by*banda)/1e9:8.2f}          {v/1e9:8.2f}              {v/pico:6.1%}")
 </textarea></div>
-<p>Las cifras dependen de la máquina, y la relación entre ellas, mucho menos. El producto de matrices reutiliza cada dato cientos de veces y se acerca al máximo aritmético. El laplaciano se queda en unos pocos puntos porcentuales, y no por estar mal programado: el techo de la memoria está ahí. Para subirlo hay que aumentar \(I\). Un bucle compilado que haga las cinco operaciones de una vez la multiplica por cinco. Guardar en precisión simple la duplica. Un método de orden alto hace más operaciones con los mismos datos, y esa es una de las razones de su interés actual, sobre todo en GPU.</p>
+<p>Las cifras dependen de la máquina, y la relación entre ellas, mucho menos. El producto de matrices reutiliza cada dato cientos de veces y se acerca al máximo aritmético. El laplaciano se queda en unos pocos puntos porcentuales, y no por estar mal programado: el techo de la memoria está ahí. Para subirlo hay que aumentar \(I\). Un bucle compilado que haga las cinco operaciones de una vez la multiplica por cinco. Guardar en precisión simple la duplica. Un método de orden alto hace más operaciones con los mismos datos, y esa es una de las razones de su interés actual, sobre todo en GPU. El techo aritmético tampoco se alcanza sin esfuerzo: por debajo hay otros más bajos si el código no usa instrucciones vectoriales o no reparte bien el trabajo (Williams y otros, 2009, p. 68).</p>
 
 <h2 id="salida">La salida: cuánto, cada cuánto y en qué formato</h2>
 <p>Los modelos escriben en <strong>NetCDF</strong>, un formato que guarda juntos los datos, las dimensiones, las unidades y la descripción. Un archivo así se entiende años después y sin el programa que lo creó. El volumen se calcula antes de empezar.</p>
@@ -294,6 +294,7 @@ print("aceleración:", np.round(S, 1), "  eficiencia (%):", np.round(100*S/P).as
 <ul class="refs">
   <li>Eijkhout, V. (2022). <em>The Art of HPC, vol. 1: The Science of Computing</em>. Caps. 1 y 2.</li>
   <li>Eijkhout, V. (2022). <em>The Art of HPC, vol. 2: Parallel Programming for Science and Engineering</em>. Parte I (MPI) y parte II (OpenMP).</li>
+  <li>Williams, S., Waterman, A. y Patterson, D. (2009). Roofline: an insightful visual performance model for multicore architectures. <em>Communications of the ACM</em>, 52(4), 65-76.</li>
 </ul>
 
 <div class="pie-mod"><a href="m22-verificacion.html">← 22 · Verificación y validación</a><a href="m24-arquitectura.html">24 · Modelos operacionales →</a></div>

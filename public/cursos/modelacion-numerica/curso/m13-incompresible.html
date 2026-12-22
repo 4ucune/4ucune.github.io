@@ -132,7 +132,7 @@ for N in (16, 32, 64):
 <h2 id="tiempo">Cuánto error introduce separar las etapas</h2>
 <p>La proyección cambia un problema acoplado por dos problemas sencillos, y ese cambio tiene un error propio. Se ve sustituyendo la corrección en la predicción. Con viscosidad implícita (Euler) y sin presión en la predicción, la velocidad final cumple</p>
 $$\frac{\mathbf{u}^{n+1} - \mathbf{u}^n}{\Delta t} = \nu\nabla^2\mathbf{u}^{n+1} - \nabla\big(p - \nu\Delta t\,\nabla^2p\big) + \dots$$
-<p>La presión que sale de Poisson no es la verdadera: difiere en \(\nu\Delta t\,\nabla^2p\). Además, se ha impuesto \(\partial p/\partial n = 0\) en la pared, y la presión real no la cumple. Aparece una capa numérica de espesor \(\sqrt{\nu\Delta t}\) junto a las paredes. El dominio periódico de Taylor-Green no podía mostrarla, porque no tiene paredes.</p>
+<p>La presión que sale de Poisson no es la verdadera: difiere en \(\nu\Delta t\,\nabla^2p\). Además, se ha impuesto \(\partial p/\partial n = 0\) en la pared, y la presión real no la cumple. Aparece una capa numérica de espesor \(\sqrt{\nu\Delta t}\) junto a las paredes, que limita el orden de la presión (Guermond y otros, 2006, observaciones 3.1 y 3.2, pp. 6013-6014). El dominio periódico de Taylor-Green no podía mostrarla, porque no tiene paredes.</p>
 <p>Hay dos remedios. La versión <strong>incremental</strong> usa \(p^n\) en la predicción y resuelve Poisson solo para el cambio \(\phi\), que es pequeño. La <strong>rotacional</strong> corrige además la presión con el término que falta, \(p^{n+1} = p^n + \phi - \tfrac{\nu}{2}\nabla\cdot\mathbf{u}^*\).</p>
 <p>El bloque lo mide en una caja con paredes. La fuerza se elige para que la solución exacta cumpla el sistema <em>ya discretizado en el espacio</em>, de modo que todo el error que queda es temporal. La última fila resuelve velocidad y presión a la vez, sin separar.</p>
 
@@ -168,6 +168,7 @@ for metodo in ("Chorin", "incremental", "rotacional", "acoplado"):
         e = correr(metodo, m); print(f"{metodo:12s} {m:6d}      {e[0]:.2e}   " + (f"{np.log2(a[0]/e[0]):5.2f}" if a else "     ") + f"      {e[1]:.2e}   " + (f"{np.log2(a[1]/e[1]):5.2f}" if a else "")); a = e
 </textarea></div>
 <p>La versión de Chorin se acerca a orden 1 en la velocidad, y en la presión no pasa de 0.7. La incremental sube a orden 2 y, con 160 pasos, su velocidad es casi trescientas veces más precisa con el mismo trabajo. La rotacional mejora sobre todo la presión. El método acoplado tiene una presión miles de veces mejor: ese es el precio de separar, y se paga en la presión de pared, justo donde se calculan las fuerzas sobre una estructura.</p>
+<p>La teoría garantiza menos de lo que se ve aquí. Guermond y otros (2006, teoremas 3.1 a 3.3, pp. 6013-6015) demuestran \(O(\Delta t)\) en la velocidad para la versión sin presión y \(O(\Delta t^2)\) para las otras dos. En la presión, los órdenes son \(\tfrac12\), 1 y \(\tfrac32\). La de Chorin y la rotacional rondan esos valores, y la incremental los supera en este caso. Son cotas válidas para cualquier solución regular y con cualquier malla: un caso concreto puede hacerlo mejor. En un dominio con esquinas queda además un error de presión localizado en ellas, también en la versión rotacional (p. 6018).</p>
 
 <h2 id="cavidad">La cavidad con tapa móvil</h2>
 <p>Una caja cuadrada llena de fluido cuya tapa se mueve con velocidad 1. La geometría y las condiciones de frontera son triviales, pero el flujo no: un vórtice principal, remolinos en las esquinas y capas junto a las paredes que se adelgazan con el Reynolds. No hay solución exacta. La comparación habitual son las tablas de Ghia, Ghia y Shin (1982, tablas I y II, pp. 398-399), calculadas con una malla de \(129\times129\) puntos.</p>
@@ -241,14 +242,14 @@ ax[1].set_aspect("equal"); ax[1].set_title("líneas de corriente, Re = 400"); pl
 </div>
 
 <h2 id="simple">SIMPLE y PISO</h2>
-<p>El método de proyección avanza en el tiempo aunque solo interese el estado final. La familia <strong>SIMPLE</strong> trata la cantidad de movimiento de forma implícita e itera hasta que las dos ecuaciones se cumplen a la vez (Ferziger y otros, 2020, sec. 7.2.2, pp. 210-215). Cada iteración externa hace lo siguiente:</p>
+<p>El método de proyección avanza en el tiempo aunque solo interese el estado final. La familia <strong>SIMPLE</strong> trata la cantidad de movimiento de forma implícita e itera hasta que las dos ecuaciones se cumplen a la vez (Ferziger y otros, 2020, sec. 7.2.2, pp. 210-215). La publicaron Patankar y Spalding en 1972, y la exposición de referencia es la de Patankar (1980, secs. 6.4 a 6.7, pp. 120-131). Cada iteración externa hace lo siguiente:</p>
 <ol>
   <li>Con la presión de la iteración anterior, resuelve la cantidad de movimiento linealizada, \(A\,\mathbf{u}^* = \mathbf{b} - \nabla p\).</li>
   <li>Relaciona la corrección de velocidad con la de presión usando solo la diagonal de \(A\): \(\mathbf{u}' = -A_D^{-1}\nabla p'\) (ec. 7.74, p. 213). Aquí se desprecia la contribución de los vecinos.</li>
   <li>Exige continuidad y obtiene una ecuación de Poisson para \(p'\) (ec. 7.76, p. 214).</li>
   <li>Corrige \(\mathbf{u}\) y \(p\), y repite.</li>
 </ol>
-<p>Lo que se desprecia en el paso 2 tiende a cero al converger, así que no afecta a la solución final, pero sobrestima la corrección de presión. Por eso se aplica una <strong>subrelajación</strong>: se suma solo una fracción \(\alpha_p\) de \(p'\) y se limita con \(\alpha_u\) el cambio de la velocidad. <strong>PISO</strong> resuelve la cantidad de movimiento una vez por paso y añade más correcciones de presión, que recuperan parte de lo despreciado. Está pensado para flujos que cambian con el tiempo.</p>
+<p>Lo que se desprecia en el paso 2 tiende a cero al converger, así que no afecta a la solución final, pero sobrestima la corrección de presión. Por eso se aplica una <strong>subrelajación</strong>: se suma solo una fracción \(\alpha_p\) de \(p'\) y se limita con \(\alpha_u\) el cambio de la velocidad. Patankar (1980, p. 128) encontró satisfactorios \(\alpha_u = 0.5\) y \(\alpha_p = 0.8\) en muchos casos, y advierte que el óptimo depende del problema. <strong>PISO</strong> resuelve la cantidad de movimiento una vez por paso y añade más correcciones de presión, que recuperan parte de lo despreciado. Está pensado para flujos que cambian con el tiempo.</p>
 
 <div class="py" data-titulo="SIMPLE en la cavidad: mismo resultado, otro camino"><textarea>
 import numpy as np
@@ -465,7 +466,10 @@ print(f"orden observado {p:.2f}; extrapolado {ext:.5f}; tabla de Ghia y otros -0
   <li>Ghia, U., Ghia, K. N. y Shin, C. T. (1982). High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method. <em>Journal of Computational Physics</em>, 48, 387-411.</li>
   <li>Harlow, F. H. y Welch, J. E. (1965). Numerical calculation of time-dependent viscous incompressible flow of fluid with free surface. <em>The Physics of Fluids</em>, 8(12), 2182-2189.</li>
   <li>Moukalled, F., Mangani, L. y Darwish, M. (2016). <em>The Finite Volume Method in Computational Fluid Dynamics</em>. Springer, Cham. Cap. 15.</li>
+  <li>Guermond, J. L., Minev, P. y Shen, J. (2006). An overview of projection methods for incompressible flows. <em>Computer Methods in Applied Mechanics and Engineering</em>, 195, 6011-6045.</li>
+  <li>Patankar, S. V. (1980). <em>Numerical Heat Transfer and Fluid Flow</em>. Hemisphere, Washington. Cap. 6.</li>
 </ul>
+<p class="nota">La interpolación de Rhie y Chow (1983) se cita a través de Moukalled y otros (2016), y el artículo de Patankar y Spalding (1972), a través de Patankar (1980, p. 126).</p>
 
 <div class="pie-mod"><a href="m12-fluidos.html">← 12 · Mecánica de fluidos</a><a href="m14-turbulencia.html">14 · Turbulencia y cierres →</a></div>
 </main>

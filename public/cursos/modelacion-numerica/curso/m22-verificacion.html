@@ -213,7 +213,7 @@ fig, ax = plt.subplots(1, 2, figsize=(11, 3.2)); ax[0].hist(fA, 80, density=True
 $$S_i = \frac{\mathrm{Var}\left(E[Y|X_i]\right)}{\mathrm{Var}(Y)},\qquad S_{Ti} = \frac{E\left[\mathrm{Var}(Y|X_{\sim i})\right]}{\mathrm{Var}(Y)}.$$
 <p>El primero dice cuánto bajaría la varianza, en promedio, si se conociera \(X_i\). El segundo, cuánta quedaría si se conociera todo lo demás. Calcularlos con dos bucles anidados sería carísimo. El truco usa dos muestras independientes, \(A\) y \(B\), y una mezcla \(C_i\), igual a \(A\) salvo en la columna \(i\), que se toma de \(B\). Como \(B\) y \(C_i\) solo comparten \(X_i\), la esperanza de su producto es \(\mathrm{Var}(E[Y|X_i]) + E[Y]^2\). Como \(A\) y \(C_i\) difieren solo en \(X_i\), la media de su diferencia al cuadrado es el doble de \(E[\mathrm{Var}(Y|X_{\sim i})]\). Por tanto,</p>
 $$S_i \approx \frac{\overline{f_B(f_{C_i} - f_A)}}{\mathrm{Var}(Y)},\qquad S_{Ti} \approx \frac{\overline{(f_A - f_{C_i})^2}}{2\,\mathrm{Var}(Y)},$$
-<p>con \(n(d + 2)\) simulaciones. El programa también necesita verificación, y se hace con una función de índices exactos conocidos.</p>
+<p>con \(n(d + 2)\) simulaciones. Es el método de las matrices de Saltelli y otros (2008, sec. 4.6, pp. 164-166), con una variante de sus estimadores. El programa también necesita verificación, y se hace con una función de índices exactos conocidos.</p>
 
 <div class="py" data-titulo="índices de sensibilidad global verificados con una función exacta"><textarea>
 import numpy as np
@@ -227,7 +227,7 @@ u = lambda n: rng.uniform(-np.pi, np.pi, (n, 3)); print(f"exactos:              
 for n in (100, 1000, 10000): r = [sobol(f, u, n, 3) for _ in range(20)]; print(f"{n:7d}      {5*n:6d}      {r[0][0].round(3)!s:26s}  {r[0][1].round(3)!s:26s}   S: {np.mean([abs(q[0] - S).mean() for q in r]):.3f}   S_T: {np.mean([abs(q[1] - ST).mean() for q in r]):.3f}")
 x = u(200000); y = f(x); print("\ncorrelación lineal de cada parámetro con el resultado:", [f"{np.corrcoef(x[:, i], y)[0, 1]:+.3f}" for i in range(3)], "  -> el segundo parámetro parece no influir")
 </textarea></div>
-<p>El error baja como \(1/\sqrt n\). Con 500 simulaciones, los índices de primer orden tienen un error medio de 0.10, y pueden salir negativos. Los totales son más fiables. El tercer parámetro es instructivo: por sí solo no hace nada, \(S_3 = 0\), y aun así participa en la cuarta parte de la varianza. Fijarlo por tener un \(S_i\) nulo sería un error. La regla es que solo se puede fijar un parámetro si su índice <em>total</em> es pequeño. La última línea avisa de otra trampa. La correlación del segundo parámetro es casi cero y, sin embargo, es el de mayor \(S_i\): su efecto es simétrico, y una recta no lo ve.</p>
+<p>El error baja como \(1/\sqrt n\). Con 500 simulaciones, los índices de primer orden tienen un error medio de 0.10, y pueden salir negativos. Los totales son más fiables. El tercer parámetro es instructivo: por sí solo no hace nada, \(S_3 = 0\), y aun así participa en la cuarta parte de la varianza. Fijarlo por tener un \(S_i\) nulo sería un error. La regla es que solo se puede fijar un parámetro si su índice <em>total</em> es pequeño (Saltelli y otros, 2008, p. 163). La última línea avisa de otra trampa. La correlación del segundo parámetro es casi cero y, sin embargo, es el de mayor \(S_i\): su efecto es simétrico, y una recta no lo ve.</p>
 <p>Cinco mil simulaciones son imposibles con un modelo costero de horas de cálculo. Lo habitual es descartar parámetros con una exploración barata, ajustar un modelo sustituto a unas decenas de simulaciones, comprobarlo con otras que no se usaron, y calcular los índices con él.</p>
 
 <h2 id="equifinalidad">Muchos modelos igual de buenos</h2>
@@ -263,7 +263,8 @@ ax[0].set_ylabel("fricción (1/s)"); plt.tight_layout(); plt.show()
 </textarea></div>
 <p>Con un solo dato, la distribución es una banda curva: profundidades de 6.5 a 12.4 m, con fricciones que varían casi cien veces. El límite inferior de la fricción lo pone el rango supuesto, no el dato. Hay que decirlo cuando ocurre. Con el retraso como segundo dato, la nube se reduce a una mancha y los dos parámetros quedan determinados.</p>
 <p>La predicción media es casi la misma en los dos casos, unos 6 cm menos de amplitud si el mar sube medio metro. Pero con un solo dato el intervalo incluye el cero, y ni siquiera el signo es seguro. Con dos, va de −7.2 a −4.8 cm.</p>
-<p>La limitación está en la fórmula. Supone que el modelo es perfecto y que los errores son independientes. Una serie de un año con un dato cada diez minutos tiene cincuenta mil puntos, muy correlacionados. Tratados como independientes, darían intervalos absurdamente estrechos alrededor de un valor equivocado. Hay que incluir el error del modelo en \(s\) y contar solo los datos independientes.</p>
+<p>La limitación está en la fórmula. Supone que el modelo es perfecto y que los errores son independientes. Una serie de un año con un dato cada diez minutos tiene cincuenta mil puntos, muy correlacionados. Tratados como independientes, darían intervalos absurdamente estrechos alrededor de un valor equivocado. Hay que incluir el error del modelo y contar solo los datos independientes.</p>
+<p>Lo más sencillo es aumentar \(s\). Kennedy y O'Hagan (2001, ec. 5, p. 435) lo tratan de forma explícita: la observación es la salida del modelo, multiplicada por un factor, más una <strong>función de discrepancia</strong> \(\delta(x)\), más el error de medida. La discrepancia es lo que falta aun con los mejores parámetros (p. 427), y se estima junto con ellos. El precio es una nueva ambigüedad: con pocos datos, no se distingue un parámetro mal calibrado de una discrepancia que lo compensa.</p>
 
 <h2 id="informe">Qué debe decir un informe</h2>
 <ul>
@@ -306,8 +307,10 @@ for n, ok in (("solo la amplitud", abs(abs(a) - 2.0) < 0.05), ("amplitud y retra
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
   <li>Beven, K. y Binley, A. (1992). The future of distributed models: model calibration and uncertainty prediction. <em>Hydrological Processes</em>, 6, 279-298.</li>
+  <li>Kennedy, M. C. y O'Hagan, A. (2001). Bayesian calibration of computer models. <em>Journal of the Royal Statistical Society B</em>, 63(3), 425-464.</li>
   <li>Oberkampf, W. L. y Roy, C. J. (2010). <em>Verification and Validation in Scientific Computing</em>. Cambridge University Press. Caps. 1, 2, 5, 6 y 8.</li>
   <li>Salari, K. y Knupp, P. (2000). <em>Code Verification by the Method of Manufactured Solutions</em>. Sandia National Laboratories, SAND2000-1444.</li>
+  <li>Saltelli, A., Ratto, M., Andres, T., Campolongo, F., Cariboni, J., Gatelli, D., Saisana, M. y Tarantola, S. (2008). <em>Global Sensitivity Analysis: The Primer</em>. Wiley, Chichester. Cap. 4.</li>
   <li>Sutherland, J., Peet, A. H. y Soulsby, R. L. (2004). Evaluating the performance of morphological models. <em>Coastal Engineering</em>, 51, 917-939.</li>
   <li>Willmott, C. J. (1981). On the validation of models. <em>Physical Geography</em>, 2, 184-194.</li>
 </ul>

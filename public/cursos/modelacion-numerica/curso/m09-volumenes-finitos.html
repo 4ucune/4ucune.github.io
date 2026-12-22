@@ -346,8 +346,9 @@ $$\mathbf{F} = \frac{b\,\mathbf{f}(\mathbf{q}_L) - a\,\mathbf{f}(\mathbf{q}_R) +
 <p>Si todas las ondas van a la derecha, \(a = 0\) y queda \(\mathbf{f}(\mathbf{q}_L)\), la contracorriente. HLL no necesita en general corrección de entropía, a diferencia de Roe (p. 329). Su limitación es que con más de dos ondas mezcla las intermedias: en 2D difumina las líneas de corriente donde cambia la salinidad o la velocidad tangencial.</p>
 <h3>El fondo y el problema del lago en reposo</h3>
 <p>Con fondo variable \(z_b\) aparece la fuente \(-gh\,\partial_xz_b\). En reposo, con nivel \(h + z_b\) constante, el gradiente de presión \(\partial_x(\tfrac12gh^2)\) y la fuente se cancelan exactamente. En la forma discreta, el primero se calcula con flujos en las caras y la segunda con valores en las celdas. La cancelación falla, y el agua quieta se pone en movimiento.</p>
-<p>Un esquema <strong>equilibrado</strong> (<em>well-balanced</em>) calcula las dos cosas con los mismos valores. La <strong>reconstrucción hidrostática</strong> toma en cada cara el fondo más alto, \(z^* = \max(z_L, z_R)\), y calados \(h^*_L = \max(h_L + z_L - z^*, 0)\), y análogo a la derecha. En reposo los dos lados quedan iguales, HLL devuelve solo la presión \(\tfrac12g(h^*)^2\), y la fuente de cada celda se escribe con esas mismas presiones de cara:</p>
+<p>Un esquema <strong>equilibrado</strong> (<em>well-balanced</em>) calcula las dos cosas con los mismos valores. La <strong>reconstrucción hidrostática</strong> (Audusse y otros, 2004, ecs. 2.9-2.14, p. 2053) toma en cada cara el fondo más alto, \(z^* = \max(z_L, z_R)\), y calados \(h^*_L = \max(h_L + z_L - z^*, 0)\), y análogo a la derecha. En reposo los dos lados quedan iguales, HLL devuelve solo la presión \(\tfrac12g(h^*)^2\), y la fuente de cada celda se escribe con esas mismas presiones de cara:</p>
 $$S_i = \frac{g}{2\Delta x}\left[\big(h^*_{i+1/2,L}\big)^2 - \big(h^*_{i-1/2,R}\big)^2\right].$$
+<p>Sirve con cualquier flujo numérico, no solo con HLL. Si ese flujo mantiene \(h \ge 0\) con fondo plano, el esquema completo también lo mantiene, además de conservar el lago en reposo (teorema 2.1, p. 2054). Por eso admite celdas secas.</p>
 
 <div class="py" data-titulo="aguas someras: rotura de presa y lago en reposo"><textarea>
 import numpy as np
@@ -464,6 +465,7 @@ print(f"campo constante tras t = 2: masa final/inicial - 1 = {np.sum(c*area)/np.
 
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
+  <li>Audusse, E., Bouchut, F., Bristeau, M.-O., Klein, R. y Perthame, B. (2004). A fast and stable well-balanced scheme with hydrostatic reconstruction for shallow water flows. <em>SIAM Journal on Scientific Computing</em>, 25(6), 2050-2065.</li>
   <li>LeVeque, R. J. (2002). <em>Finite Volume Methods for Hyperbolic Problems</em>. Cambridge University Press, Cambridge. Caps. 4, 7, 11, 12 y 15.</li>
   <li>Moukalled, F., Mangani, L. y Darwish, M. (2016). <em>The Finite Volume Method in Computational Fluid Dynamics</em>. Springer, Cham. Caps. 6, 8 y 9.</li>
 </ul>
