@@ -148,7 +148,7 @@ $$\frac{(u_*)_{n+1}}{(u_*)_n} = \left\{1 + \frac{C_D}{2\kappa^2}\frac{H}{\lambda
 
 <h2 id="inestabilidad">Por qué el fondo no se queda plano</h2>
 
-<p>Una duna aparece porque el fondo plano es inestable. Sea una ondulación pequeña \(\eta=\hat\eta(t)\cos kx\) bajo una corriente. El flujo se acelera al subir, y el esfuerzo es máximo un poco <em>antes</em> de la cresta, por la inercia del agua cerca del lecho. Para ondulaciones suaves, la perturbación relativa del esfuerzo es proporcional a la pendiente:</p>
+<p>Una duna aparece porque el fondo plano es inestable. Sea una ondulación pequeña \(\eta=\hat\eta(t)\cos kx\) bajo una corriente. El flujo se acelera al subir, y el esfuerzo es máximo un poco <em>antes</em> de la cresta, por la inercia del agua cerca del lecho. Para ondulaciones suaves, la perturbación relativa del esfuerzo es proporcional a la pendiente (Charru, Andreotti y Claudin, 2013, ec. 5, p. 472):</p>
 
 $$\frac{\tau'}{\tau_0}=k\hat\eta\,\left(\mathcal A\cos kx-\mathcal B\sin kx\right), \qquad \mathcal A,\mathcal B\gt0.$$
 
@@ -156,20 +156,30 @@ $$\frac{\tau'}{\tau_0}=k\hat\eta\,\left(\mathcal A\cos kx-\mathcal B\sin kx\righ
 
 $$\sigma=\frac{q_0k^2}{1-p}\,\frac{b(\mathcal B-\mathcal A\,kL_\text{sat})-\gamma}{1+(kL_\text{sat})^2},$$
 
-<p>con \(q\propto\tau^b\). Las ondas largas crecen, porque el adelanto gana. Las cortas se borran, porque el transporte no alcanza a seguirlas. Hay una longitud que crece más rápido, proporcional a \(L_\text{sat}\): es la que se ve primero en un lecho recién alisado.</p>
+<p>con \(q\propto\tau^b\). Es la ec. 21 de Charru et al. (2013, p. 482), que la escriben con \(\mathcal S=\gamma/b\). Los coeficientes no son libres. Si \(q\propto(\tau-\tau_{cr})^{3/2}\) y la pendiente actúa cambiando el umbral, con un ángulo de fricción \(\varphi\) de unos 35° en el agua (p. 479),</p>
+
+$$b=\frac{3}{2}\,\frac{\tau}{\tau-\tau_{cr}}, \qquad \mathcal S=\frac{\gamma}{b}=\frac{1}{\tan\varphi}\,\frac{\tau_{cr}}{\tau}.$$
+
+<p>\(\mathcal A\) y \(\mathcal B\) dependen de \(kz_0\), la rugosidad medida en longitudes de onda. En un fondo rugoso, la fig. 3 de esos autores da unos 4.2 y 2.0 para \(kz_0=10^{-4}\), y 3.7 y 1.1 para \(10^{-6}\).</p>
+
+<p>Las ondas largas crecen, porque el adelanto gana. Las cortas se borran, porque el transporte no alcanza a seguirlas. Hay una longitud que crece más rápido, proporcional a \(L_\text{sat}\): es la que se ve primero en un lecho recién alisado.</p>
 
 <div class="py" data-titulo="la longitud de onda que crece más rápido"><textarea>
 import numpy as np
 def sigma(kL, A, B, b, g): return kL**2 * (b * (B - A * kL) - g) / (1 + kL**2)            # en unidades de q0/[(1−p) L_sat²]
-kL = np.linspace(1e-3, 1.5, 20000); print("caso                                   corte: λ/L_sat    la más rápida: λ/L_sat"); A, B = 3.5, 2.0
-for nom, b, g in (("sin efecto de la pendiente", 1.5, 0.0), ("transporte intenso, γ = 0.5", 1.5, 0.5), ("cerca del umbral, b = 5, γ = 3", 5.0, 3.0), ("γ &gt; bB: gana la gravedad", 1.5, 3.5)):
-    s = sigma(kL, A, B, b, g); i = s.argmax(); print(f"{nom:34s}   " + (f"{2 * np.pi / kL[s &gt; 0].max():8.1f}            {2 * np.pi / kL[i]:8.1f}" if s.max() &gt; 0 else "      estable para toda longitud"))
+kL = np.linspace(1e-3, 1.5, 20000); print(" k z0     τ/τcr      b       S      corte: λ/L_sat    la más rápida: λ/L_sat")
+def coef(r): return 1.5 * r / (r - 1), 1 / np.tan(np.radians(35)) / r                     # b y S según la distancia al umbral
+for nom, A, B in (("1e-4", 4.2, 2.0), ("1e-6", 3.7, 1.1)):
+    for r in (1e6, 4, 2, 1.5, 1.2):
+        b, S = coef(r); s = sigma(kL, A, B, b, S * b); i = s.argmax(); print(f" {nom}   {'muy alto' if r &gt; 1e3 else f'{r:8.1f}'}  {b:5.2f}   {S:5.2f}   " + (f"{2 * np.pi / kL[s &gt; 0].max():8.1f}            {2 * np.pi / kL[i]:8.1f}" if s.max() &gt; 0 else "    estable para toda longitud"))
 n, L = 512, 200.0; x = np.arange(n) * L / n; k = 2 * np.pi * np.fft.rfftfreq(n, L / n); eta = np.random.default_rng(1).normal(0, 1e-3, n); F = np.fft.rfft(eta)            # lecho al azar, en unidades de L_sat
-q = 1.5 * k * (A + 1j * B) - 0.5 * 1j * k; w = -1j * k * q / (1 + 1j * k)
+A, B = 4.2, 2.0; b, S = coef(4); q = b * k * (A + 1j * (B - S)); w = -1j * k * q / (1 + 1j * k)
 for t in (0, 20, 60, 120): E = np.abs(F * np.exp(w * t))**2; e = np.sqrt(E[1:].sum()) * np.sqrt(2) / n; print(f"t = {t:3d}: amplitud rms {e:.4f} · longitud media de las formas {2 * np.pi * E[1:].sum() / (E[1:] * k[1:]).sum():.1f} L_sat")
 </textarea></div>
 
-<p>El lecho al azar pierde primero sus irregularidades pequeñas, y luego emerge una longitud cercana a la que predice el máximo. Al acercarse al umbral, la pendiente pesa más y las formas son más largas. Si la gravedad gana, el fondo queda plano. Los valores de \(\mathcal A\), \(\mathcal B\) y \(\gamma\) son ilustrativos, y dependen del flujo. La teoría solo vale mientras la amplitud es pequeña. Cuando la ladera de sotavento llega al ángulo de reposo y el flujo se separa, las formas siguen creciendo y fusionándose hasta que las limita la profundidad.</p>
+<p>El lecho al azar pierde primero sus irregularidades pequeñas, y luego emerge una longitud cercana a la que predice el máximo. Sin el efecto de la pendiente, la longitud es de 20 a 32 veces \(L_\text{sat}\), en línea con el intervalo de 15 a 30 que dan Charru et al. (2013, p. 482). Al acercarse al umbral, la pendiente pesa más y las formas son más largas. En la última fila la gravedad gana: los granos se mueven y el fondo sigue plano. El umbral de las formas de fondo es, entonces, mayor que el del movimiento, como se ve en los diagramas de existencia (p. 484).</p>
+
+<p>Lo más incierto es \(L_\text{sat}\). Para la carga de fondo debería ser proporcional a la distancia que recorre un grano mientras cae, \(Ud/w_s\), pero no se ha medido directamente (p. 479). La teoría, además, solo vale mientras la amplitud es pequeña. Cuando la ladera de sotavento llega al ángulo de reposo y el flujo se separa, las formas siguen creciendo y fusionándose hasta que las limita la profundidad.</p>
 
 <h2 id="marea">Formas de fondo en el mar</h2>
 <p>En el mar la nomenclatura no está bien asentada. Muchos oceanógrafos llaman <em>ondas de arena</em> (<em>sandwaves</em>) a todas las formas grandes transversales al flujo, incluidas las equivalentes a las dunas de los ríos; los ingenieros reservan ese nombre para las formas más grandes, de cientos o miles de metros, y llaman dunas a las intermedias que suelen ir montadas sobre ellas (Soulsby, 1997, p. 113). Las ondas de arena se forman en cualquier tamaño de grano; en grava se llaman ondas de grava (p. 115).</p>
@@ -361,6 +371,7 @@ for nombre, H, Tp, h2 in [("mar de fondo", 1.0, 14, 12.0), ("mar de viento", 0.6
 
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
+  <li>Charru, F., Andreotti, B. y Claudin, P. (2013). Sand ripples and dunes. <em>Annual Review of Fluid Mechanics</em> 45, 469-493.</li>
   <li>Gilbert, G. K. (1914). <em>The Transportation of Débris by Running Water</em>. U.S. Geological Survey Professional Paper 86, Washington.</li>
   <li>Nielsen, P. (1992). <em>Coastal Bottom Boundary Layers and Sediment Transport</em>. World Scientific, Singapur. Sección 3.4.</li>
   <li>Nielsen, P. (1981). Dynamics and geometry of wave-generated ripples. <em>Journal of Geophysical Research</em> 86(C7), 6467-6472.</li>
@@ -370,7 +381,7 @@ for nombre, H, Tp, h2 in [("mar de fondo", 1.0, 14, 12.0), ("mar de viento", 0.6
   <li>van Rijn, L. C. (1984c). Sediment transport, part III: bed forms and alluvial roughness. <em>Journal of Hydraulic Engineering</em> 110(12), 1733-1754.</li>
   <li>Wiberg, P. L. y Harris, C. K. (1994). Ripple geometry in wave-dominated environments. <em>Journal of Geophysical Research</em> 99(C1), 775-789.</li>
 </ul>
-<p class="nota">Citados por otras fuentes, sin consulta directa: Yalin (dunas y rugosidad de forma), Fredsøe (1982), Tsubaki y Shinohara, Ranga Raju y Soni, Kamphuis, Hey y Mahmood, a través de van Rijn (1984c); Engelund (1966), Grant y Madsen (1982), Raudkivi (1988), Jinchi (1992) y White et al. (1980), a través de Soulsby (1997). Las páginas de Soulsby en este capítulo son las impresas (página del PDF = impresa + 9). Las de Gilbert (1914), también impresas (PDF = impresa + 2). Las de Nielsen (1992), impresas (PDF = impresa + 30).</p>
+<p class="nota">Citados por otras fuentes, sin consulta directa: Yalin (dunas y rugosidad de forma), Fredsøe (1982), Tsubaki y Shinohara, Ranga Raju y Soni, Kamphuis, Hey y Mahmood, a través de van Rijn (1984c); Engelund (1966), Grant y Madsen (1982), Raudkivi (1988), Jinchi (1992) y White et al. (1980), a través de Soulsby (1997). Las páginas de Soulsby en este capítulo son las impresas (página del PDF = impresa + 9). Las de Gilbert (1914), también impresas (PDF = impresa + 2). Las de Nielsen (1992), impresas (PDF = impresa + 30). Las de Charru et al. (2013), también (PDF = impresa - 468); los valores de \(\mathcal A\) y \(\mathcal B\) se leyeron en su fig. 3 y son aproximados.</p>
 
 <div class="pie-mod"><a href="m06-suspension.html">← 06 · El sedimento en suspensión</a><a href="m08-olas-corrientes.html">08 · Transporte por olas y corrientes →</a></div>
 </main>

@@ -125,15 +125,17 @@ $$f\,\Phi = 0.1\,\theta^{5/2}, \qquad f = \frac{2\tau_b}{\rho\,\bar U^2},$$
 
 <h2 id="seleccion">Mezclas: exposición y capa activa</h2>
 
-<p>Con varios tamaños, cada fracción \(i\) tiene su umbral y su transporte. Un grano grande recibe la velocidad más alta del perfil logarítmico, y uno pequeño queda escondido. Egiazaroff (1965, citado por Julien, 2010, ec. 7.5b, p. 154) lo escribió suponiendo que todos los granos sienten la velocidad a una altura proporcional a su diámetro, \(0.63d_i\), en un lecho de rugosidad \(d_m\):</p>
+<p>Con varios tamaños, cada fracción \(i\) tiene su umbral y su transporte. Un grano grande recibe la velocidad más alta del perfil logarítmico, y uno pequeño queda escondido. Egiazaroff (1965, citado por Julien, 2010, ec. 7.5b, p. 154, y por Hirano, 1971, ec. 4, p. 58) lo escribió suponiendo que todos los granos sienten la velocidad a una altura proporcional a su diámetro, \(0.63d_i\), en un lecho de rugosidad \(d_m\):</p>
 
 $$\frac{\theta_{cr,i}}{\theta_{cr,m}}=\left[\frac{\log19}{\log(19\,d_i/d_m)}\right]^2.$$
 
-<p>Si el paréntesis variara como \((d_i/d_m)^{-1}\), todos los tamaños se moverían con el mismo esfuerzo. La fórmula queda cerca de ese límite, pero no lo alcanza, y la pequeña diferencia es la que selecciona los tamaños.</p>
+<p>Si el paréntesis variara como \((d_i/d_m)^{-1}\), todos los tamaños se moverían con el mismo esfuerzo. La fórmula queda cerca de ese límite, pero no lo alcanza, y la pequeña diferencia es la que selecciona los tamaños. Tiene un límite: como usa el perfil logarítmico, crece sin control para los granos muy finos y diverge en \(d_i/d_m=1/19\). Hirano (1971, pp. 57-58) la comparó con sus experimentos y la encontró buena con \(\theta_{cr,m}=0.04\), pero excesiva para \(d_i/d_m\lt0.1\). El bloque de abajo no la aplica por debajo de 0.4: usa ahí el valor de 0.4.</p>
 
-<p>Para seguir la composición del lecho se conserva cada fracción. El modelo de <strong>capa activa</strong>, de Hirano, que usa GAIA (manual de usuario, secc. 3.2, p. 36), supone que solo una capa superficial de espesor \(L_a\), bien mezclada, intercambia granos con el flujo. Con \(F_i\) la fracción en ella y \(f_i\) la del material de la interfaz inferior,</p>
+<p>Para seguir la composición del lecho se conserva cada fracción. El modelo de <strong>capa activa</strong> es de Hirano (1971, pp. 61-62), que la llamó capa de intercambio, y es el que usa GAIA (manual de usuario, secc. 3.2, p. 36). Supone que solo una capa superficial de espesor \(L_a\), bien mezclada, intercambia granos con el flujo. Con \(F_i\) la fracción en ella y \(f_i\) la del material de la interfaz inferior,</p>
 
 $$(1-p)\left[L_a\frac{\partial F_i}{\partial t}+f_i\frac{\partial(\eta-L_a)}{\partial t}\right]=-\frac{\partial q_{s,i}}{\partial x}, \qquad (1-p)\frac{\partial\eta}{\partial t}=-\sum_i\frac{\partial q_{s,i}}{\partial x}.$$
+
+<p>Cuando el lecho baja, \(f_i\) es la composición del material original que se incorpora por debajo. Cuando sube, es la de la propia capa activa, que queda enterrada: por eso Hirano escribe dos ecuaciones (ecs. 12 y 13).</p>
 
 <p>El bloque aplica las dos ecuaciones a un tramo corto aguas abajo de una presa, sin aporte de sedimento.</p>
 
@@ -151,7 +153,8 @@ for tau, dias_ in ((9.0, 365), (14.0, 365), (60.0, 5)):                 # un cau
     print(f"τ = {tau:2.0f} Pa durante {dias_:3d} días: erosión {-eta:5.2f} m · d50 de la superficie {d50i:.1f} → {d50:.1f} mm · " + (f"el transporte cae al 10 % en {t10:.1f} días" if t10 else f"transporte final: {100 * q.sum() / q0:.0f} % del inicial"))
 </textarea></div>
 
-<p>Con 9 y 14 Pa, el lecho pierde primero los granos finos, y la superficie se vuelve gruesa hasta que nada se mueve. Es una <strong>coraza</strong>. Bastan entre 10 y 36 cm de erosión y menos de una semana para que el transporte caiga a la décima parte. Con 60 Pa todos los tamaños superan su umbral, no se forma coraza y el lecho se excava sin freno mientras dure la crecida. Una fórmula de un solo tamaño habría predicho erosión continua en los tres casos. El espesor \(L_a\), del orden del grano más grueso o de la altura de las formas del lecho, es el parámetro menos definido del modelo.</p>
+<p>Con 9 y 14 Pa, el lecho pierde primero los granos finos, y la superficie se vuelve gruesa hasta que nada se mueve. Es una <strong>coraza</strong>. Bastan entre 10 y 36 cm de erosión y menos de una semana para que el transporte caiga a la décima parte. Con 60 Pa todos los tamaños superan su umbral, no se forma coraza y el lecho se excava sin freno mientras dure la crecida. Una fórmula de un solo tamaño habría predicho erosión continua en los tres casos. El espesor \(L_a\), del orden del grano más grueso o de la altura de las formas del lecho, es el parámetro menos definido del modelo. En los experimentos de Hirano, con arena de 1 mm de mediana, la coraza midió entre 0.5 y 1 cm (p. 56).</p>
+<p>Hay otra cautela, que Einstein (1966, p. 440) hizo al discutir el trabajo de Egiazaroff: en un tramo corto, cerca de su extremo de aguas arriba, la relación entre el transporte y la composición local del lecho puede no existir, porque no se formó allí. El pie de una presa es ese caso. El resultado del bloque muestra el mecanismo, y no sustituye una medición.</p>
 
 <h2 id="oscilatorio">Carga de fondo bajo olas</h2>
 <p>Un grano en carga de fondo responde en una fracción de segundo, mucho menos que un periodo de ola. Por eso las fórmulas de flujo permanente se pueden aplicar de forma <strong>cuasi-estacionaria</strong>, instante a instante, bajo olas y mareas (Soulsby, 1997, p. 160). Ribberink (1998) comprobó esta idea con más de 150 ensayos, más de 75 de ellos en túneles de oleaje oscilante, con arenas de 0.2 a 1.8 mm (pp. 59, 69). Escribió la fórmula de tipo Meyer-Peter y Müller con signo (ec. 15, p. 70):</p>
@@ -395,10 +398,12 @@ for T in (7.0, 12.0):
   <li>Soulsby, R. (1997). <em>Dynamics of Marine Sands</em>. Thomas Telford, Londres.</li>
   <li>van Rijn, L. C. (1984a). Sediment transport, part I: bed load transport. <em>Journal of Hydraulic Engineering</em> 110(10), 1431-1456.</li>
   <li>Wong, M. y Parker, G. (2006). Reanalysis and correction of bed-load relation of Meyer-Peter and Müller using their own database. <em>Journal of Hydraulic Engineering</em> 132(11), 1159-1168.</li>
+<li>Einstein, H. A. (1966). Discusión de "Calculation of nonuniform sediment concentrations", de I. V. Egiazaroff. <em>Journal of the Hydraulics Division</em> 92(HY2), 439-440.</li>
+<li>Hirano, M. (1971). River-bed degradation with armoring. <em>Proceedings of the Japan Society of Civil Engineers</em> 195, 55-65 (en japonés).</li>
 <li>Julien, P. Y. (2010). <em>Erosion and Sedimentation</em>, 2.ª ed. Cambridge University Press.</li>
 <li>TELEMAC-MASCARET. <em>GAIA User Manual</em>, versión 9.1.</li>
 </ul>
-<p class="nota">Citados por otras fuentes, sin consulta directa: Chien (1954), a través de Wong y Parker; Nielsen (1992), en la forma que da Soulsby. En Meyer-Peter y Müller (1948), las páginas citadas son las impresas (53-54 y 64).</p>
+<p class="nota">Citados por otras fuentes, sin consulta directa: Egiazaroff (1965), a través de Julien, de Hirano y de la discusión de Einstein (1966); Chien (1954), a través de Wong y Parker; Nielsen (1992), en la forma que da Soulsby. En Meyer-Peter y Müller (1948), las páginas citadas son las impresas (53-54 y 64). En Hirano (1971), la página impresa es la del PDF más 54, y en Einstein (1966), más 438.</p>
 
 <div class="pie-mod"><a href="m04-umbral.html">← 04 · El inicio del movimiento</a><a href="m06-suspension.html">06 · El sedimento en suspensión →</a></div>
 </main>

@@ -156,9 +156,11 @@ for k, r in R.items(): r = np.array(r, float); print(f"   {k:20s}               
 
 $$S_i=\frac{\operatorname{Var}\left[E(Y|X_i)\right]}{\operatorname{Var}(Y)}, \qquad S_{Ti}=1-\frac{\operatorname{Var}\left[E(Y|X_{\sim i})\right]}{\operatorname{Var}(Y)}.$$
 
-<p>\(S_i\) es la fracción de varianza que desaparecería si se conociera \(X_i\): dice qué conviene medir. \(S_{Ti}\) incluye sus interacciones: si es casi cero, el parámetro se puede fijar. No hace falta calcular las esperanzas anidadas. Con dos matrices de muestras independientes, \(\mathbf A\) y \(\mathbf B\), y \(\mathbf A_B^{(i)}\) igual a \(\mathbf A\) con la columna \(i\) de \(\mathbf B\),</p>
+<p>\(S_i\) es la fracción de varianza que desaparecería, en promedio, si se conociera \(X_i\) (Saltelli et al., 2008, p. 166): dice qué conviene medir. \(S_{Ti}\) incluye sus interacciones: si es casi cero, el parámetro se puede fijar. No hace falta calcular las esperanzas anidadas. Con dos matrices de muestras independientes, \(\mathbf A\) y \(\mathbf B\), y \(\mathbf A_B^{(i)}\) igual a \(\mathbf A\) con la columna \(i\) de \(\mathbf B\),</p>
 
 $$S_i\approx\frac{\overline{f(\mathbf B)\left[f(\mathbf A_B^{(i)})-f(\mathbf A)\right]}}{\operatorname{Var}Y}, \qquad S_{Ti}\approx\frac{\overline{\left[f(\mathbf A)-f(\mathbf A_B^{(i)})\right]^2}}{2\operatorname{Var}Y}.$$
+
+<p>El costo es de \(N(k+2)\) corridas del modelo, con \(N\) el número de filas (p. 165). Las fórmulas son variantes de las ecs. 4.21 y 4.23 de Saltelli et al. (2008), que intercambian los papeles de \(\mathbf A\) y \(\mathbf B\) y restan el cuadrado de la media. La esperanza es la misma. El reparto de la varianza exige que las entradas sean independientes (p. 162). Si están correlacionadas, como el coeficiente y la velocidad crítica de la sección anterior, estos índices ya no suman la varianza total.</p>
 
 <div class="py" data-titulo="qué conviene medir para predecir el transporte de una marea"><textarea>
 import numpy as np
@@ -319,10 +321,11 @@ ax[0].set_ylabel("r (m/año)"); plt.colorbar(cs, ax=ax); plt.show()
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
   <li>Beven, K. y Binley, A. (1992). The future of distributed models: model calibration and uncertainty prediction. <em>Hydrological Processes</em> 6, 279-298.</li>
+  <li>Saltelli, A., Ratto, M., Andres, T., Campolongo, F., Cariboni, J., Gatelli, D., Saisana, M. y Tarantola, S. (2008). <em>Global Sensitivity Analysis: The Primer</em>. Wiley, Chichester. Capítulo 4.</li>
   <li>Sutherland, J., Peet, A. H. y Soulsby, R. L. (2004). Evaluating the performance of morphological models. <em>Coastal Engineering</em> 51, 917-939.</li>
   <li>Roelvink, D., Reniers, A., van Dongeren, A., van Thiel de Vries, J., McCall, R. y Lescinski, J. (2009). Modelling storm impacts on beaches, dunes and barrier islands. <em>Coastal Engineering</em> 56, 1133-1152.</li>
 </ul>
-<p class="nota">En Sutherland et al., la página impresa es la del PDF más 916. Murphy y Epstein (1989), van Rijn et al. (2003) y Willmott (1981) se citan a través de Sutherland et al. En Beven y Binley, la página impresa es la del PDF más 278. Las reglas prácticas de calibración y la clasificación de las fuentes de incertidumbre son una síntesis propia de práctica general. La solución del relleno es la del módulo 10.</p>
+<p class="nota">En Sutherland et al., la página impresa es la del PDF más 916. Murphy y Epstein (1989), van Rijn et al. (2003) y Willmott (1981) se citan a través de Sutherland et al. En Beven y Binley, la página impresa es la del PDF más 278; en Saltelli et al., la del PDF menos 7. Las reglas prácticas de calibración y la clasificación de las fuentes de incertidumbre son una síntesis propia de práctica general. La solución del relleno es la del módulo 10.</p>
 
 <div class="pie-mod"><a href="m16-modelos-morfologicos.html">← 16 · Transporte y morfología en los modelos</a><a href="m18-instrumentacion.html">18 · Instrumentación →</a></div>
 </main>

@@ -91,19 +91,19 @@ $$\lambda_U = \sqrt{2\ln n};$$
 
 <h2 id="tension">Medir el esfuerzo con turbulencia, y sus errores</h2>
 
-<p>Con un ADV, el esfuerzo del fondo se estima de varias maneras. La directa es la covarianza, \(\tau=-\rho\,\overline{u'w'}\). La indirecta usa la energía turbulenta, \(\tau\approx0.19\rho k\), que es la relación \(u_*^2/k\approx0.3\) del módulo 15 con un coeficiente empírico usual en flujos de marea. Fallan de manera distinta.</p>
+<p>Con un ADV, el esfuerzo del fondo se estima de varias maneras. La directa es la covarianza, \(\tau=-\rho\,\overline{u'w'}\). La indirecta usa la energía turbulenta, \(\tau\approx0.19\rho k\), que es la relación \(u_*^2/k\approx0.3\) del módulo 15 con un coeficiente empírico usual en flujos de marea. Las leyes de Nezu y Nakagawa para canales sin estratificación (citadas por Stacey et al., 1999, ecs. 10 y 11, p. 10936) dan un valor parecido: junto al fondo, \(k\approx4.8u_*^2\), es decir, \(\tau\approx0.21\rho k\). Lejos del fondo el cociente cambia, porque el esfuerzo decrece linealmente con la altura y la energía, exponencialmente. Los dos métodos fallan de manera distinta.</p>
 
 <p><strong>Inclinación.</strong> Si el sensor está girado un ángulo pequeño \(\varphi\), mide \(w_m=w+\varphi u\), y la covarianza se contamina con la varianza horizontal:</p>
 
 $$\overline{u'_mw'_m}\approx\overline{u'w'}+\varphi\left(\overline{u'^2}-\overline{w'^2}\right).$$
 
-<p>En una corriente, \(\overline{u'^2}\approx5u_*^2\) y \(\overline{w'^2}\approx1.5u_*^2\): un grado causa un error del 6 %. Con olas, \(\overline{u'^2}\) es la varianza orbital, cien veces mayor, y un grado basta para arruinar la medida.</p>
+<p>En una corriente, cerca del fondo, \(\overline{u'^2}\approx5u_*^2\) y \(\overline{w'^2}\approx1.5u_*^2\) (en las mismas leyes, 5.3 y 1.6): un grado causa un error del 6 %. Con olas, \(\overline{u'^2}\) es la varianza orbital, cien veces mayor, y un grado basta para arruinar la medida.</p>
 
 <p><strong>Ruido.</strong> El ruido Doppler no está correlacionado entre los haces. No sesga la covarianza, pero suma energía a \(k\). Un <strong>ADCP</strong> de cuatro haces usa esta propiedad. Cada haz, inclinado un ángulo \(\theta\), mide \(b=\pm u\sin\theta+w\cos\theta\), y la diferencia de varianzas entre dos haces opuestos es</p>
 
 $$\overline{b_1'^2}-\overline{b_2'^2}=4\sin\theta\cos\theta\,\overline{u'w'}.$$
 
-<p>El ruido, igual en los dos, se cancela. Es el <em>método de las varianzas</em>, y da perfiles del esfuerzo en toda la columna.</p>
+<p>El ruido, igual en los dos, se cancela. Es el <em>método de las varianzas</em> (Stacey et al., 1999, ecs. 2 a 6, p. 10935), y da perfiles del esfuerzo en toda la columna. Los haces miden puntos separados varios metros, así que no ven los mismos remolinos: basta con que sean iguales las medias y las varianzas en los dos. La energía turbulenta, en cambio, queda sesgada en la varianza del ruido, que hay que estimar y restar (ecs. 22 y 23, p. 10938). En el canal donde probaron el método, el ruido era de 5.8 cm/s por pulso, y promediaron 10 minutos.</p>
 
 <div class="py" data-titulo="covarianza, energía turbulenta y varianzas de los haces"><textarea>
 import numpy as np
@@ -306,10 +306,11 @@ for d, r in zip(D*1e6, razon):
   <li>Downing, J. (2006). Twenty-five years with OBS sensors: the good, the bad, and the ugly. <em>Continental Shelf Research</em> 26, 2299-2318.</li>
   <li>Gartner, J. W. (2004). Estimating suspended solids concentrations from backscatter intensity measured by acoustic Doppler current profiler in San Francisco Bay, California. <em>Marine Geology</em> 211, 169-187.</li>
   <li>Goring, D. G. y Nikora, V. I. (2002). Despiking acoustic Doppler velocimeter data. <em>Journal of Hydraulic Engineering</em> 128(1), 117-126.</li>
+  <li>Stacey, M. T., Monismith, S. G. y Burau, J. R. (1999). Measurements of Reynolds stress profiles in unstratified tidal flow. <em>Journal of Geophysical Research</em> 104(C5), 10933-10949.</li>
   <li>Thorne, P. D. y Hanes, D. M. (2002). A review of acoustic measurement of small-scale sediment processes. <em>Continental Shelf Research</em> 22, 603-632.</li>
   <li>Valle-Levinson, A. (2024). Collection and processing of underway, bottom-tracking ADCP data. En Baird, D. y Elliott, M. (eds.), <em>Treatise on Estuarine and Coastal Science</em>, 2.ª ed., vol. 2, pp. 207-218. Elsevier. doi:10.1016/B978-0-323-90798-9.00023-8.</li>
 </ul>
-<p class="nota">Páginas impresas respecto del PDF: Valle-Levinson (2024), PDF + 205; Downing, PDF + 2298; Agrawal y Pottsmith, PDF + 88; Gartner, PDF + 168; Thorne y Hanes, PDF + 602; Goring y Nikora, PDF + 116. La teoría de Mie, Gibbs (1978), Gibbs y Wolanski (1992) y Urick (1975) se citan a través de esas fuentes. En la práctica del ADCP, el modelo del "instrumento" es sintético y solo ilustra el método; la absorción es la de Ainslie y McColm (1998). La regla \(S \propto 1/D\) es la tendencia de la fig. 8 de Downing, no una ley exacta.</p>
+<p class="nota">Páginas impresas respecto del PDF: Valle-Levinson (2024), PDF + 205; Downing, PDF + 2298; Agrawal y Pottsmith, PDF + 88; Gartner, PDF + 168; Thorne y Hanes, PDF + 602; Goring y Nikora, PDF + 116; Stacey et al., PDF + 10932. Nezu y Nakagawa (1993) se citan a través de Stacey et al. La teoría de Mie, Gibbs (1978), Gibbs y Wolanski (1992) y Urick (1975) se citan a través de esas fuentes. En la práctica del ADCP, el modelo del "instrumento" es sintético y solo ilustra el método; la absorción es la de Ainslie y McColm (1998). La regla \(S \propto 1/D\) es la tendencia de la fig. 8 de Downing, no una ley exacta.</p>
 
 <div class="pie-mod"><a href="m17-calibracion.html">← 17 · Calibración, validación e incertidumbre</a><a href="m19-teledeteccion.html">19 · Teledetección →</a></div>
 </main>

@@ -133,7 +133,7 @@ for nv, L in vidas.items():
 
 $$\beta=\min_{g(\mathbf u)=0}\|\mathbf u\|, \qquad P_f\approx\Phi(-\beta).$$
 
-<p>\(\beta\) es el <strong>índice de fiabilidad</strong>. La aproximación reemplaza la superficie de fallo por su plano tangente en ese punto; de ahí el nombre del método, FORM (de primer orden). El vector unitario hacia el punto, \(\boldsymbol\alpha=\mathbf u^*/\beta\), da la respuesta que faltaba: \(\alpha_i^2\) es la fracción de la incertidumbre que aporta cada variable. El mínimo se busca iterando, \(\mathbf u\leftarrow\dfrac{\nabla g\cdot\mathbf u-g}{|\nabla g|^2}\nabla g\).</p>
+<p>\(\beta\) es el <strong>índice de fiabilidad</strong>. La aproximación reemplaza la superficie de fallo por su plano tangente en ese punto; de ahí el nombre del método, FORM (de primer orden). La ROM describe este procedimiento entre los métodos de Nivel II (ROM 1.0-09, secc. 4.13.1, pp. 523-526; ROM 0.0-01, secc. 6.3), y define \(\beta\) de la misma manera, como la distancia más corta del origen a la superficie de fallo (p. 524). La igualdad con \(\Phi(-\beta)\) solo es exacta si esa superficie es plana. El vector unitario hacia el punto, \(\boldsymbol\alpha=\mathbf u^*/\beta\), da la respuesta que faltaba: \(\alpha_i^2\) es la fracción de la incertidumbre que aporta cada variable. La ROM llama a esas componentes <em>índices de sensibilidad</em>: si una es muy pequeña, la variable se puede tratar como un número fijo (p. 526). El mínimo se busca iterando, \(\mathbf u\leftarrow\dfrac{\nabla g\cdot\mathbf u-g}{|\nabla g|^2}\nabla g\).</p>
 
 <p>Se aplica al manto de escollera con van der Meer para olas de tipo <em>plunging</em>: \(g=c\,P^{0.18}(S/\sqrt N)^{0.2}\,\xi^{-0.5}\,\Delta D_{n50}-H_s\).</p>
 

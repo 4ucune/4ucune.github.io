@@ -107,11 +107,13 @@ $$R_\infty = \frac{S\,(x_b - h_b/m)}{B + h_b - S/2}, \qquad T_s = 320\,\frac{H_b
 
 <h2 id="orilla">Un modelo de equilibrio para la orilla</h2>
 
-<p>El modelo de perfil sirve para una tormenta. Para años de datos se usa una idea más simple: cada posición de la orilla tiene un oleaje con el que está en equilibrio, y la orilla se mueve en proporción al desequilibrio. Con \(E\propto H_s^2\) la energía de las olas y \(S\) la posición de la orilla,</p>
+<p>El modelo de perfil sirve para una tormenta. Para años de datos se usa una idea más simple: cada posición de la orilla tiene un oleaje con el que está en equilibrio, y la orilla se mueve en proporción al desequilibrio. Miller y Dean (2004, ec. 1) la escribieron como una relajación, \(dy/dt=k(y_\text{eq}-y)\). En su modelo, la posición de equilibrio \(y_\text{eq}\) sale del nivel del agua (marea, marejada y sobreelevación por oleaje), y \(k\) puede ser distinto para erosión y recuperación.</p>
+
+<p>Yates, Guza y O'Reilly (2009, ecs. 2 a 4) usaron solo el oleaje. Con \(E=H_s^2/16\) la varianza de la superficie, que mide la energía de las olas, y \(S\) la posición de la orilla respecto a su media,</p>
 
 $$\frac{dS}{dt}=C^{\pm}\,E^{1/2}\,(E-E_\text{eq}), \qquad E_\text{eq}(S)=aS+b, \quad a\lt0, \ C^\pm\lt0.$$
 
-<p>Una playa ancha está en equilibrio con olas pequeñas, así que cualquier temporal la erosiona. Una playa ya erosionada resiste el mismo temporal. La <em>historia</em> cuenta: el efecto de una tormenta depende de lo que pasó antes. Con \(E\) constante, la orilla se acerca al equilibrio con un tiempo \(1/(C\,a\,E^{1/2})\), más corto cuanto mayores son las olas. Los coeficientes de erosión y recuperación son distintos, y los cuatro parámetros se ajustan con datos.</p>
+<p>Una playa ancha está en equilibrio con olas pequeñas, así que cualquier temporal la erosiona. Una playa ya erosionada resiste el mismo temporal. La <em>historia</em> cuenta: el efecto de una tormenta depende de lo que pasó antes. Con \(E\) constante, la orilla se acerca al equilibrio con un tiempo \(1/(C\,a\,E^{1/2})\), más corto cuanto mayores son las olas. Los coeficientes de erosión y recuperación son distintos, y los cuatro parámetros se ajustan con datos. En Torrey Pines, California, con casi cinco años de levantamientos, los promedios fueron \(a=-4.5\times10^{-3}\) m²/m, \(C^-=-1.38\) y \(C^+=-1.16\) m h\(^{-1}\)/m³ (tabla 3, p. 9). El tiempo de ajuste es de una a tres semanas en los temporales y de uno a tres meses en la recuperación (p. 7). El bloque usa esos valores, por día y con el signo cambiado, en una playa sintética.</p>
 
 <div class="py" data-titulo="calibrar y predecir la posición de la orilla"><textarea>
 import numpy as np
@@ -119,20 +121,24 @@ from scipy.optimize import differential_evolution
 rng = np.random.default_rng(21); dias = np.arange(8 * 365); ar = np.zeros(len(dias))
 for k in range(1, len(dias)): ar[k] = 0.8 * ar[k - 1] + rng.normal(0, 0.6)
 Hs = np.exp(np.log(1.0) + 0.35 * np.cos(2 * np.pi * dias / 365) + 0.30 * ar); E = Hs**2 / 16
-def orilla(p, S0=0.0):
-    a, b, ce, ca = p; S = np.zeros(len(E)); s = S0
-    for k in range(len(E)): d = E[k] - (a * s + b); g = (ce if d &gt; 0 else ca) * np.sqrt(E[k]); s = (s - g * (E[k] - b)) / (1 - g * a); S[k] = s       # implícito, paso de 1 día
+def orilla(p, S0=0.0):                                                 # p puede tener muchas columnas: una combinación de parámetros en cada una
+    a, b, ce, ca = np.asarray(p, float); S = np.zeros((len(E),) + a.shape); s = S0 + 0 * a
+    for k in range(len(E)): g = np.where(E[k] &gt; a * s + b, ce, ca) * np.sqrt(E[k]); s = (s - g * (E[k] - b)) / (1 - g * a); S[k] = s       # implícito, paso de 1 día
     return S
-ver = (-0.004, 0.09, 6.0, 3.0); S = orilla(ver); obs = np.arange(10, 8 * 365, 30); y = S[obs] + rng.normal(0, 3, len(obs)); cal = obs &lt; 4 * 365
-def ajusta(p): return np.mean((orilla(p)[obs[cal]] - y[cal])**2)
-r = differential_evolution(ajusta, [(-0.02, -0.0005), (0.02, 0.25), (0.5, 20), (0.5, 20)], maxiter=14, popsize=7, seed=1, tol=1e-6, polish=False); P = orilla(r.x); e = lambda q, m: np.sqrt(np.mean((q[obs[m]] - y[m])**2))
+ver = (-0.0045, 0.063, 33.0, 28.0); S = orilla(ver); obs = np.arange(10, 8 * 365, 30); y = S[obs] + rng.normal(0, 3, len(obs)); cal = obs &lt; 4 * 365
+def ajusta(p): return np.mean((orilla(p)[obs[cal]].T - y[cal])**2, axis=-1)
+r = differential_evolution(ajusta, [(-0.02, -0.0005), (0.02, 0.25), (3, 150), (3, 150)], maxiter=30, popsize=12, seed=1, tol=1e-6, polish=False, vectorized=True, updating="deferred"); P = orilla(r.x); e = lambda q, m: np.sqrt(np.mean((q[obs[m]] - y[m])**2))
 G_ = np.column_stack([np.ones(len(dias)), np.cos(2 * np.pi * dias / 365), np.sin(2 * np.pi * dias / 365)]); est = G_ @ np.linalg.lstsq(G_[obs[cal]], y[cal], rcond=None)[0]
-print("parámetros a, b, C erosión, C recuperación: verdaderos", ver, "· ajustados", np.round(r.x, 4)); print(f"desviación de la orilla {y.std():.1f} m, error de las medidas 3 m"); print(f"error en los 4 años de calibración: modelo {e(P, cal):.1f} m, ciclo anual {e(est, cal):.1f} m · en los 4 siguientes: modelo {e(P, ~cal):.1f} m, ciclo anual {e(est, ~cal):.1f} m")
+M_ = r.x[:, None] * rng.uniform([[0.7], [0.7], [0.5], [0.5]], [[1.3], [1.3], [2.0], [2.0]], (4, 6000)); q_ = M_[:, np.sqrt(ajusta(M_)) &lt; 1.1 * np.sqrt(r.fun)]                 # combinaciones casi igual de buenas
+print(f"parámetro           verdadero   ajustado    intervalo con un error hasta 10 % mayor ({q_.shape[1]} de 6000 combinaciones)")
+for i, n in enumerate(("a (m²/m)", "b (m²)", "C de erosión", "C de recuperación")): print(f"   {n:18s} {ver[i]:8.4f}   {r.x[i]:8.4f}      {q_[i].min():8.4f} a {q_[i].max():8.4f}")
+print(f"desviación de la orilla {y.std():.1f} m, error de las medidas 3 m"); print(f"error en los 4 años de calibración: modelo {e(P, cal):.1f} m, ciclo anual {e(est, cal):.1f} m · en los 4 siguientes: modelo {e(P, ~cal):.1f} m, ciclo anual {e(est, ~cal):.1f} m")
 i = np.argmax(Hs[365:]) + 365
 for s0, n in ((25, "playa ancha"), (-25, "playa erosionada")): d = E[i] - (ver[0] * s0 + ver[1]); print(f"la mayor tormenta (Hs = {Hs[i]:.1f} m) sobre una {n} (S = {s0:+d} m): cambio de {-(ver[2] if d &gt; 0 else ver[3]) * np.sqrt(E[i]) * d:.1f} m en un día")
 </textarea></div>
 
-<p>El modelo ajustado predice los cuatro años siguientes con un error de 3.3 m, casi el de las propias medidas, mientras que el ciclo anual medio se equivoca en el doble. Pero los parámetros recuperados no son los verdaderos: \(a\) sale un 60 % mayor y el coeficiente de recuperación, la mitad. Varias combinaciones dan casi la misma curva, y es la equifinalidad que se discute en el módulo 17. Sirve para predecir en condiciones parecidas, no para atribuir significado físico a cada número. La misma tormenta erosiona un 40 % más la playa ancha que la ya erosionada.</p>
+<p>El modelo ajustado predice los cuatro años siguientes con un error de 3 m, el de las propias medidas, mientras que el ciclo anual medio se equivoca en el triple. El mejor ajuste queda cerca de los parámetros verdaderos, pero no es el único aceptable. Entre las combinaciones con un error hasta 10 % mayor, los dos coeficientes varían en más de un factor 2. Es la equifinalidad que se discute en el módulo 17. Yates et al. encontraron lo mismo con datos reales: un cambio en \(a\) se compensa con otro en \(C^\pm\), y el coeficiente de recuperación es el peor determinado (p. 8). La misma tormenta erosiona un 43 % más la playa ancha que la ya erosionada.</p>
+<p>Este es el caso favorable, porque los datos salen del mismo modelo que se ajusta. En las playas medidas, el error fue de 3 a 5 m donde había un ciclo estacional claro, y el modelo falló en San Onofre, donde la orilla casi no se mueve (pp. 5-8). Tampoco sirve si la roca limita la erosión o si falta arena. Los autores estiman que para calibrarlo hacen falta al menos dos años de levantamientos mensuales (p. 1).</p>
 
 <h2 id="sallenger">La escala de impacto de Sallenger</h2>
 <p>Para islas barrera y playas con dunas, Sallenger (2000) propuso clasificar el impacto de una tormenta comparando la elevación que alcanza el agua con la geometría de la playa. Define \(R_{high}\), la elevación del ascenso del oleaje excedido por el 2 % de las olas, sumada al nivel medio de la tormenta (marea astronómica más marea meteorológica), y \(R_{low} = R_{high} - S_{2\%}\), la elevación por debajo de la cual la playa está casi siempre sumergida, con \(S_{2\%}\) la amplitud del lavado (ecs. 2-4, p. 892). Para el ascenso usa las relaciones de Holman (1986) (ecs. 1 y 3, pp. 891-892):</p>
@@ -303,6 +309,8 @@ $$R_{2\%} = 1.1\left(0.35\,\beta_f\sqrt{H_0L_0} + \frac{\sqrt{H_0L_0\,(0.563\,\b
 
 <h2 id="fuentes">Fuentes del módulo</h2>
 <ul class="refs">
+  <li>Miller, J. K. y Dean, R. G. (2004). A simple new shoreline change model. <em>Coastal Engineering</em> 51, 531-556.</li>
+  <li>Yates, M. L., Guza, R. T. y O'Reilly, W. C. (2009). Equilibrium shoreline response: observations and modeling. <em>Journal of Geophysical Research</em> 114, C09014.</li>
   <li>Hallermeier, R. J. (1981). A profile zonation for seasonal sand beaches from wave climate. <em>Coastal Engineering</em> 4, 253-277.</li>
   <li>Kriebel, D. L. y Dean, R. G. (1993). Convolution method for time-dependent beach-profile response. <em>Journal of Waterway, Port, Coastal, and Ocean Engineering</em> 119(2), 204-226.</li>
   <li>Stockdon, H. F., Holman, R. A., Howd, P. A. y Sallenger, A. H. (2006). Empirical parameterization of setup, swash, and runup. <em>Coastal Engineering</em> 53, 573-588. doi:10.1016/j.coastaleng.2005.12.005.</li>
@@ -317,7 +325,7 @@ $$R_{2\%} = 1.1\left(0.35\,\beta_f\sqrt{H_0L_0} + \frac{\sqrt{H_0L_0\,(0.563\,\b
 </ul>
 <p class="nota">Las cifras atribuidas a Caldwell et al. (2015) son cálculos propios con sus series horarias (análisis armónico año a año, con mediana de los años buenos, y rangos entre pleamares y bajamares consecutivas). El programa se puede consultar: <a href="assets/codigo/analisis_mareas.py">analisis_mareas.py</a>. Las notas de calidad de las series advierten de desfases de reloj, huecos y cambios del nivel de referencia.</p>
 <p class="nota">Los informes DIMAR-CCCP (2006a y 2006b) no tienen paginación fija: se citan por sección, tabla y figura.</p>
-<p class="nota">Citados por otras fuentes, sin consulta directa: Bruun (1954), Dean (1977, 1987a) y Moore (1982), a través de Dean (1991); Hallermeier (1978), Kriebel, Dally y Dean (1986), Kraus y Larson (1988), Kraus y Mason (1993), Kriebel (1982, 1986), Kriebel y Dean (1985), Saville (1957) y Pruszak (1993), a través de Dean y Dalrymple (2002); Holman (1986), a través de Sallenger (2000); Masselink y Short (1993), a través de Masselink et al. (2011), donde la página impresa es la del PDF menos 18. En Dean y Dalrymple, la página impresa es la del PDF menos 14; en Hallermeier (1981), la del PDF más 252, y en Kriebel y Dean (1993), más 203. El modelo de perfil de la práctica es una implementación propia y simplificada de la ec. 10.53-10.54; no es EDUNE.</p>
+<p class="nota">Citados por otras fuentes, sin consulta directa: Bruun (1954), Dean (1977, 1987a) y Moore (1982), a través de Dean (1991); Hallermeier (1978), Kriebel, Dally y Dean (1986), Kraus y Larson (1988), Kraus y Mason (1993), Kriebel (1982, 1986), Kriebel y Dean (1985), Saville (1957) y Pruszak (1993), a través de Dean y Dalrymple (2002); Holman (1986), a través de Sallenger (2000); Masselink y Short (1993), a través de Masselink et al. (2011), donde la página impresa es la del PDF menos 18. En Dean y Dalrymple, la página impresa es la del PDF menos 14; en Miller y Dean (2004), la del PDF más 530; en Hallermeier (1981), la del PDF más 252, y en Kriebel y Dean (1993), más 203. El modelo de perfil de la práctica es una implementación propia y simplificada de la ec. 10.53-10.54; no es EDUNE. En Yates et al. (2009) se cita la numeración del artículo, de 1 a 16.</p>
 
 <div class="pie-mod"><a href="m10-transporte-litoral.html">← 10 · Transporte litoral</a><a href="m12-estuarios-bocas.html">12 · Estuarios, bocas, deltas y manglares →</a></div>
 </main>
