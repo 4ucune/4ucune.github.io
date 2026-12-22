@@ -796,7 +796,7 @@ console.log("original:", original, "| copia:", copia);
 <p>Ojo: <code>Number.EPSILON</code> es <code>2u</code>, la distancia entre 1 y el siguiente double. El modelo dice que <em>una</em> operación casi no se equivoca. Los problemas vienen de encadenarlas, y hay dos mecanismos distintos.</p>
 <p><b>1. Acumulación.</b> Al sumar <code>n</code> términos en orden, el primero sufre <code>n − 1</code> redondeos. A primer orden en <code>u</code>:</p>
 <p style="text-align:center"><code>|error| ≤ (n − 1) · u · Σ|xᵢ|</code></p>
-<p>La <b>suma compensada</b> (Kahan) recupera en cada paso lo que se perdió al redondear, <code>c = (t − s) − y</code>, y lo resta en el siguiente. Su cota deja de crecer con <code>n</code> a primer orden: <code>2u·Σ|xᵢ|</code>.</p>
+<p>La <b>suma compensada</b> (Kahan) recupera en cada paso lo que se perdió al redondear, <code>c = (t − s) − y</code>, y lo resta en el siguiente. Su cota deja de crecer con <code>n</code> a primer orden: <code>2u·Σ|xᵢ|</code>, mientras <code>n·u ≤ 1</code>. No hace milagros: si los términos se cancelan entre sí y <code>Σ|xᵢ|</code> es mucho mayor que <code>|Σxᵢ|</code>, el error <em>relativo</em> puede seguir siendo grande.</p>
 <p><b>2. Cancelación.</b> Restar dos números casi iguales es una operación exacta o casi, pero deja a la vista el error que ya traían. Si <code>a</code> y <code>b</code> tienen error relativo <code>u</code>, el de <code>a − b</code> puede llegar a <code>u(|a| + |b|)/|a − b|</code>. Es lo que arruina la fórmula "de una pasada" de la varianza, <code>media(x²) − media(x)²</code>, cuando la media es mucho mayor que la desviación.</p>
 <textarea class="code" data-run>
 // 1) Acumulación. Math.fround redondea a precisión simple (u = 2^-24): el efecto se ve antes
@@ -827,8 +827,8 @@ console.log("  sumando 1e10 a los datos: ", varianzas(p.map(x => x + 1e10)), "�
 const B = 1e8, disc = Math.sqrt(B * B - 4), x1 = (B + disc) / 2;
 console.log("Raíz pequeña: fórmula escolar", (B - disc) / 2, "| reescrita como 1/x1:", 1 / x1);
 </textarea>
-<p>La fórmula ingenua llega a dar una varianza sin sentido, incluso negativa, mientras que la de Welford apenas se mueve: las dos son algebraicamente idénticas. La lección es que en punto flotante <strong>importa cómo se escribe la fórmula</strong>. Y la tolerancia absoluta de <code>casiIgual</code> (sección 2.3) solo sirve para números de orden 1: para presiones en Pa usa una relativa, <code>|a − b| ≤ tol · max(|a|, |b|)</code>.</p>
-<p>La referencia clásica es Goldberg (1991), <em>What every computer scientist should know about floating-point arithmetic</em>, ACM Computing Surveys 23(1). La actualización de la varianza es de Welford (1962), <em>Note on a method for calculating corrected sums of squares and products</em>, Technometrics 4(3), pp. 419–420: la fórmula I da <code>Sₙ = Sₙ₋₁ + ((n − 1)/n)(xₙ − mₙ₋₁)²</code>, que es lo mismo que <code>e · (x − m)</code> del código, porque <code>xₙ − mₙ = ((n − 1)/n)(xₙ − mₙ₋₁)</code>.</p>
+<p>La fórmula ingenua llega a dar una varianza sin sentido, incluso negativa, mientras que la de Welford apenas se mueve: las dos son algebraicamente idénticas. Welford no es la más exacta: si los datos caben en memoria, calcular primero la media y después las desviaciones, en dos pasadas, tiene una cota de error menor. Su ventaja es que recorre los datos una sola vez. La lección es que en punto flotante <strong>importa cómo se escribe la fórmula</strong>. Y la tolerancia absoluta de <code>casiIgual</code> (sección 2.3) solo sirve para números de orden 1: para presiones en Pa usa una relativa, <code>|a − b| ≤ tol · max(|a|, |b|)</code>.</p>
+<p>Las cotas están en Higham (2002), <em>Accuracy and Stability of Numerical Algorithms</em>, 2.ª ed., SIAM: la de la suma en la ec. 4.4 (p. 82), la de la suma compensada en la ec. 4.9 (p. 85), la ecuación de segundo grado en la sección 1.8 (p. 10) y la varianza en la 1.9 (pp. 11–12), que también advierte de que la fórmula ingenua puede salir negativa. La referencia clásica es Goldberg (1991), <em>What every computer scientist should know about floating-point arithmetic</em>, ACM Computing Surveys 23(1). La actualización de la varianza es de Welford (1962), <em>Note on a method for calculating corrected sums of squares and products</em>, Technometrics 4(3), pp. 419–420: la fórmula I da <code>Sₙ = Sₙ₋₁ + ((n − 1)/n)(xₙ − mₙ₋₁)²</code>, que es lo mismo que <code>e · (x − m)</code> del código, porque <code>xₙ − mₙ = ((n − 1)/n)(xₙ − mₙ₋₁)</code>.</p>
 
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">Tras <code>const a = [1,2,3]; const b = a; b.push(4);</code> ¿qué vale <code>a</code>?</p>
@@ -1404,6 +1404,7 @@ const catalogo = ["Cartagena", "Coveñas", "Santa Marta", "Riohacha", "Turbo"];
 const corregir = s => catalogo.map(c => [distancia(s, c, true).distancia, c]).sort((p, q) => p[0] - q[0])[0];
 console.log("'Cartajena' →", corregir("Cartajena"), "| 'Rioacha' →", corregir("Rioacha"));
 </textarea>
+<p>Esta técnica es la <b>programación dinámica</b> en su versión de arriba abajo. La otra versión llena la tabla con un bucle, de los casos pequeños a los grandes, y evita además la recursión. Más en Cormen, Leiserson, Rivest y Stein, <em>Introduction to Algorithms</em>, 4.ª ed., MIT Press, capítulo 14 (memorización, pp. 390–392; el problema 14-5, p. 409, plantea una distancia de edición más general, con costes distintos por operación).</p>
 <p>Memorizar solo es correcto si la función es <b>pura</b>: mismo argumento, mismo resultado. Y la memoria ocupa sitio: una caché que nunca se vacía es una fuga (Módulo 7).</p>
 
 <h3>Autoevaluación</h3>
@@ -1764,7 +1765,7 @@ const [c1, t1] = cronometrar(ijk), [c2, t2] = cronometrar(ikj);
 let dif = 0; for (let i = 0; i < n * n; i++) dif = Math.max(dif, Math.abs(c1[i] - c2[i]));
 console.log(`n = ${n}: ijk ${t1.toFixed(0)} ms, ikj ${t2.toFixed(0)} ms | diferencia máxima ${dif.toExponential(1)}`);
 </textarea>
-<p>Sumar por columnas hace exactamente las mismas operaciones y suele tardar varias veces más: el tiempo se va en esperar a la memoria. En el producto la ventaja de <code>ikj</code> es menor, depende del procesador y puede no verse si la matriz cabe entera en la caché; prueba con <code>n = 300</code> y con <code>n = 800</code>. Por eso se mide en lugar de suponer.</p>
+<p>Sumar por columnas hace exactamente las mismas operaciones y suele tardar varias veces más: el tiempo se va en esperar a la memoria. En el producto la ventaja de <code>ikj</code> es menor, depende del procesador y puede no verse si la matriz cabe entera en la caché; prueba con <code>n = 300</code> y con <code>n = 800</code>. Por eso se mide en lugar de suponer. Las formas de guardar una matriz se comparan en Cormen y otros, <em>Introduction to Algorithms</em>, 4.ª ed., sección 10.1.2.</p>
 
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">¿Qué devuelve <code>[3, 20, 100].sort()</code>?</p>
@@ -2036,7 +2037,7 @@ console.log("Unión:", [...new Set([...A, ...B])]);
 </table>
 
 <h3>6.8 Tablas hash para buscar vecinos: un índice espacial</h3>
-<p>Un <code>Map</code> es una <b>tabla hash</b>: convierte la clave en un número, ese número en una casilla, y va directo a ella. Por eso buscar, añadir y borrar cuestan en promedio lo mismo con cien elementos que con un millón, O(1), mientras que <code>arr.find</code> cuesta O(n).</p>
+<p>Un <code>Map</code> es una <b>tabla hash</b>: convierte la clave en un número, ese número en una casilla, y va directo a ella. Por eso buscar, añadir y borrar cuestan <strong>en promedio</strong> lo mismo con cien elementos que con un millón, O(1), mientras que <code>arr.find</code> cuesta O(n). El promedio tiene condiciones: que las claves se repartan bien entre las casillas y que la tabla crezca al llenarse. Con <code>α</code> elementos por casilla, una búsqueda cuesta <code>Θ(1 + α)</code>; si todas las claves cayeran en la misma, O(n) (Cormen y otros, <em>Introduction to Algorithms</em>, 4.ª ed., sección 11.2, pp. 277–281).</p>
 <p>Un uso muy rentable en oceanografía es el <b>emparejamiento espacial</b>: perfiles con pasadas de satélite, boyas con nodos de un modelo. Comparar todos con todos cuesta <code>n(n − 1)/2</code> distancias. La alternativa es una rejilla de celdas de lado <code>r</code>, el radio buscado. Dos puntos a menos de <code>r</code> están por fuerza en la misma celda o en una de las 8 contiguas. Con densidad uniforme <code>ρ = n/L²</code>, cada punto se compara con unos <code>9r²ρ</code> candidatos, así que</p>
 <p style="text-align:center"><code>coste con rejilla / coste directo ≈ 9 r² / L²</code></p>
 <textarea class="code" data-run>
@@ -3470,7 +3471,7 @@ console.table(casos.map(([caso, d, C]) => {
   return { caso, C, óptimo: op, "orden dado": a, "razón": +(a / op).toFixed(3), "cota 2−1/C": +(2 - 1 / C).toFixed(3), "largas primero": b, "razón ": +(b / op).toFixed(3), "cota 4/3−1/3C": +(4 / 3 - 1 / (3 * C)).toFixed(3) };
 }));
 </textarea>
-<p>En los dos primeros casos la razón coincide con la cota: son los peores posibles. Fuente: Graham (1969), <em>Bounds on multiprocessing timing anomalies</em>, SIAM Journal on Applied Mathematics 17(2): teorema 1 (p. 419) y teorema 2 (p. 421), este último para tareas sin dependencias entre sí.</p>
+<p>En los dos primeros casos la razón coincide con la cota: son los peores posibles. Fuente: Graham (1969), <em>Bounds on multiprocessing timing anomalies</em>, SIAM Journal on Applied Mathematics 17(2): teorema 1 (p. 419) y teorema 2 (p. 421), este último para tareas sin dependencias entre sí. La versión sencilla, con las mismas dos cotas inferiores de esta sección, es el problema 35-5 de Cormen y otros, <em>Introduction to Algorithms</em>, 4.ª ed..</p>
 
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">¿En qué orden se imprime? <code>setTimeout(()=>log("A"),0); Promise.resolve().then(()=>log("B")); log("C");</code></p>
@@ -3915,6 +3916,7 @@ const mejor = (...rangos) => publicadas.filter(v => rangos.every(r => cumple(v, 
 console.log("^1.4.2 y ^1.9.0 →", mejor("^1.4.2", "^1.9.0"), "| ^1.4.2 y ^2.0.0 →", mejor("^1.4.2", "^2.0.0"));
 console.log("Comparar versiones como texto falla:", "1.10.3" > "1.9.0");
 </textarea>
+<p>El recorrido de <code>ordenar</code> es el algoritmo clásico: cada módulo se anota <em>al terminar</em> de visitar sus dependencias, y encontrar uno todavía "abierto" equivale a haber hallado un ciclo. La demostración está en Cormen y otros, <em>Introduction to Algorithms</em>, 4.ª ed., sección 20.4 (pp. 573–576; lema 20.11 y teorema 20.12).</p>
 <p>Consecuencia para la <b>reproducibilidad</b>: con <code>^</code>, instalar hoy y dentro de un año da versiones distintas. El archivo <code>package-lock.json</code> fija las exactas, con una huella criptográfica de cada paquete. Súbelo a Git e instala con <code>npm ci</code>, que lo respeta al pie de la letra.</p>
 
 </section>
@@ -4944,7 +4946,9 @@ for (const conClave of [false, true]) {
 }
 console.log("Duplicados esperados sin clave: N·pV/(1−pV) =", Math.round(N * pVuelta / (1 - pVuelta)));
 </textarea>
-<p>La predicción sale de contar respuestas perdidas: cada petición que llega se guarda, y con probabilidad <code>pV</code> obliga a otra que también se guardará. El número de guardados por dato es geométrico, de media <code>1/(1 − pV)</code>. Las definiciones de método seguro e idempotente están en la <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2" target="_blank" rel="noopener">RFC 9110, sección 9.2</a>.</p>
+<p>La predicción sale de contar respuestas perdidas: cada petición que llega se guarda, y con probabilidad <code>pV</code> obliga a otra que también se guardará. El número de guardados por dato es geométrico, de media <code>1/(1 − pV)</code>.</p>
+<p>Un detalle que aquí no se nota y en un servidor real sí: "mirar si la clave existe y, si no, insertar" son <strong>dos pasos</strong>, y dos reintentos simultáneos pueden pasar ambos la comprobación. La solución es declarar la clave <code>UNIQUE</code> en la tabla y dejar que la base rechace la segunda inserción. Kleppmann (2017), <em>Designing Data-Intensive Applications</em>, O’Reilly, pp. 517–519, desarrolla este mismo esquema y explica por qué la clave tiene que nacer en el cliente: ni TCP ni la transacción de la base ven el recorrido completo.</p>
+<p> Las definiciones de método seguro e idempotente están en la <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2" target="_blank" rel="noopener">RFC 9110, sección 9.2</a>.</p>
 
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">Un usuario pide <code>GET /api/estaciones/E99</code> y esa estación no existe. ¿Qué código debe responder el servidor?</p>
@@ -5371,12 +5375,13 @@ app.get("/api/series.csv", async (req, res) => {
 });
 </textarea>
 
-<h3>17.12 ¿Cuántas peticiones aguanta? Colas y latencia</h3>
+<h3>17.12 ¿Cuántas peticiones aguanta? Colas y tiempo de respuesta</h3>
+<p>Conviene fijar los nombres. El <b>tiempo de respuesta</b> es lo que percibe el cliente: espera en la cola, más servicio, más red. En rigor, la <b>latencia</b> es solo la parte de espera, aunque a menudo se usan como sinónimos (Kleppmann (2017), p. 14). Aquí <code>W</code> es espera más servicio, sin la red.</p>
 <p>Un proceso de Node atiende el trabajo de CPU de una petición a la vez, así que es una <b>cola con un solo servidor</b>. Dos resultados clásicos ayudan a dimensionarlo.</p>
 <p><b>Ley de Little</b>: en régimen estable, el número medio de peticiones dentro del sistema es <code>L = λ·W</code>, con <code>λ</code> llegadas por segundo y <code>W</code> el tiempo medio de estancia. Vale para cualquier distribución.</p>
 <p><b>Cola M/M/1</b>: si las llegadas son al azar (Poisson) y el servicio es exponencial de media <code>1/μ</code>, el balance entre estados da una probabilidad <code>(1 − ρ)ρⁿ</code> de tener <code>n</code> peticiones, con ocupación <code>ρ = λ/μ</code>. Sumando, <code>L = ρ/(1 − ρ)</code>, y por Little:</p>
 <p style="text-align:center"><code>W = 1/(μ − λ) = (1/μ) / (1 − ρ)</code></p>
-<p>Al 50 % de ocupación se tarda el doble que en vacío; al 90 %, diez veces; al 100 % la cola crece sin límite. <strong>La latencia no sube en proporción a la carga: explota cerca del final.</strong></p>
+<p>Al 50 % de ocupación se tarda el doble que en vacío; al 90 %, diez veces; al 100 % la cola crece sin límite. <strong>El tiempo de respuesta no sube en proporción a la carga: explota cerca del final.</strong></p>
 <textarea class="code" data-run data-sandbox>
 let s = 99; const azar = () => (s = (s * 48271) % 2147483647) / 2147483647, expo = tasa => -Math.log(1 - azar()) / tasa;
 const mu = 100;                                              // el servidor atiende 100 peticiones/s (10 ms cada una)
@@ -5397,9 +5402,9 @@ for (const r of rho) {
 }
 console.table(filas);
 graficar(sandbox, [{ x: rho, y: filas.map(f => f["W sim. (ms)"]), etiqueta: "media" }, { x: rho, y: filas.map(f => f["p95 sim."]), etiqueta: "percentil 95" }],
-  { titulo: "La latencia explota al acercarse a la saturación", xlabel: "ocupación ρ", ylabel: "ms" });
+  { titulo: "El tiempo de respuesta explota al acercarse a la saturación", xlabel: "ocupación ρ", ylabel: "ms" });
 </textarea>
-<p>Con <code>ρ = 0.95</code> la simulación se aparta más de la teoría: cerca de la saturación las colas tardan mucho en deshacerse y harían falta más peticiones para promediar bien. Consecuencias: deja holgura (por debajo del 70 % de ocupación); informa el <b>percentil 95</b> y no solo la media, porque uno de cada veinte usuarios espera el triple; y pon un límite de peticiones por cliente, que responda <code>429 Too Many Requests</code>, antes de que la cola se dispare. La demostración original de la ley es de Little (1961), <em>A proof for the queuing formula L = λW</em>, Operations Research 9(3).</p>
+<p>Con <code>ρ = 0.95</code> la simulación se aparta más de la teoría: cerca de la saturación las colas tardan mucho en deshacerse y harían falta más peticiones para promediar bien. Consecuencias: deja holgura (por debajo del 70 % de ocupación); informa el <b>percentil 95</b> y no solo la media, porque uno de cada veinte usuarios espera el triple o más; y pon un límite de peticiones por cliente, que responda <code>429 Too Many Requests</code>, antes de que la cola se dispare. La demostración original de la ley es de Little (1961), <em>A proof for the queuing formula L = λW</em>, Operations Research 9(3).</p>
 
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">Un middleware no llama a <code>next()</code> ni envía respuesta. ¿Qué pasa?</p>
@@ -5681,8 +5686,8 @@ app.listen(3000, () => console.log("API con SQLite en http://localhost:3000"));
 <p>En proyectos grandes se suelen usar un <b>ORM</b> o un <em>query builder</em> (Prisma, Drizzle, Sequelize, Knex): permiten trabajar con la base de datos desde objetos de JavaScript y gestionar los cambios de esquema (<em>migraciones</em>). Aprende primero SQL: un ORM no te exime de entender lo que ocurre debajo.</p>
 
 <h3>18.7 Índices: por qué una consulta tarda 1 ms o 10 s</h3>
-<p>Sin ayuda, <code>WHERE fecha &gt;= …</code> obliga a leer la tabla entera: O(n). Un <b>índice</b> es una copia ordenada de una o varias columnas que apunta a las filas. Se guarda como <b>árbol B</b>: cada nodo ocupa una página de disco y tiene cientos de hijos. Con <code>m</code> hijos por nodo, la altura es <code>log_m(n)</code>: para mil millones de filas y <code>m = 200</code> bastan 4 niveles.</p>
-<p>En un <b>índice compuesto</b> el orden de las columnas es decisivo, igual que en una guía ordenada por apellido y luego nombre. <code>(estacion_id, fecha)</code> sirve para "estación E01 entre dos fechas", que es un tramo contiguo. No sirve para buscar solo por fecha, que queda dispersa entre las estaciones. Regla: primero las columnas con <code>=</code>, al final la del rango.</p>
+<p>Sin ayuda, <code>WHERE fecha &gt;= …</code> obliga a leer la tabla entera: O(n). Un <b>índice</b> es una copia ordenada de una o varias columnas que apunta a las filas. Se guarda como <b>árbol B</b>: cada nodo ocupa una página de disco y tiene cientos de hijos. Con <code>m</code> hijos por nodo, el número de niveles es <code>log_m(n)</code>, redondeado hacia arriba: para mil millones de filas y <code>m = 200</code> bastan 4 con los nodos llenos. Pero al insertar, los nodos llenos se parten en dos mitades, así que solo está garantizado que tengan al menos <code>t = m/2</code> hijos. En ese peor caso la altura cumple <code>h ≤ log_t((n + 1)/2)</code> y salen 5 niveles: sigue siendo muy poco (Cormen y otros, <em>Introduction to Algorithms</em>, 4.ª ed., teorema 18.1).</p>
+<p>En un <b>índice compuesto</b> el orden de las columnas es decisivo, igual que en una guía telefónica ordenada por apellido y luego nombre, que no sirve para buscar por nombre. <code>(estacion_id, fecha)</code> sirve para "estación E01 entre dos fechas", que es un tramo contiguo. No sirve para buscar solo por fecha, que queda dispersa entre las estaciones. Regla: primero las columnas con <code>=</code>, al final la del rango.</p>
 <textarea class="code" data-run>
 // Un índice, visto como arreglo ordenado con búsqueda binaria
 const nEst = 50, porEst = 4000, tabla = [];
@@ -5701,7 +5706,9 @@ function porFechaYEst(idx) { let n = 0; for (let k = primero(idx, f => f.t >= t1
 
 const planes = [["recorrer la tabla", recorrerTodo], ["índice (t, est)", porFechaYEst, indice("t", "est")], ["índice (est, t)", porEstYFecha, indice("est", "t")]];
 console.table(planes.map(([plan, f, idx]) => { lecturas = 0; const filas = f(idx); return { plan, filas, "filas leídas": lecturas }; }));
-console.log("Altura de un árbol B con 200 hijos por nodo y 1e9 filas:", Math.ceil(Math.log(1e9) / Math.log(200)));
+const n = 1e9, m = 200;
+console.log("Niveles de un árbol B con 1e9 filas y hasta 200 hijos: nodos llenos", Math.ceil(Math.log(n) / Math.log(m)),
+  "| medio llenos, como mucho", 1 + Math.floor(Math.log((n + 1) / 2) / Math.log(m / 2)));
 </textarea>
 <p>En una base real no hay que adivinar: se le pregunta qué plan va a seguir. <code>SCAN</code> es recorrer todo; <code>SEARCH … USING INDEX</code>, usar el índice.</p>
 <textarea class="code" data-lang="sql">
@@ -5714,10 +5721,10 @@ CREATE INDEX idx_est_fecha ON mediciones (estacion_id, fecha);
 -- la misma consulta ahora:
 -- SEARCH mediciones USING INDEX idx_est_fecha (estacion_id=? AND fecha>? AND fecha<?)
 </textarea>
-<p>No es gratis: cada índice ocupa espacio y hay que actualizarlo en cada <code>INSERT</code>. Crea los que tus consultas usan, no uno por columna. Y una función sobre la columna, como <code>WHERE substr(fecha, 1, 4) = '2025'</code>, impide usar el índice para esa columna: escríbelo como un rango.</p>
+<p>No es gratis: cada índice ocupa espacio y hay que actualizarlo en cada <code>INSERT</code>. Crea los que tus consultas usan, no uno por columna. Y una función sobre la columna, como <code>WHERE substr(fecha, 1, 4) = '2025'</code>, impide usar el índice para esa columna: escríbelo como un rango. Sobre árboles B e índices compuestos: Kleppmann (2017), pp. 79–87, que cifra en tres o cuatro niveles lo habitual (p. 81).</p>
 
 <h3>18.8 Transacciones: cuando dos escriben a la vez</h3>
-<p>Una <b>transacción</b> agrupa varias operaciones con cuatro garantías, <b>ACID</b>: <em>atomicidad</em> (todo o nada), <em>consistencia</em> (se respetan las restricciones), <em>aislamiento</em> (las simultáneas no se estorban) y <em>durabilidad</em> (lo confirmado sobrevive a un corte de luz).</p>
+<p>Una <b>transacción</b> agrupa varias operaciones con cuatro garantías, <b>ACID</b>: <em>atomicidad</em> (todo o nada), <em>consistencia</em> (los datos cumplen siempre sus reglas), <em>aislamiento</em> (las simultáneas no se estorban) y <em>durabilidad</em> (lo confirmado sobrevive a un corte de luz). La consistencia es distinta de las otras tres: la base comprueba las reglas que le declares (<code>UNIQUE</code>, <code>CHECK</code>, claves foráneas), pero que los datos tengan sentido es responsabilidad de <strong>tu aplicación</strong> (Kleppmann (2017), p. 225).</p>
 <p>La que más errores causa es el aislamiento. En el patrón <b>leer → calcular → escribir</b>, si dos clientes leen el mismo valor, el segundo en escribir borra el trabajo del primero: es la <b>actualización perdida</b>. No aparece en tus pruebas, sino con usuarios de verdad. Hay tres remedios:</p>
 <ul>
 <li><b>Que calcule la base</b>: <code>UPDATE t SET n = n + 1</code> es una sola operación.</li>
@@ -5746,6 +5753,7 @@ console.table([
 ]);
 </textarea>
 <p>Aunque JavaScript tenga un solo hilo, la carrera existe: entre los dos <code>await</code> se cuelan los demás clientes. El bloqueo optimista nunca pierde datos, pero repite trabajo cuando hay mucha competencia por la misma fila; ahí conviene que calcule la base. La trampa llega a sitios inesperados: <code>total += await f()</code> lee <code>total</code> <em>antes</em> de esperar, así que tiene la misma carrera; por eso el contador de intentos del ejemplo primero espera y después suma.</p>
+<p>Dos límites del bloqueo optimista. En algunas bases, el <code>WHERE version = ?</code> puede leer una copia antigua de la fila y no proteger: compruébalo en la documentación de la tuya. Y solo vigila <em>una</em> fila. Si dos transacciones leen lo mismo y escriben en filas distintas, cada una es correcta y el conjunto no: por ejemplo, dos técnicos que retiran a la vez las dos últimas boyas porque cada uno vio que quedaba otra. Se llama <b>sesgo de escritura</b> (<em>write skew</em>), y para eso hace falta la transacción serializable (Kleppmann (2017), pp. 242–252).</p>
 
 <h3>Autoevaluación</h3>
 <div class="quiz"><p class="q">¿Qué columna de <code>mediciones</code> es la clave foránea?</p>
