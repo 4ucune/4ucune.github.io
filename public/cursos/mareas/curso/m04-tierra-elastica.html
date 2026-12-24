@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · Tierra elástica, carga y autoatracción · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">04 · Tierra elástica, carga y autoatracción</div>
+<ol>
+<li><a href="#love">La marea terrestre y los números de Love</a></li>
+<li><a href="#nucleo">La resonancia del núcleo líquido</a></li>
+<li><a href="#carga">La marea como carga</a></li>
+<li><a href="#green">Funciones de Green</a></li>
+<li><a href="#escalar">La aproximación escalar</a></li>
+<li><a href="#codigo">Calcular la SAL</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 04</span><h1 id="intro">Tierra elástica, carga y autoatracción</h1></div>
+<p class="lead">El fondo del mar también sube y baja. Bajo la Luna, la Tierra sólida se eleva hasta unos 20 cm, y el peso de la marea la hunde algunos centímetros más. Un mareógrafo está apoyado en ese suelo, así que <strong class="c">mide el agua respecto de una referencia que se mueve</strong>. Este módulo corrige el potencial de los módulos 02 y 03 y deja listo el forzamiento que usan los modelos globales.</p>
+
+<h2 id="love">La marea terrestre y los números de Love</h2>
+
+<p>Los modos libres más lentos de la Tierra sólida tienen períodos menores de una hora. Frente a una marea de 12 o 24 horas, la Tierra responde casi sin inercia: adopta en cada instante la forma de equilibrio elástico (Agnew, 2015, p. 160). Para una Tierra esférica, sin rotación, elástica e isótropa, un potencial de grado \(n\), \(W_n\), produce en la superficie:</p>
+
+$$\underbrace{h_n\frac{W_n}g}_{\text{elevación del suelo}},\qquad \underbrace{l_n\nabla_1\frac{W_n}g}_{\text{desplazamiento horizontal}},\qquad \underbrace{k_nW_n}_{\text{potencial de la masa desplazada}} .$$
+
+<p>Los factores \(h_n\), \(k_n\) y \(l_n\) son los <strong>números de Love</strong>. Los dos primeros los introdujo Love (1909). Para el modelo de Tierra PREM, \(h_2\) = 0,6032, \(k_2\) = 0,2980 y \(l_2\) = 0,0839 (Agnew, 2015, p. 160).</p>
+
+<h3>Deducción 1: el factor 1 + k − h</h3>
+
+<p>La superficie de equilibrio del océano es una equipotencial. El potencial total es el del astro más el de la Tierra deformada, \((1+k_2)W_2\). Medida desde el centro de la Tierra, la superficie se eleva \((1+k_2)W_2/g\). El fondo se eleva \(h_2W_2/g\). Un mareógrafo mide la diferencia:</p>
+
+$$\boxed{\;\bar\eta_{\text{ef}}=(1+k_2-h_2)\,\frac{W_2}g=\gamma_2\,\bar\eta,\qquad \gamma_2\simeq0{,}69\;}$$
+
+<p>La Tierra elástica quita un 31 % a la marea de equilibrio. Un satélite altímetro, que mide respecto del centro de la Tierra, ve en cambio la suma de la marea oceánica y la terrestre.</p>
+
+<h3>Deducción 2: gravímetros e inclinómetros</h3>
+
+<p>La componente vertical se obtiene del potencial exterior \(W_n(r/a)^n+k_nW_n(a/r)^{n+1}\). Al derivar respecto de \(r\) en \(r=a\) y sumar el cambio de la gravedad \(g\propto r^{-2}\) por la elevación del instrumento, \(2h_nW_n/a\), el cambio respecto de una Tierra rígida, \(nW_n/a\), es</p>
+
+$$\delta_n=1+\frac{2h_n}n-\frac{n+1}nk_n .$$
+
+<p>Con \(n=2\), \(\delta_2=1+h_2-\frac32k_2\) = 1,156. La inclinación del suelo respecto de la vertical se multiplica por el mismo \(\gamma_2\). Con las dos medidas se despejan \(h_2\) y \(k_2\), que miden la rigidez media de la Tierra.</p>
+
+<h2 id="nucleo">La resonancia del núcleo líquido</h2>
+
+<p>El núcleo fluido puede girar alrededor de un eje un poco distinto del eje del manto. Ese modo libre tiene un período casi diurno visto desde la Tierra, y los números de Love de la banda diurna dependen de la frecuencia. Ray (2017, ecs. 2-3), con datos de Mathews y colaboradores, da</p>
+
+$$\begin{aligned}k_2(\sigma)&amp;=0{,}2962-1{,}271\times10^{-3}\,\frac{\sigma-\sigma_{O1}}{\sigma_1-\sigma},\\ h_2(\sigma)&amp;=0{,}5994-2{,}532\times10^{-3}\,\frac{\sigma-\sigma_{O1}}{\sigma_1-\sigma},\end{aligned}$$
+
+<p>con \(\sigma_1\) = 15,07608° por hora. K1 está a solo 0,035° por hora. El factor \(\gamma_2\) sube de 0,697 en O1 a 0,708 en P1 y 0,737 en K1.</p>
+
+<p>Tiene una consecuencia práctica. En el potencial, P1/K1 = 0,331. En el océano debe ser \(0{,}331\times0{,}708/0{,}737=0{,}318\), y eso muestran 110 registradores de presión en el fondo (Ray, 2017). Los programas que infieren P1 a partir de K1 con 0,331 se equivocan en un 4 % (módulo 06).</p>
+
+<p>Mueve la frecuencia propia y verás por qué K1, P1 y ψ1 la delatan mientras O1 apenas la nota. Con intensidad cero, la Tierra sería un cuerpo elástico sin núcleo resonante.</p>
+
+<div class="demo" id="d1"><div class="t">La resonancia del núcleo en el factor de la marea</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>frecuencia propia (°/h) <input type="range" id="d1-s" min="15.05" max="15.12" step="0.00008" value="15.07608"> <span id="d1-s-v"></span></label>
+<label>intensidad (1 = observada) <input type="range" id="d1-q" min="0" max="2" step="0.05" value="1"> <span id="d1-q-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="carga">La marea como carga</h2>
+
+<p>La propia marea del océano actúa de tres maneras: su masa atrae al agua, su peso hunde el fondo y la Tierra deformada cambia la gravedad. En conjunto se llaman <strong>autoatracción y carga</strong> (SAL, por sus siglas en inglés).</p>
+
+<h3>Deducción 3: la SAL en armónicos esféricos</h3>
+
+<p>Sea \(\zeta(\varphi,\lambda)\) la marea medida desde el fondo, con \(\zeta=0\) en tierra. Una capa de masa \(\rho_w\zeta\) produce en la superficie el potencial</p>
+
+$$U=G\rho_wa^2\int\frac{\zeta'}{d}\,d\Omega',\qquad d=2a\operatorname{sen}\frac\psi2 .$$
+
+<p><strong>Paso 1.</strong> La función generatriz con \(x=1\) da \(\frac1d=\frac1a\sum_nP_n(\cos\psi)\).</p>
+
+<p><strong>Paso 2.</strong> La fórmula de reproducción de los armónicos esféricos es \(\int P_n(\cos\psi)\,\zeta'\,d\Omega'=\frac{4\pi}{2n+1}\zeta_n\), con \(\zeta_n\) la parte de grado \(n\) de \(\zeta\).</p>
+
+<p><strong>Paso 3.</strong> Con \(g=\frac43\pi G\rho_ea\), y \(\rho_e\) la densidad media de la Tierra,</p>
+
+$$\frac{U_n}g=\alpha_n\zeta_n,\qquad \alpha_n=\frac3{2n+1}\,\frac{\rho_w}{\rho_e}.$$
+
+<p><strong>Paso 4.</strong> El peso de la capa deforma la Tierra. La respuesta se define con los <strong>números de Love de carga</strong>: suelo, \(h_n'U_n/g\); potencial, \(k_n'U_n\). Como en la deducción 1, el efecto sobre el nivel relativo al fondo es \(1+k_n'-h_n'\):</p>
+
+$$\boxed{\;\zeta_{\text{SAL}}=\sum_n(1+k_n'-h_n')\,\alpha_n\,\zeta_n\;}$$
+
+<p>Es la expresión de Hendershott (1972) y Ray (1998, ec. 8). El signo de \(h_n'\) es negativo: la carga hunde el suelo, y eso aumenta el nivel relativo.</p>
+
+<h3>Deducción 4: el forzamiento de las ecuaciones de marea</h3>
+
+<p>La fuerza horizontal es el gradiente del potencial total menos el de la presión. Con \(\zeta\) relativa al fondo, los términos se agrupan así (Ray, 1998, ec. 6):</p>
+
+$$\boxed{\;\frac{\partial\mathbf u}{\partial t}+f\,\hat{\mathbf k}\times\mathbf u=-g\nabla\big(\zeta-\gamma_2\bar\eta-\zeta_{\text{SAL}}\big)-\mathbf F\;}$$
+
+<p>La ecuación deja de ser diferencial. Como \(\zeta_{\text{SAL}}\) en un punto depende de la marea en todo el océano, es <strong>integrodiferencial</strong>. Se resuelve iterando: se calcula una marea, se halla su SAL y se repite. Los cambios no son menores: modifican las amplitudes calculadas un 10 % o más y las fases hasta 30° (Ray, 1998, p. 181).</p>
+
+<h3>Deducción 5: efecto sobre las frecuencias propias</h3>
+
+<p>En un océano de profundidad constante \(D\) sobre una Tierra sin rotación, cada armónico oscila por separado. La presión efectiva es \(g\zeta_n[1-\alpha_n(1+k_n'-h_n')]\), así que</p>
+
+$$\sigma_n^2=\frac{n(n+1)gD}{a^2}\,\big[1-\alpha_n(1+k_n'-h_n')\big].$$
+
+<p>El océano se comporta como si fuera menos profundo. Para \(n\) = 2, la frecuencia baja a 0,904 veces la original (Hendershott, 1972, tabla 1). Una resonancia cambia de lugar un 10 %, y por eso la SAL importa más de lo que sugiere su tamaño.</p>
+
+<h2 id="green">Funciones de Green</h2>
+
+<p>Sumar armónicos no es práctico cerca de la costa. La alternativa es la respuesta a una carga puntual (Farrell, 1972). Para una masa de 1 kg, \(U_n/g=\frac a{M_t}P_n(\cos\psi)\) en todos los grados, y la elevación del suelo es</p>
+
+$$G_z(\psi)=\frac a{M_t}\sum_{n=0}^\infty h_n'P_n(\cos\psi).$$
+
+<p>La serie converge muy despacio, porque \(h_n'\) tiende a una constante \(h_\infty'\) (Farrell da −5,005). La <strong>transformación de Kummer</strong> separa el límite, que se suma de forma exacta con la función generatriz:</p>
+
+$$\boxed{\;G_z(\psi)=\frac{a\,h_\infty'}{2M_t\operatorname{sen}\frac\psi2}+\frac a{M_t}\sum_{n=0}^N(h_n'-h_\infty')P_n(\cos\psi)\;}$$
+
+<p>El primer término es la solución de Boussinesq para un semiespacio elástico: cerca de la carga el hundimiento va como el inverso de la distancia. El segundo solo necesita términos hasta que \(h_n'\) alcanza su límite. El hundimiento en un punto es la suma de \(\rho_w\zeta\,G_z\) sobre todo el océano. En la práctica se integra con una malla que se refina hacia la estación (Agnew, 1997).</p>
+
+<h2 id="escalar">La aproximación escalar</h2>
+
+<p>Accad y Pekeris (1978) propusieron sustituir la suma por \(\zeta_{\text{SAL}}\simeq\beta\zeta\), con \(\beta\) = 0,085. En la ecuación de movimiento, eso equivale a cambiar \(g\) por \((1-\beta)g\), y cuesta muy poco.</p>
+
+<p>¿Cuándo es válida? Si \(\zeta\) tuviera un solo grado, sería exacta, con \(\beta_n=(1+k_n'-h_n')\alpha_n\). Pero \(\beta_n\) baja de 0,19 en \(n\) = 2 a 0,02 en \(n\) = 56. Una marea de cuenca, con escalas grandes, pide un \(\beta\) mayor que una marea de plataforma. Ray (1998, tabla 2) lo midió: el mejor valor para M2 es 0,080 en todo el océano y 0,119 a más de 1000 km de la costa. Con 0,085, el error en medio del Pacífico pasa de 25 mm, el 30 % de la SAL. Su conclusión es que ningún valor se puede recomendar en general.</p>
+
+<p>Los modelos actuales hacen la suma completa. Arbic et al. (2004) la incluyen con un esquema iterativo convergente, y Barton et al. (2022) la calculan mientras avanza el modelo, y la precisión mejora.</p>
+
+<h2 id="codigo">Calcular la SAL</h2>
+
+<p>El programa usa la tabla A2 de Farrell (1972) y una marea idealizada: una onda que rodea un punto anfidrómico en un océano rectangular, con costas.</p>
+
+<div class="py" data-titulo="Números de Love de carga y factor β por grado"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.interpolate import interp1d
+
+# Farrell (1972, tabla A2), modelo Gutenberg-Bullen: n, -h', -n·k'
+F = np.array([[1,.290,0],[2,1.001,.615],[3,1.052,.585],[4,1.053,.528],[5,1.088,.516],[6,1.147,.535],[8,1.291,.604],
+  [10,1.433,.682],[18,1.893,.952],[32,2.379,1.240],[56,2.753,1.402],[100,3.058,1.461],[180,3.474,1.591],[325,4.107,1.928],
+  [550,4.629,2.249],[1000,4.906,2.431],[1800,4.953,2.465],[3000,4.954,2.468],[10000,4.956,2.469]])
+_h = interp1d(np.log(F[:,0]), -F[:,1]); _k = interp1d(np.log(F[:,0]), -F[:,2])
+def love(n):
+    n = np.asarray(n, float); m = np.maximum(n, 1)
+    return np.where(n == 0, 0, _h(np.log(m))), np.where(n == 0, 0, _k(np.log(m))/m)      # h', k'
+rho_w, rho_e = 1035., 5518.
+def beta(n):
+    h, k = love(n); return (1 + k - h)*3/(2*np.asarray(n)+1)*rho_w/rho_e
+print("grado    alfa_n    beta_n   razón de frecuencias propias")
+for n in (1, 2, 3, 5, 10, 18, 56, 180):
+    print(f"{n:4d}   {3/(2*n+1)*rho_w/rho_e:8.4f}  {float(beta(n)):8.4f}   {np.sqrt(1-float(beta(n))):.3f}")
+print("Hendershott (1972, tabla 1) da 0,904 para n = 2 y 0,925 para n = 3")</textarea></div>
+
+<div class="py" data-titulo="SAL completa frente a la aproximación escalar"><textarea>Nmax = 60
+x, w = np.polynomial.legendre.leggauss(120)                 # sen(latitud) y pesos de Gauss
+lon = np.arange(0, 360, 1.5); L = np.radians(lon); lat = np.degrees(np.arcsin(x))
+
+def legendre(m, x, N):
+    """Funciones de Legendre asociadas con norma 1 en la esfera, por recurrencia: matriz (n-m, latitud)."""
+    P = np.zeros((N-m+1, x.size)); p = np.full(x.size, np.sqrt(1/(4*np.pi)))
+    for k in range(1, m+1): p = -p*np.sqrt((2*k+1)/(2*k))*np.sqrt(1-x**2)
+    P[0] = p
+    if N &gt; m: P[1] = np.sqrt(2*m+3)*x*p
+    for n in range(m+2, N+1):
+        a = np.sqrt((4*n*n-1)/(n*n-m*m)); b = np.sqrt(((n-1)**2-m*m)/(4*(n-1)**2-1))
+        P[n-m] = a*(x*P[n-m-1] - b*P[n-m-2])
+    return P
+Pm = [legendre(m, x, Nmax) for m in range(Nmax+1)]
+
+def filtro(z, fac):
+    """Multiplica cada grado n del campo complejo z por fac[n]."""
+    Fz = np.fft.fft(z, axis=1)*(2*np.pi/L.size); out = np.zeros_like(Fz)
+    for m in range(-Nmax, Nmax+1):
+        P = Pm[abs(m)]; c = P@(w*Fz[:, m])
+        out[:, m] = (fac[abs(m):]*c)@P
+    return np.fft.ifft(out, axis=1)*L.size
+
+LO, LA = np.meshgrid(lon, lat)
+oc = (LO &gt; 130) &amp; (LO &lt; 280) &amp; (abs(LA) &lt; 60)                # océano rectangular del tamaño del Pacífico
+# dos ondas estacionarias en cuadratura: gira alrededor de un punto anfidrómico
+X, Y = (LO-205)/75, LA/60
+z = np.where(oc, 0.6*(np.sin(np.pi*X/2) + 1j*np.sin(np.pi*Y/2)) + 0.4*np.cos(np.pi*X)*np.exp(1j*1.0), 0)
+z = z.astype(complex)
+costa = oc &amp; ((abs(X) &gt; 0.9) | (abs(Y) &gt; 0.9)); z[costa] *= 1.8          # amplificación junto a la costa
+sal = filtro(z, beta(np.arange(Nmax+1)))
+def mejor(mask):
+    W = np.repeat(w[:, None], lon.size, 1)[mask]
+    b = np.sum(W*sal[mask]*np.conj(z[mask]))/np.sum(W*abs(z[mask])**2)
+    coh = abs(np.sum(W*sal[mask]*np.conj(z[mask])))**2/np.sum(W*abs(z[mask])**2)/np.sum(W*abs(sal[mask])**2)
+    return b.real, coh
+for nom, mk in (("todo el océano", oc), ("lejos de la costa", oc &amp; ~costa), ("junto a la costa", costa)):
+    print(f"{nom:18s}: beta óptimo {mejor(mk)[0]:.3f}, coherencia {mejor(mk)[1]:.2f}")
+e = abs(sal - 0.085*z)
+print(f"SAL máxima en el océano {1e3*abs(sal[oc]).max():.0f} mm; error con beta = 0,085: medio {1e3*e[oc].mean():.0f} mm, máximo {1e3*e[oc].max():.0f} mm")
+fig, ax = plt.subplots(1, 3, figsize=(9.5, 2.8), sharey=True)
+for a, c, t in zip(ax, (abs(z), 1e3*abs(sal), 1e3*e), ("marea (m)", "SAL (mm)", "error escalar (mm)")):
+    m = a.contourf(lon, lat, c, 15); plt.colorbar(m, ax=a); a.set_title(t, fontsize=9); a.set_xlim(110, 300)
+plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="Función de Green vertical con la transformación de Kummer"><textarea>a_t, M_t, hinf = 6.371e6, 5.973e24, -5.005
+n = np.arange(0, 10001); hn = love(n)[0]
+def Gz(psi, N=10000):
+    c = np.cos(psi); p0, p1 = 1.0, c; s = (hn[0]-hinf) + (hn[1]-hinf)*c
+    for k in range(2, N+1):
+        p0, p1 = p1, ((2*k-1)*c*p1 - (k-1)*p0)/k; s += (hn[k]-hinf)*p1
+    return a_t/M_t*(hinf/(2*np.sin(psi/2)) + s)
+print("distancia (°)   G·a·ψ·1e12 (m/kg)   Farrell (tabla A3)   fracción de Boussinesq")
+for g, fa in ((0.01, -32.75), (0.1, -25.41), (1.0, -13.01), (10.0, -3.640), (60.0, 2.083)):
+    psi = np.radians(g); v = Gz(psi)
+    print(f"{g:8.2f}      {v*a_t*psi*1e12:10.2f}         {fa:10.2f}          {v/(a_t/M_t*hinf/(2*np.sin(psi/2))):.3f}")
+print("Un cuadrado de océano de 100 km con 1 m de agua, a 1°:", round(Gz(np.radians(1.0))*1035*1e10*1e3, 2), "mm")</textarea></div>
+
+<div class="py" data-titulo="Resonancia del núcleo y razón P1/K1"><textarea>sO, s1 = 13.94304, 15.07608
+def gamma(s):
+    q = (s - sO)/(s1 - s)
+    return 1 + (0.2962 - 1.271e-3*q) - (0.5994 - 2.532e-3*q)
+for k, s in dict(Q1=13.39866, O1=13.94304, P1=14.95893, K1=15.04107, J1=15.58544).items():
+    print(f"{k}: 1+k-h = {gamma(s):.4f}")
+print(f"P1/K1: potencial {12.200/36.871:.4f}; océano esperado {12.200/36.871*gamma(14.95893)/gamma(15.04107):.4f}")</textarea></div>
+
+<p>En el caso idealizado se repite lo que halló Ray con la marea real: el \(\beta\) óptimo es mayor lejos de la costa, y ningún valor sirve en todas partes.</p>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿Por qué la marea que mide un mareógrafo se reduce al 69 % de la de equilibrio en una Tierra elástica?</div>
+<button data-fb="La compresibilidad no interviene.">Porque el agua se comprime</button>
+<button data-ok data-fb="Correcto: el suelo sube \(h\) y el potencial aumenta \(k\); queda \(1+k-h\).">Porque el suelo sube con la misma fuerza</button>
+<button data-fb="El factor es estático.">Porque la fricción frena la marea</button>
+</div>
+
+<div class="quiz"><div class="q">Un satélite mide 50 cm de marea total. ¿Qué hay que quitar para obtener la marea del mareógrafo?</div>
+<button data-ok data-fb="Correcto: son los movimientos del fondo.">La marea terrestre y la carga oceánica</button>
+<button data-fb="Falta el hundimiento por el peso del agua.">Solo la marea terrestre</button>
+<button data-fb="Es una fuerza, no un movimiento de la referencia.">La autoatracción</button>
+</div>
+
+<div class="quiz"><div class="q">¿Por qué \(\beta\) no puede ser una constante universal?</div>
+<button data-ok data-fb="Correcto. Depende de la escala espacial de la marea.">Porque el factor \((1+k_n'-h_n')\alpha_n\) depende del grado</button>
+<button data-fb="Cambia menos de un 5 %.">Porque la densidad del agua varía</button>
+<button data-fb="La rotación influye poco en los números de carga.">Porque la Tierra rota</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Solo marea de cuenca</span>
+<p>Quita la amplificación costera del segundo bloque. ¿Cómo cambian el β óptimo y la coherencia?</p>
+<details><summary>Ver solución</summary>
+<p>Al comentar <code>z[costa] *= 1.8</code>, la marea queda dominada por grados bajos. El \(\beta\) óptimo de todo el océano sube de 0,152 a 0,172 y la coherencia, de 0,90 a 0,96. La costa añade grados altos, con factores pequeños, que bajan el valor medio.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · ¿Cuántos grados?</span>
+<p>Repite el cálculo de la SAL con Nmax = 10, 20 y 60 y compara. ¿Qué dice sobre los modelos regionales?</p>
+<details><summary>Ver solución</summary>
+<p>Respecto al cálculo con 60 grados, con 10 la diferencia media es de 8 mm, y de 22 junto a la costa, donde la marea cambia de golpe a cero. Con 20 baja a 4 y 9 mm, con máximos de 34; con 40, a 1 y 2 mm. La SAL es suave aunque la marea no lo sea, por el factor \(1/(2n+1)\). Un modelo regional puede tomarla de un modelo global sin calcularla de nuevo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · La carga en Buenaventura</span>
+<p>Estima el hundimiento en la costa que causa una franja de plataforma de 100 × 200 km con 1,5 m de marea, centrada a 0,5°.</p>
+<details><summary>Ver solución</summary>
+<p>Con <code>Gz(np.radians(0.5))*1035*1.5*2e10*1e3</code> se obtienen −8 mm. Es una fuente única; el océano profundo aporta otro tanto o más, porque la función de Green decae despacio y el área crece. Para GPS y altimetría costera no es despreciable.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Números de Love de una Tierra fluida</span>
+<p>Una esfera homogénea y fluida responde a \(W_n\) hasta que su superficie es equipotencial. Halla \(h_n\) y \(k_n\).</p>
+<details><summary>Ver solución</summary>
+<p>El potencial en la superficie deformada es \((1+k_n)W_n-g\,(h_nW_n/g)=\) cte, así que \(h_n=1+k_n\). La deformación \(h_nW_n/g\) es una capa de densidad \(\rho_e\), y su potencial, por la deducción 3, es \(\frac3{2n+1}h_nW_n\). Entonces \(k_n=\frac3{2n+1}h_n\) y \(h_n=\frac{2n+1}{2(n-1)}\), \(k_n=\frac3{2(n-1)}\). Para \(n=2\), \(h=5/2\), \(k=3/2\), y \(1+k-h=0\): sobre una Tierra fluida no habría marea oceánica visible. Que \(\gamma_2\) sea 0,69 muestra que la Tierra es bastante rígida.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · La marea permanente</span>
+<p>El promedio temporal de \(W_2\) no es cero. Con los resultados del módulo 03, estima la marea de equilibrio permanente en el ecuador y en el polo, para una Tierra rígida.</p>
+<details><summary>Ver solución</summary>
+<p>\(\langle3\operatorname{sen}^2\delta-1\rangle=\frac32\operatorname{sen}^2I-1\simeq-0{,}763\). La altura es \(\frac14(\mathcal H_L+\mathcal H_S)(3\operatorname{sen}^2\varphi-1)(-0{,}763)\). Con \(\mathcal H_L+\mathcal H_S\) = 0,522 m: +0,10 m en el ecuador y −0,20 m en los polos. El geoide depende de si se incluye o no, y por eso los datos geodésicos deben decir en qué sistema de marea están.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Límite de onda corta</span>
+<p>Muestra que, para mareas de escala mucho menor que el radio terrestre, \(\zeta_{\text{SAL}}\) es proporcional a la longitud de onda y evalúala para una onda de 200 km y 2 m de amplitud.</p>
+<details><summary>Ver solución</summary>
+<p>Con \(n\simeq2\pi a/\lambda\gg1\), \(\beta_n\simeq\frac{3\rho_w}{2n\rho_e}(1-h_n')\). Para \(\lambda\) = 200 km, \(n\) = 200. La tabla da \(h'\simeq-3{,}56\), y \(\beta\simeq0{,}0064\): 13 mm. En una plataforma la SAL local es pequeña y domina la del océano lejano, que puede tener otra fase.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>La disipación en la Tierra sólida</strong> es muy pequeña frente a la del océano y se mide por satélite (módulo 21). La dependencia de los números de Love con la frecuencia en períodos largos, por inelasticidad del manto, aún se ajusta con pocos datos (Agnew, 2015, p. 165).</li><li><strong>La estructura de la corteza.</strong> Los números de carga de grado alto dependen de ella. Wang et al. (2012) comparan modelos con cortezas distintas, y las diferencias aparecen cerca de la carga.</li><li><strong>La SAL en modelos de circulación.</strong> Calcularla en línea a alta resolución es costoso, y es un tema activo de desarrollo (Barton et al., 2022).</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Agnew, D. C. (2015). Earth Tides. <em>Treatise on Geophysics</em>, 151-178. <a href="https://doi.org/10.1016/B978-0-444-53802-4.00058-0">https://doi.org/10.1016/B978-0-444-53802-4.00058-0</a> Secciones sobre la respuesta de la Tierra sólida y la carga oceánica, pp. 159-168.</li>
+<li>Love, A. E. H. (1909). The yielding of the earth to disturbing forces. <em>Proceedings of the Royal Society of London. Series A, Containing Papers of a Mathematical and Physical Character</em>, 82(551), 73-88. <a href="https://doi.org/10.1098/rspa.1909.0008">https://doi.org/10.1098/rspa.1909.0008</a></li>
+<li>Farrell, W. E. (1972). Deformation of the Earth by surface loads. <em>Reviews of Geophysics</em>, 10(3), 761-797. <a href="https://doi.org/10.1029/rg010i003p00761">https://doi.org/10.1029/rg010i003p00761</a> Tabla A2 y ecuaciones 36 a 39.</li>
+<li>Longman, I. M. (1962). A Green's function for determining the deformation of the Earth under surface mass loads: 1. Theory. <em>Journal of Geophysical Research</em>, 67(2), 845-850. <a href="https://doi.org/10.1029/jz067i002p00845">https://doi.org/10.1029/jz067i002p00845</a></li>
+<li>Hendershott, M. C. (1972). The Effects of Solid Earth Deformation on Global Ocean Tides. <em>Geophysical Journal International</em>, 29(4), 389-402. <a href="https://doi.org/10.1111/j.1365-246x.1972.tb06167.x">https://doi.org/10.1111/j.1365-246x.1972.tb06167.x</a> Ecuaciones 13 a 23 y tabla 1.</li>
+<li>Ray, R. D. (1998). Ocean self-attraction and loading in numerical tidal models. <em>Marine Geodesy</em>, 21(3), 181-192. <a href="https://doi.org/10.1080/01490419809388134">https://doi.org/10.1080/01490419809388134</a> Ecuaciones 1 a 12 y tabla 2.</li>
+<li>Ray, R. D. (2017). On Tidal Inference in the Diurnal Band. <em>Journal of Atmospheric and Oceanic Technology</em>, 34(2), 437-446. <a href="https://doi.org/10.1175/jtech-d-16-0142.1">https://doi.org/10.1175/jtech-d-16-0142.1</a> Ecuaciones 2 y 3 y tabla 1.</li>
+<li>Accad, Y., &amp; Pekeris, C. L. (1978). Solution of the tidal equations for the M2 and S2 tides in the world oceans from a knowledge of the tidal potential alone. <em>Philosophical Transactions of the Royal Society of London. Series A, Mathematical and Physical Sciences</em>, 290(1368), 235-266. <a href="https://doi.org/10.1098/rsta.1978.0083">https://doi.org/10.1098/rsta.1978.0083</a></li>
+<li>Agnew, D. C. (1997). NLOADF: A program for computing ocean-tide loading. <em>Journal of Geophysical Research: Solid Earth</em>, 102(B3), 5109-5110. <a href="https://doi.org/10.1029/96JB03458">https://doi.org/10.1029/96JB03458</a></li>
+<li>Arbic, B. K., Garner, S. T., Hallberg, R. W., &amp; Simmons, H. L. (2004). The accuracy of surface elevations in forward global barotropic and baroclinic tide models. <em>Deep Sea Research Part II: Topical Studies in Oceanography</em>, 51(25-26), 3069-3101. <a href="https://doi.org/10.1016/j.dsr2.2004.09.014">https://doi.org/10.1016/j.dsr2.2004.09.014</a></li>
+<li>Barton, K. N., Pal, N., Brus, S. R., Petersen, M. R., Arbic, B. K., Engwirda, D., et al. (2022). Global Barotropic Tide Modeling Using Inline Self-Attraction and Loading in MPAS-Ocean. <em>Journal of Advances in Modeling Earth Systems</em>, 14(11), e2022MS003207. <a href="https://doi.org/10.1029/2022MS003207">https://doi.org/10.1029/2022MS003207</a></li>
+<li>Wang, H., Xiang, L., Jia, L., Jiang, L., Wang, Z., Hu, B., &amp; Gao, P. (2012). Load Love numbers and Green's functions for elastic Earth models PREM, iasp91, ak135, and modified models with refined crustal structure from Crust 2.0. <em>Computers &amp; Geosciences</em>, 49, 190-199. <a href="https://doi.org/10.1016/j.cageo.2012.06.022">https://doi.org/10.1016/j.cageo.2012.06.022</a></li>
+<li>Wahr, J. M. (1981). Body tides on an elliptical, rotating, elastic and oceanless earth. <em>Geophysical Journal of the Royal Astronomical Society</em>, 64(3), 677-703. <a href="https://doi.org/10.1111/j.1365-246X.1981.tb02690.x">https://doi.org/10.1111/j.1365-246X.1981.tb02690.x</a></li>
+<li>Dehant, V., Defraigne, P., &amp; Wahr, J. M. (1999). Tides for a convective Earth. <em>Journal of Geophysical Research: Solid Earth</em>, 104(B1), 1035-1058. <a href="https://doi.org/10.1029/1998JB900051">https://doi.org/10.1029/1998JB900051</a></li>
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a> Sección 5.7.</li>
+</ul>
+
+<div class="pie-mod"><a href="m03-armonico.html">← Desarrollo armónico y argumentos astronómicos</a><a href="m05-largo-periodo.html">Mareas de largo período, radiacionales y atmosféricas →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["s", "q"];
+const calc = (v) => {
+const O=13.943036,g=w=>{const r=(w-O)/(v.s-w);return 1+0.2962-0.5994-v.q*(1.271e-3-2.532e-3)*r;},x=[],y=[],x2=[],y2=[];
+for(let w=13.3;w<15.6;w+=0.002){if(Math.abs(w-v.s)<0.006)continue;(w<v.s?x:x2).push(w);(w<v.s?y:y2).push(g(w));}
+const P=[13.943036,14.958931,15.041069,15.082135],n=['O1','P1','K1','ψ1'],G=P.map(g),R=0.331*G[1]/G[2];
+return {s:[{x,y},{x:x2,y:y2,color:0},{x:P,y:G,color:1,puntos:4,ancho:0.01}],o:{xlab:'frecuencia (°/h)',ylab:'1 + k − h',ylim:[0.4,0.9]},t:n.map((q,i)=>q+' '+(Math.abs(G[i])<5?G[i].toFixed(3):'resonante')).join(' · ')+` · P1/K1 en el océano: ${R.toFixed(3)}`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 · Análisis armónico y predicción · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script src="assets/datos/uhslc_tumaco_horario.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">06 · Análisis armónico y predicción</div>
+<ol>
+<li><a href="#filtros">Antes de ajustar: filtros y marea que se escapa</a></li>
+<li><a href="#modelo">El modelo de regresión</a></li>
+<li><a href="#inferencia">Inferencia</a></li>
+<li><a href="#error">Error con ruido coloreado</a></li>
+<li><a href="#prediccion">Predicción y su error</a></li>
+<li><a href="#puerto">Tipo de marea y estadísticas de puerto</a></li>
+<li><a href="#codigo">Tumaco: analizar, estimar el error y predecir</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 06</span><h1 id="intro">Análisis armónico y predicción</h1></div>
+<p class="lead">El análisis armónico ajusta senos y cosenos de frecuencia conocida a una serie de nivel. Hacerlo toma tres líneas de código. Lo difícil es responder a tres preguntas: <strong class="c">qué constituyentes puedo separar, con qué error y cuánto fallará la predicción</strong>. Este módulo deduce las respuestas y las comprueba con un año de Tumaco que no se usó en el ajuste.</p>
+
+<p>El curso <a href="../../analisis-datos/curso/index.html">Análisis de datos oceanográficos</a> trata los mínimos cuadrados, el diseño de filtros y el <em>bootstrap</em> en general (módulos 12 y 13). Aquí se deduce lo propio de la marea.</p>
+
+<h2 id="filtros">Antes de ajustar: filtros y marea que se escapa</h2>
+
+<p>Un promedio de \(M\) datos separados \(\Delta t\) multiplica una oscilación de frecuencia \(f\) por</p>
+
+$$\boxed{\;R(f)=\frac{\operatorname{sen}(\pi fM\Delta t)}{M\operatorname{sen}(\pi f\Delta t)}\;}$$
+
+<p>Se obtiene sumando la serie geométrica \(\frac1M\sum e^{2\pi ifk\Delta t}\) alrededor del centro.</p>
+
+<p>Con 24 datos horarios, S2 y K1 casi se anulan, pero M2 pasa un 3,5 % y O1, un 7,5 %. Si luego se toma un promedio cada día, la frecuencia de M2, 1,9323 ciclos por día, aparece como \(|1{,}9323-2|=0{,}0677\) ciclos por día: un período de 14,77 días. O1 aparece con 14,19 días. El promedio diario crea así una <strong>oscilación quincenal ficticia</strong> en la banda de MSf y Mf. En Tumaco, con 119 cm de M2, son 4,2 cm, tres veces la marea Mf real (módulo 05).</p>
+
+<p>Los filtros clásicos de marea evitan el problema con pesos que anulan las bandas diurna y semidiurna. El de Doodson combina 39 datos horarios (Pugh y Woodworth, 2014, p. 33). El primer bloque compara ambos.</p>
+
+<h3>Los métodos clásicos como combinaciones lineales</h3>
+
+<p>Antes del cálculo digital, un analista no podía resolver un sistema de sesenta ecuaciones. Los métodos de Doodson (1928), Lecolazet y Suthons sumaban y restaban ordenadas con pesos enteros para aislar una especie y luego un constituyente (Godin, 1972, sec. 2.4). Si \(\mathbf y\) es la serie y \(\mathbf W\) la matriz de pesos, el método calcula \(\mathbf d=\mathbf W\mathbf y\). Con el modelo \(\mathbf y=\mathbf A\mathbf x\), resuelve \(\mathbf{WA}\,\mathbf x=\mathbf d\). Los mínimos cuadrados son el caso \(\mathbf W=\mathbf A^{T}\). Todos son insesgados si el modelo es completo. Por el teorema de Gauss-Markov, con ruido blanco ninguno tiene menor varianza que los mínimos cuadrados. Se usaban porque \(\mathbf W\) solo tenía ceros y enteros pequeños, y \(\mathbf{WA}\) era casi diagonal.</p>
+
+<h2 id="modelo">El modelo de regresión</h2>
+
+$$\eta(t)=Z_0+\sum_kf_k(t)H_k\cos\!\big[V_k(t)+u_k(t)-G_k\big]+r(t).$$
+
+<p>\(V_k\) es el argumento astronómico, \(f_k\) y \(u_k\) las correcciones nodales (módulo 03) y \(r\) el residuo. Es lineal en \(X_k=H_k\cos G_k\) e \(Y_k=H_k\operatorname{sen}G_k\):</p>
+
+$$\eta=Z_0+\sum_kf_k\big[X_k\cos(V_k+u_k)+Y_k\operatorname{sen}(V_k+u_k)\big]+r .$$
+
+<p>Los programas clásicos calculaban \(f\) y \(u\) en el centro de la serie y corregían después. Foreman et al. (2009, ec. 6) los ponen dentro de la matriz. Eso permite series largas, muestreo irregular e inferencia múltiple. Con más de 18,6 años se pueden ajustar las líneas satélite sin correcciones nodales.</p>
+
+<h3>Deducción 1: ecuaciones normales y condición</h3>
+
+<p>Con \(N\) datos uniformes de duración \(T=N\Delta t\) centrados en cero, la matriz normal \(\mathbf A^T\mathbf A\) tiene, para los cosenos de dos constituyentes, el elemento</p>
+
+$$\sum_n\cos\sigma_1t_n\cos\sigma_2t_n\simeq\frac N2\,S,\qquad S=\operatorname{sinc}(\Delta f\,T)=\frac{\operatorname{sen}(\pi\,\Delta f\,T)}{\pi\,\Delta f\,T}.$$
+
+<p>El bloque \(\frac N2\begin{pmatrix}1&amp;S\\S&amp;1\end{pmatrix}\) tiene valores propios \(\frac N2(1\pm S)\). Su número de condición es \((1+|S|)/(1-|S|)\), y la varianza de cada amplitud con ruido de varianza \(\sigma_r^2\),</p>
+
+$$\boxed{\;\operatorname{var}(X_1)=\frac{2\sigma_r^2}N\,\frac1{1-S^2}\;}$$
+
+<p>El factor \(1/(1-S^2)\) mide lo que cuesta separar dos constituyentes. Si \(\Delta f\,T=1\), \(S=0\) y no cuesta nada: es el <strong>criterio de Rayleigh</strong>. Pero si \(\Delta f\,T\ll1\), \(1-S^2\simeq(\pi\Delta fT)^2/3\). Es decir, la varianza crece como \((\Delta fT)^{-2}\), pero sigue siendo finita.</p>
+
+<h3>Deducción 2: Rayleigh es una convención</h3>
+
+<p>Pidamos que el error de la amplitud no pase de una fracción \(q\) de la señal \(H\). De la expresión anterior,</p>
+
+$$\Delta f\,T\ \ge\ \frac{\sqrt3}{\pi}\,\frac1q\,\sqrt{\frac{2\sigma_r^2}{NH^2}} .$$
+
+<p>La resolución posible depende de la relación señal-ruido. Munk y Hasselmann llegaron a \(|\Delta f|\gt T^{-1}(\text{señal/ruido})^{-1/2}\) (Foreman et al., 2009, ec. 2). Sin ruido, bastarían unos pocos datos para separar cualquier par de frecuencias.</p>
+
+<p>Al revés, Rayleigh no garantiza nada. Con ruido fuerte, un año no basta para una constituyente de milímetros. La conclusión práctica es examinar el número de condición y la covarianza, no solo una tabla de duraciones.</p>
+
+<h2 id="inferencia">Inferencia</h2>
+
+<p>Con un mes de datos, K1 y P1 difieren en 1/182,6 ciclos por día: \(\Delta fT\) = 0,16. Se ajusta solo K1 y se <strong>infiere</strong> P1 suponiendo una razón \(\rho e^{-i\kappa}\) conocida.</p>
+
+<h3>Deducción 3: el sesgo si se ignora</h3>
+
+<p>La serie contiene \(\operatorname{Re}[(Z_1e^{i\sigma_1t}+Z_2e^{i\sigma_2t})]\) y se ajusta solo \(\sigma_1\). El resultado es \(\hat Z_1\simeq Z_1+Z_2\,S\,e^{i(\sigma_2-\sigma_1)t_c}\), con \(t_c\) el centro de la serie. Con \(Z_2/Z_1=\rho e^{-i\kappa}\),</p>
+
+$$\boxed{\;\frac{\hat Z_1}{Z_1}=1+\rho S\,e^{i(\Delta\sigma\,t_c-\kappa)}\;}$$
+
+<p>Con \(\rho\) = 0,33, la amplitud mensual de K1 oscila ±33 % dos veces al año. Es fácil confundirlo con estacionalidad. La corrección de inferencia divide por ese factor.</p>
+
+<p>El error de la inferencia es el error de \(\rho e^{-i\kappa}\). Para P1/K1 debe usarse 0,318 y no 0,331, por la resonancia del núcleo (Ray, 2017; módulo 04). Para S2 y K2 la razón 0,27 tiene el problema de la parte radiacional de S2.</p>
+
+<h2 id="error">Error con ruido coloreado</h2>
+
+<p>El ruido del nivel del mar no es blanco. Tiene mucha más energía a bajas frecuencias y cúspides alrededor de las líneas de marea.</p>
+
+<h3>Deducción 4: varianza con un espectro cualquiera</h3>
+
+<p>Para una constituyente aislada, \(\hat Z=\frac2N\sum\eta_ne^{-i\sigma t_n}\). El error es la transformada de Fourier del ruido en esa frecuencia. Si \(P(f)\) es la densidad espectral de una cara del residuo, su varianza en una banda \(1/T\) se reparte entre las dos componentes:</p>
+
+$$\boxed{\;\operatorname{var}(X)=\operatorname{var}(Y)=\frac{P(\sigma)}T\;}$$
+
+<p>Con ruido blanco, \(P=2\sigma_r^2\Delta t\) y se recupera \(2\sigma_r^2/N\). Con ruido coloreado hay que estimar \(P\) cerca de cada frecuencia, sin las líneas ajustadas. Es lo que hace T_TIDE, con ventanas de 0,4 ciclos por día alrededor de cada especie (Pawlowicz et al., 2002, p. 933).</p>
+
+<p>La amplitud y la fase son funciones no lineales de \(X\) e \(Y\). A primer orden,</p>
+
+$$\sigma_H\simeq\sqrt{P/T},\qquad\sigma_G\simeq\frac{\sqrt{P/T}}H\ \text{(rad)} .$$
+
+<p>La aproximación falla si \(H\lesssim3\sigma_H\). En ese caso la amplitud tiene un sesgo positivo, \(\langle\hat H^2\rangle=H^2+2P/T\), y conviene usar simulación. T_TIDE marca una constituyente como significativa si el cuadrado de la razón entre la amplitud y su error supera un umbral.</p>
+
+<p>Para datos con picos y tormentas, el ajuste robusto reduce el peso de los residuos grandes con iteraciones (Leffler y Jay, 2009). Los intervalos se estrechan y permite detectar constituyentes más débiles, pero no corrige un error de reloj, que es coherente con la marea.</p>
+
+<h2 id="prediccion">Predicción y su error</h2>
+
+<p>Predecir es evaluar la suma con \(V\), \(f\) y \(u\) futuros.</p>
+
+<h3>Deducción 5: varianza de la predicción</h3>
+
+<p>El error en un instante \(t\) es \(\epsilon=\mathbf a(t)^T(\hat{\mathbf x}-\mathbf x)-r(t)\). Con errores independientes de los del futuro,</p>
+
+$$\boxed{\;\operatorname{var}(\epsilon)=\mathbf a^T\mathbf C\,\mathbf a+\operatorname{var}(r),\qquad\mathbf a^T\mathbf C\,\mathbf a\simeq\sum_k\frac{P(\sigma_k)}T\;}$$
+
+<p>Con un año de datos y treinta constituyentes, el primer término es pequeño frente al segundo. El error de una tabla de marea en un puerto bien medido no viene de las constantes, sino de lo que el modelo no contiene: el nivel no mareal (tiempo atmosférico, estaciones, variaciones interanuales) y los cambios de la propia marea. Más años de datos casi no mejoran la predicción horaria.</p>
+
+<p>Por eso las tablas de marea predicen el nivel <em>astronómico</em>. Incluyen Sa y Ssa medios, y las anomalías se pronostican con otros modelos. Las pleamares y bajamares son los ceros de \(d\eta/dt\), que se buscan con los datos horarios de la predicción y se refinan por interpolación.</p>
+
+<h2 id="puerto">Tipo de marea y estadísticas de puerto</h2>
+
+<p>El <strong>número de forma</strong> clasifica la marea (Byun y Hart, 2020, fig. 1):</p>
+
+$$F=\frac{H_{K1}+H_{O1}}{H_{M2}+H_{S2}}\quad\begin{cases}\lt0{,}25&amp;\text{semidiurna}\\0{,}25\text{ a }1{,}5&amp;\text{mixta, sobre todo semidiurna}\\1{,}5\text{ a }3&amp;\text{mixta, sobre todo diurna}\\\gt3&amp;\text{diurna}\end{cases}$$
+
+<h3>Deducción 6: de las constantes a las estadísticas</h3>
+
+<p>En sicigias, M2 y S2 están en fase; en cuadraturas, en oposición:</p>
+
+$$\text{rango de sicigia}=2(H_{M2}+H_{S2}),\qquad\text{rango de cuadratura}=2(H_{M2}-H_{S2}).$$
+
+<p>La sicigia de la marea no coincide con la luna nueva. En luna nueva, \(V_{S2}-V_{M2}=2(s-h)=0\). La fase de M2 y S2 coincide cuando \(2(\dot s-\dot h)t=G_{S2}-G_{M2}\):</p>
+
+$$\boxed{\;\text{edad de la marea}=\frac{G_{S2}-G_{M2}}{\sigma_{S2}-\sigma_{M2}}=0{,}984\,(G_{S2}-G_{M2})\ \text{horas}\;}$$
+
+<p>con las fases en grados. El <strong>establecimiento del puerto</strong>, la hora de la pleamar en luna nueva o llena, es aproximadamente \(G_{M2}/28{,}98\) horas en Greenwich, corregido por la longitud.</p>
+
+<p>El número de forma no describe todo. Dos puertos con el mismo \(F\) tienen meses distintos si en uno domina el ciclo de sicigias y en otro el del perigeo. Byun y Hart (2020) y Byun et al. (2023) proponen un segundo índice basado en \(H_{S2}\) y \(H_{N2}\): si N2 supera a S2, la envolvente mensual la controla la distancia de la Luna.</p>
+
+<h2 id="codigo">Tumaco: analizar, estimar el error y predecir</h2>
+
+<div class="py" data-titulo="El promedio diario y la marea que se escapa"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+
+sig = dict(M2=28.9841042, S2=30.0, N2=28.4397295, K2=30.0821373, K1=15.0410686, O1=13.9430356, P1=14.9589314, Q1=13.3986609)
+R24 = lambda s: np.sin(np.radians(s*12))/(24*np.sin(np.radians(s/2)))
+doodson = np.array([0,2,1,1,2,0,1,1,0,2,0,1,1,0,1,0,0,1,0,1])/30    # filtro X0 de Doodson: retardos 0 a 19 h
+def respuesta(pesos, s):                                       # pesos simétricos, retardos 0..n
+    k = np.arange(pesos.size); c = np.cos(np.radians(s*k)); return (pesos[0]*c[0] + 2*np.sum(pesos[1:]*c[1:]))/(pesos[0] + 2*pesos[1:].sum())
+print("       promedio 24 h   Doodson X0    período aparente con un dato diario (días)")
+for k, s in sig.items():
+    f = s/15.0; al = abs(f - round(f)); print(f"{k}:  {100*R24(s):8.2f} %   {100*respuesta(doodson, s):9.4f} %   {1/al if al &gt; 1e-9 else np.inf:10.2f}")</textarea></div>
+
+<div class="py" data-titulo="Mínimos cuadrados con nodales dentro de la matriz"><textarea>import base64
+from js import UHSLC_TUMACO as U                               # estación UHSLC 303, datos horarios
+
+vv = np.frombuffer(base64.b64decode(U.b64), dtype="&lt;i2")
+nivel = np.where(vv == U.faltante, np.nan, vv*U.escala)        # cm
+fecha = np.datetime64("1951-11-01T05:00") + np.arange(nivel.size).astype("timedelta64[h]")
+dj = (fecha - np.datetime64("2000-01-01T12:00"))/np.timedelta64(24, "h")
+anio = fecha.astype("datetime64[Y]").astype(int) + 1970
+
+# números de Doodson (tau, s, h, p, N', ps) y fase del convenio
+C = {"Sa":(0,0,1,0,0,0,0),"Ssa":(0,0,2,0,0,0,0),"Mm":(0,1,0,-1,0,0,0),"Mf":(0,2,0,0,0,0,0),
+ "Q1":(1,-2,0,1,0,0,270),"O1":(1,-1,0,0,0,0,270),"NO1":(1,0,0,1,0,0,90),"P1":(1,1,-2,0,0,0,270),"S1":(1,1,-1,0,0,0,180),"K1":(1,1,0,0,0,0,90),"J1":(1,2,0,-1,0,0,90),"OO1":(1,3,0,0,0,0,90),
+ "2N2":(2,-2,0,2,0,0,0),"mu2":(2,-2,2,0,0,0,0),"N2":(2,-1,0,1,0,0,0),"nu2":(2,-1,2,-1,0,0,0),"M2":(2,0,0,0,0,0,0),"lam2":(2,1,-2,1,0,0,180),"L2":(2,1,0,-1,0,0,180),
+ "T2":(2,2,-3,0,0,1,0),"S2":(2,2,-2,0,0,0,0),"R2":(2,2,-1,0,0,-1,180),"K2":(2,2,0,0,0,0,0),
+ "M3":(3,0,0,0,0,0,180),"MN4":(4,-1,0,1,0,0,0),"M4":(4,0,0,0,0,0,0),"MS4":(4,2,-2,0,0,0,0),"M6":(6,0,0,0,0,0,0)}
+# satélite nodal: (f-1, u) de primer orden, módulo 03; las compuestas heredan de M2
+M = (-.0373, -.0373); O = (.189, .189)
+NOD = dict(M2=M, N2=M, nu2=M, mu2=M, lam2=M, MS4=M, O1=O, Q1=O, K1=(.116,-.155), J1=(.17,-.23), OO1=(.64,-.64), K2=(.286,-.31), Mf=(.414,-.414),
+           M4=(-.0746,-.0746), MN4=(-.0746,-.0746), M6=(-.112,-.112), M3=(-.056,-.056), **{"2N2":M})
+VEL = np.array([14.4920521, .5490165, .0410686, .0046418, .0022064, .0000020])
+freq = {k: float(np.dot(v[:6], VEL)) for k, v in C.items()}
+def base(d, nom):
+    T = d/36525
+    s, h = 218.3165+481267.8813*T, 280.4661+36000.7698*T; p, N, ps = 83.3532+4069.0137*T, 125.0446-1934.1363*T, 282.9373+1.7195*T
+    a = np.array([360*(d % 1)+h-s, s, h, p, -N, ps]); N = np.radians(N); E = np.empty((d.size, len(nom)), complex)
+    for j, k in enumerate(nom):
+        f, u = NOD.get(k, (0, 0))
+        E[:, j] = (1+f*np.cos(N))*np.exp(1j*(np.radians(C[k][:6]@a + C[k][6]) + u*np.sin(N)))
+    return E
+def analiza(d, y, nom):
+    E = base(d, nom); A = np.column_stack([np.ones(d.size)] + [g for j in range(len(nom)) for g in (E[:, j].real, E[:, j].imag)])
+    NN = A.T@A; b = np.linalg.solve(NN, A.T@y); r = y - A@b
+    return b[0], b[1::2] - 1j*b[2::2], r, np.linalg.cond(NN/np.sqrt(np.outer(np.diag(NN), np.diag(NN))))
+def predice(d, z0, Z, nom): return z0 + np.real(base(d, nom)@Z)
+
+nom = list(C); m = (anio == 1996) &amp; np.isfinite(nivel)
+z0, Z, r, cond = analiza(dj[m], nivel[m], nom)
+print(f"1996: {m.sum()} horas, número de condición {cond:.1f}; varianza explicada {100*(1-r.var()/nivel[m].var()):.1f} %, residuo {r.std():.1f} cm")</textarea></div>
+
+<div class="py" data-titulo="Error de cada constituyente con el espectro del residuo"><textarea>from scipy.signal import welch
+rs = np.zeros(m.sum()); rs[:] = r
+f, P = welch(rs, fs=1.0, nperseg=2048)                          # cm²·h, una cara
+Th = m.sum()
+def banda(s):
+    fc = round(s/14.49)*14.49/360; k = abs(f - max(fc, 0.002)) &lt; (0.2/24 if s &gt; 5 else 0.002); return np.median(P[k])/np.log(2)
+sH = np.array([np.sqrt(banda(freq[k])/Th) for k in nom]); bl = np.sqrt(2*r.var()/Th)
+print(f"error si el ruido fuera blanco: {bl:.2f} cm para todas\n")
+print("        H (cm)   ±95 %    G (°)   ±95 %")
+for k, z, e in zip(nom, Z, sH):
+    fase = (-np.degrees(np.angle(z))) % 360; eg = np.degrees(1.96*e/abs(z))
+    print(f"{k:5s} {abs(z):7.2f}  {1.96*e:6.2f}   {fase:6.1f}  " + (f"{eg:6.1f}" if eg &lt; 60 else "     -") + ("" if abs(z) &gt; 1.96*e*1.25 else "   no significativa"))</textarea></div>
+
+<div class="py" data-titulo="Predecir 1997 y comparar con el error estimado"><textarea>for a in (1995, 1997, 1998):
+    mp = (anio == a) &amp; np.isfinite(nivel)
+    if mp.sum() &lt; 4000: continue
+    e = nivel[mp] - predice(dj[mp], z0, Z, nom)
+    # el residuo se separa en baja frecuencia (media móvil de 25 h) y resto
+    x = np.full((anio == a).sum(), np.nan); x[np.isfinite(nivel[anio == a])] = e
+    w = np.isfinite(x); bf = np.convolve(np.where(w, x, 0), np.ones(25), "same")/np.maximum(np.convolve(w, np.ones(25), "same"), 1)
+    print(f"{a}: error rms {np.sqrt(np.mean(e**2)):5.1f} cm; sesgo medio {e.mean():+5.1f}; baja frecuencia {np.nanstd(bf[w]):4.1f}; resto {np.nanstd((x-bf)[w]):4.1f} cm")
+print(f"término por constantes inciertas: {np.sqrt(2*np.sum(sH**2)/2):.1f} cm")</textarea></div>
+
+<div class="py" data-titulo="Rayleigh: qué tan caro es acercarse"><textarea># M2, S2 y K2 con series de distinta duración: factor de aumento del error y experimento
+rng = np.random.default_rng(1)
+print("par S2-K2:   T (días)   Δf·T   1/sqrt(1-S²)   error de K2 en la práctica (cm, ruido 5 cm)")
+for T in (30, 60, 91, 183, 365):
+    t = np.arange(0, T*24.0)-T*12; S = np.sinc(0.0821373/360*T*24)
+    A = np.column_stack([g(np.radians(s*t)) for s in (28.9841042, 30.0, 30.0821373) for g in (np.cos, np.sin)]); Q = np.linalg.pinv(A)
+    err = [np.hypot(*(Q@(5*rng.normal(size=t.size)))[4:6]) for _ in range(200)]
+    print(f"           {T:6d}    {0.0821373/360*T*24:6.2f}   {1/np.sqrt(1-S**2):8.2f}        {np.sqrt(np.mean(np.square(err))/2):8.2f}")
+# estadísticas del puerto
+z = dict(zip(nom, Z)); H = {k: abs(v) for k, v in z.items()}; G = {k: (-np.degrees(np.angle(v))) % 360 for k, v in z.items()}
+print(f"\nTumaco: F = {(H['K1']+H['O1'])/(H['M2']+H['S2']):.2f};  rango de sicigia {2*(H['M2']+H['S2']):.0f} cm, de cuadratura {2*(H['M2']-H['S2']):.0f} cm;  "
+      f"edad de la marea {((G['S2']-G['M2']) % 360)*0.9843:.0f} h;  S2/N2 = {H['S2']/H['N2']:.2f}")</textarea></div>
+
+<p>La marea de Tumaco es semidiurna, con sicigias unos dos días después de la luna nueva o llena. Las constantes de 1996 predicen los otros años con un error total de 14 a 27 cm, y sus propias incertidumbres solo explican 2 cm. El resto tiene dos partes:</p>
+
+<ul><li><strong>Baja frecuencia.</strong> Es el nivel no mareal. 1997 es un caso extremo: El Niño subió el nivel medio 22 cm respecto de 1996, y ningún análisis de marea puede anticiparlo.</li><li><strong>Banda semidiurna.</strong> Quedan unos 7 cm de desviación típica dentro del propio año ajustado. Si se compara la serie con la predicción en ventanas de dos semanas, la fase se desplaza hasta 20 minutos, adelante y atrás. Eso es compatible con las derivas de reloj que documenta el UHSLC para esta estación (módulo 01), aunque no lo prueba: una marea que cambia de verdad deja la misma huella. El módulo 08 estudia cómo distinguirlas.</li></ul>
+
+<div class="demo" id="d1"><div class="t">Dos constituyentes cercanas: cuánto tarda en verse el batido</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>separación Δf (ciclos por día) <input type="range" id="d1-df" min="0.002" max="0.08" step="0.001" value="0.0677"> <span id="d1-df-v"></span></label>
+<label>duración (días) <input type="range" id="d1-T" min="5" max="200" step="1" value="15"> <span id="d1-T-v"></span></label>
+<label>razón de amplitudes <input type="range" id="d1-r" min="0" max="1" step="0.05" value="0.3"> <span id="d1-r-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">Se tiene un mes de datos con ruido muy bajo. ¿Se pueden separar K1 y P1 sin inferencia?</div>
+<button data-fb="Es una convención, no una prohibición.">No, el criterio de Rayleigh lo prohíbe</button>
+<button data-ok data-fb="Correcto. El factor \(1/\sqrt{1-S^2}\) es cercano a 3,5 y se puede calcular.">Sí, si la relación señal-ruido compensa el aumento del error</button>
+<button data-fb="Con ruido normal el error sería mayor que P1.">Sí, siempre</button>
+</div>
+
+<div class="quiz"><div class="q">Una serie de promedios diarios muestra un pico a 14,77 días. ¿Qué hay que descartar primero?</div>
+<button data-ok data-fb="Correcto. El promedio de 24 h deja pasar un 3,5 % de M2, que se ve a 14,77 días.">Que sea M2 mal filtrada</button>
+<button data-fb="Mf tiene 13,66 días.">Que sea Mf</button>
+<button data-fb="Tiene 18,6 años.">Que sea la marea nodal</button>
+</div>
+
+<div class="quiz"><div class="q">Un puerto tiene veinte años de datos. ¿Por qué la predicción horaria no es casi perfecta?</div>
+<button data-fb="Con veinte años el error es mínimo.">Porque las constantes tienen mucho error</button>
+<button data-fb="Aporta poco.">Porque faltan constituyentes</button>
+<button data-ok data-fb="Correcto.">Porque el nivel no mareal no se puede predecir con la astronomía</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · K1 mensual</span>
+<p>Analiza cada mes de 1996 sin P1 y dibuja la amplitud de K1. Compárala con la fórmula del sesgo.</p>
+<details><summary>Ver solución</summary>
+<p>Con <code>nom</code> sin P1, S1, T2, R2, K2 ni las de baja frecuencia, la amplitud de K1 oscila con período de seis meses alrededor de su valor anual, con una amplitud cercana al 30 %. La fórmula \(|1+\rho Se^{i(\Delta\sigma t_c-\kappa)}|\) reproduce la curva. Al dividir por ella, la estacionalidad casi desaparece.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · ¿Mejora con más años?</span>
+<p>Ajusta con cinco años en lugar de uno y predice 1998. ¿Cuánto baja el error?</p>
+<details><summary>Ver solución</summary>
+<p>Casi nada. Con 1993-1997 en lugar de 1996, el error en 1998, sin la baja frecuencia, pasa de 9,9 a 9,8 cm: las constantes de un año ya eran buenas. El error total no baja, 17,5 cm frente a 17,0, porque lo domina el nivel medio, y los cinco años incluyen El Niño de 1997. Más datos mejoran las líneas de marea, no el nivel de un año concreto.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Muestreo irregular</span>
+<p>Quita al azar el 90 % de los datos de 1996 y repite. ¿Qué cambia en el número de condición y en los errores?</p>
+<details><summary>Ver solución</summary>
+<p>La condición sube solo de 1,3 a 2,8, porque el muestreo aleatorio no produce <em>aliasing</em> con líneas fijas. Los errores se vuelven casi iguales en todas las bandas, cerca de 0,45 cm, el valor del ruido blanco. Para M2 el cambio es pequeño (era 0,33), pero K1 pasa de 0,09 a 0,42 y M4 de 0,08 a 0,40: donde el ruido era bajo se pierde esa ventaja, porque el muestreo pobre reparte la energía de baja frecuencia en todas.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Tres veces el error</span>
+<p>Demuestra que \(\langle\hat H^2\rangle=H^2+2\sigma^2\) si \(X\) e \(Y\) tienen errores gaussianos independientes de varianza \(\sigma^2\). ¿Qué amplitud media se obtiene de una constituyente que no existe?</p>
+<details><summary>Ver solución</summary>
+<p>\(\langle(X+\epsilon_1)^2+(Y+\epsilon_2)^2\rangle=H^2+2\sigma^2\). Con \(H=0\), \(\hat H\) sigue una distribución de Rayleigh con media \(\sigma\sqrt{\pi/2}=1{,}25\sigma\). Nunca se obtiene cero, y por eso una amplitud sin su error no significa nada. El 5 % de las veces supera \(2{,}45\sigma\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Un filtro que anula una frecuencia</span>
+<p>Diseña el filtro simétrico más corto de datos horarios, con pesos \((a,b,a)\) separados \(m\) horas, que deje pasar la media y anule M2. ¿Qué hace con S2 si \(m\) = 3?</p>
+<details><summary>Ver solución</summary>
+<p>\(b+2a=1\) y \(b+2a\cos m\sigma=0\): \(2a=1/(1-\cos m\sigma)\). Con \(m=3\), \(m\sigma=86{,}95^\circ\), \(2a=1{,}056\), \(b=-0{,}056\). Para S2, \(3\times30=90^\circ\) y queda \(b=-0{,}056\): pasa un 5,6 %. Para anular toda una banda hay que encadenar varios filtros, que es la idea de los filtros de Godin y de Doodson.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Error de la edad de la marea</span>
+<p>Con errores de fase independientes \(\sigma_G\) en M2 y S2, halla el error de la edad de la marea y evalúalo para 0,3° y 1°.</p>
+<details><summary>Ver solución</summary>
+<p>\(0{,}984\sqrt{0{,}3^2+1^2}=1{,}0\) h. La edad, de uno o dos días, es una cantidad bien determinada aunque cada fase tenga errores de un grado. Pero un error de reloj de una hora la cambia solo en una hora: no sirve para detectarlo.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>Las cúspides.</strong> El ruido no es suave cerca de las líneas de marea, porque la marea misma cambia. Un espectro promediado en 0,4 ciclos por día subestima el error de M2. No hay un modelo aceptado para todos los puertos.</li><li><strong>Selección de constituyentes.</strong> Los criterios automáticos usan la marea de equilibrio, que no conoce las aguas someras ni los ríos. La covarianza ayuda, pero la decisión sigue siendo del analista (Foreman et al., 2009).</li><li><strong>Correcciones nodales.</strong> Suponen la razón de equilibrio. En sitios con fricción no se cumple, y con series largas conviene estimar los satélites.</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Foreman, M. G. G., Cherniawsky, J. Y., &amp; Ballantyne, V. A. (2009). Versatile Harmonic Tidal Analysis: Improvements and Applications. <em>Journal of Atmospheric and Oceanic Technology</em>, 26(4), 806-817. <a href="https://doi.org/10.1175/2008JTECHO615.1">https://doi.org/10.1175/2008JTECHO615.1</a> Ecuaciones 1 a 7.</li>
+<li>Foreman, M. G. G., &amp; Henry, R. F. (1989). The harmonic analysis of tidal model time series. <em>Advances in Water Resources</em>, 12(3), 109-120. <a href="https://doi.org/10.1016/0309-1708%2889%2990017-1">https://doi.org/10.1016/0309-1708%2889%2990017-1</a></li>
+<li>Godin, G. (1972). <em>The Analysis of Tides</em>. University of Toronto Press / Liverpool University Press, xxi + 264 pp. ISBN 0-8020-1747-9. Secciones 2.1, 2.2, 2.4 y adenda.</li>
+<li>Doodson, A. T. (1928). The analysis of tidal observations. <em>Phil. Trans. R. Soc. A</em>, 227, 223-279. <a href="https://doi.org/10.1098/rsta.1928.0006">https://doi.org/10.1098/rsta.1928.0006</a>.</li>
+<li>Pawlowicz, R., Beardsley, B., &amp; Lentz, S. (2002). Classical tidal harmonic analysis including error estimates in MATLAB using T_TIDE. <em>Computers &amp; Geosciences</em>, 28(8), 929-937. <a href="https://doi.org/10.1016/S0098-3004%2802%2900013-4">https://doi.org/10.1016/S0098-3004%2802%2900013-4</a> Secciones 3 y 4.</li>
+<li>Leffler, K. E., &amp; Jay, D. A. (2009). Enhancing tidal harmonic analysis: Robust (hybrid L1/L2) solutions. <em>Continental Shelf Research</em>, 29(1), 78-88. <a href="https://doi.org/10.1016/j.csr.2008.04.011">https://doi.org/10.1016/j.csr.2008.04.011</a></li>
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a> Secciones 2.5 y 4.2.</li>
+<li>Ray, R. D. (2017). On Tidal Inference in the Diurnal Band. <em>Journal of Atmospheric and Oceanic Technology</em>, 34(2), 437-446. <a href="https://doi.org/10.1175/jtech-d-16-0142.1">https://doi.org/10.1175/jtech-d-16-0142.1</a></li>
+<li>Byun, D.-S., &amp; Hart, D. E. (2020). A monthly tidal envelope classification for semidiurnal regimes in terms of the relative proportions of the S2, N2, and M2 constituents. <em>Ocean Science</em>, 16(4), 965-977. <a href="https://doi.org/10.5194/os-16-965-2020">https://doi.org/10.5194/os-16-965-2020</a></li>
+<li>Byun, D.-S., Hart, D. E., Kim, S., &amp; Ha, J. (2023). Classification of monthly tidal envelopes in mixed tide regimes. <em>Scientific Reports</em>, 13(1), 4786. <a href="https://doi.org/10.1038/s41598-023-31657-x">https://doi.org/10.1038/s41598-023-31657-x</a></li>
+<li>Woodworth, P. L. (2016). Differences between mean tide level and mean sea level. <em>Journal of Geodesy</em>, 91(1), 69-90. <a href="https://doi.org/10.1007/s00190-016-0938-1">https://doi.org/10.1007/s00190-016-0938-1</a></li>
+<li>Hart-Davis, M. G., Sulzbach, R., Talke, S. A., Haigh, I. D., Marcos, M., Woodworth, P., et al. (2026). Tide of the Time: Global tidal characteristics observed from in-situ measurements. <em>Ocean Science</em>, 22(3), 1681-1709. <a href="https://doi.org/10.5194/os-22-1681-2026">https://doi.org/10.5194/os-22-1681-2026</a></li>
+</ul>
+
+<p>Los datos de Tumaco son del <em>Research Quality Data Set</em> del Centro del Nivel del Mar de la Universidad de Hawái (UHSLC), estación 303, con datos aportados por el IDEAM.</p>
+
+<div class="pie-mod"><a href="m05-largo-periodo.html">← Mareas de largo período, radiacionales y atmosféricas</a><a href="m07-respuesta.html">Método de respuesta y espectroscopía de mareas →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["df", "T", "r"];
+const calc = (v) => {
+const x=[],y=[],e1=[],S=Math.abs(v.df*v.T)<1e-9?1:Math.sin(Math.PI*v.df*v.T)/(Math.PI*v.df*v.T);
+for(let i=0;i<=600;i++){const t=v.T*i/600;x.push(t);e1.push(Math.sqrt(1+v.r*v.r+2*v.r*Math.cos(2*Math.PI*v.df*t)));y.push(-e1[i]);}
+return {s:[{x,y:e1},{x,y}],o:{xlab:'días',ylab:'envolvente',ylim:[-2.1,2.1]},t:`Δf·T = ${(v.df*v.T).toFixed(2)} · el error de cada amplitud crece ${(1/Math.sqrt(Math.max(1e-6,1-S*S))).toFixed(2)} veces respecto de analizarla sola`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

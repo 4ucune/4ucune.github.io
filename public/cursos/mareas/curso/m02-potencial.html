@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · El potencial generador de marea · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">02 · El potencial generador de marea</div>
+<ol>
+<li><a href="#fuerza">La fuerza de marea</a></li>
+<li><a href="#equilibrio">La marea de equilibrio</a></li>
+<li><a href="#especies">Las tres especies de Laplace</a></li>
+<li><a href="#ciclos">Sicigias, cuadraturas y desigualdad diurna</a></li>
+<li><a href="#grado3">El término de grado 3</a></li>
+<li><a href="#codigo">Comprobar y calcular</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 02</span><h1 id="intro">El potencial generador de marea</h1></div>
+<p class="lead">El Sol atrae a la Tierra unas 180 veces más que la Luna, pero la marea solar es menos de la mitad de la lunar. La razón es que la marea no la produce la atracción, sino <strong class="c">cómo cambia la atracción de un punto a otro de la Tierra</strong>. Aquí se deduce esa diferencia, se escribe como un potencial y se separa en las tres familias de frecuencias que se observan en los mareógrafos.</p>
+
+<p>El curso <a href="../../oceanografia-fisica/curso/index.html">Introducción a la oceanografía física</a> presenta la marea de equilibrio y los constituyentes principales. Este módulo da la deducción completa.</p>
+
+<h2 id="fuerza">La fuerza de marea</h2>
+
+<h3>El sistema de referencia</h3>
+
+<p>Sea \(O\) el centro de la Tierra, \(P\) un punto con posición \(\mathbf a\) respecto de \(O\), y \(\mathbf r\) la posición de la Luna, de masa \(M\). En un sistema inercial, la Luna produce en \(P\) la aceleración</p>
+
+$$\mathbf g_L(P)=GM\,\frac{\mathbf r-\mathbf a}{|\mathbf r-\mathbf a|^3}.$$
+
+<p>La Tierra entera cae hacia la Luna con la aceleración de su centro de masa. Para una Tierra esférica es \(\mathbf A=GM\,\mathbf r/r^3\). Quien mide desde la Tierra usa un sistema que acelera con \(\mathbf A\), y en él la aceleración aparente es la diferencia:</p>
+
+$$\boxed{\;\mathbf F(P)=GM\left(\frac{\mathbf r-\mathbf a}{|\mathbf r-\mathbf a|^3}-\frac{\mathbf r}{r^3}\right)\;}$$
+
+<p>Esa es la fuerza de marea por unidad de masa. No hace falta ninguna otra.</p>
+
+<div class="caja"><span class="t">La «fuerza centrífuga»: qué es correcto y qué no</span>
+<p>Muchos textos dicen que la marea opuesta a la Luna la produce la fuerza centrífuga del giro de la Tierra alrededor del centro de masa común. Depende de qué se entienda por giro. En su movimiento <strong>orbital</strong>, la Tierra se traslada sin rotar: todos sus puntos describen círculos iguales, y el término de inercia es el mismo en todos, \(-\mathbf A\) (Gerkema, 2019, pp. 28-29; Pugh y Woodworth, 2014, p. 38). Con esa definición, el argumento es correcto y equivale a la ecuación anterior.</p>
+
+<p>El error es usar una fuerza centrífuga \(\omega^2R\) que crece con la distancia al centro de masa. Eso supone que la Tierra gira como un cuerpo rígido alrededor de ese punto una vez al mes. La rotación propia sí produce una fuerza que varía con la posición, pero es constante en el tiempo: aplana el planeta y forma parte de la gravedad, no de la marea. La prueba más sencilla es que dos cuerpos que cayeran en línea recta uno hacia el otro, sin girar, tendrían la misma marea a ambos lados.</p></div>
+
+<h3>Deducción 1: del potencial de gravedad al potencial de marea</h3>
+
+<p>La fuerza deriva de un potencial \(V\), con el signo \(\mathbf F=\nabla V\) (convenio geodésico: donde \(V\) es mayor, el agua sube). Sea \(\psi\) el ángulo entre \(\mathbf a\) y \(\mathbf r\). La distancia entre \(P\) y la Luna es \(\sqrt{r^2+a^2-2ar\cos\psi}\), y</p>
+
+$$V=\frac{GM}{\sqrt{r^2+a^2-2ar\cos\psi}}-\frac{GM}{r^2}\,a\cos\psi-\frac{GM}r .$$
+
+<p>El segundo término es el potencial de la aceleración uniforme \(\mathbf A\), porque \(a\cos\psi\) es la coordenada en la dirección de la Luna. El tercero es una constante que anula \(V\) en \(O\).</p>
+
+<p><strong>Paso 1.</strong> La función generatriz de los polinomios de Legendre es</p>
+
+$$\frac1{\sqrt{1-2x\mu+x^2}}=\sum_{n=0}^\infty x^nP_n(\mu),\qquad |x|\lt1 .$$
+
+<p>Con \(x=a/r\) y \(\mu=\cos\psi\),</p>
+
+$$\frac{GM}{\sqrt{r^2+a^2-2ar\cos\psi}}=\frac{GM}r\left[1+\frac ar\cos\psi+\left(\frac ar\right)^2P_2(\cos\psi)+\left(\frac ar\right)^3P_3(\cos\psi)+\dots\right].$$
+
+<p><strong>Paso 2.</strong> El término de grado 0 es la constante que se resta. El de grado 1, \(GMa\cos\psi/r^2\), es <strong>exactamente</strong> el potencial de \(\mathbf A\). Se cancela, y con él desaparece la atracción que acelera a la Tierra en conjunto:</p>
+
+$$\boxed{\;V=\frac{GM}r\sum_{n=2}^\infty\left(\frac ar\right)^nP_n(\cos\psi),\qquad W_2=\frac{GMa^2}{r^3}\,\frac{3\cos^2\psi-1}2\;}$$
+
+<p>La serie es la que dan Pugh y Woodworth (2014, ecs. 3.7-3.8) y Gerkema (2019, ec. 2.9), con el signo opuesto porque ellos usan el convenio físico.</p>
+
+<p><strong>Paso 3.</strong> De \(W_2\) salen las dos componentes de la fuerza en la superficie:</p>
+
+$$F_r=\frac{\partial W_2}{\partial a}=\frac{GMa}{r^3}(3\cos^2\psi-1),\qquad
+F_\psi=\frac1a\frac{\partial W_2}{\partial\psi}=-\frac{3GMa}{2r^3}\operatorname{sen}2\psi .$$
+
+<p>La vertical es unas \(10^{-7}\) veces la gravedad: solo cambia el peso. La horizontal es del mismo tamaño, pero no tiene rival y es la que mueve el agua.</p>
+
+<h3>Por qué manda la Luna</h3>
+
+<p>La fuerza va como \(M/r^3\). Con las masas y distancias de la tabla 3.1 de Pugh y Woodworth (2014), el código da una razón Sol/Luna de 0,46. La atracción directa, \(M/r^2\), es 179 veces mayor para el Sol. En términos de densidad y diámetro aparente, \(M/r^3\propto\bar\rho\,\theta^3\), con \(\theta\) el diámetro angular: como el Sol y la Luna se ven casi del mismo tamaño, la razón entre sus mareas es casi la razón entre sus densidades medias.</p>
+
+<h2 id="equilibrio">La marea de equilibrio</h2>
+
+<p>Supongamos un océano que cubre todo el planeta y que se ajusta al instante a la fuerza. Su superficie es una equipotencial de gravedad más marea.</p>
+
+<h3>Deducción 2</h3>
+
+<p>En una superficie elevada \(\bar\eta\) sobre el nivel medio, el potencial total es \(-g\bar\eta+W_2\), constante. Como la integral de \(P_2\) sobre la esfera es cero y el volumen de agua se conserva, la constante es cero:</p>
+
+$$\boxed{\;\bar\eta=\frac{W_2}g=\frac{M}{M_t}\,\frac{a^4}{r^3}\,\frac{3\cos^2\psi-1}2\;}$$
+
+<p>donde se usó \(g=GM_t/a^2\). El factor \(\mathcal H=(M/M_t)\,a^4/r^3\) es la elevación bajo el astro. Vale 0,358 m para la Luna y 0,164 m para el Sol. Entre el punto bajo la Luna y los situados a 90° hay \(1{,}5\,\mathcal H\), unos 54 cm. Para el Sol son 25 cm, el valor del argumento de los pozos de Newton (módulo 00).</p>
+
+<p>La marea real no se parece a esta. En mar abierto la amplitud suele ser de decímetros, pero en algunas costas pasa de varios metros, y su fase no sigue a la Luna. La marea de equilibrio importa por otras dos razones: es la fuerza escrita como una altura, y sus frecuencias son las que tendrá la respuesta.</p>
+
+<p><strong>Hipótesis.</strong> Tierra rígida y esférica; agua sin inercia ni fricción; sin continentes; sin la atracción de la propia marea. El módulo 04 quita la primera y la última, y el 09 las otras.</p>
+
+<h2 id="especies">Las tres especies de Laplace</h2>
+
+<p>El ángulo \(\psi\) cambia con la rotación de la Tierra y con el movimiento del astro. Conviene expresarlo con la latitud \(\varphi\) del lugar, la declinación \(\delta\) del astro y su ángulo horario \(C\), que crece casi 15° por hora.</p>
+
+<h3>Deducción 3: del ángulo cenital a las especies</h3>
+
+<p><strong>Paso 1.</strong> En coordenadas cartesianas con el eje \(z\) hacia el polo, el lugar está en la dirección \((\cos\varphi,0,\operatorname{sen}\varphi)\) y el astro, en \((\cos\delta\cos C,-\cos\delta\operatorname{sen}C,\operatorname{sen}\delta)\). Su producto escalar es</p>
+
+$$\cos\psi=\operatorname{sen}\varphi\operatorname{sen}\delta+\cos\varphi\cos\delta\cos C .$$
+
+<p><strong>Paso 2.</strong> Se eleva al cuadrado y se usa \(\cos^2C=\frac12(1+\cos2C)\):</p>
+
+$$\cos^2\psi=\operatorname{sen}^2\varphi\operatorname{sen}^2\delta+\tfrac12\cos^2\varphi\cos^2\delta+\tfrac12\operatorname{sen}2\varphi\operatorname{sen}2\delta\cos C+\tfrac12\cos^2\varphi\cos^2\delta\cos2C .$$
+
+<p><strong>Paso 3.</strong> Se sustituye en \(P_2=\frac12(3\cos^2\psi-1)\). Los términos sin \(C\) se agrupan como un producto (el código lo comprueba):</p>
+
+$$\boxed{\;\frac{W_2}{g\mathcal H}=\underbrace{\tfrac14(3\operatorname{sen}^2\varphi-1)(3\operatorname{sen}^2\delta-1)}_{\text{largo período}}+\underbrace{\tfrac34\operatorname{sen}2\varphi\operatorname{sen}2\delta\cos C}_{\text{diurna}}+\underbrace{\tfrac34\cos^2\varphi\cos^2\delta\cos2C}_{\text{semidiurna}}\;}$$
+
+<p>Es la fórmula de Laplace de 1775 (Ekman, 1993, p. 590; Pugh y Woodworth, 2014, ecs. 3.10 y 3.12). Cada término es una función de la latitud por una del tiempo:</p>
+
+<table class="tabla"><thead><tr><th>Especie</th><th>Varía con el lugar como</th><th>Es máxima en</th><th>Se anula</th></tr></thead><tbody><tr><td>Largo período</td><td>\(3\operatorname{sen}^2\varphi-1\)</td><td>los polos</td><td>a 35,3° de latitud</td></tr><tr><td>Diurna</td><td>\(\operatorname{sen}2\varphi\)</td><td>45°</td><td>en el ecuador y los polos, y si \(\delta=0\)</td></tr><tr><td>Semidiurna</td><td>\(\cos^2\varphi\)</td><td>el ecuador</td><td>en los polos</td></tr></tbody></table>
+
+<p><strong>La misma separación con armónicos esféricos.</strong> El teorema de adición dice que, para cualquier grado \(n\),</p>
+
+$$P_n(\cos\psi)=\sum_{m=0}^n(2-\delta_{0m})\frac{(n-m)!}{(n+m)!}P_n^m(\operatorname{sen}\varphi)P_n^m(\operatorname{sen}\delta)\cos mC .$$
+
+<p>La especie es el orden \(m\). Para \(n=2\) se recupera la fórmula anterior, y para \(n=3\) aparece una especie nueva, terdiurna, con \(m=3\). El número de mareas por día no depende de la forma del océano, sino del orden del armónico que las fuerza.</p>
+
+<div class="demo" id="d1"><div class="t">Marea de equilibrio en un día lunar, según latitud y declinación</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>latitud (°) <input type="range" id="d1-lat" min="-90" max="90" step="1" value="8"> <span id="d1-lat-v"></span></label>
+<label>declinación de la Luna (°) <input type="range" id="d1-dec" min="-28" max="28" step="1" value="20"> <span id="d1-dec-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="ciclos">Sicigias, cuadraturas y desigualdad diurna</h2>
+
+<p>La fórmula explica los ciclos que se ven en cualquier registro largo.</p>
+
+<ul><li><strong>Quincena sinódica, 14,77 días.</strong> Las mareas semidiurnas de la Luna y del Sol se suman en luna nueva y llena y se restan en los cuartos. Con la razón 0,46, la de equilibrio va de 1,46 a 0,54 veces la lunar.</li><li><strong>Quincena trópica, 13,66 días.</strong> La especie diurna es proporcional a \(\operatorname{sen}2\delta\). Es máxima cuando la Luna está más lejos del ecuador y se anula cuando lo cruza. De ahí la desigualdad diurna. Como \(\cos C\) cambia de signo en medio día lunar, sube una pleamar y baja la siguiente.</li><li><strong>Mes anomalístico, 27,55 días.</strong> \(\mathcal H\) va como \(1/r^3\). La excentricidad lunar, 0,055, cambia la marea en \(\pm3e\), cerca de \(\pm16\) %.</li><li><strong>Año.</strong> Cerca de los equinoccios la declinación del Sol es nula y en sicigias la Luna también está cerca del ecuador: la especie semidiurna es máxima. Son las mareas vivas equinocciales que ya describió Séneca (Woodworth, 2023, p. 6).</li></ul>
+
+<h2 id="grado3">El término de grado 3</h2>
+
+<p>El término siguiente de la serie es \(W_3=\frac{GM}{r}\left(\frac ar\right)^3P_3(\cos\psi)\). Respecto de \(W_2\) tiene un tamaño relativo \(a/r\): 1/60 para la Luna y 1/23 500 para el Sol. En altura son hasta 5,9 mm para la Luna.</p>
+
+<p>Es pequeño, pero no despreciable. Produce una línea de un ciclo <strong>exacto</strong> por día lunar aunque la Luna esté siempre en el ecuador, caso en que \(W_2\) no da ninguna marea diurna. Cartwright (1999, p. 103) cuenta que George Darwin dejó abierta la duda sobre esa línea de M1, y que un siglo después el cálculo digital mostró que domina M1 en los mares del noroeste de Europa.</p>
+
+<h2 id="codigo">Comprobar y calcular</h2>
+
+<div class="py" data-titulo="Comprobación simbólica de las tres deducciones"><textarea>import sympy as sp
+
+a, r, GM = sp.symbols("a r GM", positive=True)
+psi, phi, dl, C = sp.symbols("psi phi delta C", real=True)
+x = sp.symbols("x", positive=True)
+
+# 1. Serie: el grado 1 se cancela con la aceleración del centro de masa
+V = 1/sp.sqrt(1 - 2*x*sp.cos(psi) + x**2) - x*sp.cos(psi) - 1      # en unidades de GM/r, x = a/r
+serie = sp.series(V, x, 0, 4).removeO()
+print("grado 1:", sp.simplify(serie.coeff(x, 1)))
+print("grado 2 - P2:", sp.simplify(serie.coeff(x, 2) - sp.legendre(2, sp.cos(psi))))
+print("grado 3 - P3:", sp.simplify(serie.coeff(x, 3) - sp.legendre(3, sp.cos(psi))))
+
+# 2. Las tres especies suman P2(cos psi)
+cz = sp.sin(phi)*sp.sin(dl) + sp.cos(phi)*sp.cos(dl)*sp.cos(C)
+esp = (sp.Rational(1,4)*(3*sp.sin(phi)**2-1)*(3*sp.sin(dl)**2-1)
+       + sp.Rational(3,4)*sp.sin(2*phi)*sp.sin(2*dl)*sp.cos(C)
+       + sp.Rational(3,4)*sp.cos(phi)**2*sp.cos(dl)**2*sp.cos(2*C))
+print("especies - P2:", sp.simplify(sp.expand_trig(sp.expand(esp - sp.legendre(2, cz)))))
+
+# 3. Teorema de adición para n = 3, comprobado con números
+from sympy import assoc_legendre, factorial
+def adicion(n, f, d, c):
+    s = 0
+    for m in range(n+1):
+        s += (1 if m == 0 else 2)*factorial(n-m)/factorial(n+m)*assoc_legendre(n, m, sp.sin(f))*assoc_legendre(n, m, sp.sin(d))*sp.cos(m*c)
+    return s
+val = {phi: 0.7, dl: -0.3, C: 1.9}
+print("adición n=3:", sp.N(adicion(3, .7, -.3, 1.9)), "=", sp.N(sp.legendre(3, cz).subs(val)))</textarea></div>
+
+<div class="py" data-titulo="Tamaños: Luna, Sol y grado 3"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+
+a_t = 6.371e6                                    # radio medio (m)
+masas = dict(Luna=1/81.3, Sol=332946.0)          # respecto de la Tierra
+dist = dict(Luna=384400e3, Sol=149.6e9)
+H = {k: masas[k]*a_t**4/dist[k]**3 for k in masas}
+for k in H:
+    print(f"{k}: H = {100*H[k]:.1f} cm;  bajo el astro menos a 90°: {150*H[k]:.1f} cm;  "
+          f"fuerza vertical máxima {2*H[k]/a_t:.2e} g;  grado 3: {1e3*H[k]*a_t/dist[k]:.4f} mm")
+print(f"razón Sol/Luna: marea {H['Sol']/H['Luna']:.3f}; atracción directa "
+      f"{masas['Sol']/dist['Sol']**2/(masas['Luna']/dist['Luna']**2):.0f}")
+# Fuerza exacta frente a la de grado 2, en los dos puntos del eje Tierra-Luna
+q = a_t/dist["Luna"]
+cerca, lejos = 1/(1-q)**2 - 1, 1/(1+q)**2 - 1
+print(f"cara lunar {cerca/(2*q):.4f}, cara opuesta {-lejos/(2*q):.4f} (en unidades de la fuerza de grado 2)")</textarea></div>
+
+<div class="py" data-titulo="Posición aproximada del Sol y la Luna, y mapa de la marea de equilibrio"><textarea>def argumentos(jd):
+    """Longitudes medias (grados). Convenciones IERS 2010, ec. 5.43, sin términos cuadráticos."""
+    T = (jd - 2451545.0)/36525
+    l  = 134.96340251 + 1717915923.2178*T/3600
+    lp = 357.52910918 + 129596581.0481*T/3600
+    F  = 93.27209062 + 1739527262.8478*T/3600
+    D  = 297.85019547 + 1602961601.2090*T/3600
+    Om = 125.04455501 - 6962890.5431*T/3600
+    return l, lp, F, D, Om
+
+def astros(jd):
+    """Ascensión recta, declinación (rad) y distancia relativa. Órbitas elípticas a primer orden."""
+    l, lp, F, D, Om = argumentos(jd)
+    s, h = F + Om, F + Om - D
+    eps = np.radians(23.44); e, ep = 0.0549, 0.0167
+    rad = np.radians
+    lonL = rad(s) + 2*e*np.sin(rad(l)) + 1.25*e**2*np.sin(2*rad(l))
+    latL = rad(5.145)*np.sin(lonL - rad(Om))
+    lonS = rad(h) + 2*ep*np.sin(rad(lp)); latS = 0*lonS
+    out = {}
+    for nom, lon, lat, dr in (("Luna", lonL, latL, 1 + e*np.cos(rad(l))), ("Sol", lonS, latS, 1 + ep*np.cos(rad(lp)))):
+        dec = np.arcsin(np.sin(lat)*np.cos(eps) + np.cos(lat)*np.sin(eps)*np.sin(lon))
+        ra = np.arctan2(np.sin(lon)*np.cos(eps) - np.tan(lat)*np.sin(eps), np.cos(lon))
+        out[nom] = (ra, dec, dr)                 # dr = distancia media / distancia
+    out["sideral"] = np.radians(360*((jd + 0.5) % 1) + h + 180)     # tiempo sidéreo de Greenwich
+    return out
+
+def equilibrio(jd, lat, lon):
+    """Marea de equilibrio (m) de grado 2, Tierra rígida. lat, lon en grados."""
+    q = astros(jd); f, L = np.radians(lat), np.radians(lon); tot = 0
+    for k in ("Luna", "Sol"):
+        ra, dec, dr = q[k]; C = q["sideral"] + L - ra
+        cz = np.sin(f)*np.sin(dec) + np.cos(f)*np.cos(dec)*np.cos(C)
+        tot = tot + H[k]*dr**3*(1.5*cz**2 - 0.5)
+    return tot
+
+jd0 = 2461398.0                                  # 23 de diciembre de 2026, 12 h UT
+lon, lat = np.meshgrid(np.arange(-180, 181, 4), np.arange(-90, 91, 4))
+z = equilibrio(jd0, lat, lon)
+q = astros(jd0)
+print("declinación: Luna %.1f°, Sol %.1f°;  edad aparente de la Luna: %.1f días" % (
+    np.degrees(q["Luna"][1]), np.degrees(q["Sol"][1]), (argumentos(jd0)[3] % 360)/360*29.53))
+fig, ax = plt.subplots(figsize=(7, 3.6))
+m = ax.contourf(lon, lat, 100*z, 21, cmap="RdBu_r"); plt.colorbar(m, label="cm")
+ax.set(xlabel="longitud", ylabel="latitud", title="Marea de equilibrio, 23-12-2026, 12 h UT")
+plt.tight_layout(); plt.show()
+print(f"máximo {100*z.max():.1f} cm, mínimo {100*z.min():.1f} cm")</textarea></div>
+
+<div class="py" data-titulo="Un mes en tres latitudes y sus tres especies"><textarea>t = np.arange(0, 60*24)/24.0                     # 60 días, cada hora
+fig, ax = plt.subplots(3, 1, figsize=(7.5, 5), sharex=True)
+for i, la in enumerate((0, 30, 60)):
+    y = 100*equilibrio(jd0 + t, la, -78.0)
+    ax[i].plot(t, y, lw=.6); ax[i].set_ylabel("cm"); ax[i].set_title(f"latitud {la}°", fontsize=9)
+    Y = np.abs(np.fft.rfft((y-y.mean())*np.hanning(t.size)))**2; fr = np.fft.rfftfreq(t.size, 1/24)
+    ban = [Y[(fr &gt; lo) &amp; (fr &lt; hi)].sum() for lo, hi in ((0.03, .5), (.5, 1.5), (1.5, 2.5))]
+    print(f"latitud {la}°: % de varianza largo período / diurna / semidiurna =", np.round(100*np.array(ban)/sum(ban), 1))
+ax[2].set_xlabel("día"); plt.tight_layout(); plt.show()</textarea></div>
+
+<p>Las efemérides son simplificadas: omiten la evección, que desplaza a la Luna hasta 1,3°, y las demás perturbaciones solares. Sirven para ver la forma del potencial, no para calcular constantes. Un cálculo con error de \(10^{-4}\) pide la posición del punto bajo el astro con unos 400 m, lo que equivale a 1 s en el tiempo (Agnew, 2015, p. 155).</p>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿Por qué hay también pleamar en el lado opuesto a la Luna?</div>
+<button data-fb="En el movimiento orbital es igual en todos los puntos.">Porque la fuerza centrífuga es mayor en ese lado</button>
+<button data-ok data-fb="Correcto. La diferencia de atracciones apunta hacia afuera en las dos caras.">Porque la Luna atrae al centro de la Tierra más que a ese lado</button>
+<button data-fb="La gravitación solo atrae.">Porque la Luna empuja el agua hacia allí</button>
+</div>
+
+<div class="quiz"><div class="q">Si la Luna estuviera al doble de distancia, ¿qué pasaría con su marea de equilibrio?</div>
+<button data-fb="La marea no va como \(1/r\).">Sería la mitad</button>
+<button data-fb="Así cambia la atracción, no su diferencia.">Sería la cuarta parte</button>
+<button data-ok data-fb="Correcto: va como \(1/r^3\).">Sería la octava parte</button>
+</div>
+
+<div class="quiz"><div class="q">En el ecuador, ¿qué especie de la marea de equilibrio es siempre nula?</div>
+<button data-ok data-fb="Correcto: va como \(\operatorname{sen}2\varphi\).">La diurna</button>
+<button data-fb="Allí es máxima.">La semidiurna</button>
+<button data-fb="Se anula a 35,3°, no en el ecuador.">La de largo período</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Los dos lados no son iguales</span>
+<p>Con la fuerza exacta, compara la marea bajo la Luna y en el punto opuesto. ¿Cuánto difieren y qué término lo explica?</p>
+<details><summary>Ver solución</summary>
+<p>El segundo bloque da 1,025 y 0,976 veces la fuerza de grado 2: una asimetría de \(\pm2{,}5\) %. Es \(\pm\frac32a/r\), la contribución de \(W_3\), cuya fuerza en el eje es \(3GMa^2/r^4\) frente a \(2GMa/r^3\). El término de grado 3 tiene el mismo sentido espacial en ambas caras y se suma en una y se resta en la otra.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Una latitud sin marea semidiurna</span>
+<p>¿Existe alguna latitud donde la marea de equilibrio sea siempre diurna? ¿Y alguna donde sea siempre semidiurna? Usa la fórmula y comprueba con el último bloque.</p>
+<details><summary>Ver solución</summary>
+<p>Siempre semidiurna: el ecuador, donde \(\operatorname{sen}2\varphi=0\). Estrictamente diurna, ninguna: en los polos se anulan ambas y solo queda la de largo período. Cerca de los polos la razón diurna/semidiurna es \(4\tan\varphi\tan\delta\), que crece sin límite, así que a latitudes altas domina la diurna mientras \(\delta\ne0\). En el Pacífico colombiano, a 2° N, la fuerza es semidiurna casi pura.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Perigeo y sicigia</span>
+<p>Estima la mayor marea semidiurna de equilibrio en el ecuador: Luna en perigeo, Sol en perihelio, sicigia y declinaciones nulas. Compárala con la media.</p>
+<details><summary>Ver solución</summary>
+<p>La amplitud media es \(0{,}75(\mathcal H_L+\mathcal H_S)=0{,}75\times52{,}2=39\) cm en una sicigia. Con \((1+e)^3=1{,}174\) para la Luna y 1,051 para el Sol, sale \(0{,}75(42{,}0+17{,}2)=44\) cm, un 13 % más. El perihelio, el equinoccio y el perigeo no coinciden hoy, así que el máximo real es algo menor.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · El grado 1 no produce marea</span>
+<p>Demuestra que, para una Tierra esféricamente simétrica, la aceleración del centro de masa es \(GM\mathbf r/r^3\) y que, por tanto, el potencial de grado 1 se cancela de forma exacta. ¿Qué ocurre si la Tierra no es esférica?</p>
+<details><summary>Ver solución</summary>
+<p>Por la tercera ley de Newton, la fuerza de la Luna sobre la Tierra es opuesta a la de la Tierra sobre la Luna. Para una distribución esférica, esta última es la de una masa puntual en \(O\). La aceleración es entonces \(GM\mathbf r/r^3\), cuyo potencial es \(GM\,\mathbf a\cdot\mathbf r/r^3=GM\,a\cos\psi/r^2\), igual al término \(n=1\). Si la Tierra es achatada, su atracción sobre la Luna tiene un término extra del orden de \(J_2(a/r)^2\), unas \(3\times10^{-7}\) veces el principal. La aceleración del centro de masa cambia en esa proporción y queda un potencial de grado 1 muy pequeño, que los catálogos modernos incluyen (Hartmann y Wenzel, 1995).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Energía de la marea de equilibrio</span>
+<p>Calcula el valor cuadrático medio global de \(P_2(\cos\psi)\) y la energía potencial por unidad de área de la marea de equilibrio lunar.</p>
+<details><summary>Ver solución</summary>
+<p>\(\frac1{4\pi}\int P_2^2\,d\Omega=\frac1{2n+1}=\frac15\). La energía potencial media es \(\frac12\rho g\langle\bar\eta^2\rangle=\frac12\rho g\mathcal H^2/5\). Con \(\mathcal H\) = 0,358 m sale \(0{,}5\times1025\times9{,}81\times0{,}0256=129\) J/m².</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Marea y densidad</span>
+<p>Demuestra que \(\mathcal H\) se puede escribir como \(\frac{\bar\rho}{\bar\rho_t}\,\frac{a}{8}\,\theta^3\), con \(\theta\) el diámetro angular del astro. Usa la razón de mareas para estimar la densidad del Sol.</p>
+<details><summary>Ver solución</summary>
+<p>\(M=\frac43\pi R^3\bar\rho\) y \(M_t=\frac43\pi a^3\bar\rho_t\), con \(\theta=2R/r\). Entonces \(\mathcal H=\frac{M}{M_t}\frac{a^4}{r^3}=\frac{\bar\rho}{\bar\rho_t}\frac{R^3a}{r^3}=\frac{\bar\rho}{\bar\rho_t}\frac{a\theta^3}8\). Como \(\theta\) es casi igual para el Sol y la Luna, \(\bar\rho_S\simeq0{,}46\,\bar\rho_L\). Con 3,34 g/cm³ para la Luna, que sale de su masa y su radio, resultan 1,5 g/cm³. El valor exacto es 1,41; la diferencia es que el Sol se ve un 3 % mayor que la Luna a su distancia media.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<p>El potencial de marea es la parte mejor conocida del problema. Los catálogos actuales lo dan con precisión muy superior a la de cualquier medida del océano (módulo 03). Las preguntas abiertas están en la respuesta.</p>
+
+<ul><li><strong>Las mareas de grado 3.</strong> Son de milímetros, pero están en frecuencias propias. En mar abierto rara vez pasan de 1 cm (Ray, 2013). Eso permite estudiar cómo responde el océano a un patrón espacial distinto del de grado 2, y la modelación, que las descuidó por mucho tiempo, ha empezado a incluirlas (Hart-Davis et al., 2026).</li><li><strong>Términos de precisión.</strong> El achatamiento terrestre y los planetas entran en los catálogos modernos por exigencia de los gravímetros superconductores, no por el océano (Hartmann y Wenzel, 1995; Kudryavtsev, 2004).</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a> Secciones 3.1 a 3.3 y tabla 3.1.</li>
+<li>Gerkema, T. (2019). <em>An Introduction to Tides</em>. Cambridge University Press. <a href="https://doi.org/10.1017/9781316998793">https://doi.org/10.1017/9781316998793</a> Secciones 2.1 a 2.3.</li>
+<li>Agnew, D. C. (2015). Earth Tides. <em>Treatise on Geophysics</em>, 151-178. <a href="https://doi.org/10.1016/B978-0-444-53802-4.00058-0">https://doi.org/10.1016/B978-0-444-53802-4.00058-0</a> Sección sobre las fuerzas de marea, pp. 153-157.</li>
+<li>Hendershott, M., &amp; Munk, W. (1970). Tides. <em>Annual Review of Fluid Mechanics</em>, 2(1), 205-224. <a href="https://doi.org/10.1146/annurev.fl.02.010170.001225">https://doi.org/10.1146/annurev.fl.02.010170.001225</a> Potencial y marea de equilibrio.</li>
+<li>Ekman, M. (1993). A concise history of the theories of tides, precession-nutation and polar motion (from antiquity to 1950). <em>Surveys in Geophysics</em>, 14(6), 585-617. <a href="https://doi.org/10.1007/bf00666031">https://doi.org/10.1007/bf00666031</a> Sección 1.3.</li>
+<li>Cartwright, D. E. (1999). <em>Tides: A Scientific History</em>. Cambridge University Press. ISBN 978-0-521-62145-8 (tapa blanda, 978-0-521-79746-7). Capítulos 5, 7 y 8.</li>
+<li>Woodworth, P. L. (2023). Tidal science before and after Newton. <em>A Journey Through Tides</em>, 3-36. <a href="https://doi.org/10.1016/B978-0-323-90851-1.00002-9">https://doi.org/10.1016/B978-0-323-90851-1.00002-9</a></li>
+<li>Petit, G., &amp; Luzum, B. (Eds.) (2010). <em>IERS Conventions (2010)</em>. IERS Technical Note 36. Ecuación 5.43, argumentos fundamentales.</li>
+<li>Hartmann, T., &amp; Wenzel, H.-G. (1995). The HW95 tidal potential catalogue. <em>Geophysical Research Letters</em>, 22(24), 3553-3556. <a href="https://doi.org/10.1029/95GL03324">https://doi.org/10.1029/95GL03324</a></li>
+<li>Kudryavtsev, S. M. (2004). Improved harmonic development of the Earth tide-generating potential. <em>Journal of Geodesy</em>, 77(12), 829-838. <a href="https://doi.org/10.1007/s00190-003-0361-2">https://doi.org/10.1007/s00190-003-0361-2</a></li>
+<li>Hart-Davis, M. G., Sulzbach, R., Talke, S. A., Haigh, I. D., Marcos, M., Woodworth, P., et al. (2026). Tide of the Time: Global tidal characteristics observed from in-situ measurements. <em>Ocean Science</em>, 22(3), 1681-1709. <a href="https://doi.org/10.5194/os-22-1681-2026">https://doi.org/10.5194/os-22-1681-2026</a></li>
+<li>Ray, R. D. (2013). Precise comparisons of bottom-pressure and altimetric ocean tides. <em>Journal of Geophysical Research: Oceans</em>, 118(9), 4570-4584. <a href="https://doi.org/10.1002/jgrc.20336">https://doi.org/10.1002/jgrc.20336</a></li>
+</ul>
+
+<div class="pie-mod"><a href="m01-medicion.html">← Medir la marea</a><a href="m03-armonico.html">Desarrollo armónico y argumentos astronómicos →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["lat", "dec"];
+const calc = (v) => {
+const R=Math.PI/180,a=v.lat*R,d=v.dec*R,H=35.8,x=[],T=[],D=[],S=[];
+const L=H*0.25*(3*Math.sin(a)**2-1)*(3*Math.sin(d)**2-1),d1=H*0.75*Math.sin(2*a)*Math.sin(2*d),s2=H*0.75*(Math.cos(a)*Math.cos(d))**2;
+for(let i=0;i<=200;i++){const h=24.84*i/200,C=2*Math.PI*i/200;x.push(h);D.push(d1*Math.cos(C));S.push(s2*Math.cos(2*C));T.push(L+d1*Math.cos(C)+s2*Math.cos(2*C));}
+return {s:[{x,y:T,ancho:2.4},{x,y:D,guiones:[6,4]},{x,y:S,guiones:[2,3]}],o:{xlab:'horas desde el paso de la Luna',ylab:'cm',ylim:[-32,38]},
+t:`largo período ${L.toFixed(1)} cm · diurna ${Math.abs(d1).toFixed(1)} cm · semidiurna ${s2.toFixed(1)} cm (línea gruesa, la suma; trazos, diurna; puntos, semidiurna)`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

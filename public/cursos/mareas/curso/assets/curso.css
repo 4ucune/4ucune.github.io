@@ -1,0 +1,157 @@
+/* Curso de Análisis de datos oceanográficos — estilos compartidos.
+   Paleta y tipografía iguales a las del sitio personal (4ucune.github.io). */
+:root {
+  --bg: #fff; --fg: #494e52; --muted: #6b6b6b; --line: #e6e6e6; --link: #1f5f7a;
+  --code: #f6f6f6; --inst: #2f6270; --ok: #2e7d4f; --mal: #b3403a; --nota: #f3f7f9; --aviso: #fbf6ec;
+  --sans: -apple-system, ".SFNSText-Regular", "San Francisco", "Roboto", "Segoe UI", "Helvetica Neue", "Lucida Grande", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #232b36; --fg: #dde3ea; --muted: #9eabb8; --line: #36414f; --link: #8fcbe0;
+  --code: #2b3542; --inst: #a9cbd6; --ok: #7fc79a; --mal: #e59a94; --nota: #283442; --aviso: #3a3529;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 20px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--sans); }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Barra superior (se oculta cuando el curso está incrustado en el sitio) */
+.top { border-bottom: 1px solid var(--line); }
+.top .in { max-width: 1180px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 18px; }
+.top .marca { font-weight: 600; color: var(--fg); }
+.top .esp { flex: 1; }
+.top button { background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; padding: 2px 6px; }
+.incrustado .top { display: none; }
+
+/* Diseño de documentación: módulos | contenido | En esta página */
+.wrap { max-width: 1440px; margin: 0 auto; padding: 32px 24px 80px; display: grid; grid-template-columns: 230px minmax(0, 1fr) 220px; gap: 40px; }
+nav.lista-modulos, nav.toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; font-size: .87em; scrollbar-width: thin; }
+nav.lista-modulos { grid-column: 1; grid-row: 1; }
+main { grid-column: 2; grid-row: 1; justify-self: center; width: 100%; }
+nav.toc { grid-column: 3; grid-row: 1; }
+nav.lista-modulos summary { display: none; }
+nav.lista-modulos .curso { display: block; font-weight: 700; color: var(--fg); margin: 0 0 12px; line-height: 1.35; }
+nav.lista-modulos .curso:hover { text-decoration: none; color: var(--link); }
+nav.lista-modulos ol { list-style: none; margin: 0; padding: 0; }
+nav.lista-modulos li a { display: block; padding: 5px 10px; border-radius: 6px; color: var(--muted); line-height: 1.35; }
+nav.lista-modulos li a:hover { color: var(--fg); background: var(--nota); text-decoration: none; }
+nav.lista-modulos li a.actual { background: var(--nota); color: var(--fg); font-weight: 700; box-shadow: inset 2px 0 0 var(--link); }
+nav.toc .titulo { font-weight: 700; margin-bottom: 8px; color: var(--fg); }
+nav.toc ol { list-style: none; margin: 0; padding: 0; }
+nav.toc li a { display: block; padding: 4px 0 4px 10px; border-left: 2px solid var(--line); color: var(--muted); line-height: 1.35; }
+nav.toc li a:hover { color: var(--fg); text-decoration: none; }
+nav.toc li a.activo { border-left-color: var(--link); color: var(--fg); }
+main { max-width: 760px; min-width: 0; }
+@media (min-width: 48em) { main { font-size: 18px; } }
+@media (max-width: 1100px) {
+  .wrap { grid-template-columns: 220px minmax(0, 1fr); }
+  nav.lista-modulos { grid-row: 1 / span 2; }
+  nav.toc { grid-column: 2; grid-row: 1; position: static; max-height: none; justify-self: center; width: 100%; max-width: 760px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  main { grid-row: 2; }
+}
+@media (max-width: 760px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 16px; }
+  nav.lista-modulos { grid-column: 1; grid-row: 1; position: static; max-height: none; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  nav.lista-modulos summary { display: block; cursor: pointer; font-weight: 700; color: var(--fg); padding: 4px 0; list-style: none; }
+  nav.lista-modulos summary::-webkit-details-marker { display: none; }
+  nav.lista-modulos summary::before { content: "▸ "; color: var(--muted); }
+  nav.lista-modulos details[open] summary::before { content: "▾ "; }
+  nav.lista-modulos .curso { margin-top: 10px; }
+  nav.toc { grid-column: 1; grid-row: 2; }
+  main { grid-column: 1; grid-row: 3; }
+}
+
+/* Texto */
+h1, h2 { font-size: 1.563em; font-weight: 700; line-height: 1.2; margin: 1.6em 0 .5em; }
+main > h1:first-child, .cab-modulo h1 { margin-top: 0; }
+h3 { font-size: 1.1em; font-weight: 700; margin: 1.4em 0 .4em; }
+p { margin: 0 0 1.1em; }
+main p, main li { text-align: justify; hyphens: auto; }
+.cab-modulo .num { color: var(--muted); font-size: .85em; }
+.lead { font-size: 1.05em; }
+strong.c { color: var(--inst); font-weight: 600; }
+code { font-family: var(--mono); font-size: .86em; background: var(--code); padding: .1em .35em; border-radius: 3px; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 1.2em; font-size: .9em; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+
+/* Ecuaciones (KaTeX) */
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.katex { font-size: 1.05em; }
+.eq-nota { color: var(--muted); font-size: .85em; margin-top: -.6em; }
+
+/* Recuadros */
+.caja { border-left: 3px solid var(--link); background: var(--nota); padding: 12px 16px; margin: 0 0 1.3em; border-radius: 0 4px 4px 0; font-size: .95em; }
+.caja.aviso { border-left-color: #c4902f; background: var(--aviso); }
+.caja .t { font-weight: 700; display: block; margin-bottom: 4px; }
+.caja p:last-child { margin-bottom: 0; }
+
+/* Bloques de Python ejecutables */
+.py { border: 1px solid var(--line); border-radius: 6px; margin: 0 0 1.4em; overflow: hidden; }
+.py .barra { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--code); border-bottom: 1px solid var(--line); font-size: .78em; color: var(--muted); }
+.py .barra .lbl { flex: 1; font-family: var(--mono); }
+.py button { font: inherit; font-size: 1em; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+.py button.run { border-color: var(--link); color: var(--link); font-weight: 600; }
+.py button:disabled { opacity: .5; cursor: wait; }
+.py textarea { display: block; width: 100%; border: 0; margin: 0; padding: 12px 14px; resize: vertical; background: var(--bg); color: var(--fg);
+  font: 14px/1.5 var(--mono); tab-size: 4; white-space: pre; overflow: auto; min-height: 60px; outline: none; }
+.py .salida { border-top: 1px dashed var(--line); padding: 10px 14px; font: 13.5px/1.45 var(--mono); white-space: pre-wrap; display: none; max-height: 420px; overflow: auto; }
+.py .salida.vis { display: block; }
+.py .salida .err { color: var(--mal); }
+.py .salida .info { color: var(--muted); font-family: var(--sans); }
+.py .figs img { display: block; max-width: 100%; margin: 8px auto; background: #fff; border-radius: 4px; }
+.py .figs { padding: 0 14px; }
+
+/* Visualizaciones interactivas en JavaScript */
+.demo { border: 1px solid var(--line); border-radius: 6px; padding: 14px; margin: 0 0 1.4em; }
+.demo .t { font-weight: 700; font-size: .95em; margin-bottom: 8px; }
+.demo canvas { display: block; width: 100%; height: auto; }
+.demo .ctl { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: .85em; color: var(--muted); margin-top: 10px; }
+.demo .ctl label { display: flex; align-items: center; gap: 8px; }
+.demo .ctl input[type=range] { width: 150px; }
+.demo .lect { font-size: .88em; margin-top: 8px; font-variant-numeric: tabular-nums; }
+
+/* Preguntas */
+.quiz { border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin: 0 0 1.4em; }
+.quiz .q { font-weight: 600; margin-bottom: 10px; }
+.quiz button { display: block; width: 100%; text-align: left; font: inherit; font-size: .95em; background: var(--bg); color: var(--fg);
+  border: 1px solid var(--line); border-radius: 4px; padding: 8px 12px; margin: 0 0 6px; cursor: pointer; }
+.quiz button:hover { border-color: var(--link); }
+.quiz button.ok { border-color: var(--ok); color: var(--ok); }
+.quiz button.mal { border-color: var(--mal); color: var(--mal); }
+.quiz .fb { font-size: .92em; margin-top: 8px; display: none; }
+.quiz .fb.vis { display: block; }
+
+/* Ejercicios */
+.ej { border-top: 1px solid var(--line); padding-top: 12px; margin-bottom: 1.4em; }
+.ej .t { font-weight: 700; }
+details { margin: 0 0 1.2em; }
+details summary { cursor: pointer; color: var(--link); font-size: .95em; }
+details[open] summary { margin-bottom: 8px; }
+
+/* Portada y temario */
+.modulos { list-style: none; padding: 0; margin: 0 0 1.5em; }
+.modulos li { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; }
+.modulos .n { color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.modulos .nom { font-weight: 700; }
+.modulos .nom .estado { font-weight: 400; font-size: .75em; color: var(--muted); margin-left: 8px; }
+.modulos .cont { grid-column: 2; font-size: .9em; color: var(--muted); text-align: left; }
+.refs li { margin-bottom: .5em; text-align: left; }
+
+/* Navegación entre módulos */
+.pie-mod { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); margin-top: 3em; padding-top: 16px; font-size: .95em; }
+.nota{font-size:.9em;color:var(--muted,#6b7280);margin-top:.4em}
+
+/* Nota discreta sobre posibles errores, al final de cada página */
+main p.aviso-errores { margin-top: 2.5em; font-size: .8em; color: var(--muted); text-align: left; hyphens: manual; }
+
+/* Pantallas estrechas: tablas y fórmulas en línea largas se desplazan dentro de su bloque */
+@media (max-width: 760px) {
+  main table { display: block; overflow-x: auto; }
+  main p, main li { position: relative; overflow-x: auto; overflow-y: hidden; }
+}

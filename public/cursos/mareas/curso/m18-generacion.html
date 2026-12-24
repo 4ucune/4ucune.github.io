@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18 · Generación de mareas internas · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">18 · Generación de mareas internas</div>
+<ol>
+<li><a href="#rayos">Ecuación y rayos</a></li>
+<li><a href="#fuerza">Qué la genera</a></li>
+<li><a href="#bell">Cuánta energía se convierte</a></li>
+<li><a href="#limites">Dónde falla</a></li>
+<li><a href="#global">El total</a></li>
+<li><a href="#codigo">La conversión por tres caminos</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 18</span><h1 id="intro">Generación de mareas internas</h1></div>
+<p class="lead">La marea arrastra agua estratificada sobre montes y dorsales. El agua densa sube, la ligera baja, y de ese vaivén salen ondas internas con el período de la marea. Así se pierde cerca de un tercio de la energía de las mareas. Este módulo deduce <strong class="c">por dónde viaja la energía, cuánta se convierte y cuándo falla la teoría lineal</strong>.</p>
+
+<p>Las ondas internas con rotación se deducen en <a href="../../dinamica-1/curso/index.html">Oceanografía dinámica I</a>. Aquí se parte de su relación de dispersión.</p>
+
+<h2 id="rayos">Ecuación y rayos</h2>
+
+<h3>Deducción 1</h3>
+
+<p>Movimiento lineal, sin variación en \(y\), con \(e^{-i\omega t}\), función de corriente \(u=\psi_z\), \(w=-\psi_x\) y frecuencia de flotabilidad \(N(z)\):</p>
+
+<ul><li>la flotabilidad cumple \(-i\omega b+N^2w=0\);</li><li>Coriolis, \(-i\omega v+fu=0\).</li></ul>
+
+<p>Al eliminar la presión entre las ecuaciones de \(u\) y de \(w\),</p>
+
+$$\boxed{\;(N^2-\omega^2)\,\psi_{xx}-(\omega^2-f^2)\,\psi_{zz}=0\;}$$
+
+<p>Si \(f\lt\omega\lt N\) es una ecuación <strong>hiperbólica en el espacio</strong>. Tiene rayos, con pendiente</p>
+
+$$s=\frac{dz}{dx}=\pm\left(\frac{\omega^2-f^2}{N^2-\omega^2}\right)^{1/2}.$$
+
+<p>La energía viaja por ellos. La pendiente depende solo de la frecuencia, no de la longitud de onda. Con \(N=10^{-3}\) s⁻¹ y M2 a 20°, \(s\) = 0,13: 13 m por cada 100. Al norte de 74,5° no hay marea interna libre de M2, y al norte de 30°, tampoco de K1.</p>
+
+<h2 id="fuerza">Qué la genera</h2>
+
+<h3>Deducción 2: la fuerza de Baines</h3>
+
+<p>La corriente barotrópica \(U\) sobre un fondo \(h(x)\) impone una velocidad vertical \(W=U\,zh_x/h\) (con \(z\) y \(h\) desde la superficie). Ese movimiento desplaza las isopicnas, y la flotabilidad que aparece es \(b=-\int N^2W\,dt\). Baines (1973, 1982) la trata como una fuerza externa sobre la onda:</p>
+
+$$\boxed{\;F_z=-\frac{N^2}{\omega}\,\frac{Q\,z\,h_x}{h^2}\operatorname{sen}\omega t,\qquad Q=Uh\;}$$
+
+<p>La fuerza es grande donde coinciden estratificación, transporte y pendiente. En un talud se concentra cerca del <strong>borde de la plataforma</strong> (Baines, 1982, fig. 1).</p>
+
+<h3>Tres números</h3>
+
+<table class="tabla"><thead><tr><th>Parámetro</th><th>Definición</th><th>Qué decide</th></tr></thead><tbody><tr><td>Pendiente</td><td>\(\gamma=h'_{max}/s\)</td><td>subcrítica o supercrítica</td></tr><tr><td>Excursión</td><td>\(kU/\omega\)</td><td>armónicos y ondas de sotavento</td></tr><tr><td>Altura</td><td>\(h_{max}/H\)</td><td>validez de la perturbación</td></tr></tbody></table>
+
+<p>Con excursión pequeña (régimen <strong>acústico</strong>) la onda tiene la frecuencia de la marea. Con excursión grande (<strong>cuasiestacionario</strong>) el flujo parece estacionario en cada instante y produce ondas de sotavento (Bell, 1975; Garrett y Kunze, 2007).</p>
+
+<h2 id="bell">Cuánta energía se convierte</h2>
+
+<h3>Deducción 3: conversión en un océano infinito</h3>
+
+<p>Topografía de pendiente pequeña, excursión pequeña y \(N\) uniforme. El fondo impone \(w=U\cos\omega t\,h_x\).</p>
+
+<p><strong>Paso 1.</strong> Una componente \(h_k\cos kx\) genera dos ondas hacia arriba, con \(\pm k\) y amplitud \(|w|=\frac12Ukh_k\).</p>
+
+<p><strong>Paso 2.</strong> Continuidad y momento dan \(|u|=\frac N{\sqrt{\omega^2-f^2}}|w|\) y \(p=\rho\frac{\omega^2-f^2}{\omega k}u\). El flujo vertical es</p>
+
+$$\tfrac12|p||w|=\frac{\rho N\sqrt{\omega^2-f^2}}{2\omega k}\,|w|^2 .$$
+
+<p><strong>Paso 3.</strong> Se suman las dos ondas y todas las componentes:</p>
+
+$$\boxed{\;C=\frac{\rho U^2N}{2\pi}\sqrt{1-\frac{f^2}{\omega^2}}\int_0^\infty k\,|\tilde h(k)|^2\,dk\;}$$
+
+<p>en vatios por metro de dorsal. Para un perfil Gaussiano \(h_0e^{-x^2/2l^2}\) la integral vale \(\pi h_0^2\); para la «bruja de Agnesi» \(h_0/(1+x^2/l^2)\), \(\pi^2h_0^2/4\). <strong>La conversión depende de la altura al cuadrado y no del ancho</strong> (Llewellyn Smith y Young, 2002, ec. 5). Un monte estrecho y uno ancho de igual altura convierten lo mismo, siempre que valga la teoría.</p>
+
+<p>Para un fondo rugoso de varianza \(\overline{h^2}\) y número de onda \(\kappa\), el flujo por unidad de área es \(\frac12\rho N\kappa\overline{h^2}U^2\sqrt{1-f^2/\omega^2}\). Jayne y St. Laurent (2001) usan una forma así como fricción adicional en modelos de marea, y mejora el ajuste a las observaciones.</p>
+
+<h3>Deducción 4: profundidad finita</h3>
+
+<p>Con superficie en \(z=0\) y fondo en \(-H\), \(\psi(-H)=-Uh(x)\) y \(\psi(0)=0\). Se escribe \(\psi=Uh\frac zH+\sum\varphi_n(x)\operatorname{sen}\frac{n\pi z}H\). El desarrollo de \(-z/H\) tiene coeficientes \(c_n=\frac{2(-1)^n}{n\pi}\), y</p>
+
+$$\varphi_n''+k_n^2\varphi_n=Uc_nh'',\qquad k_n=\frac{n\pi}{NH}\sqrt{\omega^2-f^2}.$$
+
+<p>Cada modo es un oscilador forzado que radia a los dos lados. Lejos, \(|\varphi_n|=\frac12U|c_n|k_n|\tilde h(k_n)|\). El flujo total es</p>
+
+$$\boxed{\;C=\frac{\rho U^2N}{2\pi}\sqrt{1-\frac{f^2}{\omega^2}}\sum_{n=1}^\infty k_n|\tilde h(k_n)|^2\,\delta k,\qquad\delta k=\frac\pi{NH}\sqrt{\omega^2-f^2}\;}$$
+
+<p>Es la integral de Bell convertida en suma. El océano finito solo admite ciertos números de onda. Si el monte es más ancho que la longitud del primer modo, todos caen donde \(\tilde h\) es pequeña y la conversión se reduce mucho. Para \(\alpha=1/(l\,\delta k)\gt2\) la diferencia con Bell es menor del 10 % (Llewellyn Smith y Young, 2002).</p>
+
+<h2 id="limites">Dónde falla</h2>
+
+<p><strong>Pendiente.</strong> Con pendientes finitas pero subcríticas, la conversión supera a la de Bell en poco: hasta un 56 % en un fondo sinusoidal crítico y un 14 % en una dorsal Gaussiana (Balmforth et al., 2002). Con \(\gamma=1\) el campo se vuelve singular: el rayo es tangente al fondo y la energía se concentra en un haz. Allí la onda rompe.</p>
+
+<h3>Deducción 5: excursión finita</h3>
+
+<p>En el sistema que se mueve con el agua, el fondo es \(h_k\cos k(x-X\operatorname{sen}\omega t)\), con \(X=U/\omega\). El desarrollo de Bessel \(e^{-ikX\operatorname{sen}\omega t}=\sum J_n(kX)e^{-in\omega t}\) muestra que se generan <strong>todos los armónicos</strong> \(n\omega\):</p>
+
+$$F=\frac{\rho h_k^2}{k}\sum_{n\ge1}n\omega\,J_n^2(kX)\sqrt{(N^2-n^2\omega^2)(n^2\omega^2-f^2)},\qquad f\lt n\omega\lt N .$$
+
+<p>Con \(kX\ll1\) queda solo \(J_1\simeq kX/2\) y se recupera la deducción 3. Con \(kX\) grande la energía pasa a los armónicos altos y el flujo en la frecuencia de la marea <strong>deja de crecer</strong>. El total, en cambio, sigue la fórmula acústica mientras \(f\ll n\omega\ll N\), por la identidad \(\sum n^2J_n^2(\xi)=\xi^2/4\).</p>
+
+<h3>Definir la conversión</h3>
+
+<p>La presión de la marea interna es lo que queda al quitar la barotrópica. ¿Cómo se quita? Con el promedio vertical, si el fondo es plano y la superficie rígida. Pero al subir la superficie libre, las isopicnas también suben un poco, y eso crea una presión que depende de \(z\) y no es marea interna. Kelly et al. (2010) la separan. Entonces la conversión es solo topográfica:</p>
+
+$$C=\left\langle p'(-h)\,W_{bt}(-h)\right\rangle .$$
+
+<p>Sin esa corrección, los errores del flujo son de unos 50 W/m: pequeños en Hawái, importantes en plataformas con marea grande.</p>
+
+<h2 id="global">El total</h2>
+
+<p>Nycander (2005) extiende la teoría a dos dimensiones y la aplica a todo el océano con batimetría detallada. Obtiene <strong>1,2 TW</strong> en las áreas con más de 500 m de profundidad, con dos incertidumbres principales: la topografía no resuelta y las pendientes supercríticas. Es comparable a lo que Egbert y Ray obtienen de la altimetría sin suponer ningún mecanismo (módulo 17). Dos métodos independientes coinciden en el orden de 1 TW.</p>
+
+<p>En la dorsal de Hawái la marea M2 pierde 20 ± 6 GW (Rudnick et al., 2003).</p>
+
+<div class="demo" id="d1"><div class="t">Haces de marea interna desde una dorsal Gaussiana</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>semiancho de la dorsal (km) <input type="range" id="d1-l" min="5" max="80" step="1" value="15"> <span id="d1-l-v"></span></label>
+<label>N (10⁻³ s⁻¹) <input type="range" id="d1-N" min="0.5" max="4" step="0.1" value="1.5"> <span id="d1-N-v"></span></label>
+<label>latitud (°) <input type="range" id="d1-p" min="0" max="70" step="1" value="20"> <span id="d1-p-v"></span></label>
+<label>altura (m) <input type="range" id="d1-a" min="100" max="2500" step="50" value="800"> <span id="d1-a-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="codigo">La conversión por tres caminos</h2>
+
+<div class="py" data-titulo="Bell: espectro, integral doble y fórmula cerrada"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+rho, w, N = 1030., 1.4052e-4, 1e-3; f = 1.45842e-4*np.sin(np.radians(20)); U, h0, l = .02, 500., 15e3; r = np.sqrt(1-f*f/w/w)
+perf = {"Gaussiana": (lambda x: h0*np.exp(-x**2/2/l**2), lambda k: h0*l*np.sqrt(2*np.pi)*np.exp(-(k*l)**2/2), .5), "bruja": (lambda x: h0/(1+(x/l)**2), lambda k: np.pi*h0*l*np.exp(-k*l), np.pi/8)}
+for n, (h, ht, D) in perf.items():
+    k = np.linspace(0, 12/l, 4001); esp = rho*U**2*N*r/(2*np.pi)*np.sum(k*ht(k)**2)*(k[1]-k[0])
+    L = 8*l if n == "Gaussiana" else 60*l; M = 2400; dx = 2*L/M; x = -L+dx*(np.arange(M)+.5); hp = (h(x+dx/2)-h(x-dx/2))/dx
+    lag = abs(np.arange(-M+1, M)); K = np.where(lag == 0, np.log(dx)-1.5, np.log(np.maximum(lag, 1)*dx)); doble = -rho*U**2*N*r/(2*np.pi)*np.dot(hp, np.convolve(hp, K, "full")[M-1:2*M-1])*dx*dx
+    print(f"{n:10s}: espectral {esp:.2f}, integral doble {doble:.2f}, cerrada {D*rho*U**2*N*r*h0**2:.2f} W/m")</textarea></div>
+
+<div class="py" data-titulo="Profundidad finita: la suma de modos y el campo completo"><textarea>H = 4000.; sq = np.sqrt(w*w-f*f); kn = lambda n: n*np.pi*sq/(N*H)
+def suma(l, nm=400): k = kn(np.arange(1, nm)); q = k*(h0*l*np.sqrt(2*np.pi)*np.exp(-(k*l)**2/2))**2; return q
+print("ancho (km)   alfa   C/Bell   fracción en el modo 1")
+for L in (5e3, 15e3, 40e3, 80e3): q = suma(L); print(f"{L/1e3:7.0f} {1/L/kn(1):9.2f} {q.sum()*kn(1)/(np.pi*h0**2):8.3f} {q[0]/q.sum():14.2f}")
+def campo(l, nm=60, X=250e3, M=1500, nz=121):
+    dx = 2*X/M; x = -X+dx*np.arange(M); h = h0*np.exp(-x**2/2/l**2); h2 = np.gradient(np.gradient(h, dx), dx); z = np.linspace(-H, 0, nz); u = np.zeros((nz, M), complex)+(U*h/H); P = 0
+    for n in range(1, nm):
+        k = kn(n); c = 2*(-1)**n/(n*np.pi); G = np.exp(1j*k*abs(dx*np.arange(-M+1, M)))/(2j*k); ph = U*c*np.convolve(h2, G, "full")[M-1:2*M-1]*dx
+        u += n*np.pi/H*ph*np.cos(n*np.pi*z/H)[:, None]; P += .5*rho*(w*w-f*f)/(w*k)*(n*np.pi/H)**2*H/2*(abs(ph[5])**2+abs(ph[-5])**2)
+    return x, z, u, P
+x, z, u, P = campo(l); print(f"flujo que sale por los lados, integrado del campo: {P:.2f} W/m;  suma de modos {rho*U**2*N*r/(2*np.pi)*suma(l).sum()*kn(1):.2f} W/m")
+x, z, u, P = campo(6e3); plt.figure(figsize=(7.5, 3)); plt.pcolormesh(x/1e3, z, 100*np.real(u), cmap="RdBu_r", vmin=-1, vmax=1); plt.colorbar(label="u (cm/s)"); plt.xlabel("km"); plt.ylabel("m"); plt.title("dorsal de 6 km: la energía sale en haces"); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="Excursión finita: armónicos y total"><textarea>from scipy.special import jv
+def F(ka, n, k=1/3e3, hk=30.): o = n*w; return rho*hk**2/k*o*jv(n, ka)**2*np.sqrt(np.maximum((N*N-o*o)*(o*o-f*f), 0)) if f &lt; o &lt; N else 0*ka
+ka = np.logspace(-1.3, 1, 200); tot = sum(F(ka, n) for n in range(1, 8)); acu = .25*rho*N*r*np.sqrt(1-w*w/N/N)*(ka*w*3e3)**2/3e3*30**2
+plt.figure(figsize=(6.5, 3.2)); plt.loglog(ka, 1e3*acu, "k--", label="límite acústico"); [plt.loglog(ka, 1e3*F(ka, n)+1e-9, label=f"armónico {n}") for n in (1, 2, 3)]; plt.loglog(ka, 1e3*tot, "k", label="total"); plt.ylim(1e-4, 1e2); plt.xlabel("excursión kU/ω"); plt.ylabel("mW/m²"); plt.legend(fontsize=8); plt.tight_layout(); plt.show()
+for q in (.1, 1., 3.): i = abs(ka-q).argmin(); print(f"kU/ω = {ka[i]:.1f}: total/acústico = {tot[i]/acu[i]:.2f};  fracción en la frecuencia de la marea {F(ka, 1)[i]/tot[i]:.2f}")</textarea></div>
+
+<div class="py" data-titulo="¿Qué taludes son críticos?"><textarea>for lat in (0, 20, 40, 60):
+    q = 1.45842e-4*np.sin(np.radians(lat)); s = lambda o, N: np.degrees(np.arctan(np.sqrt((o*o-q*q)/(N*N-o*o)))) if o &gt; q else np.nan
+    print(f"latitud {lat:2d}°: ángulo del rayo M2 con N = 5e-3, 2e-3, 5e-4 s⁻¹: {s(w,5e-3):.1f}, {s(w,2e-3):.1f}, {s(w,5e-4):.1f}°;   K1 con N = 2e-3: {s(7.2921e-5,2e-3):.1f}°")</textarea></div>
+
+<ul><li><strong>Tres caminos.</strong> El espectro, la integral doble y la fórmula cerrada coinciden al 0,6 %.</li><li><strong>Profundidad finita.</strong> Con 4000 m y \(N\) = 10⁻³ s⁻¹, una dorsal de 15 km convierte el 44 % de lo que da Bell, y una de 40 km, prácticamente nada. El flujo integrado del campo coincide con la suma de modos.</li><li><strong>Excursión.</strong> El total no cambia, pero con \(kU/\omega=3\) solo un 5 % sale en la frecuencia de la marea.</li><li><strong>Taludes.</strong> Con la estratificación de un borde de plataforma, el rayo de M2 tiene de 1° a 4°, una pendiente común en los taludes. Muchos son casi críticos.</li></ul>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">Dos dorsales Gaussianas de igual altura, una dos veces más ancha, en océano infinito y pendiente pequeña. ¿Cuál convierte más?</div>
+<button data-fb="La integral no depende del ancho.">La ancha</button>
+<button data-fb="Tampoco.">La estrecha</button>
+<button data-ok data-fb="Correcto: depende de la altura al cuadrado.">Igual</button>
+</div>
+
+<div class="quiz"><div class="q">¿Por qué un océano de profundidad finita reduce la conversión de una dorsal ancha?</div>
+<button data-ok data-fb="Correcto.">Porque la dorsal no tiene energía espectral en las longitudes de onda permitidas</button>
+<button data-fb="No es la razón.">Porque hay menos agua</button>
+<button data-fb="La teoría no tiene fricción.">Porque la fricción aumenta</button>
+</div>
+
+<div class="quiz"><div class="q">Donde la pendiente del fondo iguala a la del rayo:</div>
+<button data-fb="Es donde es más intensa.">No hay marea interna</button>
+<button data-ok data-fb="Correcto.">La energía se concentra en un haz y puede romper</button>
+<button data-fb="Cambia mucho de longitud.">La onda se refleja sin cambios</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Estratificación</span>
+<p>Duplica \(N\) en el primer bloque. ¿Qué pasa con la conversión y con el criterio de pendiente?</p>
+<details><summary>Ver solución</summary>
+<p>La conversión se duplica, porque es proporcional a \(N\). El rayo se tiende a la mitad y \(\gamma\) se duplica: la teoría lineal deja de valer antes.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Latitud</span>
+<p>¿A qué latitud la conversión de M2 baja a la mitad de su valor ecuatorial?</p>
+<details><summary>Ver solución</summary>
+<p>\(\sqrt{1-f^2/\omega^2}=\frac12\): \(f=0{,}866\,\omega\), latitud 56,6°.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Corriente fuerte</span>
+<p>Con montes de \(k^{-1}\) = 3 km, ¿qué corriente hace falta para que \(kU/\omega=1\)?</p>
+<details><summary>Ver solución</summary>
+<p>\(U=\omega/k\) = 0,42 m/s. En el océano profundo las corrientes de marea son de pocos centímetros por segundo: el régimen es acústico salvo para rugosidad de cientos de metros. En estrechos y bordes de plataforma no.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Cadena de montes sinusoidal</span>
+<p>Halla el flujo por unidad de área y evalúalo con \(\kappa=2\pi/10\) km, \(\overline{h^2}\) = (100 m)², \(N=10^{-3}\) s⁻¹, \(U\) = 2 cm/s, en el ecuador.</p>
+<details><summary>Ver solución</summary>
+<p>\(\frac12\rho N\kappa\overline{h^2}U^2=\frac12\cdot1030\cdot10^{-3}\cdot6{,}28\times10^{-4}\cdot10^4\cdot4\times10^{-4}\) = 1,3 mW/m². Es unas 150 veces la fricción de fondo con la misma corriente (módulo 17).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Reflexión en un talud</span>
+<p>Un haz con pendiente \(s\) incide desde el mar sobre un talud de pendiente \(\gamma s\). ¿Cómo cambia su ancho?</p>
+<details><summary>Ver solución</summary>
+<p>El rayo conserva su ángulo con la horizontal, no con el fondo. La proyección sobre el talud es común: el ancho cambia en \(\left|\frac{1-\gamma}{1+\gamma}\right|\) (ángulos pequeños). El número de onda aumenta en el inverso y la densidad de energía, en su cuadrado. En \(\gamma=1\) diverge.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Forma óptima</span>
+<p>¿Qué monte de altura fija \(h_0\) convierte menos: la Gaussiana o la bruja? ¿Y uno con esquina, \(h_0e^{-|x|/l}\)?</p>
+<details><summary>Ver solución</summary>
+<p>Factores: Gaussiana 0,5; bruja 0,393. Para la exponencial, \(\tilde h=\frac{2h_0l}{1+k^2l^2}\) y \(\int k\tilde h^2dk=2h_0^2\): \(D=1/\pi\) = 0,318. El valor cambia menos de un factor dos entre formas muy distintas. Lo que manda es la altura.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>Pendientes supercríticas.</strong> Las dorsales insulares y muchos taludes lo son. No hay una fórmula general comparable a la de Bell.</li><li><strong>Rugosidad no resuelta.</strong> Los montes abisales de pocos kilómetros no aparecen en la batimetría satelital. Según Vic et al. (2019), las escalas pequeñas generan más de la mitad del total.</li><li><strong>Conversión en sentido contrario.</strong> Una marea interna que llega a un talud puede ceder energía a la marea superficial (Kelly et al., 2010). La conversión medida en un lugar no depende solo de su topografía.</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Baines, P. G. (1973). The generation of internal tides by flat-bump topography. <em>Deep Sea Research and Oceanographic Abstracts</em>, 20(2), 179-205. <a href="https://doi.org/10.1016/0011-7471%2873%2990050-8">https://doi.org/10.1016/0011-7471%2873%2990050-8</a></li>
+<li>Baines, P. G. (1982). On internal tide generation models. <em>Deep Sea Research Part A. Oceanographic Research Papers</em>, 29(3), 307-338. <a href="https://doi.org/10.1016/0198-0149%2882%2990098-X">https://doi.org/10.1016/0198-0149%2882%2990098-X</a> Sección 2 y figura 1.</li>
+<li>Bell, T. H. (1975). Lee waves in stratified flows with simple harmonic time dependence. <em>Journal of Fluid Mechanics</em>, 67(4), 705-722. <a href="https://doi.org/10.1017/S0022112075000560">https://doi.org/10.1017/S0022112075000560</a> Secciones 2 y 3.</li>
+<li>Llewellyn Smith, S. G., &amp; Young, W. R. (2002). Conversion of the Barotropic Tide. <em>Journal of Physical Oceanography</em>, 32(5), 1554-1566. <a href="https://doi.org/10.1175/1520-0485%282002%29032%3C1554:cotbt%3E2.0.co;2">https://doi.org/10.1175/1520-0485%282002%29032%3C1554:cotbt%3E2.0.co;2</a> Ecuaciones 5, 37 y 59 a 61, tabla 1.</li>
+<li>Balmforth, N. J., Ierley, G. R., &amp; Young, W. R. (2002). Tidal Conversion by Subcritical Topography. <em>Journal of Physical Oceanography</em>, 32(10), 2900-2914. <a href="https://doi.org/10.1175/1520-0485%282002%29032%3C2900:TCBST%3E2.0.CO;2">https://doi.org/10.1175/1520-0485%282002%29032%3C2900:TCBST%3E2.0.CO;2</a> Secciones 3 y 4.</li>
+<li>Garrett, C., &amp; Kunze, E. (2007). Internal Tide Generation in the Deep Ocean. <em>Annual Review of Fluid Mechanics</em>, 39(1), 57-87. <a href="https://doi.org/10.1146/annurev.fluid.39.050905.110227">https://doi.org/10.1146/annurev.fluid.39.050905.110227</a></li>
+<li>Jayne, S. R., &amp; St. Laurent, L. C. (2001). Parameterizing tidal dissipation over rough topography. <em>Geophysical Research Letters</em>, 28(5), 811-814. <a href="https://doi.org/10.1029/2000GL012044">https://doi.org/10.1029/2000GL012044</a></li>
+<li>Nycander, J. (2005). Generation of internal waves in the deep ocean by tides. <em>Journal of Geophysical Research: Oceans</em>, 110(C10), 2004JC002487. <a href="https://doi.org/10.1029/2004JC002487">https://doi.org/10.1029/2004JC002487</a></li>
+<li>Kelly, S. M., Nash, J. D., &amp; Kunze, E. (2010). Internal-tide energy over topography. <em>Journal of Geophysical Research: Oceans</em>, 115(C6), 2009JC005618. <a href="https://doi.org/10.1029/2009JC005618">https://doi.org/10.1029/2009JC005618</a></li>
+<li>Rudnick, D. L., Boyd, T. J., Brainard, R. E., Carter, G. S., Egbert, G. D., Gregg, M. C., et al. (2003). From Tides to Mixing Along the Hawaiian Ridge. <em>Science</em>, 301(5631), 355-357. <a href="https://doi.org/10.1126/science.1085837">https://doi.org/10.1126/science.1085837</a></li>
+<li>Vic, C., Naveira Garabato, A. C., Green, J. A. M., Waterhouse, A. F., Zhao, Z., Melet, A., et al. (2019). Deep-ocean mixing driven by small-scale internal tides. <em>Nature Communications</em>, 10(1), 2099. <a href="https://doi.org/10.1038/s41467-019-10149-5">https://doi.org/10.1038/s41467-019-10149-5</a></li>
+<li>Wunsch, C. (1975). Internal tides in the ocean. <em>Reviews of Geophysics</em>, 13(1), 167-182. <a href="https://doi.org/10.1029/RG013i001p00167">https://doi.org/10.1029/RG013i001p00167</a></li>
+<li>Griffiths, S. D., &amp; Grimshaw, R. H. J. (2007). Internal Tide Generation at the Continental Shelf Modeled Using a Modal Decomposition: Two-Dimensional Results. <em>Journal of Physical Oceanography</em>, 37(3), 428-451. <a href="https://doi.org/10.1175/JPO3068.1">https://doi.org/10.1175/JPO3068.1</a></li>
+<li>Gerkema, T., &amp; Zimmerman, J. T. F. (2008). <em>An introduction to internal waves</em>. Notas del NIOZ.</li>
+</ul>
+
+<div class="pie-mod"><a href="m17-energetica.html">← Energética y disipación</a><a href="m19-propagacion.html">Propagación y destino de la marea interna →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["l", "N", "p", "a"];
+const calc = (v) => {
+const w=1.4052e-4,f=1.45842e-4*Math.sin(v.p*Math.PI/180),N=v.N/1e3,H=4000,s=Math.sqrt((w*w-f*f)/(N*N-w*w)),l=v.l*1e3,g=v.a*Math.exp(-0.5)/l/s;
+const series=[],x=[],y=[];for(let q=-200;q<=200;q+=2){x.push(q);y.push(-H+v.a*Math.exp(-0.5*(q*1e3/l)**2));}series.push({x,y});
+for(const d of [1,-1])for(const x0 of [-l,l]){const X=[x0/1e3],Z=[-H+v.a*Math.exp(-0.5)];let q=x0,z=Z[0],u=1;for(let i=0;i<4;i++){const zt=u>0?0:-H,dx=Math.abs(zt-z)/s;q+=d*dx;z=zt;u=-u;X.push(q/1e3);Z.push(z);if(Math.abs(q)>2e5)break;}series.push({x:X,y:Z,guiones:[6,4]});}
+const dk=Math.PI*Math.sqrt(w*w-f*f)/(N*H);let S=0;for(let n=1;n<400;n++){const k=n*dk;S+=2*k*l*l*Math.exp(-k*k*l*l)*dk;}
+const C=0.5*1030*4e-4*N*Math.sqrt(1-f*f/w/w)*v.a*v.a;
+return {s:series,o:{xlab:'km',ylab:'z (m)',xlim:[-200,200],ylim:[-H,0]},t:`pendiente / rayo = ${g.toFixed(2)} (${g<1?'subcrítica':'supercrítica: la teoría lineal ya no vale'}) · con U = 2 cm/s, Bell: ${(C/1e3).toFixed(2)} kW/m · factor por profundidad finita: ${S.toFixed(2)}`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

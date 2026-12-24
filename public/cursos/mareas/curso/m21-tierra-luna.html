@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21 · Mareas y sistema Tierra-Luna · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">21 · Mareas y sistema Tierra-Luna</div>
+<ol>
+<li><a href="#par">Energía y momento angular</a></li>
+<li><a href="#q">El retraso y la paradoja</a></li>
+<li><a href="#resonancia">El océano resonante</a></li>
+<li><a href="#geologia">La evidencia en las rocas</a></li>
+<li><a href="#heladas">Mareas en lunas heladas</a></li>
+<li><a href="#codigo">Del láser a la historia de la Luna</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 21</span><h1 id="intro">Mareas y sistema Tierra-Luna</h1></div>
+<p class="lead">La fricción de la marea frena la Tierra y aleja la Luna 3,8 cm cada año. Si siempre lo hubiera hecho a ese ritmo, la Luna habría estado pegada a la Tierra hace 1500 millones de años, y tiene 4400. Este módulo deduce <strong class="c">el par de marea, su efecto en la órbita y por qué el océano actual disipa más que el del pasado</strong>.</p>
+
+<h2 id="par">Energía y momento angular</h2>
+
+<h3>Deducción 1: qué cambia y cuánto</h3>
+
+<p>Órbita circular en el plano del ecuador. \(m\) es la masa de la Luna, \(M\) la de la Tierra, \(\mu=\frac{Mm}{M+m}\), \(C\) el momento de inercia de la Tierra, \(\Omega\) su rotación y \(n\) la velocidad orbital, con \(n^2a^3=G(M+m)\).</p>
+
+<p><strong>Paso 1.</strong> La Tierra gira más rápido que la Luna (\(\Omega\gt n\)). La fricción retrasa la marea, y la rotación lleva el abultamiento por delante de la Luna. La atracción sobre él frena la Tierra con un par \(T\):</p>
+
+$$C\dot\Omega=-T .$$
+
+<p><strong>Paso 2.</strong> El momento angular total se conserva. El orbital es \(\mu na^2=\mu\sqrt{G(M+m)a}\), y crece:</p>
+
+$$\boxed{\;\tfrac12\mu na\,\dot a=T\;}$$
+
+<p><strong>Paso 3.</strong> La energía es \(\frac12C\Omega^2-\frac{GMm}{2a}\). Su derivada es \(-T\Omega+Tn\). Lo que falta se disipa:</p>
+
+$$\boxed{\;D=T(\Omega-n)\;}$$
+
+<p>La Luna solo recibe la fracción \(n/\Omega\), el 3,7 %, de la energía que pierde la Tierra. El resto es calor.</p>
+
+<p><strong>En números.</strong> El láser lunar da \(\dot a\) = 38,30 ± 0,08 mm por año (Williams y Boggs, 2016). Entonces \(T\) = 4,5×10¹⁶ N m y \(D\) = 3,2 TW. La órbita no está en el plano del ecuador: al eje de la Tierra solo llega la proyección, un factor \(\cos23{,}4°\) en promedio. El día se alarga entonces 1,9 ms por siglo por la Luna y <strong>2,3 con el Sol</strong>, el valor que dan Stephenson et al. (2016).</p>
+
+<p><strong>Tres medidas independientes</strong> llegan al mismo sitio: el láser (órbita), la altimetría (módulo 17, trabajo del potencial sobre el océano) y la batimetría con corrientes (disipación).</p>
+
+<h3>Los eclipses antiguos</h3>
+
+<p>Un día más corto en el pasado desplaza la franja de un eclipse. Con una tasa constante, el retraso acumulado crece con el cuadrado del tiempo:</p>
+
+$$\Delta T=\tfrac12\,\dot\Lambda\,t^2 ,$$
+
+<p>con \(\dot\Lambda\) el alargamiento del día por día. Stephenson et al. (2016) analizan eclipses desde 720 a. C. y obtienen <strong>+1,8 ms por siglo</strong>, menos que los 2,3 de la marea. La diferencia exige un proceso que acelere la Tierra: el rebote posglacial, que la hace menos achatada, y el acoplamiento entre núcleo y manto.</p>
+
+<h2 id="q">El retraso y la paradoja</h2>
+
+<h3>Deducción 2: el par en función del desfase</h3>
+
+<p>El potencial de la Luna, \(\frac{Gm r^2}{a^3}P_2\), deforma la Tierra. El potencial de la deformación es \(k_2\) veces mayor en la superficie y decae como \(r^{-3}\). Si el abultamiento va adelantado un ángulo geométrico \(\delta/2\), con \(\delta\) el desfase de la marea, la fuerza tangencial en la Luna da</p>
+
+$$\boxed{\;T=\frac32\,\frac{Gm^2R^5}{a^6}\,k_2\operatorname{sen}\delta\;}$$
+
+<p>El factor de calidad se define como \(1/Q=\operatorname{sen}\delta\). Los datos actuales dan \(k_2\operatorname{sen}\delta\) = 0,026 y, con \(k_2\) = 0,3, \(Q\simeq12\). En la Tierra sólida el retraso es de décimas de grado (Ray et al., 1996): <strong>es el océano el que frena</strong>.</p>
+
+<h3>Deducción 3: la paradoja</h3>
+
+<p>Con \(k_2\operatorname{sen}\delta\) constante, \(T\propto a^{-6}\) y \(n a\propto a^{-1/2}\). Luego \(\dot a\propto a^{-11/2}\):</p>
+
+$$a^{13/2}=a_0^{13/2}\left(1-\frac{13}2\frac{\dot a_0}{a_0}\tau\right)\quad\Longrightarrow\quad\boxed{\;\tau_{max}=\frac2{13}\frac{a_0}{\dot a_0}\simeq1{,}5\text{ Ga}\;}$$
+
+<p>Gerstenkorn y MacDonald obtuvieron ese orden en los años sesenta. La Luna tiene 4,425 ± 0,025 Ga (dato recogido por Farhat et al., 2022). La hipótesis falsa es la constancia: <strong>el océano de hoy disipa más de lo normal</strong>.</p>
+
+<h2 id="resonancia">El océano resonante</h2>
+
+<h3>Deducción 4: una respuesta que depende de la rotación</h3>
+
+<p>El modo del océano que responde a la marea semidiurna es un oscilador amortiguado (módulo 11). La marea relativa a la de equilibrio es</p>
+
+$$Z(\sigma)=\frac{\omega_2^2}{\omega_2^2-\sigma^2+i\sigma_R\sigma},\qquad\sigma=2(\Omega-n),$$
+
+<p>y el océano aporta al par, con \(\rho_w/\bar\rho_\oplus\) la razón de densidades,</p>
+
+$$(k_2\operatorname{sen}\delta)_{oc}=\frac35\,\frac{\rho_w}{\bar\rho_\oplus}\;\frac{\omega_2^2\,\sigma_R\,\sigma}{(\omega_2^2-\sigma^2)^2+\sigma_R^2\sigma^2}.$$
+
+<p>(El factor \(\frac35\rho_w/\bar\rho\) es el potencial de una capa de agua de grado 2.) Aquí \(\omega_2\) es una frecuencia propia efectiva, que resume profundidad, forma de las cuencas y rotación.</p>
+
+<p>En el pasado la Tierra giraba más rápido y \(\sigma\) era mayor. Si hoy \(\sigma\) está algo por encima de la resonancia, antes estaba lejos de ella: <strong>la disipación era menor</strong>. Webb (1982) llegó a esta idea con un océano hemisférico promediado en posición: al duplicar la rotación, el par cae a la sexta parte. La Luna próxima se retrasa de 1,3 a 5,3 Ga, y a 3,9 si se incluye la Tierra sólida.</p>
+
+<p>Farhat et al. (2022) ajustan un modelo analítico con dos parámetros, profundidad y fricción efectivas, a dos datos: el alejamiento actual y la edad de la Luna. Las épocas intermedias, no usadas en el ajuste, concuerdan con los indicadores geológicos. El modelo cruza varias resonancias, con episodios breves de alejamiento rápido. El oscilador único de este módulo no las tiene, y el código muestra lo que se pierde.</p>
+
+<h3>La otra mitad: los continentes</h3>
+
+<p>La disipación depende también de la forma de las cuencas. Simulaciones con paleogeografía dan para casi todos los últimos 252 millones de años una disipación muy inferior a la actual, cerca de la mitad en el Eoceno, y mayor que la actual en el último máximo glacial (Green et al., 2017). Daher et al. (2021) combinan un modelo oceánico con uno orbital: rotación rápida y geometría son los dos factores principales. Antes de 3 Ga importa además la disipación dentro de la Luna.</p>
+
+<h2 id="geologia">La evidencia en las rocas</h2>
+
+<p>Las <strong>ritmitas de marea</strong> son láminas de sedimento cuyo grosor sigue la marea: diaria, de sicigias a cuadraturas, mensual y anual. Contar láminas da días por mes y meses por año.</p>
+
+<p>En Australia del Sur, hace unos 620 Ma (Williams, 2000):</p>
+
+<ul><li>13,1 ± 0,1 meses sinódicos y 400 ± 7 días por año;</li><li>día de 21,9 ± 0,4 h;</li><li>distancia a la Luna de 0,965 ± 0,005 veces la actual;</li><li>alejamiento medio desde entonces de 2,17 ± 0,31 cm por año: poco más de la mitad del actual.</li></ul>
+
+<p><strong>Comprobación interna.</strong> La tercera ley de Kepler y la conservación del momento angular relacionan esos números. El código lo verifica. No es una prueba independiente por completo, porque algunos se deducen de otros, pero un error de conteo se notaría.</p>
+
+<p><strong>Cautelas.</strong> Una lámina puede faltar, y la interpretación de ciclos antiguos se ha revisado más de una vez.</p>
+
+<h2 id="heladas">Mareas en lunas heladas</h2>
+
+<p>Europa y otras lunas tienen océanos bajo el hielo. La excentricidad de la órbita hace variar la marea y calienta el interior. Tyler (2008) mostró que la pequeña inclinación del eje excita además <strong>ondas de Rossby</strong> en el océano, porque su frecuencia propia coincide con la de rotación. Esa corriente podría aportar calor comparable al radiactivo. La disipación en esos océanos no se ha medido.</p>
+
+<div class="demo" id="d1"><div class="t">Historia de la distancia con un océano resonante</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>período propio efectivo del océano (h) <input type="range" id="d1-P" min="8" max="24" step="0.1" value="16"> <span id="d1-P-v"></span></label>
+<label>amortiguamiento σR (10⁻⁵ s⁻¹) <input type="range" id="d1-r" min="0.05" max="6" step="0.01" value="0.83"> <span id="d1-r-v"></span></label>
+<label>k₂·senδ de la Tierra sólida (·1000) <input type="range" id="d1-s" min="0" max="5" step="0.1" value="1"> <span id="d1-s-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="codigo">Del láser a la historia de la Luna</h2>
+
+<div class="py" data-titulo="De 38,3 milímetros al año a la duración del día"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+G, M, m, R, C, a0, W0 = 6.6743e-11, 5.9722e24, 7.342e22, 6.371e6, 8.034e37, 3.844e8, 7.292115e-5; yr = 3.15576e7; Ms, as_ = 1.98847e30, 1.495979e11
+mu = M*m/(M+m); GM = G*(M+m); n0 = np.sqrt(GM/a0**3); ns = 2*np.pi/yr; ad = .0383/yr
+T = .5*mu*n0*a0*ad; D = T*(W0-n0); K = T/(1.5*G*m**2*R**5/a0**6); ce = np.cos(np.radians(23.44)); lod = lambda T: 86400*T*ce/C/W0*100*yr*1e3
+print(f"par {T:.2e} N m;  disipación {D/1e12:.2f} TW;  k2 sen δ = {K:.4f}, Q = {.3/K:.0f} con k2 = 0,3;  desfase {np.degrees(np.arcsin(K/.3)):.1f}°")
+Ts = 1.5*G*Ms**2*R**5/as_**6*K; print(f"alargamiento del día: Luna {lod(T):.2f}, Sol {lod(Ts):.2f}, total {lod(T+Ts):.2f} ms por siglo (cociente de pares {Ts/T:.2f})")
+t = 27.; [print(f"con {q} ms por siglo, un eclipse de hace {t*100:.0f} años se desplaza {.5*q*1e-3*36525*t**2/3600:.1f} h, {.5*q*1e-3*36525*t**2/240:.0f}° de longitud") for q in (1.8, 2.3)]
+print(f"edad con k2 sen δ constante: {2/13*a0/ad/yr/1e9:.2f} Ga")</textarea></div>
+
+<div class="py" data-titulo="Integración hacia atrás: Q constante y océano resonante"><textarea>from scipy.optimize import brentq
+fs = 1.0e-3; s0 = 2*(W0-n0); w2 = lambda P: (2*np.pi/P/3600)**2
+kim = lambda s, P, sr: fs+.6*1030/5514*w2(P)*sr*s/((w2(P)-s*s)**2+(sr*s)**2)
+def historia(k, N=800, amin=5*R):
+    a = np.linspace(a0, amin, N); da = a[0]-a[1]; W = W0; t = 0.; S = [(0., a0, W0)]
+    for i in range(N-1):
+        x = a[i]-da/2; n = np.sqrt(GM/x**3); T = 1.5*G*m**2*R**5/x**6*k(2*(W-n)); Ts = 1.5*G*Ms**2*R**5/as_**6*k(2*(W-ns)); dt = da*mu*n*x/2/T; W += (T+Ts)*ce/C*dt; t += dt; S.append((t/yr/1e9, a[i+1], W))
+    return np.array(S)
+def fila(n, h): a_, W_ = (np.interp(.62, h[:, 0], h[:, i]) for i in (1, 2)); print(f"{n:34s} Luna a 5 radios hace {h[-1, 0]:5.1f} Ga;  hace 620 Ma: a/a0 = {a_/a0:.3f}, día de {24*(W0-ns)/(W_-ns):.1f} h, {yr*(W_-ns)/2/np.pi:.0f} días por año")
+plt.figure(figsize=(6.6, 3.5)); h = historia(lambda s: K); fila("k2 sen δ constante", h); plt.plot(h[:, 0], h[:, 1]/a0, "k--", label="constante")
+for P in (14., 17., 21.):
+    sr = brentq(lambda q: kim(s0, P, q)-K, 1e-8, abs(w2(P)-s0**2)/s0); h = historia(lambda s: kim(s, P, sr)); fila(f"modo de {P:.0f} h, σR = {sr:.1e} s⁻¹", h); plt.plot(h[:, 0], h[:, 1]/a0, label=f"modo de {P:.0f} h")
+plt.errorbar(.62, .965, .005, fmt="ko", label="ritmitas (Williams, 2000)"); plt.axvline(4.425, color="grey", ls=":"); plt.xlim(0, 8); plt.xlabel("Ga atrás"); plt.ylabel("a / a actual"); plt.legend(fontsize=8); plt.tight_layout(); plt.show()
+print(f"con el día de 12 h, el par del modo de 17 h es {kim(2*(2*W0-n0), 17., brentq(lambda q: kim(s0, 17., q)-K, 1e-8, abs(w2(17.)-s0**2)/s0))/K:.2f} veces el actual (Webb, 1982: cerca de 1/6)")</textarea></div>
+
+<div class="py" data-titulo="¿Son coherentes los números de las ritmitas?"><textarea>mes = 13.1; dias = 400.; n_ = (mes+1)*ns; a_ = (GM/n_**2)**(1/3); print(f"13,1 meses sinódicos por año → {mes+1:.1f} sidéreos → a/a0 = {a_/a0:.3f} (publicado 0,965 ± 0,005)"); print(f"400 días por año → día de {yr/3600/dias:.1f} h (publicado 21,9 ± 0,4)")
+x = .965*a0; dL = mu*np.sqrt(GM)*(np.sqrt(a0)-np.sqrt(x))*ce; W_ = W0+dL/C; print(f"momento angular sin el Sol: día de {24*(W0-ns)/(W_-ns):.1f} h;  con el par solar (≈ 21 % más): {24*(W0-ns)/(W0+1.21*dL/C-ns):.1f} h")
+print(f"alejamiento medio: {(1-.965)*a0/620e6*100:.2f} cm por año, {100*(1-.965)*a0/620e6/.0383:.0f} % del actual")</textarea></div>
+
+<ul><li><strong>Del láser al reloj.</strong> 38,3 mm por año equivalen a 3,17 TW y a 2,33 ms por siglo. Con esa tasa, un eclipse de hace 2700 años se habría desplazado 8,6 h; los registros piden 6,7.</li><li><strong>La paradoja.</strong> Con respuesta constante la Luna estaba a 5 radios terrestres hace 1,5 Ga.</li><li><strong>Un solo modo resonante</strong> resuelve la contradicción: el origen se aleja a varios miles de millones de años. Pero no ajusta todo a la vez. El modo que reproduce las ritmitas da una Luna demasiado antigua, y el que se acerca a la edad se queda corto en 620 Ma. Hacen falta varias resonancias y una Tierra sólida que cambie: el argumento a favor de los modelos completos.</li><li><strong>Ritmitas.</strong> Meses, días y distancia son coherentes entre sí por Kepler y por el momento angular.</li></ul>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿De dónde sale la energía que disipa la marea?</div>
+<button data-fb="La Luna gana energía.">De la órbita de la Luna</button>
+<button data-ok data-fb="Correcto.">De la rotación de la Tierra</button>
+<button data-fb="No interviene.">Del calor interno de la Tierra</button>
+</div>
+
+<div class="quiz"><div class="q">¿Por qué falla la extrapolación con \(Q\) constante?</div>
+<button data-fb="Su edad se conoce por otras vías.">Porque la Luna es más joven</button>
+<button data-ok data-fb="Correcto.">Porque el océano actual, cerca de la resonancia, disipa más que el del pasado</button>
+<button data-fb="No.">Porque la gravedad ha cambiado</button>
+</div>
+
+<div class="quiz"><div class="q">Los eclipses dan un alargamiento del día menor que el de la marea. ¿Qué explica la diferencia?</div>
+<button data-ok data-fb="Correcto.">Procesos no mareales que aceleran la rotación, como el rebote posglacial</button>
+<button data-fb="La diferencia es sistemática.">Errores de las tablillas babilónicas</button>
+<button data-fb="Aumentaría la fricción.">La marea sólida</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Solo Tierra sólida</span>
+<p>Pon el océano en cero y \(k_2\operatorname{sen}\delta=0{,}001\). ¿Hace cuánto habría estado cerca la Luna?</p>
+<details><summary>Ver solución</summary>
+<p>La edad es inversamente proporcional a \(k_2\operatorname{sen}\delta\): con 0,001 en lugar de 0,0256, 26 veces más, unos 39 Ga. Sin océano la Luna casi no se habría alejado: su distancia sería \((4{,}4/39)^{2/13}\) = 0,71 veces la actual si partió de cerca.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Un modo más rápido que la marea</span>
+<p>Pon un período propio de 11 h, menor que el de la marea. ¿Cómo cambia la historia?</p>
+<details><summary>Ver solución</summary>
+<p>Al retroceder, \(\sigma\) crece y cruza \(\omega_2\): la disipación primero sube, con un episodio de alejamiento rápido, y después cae. Es lo que hacen las resonancias del modelo de Farhat et al. (2022) cada vez que la rotación pasa por ellas.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · El futuro</span>
+<p>Con el modelo resonante, ¿qué pasa con la disipación cuando el día se alargue?</p>
+<details><summary>Ver solución</summary>
+<p>\(\sigma\) disminuye y se acerca a \(\omega_2\). La disipación crece hasta la resonancia y después baja. En un océano real, la deriva continental cambia la resonancia mucho antes.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · El final</span>
+<p>Sin Sol, ¿a qué distancia quedaría la Luna cuando la Tierra le muestre siempre la misma cara?</p>
+<details><summary>Ver solución</summary>
+<p>Estado final \(\Omega=n\): \(Cn+\mu\sqrt{G(M+m)a}=L\), con \(L=C\Omega_0+\mu n_0a_0^2\) = 0,586×10³⁴ + 2,85×10³⁴ = 3,44×10³⁴ J s. Como \(Cn\) es pequeño, \(\sqrt{a/a_0}\simeq3{,}44/2{,}85\) y la solución completa es \(a=1{,}44a_0\). El mes y el día durarían unos 47 días actuales.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Satélites que caen</span>
+<p>¿Qué ocurre si la luna orbita más rápido que la rotación del planeta, como Fobos?</p>
+<details><summary>Ver solución</summary>
+<p>\(\Omega\lt n\): el abultamiento queda detrás, el par cambia de signo y \(\dot a\lt0\). La luna cae y el planeta se acelera. La disipación \(T(\Omega-n)\) sigue siendo positiva, porque cambian los dos signos.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · El par del Sol</span>
+<p>Demuestra que el cociente de pares solar y lunar es el cuadrado del cociente de mareas.</p>
+<details><summary>Ver solución</summary>
+<p>\(T\propto Gm^2/a^6=(m/a^3)^2G\). El cociente de alturas de marea de equilibrio es \(\frac{M_s/a_s^3}{m/a^3}\) = 0,46. Su cuadrado, 0,21. El Sol contribuye poco al frenado, pero su par no va a la órbita lunar: por eso el momento angular Tierra-Luna no se conserva exactamente.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>El intervalo entre 1 y 3 Ga.</strong> Los datos geológicos son pocos e inciertos y es donde los modelos cruzan resonancias.</li><li><strong>¿Azar o regla?</strong> Si la geometría de las cuencas o la rotación domina la disipación pasada depende de la escala de tiempo (Green et al., 2017; Daher et al., 2021).</li><li><strong>El efecto de un continente</strong> sobre las resonancias globales se empieza a estudiar de forma analítica (Auclair-Desrotour et al., 2023).</li><li><strong>La órbita temprana.</strong> La inclinación de la Luna no encaja con una evolución simple desde el plano del ecuador (Goldreich, 1966).</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Darwin, G. H. (1879). On the bodily tides of viscous and semi-elastic spheroids, and on the ocean tides upon a yielding nucleus. <em>Philosophical Transactions of the Royal Society of London</em>, 1-35. <a href="https://doi.org/10.1098/rstl.1879.0061">https://doi.org/10.1098/rstl.1879.0061</a></li>
+<li>Munk, W. H., &amp; MacDonald, G. J. F. (1960). <em>The Rotation of the Earth</em>. Cambridge University Press.</li>
+<li>MacDonald, G. J. F. (1964). Tidal friction. <em>Reviews of Geophysics</em>, 2(3), 467-541. <a href="https://doi.org/10.1029/RG002i003p00467">https://doi.org/10.1029/RG002i003p00467</a></li>
+<li>Goldreich, P. (1966). History of the lunar orbit. <em>Reviews of Geophysics</em>, 4(4), 411-439. <a href="https://doi.org/10.1029/RG004i004p00411">https://doi.org/10.1029/RG004i004p00411</a></li>
+<li>Goldreich, P., &amp; Soter, S. (1966). Q in the solar system. <em>Icarus</em>, 5(1-6), 375-389. <a href="https://doi.org/10.1016/0019-1035%2866%2990051-0">https://doi.org/10.1016/0019-1035%2866%2990051-0</a></li>
+<li>Webb, D. J. (1982). Tides and the evolution of the Earth--Moon system. <em>Geophysical Journal International</em>, 70(1), 261-271. <a href="https://doi.org/10.1111/j.1365-246x.1982.tb06404.x">https://doi.org/10.1111/j.1365-246x.1982.tb06404.x</a> Resumen y sección 1.</li>
+<li>Dickey, J. O., Bender, P. L., Faller, J. E., Newhall, X. X., Ricklefs, R. L., Ries, J. G., et al. (1994). Lunar Laser Ranging: A Continuing Legacy of the Apollo Program. <em>Science</em>, 265(5171), 482-490. <a href="https://doi.org/10.1126/science.265.5171.482">https://doi.org/10.1126/science.265.5171.482</a></li>
+<li>Ray, R. D., Eanes, R. J., &amp; Chao, B. F. (1996). Detection of tidal dissipation in the solid Earth by satellite tracking and altimetry. <em>Nature</em>, 381(6583), 595-597. <a href="https://doi.org/10.1038/381595a0">https://doi.org/10.1038/381595a0</a></li>
+<li>Munk, W. (1997). Once again: once again—tidal friction. <em>Progress in Oceanography</em>, 40(1-4), 7-35. <a href="https://doi.org/10.1016/S0079-6611%2897%2900021-9">https://doi.org/10.1016/S0079-6611%2897%2900021-9</a></li>
+<li>Williams, G. E. (2000). Geological constraints on the Precambrian history of Earth's rotation and the Moon's orbit. <em>Reviews of Geophysics</em>, 38(1), 37-59. <a href="https://doi.org/10.1029/1999RG900016">https://doi.org/10.1029/1999RG900016</a></li>
+<li>Egbert, G. D., Ray, R. D., &amp; Bills, B. G. (2004). Numerical modeling of the global semidiurnal tide in the present day and in the last glacial maximum. <em>Journal of Geophysical Research: Oceans</em>, 109(C3), 2003JC001973. <a href="https://doi.org/10.1029/2003JC001973">https://doi.org/10.1029/2003JC001973</a></li>
+<li>Tyler, R. H. (2008). Strong ocean tidal flow and heating on moons of the outer planets. <em>Nature</em>, 456(7223), 770-772. <a href="https://doi.org/10.1038/nature07571">https://doi.org/10.1038/nature07571</a></li>
+<li>Williams, J. G., &amp; Boggs, D. H. (2016). Secular tidal changes in lunar orbit and Earth rotation. <em>Celestial Mechanics and Dynamical Astronomy</em>, 126(1-3), 89-129. <a href="https://doi.org/10.1007/s10569-016-9702-3">https://doi.org/10.1007/s10569-016-9702-3</a></li>
+<li>Stephenson, F. R., Morrison, L. V., &amp; Hohenkerk, C. Y. (2016). Measurement of the Earth's rotation: 720 BC to AD2015. <em>Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences</em>, 472(2196), 20160404. <a href="https://doi.org/10.1098/rspa.2016.0404">https://doi.org/10.1098/rspa.2016.0404</a> Resumen y pp. 21 a 24.</li>
+<li>Green, J. A. M., Huber, M., Waltham, D., Buzan, J., &amp; Wells, M. (2017). Explicitly modelled deep-time tidal dissipation and its implication for Lunar history. <em>Earth and Planetary Science Letters</em>, 461, 46-53. <a href="https://doi.org/10.1016/j.epsl.2016.12.038">https://doi.org/10.1016/j.epsl.2016.12.038</a></li>
+<li>Daher, H., Arbic, B. K., Williams, J. G., Ansong, J. K., Boggs, D. H., Müller, M., et al. (2021). Long-Term Earth-Moon Evolution With High-Level Orbit and Ocean Tide Models. <em>Journal of Geophysical Research: Planets</em>, 126(12), e2021JE006875. <a href="https://doi.org/10.1029/2021JE006875">https://doi.org/10.1029/2021JE006875</a></li>
+<li>Farhat, M., Auclair-Desrotour, P., Boué, G., &amp; Laskar, J. (2022). The resonant tidal evolution of the Earth-Moon distance. <em>Astronomy &amp; Astrophysics</em>, 665, L1. <a href="https://doi.org/10.1051/0004-6361/202243445">https://doi.org/10.1051/0004-6361/202243445</a></li>
+<li>Auclair-Desrotour, P., Farhat, M., Boué, G., Gastineau, M., &amp; Laskar, J. (2023). Can one hear supercontinents in the tides of ocean planets?. <em>Astronomy &amp; Astrophysics</em>, 680, A13. <a href="https://doi.org/10.1051/0004-6361/202347301">https://doi.org/10.1051/0004-6361/202347301</a></li>
+</ul>
+
+<div class="pie-mod"><a href="m20-altimetria.html">← Mareas desde el espacio y modelos globales</a><a href="m22-cambios.html">Cambios de la marea →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["P", "r", "s"];
+const calc = (v) => {
+const G=6.6743e-11,M=5.9722e24,m=7.342e22,R=6.371e6,C=8.034e37,a0=3.844e8,Ga=3.15576e16,mu=M*m/(M+m),GM=G*(M+m),O0=7.2921e-5,L=C*O0+mu*Math.sqrt(GM*a0),w2=(2*Math.PI/v.P/3600)**2,sr=v.r*1e-5;
+const kim=(sg)=>v.s/1e3+0.6*1030/5514*w2*sr*sg/((w2-sg*sg)**2+(sr*sg)**2);
+const ad=a=>{const n=Math.sqrt(GM/a**3),O=(L-mu*Math.sqrt(GM*a))/C,T=1.5*G*m*m*R**5/a**6*kim(2*(O-n));return 2*T/(mu*n*a);};
+const x=[0],y=[1];let t=0,a=a0;const h=a0/2000;while(a>5*R&&t<20*Ga){t+=h/ad(a-h/2);a-=h;x.push(t/Ga);y.push(a/a0);}
+return {s:[{x,y},{x:[0.62],y:[0.965],puntos:1},{x:[4.425,4.425],y:[0,1],guiones:[6,4]}],o:{xlab:'miles de millones de años atrás',ylab:'distancia / actual',xlim:[0,6],ylim:[0,1.02]},t:`alejamiento hoy: ${(ad(a0)*3.15576e7*1e3).toFixed(0)} mm/año (observado 38) · Luna cercana hace ${t<20*Ga?(t/Ga).toFixed(1)+' Ga':'más de 20 Ga'} (edad 4,4)`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 · Fricción y corrientes de marea · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">13 · Fricción y corrientes de marea</div>
+<ol>
+<li><a href="#lorentz">Fricción cuadrática y linealización</a></li>
+<li><a href="#interaccion">Una marea amortigua a otra</a></li>
+<li><a href="#elipses">Elipses y componentes rotatorias</a></li>
+<li><a href="#capa">La capa límite oscilante con rotación</a></li>
+<li><a href="#medidas">Analizar corrientes medidas</a></li>
+<li><a href="#codigo">Lorentz, interacción y perfiles</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 13</span><h1 id="intro">Fricción y corrientes de marea</h1></div>
+<p class="lead">La fricción de fondo crece con el cuadrado de la corriente. Eso la hace difícil de tratar en ecuaciones lineales y responsable de efectos que parecen astronómicos. Este módulo deduce <strong class="c">cómo linealizarla sin perder la energía, cómo una marea amortigua a otra y cómo cambia la corriente entre la superficie y el fondo</strong>.</p>
+
+<p>La capa límite de fondo y la ley logarítmica están en <a href="../../dinamica-1/curso/m14-ekman.html">Oceanografía dinámica I, módulo 14</a>.</p>
+
+<h2 id="lorentz">Fricción cuadrática y linealización</h2>
+
+<p>El esfuerzo en el fondo es \(\boldsymbol\tau=\rho C_d|\mathbf u|\mathbf u\), con \(C_d\) cercano a 0,002 o 0,003. Jeffreys (1921, p. 239) usó 0,002 para estimar la disipación de los mares someros.</p>
+
+<h3>Deducción 1: el factor 8/3π por dos caminos</h3>
+
+<p>Con \(u=U\cos\sigma t\), se busca \(\lambda\) tal que \(\lambda u\) sustituya a \(|u|u\).</p>
+
+<p><strong>Por Fourier.</strong> El primer armónico de \(|\cos\theta|\cos\theta\) tiene coeficiente</p>
+
+$$\frac1\pi\int_0^{2\pi}|\cos\theta|\cos^2\theta\,d\theta=\frac4\pi\int_0^{\pi/2}\cos^3\theta\,d\theta=\frac4\pi\cdot\frac23=\frac8{3\pi}.$$
+
+<p><strong>Por energía.</strong> Se iguala la potencia media: \(\lambda\langle u^2\rangle=\langle|u|^3\rangle\). La izquierda es \(\lambda U^2/2\) y la derecha, \(\frac4{3\pi}U^3\). Otra vez</p>
+
+$$\boxed{\;|u|u\simeq\frac8{3\pi}\,U\,u\;}$$
+
+<p>La coincidencia no es casual. La potencia media de una onda es el producto de la corriente por la parte del esfuerzo que tiene su misma frecuencia: el primer armónico es el único que trabaja. Lorentz introdujo este paso en 1926 para calcular el efecto del cierre del Zuiderzee (véase Muller, 2022, sobre la historia de su cálculo).</p>
+
+<p><strong>Lo que se pierde.</strong> El desarrollo completo es</p>
+
+$$|\cos\theta|\cos\theta=\frac8{3\pi}\left(\cos\theta+\frac15\cos3\theta-\frac1{35}\cos5\theta+\dots\right).$$
+
+<p>La fricción genera armónicos <strong>impares</strong>: M6 a partir de M2, un 20 % del término principal. No genera M4 por sí sola: hace falta una corriente media o que la profundidad cambie (módulo 14).</p>
+
+<p><strong>Con dos dimensiones.</strong> Para una elipse de semiejes \(U_a\) y \(U_b\), el factor depende de la elipticidad. En una corriente circular \(|\mathbf u|\) es constante, \(|\mathbf u|\mathbf u=U\mathbf u\) exactamente, y \(8/3\pi=0{,}849\) se vuelve 1.</p>
+
+<h2 id="interaccion">Una marea amortigua a otra</h2>
+
+<h3>Deducción 2: el factor 1,5</h3>
+
+<p>Sea \(u=U_1\cos\omega_1t+U_2\cos\omega_2t\), con \(U_2=\varepsilon U_1\) pequeño y frecuencias inconmensurables. A primer orden en \(\varepsilon\),</p>
+
+$$|u|u\simeq|u_1|u_1+2|u_1|u_2 .$$
+
+<p>El primer término solo aporta a \(\omega_1\) y sus armónicos. En el segundo, el promedio de \(|u_1|\) es \(2U_1/\pi\), y la parte con frecuencia \(\omega_2\) vale \(\frac4\pi U_1u_2\). En términos del coeficiente de la marea principal,</p>
+
+$$\boxed{\;\lambda_2=\frac4\pi U_1=\frac32\,\lambda_1\;}$$
+
+<p><strong>Una marea débil se amortigua un 50 % más que la fuerte.</strong> Jeffreys obtuvo este resultado y Garrett (1972) lo usó en la bahía de Fundy. La razón es que en \(|u|u\) lo que importa es la derivada: una pequeña perturbación sobre una corriente grande siente \(2|u_1|\), y la corriente principal, solo \(|u_1|\).</p>
+
+<p>Consecuencias:</p>
+
+<ul><li>las razones S2/M2 y N2/M2 bajan en zonas con fricción, y la inferencia con razones de equilibrio falla (módulo 06);</li><li>la modulación nodal de M2 y de O1 se reduce;</li><li>parte de la anomalía de S2 en las costas puede no ser radiacional (módulo 05);</li><li>los términos con \(\cos2\omega_1t\) de \(|u_1|\) por \(u_2\) producen una respuesta en \(2\omega_1-\omega_2\): M2 y S2 generan \(\mu_2\).</li></ul>
+
+<h2 id="elipses">Elipses y componentes rotatorias</h2>
+
+<p>Una corriente de marea se escribe \(R=u+iv\). Con \(u=a_u\cos\sigma t+b_u\operatorname{sen}\sigma t\) y lo mismo para \(v\),</p>
+
+$$R=R_+e^{i\sigma t}+R_-e^{-i\sigma t},\qquad R_\pm=\tfrac12\left[(a_u\pm b_v)+i(a_v\mp b_u)\right].$$
+
+<p>Son dos vectores de módulo constante que giran en sentidos opuestos. Con sus fases \(\varphi_\pm\) (Soulsby, 1983, pp. 218-219),</p>
+
+$$\boxed{\;U_a=|R_+|+|R_-|,\quad U_b=|R_+|-|R_-|,\quad\text{inclinación}=\tfrac12(\varphi_++\varphi_-)\;}$$
+
+<p>\(U_b\gt0\) indica giro antihorario. La separación simplifica todo, porque Coriolis actúa sobre cada componente como un simple cambio de frecuencia.</p>
+
+<h2 id="capa">La capa límite oscilante con rotación</h2>
+
+<h3>Deducción 3</h3>
+
+<p>Fuera de la capa límite, el gradiente de presión es independiente de \(z\). Restándolo, el defecto de velocidad \(D=R-R_\infty\) cumple</p>
+
+$$\partial_tD+ifD=\partial_z(A_z\,\partial_zD).$$
+
+<p>Para cada componente, \(\partial_t\to\pm i\sigma\):</p>
+
+$$i(f\pm\sigma)D_\pm=\partial_z(A_z\partial_zD_\pm).$$
+
+<p><strong>Viscosidad constante</strong>, columna de altura \(H\), sin esfuerzo en la superficie y \(R=0\) en el fondo. Con \(q_\pm^2=i(f\pm\sigma)/A_z\),</p>
+
+$$\boxed{\;\frac{R_\pm(z)}{R_{\infty\pm}}=1-\frac{\cosh q_\pm(H-z)}{\cosh q_\pm H},\qquad\delta_\pm=\sqrt{\frac{2A_z}{|\sigma\pm f|}}\;}$$
+
+<p>En el hemisferio norte la componente antihoraria tiene la frecuencia efectiva \(\sigma+f\) y una capa <strong>delgada</strong>. La horaria tiene \(|\sigma-f|\) y una capa <strong>gruesa</strong>.</p>
+
+<ul><li>La corriente cambia con la altura no solo de magnitud, sino de elipticidad y de orientación. Cerca del fondo pesa más la componente antihoraria.</li><li>El fondo <strong>adelanta</strong> a la superficie. Sin rotación y en agua profunda, el esfuerzo de fondo adelanta 45° a la corriente libre con viscosidad constante. Con viscosidad que crece desde el fondo el adelanto es menor, alrededor de 10° (Soulsby, 1983, p. 214, da 9° en un ejemplo).</li></ul>
+
+<p><strong>Latitud crítica.</strong> Donde \(\sigma=|f|\), \(\delta_-\to\infty\): la capa horaria ocupa toda la columna. Es 74,5° para M2, 30,0° para K1 y 27,6° para O1. Cerca de esas latitudes las corrientes de marea son sensibles a la viscosidad y a la estratificación.</p>
+
+<h3>Deducción 4: viscosidad que crece con la altura</h3>
+
+<p>Con \(A_z=\kappa u_*z\), el cambio \(s=2\sqrt{i(f\pm\sigma)z/\kappa u_*}\) transforma la ecuación en la de Bessel modificada de orden cero:</p>
+
+$$\frac{R_\pm}{R_{\infty\pm}}=1-\frac{K_0(s)}{K_0(s_0)} .$$
+
+<p>Cerca del fondo \(K_0(s)\simeq-\ln(s/2)-0{,}577\), y se recupera la ley logarítmica. El espesor es proporcional a \(u_*/|\sigma\pm f|\). Con \(u_*\) = 1,26 cm/s, Soulsby calcula una capa de unos 90 m sin rotación.</p>
+
+<p><strong>Validez.</strong> La viscosidad se supone constante en el tiempo. La estratificación la reduce y puede desacoplar la capa superior. Prandle (1982) desarrolla la solución con un perfil general.</p>
+
+<div class="demo" id="d1"><div class="t">Las dos componentes rotatorias en la vertical</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>latitud (°N) <input type="range" id="d1-l" min="0" max="85" step="1" value="55"> <span id="d1-l-v"></span></label>
+<label>viscosidad log10 (m²/s) <input type="range" id="d1-A" min="-4" max="-1" step="0.1" value="-2"> <span id="d1-A-v"></span></label>
+<label>profundidad (m) <input type="range" id="d1-H" min="20" max="200" step="5" value="100"> <span id="d1-H-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="medidas">Analizar corrientes medidas</h2>
+
+<p>Una corriente medida mezcla la marea barotrópica, la capa límite, la marea interna, el viento y las corrientes medias. El orden de trabajo habitual es:</p>
+
+<p>1. <strong>Corriente submareal.</strong> Se separa con un filtro de marea (módulo 06).
+2. <strong>Análisis armónico</strong> de \(R=u+iv\), en cada profundidad, y elipses.
+3. <strong>Espectros cruzados con el nivel.</strong> La coherencia indica qué parte de la corriente sigue a la marea astronómica, y la fase, si la onda es progresiva o estacionaria. En una progresiva la corriente y el nivel van en fase. En una estacionaria, en cuadratura.
+4. <strong>Separación vertical.</strong></p>
+
+<p>El paso 4 es delicado. La costumbre es tomar el promedio en la vertical como marea barotrópica y la diferencia como marea interna. En aguas someras, la capa límite ocupa buena parte de la columna y la resta deja una falsa marea interna de varios centímetros por segundo cerca del fondo (Edwards y Seim, 2008, pp. 808-810).</p>
+
+<h3>Deducción 5: funciones ortogonales complejas</h3>
+
+<p>Sea \(\mathbf R\) la matriz de datos complejos, con \(M\) profundidades y \(N\) tiempos. La descomposición en valores singulares \(\mathbf R=\sum_js_j\,\boldsymbol\phi_j\,\mathbf a_j^\dagger\) da perfiles complejos \(\boldsymbol\phi_j\), con amplitud y giro en cada profundidad, y series \(\mathbf a_j(t)\). Entre todas las aproximaciones con un solo perfil, \(s_1\boldsymbol\phi_1\mathbf a_1^\dagger\) es la de mínimo error cuadrático (teorema de Eckart-Young).</p>
+
+<p>Si la marea barotrópica domina, el primer modo captura su perfil <strong>con la capa límite incluida</strong>, y la marea interna queda en los siguientes. Hay un límite: los modos son ortogonales por construcción y las estructuras físicas no tienen por qué serlo. Edwards y Seim lo comprueban con perfiles sintéticos, y eso mismo hace el último bloque.</p>
+
+<p><strong>Datos de barcos.</strong> Vindenes et al. (2018) obtienen la marea del norte del mar del Norte con años de perfiles tomados por barcos en ruta. Como cada punto se visita en instantes dispersos, el ajuste armónico incluye funciones suaves del espacio. Es el mismo problema del satélite (módulo 21).</p>
+
+<h2 id="codigo">Lorentz, interacción y perfiles</h2>
+
+<div class="py" data-titulo="8/3π, el factor 1,5 y las constituyentes que nacen de la fricción"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.special import kv
+th = np.linspace(0, 2*np.pi, 200001)[:-1]
+c = lambda k: 2*np.mean(abs(np.cos(th))*np.cos(th)*np.cos(k*th)); print(f"Fourier {c(1):.5f}; energía {2*np.mean(abs(np.cos(th))**3):.5f}; 8/3π = {8/3/np.pi:.5f};  tercer armónico relativo {c(3)/c(1):.4f}")
+t = np.arange(0, 355*24*6)/6.                                   # 355 días cada 10 min: 24 batidos de M2 y S2
+sM, sS = np.radians(28.9841042), np.radians(30.0); wv = np.hanning(t.size)      # ventana: evita fugas entre M2 y S2
+print(" S2/M2    coeficiente S2 / coeficiente M2     2M2-S2 respecto de M2")
+for e in (.01, .1, .3, .5):
+    u = np.cos(sM*t)+e*np.cos(sS*t); F = abs(u)*u; co = lambda s: abs(2*np.sum(wv*F*np.exp(-1j*s*t)))/wv.sum()
+    print(f"{e:5.2f}  {co(sS)/e/co(sM):18.3f} {co(2*sM-sS)/co(sM):31.3f}")</textarea></div>
+
+<div class="py" data-titulo="Elipses y capas límite: viscosidad constante y creciente"><textarea>sig = 1.4052e-4; f = 1.45842e-4*np.sin(np.radians(55)); us = .0126; z0 = 9e-4
+def constante(z, w, A=.02, H=100.): q = np.sqrt(1j*w/A+0j); return 1-np.cosh(q*(H-z))/np.cosh(q*H)
+def lineal(z, w): s = lambda x: 2*np.sqrt(1j*w*x/(.4*us)+0j); return 1-kv(0, s(z))/kv(0, s(z0))
+z = np.geomspace(.01, 100, 200); fig, x = plt.subplots(1, 3, figsize=(9, 3.6), sharey=True)
+def elipse(Rp, Rm): return abs(Rp)+abs(Rm), abs(Rp)-abs(Rm), np.degrees(np.angle(Rp)+np.angle(Rm))/2
+for pf, est in ((constante, "-"), (lineal, "--")):
+    P, M_ = .5*pf(z, f+sig), .5*pf(z, f-sig)                     # corriente libre rectilínea de amplitud 1
+    a, b, inc = elipse(P, M_); [q.plot(v, z, est, label=pf.__name__) for q, v in zip(x, (a, b, inc))]
+    i = abs(z-1).argmin(); print(f"{pf.__name__:10s} a 1 m: semieje mayor {a[i]:.2f}, menor {b[i]:+.2f}, giro {inc[i]:+.1f}°;  en superficie {a[-1]:.2f}, {b[-1]:+.3f}")
+[q.set_xlabel(s) for q, s in zip(x, ("semieje mayor", "semieje menor", "inclinación (°)"))]; x[0].set_ylabel("altura (m)"); x[0].legend(); plt.tight_layout(); plt.show()
+for n, pf in (("constante", constante), ("creciente", lineal)):   # sin rotación: adelanto del esfuerzo
+    h = z0*1.02 if pf is lineal else 1e-4; print(f"viscosidad {n}: el esfuerzo de fondo adelanta {np.degrees(np.angle(pf(np.array([h]), sig)[0])):.0f}° a la corriente libre (sin rotación)")
+for k, s in dict(M2=1.4052e-4, S2=1.4544e-4, K1=7.2921e-5, O1=6.7598e-5).items(): print(f"latitud crítica de {k}: {np.degrees(np.arcsin(s/1.45842e-4)):.1f}°", end=";  ")
+print()</textarea></div>
+
+<div class="py" data-titulo="Un perfilador sintético: ¿marea interna o capa límite?"><textarea>rng = np.random.default_rng(2); H = 20.; zz = np.arange(1., 19.5, 1.); t = np.arange(0, 30*24.)*3600.
+def med(w): A = .01; q = np.sqrt(1j*w/A+0j); return 1-np.cosh(q*(H-zz))/np.cosh(q*H)
+bt = lambda s, U: U*(.55*np.outer(med(f+s), np.exp(1j*s*t))+.45*np.outer(med(f-s), np.exp(-1j*s*t)))
+real = bt(1.4052e-4, .40)+bt(1.4544e-4, .15)                      # marea barotrópica con su capa límite (m/s)
+def prueba(Ui):
+    fas = np.cumsum(rng.normal(size=t.size))*.03                   # marea interna de modo 1, con fase que deriva
+    inter = Ui*np.outer(np.cos(np.pi*zz/H), np.exp(-1j*(1.4052e-4*t+fas+1.)))
+    R = real+inter+.01*(rng.normal(size=real.shape)+1j*rng.normal(size=real.shape))
+    dm = R-R.mean(0); U, s, V = np.linalg.svd(R, full_matrices=False); eo = R-s[0]*np.outer(U[:, 0], V[0])
+    r = lambda q: np.sqrt(np.mean(abs(q)**2)); print(f"marea interna real {100*r(inter):4.1f} cm/s: restando el promedio vertical {100*r(dm):4.1f} (error {100*r(dm-inter):.1f});  con el primer modo ortogonal {100*r(eo):4.1f} (error {100*r(eo-inter):.1f})")
+    return dm, eo, inter
+for Ui in (0., .03, .08, .20): d, e, i_ = prueba(Ui)</textarea></div>
+
+<p>El factor 1,5 se cumple para S2 débil y baja al crecer su amplitud. La fricción crea además una línea en 2M2−S2, la frecuencia de μ2, que llega a un 14 % de la fuerza de fricción de M2 con S2/M2 = 0,3.</p>
+
+<p>Con la viscosidad creciente, el esfuerzo adelanta 9° a la corriente libre, el mismo valor del ejemplo de Soulsby.</p>
+
+<p>En el perfilador sintético, restar el promedio vertical inventa 8 cm/s de marea interna donde no hay ninguna. El primer modo ortogonal reduce el error a menos de 2 cm/s si la marea interna es débil. Cuando es fuerte, el error crece, porque el primer modo empieza a mezclar las dos estructuras.</p>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿Por qué la fricción cuadrática sobre M2 genera M6 y no M4?</div>
+<button data-ok data-fb="Correcto: solo contiene armónicos impares.">Porque \(|u|u\) es impar: cambia de signo con \(u\)</button>
+<button data-fb="No es cuestión de tamaño.">Porque M4 es muy pequeña</button>
+<button data-fb="La generación no depende de eso.">Porque M6 está en resonancia</button>
+</div>
+
+<div class="quiz"><div class="q">En un estuario con fricción fuerte, S2/M2 es la mitad que en el océano. ¿Qué explicación es la primera?</div>
+<button data-fb="Es un efecto esperado.">Un error de medida</button>
+<button data-ok data-fb="Correcto: el factor es 1,5 para una constituyente débil.">S2 se amortigua más por la presencia de M2</button>
+<button data-fb="Entra igual que M2.">S2 no entra en los estuarios</button>
+</div>
+
+<div class="quiz"><div class="q">En el hemisferio norte, cerca del fondo la elipse de marea gira más en sentido antihorario que arriba. ¿Por qué?</div>
+<button data-ok data-fb="Correcto: su frecuencia efectiva es \(\sigma+f\).">La capa límite de la componente antihoraria es más delgada</button>
+<button data-fb="No es un efecto direccional simple.">La fricción empuja hacia la izquierda</button>
+<button data-fb="Ocurre con fondo plano.">Porque la profundidad cambia</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Fricción lineal o cuadrática</span>
+<p>Resuelve \(\dot u=F\cos\sigma t-\frac{C_d}h|u|u\) numéricamente y compara la amplitud con la que da la linealización de Lorentz.</p>
+<details><summary>Ver solución</summary>
+<p>La solución lineal cumple \(U=F/\sqrt{\sigma^2+(8C_dU/3\pi h)^2}\), que se itera. Difiere en menos del 2 % de la numérica, incluso con fricción fuerte. La diferencia mayor está en la forma de la onda, por el tercer armónico.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Cruzar la latitud crítica</span>
+<p>Calcula el perfil de M2 a 70, 74,5 y 80° con viscosidad constante de 0,02 m²/s y 100 m. ¿Qué ocurre con la componente horaria?</p>
+<details><summary>Ver solución</summary>
+<p>Cerca de 74,5°, \(q_-\to0\) y \(R_-\) tiende a cero en toda la columna si la presión no la fuerza más: en el modelo, la razón a la corriente libre se anula, porque la fricción domina sobre una aceleración efectiva casi nula. La elipse se vuelve casi circular y antihoraria.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Estratificación</span>
+<p>En el perfilador sintético, reduce la viscosidad a 0,001 m²/s. ¿Sigue haciendo falta el método de los modos ortogonales?</p>
+<details><summary>Ver solución</summary>
+<p>Menos que antes. La capa antihoraria se vuelve delgada, unos 3 m, pero la horaria sigue ocupando cerca de 10 m, porque \(|f-\sigma|\) es pequeño a 55°. El promedio vertical sigue mal: 8,0 cm/s de error, casi igual que con la viscosidad original. El primer modo también empeora, de 1,6 a 4,9 cm/s sin marea interna, porque las dos capas límite tienen ya formas distintas y un solo modo no las describe. La ventaja depende de la razón entre \(\delta_\pm\) y \(H\).</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Desarrollo completo</span>
+<p>Halla los coeficientes de Fourier de \(|\cos\theta|\cos\theta\).</p>
+<details><summary>Ver solución</summary>
+<p>Solo hay cosenos impares. \(c_k=\frac4\pi\int_0^{\pi/2}\cos^2\theta\cos k\theta\,d\theta\). Con \(\cos^2\theta=\frac12(1+\cos2\theta)\): \(c_k=\frac2\pi\left[\frac{\operatorname{sen}(k\pi/2)}k+\frac{\operatorname{sen}((k+2)\pi/2)}{2(k+2)}+\frac{\operatorname{sen}((k-2)\pi/2)}{2(k-2)}\right]\). Para \(k\) impar, \(\operatorname{sen}((k\pm2)\pi/2)=-\operatorname{sen}(k\pi/2)\), y queda \(c_k=-\frac{8\operatorname{sen}(k\pi/2)}{\pi k(k^2-4)}\). Da \(8/3\pi\), \(8/15\pi\) y \(-8/105\pi\): razones 1, 1/5 y −1/35.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Marea y corriente media fuerte</span>
+<p>Con \(u=U_0+U\cos\sigma t\) y \(U_0\gt U\), halla el coeficiente lineal de la marea y compáralo con el de Lorentz.</p>
+<details><summary>Ver solución</summary>
+<p>\(u^2=U_0^2+\frac12U^2+2U_0U\cos\sigma t+\frac12U^2\cos2\sigma t\). El coeficiente es \(2U_0\), frente a \(0{,}85U\) sin corriente media. En \(U_0=U\) es 2,4 veces mayor. Aparece además un armónico par, M4.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · El esfuerzo y la disipación</span>
+<p>Con viscosidad constante, agua profunda y sin rotación, halla la disipación media por unidad de área.</p>
+<details><summary>Ver solución</summary>
+<p>\(\tau/\rho=A_zR_\infty q\), con \(q=\sqrt{i\sigma/A_z}=(1+i)/\delta\): \(|\tau|/\rho=U\sqrt{\sigma A_z}\), adelantado 45°. La potencia es \(\frac12\rho U^2\sqrt{\sigma A_z}\cos45^\circ=\frac{\rho U^2}{2}\sqrt{\frac{\sigma A_z}2}\). Con \(U\) = 0,5 m/s y \(A_z\) = 0,01 m²/s, 0,11 W/m².</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>El coeficiente de fricción.</strong> Un \(C_d\) uniforme es una simplificación. Depende de la rugosidad, de las formas del fondo que la marea misma construye y de la estratificación.</li><li><strong>Turbulencia dependiente del tiempo.</strong> La viscosidad cambia dentro del ciclo de marea y con retraso respecto de la corriente. Los perfiles analíticos no lo recogen (Soulsby, 1983).</li><li><strong>Separar la marea interna en aguas someras.</strong> Los modos ortogonales mejoran el promedio vertical, pero no son modos dinámicos.</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Soulsby, R. L. (1983). The Bottom Boundary Layer of Shelf Seas. <em>Elsevier Oceanography Series</em>, 189-266. <a href="https://doi.org/10.1016/s0422-9894%2808%2970503-8">https://doi.org/10.1016/s0422-9894%2808%2970503-8</a> Secciones 4.3 y 4.4, pp. 212-224.</li>
+<li>Prandle, D. (1982). The vertical structure of tidal currents. <em>Geophysical &amp; Astrophysical Fluid Dynamics</em>, 22(1-2), 29-49. <a href="https://doi.org/10.1080/03091928208221735">https://doi.org/10.1080/03091928208221735</a></li>
+<li>Jeffreys, H. (1921). Tidal friction in shallow seas. <em>Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character</em>, 221(582-593), 239-264. <a href="https://doi.org/10.1098/rsta.1921.0008">https://doi.org/10.1098/rsta.1921.0008</a></li>
+<li>Garrett, C. (1972). Tidal Resonance in the Bay of Fundy and Gulf of Maine. <em>Nature</em>, 238(5365), 441-443. <a href="https://doi.org/10.1038/238441a0">https://doi.org/10.1038/238441a0</a> Página 442.</li>
+<li>Staatscommissie Zuiderzee (H. A. Lorentz, presidente) (1926). <em>Verslag van de Staatscommissie [...] Zuiderzee</em>. Algemeene Landsdrukkerij, La Haya. En neerlandés.</li>
+<li>Muller, H. (2022). Lorentz en zijn berekening van de Afsluitdijk. <em>Nederlands Tijdschrift voor Natuurkunde</em>, julio de 2022, 56-61. En neerlandés.</li>
+<li>Edwards, C. R., &amp; Seim, H. E. (2008). Complex EOF Analysis as a Method to Separate Barotropic and Baroclinic Velocity Structure in Shallow Water. <em>Journal of Atmospheric and Oceanic Technology</em>, 25(5), 808-821. <a href="https://doi.org/10.1175/2007jtecho562.1">https://doi.org/10.1175/2007jtecho562.1</a></li>
+<li>Vindenes, H., Orvik, K. A., Søiland, H., &amp; Wehde, H. (2018). Analysis of tidal currents in the North Sea from shipboard acoustic Doppler current profiler data. <em>Continental Shelf Research</em>, 162, 1-12. <a href="https://doi.org/10.1016/j.csr.2018.04.001">https://doi.org/10.1016/j.csr.2018.04.001</a></li>
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a> Sección 4.4.</li>
+</ul>
+
+<div class="pie-mod"><a href="m12-plataformas.html">← Plataformas y resonancia</a><a href="m14-no-lineales.html">Mareas no lineales y asimetría →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["l", "A", "H"];
+const calc = (v) => {
+const s=1.4052e-4,f=1.45842e-4*Math.sin(v.l*Math.PI/180),A=10**v.A;
+const perfil=w=>{const q=Math.sqrt(Math.abs(w)/(2*A)),g=Math.sign(w)||1,X=[],Z=[];
+const ch=a=>{const m=Math.exp(-(q*v.H-a));return [0.5*m*(Math.cos(a)*(1+Math.exp(-2*a))),0.5*m*g*Math.sin(a)*(1-Math.exp(-2*a))];};
+const d=ch(q*v.H),D=d[0]*d[0]+d[1]*d[1];for(let i=0;i<=100;i++){const z=v.H*i/100,n=ch(q*(v.H-z)),r=(n[0]*d[0]+n[1]*d[1])/D,k=(n[1]*d[0]-n[0]*d[1])/D;X.push(Math.hypot(1-r,k));Z.push(z);}return {x:X,y:Z};};
+return {s:[perfil(f+s),perfil(f-s)],o:{xlab:'amplitud / corriente libre: antihoraria · horaria',ylab:'altura sobre el fondo (m)',xlim:[0,1.3]},t:`espesores: antihoraria ${Math.sqrt(2*A/(s+f)).toFixed(0)} m · horaria ${Math.abs(s-f)<2e-7?'sin límite':Math.sqrt(2*A/Math.abs(s-f)).toFixed(0)+' m'}`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 · Energética y disipación · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">17 · Energética y disipación</div>
+<ol>
+<li><a href="#balance">El balance de energía</a></li>
+<li><a href="#taylor">Taylor en el mar de Irlanda</a></li>
+<li><a href="#grado2">El total depende de un solo número</a></li>
+<li><a href="#donde">Dónde se disipa</a></li>
+<li><a href="#codigo">Repetir los balances</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 17</span><h1 id="intro">Energética y disipación</h1></div>
+<p class="lead">La Luna entrega a la marea M2 unos 2,5 billones de vatios (2,5 TW). Saber dónde se pierden ocupó todo el siglo XX. Este módulo deduce <strong class="c">el balance local de energía, el método con que Taylor lo midió en el mar de Irlanda y por qué el total depende de un solo número de la marea global</strong>.</p>
+
+<h2 id="balance">El balance de energía</h2>
+
+<h3>Deducción 1: trabajo, flujo y disipación</h3>
+
+<p>Las ecuaciones con marea terrestre, autoatracción y carga (módulos 04 y 09) son</p>
+
+$$\partial_t\mathbf U+f\hat{\mathbf z}\times\mathbf U+gh\nabla(\zeta-\zeta_{eq}-\zeta_{sal})=-\mathbf F,\qquad\partial_t\zeta=-\nabla\cdot\mathbf U,$$
+
+<p>con \(\mathbf U\) el transporte por unidad de ancho y \(\zeta\) la marea respecto del fondo.</p>
+
+<p><strong>Paso 1.</strong> Se multiplica el momento por \(\rho\mathbf U/h\). Coriolis desaparece, porque es perpendicular a \(\mathbf U\).</p>
+
+<p><strong>Paso 2.</strong> \(\mathbf U\cdot\nabla\zeta=\nabla\cdot(\mathbf U\zeta)-\zeta\nabla\cdot\mathbf U=\nabla\cdot(\mathbf U\zeta)+\zeta\partial_t\zeta\).</p>
+
+<p><strong>Paso 3.</strong> Se promedia en un ciclo. Las derivadas temporales de cantidades periódicas se anulan:</p>
+
+$$\boxed{\;W-\nabla\cdot\mathbf P=D\;}$$
+
+$$W=\rho g\left\langle\mathbf U\cdot\nabla(\zeta_{eq}+\zeta_{sal})\right\rangle,\qquad\mathbf P=\rho g\langle\mathbf U\zeta\rangle,\qquad D=\frac\rho h\langle\mathbf U\cdot\mathbf F\rangle .$$
+
+<p>Es la forma de Egbert y Ray (2000, ec. 3). <strong>La disipación se obtiene como residuo</strong>, sin suponer una ley de fricción: basta conocer \(\zeta\) y \(\mathbf U\).</p>
+
+<p>La forma de \(W\) y \(\mathbf P\) no es única. Se puede pasar un término de uno a otro con una identidad vectorial. Solo el balance completo tiene un significado inequívoco en cada punto. Integrada en todo el océano, la autoatracción no aporta trabajo neto: intercambia energía entre regiones.</p>
+
+<h3>Dónde trabaja la Luna</h3>
+
+<p>\(W\) es negativo en amplias regiones: allí el océano devuelve energía a la Luna. El mar de Irlanda es un ejemplo (abajo). La energía se recibe en cuencas profundas y viaja miles de kilómetros hasta donde se pierde.</p>
+
+<h2 id="taylor">Taylor en el mar de Irlanda</h2>
+
+<p>Hacia 1919 se creía que la fricción de la marea era insignificante. Taylor (1920) la midió de dos maneras independientes.</p>
+
+<h3>Deducción 2: por la fricción</h3>
+
+<p>La potencia por unidad de área es \(k\rho\langle|u|^3\rangle=\frac4{3\pi}k\rho V^3\). Con \(k\) = 0,002 y las corrientes de sicigia obtuvo entre 1040 y 1300 erg cm⁻² s⁻¹, es decir, 1,0 a 1,3 W/m² (p. 21).</p>
+
+<h3>Deducción 3: por el flujo de energía</h3>
+
+<p>Con \(\zeta=H\cos\sigma(t+T_1)\) y \(u=V\cos\sigma(t+T_0)\) en una sección de largo \(L\), profundidad \(D\) y ángulo \(\theta\) con la corriente,</p>
+
+$$\boxed{\;W_{sec}=\tfrac12\rho gDHVL\operatorname{sen}\theta\,\cos\sigma(T_1-T_0)\;}$$
+
+<p>Solo cuenta la parte de la corriente en fase con el nivel. Taylor evalúa las dos entradas (pp. 16-18):</p>
+
+<table class="tabla"><thead><tr><th></th><th>Canal sur</th><th>Canal norte</th></tr></thead><tbody><tr><td>\(H\) (cm)</td><td>145</td><td>61</td></tr><tr><td>\(V\) (cm/s)</td><td>163</td><td>200</td></tr><tr><td>\(D\) (m)</td><td>68</td><td>100</td></tr><tr><td>Ancho normal a la corriente (km)</td><td>79</td><td>20</td></tr><tr><td>\(\cos\sigma(T_1-T_0)\)</td><td>1,0</td><td>0,05</td></tr><tr><td>Energía (10¹⁰ W)</td><td>6,4</td><td>0,06</td></tr></tbody></table>
+
+<p>En el canal norte las corrientes son mayores, pero nivel y corriente están casi en cuadratura: pasa cien veces menos energía.</p>
+
+<p><strong>El trabajo de la Luna.</strong> Con las horas de pleamar, resulta <strong>negativo</strong>: −0,11 W/m². El mar de Irlanda trabaja sobre la Luna (p. 20).</p>
+
+<p><strong>Balance.</strong> 1,64 − 0,11 = 1,53 W/m² disipados, frente a 1,0 a 1,3 por la fricción. Taylor llamó a la coincidencia «quite remarkable» (p. 21).</p>
+
+<h3>Deducción 4: cuánta marea absorbe</h3>
+
+<p>Con una onda que entra, de amplitud \(a\), y otra que sale, \(b\), en el lugar donde nivel y corriente están en fase \(H=a-b\) y \(V\sqrt{D/g}=a+b\). Taylor obtiene \(a\) = 287 cm y \(b\) = 143 cm (p. 23). <strong>Sale la mitad de la amplitud y la cuarta parte de la energía.</strong> El primer bloque repite todo el cálculo.</p>
+
+<h2 id="grado2">El total depende de un solo número</h2>
+
+<h3>Deducción 5</h3>
+
+<p>La potencia que entrega la Luna es \(\oint\rho\langle\Phi\,\partial_t\zeta\rangle dA\). El potencial de M2 es \(\Phi=gH_eP_2^2(\cos\theta)\cos(\sigma t+2\lambda)\), con \(P_2^2=3\operatorname{sen}^2\theta\). Los armónicos esféricos son ortogonales: de toda la marea oceánica, <strong>solo trabaja la componente de grado 2, orden 2, que avanza con la Luna</strong>,</p>
+
+$$\zeta\supset D_{22}^+\,P_2^2\cos(\sigma t+2\lambda-\alpha) .$$
+
+<p>El promedio temporal de \(\cos X\,\partial_t\cos(X-\alpha)\) es \(\frac12\sigma\operatorname{sen}\alpha\), y \(\oint(P_2^2)^2dA=2\pi R^2\cdot\frac{48}5\). Falta la marea terrestre. La Luna trabaja también sobre el fondo que el océano deforma, y la Tierra elástica multiplica el resultado por \(1+k_2'\) = 0,69:</p>
+
+$$\boxed{\;\dot E=\frac{48\pi}5\,\rho gR^2\,\sigma\,(1+k_2')\,H_e\,D_{22}^+\operatorname{sen}\alpha\;}$$
+
+<p>Con los 3,22 cm y 130,0° de Egbert y Ray (2001, tabla 1), da 2,4 TW. <strong>Todo el detalle de la marea global, resumido en 3 cm.</strong></p>
+
+<p><strong>Una comprobación externa.</strong> Las órbitas de los satélites sienten esa misma componente. Incluyendo la Tierra sólida, dan 2,536 ± 0,016 TW para M2 (Egbert y Ray, 2001, ec. 4). El láser lunar mide el alejamiento de la Luna y concuerda (módulo 21). Para todas las mareas, unos 3,7 TW (Munk, 1997; Egbert y Ray, 2001).</p>
+
+<p>La diferencia entre 2,54 y 2,44 TW, unos 0,1 TW, queda para la Tierra sólida y la atmósfera. La atmósfera disipa cerca de 0,01 TW (Egbert y Ray, 2001, p. 22 477).</p>
+
+<h2 id="donde">Dónde se disipa</h2>
+
+<h3>Un siglo de estimaciones</h3>
+
+<ul><li><strong>Taylor (1920)</strong> mostró que un mar pequeño disipa mucho.</li><li><strong>Jeffreys (1921)</strong> sumó los mares someros del mundo con la ley cúbica. Encontró que bastaban, en orden de magnitud, para explicar la aceleración secular de la Luna. Durante décadas se aceptó.</li><li><strong>Miller (1966)</strong> usó flujos de energía hacia las plataformas y obtuvo 1,4 a 1,7 TW, entre la mitad y dos tercios del total estimado entonces.</li><li><strong>Cartwright y Ray (1991)</strong> calcularon la potencia desde altimetría.</li><li><strong>Egbert y Ray (2000)</strong> hicieron el balance local con TOPEX/Poseidon. <strong>Entre 0,6 y 0,8 TW de los 2,4 de M2, un 25 a 30 %, se pierden en el océano profundo</strong>, sobre dorsales e islas. Para todas las mareas, cerca de 1 TW.</li></ul>
+
+<h3>Por qué el océano profundo no puede ser fricción de fondo</h3>
+
+<p>Con una corriente abisal de 2 cm/s, \(\frac4{3\pi}\rho kU^3\) da \(9\times10^{-6}\) W/m². En todo el océano, 0,003 TW: cientos de veces menos de lo observado. La marea pierde allí energía de otra manera, generando <strong>ondas internas</strong> (módulo 18). Es una fuente posible de la mezcla que sostiene la circulación profunda (módulo 19).</p>
+
+<div class="demo" id="d1"><div class="t">Disipación por fricción de fondo: de dónde viene</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>corriente en mares someros (m/s) <input type="range" id="d1-u" min="0.1" max="2" step="0.05" value="0.8"> <span id="d1-u-v"></span></label>
+<label>área con esa corriente (% del océano) <input type="range" id="d1-a" min="0.1" max="8" step="0.1" value="1"> <span id="d1-a-v"></span></label>
+<label>corriente abisal (cm/s) <input type="range" id="d1-d" min="1" max="10" step="0.5" value="2"> <span id="d1-d-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="codigo">Repetir los balances</h2>
+
+<div class="py" data-titulo="El balance de Taylor (1920)"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+rho, g = 1030., 9.81; T = 12.4*3600; milla = 1852.
+W = lambda H, V, D, L, cf: .5*rho*g*D*H*V*L*cf
+sur = W(1.45, 1.63, 68., 50*milla*.87, np.cos(2*np.pi*600/T)); norte = W(.61, 2., 100., 11*milla, .05); area = 11600*milla**2
+print(f"canal sur {sur:.2e} W, canal norte {norte:.1e} W, área {area:.2e} m²: {(sur+norte)/area:.2f} W/m²")
+# trabajo de la Luna sobre una columna: -(3/2) pi rho H cos²(lat) sen(2 phi0) g (M/E)(R/Dm)³ R en dos ciclos
+for f, n in ((np.sin(np.radians(45.)), "sen 2φ0 con φ0 = 22,5°"),): print(f"trabajo de la Luna: {-1.5*np.pi*rho*2.1*.38*f*g/81*(1/60)**3*6.4e6/8.94e4:+.3f} W/m² ({n})")
+print("fricción directa, 4kρV³/3π:", {V: round(4/3/np.pi*.002*rho*V**3, 2) for V in (.8, 1., 1.13, 1.2)}, "W/m² según la corriente (m/s)")
+s = 1.63*np.sqrt(68/g); a, b = (s+1.45)/2, (s-1.45)/2; print(f"onda que entra {a:.2f} m, que sale {b:.2f} m: vuelve el {100*(b/a)**2:.0f} % de la energía")
+F = lambda a, b: .5*rho*g*np.sqrt(g*68)*(a*a-b*b)*50*milla*.87; print(f"comprobación: flujo neto de las dos ondas {F(a,b):.2e} W")</textarea></div>
+
+<div class="py" data-titulo="La potencia de la Luna y la componente D22"><textarea>R, sg, kp = 6.371e6, 1.405189e-4, -.3075; He = .63194*np.sqrt(5/(96*np.pi))
+mu, w = np.polynomial.legendre.leggauss(20); I = 2*np.pi*np.sum(w*(3*(1-mu**2))**2)*.5*2          # integral de P22² sobre la esfera / R²
+print(f"H_e = {100*He:.3f} cm;  integral {I:.3f} = 2π·48/5 = {2*np.pi*48/5:.3f}")
+P = lambda D, al, k=kp: .5*rho_o*g_o*R**2*sg*I*(1+k)*He*D*np.sin(np.radians(al)); rho_o, g_o = 1035., 9.82
+for n, D, al in (("océano, TPXO.4a", .03223, 129.99), ("océano, GOT99", .03200, 129.57), ("planeta, satélites", .03295, 128.694)): print(f"{n:20s}: D22 = {100*D:.2f} cm, {al:.1f}° -&gt; {P(D, al)/1e12:.3f} TW")
+print(f"si la marea fuera de equilibrio (α = 0): {P(.0323, 0):.1f} W")</textarea></div>
+
+<div class="py" data-titulo="El balance local en un canal con fricción: D como residuo"><textarea>def canal(L=600e3, N=600, h=60., r=4e-5, a=1.5):
+    """Marea lineal en canal cerrado con profundidad variable; devuelve W=0, flujo P(x), disipación directa y residuo."""
+    dx = L/N; xz = dx*(np.arange(N)+.5); H = lambda x: h*(1-.6*x/L); hf = H(dx*np.arange(N+1)); K = g*hf/(1j*sg+r); A = np.zeros((N, N), complex); b = np.zeros(N, complex)
+    i = np.arange(N); A[i, i] += 1j*sg; j = np.arange(1, N); A[j, j] += K[1:N]/dx**2; A[j, j-1] -= K[1:N]/dx**2; A[j-1, j-1] += K[1:N]/dx**2; A[j-1, j] -= K[1:N]/dx**2
+    A[0, 0] += 2*K[0]/dx**2; b[0] = 2*K[0]*a/dx**2; z = np.linalg.solve(A, b); zf = np.concatenate([[a], .5*(z[1:]+z[:-1]), [0]]); dz = np.concatenate([[2*(z[0]-a)], np.diff(z), [0]])/dx
+    U = -K*dz; Pf = .5*rho*g*np.real(U*np.conj(zf)); D = .5*rho*r*abs(U)**2/hf; return dx*np.arange(N+1), Pf, D, dx
+x, Pf, D, dx = canal(); res = -np.diff(Pf)/dx; Dm = .5*(D[1:]+D[:-1])
+print(f"energía que entra {Pf[0]:.0f} W/m; disipación integrada {np.sum(Dm)*dx-.5*0:.0f} W/m; diferencia máxima local {100*np.max(abs(res[2:-2]-Dm[2:-2]))/Dm.max():.2f} %")
+for e in (.02, .05): print(f"con un error de {100*e:.0f} % en el flujo en secciones a 30 km, el residuo local se equivoca en ±{100*e*np.sqrt(2)*Pf[200]/30e3/Dm[200]:.0f} %")
+fig, ax = plt.subplots(1, 2, figsize=(8.2, 3)); ax[0].plot(x/1e3, Pf/1e3); ax[0].set_ylabel("flujo (kW/m)"); ax[1].plot(x[1:]/1e3, res, label="residuo"); ax[1].plot(x/1e3, D, "k--", label="directa"); ax[1].set_ylabel("W/m²"); ax[1].legend(); [q.set_xlabel("km") for q in ax]; plt.tight_layout(); plt.show()</textarea></div>
+
+<p><strong>Taylor.</strong> El cálculo reproduce sus cifras: 1,65 W/m² entran, 0,11 van a la Luna. La estimación por fricción depende del cubo de la corriente: pasar de 1,0 a 1,2 m/s la aumenta un 70 %. El flujo es más fiable.</p>
+
+<p><strong>D22.</strong> Con los coeficientes de los dos modelos de altimetría sale 2,43 TW, y con los de satélites, 2,53, como en la publicación. Una marea de equilibrio, sin desfase, no recibiría potencia.</p>
+
+<p><strong>Residuo.</strong> En el canal, flujo y disipación coinciden punto a punto. Pero un error de solo el 2 % en los flujos produce, en una caja de 30 km, un error mayor que la propia disipación.</p>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">En una sección las corrientes son fuertes, pero van 90° desfasadas del nivel. ¿Cuánta energía pasa?</div>
+<button data-fb="Falta la fase.">Mucha, porque la corriente es fuerte</button>
+<button data-ok data-fb="Correcto: es una onda estacionaria.">Ninguna en promedio</button>
+<button data-fb="Multiplica a cero.">Depende de la profundidad</button>
+</div>
+
+<div class="quiz"><div class="q">¿Qué parte de la marea oceánica recibe trabajo neto de la Luna en M2?</div>
+<button data-fb="Los demás armónicos son ortogonales al potencial.">Toda</button>
+<button data-ok data-fb="Correcto.">La componente de grado 2, orden 2, que avanza con la Luna</button>
+<button data-fb="Allí se disipa, no se recibe.">La de los mares someros</button>
+</div>
+
+<div class="quiz"><div class="q">¿Cómo se sabe que en el océano profundo se pierde energía de marea?</div>
+<button data-fb="Es insignificante.">Porque allí la fricción de fondo es grande</button>
+<button data-ok data-fb="Correcto: es el residuo del balance.">Porque el flujo que sale de una región es menor que el que entra más el trabajo recibido</button>
+<button data-fb="El calentamiento es imperceptible.">Por la temperatura del agua</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Incertidumbre de Taylor</span>
+<p>Supón un error de 15 minutos en la diferencia de fase del canal sur y del norte. ¿Dónde importa?</p>
+<details><summary>Ver solución</summary>
+<p>En el sur, \(\cos\) pasa de 1,00 a 0,98: nada. En el norte, 15 min son 7°, y \(\cos87^\circ\) = 0,05 puede volverse 0,17 o −0,07. El flujo del norte no se conoce ni en signo, pero sigue siendo pequeño frente al del sur.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Sensibilidad al ángulo</span>
+<p>Si \(\alpha\) cambia de 130° a 120° sin cambiar la amplitud, ¿cuánto cambia la potencia?</p>
+<details><summary>Ver solución</summary>
+<p>\(\operatorname{sen}120^\circ/\operatorname{sen}130^\circ\) = 1,13: un 13 % más. La potencia es sensible al desfase global de la marea, que depende de la resonancia de las cuencas (módulo 21).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Regiones pequeñas</span>
+<p>En el tercer bloque, reduce la separación de las secciones de 30 a 10 km. ¿Qué pasa con el error del residuo?</p>
+<details><summary>Ver solución</summary>
+<p>Se triplica. El residuo es una derivada: es fiable en regiones grandes y ruidoso punto a punto. Por eso Egbert y Ray (2000) integran en áreas extensas con bordes en agua profunda.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Energía cinética y potencial</span>
+<p>En una onda de Poincaré progresiva halla la razón entre ambas y el flujo.</p>
+<details><summary>Ver solución</summary>
+<p>\(\frac{E_c}{E_p}=\frac{\sigma^2+f^2}{\sigma^2-f^2}\), con \(E_p=\frac14\rho ga^2\). El flujo es \(P=\frac12\rho g^2a^2\frac{hk}\sigma\), y \(P/(E_c+E_p)=\frac{ghk}\sigma=c_g\). La energía viaja a la velocidad de grupo, menor que la de fase. En una onda de Kelvin las dos energías son iguales.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Q de la marea</span>
+<p>Los modelos dan a M2 una energía mecánica de unos 4×10¹⁷ J (Marchuk y Kagan, 1989, tabla 6.3, cuyos experimentos 2 y 4 suman 3,7 a 3,9×10¹⁷). Con 2,44 TW, halla \(Q\) y el tiempo de decaimiento.</p>
+<details><summary>Ver solución</summary>
+<p>\(Q=\sigma E/D=1{,}405\times10^{-4}\cdot4\times10^{17}/2{,}44\times10^{12}\) = 23. El tiempo \(E/D\) es 1,6×10⁵ s, 1,9 días. Si se apagara la Luna, la marea se extinguiría en pocos días. Los valores locales de \(Q\) (módulo 07) son comparables.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Reciprocidad</span>
+<p>El factor elástico de la deducción 5 puede obtenerse como \(1+k_2-h_2\) o como \(1+k_2'\). Explica por qué deben coincidir.</p>
+<details><summary>Ver solución</summary>
+<p>En el primer camino el océano responde a la marea terrestre: la fuerza es \((1+k_2-h_2)\Phi\) y el trabajo se cuenta sobre \(\zeta\). En el segundo se calcula el trabajo de \(\Phi\) sobre toda la masa desplazada, la del océano y la de la Tierra que él deforma: el potencial externo del conjunto es \((1+k_2')\) veces el del agua. La energía que da la Luna es una sola, y \(k_2'=k_2-h_2\). Los valores del módulo 04 lo confirman: 0,30 − 0,61 = −0,31.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>Tierra sólida.</strong> Los 0,1 TW que separan el total planetario del oceánico tienen una incertidumbre comparable a la de los propios totales. Ray et al. (1996) detectaron esa disipación con satélites.</li><li><strong>Mares mal cartografiados.</strong> Indonesia, Hudson y los márgenes polares tienen estimaciones que difieren más de un 15 % (Egbert y Ray, 2000).</li><li><strong>De la conversión a la mezcla.</strong> Que la marea pierda energía en el océano profundo no dice dónde se mezcla el agua (módulo 19).</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Taylor, G. I. (1920). Tidal friction in the Irish Sea. <em>Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character</em>, 220(571-581), 1-33. <a href="https://doi.org/10.1098/rsta.1920.0001">https://doi.org/10.1098/rsta.1920.0001</a> Páginas 15-25.</li>
+<li>Jeffreys, H. (1921). Tidal friction in shallow seas. <em>Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character</em>, 221(582-593), 239-264. <a href="https://doi.org/10.1098/rsta.1921.0008">https://doi.org/10.1098/rsta.1921.0008</a></li>
+<li>Miller, G. R. (1966). The flux of tidal energy out of the deep oceans. <em>Journal of Geophysical Research</em>, 71(10), 2485-2489. <a href="https://doi.org/10.1029/JZ071i010p02485">https://doi.org/10.1029/JZ071i010p02485</a></li>
+<li>Cartwright, D. E., &amp; Ray, R. D. (1991). Energetics of global ocean tides from Geosat altimetry. <em>Journal of Geophysical Research: Oceans</em>, 96(C9), 16897-16912. <a href="https://doi.org/10.1029/91JC01059">https://doi.org/10.1029/91JC01059</a></li>
+<li>Munk, W. (1997). Once again: once again—tidal friction. <em>Progress in Oceanography</em>, 40(1-4), 7-35. <a href="https://doi.org/10.1016/S0079-6611%2897%2900021-9">https://doi.org/10.1016/S0079-6611%2897%2900021-9</a></li>
+<li>Egbert, G. D., &amp; Ray, R. D. (2000). Significant dissipation of tidal energy in the deep ocean inferred from satellite altimeter data. <em>Nature</em>, 405(6788), 775-778. <a href="https://doi.org/10.1038/35015531">https://doi.org/10.1038/35015531</a> Ecuaciones 1 a 4 y tabla 1.</li>
+<li>Egbert, G. D., &amp; Ray, R. D. (2001). Estimates of M2 tidal energy dissipation from TOPEX/Poseidon altimeter data. <em>Journal of Geophysical Research: Oceans</em>, 106(C10), 22475-22502. <a href="https://doi.org/10.1029/2000JC000699">https://doi.org/10.1029/2000JC000699</a> Ecuaciones 1 a 6 y tabla 1.</li>
+<li>Ray, R. D., Eanes, R. J., &amp; Chao, B. F. (1996). Detection of tidal dissipation in the solid Earth by satellite tracking and altimetry. <em>Nature</em>, 381(6583), 595-597. <a href="https://doi.org/10.1038/381595a0">https://doi.org/10.1038/381595a0</a></li>
+<li>Cartwright, D. E. (1999). <em>Tides: A Scientific History</em>. Cambridge University Press. ISBN 978-0-521-62145-8 (tapa blanda, 978-0-521-79746-7). Páginas 156-157.</li>
+<li>Marchuk, G. I., &amp; Kagan, B. A. (1989). Dynamics of Ocean Tides. <em>Oceanographic Sciences Library</em>. <a href="https://doi.org/10.1007/978-94-009-2571-7">https://doi.org/10.1007/978-94-009-2571-7</a> Tabla 6.3.</li>
+<li>Platzman, G. W. (1984). Normal Modes of the World Ocean. Part III: A Procedure for Tidal Synthesis. <em>Journal of Physical Oceanography</em>, 14(10), 1521-1531. <a href="https://doi.org/10.1175/1520-0485%281984%29014%3C1521:NMOTWO%3E2.0.CO;2">https://doi.org/10.1175/1520-0485%281984%29014%3C1521:NMOTWO%3E2.0.CO;2</a></li>
+</ul>
+
+<div class="pie-mod"><a href="m16-residual.html">← Circulación residual, frentes y mezcla por marea</a><a href="m18-generacion.html">Generación de mareas internas →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["u", "a", "d"];
+const calc = (v) => {
+const A=3.61e14,k=0.0025,P=u=>4/(3*Math.PI)*1030*k*u*u*u,s=P(v.u)*A*v.a/100/1e12,p=P(v.d/100)*A/1e12;
+const x=[],y=[];for(let q=0.1;q<=2;q+=0.05){x.push(q);y.push(P(q)*A*v.a/100/1e12);}
+return {s:[{x,y},{x:[0.1,2],y:[2.4,2.4],guiones:[6,4]}],o:{xlab:'corriente (m/s)',ylab:'disipación (TW)',ylim:[0,6]},t:`mares someros: ${s.toFixed(2)} TW · fondo abisal: ${p.toFixed(4)} TW · disipación total de M2: 2,4 TW (discontinua)`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

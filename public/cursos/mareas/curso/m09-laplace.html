@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 · Ecuaciones de marea de Laplace · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">09 · Ecuaciones de marea de Laplace</div>
+<ol>
+<li><a href="#deduccion">De la esfera a la capa somera</a></li>
+<li><a href="#conservacion">Energía y vorticidad</a></li>
+<li><a href="#canal">El primer caso exacto: canales zonales</a></li>
+<li><a href="#codigo">Comprobar el balance de energía</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 09</span><h1 id="intro">Ecuaciones de marea de Laplace</h1></div>
+<p class="lead">Las ecuaciones de marea de Laplace caben en tres líneas y tienen un cuarto de milenio. <strong class="c">Lo que cuesta es saber qué se desprecia para llegar a ellas</strong> y qué hay que devolverles para describir el océano real. Este módulo hace el camino completo y resuelve el primer caso con respuesta exacta: un canal alrededor de la Tierra.</p>
+
+<p>Las ecuaciones de aguas someras en el plano <em>f</em> y su vorticidad potencial se deducen en <a href="../../dinamica-1/curso/m04-aguas-someras.html">Oceanografía dinámica I, módulos 04 y 05</a>. Aquí se trabaja en la esfera y con el potencial de marea.</p>
+
+<h2 id="deduccion">De la esfera a la capa somera</h2>
+
+<h3>Deducción 1: las ecuaciones y lo que se desprecia</h3>
+
+<p>Partimos de un fluido de densidad constante en un sistema que rota con velocidad \(\Omega\). Coordenadas: longitud \(\lambda\), latitud \(\varphi\), distancia al centro \(r=a+z\). La ecuación de cantidad de movimiento es</p>
+
+$$\frac{D\mathbf u}{Dt}+2\mathbf\Omega\times\mathbf u=-\frac1\rho\nabla p-\nabla\Phi+\nabla V+\mathbf F,$$
+
+<p>donde \(\Phi\) es el geopotencial (con la fuerza centrífuga) y \(V=g\,\bar\eta\) el potencial de marea, con el signo del módulo 02.</p>
+
+<p><strong>Paso 1. Capa delgada.</strong> \(H/a\simeq4/6371\). Se cambia \(r\) por \(a\) en las métricas y se omiten los términos \(uw/r\).</p>
+
+<p><strong>Paso 2. Hidrostática.</strong> La aceleración vertical es del orden de \(\sigma^2\zeta\). Con \(\sigma=1{,}4\times10^{-4}\) s⁻¹ y \(\zeta\) = 1 m, son \(2\times10^{-8}\) m/s², frente a \(g\). Su efecto relativo en el gradiente horizontal de presión es \((kH)^2/2\). Para una longitud de onda de 9000 km, \(4\times10^{-6}\).</p>
+
+<p><strong>Paso 3. Aproximación tradicional.</strong> La rotación tiene una componente horizontal \(2\Omega\cos\varphi\). Aparece como \(2\Omega\cos\varphi\,w\) en la ecuación zonal y como \(-2\Omega\cos\varphi\,u\) en la vertical. El primer término es \(w/v\sim H/L\) veces menor que \(fv\). El segundo desequilibra la hidrostática en \(2\Omega u/g\sim10^{-6}\). Para la marea barotrópica es una aproximación excelente. No lo es siempre en un océano estratificado débilmente, y no es uniforme: Miles (1974) mostró que el paso al límite es singular en las latitudes inerciales cuando \(\sigma\lt2\Omega\).</p>
+
+<p><strong>Paso 4. Linealidad.</strong> \(u\cdot\nabla u/(\sigma u)\sim u/c\). En el océano profundo, \(0{,}02/200=10^{-4}\). En aguas someras puede ser 0,1 o más (módulo 14).</p>
+
+<p><strong>Paso 5. Integración vertical.</strong> De la hidrostática, \(p=\rho g(\zeta-z)\): el gradiente horizontal no depende de \(z\), y la corriente tampoco, fuera de las capas límite. Se integra \(\nabla\cdot\mathbf u=0\) entre \(-H\) y \(\zeta\), con \(w=\partial_t\zeta\) en la superficie y \(w=-\mathbf u\cdot\nabla H\) en el fondo.</p>
+
+<p>El resultado, con la SAL del módulo 04 y una fuerza de disipación \(\mathbf F\), es</p>
+
+$$\boxed{\;\begin{aligned}
+\partial_tu-fv&amp;=-\frac g{a\cos\varphi}\,\partial_\lambda(\zeta-\zeta_{eq})+F_\lambda\\
+\partial_tv+fu&amp;=-\frac ga\,\partial_\varphi(\zeta-\zeta_{eq})+F_\varphi\\
+\partial_t\zeta&amp;=-\frac1{a\cos\varphi}\left[\partial_\lambda(Hu)+\partial_\varphi(Hv\cos\varphi)\right]
+\end{aligned}\;}$$
+
+<p>con \(f=2\Omega\operatorname{sen}\varphi\) y \(\zeta_{eq}=\gamma_2\bar\eta+\zeta_{SAL}\).</p>
+
+<h3>Los términos añadidos</h3>
+
+<table class="tabla"><thead><tr><th>Término</th><th>Forma habitual</th><th>Módulo</th></tr></thead><tbody><tr><td>autoatracción y carga</td><td>\(\zeta_{SAL}=\sum\beta_n\zeta_n\), o \(\beta\zeta\)</td><td>04</td></tr><tr><td>fricción de fondo</td><td>\(-C_d\lvert\mathbf u\rvert\mathbf u/H\)</td><td>13</td></tr><tr><td>conversión en marea interna</td><td>\(-\mathsf C\cdot\mathbf u/H\), con un tensor \(\mathsf C\) lineal</td><td>18</td></tr><tr><td>presión atmosférica</td><td>\(-\nabla p_a/\rho\)</td><td>05</td></tr></tbody></table>
+
+<p>La frontera cerrada exige \(\mathbf u\cdot\mathbf n=0\). En una frontera abierta se prescribe \(\zeta\), o una relación entre \(\zeta\) y \(\mathbf u\) que deje salir las ondas. El módulo 12 muestra que esa elección altera el resultado.</p>
+
+<h2 id="conservacion">Energía y vorticidad</h2>
+
+<h3>Deducción 2: el balance de energía</h3>
+
+<p>Multiplicamos las ecuaciones de momento por \(\rho H\mathbf u\) y la de continuidad por \(\rho g\zeta\), y sumamos. Coriolis no trabaja. Queda</p>
+
+$$\frac{\partial}{\partial t}\underbrace{\tfrac12\rho\left(H|\mathbf u|^2+g\zeta^2\right)}_{E}+\nabla\cdot\underbrace{(\rho gH\mathbf u\,\zeta)}_{\mathbf P}=\underbrace{\rho gH\mathbf u\cdot\nabla\zeta_{eq}}_{W}+\underbrace{\rho H\mathbf u\cdot\mathbf F}_{-D}.$$
+
+<p>En el promedio de un ciclo \(E\) no cambia:</p>
+
+$$\boxed{\;\nabla\cdot\langle\mathbf P\rangle=\langle W\rangle-\langle D\rangle\;}$$
+
+<p>El trabajo se puede escribir de otra forma. Como \(H\mathbf u\cdot\nabla\zeta_{eq}=\nabla\cdot(H\mathbf u\zeta_{eq})+\zeta_{eq}\partial_t\zeta\), la integral en el océano cerrado es</p>
+
+$$\int\langle W\rangle\,dA=\rho g\int\langle\zeta_{eq}\,\partial_t\zeta\rangle\,dA .$$
+
+<p>La disipación total de la marea depende solo de la elevación y de su <strong>fase</strong> respecto de la fuerza. Es la base para medirla desde el espacio (módulos 20 y 21). La SAL no aporta en el total si su operador es simétrico, que es lo que ocurre con los \(\beta_n\) reales.</p>
+
+<h3>Deducción 3: vorticidad potencial</h3>
+
+<p>Sin fuerza ni fricción se toma el rotacional. Con \(\xi=\hat{\mathbf k}\cdot\nabla\times\mathbf u\),</p>
+
+$$\partial_t\xi+\nabla\cdot(f\mathbf u)=0,\qquad\nabla\cdot(f\mathbf u)=\frac fH\nabla\cdot(H\mathbf u)+H\mathbf u\cdot\nabla\frac fH .$$
+
+<p>Con la continuidad,</p>
+
+$$\boxed{\;\partial_t\left(\xi-\frac{f\zeta}H\right)+H\mathbf u\cdot\nabla\frac fH=0\;}$$
+
+<p>El potencial de marea no aparece: <strong>la marea astronómica no crea vorticidad potencial</strong>. El término con \(\nabla(f/H)\) es el que permite ondas lentas de vorticidad, planetarias por el cambio de \(f\) y topográficas por el de \(H\). El módulo 10 las llama ondas de segunda clase.</p>
+
+<h2 id="canal">El primer caso exacto: canales zonales</h2>
+
+<p>Lamb (1932, arts. 181-182) resuelve la marea en un canal estrecho de profundidad uniforme que da la vuelta al planeta por un paralelo. En un canal estrecho \(v=0\), y el desnivel transversal equilibra a Coriolis sin afectar el movimiento a lo largo.</p>
+
+<h3>Deducción 4</h3>
+
+<p>Con la Luna en el ecuador, la marea de equilibrio en el paralelo \(\varphi\) es \(\zeta_{eq}=\frac12\bar H\cos^2\varphi\cos\chi\) con \(\chi=2(\omega_1t+\lambda)\), más una parte constante. \(\bar H\) mide el rango total en el ecuador en la teoría de equilibrio y \(\omega_1\) es la rotación respecto de la Luna. Con \(R=a\cos\varphi\), las ecuaciones a lo largo del canal son</p>
+
+$$\partial_tu=-\frac gR\partial_\lambda(\zeta-\zeta_{eq}),\qquad\partial_t\zeta=-\frac hR\partial_\lambda u .$$
+
+<p>Eliminando \(u\): \(\partial_t^2\zeta=\frac{gh}{R^2}\partial_\lambda^2(\zeta-\zeta_{eq})\). Para una solución proporcional a \(\cos\chi\), \(\partial_t^2=-4\omega_1^2\) y \(\partial_\lambda^2=-4\):</p>
+
+$$\boxed{\;\zeta=\frac{c^2}{c^2-\omega_1^2a^2\cos^2\varphi}\;\zeta_{eq},\qquad c=\sqrt{gh}\;}$$
+
+<ul><li>Si la onda libre es más rápida que la sombra de la Luna, \(c\gt\omega_1a\cos\varphi\), la marea es <strong>directa</strong>: pleamar bajo la Luna.</li><li>Si es más lenta, es <strong>invertida</strong>: bajamar bajo la Luna.</li></ul>
+
+<p>En el ecuador, la sombra va a 448 m/s. Haría falta un océano de 20,4 km de profundidad para que la marea fuera directa. Es el resultado que Lamb describe como una paradoja aparente. En 4000 m la marea ecuatorial es invertida y vale 0,24 veces la de equilibrio. Con esa profundidad la transición ocurre cerca de los 64° de latitud. La respuesta tiene la forma de un oscilador forzado por encima de su resonancia.</p>
+
+<h3>Fricción y retraso</h3>
+
+<p>Con fricción lineal \(-ru\), \(\partial_t^2\to-\sigma^2+i\sigma r\), donde \(\sigma=2\omega_1\). Entonces</p>
+
+$$\frac{\zeta}{\zeta_{eq}}=\frac{\sigma_0^2}{\sigma_0^2-\sigma^2+i\sigma r},\qquad\sigma_0=\frac{2c}{a\cos\varphi}.$$
+
+<p>El retraso pasa de 0 a 180° al cruzar la resonancia. Airy ya lo encontró, y es el origen de la explicación de la edad de la marea del módulo 07.</p>
+
+<div class="demo" id="d1"><div class="t">Canal zonal: marea directa o invertida</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>profundidad (m) <input type="range" id="d1-h" min="500" max="25000" step="100" value="4000"> <span id="d1-h-v"></span></label>
+<label>amortiguamiento (días⁻¹) <input type="range" id="d1-r" min="0.05" max="4" step="0.05" value="0.5"> <span id="d1-r-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h3>Más allá del canal estrecho</h3>
+
+<p>Un canal ancho admite además movimiento meridional, y las ondas se atrapan hacia el ecuador. De-Leon y Paldor (2011) muestran que las ecuaciones libres se aproximan por una ecuación de Schrödinger en latitud. Su ley de dispersión es una cúbica: dos raíces rápidas, de gravedad e inercia, y una lenta, de Rossby. La aproximación es muy precisa en el océano baroclínico. En el barotrópico, con \(gH/(2\Omega a)^2\simeq0{,}05\), las ondas ocupan toda la esfera y hay que resolver el problema completo: es el módulo 10.</p>
+
+<h2 id="codigo">Comprobar el balance de energía</h2>
+
+<div class="py" data-titulo="El canal ecuatorial: fórmula frente a integración numérica"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+g, a = 9.81, 6.371e6
+O1 = 2*np.pi/(24.8412*3600); sig = 2*O1                        # M2
+def formula(h, lat, r=0.0):
+    s0 = 2*np.sqrt(g*h)/(a*np.cos(np.radians(lat))); return s0**2/(s0**2 - sig**2 + 1j*sig*r)
+print(f"sombra de la Luna en el ecuador: {O1*a:.0f} m/s;  profundidad crítica {(O1*a)**2/g/1000:.1f} km")
+print(f"4000 m: respuesta en el ecuador {formula(4000, 0).real:.3f};  latitud de transición {np.degrees(np.arccos(np.sqrt(g*4000)/(O1*a))):.1f}°")
+n, r = 90, 1/(1*86400.); dl = 2*np.pi/n; lam = np.arange(n)*dl; dt = 180.0
+for h, lat in ((4000, 0), (4000, 75), (25000, 0)):
+    R = a*np.cos(np.radians(lat)); u, z = np.zeros(n), np.zeros(n); C = 0; m = 0; Np = int(round(24.8412*3600/2/dt))
+    for i in range(24*Np):
+        t = i*dt; ze = np.cos(2*lam + sig*(t+dt/2))
+        zs = z - ze
+        u = (u*(1-r*dt/2) - dt*g/R*(np.roll(zs, -1)-zs)/dl)/(1+r*dt/2)
+        z = z - dt*h/R*(u-np.roll(u, 1))/dl
+        if i &gt;= 23*Np: C += 2*np.mean(z*np.exp(-1j*(2*lam + sig*(t+dt)))); m += 1
+    f = formula(h, lat, r); C /= m
+    print(f"h = {h:5d} m, latitud {lat:2d}°: numérico {abs(C):.3f} a {np.degrees(np.angle(C)):7.1f}°;  fórmula {abs(f):.3f} a {np.degrees(np.angle(f)):7.1f}°")</textarea></div>
+
+<div class="py" data-titulo="Una cuenca cerrada en la esfera, forzada por M2"><textarea>import scipy.sparse as sp
+from scipy.sparse.linalg import spsolve
+rho, Om = 1035., 7.2921e-5
+def cuenca(H0=4000., r=2e-6, lon=(0, 60), lat=(-40, 50), d=1.0):
+    """Malla C, solución periódica directa. Incógnitas: u (caras este), v (caras norte), z (centros)."""
+    nx, ny = int((lon[1]-lon[0])/d), int((lat[1]-lat[0])/d); D = np.radians(d)
+    lc = np.radians(lat[0]+d*(np.arange(ny)+.5)); lv = np.radians(lat[0]+d*np.arange(1, ny)); X = np.radians(lon[0]+d*(np.arange(nx)+.5))
+    iu = lambda j, i: j*(nx-1)+i; nu = ny*(nx-1); iv = lambda j, i: nu+j*nx+i; nv = (ny-1)*nx; iz = lambda j, i: nu+nv+j*nx+i; N = nu+nv+ny*nx
+    F, K, V = [], [], []; b = np.zeros(N, complex)
+    def p(f, k, x): F.append(f); K.append(k); V.append(x)
+    ze = np.cos(lc)[:, None]**2*np.exp(2j*X)[None, :]*.24        # marea de equilibrio (m), con e^{+i sigma t}
+    q = lambda j, i: Om*2*np.sin(lv[j])*np.cos(lv[j])*D*D*a*a/4   # Coriolis en la cara v, simétrico en energía
+    for j in range(ny):
+        for i in range(nx-1):                                     # u: multiplicada por el área de su celda
+            A = a*a*np.cos(lc[j])*D*D; k = iu(j, i); p(k, k, (1j*sig+r)*A)
+            for jj in (j-1, j):
+                if 0 &lt;= jj &lt; ny-1:
+                    for ii in (i, i+1): p(k, iv(jj, ii), -q(jj, ii)); p(iv(jj, ii), k, q(jj, ii))
+            G = g*a*D; p(k, iz(j, i+1), G); p(k, iz(j, i), -G); b[k] = G*(ze[j, i+1]-ze[j, i])
+    for j in range(ny-1):
+        for i in range(nx):
+            A = a*a*np.cos(lv[j])*D*D; k = iv(j, i); p(k, k, (1j*sig+r)*A); G = g*a*np.cos(lv[j])*D
+            p(k, iz(j+1, i), G); p(k, iz(j, i), -G); b[k] = G*(ze[j+1, i]-ze[j, i])
+    for j in range(ny):
+        for i in range(nx):
+            k = iz(j, i); p(k, k, 1j*sig*a*a*np.cos(lc[j])*D*D)
+            if i &lt; nx-1: p(k, iu(j, i), H0*a*D)
+            if i &gt; 0: p(k, iu(j, i-1), -H0*a*D)
+            if j &lt; ny-1: p(k, iv(j, i), H0*a*np.cos(lv[j])*D)
+            if j &gt; 0: p(k, iv(j-1, i), -H0*a*np.cos(lv[j-1])*D)
+    s = spsolve(sp.csc_matrix((V, (F, K)), (N, N)), b)
+    Az = a*a*np.cos(lc)[:, None]*D*D; Au = Az; Av = a*a*np.cos(lv)[:, None]*D*D
+    u, v, z = s[:nu].reshape(ny, nx-1), s[nu:nu+nv].reshape(ny-1, nx), s[nu+nv:].reshape(ny, nx)
+    W1 = rho*g*.5*np.sum(Az*np.real(np.conj(ze)*1j*sig*z))        # trabajo: elevación y fase
+    Dis = rho*H0*r*.5*(np.sum(Au*abs(u)**2)+np.sum(Av*abs(v)**2))
+    Ek = rho*H0*.25*(np.sum(Au*abs(u)**2)+np.sum(Av*abs(v)**2)); Ep = rho*g*.25*np.sum(Az*abs(z)**2)
+    return z, W1, Dis, Ek, Ep, np.degrees(X), np.degrees(lc)
+z, W, D_, Ek, Ep, X, Y = cuenca(d=1.5)
+print(f"trabajo de la Luna {W/1e9:.3f} GW;  disipación {D_/1e9:.3f} GW;  diferencia relativa {abs(W-D_)/D_:.1e}")
+print(f"energía cinética / potencial = {Ek/Ep:.2f};  Q = sigma·E/D = {sig*(Ek+Ep)/D_:.0f} (sigma/r = {sig/2e-6:.0f} si toda fuera cinética)")
+plt.figure(figsize=(6, 4.4)); c = plt.contourf(X, Y, abs(z), 14, cmap="viridis"); plt.colorbar(c, label="amplitud (m)")
+plt.contour(X, Y, np.degrees(np.angle(z)), np.arange(-180, 181, 30), colors="w", linewidths=.7); plt.xlabel("longitud (°)"); plt.ylabel("latitud (°)"); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="La marea de la cuenca según su profundidad"><textarea>Hs = np.arange(1500, 6001, 300); am = []
+for H0 in Hs:
+    z, W, D_, *_ = cuenca(H0, d=3.0); am.append((np.sqrt(np.mean(abs(z)**2)), D_/1e9))
+am = np.array(am); fig, x = plt.subplots(figsize=(6.5, 3)); x.plot(Hs, am[:, 0], "o-"); x.set_xlabel("profundidad (m)"); x.set_ylabel("amplitud media (m)")
+x2 = x.twinx(); x2.plot(Hs, am[:, 1], "s--", color="C1"); x2.set_ylabel("disipación (GW)"); plt.tight_layout(); plt.show()
+print("profundidad de máxima amplitud:", Hs[am[:, 0].argmax()], "m; razón máximo/mínimo:", round(am[:, 0].max()/am[:, 0].min(), 1))</textarea></div>
+
+<p>El trabajo de la fuerza, calculado solo con la elevación, iguala a la disipación calculada con la corriente hasta la precisión de la máquina. La igualdad es exacta porque el esquema conserva las propiedades del operador: Coriolis es antisimétrico y el gradiente es el opuesto adjunto de la divergencia.</p>
+
+<p>El último bloque muestra la dificultad central de la marea oceánica. La misma cuenca, con la misma fuerza, responde con amplitudes que difieren en más de un orden de magnitud según su profundidad. <strong>Sin conocer los modos propios no se puede estimar la marea.</strong></p>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿Por qué el potencial de marea no aparece en la ecuación de vorticidad potencial?</div>
+<button data-fb="No depende de su tamaño.">Porque es muy pequeño</button>
+<button data-ok data-fb="Correcto.">Porque es un gradiente, y su rotacional es cero</button>
+<button data-fb="Ese paso trata la rotación horizontal.">Porque se desprecia en el paso 3</button>
+</div>
+
+<div class="quiz"><div class="q">En un canal ecuatorial de 4000 m, ¿qué hay bajo la Luna?</div>
+<button data-fb="Eso exigiría más de 20 km de profundidad.">Pleamar</button>
+<button data-ok data-fb="Correcto: la onda libre es más lenta que la sombra de la Luna.">Bajamar</button>
+<button data-fb="Solo con un desfase de 90°, en resonancia.">Nivel medio</button>
+</div>
+
+<div class="quiz"><div class="q">¿Qué basta conocer para calcular la disipación total de M2 en el océano?</div>
+<button data-fb="Sirve, pero no es necesaria.">La corriente en todo el fondo</button>
+<button data-ok data-fb="Correcto: el trabajo es \(\rho g\langle\zeta_{eq}\partial_t\zeta\rangle\).">La elevación con su fase, y el potencial</button>
+<button data-fb="Es solo una parte.">La fricción de las plataformas</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Coriolis y la energía</span>
+<p>En el código, cambia el término de Coriolis de una sola de las dos ecuaciones para que use \(f\) en el centro de la celda. ¿Qué pasa con el balance?</p>
+<details><summary>Ver solución</summary>
+<p>Los coeficientes dejan de ser antisimétricos: Coriolis hace trabajo numérico y el balance deja de cerrarse. El error es pequeño, pero sistemático. Una discretización debe conservar las propiedades del operador, no solo ser precisa.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Fricción y resonancia</span>
+<p>Repite el barrido de profundidad con \(r\) = 10⁻⁵ s⁻¹. ¿Qué cambia?</p>
+<details><summary>Ver solución</summary>
+<p>Los picos se ensanchan y bajan. Lejos de la resonancia, la amplitud casi no cambia y la disipación aumenta con \(r\). En resonancia ocurre lo contrario: la disipación disminuye al aumentar la fricción, porque la amplitud cae como \(1/r\) y la energía como \(1/r^2\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Una SAL escalar</span>
+<p>Introduce \(\zeta_{SAL}=\beta\zeta\) con \(\beta\) = 0,085. ¿A qué equivale? ¿Cuánto se mueven las resonancias?</p>
+<details><summary>Ver solución</summary>
+<p>El gradiente queda \(g(1-\beta)\nabla\zeta\): es como reducir \(g\), y la velocidad de las ondas baja un factor \(\sqrt{0{,}915}\), un 4,3 %. Las resonancias se desplazan a profundidades un 9 % mayores. Los períodos de los modos se alargan alrededor de un 4 %.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Marea diurna en un canal</span>
+<p>Halla la marea diurna en el canal del paralelo \(\varphi\) con la Luna a declinación \(\delta\). ¿Dónde está la transición?</p>
+<details><summary>Ver solución</summary>
+<p>El equilibrio es \(\frac12\bar H\operatorname{sen}2\varphi\operatorname{sen}2\delta\cos(\omega_1t+\lambda)\). Ahora \(\partial_t^2=-\omega_1^2\) y \(\partial_\lambda^2=-1\), y la razón es la misma, \(c^2/(c^2-\omega_1^2a^2\cos^2\varphi)\). La latitud de transición es la misma para las dos especies: en un canal sin dispersión solo cuenta la velocidad.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Flujo de energía geostrófico</span>
+<p>Muestra que en una onda plana en el plano <em>f</em> el flujo medio \(\langle\rho gH\mathbf u\zeta\rangle\) apunta en la dirección del número de onda y vale \(E\) por la velocidad de grupo.</p>
+<details><summary>Ver solución</summary>
+<p>Con \(\sigma^2=f^2+c^2k^2\) y \(\mathbf k\) en \(x\): \(u=\frac{\sigma}{Hk}\zeta\) y \(v=-\frac{if}{Hk}\zeta\), en cuadratura. El flujo en \(y\) es nulo. En \(x\), \(\frac12\rho g\frac\sigma k|\zeta|^2\). La energía es \(E=\frac14\rho g|\zeta|^2\left[1+\frac{\sigma^2+f^2}{c^2k^2}\right]=\frac12\rho g|\zeta|^2\frac{\sigma^2}{c^2k^2}\). El cociente es \(c^2k/\sigma=\partial\sigma/\partial k\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Un océano sin rotación</span>
+<p>En una esfera sin rotación cubierta de agua, halla la respuesta a un potencial de grado \(n\) y la profundidad resonante para M2.</p>
+<details><summary>Ver solución</summary>
+<p>\(\partial_t^2\zeta=gH\nabla^2(\zeta-\zeta_{eq})\) con \(\nabla^2\to-n(n+1)/a^2\): \(\zeta/\zeta_{eq}=\sigma_n^2/(\sigma_n^2-\sigma^2)\), \(\sigma_n^2=gHn(n+1)/a^2\). Para \(n\) = 2 y M2, \(H=\sigma^2a^2/6g=13{,}6\) km. Con 4000 m la razón es −0,42. La rotación cambia por completo estos números (módulo 10).</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>La disipación.</strong> Las ecuaciones de Laplace son exactas para lo que incluyen. La incertidumbre está en \(\mathbf F\): fricción de fondo, conversión interna y hielo se representan con parámetros ajustados.</li><li><strong>La aproximación tradicional</strong> en un océano estratificado, cerca de las latitudes críticas y para la marea interna (Miles, 1974; Gerkema, 2019, pp. 120-121).</li><li><strong>Las fronteras.</strong> La línea de costa y la batimetría de muchas plataformas limitan a los modelos más que la física (módulo 21).</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Lamb, H. (1932). <em>Hydrodynamics</em> (6.ª ed.). Cambridge University Press. Artículos 181, 182 y 213 a 224.</li>
+<li>Hendershott, M., &amp; Munk, W. (1970). Tides. <em>Annual Review of Fluid Mechanics</em>, 2(1), 205-224. <a href="https://doi.org/10.1146/annurev.fl.02.010170.001225">https://doi.org/10.1146/annurev.fl.02.010170.001225</a></li>
+<li>Hendershott, M. C. (1972). The Effects of Solid Earth Deformation on Global Ocean Tides. <em>Geophysical Journal International</em>, 29(4), 389-402. <a href="https://doi.org/10.1111/j.1365-246x.1972.tb06167.x">https://doi.org/10.1111/j.1365-246x.1972.tb06167.x</a></li>
+<li>Miles, J. W. (1974). On Laplace's tidal equations. <em>Journal of Fluid Mechanics</em>, 66(2), 241-260. <a href="https://doi.org/10.1017/s0022112074000176">https://doi.org/10.1017/s0022112074000176</a></li>
+<li>De-Leon, Y., &amp; Paldor, N. (2011). Zonally propagating wave solutions of Laplace Tidal Equations in a baroclinic ocean of an aqua-planet. <em>Tellus A: Dynamic Meteorology and Oceanography</em>, 63(2), 348. <a href="https://doi.org/10.1111/j.1600-0870.2010.00490.x">https://doi.org/10.1111/j.1600-0870.2010.00490.x</a></li>
+<li>Auclair-Desrotour, P., Mathis, S., Laskar, J., &amp; Leconte, J. (2018). Oceanic tides from Earth-like to ocean planets. <em>Astronomy &amp; Astrophysics</em>, 615, A23. <a href="https://doi.org/10.1051/0004-6361/201732249">https://doi.org/10.1051/0004-6361/201732249</a></li>
+<li>Gerkema, T. (2019). <em>An Introduction to Tides</em>. Cambridge University Press. <a href="https://doi.org/10.1017/9781316998793">https://doi.org/10.1017/9781316998793</a> Capítulo 5.</li>
+<li>Gerkema, T., &amp; Zimmerman, J. T. F. (2008). <em>An introduction to internal waves</em>. Notas del NIOZ.</li>
+</ul>
+
+<div class="pie-mod"><a href="m08-no-estacionarias.html">← Mareas no estacionarias</a><a href="m10-hough.html">Funciones de Hough, modos normales y resonancia →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["h", "r"];
+const calc = (v) => {
+const x=[],y=[],z=[],O=2*Math.PI/(24.84*3600),a=6.371e6,s=2*O,rr=v.r/86400;let cr=null;
+for(let p=0;p<=88;p+=0.25){const s0=2*Math.sqrt(9.81*v.h)/(a*Math.cos(p*Math.PI/180)),re=s0*s0-s*s,im=s*rr,d=re*re+im*im,A=s0*s0*re/d,m=s0*s0/Math.sqrt(d);if(cr===null&&re>0)cr=p;x.push(p);y.push(A);z.push(m);}
+return {s:[{x,y},{x,y:z,guiones:[4,4]}],o:{xlab:'latitud (°)',ylab:'marea / equilibrio (en fase; módulo a trazos)',ylim:[-6,8]},t:cr===0?'marea directa en todas las latitudes':`invertida por debajo de ${cr.toFixed(0)}° y directa por encima · en el ecuador: ${y[0].toFixed(2)}`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

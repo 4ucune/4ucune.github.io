@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>00 · Historia de las mareas · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">00 · Historia de las mareas</div>
+<ol>
+<li><a href="#antiguedad">La Antigüedad: el fenómeno ya estaba descrito</a></li>
+<li><a href="#reglas">Edad Media: predecir sin explicar</a></li>
+<li><a href="#antes">Antes de Newton: buscar la causa</a></li>
+<li><a href="#newton">Newton: la marea como diferencia de atracciones</a></li>
+<li><a href="#bernoulli">Bernoulli: del equilibrio a la tabla de mareas</a></li>
+<li><a href="#laplace">Laplace: la marea como movimiento</a></li>
+<li><a href="#cotidales">El siglo XIX: mapas y mareógrafos</a></li>
+<li><a href="#armonico">Kelvin, Darwin y las máquinas</a></li>
+<li><a href="#siglo20">El siglo XX: del potencial al satélite</a></li>
+<li><a href="#codigo">Reconstruir los tres argumentos</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 00</span><h1 id="intro">Historia de las mareas</h1></div>
+<p class="lead">Un marinero medieval podía predecir la hora de la pleamar con la edad de la Luna y una suma. Newton explicó por qué hay dos mareas al día, pero no podía predecir la de un puerto. Kelvin construyó una máquina que sí lo hacía, sin resolver ninguna ecuación de movimiento. La historia de las mareas es la de <strong class="c">tres problemas distintos, describir, explicar y predecir, que avanzaron a ritmos diferentes</strong>. Este módulo la recorre y reconstruye con notación moderna tres de sus argumentos.</p>
+
+<h2 id="antiguedad">La Antigüedad: el fenómeno ya estaba descrito</h2>
+
+<p>Hacia el año 330 a. C., Piteas de Marsella navegó hasta las islas británicas y observó mareas mucho mayores que las del Mediterráneo. Relacionó la marea con la Luna, notó que hay dos pleamares por día lunar y que su altura depende de las fases (Ekman, 1993, p. 585). Su libro se perdió y solo se conoce por citas de otros autores, así que esta atribución, como casi todas las de la época, es de segunda mano.</p>
+
+<p>Seleuco, hacia 150 a. C., describió que las dos mareas del día son desiguales cuando la Luna está lejos del ecuador, lo que hoy se llama <strong>desigualdad diurna</strong>. Posidonio estudió hacia 100 a. C. la marea en Gades (Cádiz) y reunió lo que se sabía. El texto más antiguo conservado es la <em>Geografía</em> de Estrabón, del año 23 de nuestra era, que cita a los dos (Ekman, 1993, pp. 585-586). Estrabón también recoge una observación extraña: en Gades había un pozo de agua dulce que bajaba cuando el mar subía. Es la primera noticia de una marea terrestre, y no se explicó hasta 1940, cuando Pekeris la atribuyó a la dilatación de la roca (Ekman, 1993, pp. 586 y 597).</p>
+
+<table class="tabla"><thead><tr><th>Propiedad</th><th>Quién la registró</th><th>Nombre actual</th></tr></thead><tbody><tr><td>Dos pleamares por día lunar</td><td>Piteas</td><td>marea semidiurna</td></tr><tr><td>Altura según la fase lunar</td><td>Piteas, Posidonio</td><td>sicigias y cuadraturas</td></tr><tr><td>Desigualdad según la declinación</td><td>Seleuco</td><td>desigualdad diurna</td></tr><tr><td>Máximo unos días después de la luna nueva</td><td>Plinio el Viejo</td><td>edad de la marea</td></tr><tr><td>Retraso fijo entre el paso de la Luna y la pleamar</td><td>Plinio, Beda</td><td>establecimiento del puerto</td></tr></tbody></table>
+
+<p>Las dos últimas filas son de Woodworth (2023, p. 6). La lista es casi la de los hechos que una teoría de la marea debe explicar, y estaba completa más de mil años antes de que hubiera una.</p>
+
+<h2 id="reglas">Edad Media: predecir sin explicar</h2>
+
+<p>Beda, monje en Jarrow, escribió en 725 que en doce meses lunares el mar sube y baja 684 veces y no 708. La cuenta es un argumento: doce meses lunares duran 354 días, y dos mareas por día solar darían 708. Observó también que cada lugar tiene su propio retraso respecto de la Luna (Woodworth, 2023, p. 6).</p>
+
+<p>De ahí salió la <strong>regla de puerto</strong>. En luna nueva o llena, la pleamar ocurre en cada puerto a una hora fija, su <em>establecimiento</em>. Para los demás días se suman 48 minutos por cada día de edad de la Luna (Cartwright, 1999, p. 17). Si \(E\) es el establecimiento y \(D\) la edad en días,</p>
+
+$$t_{\text{pleamar}} = E + 48\ \text{min}\times D .$$
+
+<p>El manuscrito de San Albano, del siglo XIII, da así la «pleamar en el puente de Londres», con \(E\) = 3 h 48 min. Es la primera tabla de mareas europea conocida, pero no contiene observaciones: es la regla escrita en forma de tabla (Woodworth, 2023, p. 8; Cartwright, 1999, p. 17).</p>
+
+<p>La regla tiene dos errores. El primero es pequeño: 48 min es la división de 24 h entre 30 días, y la Luna media se retrasa 48,8 min por día solar (24 h entre 29,53 días). Al final de la lunación suma unos 20 min. El segundo es mayor. La pleamar no sigue solo a la Luna, sino a la suma de la marea lunar y la solar, y se adelanta o se atrasa durante la quincena. Henry Philips lo corrigió en el siglo XVII con un término periódico de unos 45 min de amplitud y 15 días de período (Woodworth, 2023, p. 22). Más abajo se deduce esa corrección, y sale casi la misma cifra.</p>
+
+<h2 id="antes">Antes de Newton: buscar la causa</h2>
+
+<p>En el siglo XVII compitieron varias explicaciones.</p>
+
+<ul><li><strong>Kepler</strong> (1609) atribuyó la marea a una atracción de la Luna sobre el agua, que imaginó parecida al magnetismo (Ekman, 1993, p. 587).</li><li><strong>Galileo</strong> (1616 y 1632) rechazó esa idea. Propuso que la marea nace de combinar la rotación de la Tierra con su traslación: el agua se movería como en una barca que acelera y frena. Buscaba con ello una prueba del movimiento terrestre. La teoría predice una marea por día solar, no dos por día lunar, y Kepler ya se lo había señalado (Woodworth, 2023, pp. 11-12).</li><li><strong>Descartes</strong> (1644) supuso un vórtice de éter que arrastra a la Luna. Obtuvo dos mareas por día lunar, pero con bajamar bajo la Luna (Ekman, 1993, pp. 587-588; Cartwright, 1999, pp. 31-33).</li><li><strong>Wallis</strong> (1666) añadió a la idea de Galileo el movimiento de la Tierra alrededor del centro de masa Tierra-Luna. Predice una sola marea por día lunar (Woodworth, 2023, p. 12).</li></ul>
+
+<p>Es útil ver en qué falla cada una: el número de mareas por día, el astro que manda, o la fase. Son las tres pruebas mínimas de cualquier teoría.</p>
+
+<h2 id="newton">Newton: la marea como diferencia de atracciones</h2>
+
+<p>En los <em>Principia</em> (1687), Newton explicó la marea con la gravitación: el Sol y la Luna atraen de forma desigual las distintas partes de la Tierra. Con eso obtuvo el período de doce horas lunares, la dependencia de las fases y la desigualdad diurna (Ekman, 1993, p. 588). Partió de su estudio de cómo el Sol perturba la órbita de la Luna. Sustituyó la Luna por un anillo de partículas fluidas y lo llevó hasta la superficie del planeta (Cartwright, 1999, pp. 36-37).</p>
+
+<h3>Deducción 1: la fuerza de marea del Sol sin conocer su masa</h3>
+
+<p>Newton no conocía la masa del Sol en kilogramos ni la constante \(G\). Le bastaron los períodos. Sean \(M_s\) y \(d\) la masa y la distancia del Sol, \(M_t\) y \(a\) la masa y el radio de la Tierra, y \(r_L\) la distancia a la Luna.</p>
+
+<p><strong>Paso 1.</strong> La aceleración que el Sol produce en un punto a distancia \(x\) del centro de la Tierra, medida hacia el Sol, difiere de la que produce en el centro en</p>
+
+$$\frac{GM_s}{(d-x)^2}-\frac{GM_s}{d^2} = \frac{2GM_s}{d^3}\,x + O\!\left(\frac{x^2}{d^4}\right).$$
+
+<p>En la dirección perpendicular, la atracción apunta al Sol y tiene una componente hacia el eje Tierra-Sol. Para un punto a distancia \(y\) del eje vale \(-GM_s\,y/d^3\). En la superficie, la fuerza perturbadora es entonces \(+2s\,a\) bajo el Sol y \(-s\,a\) a 90°, con \(s = GM_s/d^3\).</p>
+
+<p><strong>Paso 2.</strong> Por la tercera ley de Kepler, el movimiento de la Tierra alrededor del Sol, de período \(T_s\), y el de la Luna alrededor de la Tierra, de período \(T_L\), cumplen</p>
+
+$$\frac{4\pi^2}{T_s^2}=\frac{GM_s}{d^3},\qquad \frac{4\pi^2}{T_L^2}\simeq\frac{GM_t}{r_L^3}
+\quad\Rightarrow\quad \frac{GM_s/d^3}{GM_t/r_L^3} = \left(\frac{T_L}{T_s}\right)^2\equiv m^2 .$$
+
+<p>Se desprecian la masa de la Tierra frente a la del Sol y la de la Luna frente a la de la Tierra.</p>
+
+<p><strong>Paso 3.</strong> Como \(g=GM_t/a^2\), la fuerza solar relativa a la gravedad es</p>
+
+$$\boxed{\;\frac{s\,a}{g}=\frac{GM_s\,a}{d^3}\,\frac{a^2}{GM_t}= m^2\left(\frac{a}{r_L}\right)^3\equiv\frac1K\;}$$
+
+<p>La masa del Sol y su distancia han desaparecido. Con \(T_L\) = 27,32 días, \(T_s\) = 365,24 días y \(r_L\) = 60,5 radios terrestres, el código de este módulo da \(K\) = 39,6 millones. Newton obtuvo 38 604 600, y el valor moderno es 39,231 millones (Cartwright, 1999, p. 42). La variación total de la fuerza, de \(-s\,a\) a \(+2s\,a\), es \(3g/K\), cerca de 1/12 900 000 de la gravedad, la cifra que cita Ekman (1993, p. 588).</p>
+
+<h3>Deducción 2: la altura de la marea con dos pozos</h3>
+
+<p>En <em>El sistema del mundo</em>, Newton imaginó dos pozos que atraviesan la Tierra y se cruzan en el centro, uno dirigido al Sol y otro perpendicular (Cartwright, 1999, p. 43). Dentro de una esfera homogénea la gravedad es \(g\,r/a\), proporcional a la distancia al centro. La fuerza de marea también lo es.</p>
+
+<p><strong>Paso 1.</strong> Las presiones en el fondo de las dos columnas, de alturas \(h_A\) (hacia el Sol) y \(h_C\) (perpendicular), son</p>
+
+$$p_A=\rho\int_0^{h_A}\left(\frac ga-2s\right)r\,dr=\frac\rho2\left(\frac ga-2s\right)h_A^2,\qquad
+p_C=\frac\rho2\left(\frac ga+s\right)h_C^2 .$$
+
+<p><strong>Paso 2.</strong> Los pozos se comunican en el centro, así que \(p_A=p_C\). Con \(sa/g=1/K\),</p>
+
+$$\frac{h_A}{h_C}=\sqrt{\frac{1+1/K}{1-2/K}}\simeq 1+\frac{3}{2K}
+\quad\Rightarrow\quad \boxed{\;h_A-h_C\simeq\frac{3a}{2K}\;}$$
+
+<p>Para el Sol resultan unos 0,24 m. Es la amplitud total de la <strong>marea de equilibrio</strong> solar para una Tierra rígida cuya agua no se atrae a sí misma, y coincide con la del cálculo moderno del módulo 02.</p>
+
+<p>En el libro III de los <em>Principia</em>, Newton da para lo mismo 23 pulgadas de París, unos 0,60 m, y no comenta la diferencia. Proudman mostró que se debe a la hipótesis: allí Newton escaló la marea con el abultamiento ecuatorial de una Tierra fluida, que incluye la atracción de la propia deformación (Cartwright, 1999, pp. 42-43). La cuestión de cuánto se atrae el agua a sí misma reaparece en el módulo 04.</p>
+
+<div class="caja"><span class="t">Qué dejó sin resolver</span>
+<p>Newton comparó las mareas vivas y muertas de Bristol para estimar la razón entre la Luna y el Sol, y obtuvo 4,48. El valor correcto es cercano a 2,15 (Cartwright, 1999, p. 43). También razonó con la componente vertical de la fuerza, que es insignificante frente a la gravedad. Euler mostró en 1740 que la marea la produce la componente horizontal (Woodworth, 2023, p. 28). Y su argumento es estático: no dice cómo responde un océano real, con continentes y con inercia.</p></div>
+
+<h2 id="bernoulli">Bernoulli: del equilibrio a la tabla de mareas</h2>
+
+<p>La Academia de Ciencias de París premió en 1740 cuatro ensayos sobre la marea, de Maclaurin, Bernoulli, Euler y Cavalleri. Maclaurin demostró que la forma de equilibrio es un esferoide alargado. Bernoulli sumó los esferoides de la Luna y del Sol y obtuvo una tabla aplicable a cualquier puerto semidiurno (Woodworth, 2023, pp. 24-26).</p>
+
+<h3>Deducción 3: la corrección quincenal</h3>
+
+<p>Sean \(H\) y \(h\) las amplitudes lunar y solar, \(\theta_m\) y \(\theta_s\) los ángulos entre el lugar y cada astro, y \(\sigma=\theta_m+\theta_s\) la separación entre ellos. El perfil combinado en el ecuador es</p>
+
+$$\eta=H\left(\cos^2\theta_m-\tfrac13\right)+h\left(\cos^2\theta_s-\tfrac13\right)=\tfrac12\left[H\cos2\theta_m+h\cos2(\sigma-\theta_m)\right]+\tfrac16(H+h).$$
+
+<p>La pleamar está donde \(\partial\eta/\partial\theta_m=0\):</p>
+
+$$H\sin2\theta_m=h\sin2(\sigma-\theta_m)\quad\Rightarrow\quad
+\boxed{\;\tan2\theta_m=\frac{h\sin2\sigma}{H+h\cos2\sigma}\;}$$
+
+<p>El ángulo \(\theta_m\) es cuánto se aparta la pleamar del paso de la Luna. Se anula en sicigias (\(\sigma=0\)) y en cuadraturas (\(\sigma=90°\)). Su máximo se obtiene al ver la suma como dos vectores, uno fijo de longitud \(H\) y otro que gira de longitud \(h\): el ángulo máximo es el de la tangente al círculo, \(\sin 2\theta_{m,\max}=h/H\).</p>
+
+<p>Cerca de sicigias, los ángulos son pequeños y \(\theta_m/\theta_s\simeq h/H\). Bernoulli lo usó para medir \(h/H\) con horas y no con alturas. Si entre pleamares homólogas de días seguidos pasan 24 h 35 min, el retraso es de 35 min sobre el Sol y el adelanto de 15 min sobre la Luna, y \(h/H=15/35=0{,}43\). Con datos de la costa francesa adoptó 0,40 (Cartwright, 1999, p. 48). El cociente entre las fuerzas es 0,465.</p>
+
+<p>La corrección máxima, con \(h/H=0{,}40\), es de unos 49 min, muy cerca de los 45 min de Philips. El código la calcula y la compara con la regla de los 48 minutos.</p>
+
+<p>En Liverpool, la familia Holden publicó desde la década de 1770 tablas basadas en este método, ajustadas con cuatro años de observaciones de William Hutchinson, y guardó el procedimiento en secreto (Woodworth, 2023, p. 27).</p>
+
+<div class="demo" id="d1"><div class="t">Suma de las mareas lunar y solar: hora y altura de la pleamar en la quincena</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>razón solar/lunar h/H <input type="range" id="d1-r" min="0.1" max="0.8" step="0.01" value="0.4"> <span id="d1-r-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="laplace">Laplace: la marea como movimiento</h2>
+
+<p>En una memoria de 1775, Laplace introdujo el potencial de marea y lo separó en tres especies según su período: larga duración, diurna y semidiurna. Además, planteó la marea como un problema de agua en movimiento sobre una esfera que gira, no en equilibrio (Ekman, 1993, p. 590). Es el cambio más profundo de esta historia. La marea de un puerto deja de ser un abultamiento retrasado y pasa a ser la respuesta de un océano a una fuerza periódica.</p>
+
+<p>La consecuencia práctica fue un principio, que hoy se enuncia así: un sistema lineal forzado con una frecuencia responde con esa misma frecuencia, aunque la amplitud y el retraso no se conozcan. La dinámica no permitía calcular la marea de Brest, pero sí justificaba medirla y extrapolarla. Laplace contrastó su teoría con las observaciones de Brest de 1711-1716, y promovió una serie nueva, que empieza en 1807 (Wöppelmann et al., 2006, pp. 487-488). Sus ecuaciones son el tema del módulo 09.</p>
+
+<h2 id="cotidales">El siglo XIX: mapas y mareógrafos</h2>
+
+<p>John Lubbock perfeccionó en la década de 1830 un método <em>sintético</em>, que tabula la hora y la altura de la pleamar según la posición de la Luna y del Sol. El Almirantazgo británico publicó tablas desde 1833, y usó ese método en sus puertos hasta entrado el siglo XX (Cartwright, 1999, pp. 91-92).</p>
+
+<p>William Whewell quiso ver la marea en el espacio. Trazó <strong>líneas cotidales</strong>, que unen los puntos con pleamar simultánea, y publicó en 1833 un primer mapa del océano, que consideró preliminar. Lo interpretó como una onda que avanza desde el océano Austral, idea que hoy se sabe incorrecta. En junio de 1835 logró tres semanas de observaciones simultáneas en siete países europeos, la costa este de Norteamérica y 537 puntos de las islas británicas (Cartwright, 1999, pp. 111-114).</p>
+
+<p>Con esos datos encontró que las líneas del sur del mar del Norte giran alrededor de un punto sin marea. El astrónomo real, George Airy, lo declaró imposible. Los cálculos de Proudman y Doodson de 1924 dieron la razón a Whewell (Cartwright, 1999, pp. 114-116; Proudman y Doodson, 1924). Esos puntos son los <strong>anfidromos</strong>, y el módulo 11 deduce por qué existen.</p>
+
+<h3>El registro continuo</h3>
+
+<p>Hasta 1830 se anotaban pleamares y bajamares a ojo. Henry Palmer, ingeniero de los muelles de Londres, describió en 1831 un aparato que movía un papel con un reloj y dibujaba la posición de un flotador (Palmer, 1831). No está claro que llegara a funcionar. Matthäus (1972) y Cartwright (1999, p. 93) señalan que solo se conoce una curva de prueba de octubre de 1828, y que el primer registro continuo de una quincena es de septiembre de 1831, del aparato de Mitchell en Sheerness. Pugh y Woodworth (2014, p. 23), en cambio, atribuyen a Palmer la instalación de Sheerness.</p>
+
+<p>El registro continuo cambió el objeto de estudio. La marea dejó de ser una lista de extremos y pasó a ser una función del tiempo, a la que se puede aplicar el análisis de Fourier (Cartwright, 1999, p. 93).</p>
+
+<h2 id="armonico">Kelvin, Darwin y las máquinas</h2>
+
+<p>William Thomson, después lord Kelvin, propuso en 1867 expresar el nivel como una suma de términos armónicos con períodos conocidos por la astronomía:</p>
+
+$$\eta(t)=\sum_{i=1}^{N}H_i\cos(\omega_i t-g_i).$$
+
+<p>A cada término lo llamó <strong>constituyente</strong>. Las frecuencias \(\omega_i\) salen de los movimientos de la Luna y del Sol. Las amplitudes \(H_i\) y las fases \(g_i\) se extraen de un año de datos o menos, sin las largas series que pedía el método de Lubbock (Cartwright, 1999, pp. 98-99). George Darwin sistematizó el método en 1883, con las correcciones por el ciclo lunar de 18,6 años, y consolidó los nombres M2, S2, K1 y O1 (Cartwright, 1999, p. 101).</p>
+
+<h3>Deducción 4: cómo suma una máquina</h3>
+
+<p>Predecir un año exigía sumar decenas de cosenos miles de veces. La máquina de Kelvin lo hacía con poleas. Un hilo inextensible, con un extremo fijo, pasa alternadamente por debajo y por encima de \(N\) poleas y termina en una pluma con un peso.</p>
+
+<p><strong>Paso 1. Un armónico.</strong> Una manivela de radio \(R_i\) gira con velocidad angular \(\omega_i\). Su pivote corre por una ranura horizontal, así que transmite solo el movimiento vertical, \(y_i=R_i\cos(\omega_i t-g_i)\). El radio fija la amplitud, y el ángulo inicial, la fase (Woodworth, 2020, p. 17).</p>
+
+<p><strong>Paso 2. La suma.</strong> El hilo entra y sale verticalmente de cada polea. Si el eje sube \(y_i\), los dos tramos verticales que llegan a ella cambian de longitud en \(y_i\) cada uno. La porción de hilo en contacto con la polea no cambia. La longitud total es constante, y el extremo libre se desplaza</p>
+
+$$\boxed{\;Y(t)=2\sum_{i=1}^N y_i(t)=2\sum_{i=1}^{N}R_i\cos(\omega_i t-g_i)\;}$$
+
+<p>con el signo que fije el montaje de cada polea. El factor 2 es el que señala Cartwright (1999, p. 105). La suma es exacta, siempre que los tramos sean verticales y el hilo no se estire.</p>
+
+<p><strong>Paso 3. El error.</strong> Los engranajes solo dan cocientes de números enteros. Thomson (1881, pp. 29-30) usó ruedas de 17 y 485 dientes para que S2 y M2 giraran en la razón 502/485. Si el cociente tiene un error relativo \(\varepsilon\), la fase acumulada en un tiempo \(t\) es \(\varepsilon\,\omega t\). El código muestra que esa pareja se desvía menos de 0,4° en un año. Por eso las máquinas podían predecir un año completo, pero se reajustaban para cada año (Woodworth, 2020, p. 17).</p>
+
+<p>La primera máquina se construyó en 1872-1873 y sumaba 10 constituyentes. La mayor, alemana, sumaba 62 y pesaba 7 toneladas. Se construyeron más de treinta hasta la década de 1960 (Woodworth, 2020, pp. 16-18).</p>
+
+<h2 id="siglo20">El siglo XX: del potencial al satélite</h2>
+
+<ul><li><strong>1919-1921.</strong> Proudman funda el Instituto de Mareas de Liverpool. Arthur Doodson desarrolla el potencial de marea en 386 términos armónicos (Ekman, 1993, p. 596; Doodson, 1921). Es la base del módulo 03.</li><li><strong>1919-1920.</strong> Taylor calcula cuánta energía disipa la marea en el mar de Irlanda, y Jeffreys extiende la cuenta a los mares someros del planeta (Taylor, 1920; Jeffreys, 1921). Módulo 17.</li><li><strong>1918-1926.</strong> Una comisión presidida por Hendrik Lorentz calcula cómo cambiaría la marea al cerrar el Zuiderzee, y sustituye la fricción cuadrática por una lineal equivalente (Staatscommissie Zuiderzee, 1926). Módulo 13.</li><li><strong>1950-1980.</strong> Las ecuaciones de Laplace se resuelven con computador en cuencas reales. Schwiderski (1980) publica mapas globales de los constituyentes principales, y Munk y Cartwright (1966) proponen predecir con funciones de respuesta en lugar de armónicos (Cartwright, 1999, cap. 12).</li><li><strong>Desde 1992.</strong> El altímetro TOPEX/POSEIDON mide la marea de mar abierto en casi todo el globo. En los 30 meses que siguieron al lanzamiento aparecieron al menos doce modelos globales nuevos, con errores de M2 de 18 a 30 mm (Cartwright, 1999, p. 246).</li><li><strong>Desde diciembre de 2022.</strong> SWOT mide franjas anchas de la superficie, con detalle de kilómetros (Archer et al., 2025). Ya se ha usado para trazar la marea en costas complejas (Hart-Davis et al., 2024). Módulo 20.</li></ul>
+
+<h2 id="codigo">Reconstruir los tres argumentos</h2>
+
+<div class="py" data-titulo="La fuerza de marea del Sol según Newton"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+
+T_L, T_s = 27.32, 365.24          # períodos de la Luna y de la Tierra (días)
+a_rL = 1 / 60.5                   # radio terrestre / distancia a la Luna
+m = T_L / T_s
+K = 1 / (m**2 * a_rL**3)
+print(f"K = {K:,.0f}     (Newton: 38 604 600; moderno: 39 231 000)")
+print(f"variación total de la fuerza: g / {K/3:,.0f}")
+
+a = 6.371e6
+exacta = a * (np.sqrt((1 + 1/K) / (1 - 2/K)) - 1)
+print(f"dos pozos: {exacta:.4f} m;  3a/2K = {3*a/(2*K):.4f} m")
+# comprobación directa con masas y distancias actuales (Pugh y Woodworth, 2014, tabla 3.1)
+Ms_Mt, d = 332964, 149.6e6 / 6378.137
+print(f"con masa y distancia del Sol: K = {d**3/Ms_Mt:,.0f}")</textarea></div>
+
+<div class="py" data-titulo="La regla de los 48 minutos frente a la corrección de Bernoulli"><textarea>def adelanto(sigma, r):
+    """Ángulo (rad) entre la pleamar y la Luna, para r = h/H."""
+    return 0.5 * np.arctan2(r*np.sin(2*sigma), 1 + r*np.cos(2*sigma))
+
+sinodico = 29.530589
+edad = np.linspace(0, sinodico, 2000)
+sigma = 2*np.pi*edad/sinodico
+v_luna = 14.4920521               # velocidad aparente de la Luna media (grados por hora)
+a_min = lambda th: np.degrees(th)/v_luna*60
+for r in (0.40, 0.465):
+    th = adelanto(sigma, r)
+    print(f"h/H = {r}: corrección máxima {a_min(th.max()):.0f} min; teoría {a_min(0.5*np.arcsin(r)):.0f} min")
+
+retraso_medio = 24*60/sinodico    # lo que se atrasa la Luna media cada día solar
+print(f"retraso real de la Luna: {24*60/(sinodico-1):.2f} min por día lunar; {retraso_medio:.2f} min por día solar")
+regla = 48*edad
+bernoulli = retraso_medio*edad - a_min(adelanto(sigma, 0.40))
+dif = (bernoulli - regla)
+fig, ax = plt.subplots(figsize=(7, 3))
+ax.plot(edad, dif); ax.axhline(0, color="gray", lw=.8)
+ax.set(xlabel="edad de la Luna (días)", ylabel="min", title="Error de la regla de 48 minutos")
+plt.tight_layout(); plt.show()
+print(f"error máximo de la regla: {np.abs(dif).max():.0f} min")</textarea></div>
+
+<div class="py" data-titulo="Una máquina de Kelvin con engranajes enteros"><textarea>from fractions import Fraction
+
+# Velocidades (grados por hora solar) y coeficientes del potencial relativos a M2
+vel = dict(M2=28.9841042, S2=30.0, N2=28.4397295, K1=15.0410686, O1=13.9430356)
+amp = dict(M2=1.0, S2=0.465, N2=0.192, K1=0.584, O1=0.415)
+fase = dict(M2=40., S2=75., N2=20., K1=200., O1=180.)
+
+print("Razón S2/M2:", vel["S2"]/vel["M2"], "  engranaje 502/485:", 502/485)
+horas_anio = 365.25*24
+def deriva(razon, nombre):
+    eps = razon/(vel[nombre]/vel["M2"]) - 1
+    return eps*vel[nombre]*horas_anio          # grados al cabo de un año
+print(f"deriva de fase de 502/485 en un año: {deriva(502/485,'S2'):.2f} grados")
+
+engr = {}
+for n in vel:
+    f = Fraction(vel[n]/vel["M2"]).limit_denominator(600)
+    engr[n] = f
+    print(f"{n}: {f.numerator}/{f.denominator}   deriva anual {deriva(float(f), n):+.2f} grados")
+
+t = np.arange(0, horas_anio, 0.1)
+suma = lambda w: sum(amp[n]*np.cos(np.radians(w[n]*t - fase[n])) for n in vel)
+exacta = suma(vel)
+maquina = 0.5*(2*suma({n: float(engr[n])*vel["M2"] for n in vel}))   # factor 2 de las poleas y escala 1/2
+print(f"error máximo de la máquina en un año: {np.abs(maquina-exacta).max():.3f} (M2 = 1)")</textarea></div>
+
+<div class="py" data-titulo="Regla de puerto contra predicción armónica"><textarea>from scipy.signal import argrelmax
+
+def pleamares(serie):
+    i = argrelmax(serie)[0]
+    # vértice de la parábola por tres puntos
+    y0, y1, y2 = serie[i-1], serie[i], serie[i+1]
+    return t[i] + 0.1*0.5*(y0-y2)/(y0-2*y1+y2)
+
+semid = [n for n in vel if n.endswith("2")]
+def compara(nombres, titulo):
+    s = sum(amp[n]*np.cos(np.radians(vel[n]*t - fase[n])) for n in nombres)
+    tp = pleamares(s)
+    # regla: una pleamar cada medio día lunar medio, con el mejor establecimiento posible
+    P = 360/vel["M2"]
+    err = (tp - fase["M2"]/vel["M2"] + P/2) % P - P/2
+    err = (err - np.median(err))*60
+    print(f"{titulo}: error típico {err.std():.0f} min, máximo {np.abs(err).max():.0f} min")
+    return tp, err
+tp1, e1 = compara(["M2"], "solo M2")
+tp2, e2 = compara(["M2", "S2"], "M2 + S2")
+tp3, e3 = compara(semid, "semidiurnos")
+tp5, e5 = compara(list(vel), "los cinco")
+fig, ax = plt.subplots(figsize=(7, 3))
+ax.plot(tp3/24, e3, ".", ms=3, label="semidiurnos"); ax.plot(tp5/24, e5, ".", ms=3, alpha=.6, label="con K1 y O1")
+ax.set(xlim=(0, 90), xlabel="día", ylabel="min", title="Pleamar armónica menos regla de puerto"); ax.legend()
+plt.tight_layout(); plt.show()</textarea></div>
+
+<p>El último bloque muestra por qué la regla sirvió en Europa y no en todo el mundo. Con M2 sola, la regla es exacta. Con S2 aparece el error quincenal de Bernoulli. Con las componentes diurnas en la proporción del potencial, la hora de la pleamar se aparta mucho más, porque algunas pleamares casi desaparecen. En los puertos europeos las diurnas son débiles. En los de India y Australia no lo son, y por eso la predicción armónica se adoptó primero allí (Cartwright, 1999, pp. 105-106).</p>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿Qué predicción de la teoría de Galileo la contradice de inmediato en la mayoría de las costas?</div>
+<button data-fb="Al contrario: Galileo negaba esa dependencia.">Que la marea depende de la Luna</button>
+<button data-ok data-fb="Correcto. Se observan casi dos por día lunar, y Kepler ya se lo había señalado.">Que hay una marea por día solar</button>
+<button data-fb="Eso es propio de la marea de equilibrio.">Que la pleamar ocurre bajo la Luna</button>
+</div>
+
+<div class="quiz"><div class="q">Newton calculó la fuerza de marea del Sol sin conocer su masa. ¿Qué dato la sustituyó?</div>
+<button data-fb="La usó para comparar la Luna con el Sol, no para esto.">La altura de la marea en Bristol</button>
+<button data-fb="Se cancela, igual que la masa.">La distancia de la Tierra al Sol</button>
+<button data-ok data-fb="Correcto. Por la tercera ley de Kepler, \(GM/d^3\) es \(4\pi^2/T^2\).">La razón entre los períodos del mes y del año</button>
+</div>
+
+<div class="quiz"><div class="q">¿Qué aporta el análisis armónico que no daba el método de Lubbock?</div>
+<button data-ok data-fb="Correcto. El método sintético pedía series largas y funcionaba bien solo con marea semidiurna.">Sirve en cualquier régimen de marea y con un año de datos</button>
+<button data-fb="Tampoco lo explica: \(H_i\) y \(g_i\) se ajustan a los datos.">Explica por qué cada puerto tiene su marea</button>
+<button data-fb="Las frecuencias salen de los movimientos de la Luna y del Sol.">No necesita astronomía</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · La cuenta de Beda</span>
+<p>Beda escribió que en doce meses lunares hay 684 mareas y no 708. Calcula el número con el mes sinódico actual (29,5306 días) y di qué simplificación usó.</p>
+<details><summary>Ver solución</summary>
+<p>Doce meses son 354,37 días solares. La Luna pasa por el meridiano una vez menos por mes que el Sol, es decir, \(354{,}37-12=342{,}37\) veces. Con dos mareas por paso hay 684,7. Beda usó 354 días exactos: \(2\times(354-12)=684\). La cifra 708 es \(2\times354\), la que daría el Sol.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Diseñar un engranaje</span>
+<p>Usa el tercer bloque para buscar la razón N2/M2 con denominadores de hasta 100, 300 y 600. ¿Qué error de fase queda en un año? ¿Cuántos dientes hacen falta para quedar por debajo de 1°?</p>
+<details><summary>Ver solución</summary>
+<p>Cambia <code>limit_denominator(600)</code> por cada límite y llama a <code>deriva(float(f), "N2")</code>. El error baja de forma irregular, porque las mejores aproximaciones son las de la fracción continua. Para una razón cualquiera, el error relativo de la mejor fracción con denominador \(q\) es del orden de \(1/q^2\). Con \(\omega t\simeq 2{,}5\times10^5\) grados en un año, pedir 1° exige \(q\gtrsim500\), salvo que la razón tenga una aproximación excepcional.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · La razón Sol/Luna con horas</span>
+<p>En un puerto semidiurno, las pleamares homólogas en días consecutivos de sicigia están separadas 24 h 34 min. Estima \(h/H\) con el método de Bernoulli. ¿Por qué este método es más fiable que el de las alturas?</p>
+<details><summary>Ver solución</summary>
+<p>El retraso diario sobre el Sol es de 34 min y el adelanto sobre la Luna media es de \(50{,}5-34=16{,}5\) min, así que \(h/H\simeq16{,}5/34=0{,}49\). Las alturas de sicigias y cuadraturas dependen del viento, de la elipticidad de la órbita y de la respuesta del puerto a cada frecuencia. Bernoulli desconfiaba de ellas porque Bristol y Saint-Malo daban razones distintas (Cartwright, 1999, p. 48).</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · La corrección máxima</span>
+<p>Demuestra que el máximo de \(\theta_m(\sigma)\) cumple \(\sin2\theta_m=h/H\) y halla a qué edad de la Luna ocurre.</p>
+<details><summary>Ver solución</summary>
+<p>De \(H\sin2\theta_m=h\sin(2\sigma-2\theta_m)\), el segundo miembro no puede pasar de \(h\), así que \(\sin2\theta_m\le h/H\). La igualdad pide \(2\sigma-2\theta_m=90°\), es decir, \(\sigma=45°+\theta_m\). Con \(h/H=0{,}4\), \(\theta_m=11{,}8°\) y \(\sigma=56{,}8°\). La edad es \(29{,}53\times56{,}8/360=4{,}7\) días, y el mismo valor con signo contrario ocurre 4,7 días antes de la sicigia.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Razón de amplitudes con vivas y muertas</span>
+<p>Si \(S\) y \(N\) son los rangos de las mareas vivas y muertas, obtén \(H/h\). Muestra que el resultado se sobrestima si se usan las mareas de uno o dos días después del máximo y del mínimo.</p>
+<details><summary>Ver solución</summary>
+<p>En sicigias, \(S\propto H+h\); en cuadraturas, \(N\propto H-h\). Por tanto \(H/h=(S+N)/(S-N)\). Si se miden a una distancia angular \(\delta\) del extremo, el rango de vivas baja y el de muertas sube: \(S\propto\sqrt{H^2+h^2+2Hh\cos2\delta}\) y \(N\propto\sqrt{H^2+h^2-2Hh\cos2\delta}\). Para \(h\ll H\), eso equivale a sustituir \(h\) por \(h\cos2\delta\), y la razón aparente es \(H/(h\cos2\delta)\), mayor que la real.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · La máquina con hilo inclinado</span>
+<p>Si los tramos de hilo que llegan a una polea forman un ángulo pequeño \(\alpha\) con la vertical, ¿cuánto cambia el factor 2? Estima el error para \(\alpha=2°\) y di si se puede calibrar.</p>
+<details><summary>Ver solución</summary>
+<p>Un tramo de longitud \(L\) e inclinación \(\alpha\) cambia en \(y\cos\alpha\) a primer orden en \(y/L\). El factor pasa a ser \(2\cos\alpha\simeq2(1-\alpha^2/2)\). Con 2° (0,035 rad) el error relativo es \(6\times10^{-4}\), constante, y se corrige con la escala. Queda un término de segundo orden, \(y^2\sin^2\alpha/(2L)\), que no se calibra: genera armónicos falsos de frecuencia \(2\omega\).</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>La prioridad del primer mareógrafo.</strong> Las fuentes no coinciden sobre quién instaló el aparato de Sheerness ni sobre si el de Palmer funcionó.</li><li><strong>Los datos perdidos.</strong> La serie de Brest se ha extendido hasta 1711 con manuscritos hallados en archivos, y hubo que corregir hasta la hora de los relojes de sol (Wöppelmann et al., 2006). Rescatar registros antiguos es hoy una fuente de datos sobre cómo ha cambiado la marea (módulo 22).</li><li><strong>La historia fuera de Europa.</strong> Woodworth (2023, p. 4) limita su revisión a Europa y advierte que hubo desarrollos en otros lugares, como la dársena de Lothal, en la India, del tercer milenio a. C.</li><li><strong>El fin de una era, otra vez.</strong> Cartwright creyó cerrar en 1996 la etapa de los grandes modelos de marea. La altimetría abrió después la de la marea interna, y SWOT la de la costa (Woodworth, 2023, p. 31).</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Cartwright, D. E. (1999). <em>Tides: A Scientific History</em>. Cambridge University Press. ISBN 978-0-521-62145-8 (tapa blanda, 978-0-521-79746-7). Texto principal de este módulo.</li>
+<li>Woodworth, P. L. (2023). Tidal science before and after Newton. <em>A Journey Through Tides</em>, 3-36. <a href="https://doi.org/10.1016/B978-0-323-90851-1.00002-9">https://doi.org/10.1016/B978-0-323-90851-1.00002-9</a> De la Antigüedad a Bernoulli.</li>
+<li>Ekman, M. (1993). A concise history of the theories of tides, precession-nutation and polar motion (from antiquity to 1950). <em>Surveys in Geophysics</em>, 14(6), 585-617. <a href="https://doi.org/10.1007/bf00666031">https://doi.org/10.1007/bf00666031</a> Secciones 1.1 a 1.6.</li>
+<li>Newton, I. (1687). <em>Philosophiae naturalis principia mathematica</em>. Jussu Societatis Regiae ac Typis Josephi Streater. Prostat apud plures bibliopolas. <a href="https://doi.org/10.5479/sil.52126.39088015628399">https://doi.org/10.5479/sil.52126.39088015628399</a> Libros I y III. Los cálculos se citan por Cartwright (1999).</li>
+<li>Palmer, H. R. (1831). Description of a graphical register of tides and winds. <em>Philosophical Transactions of the Royal Society of London</em>, 209-213. <a href="https://doi.org/10.1098/rstl.1831.0013">https://doi.org/10.1098/rstl.1831.0013</a></li>
+<li>Whewell, W. (1833). Essay towards a first approximation to a map of cotidal lines. <em>Philosophical Transactions of the Royal Society of London</em>, 147-236. <a href="https://doi.org/10.1098/rstl.1833.0013">https://doi.org/10.1098/rstl.1833.0013</a></li>
+<li>Matthäus, W. (1972). On the History of Recording Tide Gauges. <em>Proceedings of the Royal Society of Edinburgh. Section B. Biology</em>, 73, 26-34. <a href="https://doi.org/10.1017/s0080455x00002083">https://doi.org/10.1017/s0080455x00002083</a></li>
+<li>Thomson, W. (1881). The tide gauge, tidal harmonic analyser, and tide predicter. <em>Minutes of the Proceedings of the Institution of Civil Engineers</em>, 65(1881), 2-25. <a href="https://doi.org/10.1680/imotp.1881.22262">https://doi.org/10.1680/imotp.1881.22262</a> Discusión del artículo, pp. 26-31.</li>
+<li>Woodworth, P. L. (2020). Tide prediction machines at the Liverpool Tidal Institute. <em>History of Geo- and Space Sciences</em>, 11(1), 15-29. <a href="https://doi.org/10.5194/hgss-11-15-2020">https://doi.org/10.5194/hgss-11-15-2020</a> Secciones 2 y 3.</li>
+<li>Wöppelmann, G., Pouvreau, N., &amp; Simon, B. (2006). Brest sea level record: a time series construction back to the early eighteenth century. <em>Ocean Dynamics</em>, 56(5-6), 487-497. <a href="https://doi.org/10.1007/s10236-005-0044-z">https://doi.org/10.1007/s10236-005-0044-z</a></li>
+<li>Reidy, M. S. (2008). <em>Tides of History</em>. University of Chicago Press. <a href="https://doi.org/10.7208/chicago/9780226709338.001.0001">https://doi.org/10.7208/chicago/9780226709338.001.0001</a> Historia social de la ciencia de las mareas en el siglo XIX; lectura complementaria.</li>
+<li>Doodson, A. T. (1921). The harmonic development of the tide-generating potential. <em>Proceedings of the Royal Society of London. Series A, Containing Papers of a Mathematical and Physical Character</em>, 100(704), 305-329. <a href="https://doi.org/10.1098/rspa.1921.0088">https://doi.org/10.1098/rspa.1921.0088</a></li>
+<li>Proudman, J., &amp; Doodson, A. T. (1924). The principal constituent of the tides of the North Sea. <em>Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character</em>, 224(616-625), 185-219. <a href="https://doi.org/10.1098/rsta.1924.0005">https://doi.org/10.1098/rsta.1924.0005</a></li>
+<li>Taylor, G. I. (1920). Tidal friction in the Irish Sea. <em>Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character</em>, 220(571-581), 1-33. <a href="https://doi.org/10.1098/rsta.1920.0001">https://doi.org/10.1098/rsta.1920.0001</a></li>
+<li>Jeffreys, H. (1921). Tidal friction in shallow seas. <em>Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character</em>, 221(582-593), 239-264. <a href="https://doi.org/10.1098/rsta.1921.0008">https://doi.org/10.1098/rsta.1921.0008</a></li>
+<li>Staatscommissie Zuiderzee (H. A. Lorentz, presidente) (1926). <em>Verslag van de Staatscommissie [...] Zuiderzee</em>. Algemeene Landsdrukkerij, La Haya. En neerlandés.</li>
+<li>Munk, W. H., &amp; Cartwright, D. E. (1966). Tidal spectroscopy and prediction. <em>Philosophical Transactions of the Royal Society of London. Series A, Mathematical and Physical Sciences</em>, 259(1105), 533-581. <a href="https://doi.org/10.1098/rsta.1966.0024">https://doi.org/10.1098/rsta.1966.0024</a></li>
+<li>Schwiderski, E. W. (1980). On charting global ocean tides. <em>Reviews of Geophysics</em>, 18(1), 243-268. <a href="https://doi.org/10.1029/RG018i001p00243">https://doi.org/10.1029/RG018i001p00243</a></li>
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a> Tablas 3.1 y 4.1, y sección 2.3.</li>
+<li>Archer, M., Wang, J., Klein, P., Dibarboure, G., &amp; Fu, L.-L. (2025). Wide-swath satellite altimetry unveils global submesoscale ocean dynamics. <em>Nature</em>, 640(8059), 691-696. <a href="https://doi.org/10.1038/s41586-025-08722-8">https://doi.org/10.1038/s41586-025-08722-8</a></li>
+<li>Hart-Davis, M. G., Andersen, O. B., Ray, R. D., Zaron, E. D., Schwatke, C., Arildsen, R. L., Dettmering, D., &amp; Nielsen, K. (2024). Tides in Complex Coastal Regions: Early Case Studies From Wide-Swath SWOT Measurements. <em>Geophysical Research Letters</em>, 51(20), e2024GL109983. <a href="https://doi.org/10.1029/2024GL109983">https://doi.org/10.1029/2024GL109983</a></li>
+</ul>
+
+<div class="pie-mod"><a href="index.html">← Temario</a><a href="m01-medicion.html">Medir la marea →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["r"];
+const calc = (v) => {
+const x=[],dt=[],al=[]; let mx=0;
+for(let i=0;i<=300;i++){const D=29.53*i/300,s=2*Math.PI*D/29.53;
+ const th=0.5*Math.atan2(v.r*Math.sin(2*s),1+v.r*Math.cos(2*s)); const m=-th*180/Math.PI/14.4921*60;
+ x.push(D);dt.push(m);al.push(100*Math.hypot(1+v.r*Math.cos(2*s),v.r*Math.sin(2*s))-100); mx=Math.max(mx,Math.abs(m));}
+return {s:[{x,y:dt},{x,y:al,guiones:[5,4]}],o:{xlab:'edad de la Luna (días)',ylab:'minutos · %'},
+ t:`línea continua: minutos entre el paso de la Luna y la pleamar (negativo, la pleamar se adelanta), máximo ${mx.toFixed(0)} min; a trazos: cambio de la amplitud, en % de la lunar`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 · Mareas no lineales y asimetría · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script src="assets/datos/uhslc_tumaco_horario.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">14 · Mareas no lineales y asimetría</div>
+<ol>
+<li><a href="#origen">De dónde sale cada sobremarea</a></li>
+<li><a href="#asimetria">Llenante y vaciante</a></li>
+<li><a href="#doble">Doble pleamar</a></li>
+<li><a href="#pleamares">Analizar pleamares y bajamares</a></li>
+<li><a href="#codigo">Modelo, criterio y datos</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 14</span><h1 id="intro">Mareas no lineales y asimetría</h1></div>
+<p class="lead">En aguas someras la marea deja de ser una suma de senos independientes. La cresta viaja más rápido que el valle, el fondo frena más en bajamar y aparecen frecuencias que ningún astro produce. Este módulo deduce <strong class="c">de qué término nace cada sobremarea, qué hace que la llenante sea más corta que la vaciante y cuándo una pleamar se parte en dos</strong>.</p>
+
+<h2 id="origen">De dónde sale cada sobremarea</h2>
+
+<p>Las ecuaciones en un canal rectangular son</p>
+
+$$\zeta_t+\left[(h+\zeta)u\right]_x=0,\qquad u_t+\underbrace{uu_x}_{\text{advección}}+g\zeta_x+\frac{C_d|u|u}{h+\zeta}=0 .$$
+
+<p>Hay cuatro no linealidades: \((\zeta u)_x\) en la continuidad, \(uu_x\), \(|u|u\) y el divisor \(h+\zeta\) de la fricción.</p>
+
+<h3>Deducción 1: M4 en una onda progresiva sin fricción</h3>
+
+<p>Se escribe \(\zeta=\zeta_1+\zeta_2\), con \(\zeta_2\) de orden \(a^2/h\). A segundo orden,</p>
+
+$$\zeta_{2,tt}-c^2\zeta_{2,xx}=-(\zeta_1u_1)_{xt}+\tfrac h2(u_1^2)_{xx},\qquad c^2=gh .$$
+
+<p>En una onda progresiva \(u_1=c\zeta_1/h\) y \(\partial_x=-c^{-1}\partial_t\). El término de la continuidad es \(\frac1h(\zeta_1^2)_{tt}\) y el de la advección, \(\frac1{2h}(\zeta_1^2)_{tt}\). <strong>La continuidad aporta dos tercios de M4 y la advección, un tercio.</strong> Ambos fuerzan en resonancia con la onda libre, así que la respuesta crece con la distancia:</p>
+
+$$\boxed{\;\zeta_2=-\frac34\,\frac{a^2}h\,kx\,\operatorname{sen}2(\sigma t-kx)\;}$$
+
+<p>El mismo resultado sale de las características: cada nivel viaja a \(c(1+\frac32\zeta/h)\). La cresta alcanza al valle.</p>
+
+<p><strong>Validez.</strong> Mientras \(kx\,a/h\ll1\). Más lejos se generan M6, M8 y, sin fricción, un salto (módulo 15).</p>
+
+<h3>Lo que aporta la fricción</h3>
+
+<ul><li>\(|u|u\) es impar: genera <strong>M6</strong> (módulo 13).</li><li>Con \(\frac1{h+\zeta}\simeq\frac1h\left(1-\frac\zeta h\right)\) aparece \(|u|u\,\zeta\). Si \(u\) y \(\zeta\) tienen una parte en fase, este producto es par: genera <strong>M4</strong> y un nivel medio.</li></ul>
+
+<p>Con varias constituyentes, cada producto genera sumas y diferencias:</p>
+
+<table class="tabla"><thead><tr><th>Producto</th><th>Frecuencias nuevas</th></tr></thead><tbody><tr><td>M2 × M2</td><td>M4, nivel medio</td></tr><tr><td>M2 × S2</td><td>MS4, MSf</td></tr><tr><td>M2 × N2</td><td>MN4, Mm</td></tr><tr><td>M2 × K1</td><td>MK3, O1</td></tr><tr><td>M2 × M2 × S2</td><td>2MS6, μ2</td></tr></tbody></table>
+
+<p>MSf, de 14,8 días, es la marea quincenal <strong>somera</strong>. En ríos supera de largo a la astronómica (módulo 15).</p>
+
+<h2 id="asimetria">Llenante y vaciante</h2>
+
+<h3>Deducción 2: la duración de la llenante</h3>
+
+<p>Sea \(\zeta=a_2\cos\theta+a_4\cos(2\theta+\beta)\), con \(\theta=\sigma t-\varphi_{M2}\) y</p>
+
+$$\beta=2\varphi_{M2}-\varphi_{M4}.$$
+
+<p>Esta fase relativa no depende del origen del tiempo. Con \(\varepsilon=a_4/a_2\) pequeño, \(\zeta_t=0\) da la pleamar en \(\theta=-2\varepsilon\operatorname{sen}\beta\) y la bajamar en \(\theta=\pi+2\varepsilon\operatorname{sen}\beta\). La subida dura</p>
+
+$$\boxed{\;T_{\text{sube}}=\frac T2\left(1-\frac{4\varepsilon}\pi\operatorname{sen}\beta\right)\;}$$
+
+<p>Si \(0\lt\beta\lt180^\circ\), la marea sube más rápido de lo que baja. En un estuario corto, donde la corriente sigue a \(\zeta_t\), la corriente de llenante es más intensa: <strong>dominancia de flujo</strong>. Con \(180^\circ\lt\beta\lt360^\circ\), dominancia de reflujo. En la deducción 1, \(-\operatorname{sen}2\theta=\cos(2\theta+90^\circ)\): \(\beta=90^\circ\), la máxima asimetría de flujo.</p>
+
+<p>Speer y Aubrey (1985) muestran qué decide el signo en estuarios someros:</p>
+
+<ul><li>la fricción y un \(a/h\) grande frenan más la bajamar: dominancia de <strong>flujo</strong>;</li><li>las llanuras de marea extensas, que almacenan agua sin transportar momento, frenan la pleamar: dominancia de <strong>reflujo</strong>.</li></ul>
+
+<p>El sentido importa para el sedimento, cuyo transporte crece más rápido que la corriente (<a href="../../sedimentos/curso/m12-estuarios-bocas.html">Sedimentos, módulo 12</a>).</p>
+
+<h3>Deducción 3: el sesgo como medida general</h3>
+
+<p>M2 y M4 no bastan donde la marea es mixta. Una medida general es el sesgo de la derivada del nivel, \(\gamma=\langle\zeta_t^3\rangle/\langle\zeta_t^2\rangle^{3/2}\) (Nidzieko, 2010, ec. 10). Con \(\zeta=\sum a_i\cos(\omega_it-\varphi_i)\), el promedio de un producto de tres senos solo sobrevive si las frecuencias cierran:</p>
+
+$$\boxed{\;\langle\zeta_t^3\rangle=\begin{cases}\frac34a_1^2\omega_1^2\,a_2\omega_2\operatorname{sen}(2\varphi_1-\varphi_2), &amp; 2\omega_1=\omega_2\\[4pt]\frac32a_1\omega_1a_2\omega_2a_3\omega_3\operatorname{sen}(\varphi_1+\varphi_2-\varphi_3), &amp; \omega_1+\omega_2=\omega_3\end{cases}\;}$$
+
+<p>K1 + O1 = M2 cumple la segunda condición exactamente. Por eso una marea mixta es asimétrica <strong>por razones astronómicas</strong>, sin aguas someras. Nidzieko (2010) lo demuestra en la costa oeste de Estados Unidos: la marea que entra a los estuarios ya es dominante en reflujo, y las sobremareas refuerzan o cancelan esa asimetría.</p>
+
+<h2 id="doble">Doble pleamar</h2>
+
+<h3>Deducción 4: el criterio</h3>
+
+<p>Sea \(\zeta=\cos\theta+\varepsilon\cos(n\theta+\beta)\). Con el armónico en su mínimo justo en la pleamar, \(\zeta''(0)=-1+\varepsilon n^2\). La pleamar se convierte en un valle si</p>
+
+$$\varepsilon n^2\gt1 .$$
+
+<p>Es el criterio de Doodson: 1/4 para M4 y 1/9 para M6 (Byrne et al., 2017, p. 600).</p>
+
+<p><strong>Con cualquier fase.</strong> Un par de extremos nuevos aparece cuando \(\zeta'=\zeta''=0\):</p>
+
+$$\operatorname{sen}\theta=-n\varepsilon\operatorname{sen}(n\theta+\beta),\qquad\cos\theta=-n^2\varepsilon\cos(n\theta+\beta).$$
+
+<p>Se elimina la fase sumando cuadrados:</p>
+
+$$\boxed{\;\varepsilon_c^2=\frac{\operatorname{sen}^2\theta}{n^2}+\frac{\cos^2\theta}{n^4},\qquad\frac1{n^2}\le\varepsilon_c\le\frac1n\;}$$
+
+<p>Por debajo de \(1/n^2\) nunca hay extremos adicionales. Por encima de \(1/n\) los hay siempre. Entre ambos depende de la fase. Para M4: 1/4 y 1/2.</p>
+
+<ul><li>\(\beta=180^\circ\): doble pleamar.</li><li>\(\beta=0\): doble bajamar.</li></ul>
+
+<p>Por eso un lugar con doble pleamar suele tener otro cercano con doble bajamar: Southampton y Weymouth, a unos 50 km (Byrne et al., 2017, p. 599). También por eso aparecen cerca de los anfidromos de M2, donde \(\varepsilon\) es grande.</p>
+
+<p>Para \(\varepsilon\) muy grande el armónico domina y ya no se habla de doble pleamar. En Port Ellen la doble pleamar aparece al acercarse las cuadraturas y desaparece en ellas, porque M2 y S2 son casi iguales y la marea semidiurna casi se anula.</p>
+
+<p><strong>Otro mecanismo.</strong> Bowers et al. (2013) observan que la marea puede excitar una seiche cerca de la pleamar, que en cuadratura llega a producir una segunda cresta.</p>
+
+<div class="demo" id="d1"><div class="t">Marea deformada por M4 y M6</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>M4 / M2 <input type="range" id="d1-e" min="0" max="0.6" step="0.01" value="0.3"> <span id="d1-e-v"></span></label>
+<label>fase relativa β (°) <input type="range" id="d1-b" min="0" max="360" step="5" value="180"> <span id="d1-b-v"></span></label>
+<label>M6 / M2 <input type="range" id="d1-s" min="0" max="0.2" step="0.01" value="0"> <span id="d1-s-v"></span></label>
+<label>fase de M6 (°) <input type="range" id="d1-c" min="0" max="360" step="10" value="180"> <span id="d1-c-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="pleamares">Analizar pleamares y bajamares</h2>
+
+<p>En un puerto muy deformado haría falta un número enorme de constituyentes someras. La alternativa clásica es analizar solo las alturas y las horas de las pleamares y bajamares. Godin (1972, sec. 2.7, pp. 154-164) describe dos métodos. El de Doodson analiza las diferencias entre lo observado y una predicción armónica. El de Horn analiza directamente las alturas y los intervalos.</p>
+
+<h3>Deducción 5: frecuencias plegadas</h3>
+
+<p>Las pleamares alternas se suceden cada día lunar medio, \(T_L\) = 24,8412 h. Una señal de frecuencia \(\omega\) muestreada cada \(T_L\) es indistinguible de</p>
+
+$$\omega'=\omega-\frac{2\pi}{T_L}\,\operatorname{ent}\!\left(\frac{\omega T_L}{2\pi}\right),$$
+
+<p>donde ent es el entero más próximo. Con el argumento de Doodson \(n_1\tau+n_2s+\dots\), \(\tau\) avanza un ciclo exacto por día lunar: <strong>el plegado borra el primer número de Doodson</strong>. Quedan \(n_2s+n_3h+\dots\)</p>
+
+<ul><li>M2, M4 y M6 se pliegan en la media.</li><li>S2, MS4 y MSf caen todas en 14,77 días.</li><li>K1 y O1 caen en \(\pm s\), 27,3 días.</li></ul>
+
+<p>Todas las especies se colapsan en la banda de largo período. Es la ventaja del método, porque un número reducido de frecuencias describe una curva complicada, y también su límite: no se puede volver a las constituyentes originales.</p>
+
+<h2 id="codigo">Modelo, criterio y datos</h2>
+
+<div class="py" data-titulo="Un canal con cada término no lineal por separado"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+g, T = 9.81, 12.4206*3600; sg = 2*np.pi/T
+def canal(cont, adv, cua, div, a=1., h=10., L=60e3, Cd=.0025, N=40, ciclos=10):
+    """Interruptores (vectores): continuidad, advección, fricción cuadrática y divisor h+zeta. Devuelve zeta(t) en el fondo y tiempo."""
+    cont, adv, cua, div = (np.asarray(q, float)[:, None] for q in (cont, adv, cua, div)); m = len(cont)
+    dx = L/N; pas = int(np.ceil(T/(.7*dx/np.sqrt(g*(h+a))))); dt = T/pas; z = np.zeros((m, N)); u = np.zeros((m, N+1)); out = []
+    UL = a*sg*L/h*.6                                             # velocidad de escala para la fricción lineal
+    for n in range(ciclos*pas):
+        zl = np.concatenate([np.full((m, 1), a*np.cos(sg*n*dt)*min(1, n/pas/2)), z], 1); zi = .5*(zl[:, 1:]+zl[:, :-1]); zi[:, 0] = zl[:, 0]
+        gz = np.diff(zl, axis=1)/dx; gz[:, 0] *= 2; ux = np.zeros((m, N)); ux[:, 1:] = (u[:, 2:]-u[:, :-2])/(2*dx)
+        r = Cd*(cua*abs(u[:, :-1])+(1-cua)*8/3/np.pi*UL)/(h+div*zi)
+        u[:, :-1] = (u[:, :-1]-dt*(g*gz+adv*u[:, :-1]*ux))/(1+dt*r)
+        zq = np.concatenate([zi, z[:, -1:]], 1); z = z-dt*np.diff((h+cont*zq)*u, axis=1)/dx
+        if n &gt;= (ciclos-1)*pas: out.append(z[:, -1])
+    return np.array(out).T, np.arange(pas)*dt+dt
+nom = ["ninguno", "continuidad", "advección", "|u|u", "|u|u y divisor", "todos"]
+Z, t = canal([0,1,0,0,0,1], [0,0,1,0,0,1], [0,0,0,1,1,1], [0,0,0,0,1,1]); A = [2*np.mean(Z*np.exp(-1j*k*sg*t), 1) for k in (1, 2, 3)]
+print("término          M2 (m)   M4 (cm)   M6 (cm)   2φ2-φ4 (°)")
+for i, n in enumerate(nom): print(f"{n:15s} {abs(A[0][i]):6.2f} {100*abs(A[1][i]):9.1f} {100*abs(A[2][i]):9.1f} {np.degrees(np.angle(A[1][i]/A[0][i]**2))%360 if abs(A[1][i])&gt;1e-3 else np.nan:9.0f}")
+dz = np.gradient(Z[-1], t); print(f"con todo: la marea sube durante {100*np.mean(dz&gt;0):.0f} % del ciclo")
+plt.figure(figsize=(6.5, 3)); plt.plot(t/3600, Z[0], label="lineal"); plt.plot(t/3600, Z[-1], label="no lineal"); plt.xlabel("h"); plt.ylabel("nivel en el fondo del canal (m)"); plt.legend(); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="El criterio exacto de doble pleamar"><textarea>th = np.linspace(0, 2*np.pi, 1441)[:-1]+.00123
+def extremos(e, b, n): d = -np.sin(th)-n*e*np.sin(n*th+b); return int(np.sum(np.sign(d) != np.sign(np.roll(d, 1))))
+fig, ax = plt.subplots(1, 2, figsize=(8.4, 3.2))
+for x, n in zip(ax, (2, 3)):
+    ce = lambda q: np.sqrt(np.sin(q)**2/n**2+np.cos(q)**2/n**4)
+    S = -np.sin(th)/(n*ce(th)); C = -np.cos(th)/(n*n*ce(th)); be = np.degrees(np.arctan2(S, C)-n*th) % 360     # fase para la que aparece el par
+    x.plot(be, ce(th), ".", ms=2); x.set_title(f"n = {n}"); x.set_xlabel("β (°)"); x.set_ylabel("razón crítica")
+    print(f"n = {n}: con ε = {.98/n**2:.3f}, máximo de extremos {max(extremos(.98/n**2, b, n) for b in np.arange(0, 6.28, .05))};  con ε = {1.02/n:.3f}, mínimo {min(extremos(1.02/n, b, n) for b in np.arange(0, 6.28, .05))}")
+plt.tight_layout(); plt.show()</textarea></div>
+
+<p>Los datos de Tumaco son del <em>Research Quality Data Set</em> del University of Hawaii Sea Level Center (UHSLC), estación 303, con datos aportados por el IDEAM.</p>
+
+<div class="py" data-titulo="Asimetría de la marea de Tumaco: ¿astronómica o somera?"><textarea>import base64
+from js import UHSLC_TUMACO as U
+vv = np.frombuffer(base64.b64decode(U.b64), dtype="&lt;i2"); nivel = np.where(vv == U.faltante, np.nan, vv*U.escala)
+fecha = np.datetime64("1951-11-01T05:00") + np.arange(nivel.size).astype("timedelta64[h]")
+s = (fecha &gt;= np.datetime64("1996-01-01")) &amp; (fecha &lt; np.datetime64("1997-01-01")); y = nivel[s]; th_ = np.arange(y.size)*1.; ok = np.isfinite(y)
+vel = dict(M2=28.9841042, S2=30., N2=28.4397295, K1=15.0410686, O1=13.9430356, P1=14.9589314, Q1=13.3986609, K2=30.0821373, M4=57.9682084, MS4=58.9841042, MN4=57.4238337, MK3=44.0251729)
+w = np.radians(list(vel.values())); G = np.hstack([np.ones((y.size, 1)), np.cos(np.outer(th_, w)), np.sin(np.outer(th_, w))])
+c = np.linalg.lstsq(G[ok], y[ok], rcond=None)[0]; n = len(w); H = dict(zip(vel, c[1:n+1]-1j*c[n+1:])); W = dict(zip(vel, w))
+var = sum(abs(H[k]*W[k])**2/2 for k in H)
+def tri(a, b, d, f): return f*(np.conj(H[a]*H[b])*H[d]).imag*W[a]*W[b]*W[d]/var**1.5     # sen(φa+φb-φd)
+partes = {"K1+O1=M2": tri("K1", "O1", "M2", 1.5), "M2+M2=M4": tri("M2", "M2", "M4", .75), "M2+S2=MS4": tri("M2", "S2", "MS4", 1.5), "M2+N2=MN4": tri("M2", "N2", "MN4", 1.5), "M2+K1=MK3": tri("M2", "K1", "MK3", 1.5), "K1+P1=S2": tri("K1", "P1", "S2", 1.5)}
+for k, v in partes.items(): print(f"{k:10s} aporta al sesgo {v:+.4f}")
+r = (G@c); d = np.convolve(r, [.5, 0, -.5], "valid"); print(f"suma {sum(partes.values()):+.4f};  sesgo directo de la marea reconstruida {np.mean((d-d.mean())**3)/np.std(d)**3:+.4f};   M4 = {abs(H['M4']):.1f} cm")</textarea></div>
+
+<div class="py" data-titulo="Plegado al muestrear una vez por día lunar"><textarea>TL = 24.8412024; dias = lambda v: (lambda f: np.inf if abs(f) &lt; 1e-6 else TL/24/f)((v*TL/360)-round(v*TL/360))
+print("  ".join(f"{k}: {dias(v):+.1f} d" for k, v in dict(vel, MSf=1.0158958).items()))
+t2 = np.arange(0, 355*24, .1); q = np.radians
+def marea(ms4): return 150*np.cos(q(28.9841042)*t2)+40*np.cos(q(30.)*t2-1.)+20*np.cos(q(57.9682084)*t2-2.)+ms4*np.cos(q(58.9841042)*t2-3.)
+for ms4 in (0, 12):
+    y = marea(ms4); i = np.where((y[1:-1] &gt; y[:-2]) &amp; (y[1:-1] &gt;= y[2:]) &amp; (y[1:-1] &gt; 0))[0]+1; hp = y[i]; tp = t2[i]
+    f = 2*abs(np.mean((hp-hp.mean())*np.exp(-1j*q(1.0158958)*tp))); print(f"MS4 = {ms4:2d} cm: las pleamares oscilan {f:.1f} cm con período de 14,77 días (S2 = 40 cm)")</textarea></div>
+
+<p><strong>Canal.</strong> La continuidad es la fuente principal de M4, seguida de la advección. La fricción cuadrática sola da M6 y nada de M4; al incluir el divisor \(h+\zeta\) aparece M4. Los efectos no se suman linealmente, porque cada uno llega con su fase. La fase relativa, 56°, implica dominancia de flujo: la marea sube durante el 46 % del ciclo.</p>
+
+<p><strong>Criterio.</strong> Con dos extremos por ciclo no hay doble pleamar. Los cálculos confirman los límites \(1/n^2\) y \(1/n\).</p>
+
+<p><strong>Tumaco.</strong> La asimetría es muy pequeña, −0,02, y la domina M4, que mide apenas 1,1 cm. El triplete astronómico casi no cuenta, porque K1 y O1 son débiles. Es una marea abierta y casi simétrica.</p>
+
+<p><strong>Plegado.</strong> Añadir 12 cm de MS4 cambia solo 0,2 cm la oscilación quincenal de las pleamares, por la fase elegida. Desde las pleamares no hay forma de saber que MS4 existe.</p>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">Una marea con \(2\varphi_{M2}-\varphi_{M4}\) = 90° y \(a_4/a_2\) = 0,2:</div>
+<button data-ok data-fb="Correcto: \(\operatorname{sen}\beta\gt0\).">Sube más rápido de lo que baja</button>
+<button data-fb="Eso ocurre con β = 270°.">Baja más rápido de lo que sube</button>
+<button data-fb="Hace falta una razón mayor que 0,25 y otra fase.">Tiene doble pleamar</button>
+</div>
+
+<div class="quiz"><div class="q">¿Puede ser asimétrica una marea sin sobremareas?</div>
+<button data-fb="Sí puede, en regímenes mixtos.">No</button>
+<button data-ok data-fb="Correcto: el triplete aporta sesgo.">Sí, porque K1 + O1 = M2 en frecuencia</button>
+<button data-fb="No hace falta.">Solo en ríos</button>
+</div>
+
+<div class="quiz"><div class="q">¿Qué se pierde al analizar una sola pleamar por día lunar?</div>
+<button data-fb="Aparece directamente.">La marea quincenal</button>
+<button data-ok data-fb="Correcto.">La distinción entre especies: S2, MS4 y MSf se confunden</button>
+<button data-fb="Se mezcla con M2 y M4, pero no desaparece.">El nivel medio</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Más amplitud</span>
+<p>Duplica la amplitud en el canal. ¿Cómo crecen M4 y M6?</p>
+<details><summary>Ver solución</summary>
+<p>Por la deducción 1, M4 debería crecer como \(a^2\) si la fricción no cambia. La fricción cuadrática también crece y reduce M2 dentro del canal, de modo que el aumento queda por debajo de cuatro. La fase relativa se acerca más a la dominancia de flujo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Fase óptima</span>
+<p>Con M4/M2 = 0,30, ¿en qué intervalo de β hay doble pleamar?</p>
+<details><summary>Ver solución</summary>
+<p>Con la curva paramétrica del segundo bloque, \(\varepsilon_c=0{,}30\) da \(\operatorname{sen}^2\theta=(0{,}09-0{,}0625)/(0{,}25-0{,}0625)=0{,}147\), \(\theta=\pm22{,}5^\circ\). Las fases correspondientes son 180° ± 5°. El margen es estrecho: 5 minutos de desfase entre la pleamar y el mínimo de M4 bastan para perderla.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Sesgo de Tumaco por años</span>
+<p>Repite el tercer bloque con 1985 y 1990. ¿Es estable el sesgo?</p>
+<details><summary>Ver solución</summary>
+<p>La suma da −0,028 en 1985 y −0,029 en 1990, frente a −0,021 en 1996. Entre 1983 y 1996 va de −0,009 (1995) a −0,061 (1992). El signo es estable; el valor, no. La mayor parte del cambio viene de M4, que mide apenas 1 a 2 cm y queda cerca del ruido. El término de K1, O1 y M2 es pequeño y sigue el nodo: vale −0,0016 en 1987 y 1988, con K1 y O1 en su máximo, y −0,0006 en 1996, cerca del mínimo.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Distancia de rompimiento</span>
+<p>Con las características, halla la distancia a la que una onda sin fricción forma un salto.</p>
+<details><summary>Ver solución</summary>
+<p>\(\zeta(x,t)=F\left(t-\frac xc\left(1-\frac{3\zeta}{2h}\right)\right)\). La pendiente se hace infinita cuando \(1=\frac{3x}{2ch}F'\). Con \(F'_{max}=a\sigma\), \(x_s=\frac{2h}{3ka}\). Con \(h\) = 10 m, \(a\) = 2 m y M2, \(k=1{,}42\times10^{-5}\) m⁻¹ y \(x_s\) = 235 km. La fricción suele impedirlo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Nivel medio por fricción</span>
+<p>En una onda progresiva, halla el gradiente medio de nivel debido al divisor \(h+\zeta\).</p>
+<details><summary>Ver solución</summary>
+<p>\(g\langle\zeta_x\rangle=\frac{C_d}{h^2}\langle|u|u\zeta\rangle\), sin contar la advección, que no aporta media en una onda uniforme. Con \(\zeta=hu/c\): \(\frac{C_dU^3}{hc}\langle|\cos|^3\rangle=\frac{4}{3\pi}\frac{C_dU^3}{hc}\). El nivel medio <strong>sube</strong> tierra adentro. Con \(U\) = 1 m/s y \(h\) = 10 m, 1,1 cm cada 10 km, sin contar el caudal medio de retorno, que lo aumenta (módulo 16).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Tripletes</span>
+<p>Demuestra la fórmula del sesgo para \(\omega_1+\omega_2=\omega_3\).</p>
+<details><summary>Ver solución</summary>
+<p>\(\zeta_t=-\sum a_i\omega_i\operatorname{sen}\theta_i\). En el cubo, el término cruzado es \(-6\prod a_i\omega_i\operatorname{sen}\theta_1\operatorname{sen}\theta_2\operatorname{sen}\theta_3\). \(\operatorname{sen}\theta_1\operatorname{sen}\theta_2=\frac12[\cos(\theta_1-\theta_2)-\cos(\theta_1+\theta_2)]\), y \(\theta_1+\theta_2=\theta_3-(\varphi_1+\varphi_2-\varphi_3)=\theta_3-\beta\). \(\langle\cos(\theta_3-\beta)\operatorname{sen}\theta_3\rangle=\frac12\operatorname{sen}\beta\). Queda \(-6\cdot(-\frac12)\cdot\frac12\operatorname{sen}\beta=\frac32\operatorname{sen}\beta\).</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>Asimetría del nivel y de la corriente.</strong> Coinciden en estuarios cortos. En los largos la fase entre nivel y corriente varía, y el sesgo de una no predice el de la otra.</li><li><strong>Doble marea y seiches.</strong> Bowers et al. (2013) sugieren que el mecanismo puede ser más común de lo que se ha identificado, y dejan sin fijar el criterio de longitud y profundidad.</li><li><strong>Predicción de mareas muy deformadas.</strong> No hay un método único. Los armónicos de alto orden, las pleamares plegadas y los modelos hidrodinámicos se usan según el puerto.</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Speer, P. E., &amp; Aubrey, D. G. (1985). A study of non-linear tidal propagation in shallow inlet/estuarine systems Part II: Theory. <em>Estuarine, Coastal and Shelf Science</em>, 21(2), 207-224. <a href="https://doi.org/10.1016/0272-7714%2885%2990097-6">https://doi.org/10.1016/0272-7714%2885%2990097-6</a> Páginas 207-211.</li>
+<li>Nidzieko, N. J. (2010). Tidal asymmetry in estuaries with mixed semidiurnal/diurnal tides. <em>Journal of Geophysical Research: Oceans</em>, 115(C8), 2009JC005864. <a href="https://doi.org/10.1029/2009JC005864">https://doi.org/10.1029/2009JC005864</a> Secciones 2 y 3, ecuación 10.</li>
+<li>Byrne, H. A. M., Green, J. A. M., &amp; Bowers, D. G. (2017). The double high tide at Port Ellen: Doodson's criterion revisited. <em>Ocean Science</em>, 13(4), 599-607. <a href="https://doi.org/10.5194/os-13-599-2017">https://doi.org/10.5194/os-13-599-2017</a> Ecuaciones 1 a 7.</li>
+<li>Bowers, D. G., Macdonald, R. G., McKee, D., Nimmo-Smith, W. A. M., &amp; Graham, G. W. (2013). On the formation of tide-produced seiches and double high waters in coastal seas. <em>Estuarine, Coastal and Shelf Science</em>, 134, 108-116. <a href="https://doi.org/10.1016/j.ecss.2013.09.014">https://doi.org/10.1016/j.ecss.2013.09.014</a></li>
+<li>Godin, G. (1972). <em>The Analysis of Tides</em>. University of Toronto Press / Liverpool University Press, xxi + 264 pp. ISBN 0-8020-1747-9. Sección 2.7, pp. 154-164.</li>
+<li>Gerkema, T. (2019). <em>An Introduction to Tides</em>. Cambridge University Press. <a href="https://doi.org/10.1017/9781316998793">https://doi.org/10.1017/9781316998793</a></li>
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a></li>
+</ul>
+
+<div class="pie-mod"><a href="m13-friccion.html">← Fricción y corrientes de marea</a><a href="m15-estuarios.html">Estuarios convergentes, ríos de marea y bores →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["e", "b", "s", "c"];
+const calc = (v) => {
+const x=[],y=[],r=Math.PI/180;let n=0,up=0,m2=0,m3=0,p=null,pd=null;const N=1440;
+for(let i=0;i<=2*N;i++){const q=(i/N-0.5)*2*Math.PI,z=Math.cos(q)+v.e*Math.cos(2*q+v.b*r)+v.s*Math.cos(3*q+v.c*r);x.push(12.42*(i/N-0.5));y.push(z);
+if(p!==null&&i<=N+1){const d=z-p;if(d>0)up++;m2+=d*d;m3+=d*d*d;if(pd!==null&&pd>0&&d<=0)n++;pd=d;}p=z;}
+return {s:[{x,y}],o:{xlab:'horas',ylab:'nivel / M2'},t:`pleamares por ciclo: ${n} · sube durante el ${(100*up/N).toFixed(0)} % del ciclo · sesgo ${(m3/N/Math.pow(m2/N,1.5)).toFixed(2)}`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

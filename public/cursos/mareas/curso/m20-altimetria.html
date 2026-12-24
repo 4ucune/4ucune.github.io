@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20 · Mareas desde el espacio y modelos globales · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script src="assets/datos/uhslc_tumaco_horario.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">20 · Mareas desde el espacio y modelos globales</div>
+<ol>
+<li><a href="#alias">La marea vista cada diez días</a></li>
+<li><a href="#inversion">Combinar datos y dinámica</a></li>
+<li><a href="#precision">Cuánto aciertan</a></li>
+<li><a href="#codigo">Órbitas, Tumaco como si fuera un satélite, inversión y errores</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 20</span><h1 id="intro">Mareas desde el espacio y modelos globales</h1></div>
+<p class="lead">Un altímetro pasa sobre el mismo punto cada diez días. La marea da en ese tiempo diecinueve vueltas. Aun así, de esas medidas salen los mapas globales de marea con error de menos de un centímetro en océano abierto. Este módulo deduce <strong class="c">por qué funciona, cuánto tiempo hace falta y cómo se combinan los datos con la dinámica</strong>, y muestra dónde falla.</p>
+
+<p>El aliasing en general está en <a href="../../analisis-datos/curso/index.html">Análisis de datos oceanográficos</a>. Los esquemas numéricos, en <a href="../../modelacion-numerica/curso/index.html">Modelación numérica</a>.</p>
+
+<h2 id="alias">La marea vista cada diez días</h2>
+
+<h3>Deducción 1: período de alias</h3>
+
+<p>Un satélite de órbita repetida mide en \(t_j=jP\). Un constituyente de frecuencia \(\omega\) avanza en cada ciclo</p>
+
+$$\Delta\theta=\omega P-2\pi\,\operatorname{ent}\left(\frac{\omega P}{2\pi}\right)\in(-\pi,\pi],$$
+
+<p>con «ent» el entero más cercano. Las medidas son idénticas a las de una oscilación de período</p>
+
+$$\boxed{\;T_a=\frac{2\pi P}{|\Delta\theta|}\;}$$
+
+<p><strong>TOPEX/Poseidon</strong> (\(P\) = 9,9156 días): M2 da 19 vueltas y 57,5°, y \(T_a\) = 62,1 días (Schrama y Ray, 1994, tabla 1). Una marea semidiurna se convierte en una señal de dos meses, fácil de analizar si nada más varía con ese período.</p>
+
+<p>Tres casos difíciles:</p>
+
+<ul><li><strong>Órbita sincrónica con el Sol</strong>: \(P\) es un número entero de días solares y S2 da \(\Delta\theta=0\). Queda <strong>congelada</strong>, igual al nivel medio. Es el caso de ERS y Envisat.</li><li><strong>Alias cercano al ciclo anual</strong>: en Geosat el de M2 era de 317 días (Schrama y Ray, 1994).</li><li><strong>Dos constituyentes con alias vecinos.</strong></li></ul>
+
+<h3>Deducción 2: tiempo de separación</h3>
+
+<p>Dos señales se separan si en el registro completan un ciclo de diferencia:</p>
+
+$$\boxed{\;T_{sep}=\left|\frac1{T_{a1}}-\frac1{T_{a2}}\right|^{-1}\;}$$
+
+<p>Con TOPEX/Poseidon, M2 y S2 necesitan casi 3 años; K1 y el ciclo semianual, 9; K2 y P1, 9 (Schrama y Ray, 1994). Un mareógrafo horario separa M2 y S2 en 15 días. Con pasadas vecinas o cruces de trazas, la fase cambia de un punto a otro y el plazo se acorta.</p>
+
+<p>La órbita se eligió así a propósito. Parke et al. (1987) buscaron inclinación y altura que dieran a los ocho constituyentes alias separados y lejos de las estaciones. <strong>El éxito de la altimetría de mareas se decidió antes de lanzar el satélite.</strong></p>
+
+<h3>Qué mide el altímetro</h3>
+
+<p>Mide la altura respecto al elipsoide: marea oceánica más marea de carga más marea sólida (módulo 03). Un mareógrafo está sobre la corteza y mide solo la oceánica. Para compararlos hay que restar la marea de carga, que se calcula con la propia marea oceánica: el proceso se itera.</p>
+
+<h2 id="inversion">Combinar datos y dinámica</h2>
+
+<p>Los altímetros dan datos en líneas. Las ecuaciones de Laplace dan soluciones en todas partes, con errores de batimetría y fricción. La inversión busca el campo que menos contradiga a los dos.</p>
+
+<h3>Deducción 3: la solución por representantes</h3>
+
+<p>Sea \(\mathcal Lu=F+q\) la dinámica con error \(q\) de covarianza \(C_q\), y \(d=Hu+\epsilon\) los datos con covarianza \(C_\epsilon\). Se minimiza</p>
+
+$$J=(\mathcal Lu-F)^\dagger C_q^{-1}(\mathcal Lu-F)+(d-Hu)^\dagger C_\epsilon^{-1}(d-Hu).$$
+
+<p><strong>Paso 1.</strong> Sea \(u_0=\mathcal L^{-1}F\) la solución sin datos y \(v=u-u_0\). La derivada nula da</p>
+
+$$\mathcal L^\dagger C_q^{-1}\mathcal L\,v=H^\dagger C_\epsilon^{-1}(d-Hu_0-Hv).$$
+
+<p><strong>Paso 2.</strong> Se define \(P=\mathcal L^{-1}C_q\mathcal L^{-\dagger}\), la covarianza que los errores dinámicos inducen en la marea. Entonces \(v=PH^\dagger b\), con \(b=C_\epsilon^{-1}(d-Hu_0-Hv)\).</p>
+
+<p><strong>Paso 3.</strong> Se sustituye \(v\) y se despeja \(b\):</p>
+
+$$\boxed{\;u=u_0+PH^\dagger\left(HPH^\dagger+C_\epsilon\right)^{-1}(d-Hu_0)\;}$$
+
+<p>Cada columna de \(PH^\dagger\) es un <strong>representante</strong>: la respuesta del océano a un dato en un punto. La corrección es una suma de ellos. Un problema con millones de incógnitas se reduce a tantas como datos (Egbert, Bennett y Foreman, 1994).</p>
+
+<p><strong>Qué se decide a mano.</strong> \(C_q\). Si se supone una dinámica muy segura, los datos no corrigen. Si se supone muy mala, la solución ajusta el ruido.</p>
+
+<h3>Las familias de modelos</h3>
+
+<ul><li><strong>Empíricos.</strong> Análisis armónico del residuo respecto a un modelo previo: GOT, DTU, EOT20 (Hart-Davis et al., 2021).</li><li><strong>Con asimilación.</strong> Dinámica más datos: TPXO, FES2014 (Lyard et al., 2021), HAMTIDE.</li><li><strong>Solo hidrodinámicos.</strong> Sin datos. Sirven para el pasado, el futuro y para probar la física.</li></ul>
+
+<p>No son independientes: casi todos usan los mismos altímetros.</p>
+
+<h2 id="precision">Cuánto aciertan</h2>
+
+<h3>Las medidas del error</h3>
+
+<p>Con constantes complejas \(Z=He^{-iG}\) en \(L\) estaciones, el error de un constituyente promediado en el tiempo y las estaciones es</p>
+
+$$\text{RMS}_k=\left(\frac1{2L}\sum_{j=1}^L|Z^{obs}_{jk}-Z^{mod}_{jk}|^2\right)^{1/2},\qquad\text{RSS}=\left(\sum_k\text{RMS}_k^2\right)^{1/2}.$$
+
+<p>La diferencia vectorial \(|Z^o-Z^m|\) reúne amplitud y fase. Con 1 m de amplitud, un error de fase de 5° equivale a 9 cm. Comparar solo amplitudes oculta la mitad del problema.</p>
+
+<h3>Los números</h3>
+
+<table class="tabla"><thead><tr><th></th><th>M2 (cm)</th><th>RSS de ocho (cm)</th></tr></thead><tbody><tr><td>Schwiderski (antes de TOPEX)</td><td>4,27</td><td>5,11</td></tr><tr><td>CSR3.0 (primeros años de TOPEX)</td><td>0,92</td><td>1,51</td></tr><tr><td>Siete modelos modernos</td><td>0,51 a 0,66</td><td>0,89 a 1,39</td></tr></tbody></table>
+
+<p>Diferencia con registradores de presión de fondo en océano profundo (Stammer et al., 2014, tabla 3). En la plataforma europea, los mismos modelos modernos dan entre 3,1 y 5,9 cm para M2, y en 56 mareógrafos costeros, entre 4,5 y 15,7 cm (tablas 4 y 5).</p>
+
+<p>En la costa la mediana es de solo 1,0 a 1,5 cm: <strong>la mayoría de los puntos va bien y unos pocos, muy mal</strong>. Un RMS costero alto puede deberse a dos estaciones. La lección práctica: antes de usar un modelo global en un puerto, se comprueba allí.</p>
+
+<p>FES2022 informa un RSS de 7,6 mm en los cruces de altimetría del océano profundo, 11,3 mm en las plataformas y 42,3 mm en mareógrafos (Lyard et al., 2026).</p>
+
+<h3>Mareas dentro de los modelos de circulación</h3>
+
+<p>Antes la marea se calculaba aparte. Arbic et al. (2010) la incorporaron a un modelo global con remolinos y vientos: capta el 93 % de la varianza de las ocho mayores en 102 estaciones oceánicas. La ventaja es que las mareas internas se propagan en una estratificación variable, y los modelos reproducen así la parte incoherente (Arbic, 2022).</p>
+
+<h3>SWOT</h3>
+
+<p>SWOT mide una franja de 120 km de ancho y no una línea. En su fase de calibración repitió casi a diario durante 102 días: así captó 8 ciclos del alias de M2 (Monahan et al., 2025). En el canal de Bristol y en Great South Bay sus estimaciones difieren de los mareógrafos entre 1,75 y 3 cm en amplitud, y entre 1,75° y 2,75° en fase, mientras los modelos globales fallan allí en decenas de centímetros (Hart-Davis et al., 2024).</p>
+
+<div class="demo" id="d1"><div class="t">El alias de una marea según la repetición de la órbita</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>repetición (días) <input type="range" id="d1-P" min="1" max="40" step="0.0005" value="9.9156"> <span id="d1-P-v"></span></label>
+<label>constituyente (1 M2, 2 S2, 3 K1, 4 O1) <input type="range" id="d1-c" min="1" max="4" step="1" value="1"> <span id="d1-c-v"></span></label>
+<label>días que se muestran <input type="range" id="d1-n" min="60" max="400" step="10" value="180"> <span id="d1-n-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="codigo">Órbitas, Tumaco como si fuera un satélite, inversión y errores</h2>
+
+<p>Los datos de Tumaco son del <em>Research Quality Data Set</em> del University of Hawaii Sea Level Center (UHSLC), estación 303, con datos aportados por el IDEAM.</p>
+
+<div class="py" data-titulo="Alias y tiempos de separación de cuatro órbitas"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+V = dict(M2=28.9841042, S2=30., N2=28.4397295, K2=30.0821373, K1=15.0410686, O1=13.9430356, P1=14.9589314, Q1=13.3986609, Ssa=.0821373, Sa=.0410686)
+def alias(P):
+    d = {k: (v*24*P+180) % 360-180 for k, v in V.items()}; return {k: (np.inf if abs(q) &lt; .02 else 360*P/abs(q)) for k, q in d.items()}, d
+for n, P in (("TOPEX/Jason", 9.9156), ("ERS/Envisat", 35.), ("Geosat", 17.0505), ("SWOT ciencia", 20.86455)):
+    a, _ = alias(P); print(f"{n:13s}", "  ".join(f"{k} {a[k]:.0f}" if np.isfinite(a[k]) else f"{k} ∞" for k in list(V)[:8]), "días")
+a, d = alias(9.9156); print("\nTOPEX/Jason: años para separar")
+for p, q in (("M2", "S2"), ("N2", "O1"), ("K1", "Ssa"), ("K2", "P1"), ("M2", "N2")): print(f"   {p}-{q}: {1/abs(1/a[p]-1/a[q])/365.25:.1f}")</textarea></div>
+
+<div class="py" data-titulo="Tumaco muestreada cada 9,9156 días"><textarea>import base64
+from js import UHSLC_TUMACO as U
+vv = np.frombuffer(base64.b64decode(U.b64), dtype="&lt;i2"); nivel = np.where(vv == U.faltante, np.nan, vv*U.escala); hrs = np.arange(nivel.size, dtype=float)
+K = ["M2", "S2", "N2", "K2", "K1", "O1", "P1", "Q1", "Ssa", "Sa"]
+def ajuste(t, y):
+    ok = np.isfinite(y); t, y = t[ok], y[ok]; w = np.radians([V[k] for k in K]); A = np.hstack([np.ones((t.size, 1)), np.cos(np.outer(t, w)), np.sin(np.outer(t, w))])
+    c, *_ = np.linalg.lstsq(A, y, rcond=None); return dict(zip(K, c[1:len(K)+1]-1j*c[len(K)+1:])), np.linalg.cond(A), t.size
+i0 = max(range(0, nivel.size-24*365*19, 24*365), key=lambda i: np.isfinite(nivel[i:i+24*365*19]).sum()); seg = slice(i0, i0+24*365*19); t, y = hrs[seg], nivel[seg]; ref, _, n = ajuste(t, y); print(f"referencia: {n} horas, desde {1951.83+i0/8766:.0f};  M2 {abs(ref['M2']):.1f} cm, K1 {abs(ref['K1']):.1f} cm")
+def muestra(P, años, fase=0.):
+    ti = t[0]+fase+np.arange(0, años*8766, P*24); j = np.floor(ti-t[0]).astype(int); ok = (j &gt; 0) &amp; (j+2 &lt; y.size); ti, j = ti[ok], j[ok]; g = ti-t[0]-j; return ti, -g*(g-1)*(g-2)/6*y[j-1]+(g+1)*(g-1)*(g-2)/2*y[j]-(g+1)*g*(g-2)/2*y[j+1]+(g+1)*g*(g-1)/6*y[j+2]
+rng = np.random.default_rng(1)
+for n, P, años in (("TOPEX 3 años", 9.9156, 3), ("TOPEX 9 años", 9.9156, 9), ("TOPEX 18 años", 9.9156, 18), ("Envisat 18 años", 35., 18)):
+    E = []; u = t &lt; t[0]+años*8766; ref = ajuste(t[u], y[u])[0]
+    for f in rng.uniform(0, 24*P, 12): c, cond, m = ajuste(*muestra(P, años, f)); E.append([abs(c[k]-ref[k]) for k in K[:8]])
+    E = np.sqrt(np.mean(np.square(E), 0)); print(f"{n:16s} {m:4d} datos, condición {cond:8.1e}:  error vectorial (cm) "+"  ".join(f"{k} {min(q, 999):.1f}" for k, q in zip(K, E)))</textarea></div>
+
+<div class="py" data-titulo="Inversión por representantes en un canal"><textarea>def oper(h, r, n=240, L=3000e3, w=1.4052e-4, g=9.81):
+    dx = L/n; H = h((np.arange(n+1))*dx); A = np.zeros((n, n), complex); q = g*H/(1-1j*r/w)/dx**2
+    for i in range(n):
+        A[i, i] = w*w-q[i]*(i &gt; 0)-q[i+1]
+        if i &gt; 0: A[i, i-1] = q[i]
+        if i &lt; n-1: A[i, i+1] = q[i+1]
+    F = np.zeros(n, complex); F[-1] = -q[n]; return A, F, (np.arange(n)+.5)*dx
+hv = lambda x: 1500+700*np.cos(2*np.pi*x/3000e3)+500*np.sin(5*np.pi*x/3000e3); hp = lambda x: 1500+700*np.cos(2*np.pi*x/3000e3)
+A, F, x = oper(hv, 2e-5); uv = np.linalg.solve(A, F); L0, F0, _ = oper(hp, 1e-5); u0 = np.linalg.solve(L0, F0)
+rng = np.random.default_rng(4); ix = np.linspace(8, 232, 12).astype(int); sd = .1; dat = uv[ix]+sd*(rng.normal(size=12)+1j*rng.normal(size=12))/np.sqrt(2)
+D = np.abs(x[:, None]-x[None, :]); R = np.linalg.solve(L0, np.exp(-(D/300e3)**2)+1e-9*np.eye(x.size)); P1 = R@np.linalg.inv(L0).conj().T
+def inv(sq, idx=ix, d=dat): P = sq**2*P1; return u0+P[:, idx]@np.linalg.solve(P[np.ix_(idx, idx)]+sd**2*np.eye(len(idx)), d-u0[idx])
+rm = lambda u: np.sqrt(np.mean(abs(u-uv)**2)/2); s0 = np.sqrt(np.mean(abs(L0@uv-F0)**2)); print(f"error sin datos {100*rm(u0):.1f} cm (amplitud media {100*abs(uv).mean():.0f} cm)")
+for e in (.01, 1., 100.): print(f"   error dinámico supuesto = {e:6.2f} × real: error {100*rm(inv(e*s0)):.1f} cm")
+fuera = [abs(inv(s0, np.delete(ix, j), np.delete(dat, j))[ix[j]]-uv[ix[j]]) for j in range(12)]; print("validación cruzada: error medio en el dato omitido", f"{100*np.mean(fuera):.1f} cm (sin datos {100*np.mean(abs(u0-uv)[ix]):.1f})")
+fig, ax = plt.subplots(1, 2, figsize=(8.6, 3)); ax[0].plot(x/1e3, abs(uv), "k", label="verdad"); ax[0].plot(x/1e3, abs(u0), "--", label="solo dinámica"); ax[0].plot(x/1e3, abs(inv(s0)), label="inversión"); ax[0].plot(x[ix]/1e3, abs(dat), "o"); ax[0].legend(fontsize=8); ax[0].set_ylabel("amplitud (m)")
+for j in ix[[1, 6, 11]]: ax[1].plot(x/1e3, np.real(P1[:, j]/P1[j, j]))
+ax[1].set_title("tres representantes", fontsize=9); [q.set_xlabel("km") for q in ax]; plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="RMS, RSS y la trampa del valor atípico"><textarea>cons = ["Q1", "O1", "P1", "K1", "N2", "M2", "S2", "K2"]; T = {"Schwiderski": [.290, .874, .638, 1.292, 1.153, 4.268, 1.779, .660], "CSR3.0": [.230, .502, .252, .585, .375, .923, .607, .470]}
+for n, q in T.items(): print(f"{n}: RSS = {np.sqrt(np.sum(np.square(q))):.2f} cm; M2 aporta el {100*(q[5]**2/np.sum(np.square(q))):.0f} % de la varianza del error")
+rng = np.random.default_rng(2); Zo = 60*np.exp(1j*rng.uniform(0, 6.28, 56)); err = 1.6*(rng.normal(size=56)+1j*rng.normal(size=56))/np.sqrt(2); f = lambda e: (np.sqrt(np.mean(abs(e)**2)/2), np.median(abs(e)))
+print("56 estaciones, error típico: RMS %.1f, mediana %.1f cm" % f(err)); err[:2] = 80, 70j; print("con dos estaciones malas:    RMS %.1f, mediana %.1f cm" % f(err))
+print("error de fase de 5° con 60 cm de amplitud:", f"{abs(60-60*np.exp(1j*np.radians(5))):.1f} cm")</textarea></div>
+
+<ul><li><strong>Órbitas.</strong> Los períodos calculados para TOPEX son los de la tabla 1 de Schrama y Ray (1994). En una órbita de 35 días S2 queda congelada, y K1 y P1 caen en un año exacto.</li><li><strong>Tumaco desde el espacio.</strong> Con un dato cada diez días, 9 años bastan para recuperar M2 (1,2 m) con menos de 1 cm de error, y las demás con 0,5 a 1,6 cm. Con el muestreo de Envisat, S2, K2, K1 y P1 no tienen solución: el problema es singular.</li><li><strong>Inversión.</strong> Doce datos con 10 cm de ruido reducen el error de la dinámica de 10,3 a 3,9 cm. Con una covarianza demasiado pequeña los datos casi no cuentan; con una demasiado grande se ajusta el ruido. La validación cruzada detecta la mejora sin conocer la verdad.</li><li><strong>Errores.</strong> Dos estaciones malas de 56 multiplican por nueve el RMS y no mueven la mediana.</li></ul>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿Por qué un satélite sincrónico con el Sol no puede medir S2?</div>
+<button data-fb="No lo es.">Porque S2 es pequeña</button>
+<button data-ok data-fb="Correcto.">Porque siempre pasa a la misma hora solar y S2 tiene siempre la misma fase</button>
+<button data-fb="Pasa de día y de noche.">Porque pasa de noche</button>
+</div>
+
+<div class="quiz"><div class="q">Un modelo tiene un RMS costero de 15 cm y una mediana de 1,5 cm. ¿Qué indica?</div>
+<button data-fb="La mediana lo desmiente.">Que el modelo es malo en todas partes</button>
+<button data-ok data-fb="Correcto.">Que falla mucho en unas pocas estaciones</button>
+<button data-fb="Es una distribución con cola.">Que hay un error de cálculo</button>
+</div>
+
+<div class="quiz"><div class="q">En la inversión, si se supone un error dinámico casi nulo:</div>
+<button data-ok data-fb="Correcto.">La solución casi ignora los datos</button>
+<button data-fb="Eso ocurre en el caso contrario.">La solución ajusta los datos exactamente</button>
+<button data-fb="Sí la hay.">No hay solución</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Otra repetición</span>
+<p>Busca en el primer bloque una repetición entre 9 y 11 días en la que ningún constituyente tenga alias de más de 180 días.</p>
+<details><summary>Ver solución</summary>
+<p>Recorre \(P\) con paso de 0,001 días y calcula el mayor alias de los ocho. Cumple cerca del 46 % de las repeticiones, y la mejor está cerca de 9,216 días, con un alias máximo de 48 días. Los que más limitan son M2 y O1. La repetición de TOPEX, con 174 días para K1, cumple por poco: la eligieron también por otras razones, como la cobertura espacial.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Menos datos</span>
+<p>Quita los cuatro primeros datos de la inversión. ¿Dónde empeora la solución?</p>
+<details><summary>Ver solución</summary>
+<p>En la zona cerrada del canal, donde estaban: el error medio del primer cuarto pasa de 4 a 46 cm, y el del segundo, de 7 a 17. La otra mitad no cambia. Un representante muestra de antemano qué región controla cada dato. El error puede ser mayor que sin datos: los que quedan corrigen mal una región que no ven.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · El ruido no mareal</span>
+<p>¿Por qué los errores de la simulación de Tumaco disminuyen con los años, incluso cuando la separación ya se alcanzó?</p>
+<details><summary>Ver solución</summary>
+<p>El nivel no mareal (estaciones, El Niño, viento) actúa como ruido. Con \(m\) datos independientes, el error de cada amplitud es del orden de \(\sigma\sqrt{2/m}\). Con 110 datos al cabo de 3 años y \(\sigma\simeq15\) cm, unos 2 cm.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · K2 y P1</span>
+<p>Demuestra que las frecuencias de K1, P1 y K2 cumplen \(\omega_{K1}-\omega_{P1}=2/\text{año}\) y \(\omega_{K2}=2\omega_{K1}\). ¿Qué implica para una órbita sincrónica con el Sol?</p>
+<details><summary>Ver solución</summary>
+<p>En velocidades: 15,0411 − 14,9589 = 0,0821°/h = 2 ciclos por año. Con \(\omega P\) múltiplo de una vuelta para 15°/h, K1 y P1 tienen alias de un año exacto (diferencia ±1 ciclo por año) y K2, de medio año. Los tres se confunden con las estaciones y K1 y P1 entre sí.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Varianza de la solución inversa</span>
+<p>Halla la covarianza del error después de la inversión.</p>
+<details><summary>Ver solución</summary>
+<p>\(P_a=P-PH^\dagger(HPH^\dagger+C_\epsilon)^{-1}HP\). Es siempre menor o igual que \(P\) y no depende de los valores medidos, solo de dónde y con qué error se mide. Sirve para diseñar redes. Es válida solo si \(C_q\) y \(C_\epsilon\) lo son.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Del error de modelo al de corrección</span>
+<p>Un modelo tiene un RSS de 1 cm. ¿Qué varianza deja en una serie de altimetría? ¿A qué período aparece?</p>
+<details><summary>Ver solución</summary>
+<p>1 cm² en total, repartido en los períodos de alias: para TOPEX, 62 días (M2), 59 días (S2) y 173 días (K1). Un error de 5 cm de RSS en una plataforma añade 25 cm² con períodos que se parecen a los de los remolinos.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>La costa.</strong> Los últimos 20 km combinan mala batimetría, ecos contaminados por tierra y mareas no lineales. Es donde más gente necesita el dato.</li><li><strong>Regiones polares.</strong> Las órbitas de referencia llegan a 66°. Bajo las plataformas de hielo hay pocas medidas (Stammer et al., 2014).</li><li><strong>La marea interna incoherente.</strong> SWOT mide escalas en que domina, y no hay una corrección determinista (módulo 19).</li><li><strong>Constituyentes menores.</strong> Se infieren por admitancia más que se miden (Ray, 2017).</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Parke, M. E., Stewart, R. H., Farless, D. L., &amp; Cartwright, D. E. (1987). On the choice of orbits for an altimetric satellite to study ocean circulation and tides. <em>Journal of Geophysical Research: Oceans</em>, 92(C11), 11693-11707. <a href="https://doi.org/10.1029/JC092iC11p11693">https://doi.org/10.1029/JC092iC11p11693</a></li>
+<li>Schrama, E. J. O., &amp; Ray, R. D. (1994). A preliminary tidal analysis of TOPEX/POSEIDON altimetry. <em>Journal of Geophysical Research: Oceans</em>, 99(C12), 24799-24808. <a href="https://doi.org/10.1029/94JC01432">https://doi.org/10.1029/94JC01432</a> Tablas 1 y 2.</li>
+<li>Egbert, G. D., Bennett, A. F., &amp; Foreman, M. G. G. (1994). TOPEX/POSEIDON tides estimated using a global inverse model. <em>Journal of Geophysical Research: Oceans</em>, 99(C12), 24821-24852. <a href="https://doi.org/10.1029/94JC01894">https://doi.org/10.1029/94JC01894</a></li>
+<li>Schwiderski, E. W. (1980). On charting global ocean tides. <em>Reviews of Geophysics</em>, 18(1), 243-268. <a href="https://doi.org/10.1029/RG018i001p00243">https://doi.org/10.1029/RG018i001p00243</a></li>
+<li>Stammer, D., Ray, R. D., Andersen, O. B., Arbic, B. K., Bosch, W., Carrère, L., et al. (2014). Accuracy assessment of global barotropic ocean tide models. <em>Reviews of Geophysics</em>, 52(3), 243-282. <a href="https://doi.org/10.1002/2014RG000450">https://doi.org/10.1002/2014RG000450</a> Tablas 1 a 5.</li>
+<li>Ray, R. D. (2013). Precise comparisons of bottom-pressure and altimetric ocean tides. <em>Journal of Geophysical Research: Oceans</em>, 118(9), 4570-4584. <a href="https://doi.org/10.1002/jgrc.20336">https://doi.org/10.1002/jgrc.20336</a></li>
+<li>Ray, R. D. (2017). On Tidal Inference in the Diurnal Band. <em>Journal of Atmospheric and Oceanic Technology</em>, 34(2), 437-446. <a href="https://doi.org/10.1175/jtech-d-16-0142.1">https://doi.org/10.1175/jtech-d-16-0142.1</a></li>
+<li>Lyard, F. H., Allain, D. J., Cancet, M., Carrère, L., &amp; Picot, N. (2021). FES2014 global ocean tide atlas: design and performance. <em>Ocean Science</em>, 17(3), 615-649. <a href="https://doi.org/10.5194/os-17-615-2021">https://doi.org/10.5194/os-17-615-2021</a></li>
+<li>Lyard, F. H., Carrère, L., Fouchet, E., Cancet, M., Ferrari, R., Dabat, M.-L., et al. (2026). <em>FES2022 global tide atlas: a step towards SWOT-compliant tidal corrections</em>. Copernicus GmbH. <a href="https://doi.org/10.5194/egusphere-2026-6805">https://doi.org/10.5194/egusphere-2026-6805</a></li>
+<li>Hart-Davis, M. G., Piccioni, G., Dettmering, D., Schwatke, C., Passaro, M., &amp; Seitz, F. (2021). EOT20: a global ocean tide model from multi-mission satellite altimetry. <em>Earth System Science Data</em>, 13(8), 3869-3884. <a href="https://doi.org/10.5194/essd-13-3869-2021">https://doi.org/10.5194/essd-13-3869-2021</a></li>
+<li>Hart-Davis, M. G., Andersen, O. B., Ray, R. D., Zaron, E. D., Schwatke, C., Arildsen, R. L., Dettmering, D., &amp; Nielsen, K. (2024). Tides in Complex Coastal Regions: Early Case Studies From Wide-Swath SWOT Measurements. <em>Geophysical Research Letters</em>, 51(20), e2024GL109983. <a href="https://doi.org/10.1029/2024GL109983">https://doi.org/10.1029/2024GL109983</a></li>
+<li>Arbic, B. K., Wallcraft, A. J., &amp; Metzger, E. J. (2010). Concurrent simulation of the eddying general circulation and tides in a global ocean model. <em>Ocean Modelling</em>, 32(3-4), 175-187. <a href="https://doi.org/10.1016/j.ocemod.2010.01.007">https://doi.org/10.1016/j.ocemod.2010.01.007</a></li>
+<li>Arbic, B. K. (2022). Incorporating tides and internal gravity waves within global ocean general circulation models: A review. <em>Progress in Oceanography</em>, 206, 102824. <a href="https://doi.org/10.1016/j.pocean.2022.102824">https://doi.org/10.1016/j.pocean.2022.102824</a></li>
+<li>Monahan, T., Tang, T., Roberts, S., &amp; Adcock, T. A. A. (2025). Tidal Corrections From and for SWOT Using a Spatially Coherent Variational Bayesian Harmonic Analysis. <em>Journal of Geophysical Research: Oceans</em>, 130(3), e2024JC021533. <a href="https://doi.org/10.1029/2024JC021533">https://doi.org/10.1029/2024JC021533</a></li>
+</ul>
+
+<div class="pie-mod"><a href="m19-propagacion.html">← Propagación y destino de la marea interna</a><a href="m21-tierra-luna.html">Mareas y sistema Tierra-Luna →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["P", "c", "n"];
+const calc = (v) => {
+const T=[12.4206012,12,23.9344697,25.8193417][v.c-1]/24,x=[],y=[],r=v.P/T,f=r-Math.round(r),Ta=Math.abs(f)<1e-6?Infinity:v.P/Math.abs(f);
+for(let t=0;t<=v.n;t+=v.P){x.push(t);y.push(Math.cos(2*Math.PI*t/T));}
+const xa=[],ya=[];if(isFinite(Ta))for(let t=0;t<=v.n;t+=v.n/400){xa.push(t);ya.push(Math.cos(2*Math.PI*t/Ta));}else{xa.push(0,v.n);ya.push(1,1);}
+return {s:[{x,y,puntos:1},{x:xa,y:ya,guiones:[6,4]}],o:{xlab:'días',ylab:'nivel relativo',ylim:[-1.1,1.1]},t:isFinite(Ta)?`período de alias: ${Ta<2000?Ta.toFixed(1)+' días':(Ta/365.25).toFixed(0)+' años'} · ${Ta>330&&Ta<400?'se confunde con el ciclo anual':Ta>2000?'prácticamente congelada':Ta<2*v.P*1.05?'casi en el límite de Nyquist':'separable si no hay otra señal cercana'}`:'congelada: indistinguible del nivel medio'};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

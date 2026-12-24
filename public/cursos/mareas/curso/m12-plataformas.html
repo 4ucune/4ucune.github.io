@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 · Plataformas y resonancia · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">12 · Plataformas y resonancia</div>
+<ol>
+<li><a href="#plataforma">Una plataforma con rotación</a></li>
+<li><a href="#fundy">La bahía de Fundy: medir la resonancia</a></li>
+<li><a href="#acoplados">El océano siente a la plataforma</a></li>
+<li><a href="#frontera">El problema de la frontera abierta</a></li>
+<li><a href="#codigo">Resonancias medidas y calculadas</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 12</span><h1 id="intro">Plataformas y resonancia</h1></div>
+<p class="lead">En medio del océano la marea mide decenas de centímetros. En la bahía de Fundy, la amplitud de M2 llega a 5,64 m. La diferencia la hacen las plataformas y los golfos. Este módulo deduce <strong class="c">cuándo una plataforma amplifica, cómo se mide su resonancia sin tocarla, y qué le devuelve al océano</strong>.</p>
+
+<h2 id="plataforma">Una plataforma con rotación</h2>
+
+<h3>Deducción 1: la condición de amplificación</h3>
+
+<p>Clarke y Battisti (1981) consideran una plataforma lisa: fondo \(h=\alpha x\) desde la costa, y una escala a lo largo mucho mayor que el ancho \(a\). Sin fricción, y con variación \(e^{i\sigma t}\),</p>
+
+$$i\sigma u-fv=-g\zeta_x,\qquad i\sigma v+fu=-g\zeta_y,\qquad i\sigma\zeta+(hu)_x+hv_y=0 .$$
+
+<p><strong>Paso 1.</strong> Se despeja \(u\): \(u=\frac{ig}{\sigma^2-f^2}\left(\sigma\zeta_x-if\zeta_y\right)\).</p>
+
+<p><strong>Paso 2.</strong> Se lleva a la continuidad y se desprecian los términos con dos derivadas a lo largo de la costa, que son \((a/L_y)^2\) veces menores. Con \(\zeta_y=-i\ell\zeta\) y fondo lineal,</p>
+
+$$\boxed{\;x\,\zeta_{xx}+\zeta_x+\mu\,\zeta=0,\qquad\mu=\frac{\sigma^2-f^2}{g\alpha}-\frac{f\ell}\sigma\;}$$
+
+<p>El signo del segundo término depende del sentido en que viaja la marea por la costa. En general es pequeño: \(f\ell a/\sigma\sim0{,}1\).</p>
+
+<p><strong>Paso 3.</strong> La solución finita en la costa es \(\zeta=\zeta(0)\,J_0(2\sqrt{\mu x})\). La amplificación de la plataforma, de borde a costa, es</p>
+
+$$\boxed{\;\frac{\zeta(0)}{\zeta(a)}=\frac1{J_0(2\sqrt{\mu a})}\;}$$
+
+<p>Resuena si \(2\sqrt{\mu a}=2{,}405\), es decir, \(\mu a=1{,}446\). Con el talud, Clarke y Battisti obtienen un valor algo menor, 1,33 para una geometría típica (fig. 2). En orden de magnitud: <strong>resuena la plataforma cuyo ancho iguala a \(g\alpha/(\sigma^2-f^2)\)</strong>.</p>
+
+<h3>Superinercial y subinercial</h3>
+
+<ul><li><strong>Semidiurna</strong>, latitudes medias y bajas: \(\sigma\gt f\), \(\mu\gt0\). La plataforma amplifica, y más cuanto más ancha.</li><li><strong>Diurna</strong>, por encima de 30°: \(\sigma\lt f\), \(\mu\lt0\). \(J_0\) se vuelve \(I_0\), mayor que 1 y sin ceros: <strong>no hay amplificación ni resonancia</strong>. La marea disminuye algo hacia la costa.</li></ul>
+
+<p>La razón física es que, si \(\sigma\lt f\), no existen ondas de gravedad que crucen la plataforma e interfieran.</p>
+
+<p>La marea diurna subinercial tiene otra vía: las <strong>ondas atrapadas de plataforma</strong>, que viajan a lo largo de la costa gracias al cambio de profundidad (módulo 09, deducción 3). Casi no mueven el nivel, pero producen corrientes diurnas intensas en plataformas con irregularidades. Clarke y Battisti advierten que su teoría de costa lisa no las incluye.</p>
+
+<div class="demo" id="d1"><div class="t">Amplificación de una plataforma según latitud y ancho</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>ancho (km) <input type="range" id="d1-a" min="20" max="500" step="10" value="250"> <span id="d1-a-v"></span></label>
+<label>profundidad del borde (m) <input type="range" id="d1-h" min="80" max="300" step="10" value="150"> <span id="d1-h-v"></span></label>
+<label>ciclos por día: 1 = K1, 2 = M2 <input type="range" id="d1-c" min="1" max="2" step="1" value="2"> <span id="d1-c-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="fundy">La bahía de Fundy: medir la resonancia</h2>
+
+<p>Para saber si un golfo resuena hace falta conocer su respuesta a varias frecuencias. La naturaleza ofrece tres muy cercanas: N2, M2 y S2.</p>
+
+<h3>Deducción 2: período y Q a partir de razones</h3>
+
+<p>Garrett (1972) supone que la bahía de Fundy y el golfo de Maine responden en un solo modo:</p>
+
+$$\zeta(\mathbf x,\omega)=\frac{A(\omega)\,S(\mathbf x)}{\frac{\omega_0-\omega}{\omega_0}-\frac i{2Q}} .$$
+
+<p>\(A(\omega)\) es la marea del océano exterior y \(S\) la forma del modo. Se divide S2 por N2 dentro y fuera. La forma se cancela, y las razones entre ambas quedan solo en función de \(\omega_0\) y \(Q\):</p>
+
+$$\lambda e^{-i\theta}=\frac{(\omega_0-\omega_S)/\omega_0-i/2Q}{(\omega_0-\omega_N)/\omega_0-i/2Q},$$
+
+<p>donde \(\lambda\) es la razón H(N2)/H(S2) de dentro dividida por la de fuera, y \(\theta\) la diferencia equivalente de fases. Con \(w=\omega_0-\frac i2\omega_0/Q\), esto es \(\lambda e^{-i\theta}(w-\omega_N)=w-\omega_S\). Se despeja:</p>
+
+$$\boxed{\;w=\frac{\omega_S-\lambda e^{-i\theta}\omega_N}{1-\lambda e^{-i\theta}}\;}$$
+
+<p>La parte real es la frecuencia propia y la imaginaria, el amortiguamiento.</p>
+
+<p>Garrett mide \(\lambda\) = 1,26 ± 0,08 y \(\theta\) = 19,2 ± 4,4°. Obtiene un período de <strong>13,3 ± 0,4 h</strong> y, para M2, \(Q\) = 5,25 ± 1,5 (p. 443). La frecuencia propia está por debajo de las tres mareas, y la más cercana es N2. El primer bloque repite el cálculo con su incertidumbre.</p>
+
+<p><strong>Un detalle.</strong> Con M2 y S2 el ajuste falla un poco. Garrett lo explica con la fricción cuadrática: una constituyente débil en presencia de M2 se amortigua 1,5 veces más (módulo 13), de modo que M2 y S2 no tienen el mismo \(Q\).</p>
+
+<p>Lac aux Feuilles, en la bahía de Ungava, tiene otra resonancia local, de unas 12,7 horas, con M2 de 4,36 m y mareas de sicigia de hasta 16 m (Pugh y Woodworth, 2014, p. 122).</p>
+
+<h2 id="acoplados">El océano siente a la plataforma</h2>
+
+<h3>Deducción 3: osciladores acoplados</h3>
+
+<p>Arbic y Garrett (2010) representan el océano y la plataforma con dos masas y dos resortes. La razón de masas es \(\varepsilon\), comparable a la razón de áreas. Con \(r_j=\omega/\omega_j\) y amortiguamientos \(\delta_j\) (ecs. 13 a 15),</p>
+
+$$Z_2=\mathcal AZ_1,\qquad\mathcal A=\frac1{1-r_2^2-i\delta_2r_2},\qquad\boxed{\;Z_1=\frac{a}{(1-r_1^2-i\delta_1r_1)+\varepsilon r_2^2(1-\mathcal A)}\;}$$
+
+<p>La plataforma responde al océano, pero también <strong>cambia el denominador del océano</strong>. Tres consecuencias:</p>
+
+<ul><li>Si las dos están cerca de la resonancia, una plataforma pequeña altera mucho la marea oceánica.</li><li>Una plataforma resonante con <strong>poca</strong> fricción influye más que una con mucha.</li><li>Aumentar la fricción en la plataforma puede <strong>aumentar</strong> la marea del océano.</li></ul>
+
+<p>La última es contraria a la intuición. Con mucha fricción \(\mathcal A\to0\): la plataforma deja de responder y el océano recupera su resonancia. Es relevante para los océanos glaciales, sin plataformas (módulo 23).</p>
+
+<h2 id="frontera">El problema de la frontera abierta</h2>
+
+<p>Se quiere calcular qué pasa si se construye una barrera en un golfo. Un modelo regional necesita la marea en su boca. ¿Se puede usar la observada hoy?</p>
+
+<h3>Deducción 4</h3>
+
+<p>Sea \(\zeta_b\) la elevación en la boca y \(U\) el caudal hacia el golfo. El golfo se resume en su <strong>admitancia</strong>, \(U=Y_g\zeta_b\). El océano responde a ese caudal con una <strong>impedancia</strong> \(Z_o\):</p>
+
+$$\zeta_b=\zeta_c-Z_oU,$$
+
+<p>donde \(\zeta_c\) es la marea que habría con la boca cerrada. Entonces</p>
+
+$$\boxed{\;\zeta_b=\frac{\zeta_c}{1+Z_oY_g}\;}$$
+
+<p>Si se modifica el golfo, \(Y_g\) cambia y \(\zeta_b\) también. <strong>Mantener fija la elevación observada equivale a suponer \(Z_o=0\)</strong>. Un modelo así puede dar un cambio con el signo equivocado cerca de la resonancia, porque su resonancia está en \(Y_g=\infty\) y la real en \(1+Z_oY_g=0\).</p>
+
+<p>Para un golfo de cuarto de onda, \(Y_g=ib\sqrt{gH}\tan kL\) con \(b\) el ancho, y para un océano ancho \(Z_o\) tiene una parte real, la energía que se radia, y una imaginaria, la masa de agua que se mueve frente a la boca. La parte real es un amortiguamiento que existe aun sin fricción: Garrett la llama \(Q_R\), y en su ajuste domina sobre la fricción: \(Q_R\) = 6,8 frente a \(Q_D\) = 18, un valor que él mismo considera alto. Garrett y Greenberg (1977) desarrollan el método para corregir la frontera de un modelo regional.</p>
+
+<h2 id="codigo">Resonancias medidas y calculadas</h2>
+
+<div class="py" data-titulo="Período y Q de Fundy con los datos de Garrett (1972)"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+wN, wM, wS = 1.896, 1.932, 2.000                                # ciclos por día
+def modo(lam, th, wa=wN):
+    z = lam*np.exp(-1j*np.radians(th)); return (wS-z*wa)/(1-z)
+fuera, dentro = dict(gSN=44.2, gSM=26.9, N=1.036, M=4.61), dict(gSN=63.4, gSM=35.0, N=1.306, M=6.12)   # su tabla 2
+lam, th = dentro["N"]/fuera["N"], dentro["gSN"]-fuera["gSN"]; w = modo(lam, th)
+print(f"lambda = {lam:.2f}, theta = {th:.1f}°:  período {24/w.real:.2f} h,  Q de S2 y N2 = {w.real/(-2*w.imag):.2f}   (Garrett: 13,33 h y 4,34)")
+rng = np.random.default_rng(0); n = 40000
+s = modo(1.26+.08/1.65*rng.normal(size=n), 19.2+4.4/1.65*rng.normal(size=n)); P, Q = 24/s.real, s.real/(-2*s.imag)
+print("intervalo del 90 %: período", np.round(np.percentile(P, (5, 95)), 1), "h;  Q", np.round(np.percentile(Q, (5, 95)), 1))
+mu = dentro["M"]/fuera["M"]; ph = dentro["gSM"]-fuera["gSM"]; pred = (w-wS)/(w-wM)
+print(f"M2/S2 dentro/fuera: observado {mu:.2f} con {ph:.1f}°;  predicho con el mismo Q {abs(pred):.2f} con {-np.degrees(np.angle(pred)):.1f}°")
+f = np.linspace(1.6, 2.2, 300); plt.figure(figsize=(6.5, 3)); plt.plot(f, abs(w.real/(w-f)))
+for k, v in dict(N2=wN, M2=wM, S2=wS).items(): plt.plot(v, abs(w.real/(w-v)), "o"); plt.text(v+.005, abs(w.real/(w-v))+.05, k)
+plt.xlabel("ciclos por día"); plt.ylabel("respuesta del golfo"); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="Plataforma lineal: Bessel frente a un cálculo numérico con talud"><textarea>from scipy.special import j0, jn_zeros
+g = 9.81
+def numerica(a=250e3, hb=150., talud=60e3, H=4000., lat=20., sig=1.4052e-4, n=4000):
+    """(h zeta')' + (sig²-f²)/g zeta = 0 en volúmenes finitos; devuelve costa/océano y costa/borde."""
+    f = 1.45842e-4*np.sin(np.radians(lat)); X = a+talud; dx = X/n; xf = dx*np.arange(n+1)
+    h = np.where(xf &lt; a, hb*xf/a, hb+(H-hb)*(xf-a)/talud); F = 0.; z = np.empty(n); z[0] = 1.; k = (sig**2-f**2)/g
+    for i in range(n-1): F -= k*z[i]*dx; z[i+1] = z[i]+F*dx/h[i+1]
+    return 1/z[-1], 1/z[int(a/dx)-1]
+print("ancho (km)   mu·a    1/J0     costa/borde numérico   costa/océano numérico")
+f = 1.45842e-4*np.sin(np.radians(20))
+for a in (100e3, 200e3, 300e3, 380e3):
+    m = (1.4052e-4**2-f**2)*a*a/(g*150); o, b = numerica(a); print(f"{a/1e3:8.0f}  {m:7.3f} {1/j0(2*np.sqrt(m)):8.2f} {b:16.2f} {o:22.2f}")
+print(f"resonancia en mu·a = {(jn_zeros(0,1)[0]/2)**2:.3f}")
+o, b = numerica(300e3, lat=45., sig=7.2921e-5); print(f"K1 a 45°, 300 km: costa/borde = {b:.3f} (subinercial: no amplifica)")</textarea></div>
+
+<div class="py" data-titulo="Osciladores acoplados: más fricción, más marea"><textarea>def Z1(r1, r2, e, d1, d2): A = 1/(1-r2**2-1j*d2*r2); return 1/((1-r1**2-1j*d1*r1)+e*r2**2*(1-A)), A
+fig, x = plt.subplots(1, 2, figsize=(8.4, 3.2)); d2 = np.logspace(-2, 2, 300)
+for r2 in (.95, 1.02, 1.09):
+    z = abs(Z1(1.05, r2, .0063/r2, .05, d2)[0]); x[0].semilogx(d2, z, label=f"r2 = {r2}"); print(f"r1 = 1,05, r2 = {r2}: |Z1| con plataforma sin apenas fricción {z[0]:.1f}, con d2 = 0,14 {abs(Z1(1.05, r2, .0063/r2, .05, .14)[0]):.1f}, con fricción enorme {z[-1]:.1f}")
+x[0].set_xlabel("fricción de la plataforma δ2"); x[0].set_ylabel("|marea oceánica|"); x[0].legend(fontsize=8)
+r = np.linspace(.7, 1.3, 500); x[1].plot(r, abs(Z1(r, r, 0, .05, .14)[0]), label="sin plataforma"); x[1].plot(r, abs(Z1(r, r, .02, .05, .05)[0]), label="con plataforma"); x[1].legend(fontsize=8); x[1].set_xlabel("frecuencia"); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="La frontera fija se equivoca de signo"><textarea>def golfo(L, H=70., b=100e3, sig=1.4052e-4, r=2e-5):
+    st = sig-1j*r; k = np.sqrt(sig*st/(g*H)); Y = 1j*b*H*(g*k/st)*np.tan(k*L); return Y, 1/np.cos(k*L)          # caudal/nivel en la boca; fondo/boca
+Zo = (1+1.2j)*.09/(np.sqrt(g*70.)*100e3)*0.9                    # impedancia del océano: radiación y masa añadida
+print("largo (km)   fondo del golfo, frontera fija   con océano que responde")
+Ls = np.linspace(200e3, 330e3, 200); fija, real = [], []
+zc = 1+Zo*golfo(270e3)[0]                                        # la marea exterior se elige para tener 1 m en la boca con L = 270 km
+for L in Ls: Y, A = golfo(L); fija.append(abs(A)); real.append(abs(A*zc/(1+Zo*Y)))
+fija, real = np.array(fija), np.array(real)
+for L in (240e3, 270e3, 290e3, 300e3): i = abs(Ls-L).argmin(); print(f"{L/1e3:8.0f} {fija[i]:18.2f} {real[i]:26.2f}")
+print(f"largo resonante: {Ls[fija.argmax()]/1e3:.0f} km con frontera fija y {Ls[real.argmax()]/1e3:.0f} km con el océano acoplado")
+plt.figure(figsize=(6.5, 3)); plt.plot(Ls/1e3, fija, label="elevación fija en la boca"); plt.plot(Ls/1e3, real, label="océano que responde"); plt.axvline(270, color="k", lw=.6); plt.xlabel("largo del golfo (km)"); plt.ylabel("amplitud en el fondo (m)"); plt.legend(); plt.tight_layout(); plt.show()</textarea></div>
+
+<ul><li><strong>Fundy.</strong> El cálculo reproduce el período y el \(Q\) de Garrett. Con un solo \(Q\), la razón predicha para M2 es 1,17 y la observada, 1,33: es la discrepancia que él atribuye a la fricción.</li><li><strong>Plataforma.</strong> La función de Bessel coincide con el cálculo numérico. Con 300 km de ancho y 150 m en el borde, la marea semidiurna se multiplica por cinco. La diurna a 45° disminuye un 26 %.</li><li><strong>Osciladores.</strong> Con \(r_2\) = 0,95, aumentar la fricción de la plataforma sube la marea oceánica de 6 a 9. Con 1,09 la baja.</li><li><strong>Frontera.</strong> Alargar el golfo de 270 a 290 km aumenta la marea un 40 % si se fija la elevación en la boca, y la disminuye un 14 % si el océano responde. No es un error de precisión, sino de signo.</li></ul>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿Por qué la marea diurna casi nunca se amplifica en plataformas lisas de latitudes medias?</div>
+<button data-fb="La fricción no es la causa.">Porque su período es largo y la fricción la frena</button>
+<button data-ok data-fb="Correcto: \(\sigma^2-f^2\lt0\).">Porque es subinercial y no puede cruzar la plataforma como onda</button>
+<button data-fb="Tampoco se amplifica en las anchas.">Porque la plataforma es estrecha</button>
+</div>
+
+<div class="quiz"><div class="q">En la bahía de Fundy, N2 se amplifica más que S2. ¿Qué dice eso?</div>
+<button data-ok data-fb="Correcto.">Que el período propio está más cerca de 12,66 h que de 12 h</button>
+<button data-fb="Haría falta la fase para saberlo.">Que la fricción es pequeña</button>
+<button data-fb="No: es la razón la que aumenta.">Que N2 es mayor que M2</button>
+</div>
+
+<div class="quiz"><div class="q">Un modelo regional fija en su frontera la marea observada y estudia una barrera. ¿Cuál es el riesgo?</div>
+<button data-fb="No es un problema de resolución.">Ninguno si la malla es fina</button>
+<button data-ok data-fb="Correcto.">Que la barrera cambie la marea de la frontera, y el modelo no lo vea</button>
+<button data-fb="La fricción la acota.">Que la energía crezca sin límite</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Con M2 y S2</span>
+<p>Repite la estimación de Fundy usando M2 en lugar de N2. ¿Qué obtienes?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(\lambda\to\mu\) = 1,33, \(\theta\to\varphi\) = 8,1° y \(\omega_N\to\omega_M\), sale un período de 13,5 h y un \(Q\) de 9,3, el doble. La diferencia con el otro par muestra la incertidumbre del método y el efecto de la fricción cuadrática, que amortigua menos a M2.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Latitud crítica de la plataforma</span>
+<p>Con 300 km de ancho y 150 m en el borde, ¿a qué latitud deja de amplificarse M2?</p>
+<details><summary>Ver solución</summary>
+<p>\(\mu=0\) en \(\sigma=f\): 74,5°. Por debajo, la amplificación crece al acercarse al ecuador. Con ese ancho \(\mu a\) vale 1,21 en el ecuador: cerca de la resonancia, pero sin alcanzarla.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Impedancia real pura</span>
+<p>Pon la parte imaginaria de \(Z_o\) en cero. ¿Se mueve la resonancia?</p>
+<details><summary>Ver solución</summary>
+<p>No de forma apreciable: solo se ensancha y baja. La radiación amortigua. Es la masa de agua frente a la boca la que alarga el golfo efectivo y desplaza el período.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Escalón en vez de talud</span>
+<p>Una plataforma plana de profundidad \(h\) y ancho \(a\) termina en un océano de profundidad \(H\gg h\). Llega una onda normal a la costa. Sin rotación, halla la amplitud en la costa.</p>
+<details><summary>Ver solución</summary>
+<p>Plataforma: \(\zeta=A\cos k_1x\). Océano: \(\zeta=e^{ik_2(x-a)}+Re^{-ik_2(x-a)}\). Continuidad de nivel y transporte: \(A\cos k_1a=1+R\) y \(iA\operatorname{sen}k_1a\,\sqrt{h/H}=-(1-R)\) salvo convenio de signo. Se suma: \(|A|=2/\sqrt{\cos^2k_1a+\frac hH\operatorname{sen}^2k_1a}\). En resonancia, \(2\sqrt{H/h}\) en vez de infinito: la radiación limita la amplitud. Con \(h/H=1/25\), 10; lejos de la resonancia, 2.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Q de radiación</span>
+<p>Usa el problema 1 para hallar el \(Q\) del modo de cuarto de onda por radiación.</p>
+<details><summary>Ver solución</summary>
+<p>Cerca de \(k_1a=\pi/2\), \(\cos k_1a\simeq-\frac\pi2\frac{\sigma-\sigma_0}{\sigma_0}\). La amplitud cae a \(1/\sqrt2\) cuando \(\frac\pi2\frac{\delta\sigma}{\sigma_0}=\sqrt{h/H}\). Como \(\delta\sigma/\sigma_0=1/2Q\), \(Q_R=\frac\pi4\sqrt{H/h}\). Con \(H/h=25\), 3,9. Un cambio brusco de profundidad en el borde aumenta \(Q\), como señala Garrett (1972, p. 443) para la boca de Fundy.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Máxima influencia de la plataforma</span>
+<p>En el modelo de osciladores, halla la fricción \(\delta_2\) que hace máxima la energía extraída por la plataforma si \(r_2\ne1\).</p>
+<details><summary>Ver solución</summary>
+<p>La plataforma quita energía por la parte imaginaria de \(-\varepsilon r_2^2\mathcal A\), \(\varepsilon r_2^2\frac{\delta_2r_2}{(1-r_2^2)^2+\delta_2^2r_2^2}\). Es máxima en \(\delta_2r_2=|1-r_2^2|\), con valor \(\varepsilon r_2^2/2|1-r_2^2|\). Con más o con menos fricción se disipa menos. La disipación de una plataforma no crece sin límite con su rugosidad.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>Un modo o varios.</strong> El ajuste con un solo modo funciona en Fundy, pero no en plataformas anchas y abiertas, donde se superponen varios.</li><li><strong>Cuánto influyen las plataformas en el océano global.</strong> Los modelos simples y los numéricos coinciden en lo cualitativo (Arbic et al., 2009; Arbic y Garrett, 2010). La magnitud depende de la fricción y de la proximidad a la resonancia, que no se conocen bien.</li><li><strong>Mareas diurnas sobre topografía irregular.</strong> Las ondas atrapadas dependen de detalles de la batimetría y de la corriente media.</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Clarke, A. J., &amp; Battisti, D. S. (1981). The effect of continental shelves on tides. <em>Deep Sea Research Part A. Oceanographic Research Papers</em>, 28(7), 665-682. <a href="https://doi.org/10.1016/0198-0149%2881%2990128-x">https://doi.org/10.1016/0198-0149%2881%2990128-x</a> Secciones 2 y 3, figuras 2 y 3.</li>
+<li>Garrett, C. (1972). Tidal Resonance in the Bay of Fundy and Gulf of Maine. <em>Nature</em>, 238(5365), 441-443. <a href="https://doi.org/10.1038/238441a0">https://doi.org/10.1038/238441a0</a> Tablas 1 y 2 y ecuaciones 1 a 10.</li>
+<li>Garrett, C., &amp; Greenberg, D. (1977). Predicting Changes in Tidal Regime: The Open Boundary Problem. <em>Journal of Physical Oceanography</em>, 7(2), 171-181. <a href="https://doi.org/10.1175/1520-0485%281977%29007%3C0171:PCITRT%3E2.0.CO;2">https://doi.org/10.1175/1520-0485%281977%29007%3C0171:PCITRT%3E2.0.CO;2</a></li>
+<li>Arbic, B. K., Karsten, R. H., &amp; Garrett, C. (2009). On tidal resonance in the global ocean and the back-effect of coastal tides upon open-ocean tides. <em>Atmosphere-Ocean</em>, 47(4), 239-266. <a href="https://doi.org/10.3137/oc311.2009">https://doi.org/10.3137/oc311.2009</a></li>
+<li>Arbic, B. K., &amp; Garrett, C. (2010). A coupled oscillator model of shelf and ocean tides. <em>Continental Shelf Research</em>, 30(6), 564-574. <a href="https://doi.org/10.1016/j.csr.2009.07.008">https://doi.org/10.1016/j.csr.2009.07.008</a> Ecuaciones 1 a 22 y figura 4.</li>
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a> Recuadro 5.1, p. 122.</li>
+</ul>
+
+<div class="pie-mod"><a href="m11-anfidromos.html">← Canales, golfos y anfidromos</a><a href="m13-friccion.html">Fricción y corrientes de marea →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["a", "h", "c"];
+const calc = (v) => {
+const s=v.c==2?1.4052e-4:7.2921e-5,x=[],y=[];
+const J=z=>{let t=1,q=1;for(let n=1;n<40;n++){t*=-z/(n*n);q+=t;}return q;};let m=0;
+for(let p=0;p<=80;p+=0.5){const f=1.45842e-4*Math.sin(p*Math.PI/180),nu=(s*s-f*f)*(v.a*1e3)**2/(9.81*v.h),A=1/J(nu);x.push(p);y.push(Math.max(-15,Math.min(15,A)));if(p==20)m=nu;}
+return {s:[{x,y}],o:{xlab:'latitud (°)',ylab:'costa / borde de la plataforma',ylim:[-6,10]},t:`a 20° de latitud: μa = ${m.toFixed(2)} (resonancia en 1,45)`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

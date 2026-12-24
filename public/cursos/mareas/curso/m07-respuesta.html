@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · Método de respuesta y espectroscopía de mareas · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script src="assets/datos/uhslc_tumaco_horario.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">07 · Método de respuesta y espectroscopía de mareas</div>
+<ol>
+<li><a href="#sistema">El océano como sistema lineal</a></li>
+<li><a href="#ortomareas">Ortomareas</a></li>
+<li><a href="#edad">Edad de la marea y factor Q</a></li>
+<li><a href="#entradas">Entradas múltiples: radiación y no linealidad</a></li>
+<li><a href="#espectro">Líneas, cúspides y continuo</a></li>
+<li><a href="#codigo">Respuesta y armónicos con los mismos datos</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 07</span><h1 id="intro">Método de respuesta y espectroscopía de mareas</h1></div>
+<p class="lead">El análisis armónico trata cada constituyente como si no supiera nada de sus vecinas. Pero <strong class="c">el océano responde casi igual a dos frecuencias casi iguales</strong>. Munk y Cartwright (1966) convirtieron esa idea en un método con pocos parámetros, que además separa lo gravitacional de lo radiacional y permite leer la marea como una espectroscopía de la cuenca.</p>
+
+<h2 id="sistema">El océano como sistema lineal</h2>
+
+<p>Sea \(\bar\eta(t)\) la marea de equilibrio de una especie en el lugar y \(\zeta(t)\) la observada. Se supone que el océano es:</p>
+
+<ul><li><strong>lineal</strong>: la respuesta a la suma es la suma de las respuestas;</li><li><strong>invariante en el tiempo</strong>: retrasar la fuerza retrasa igual la respuesta.</li></ul>
+
+<h3>Deducción 1: de la invariancia a la admitancia</h3>
+
+<p>Un sistema lineal e invariante es una convolución. Si \(\bar\eta=\operatorname{Re}[c(t)]\), con \(c\) compleja,</p>
+
+$$\zeta(t)=\operatorname{Re}\int_{-\infty}^{\infty}w^*(\tau)\,c(t-\tau)\,d\tau .$$
+
+<p>Una entrada \(c=e^{i\sigma t}\) da \(\zeta=\operatorname{Re}[\mathcal A(\sigma)e^{i\sigma t}]\), con</p>
+
+$$\boxed{\;\mathcal A(\sigma)=\int w^*(\tau)\,e^{-i\sigma\tau}\,d\tau=|\mathcal A|\,e^{-i\theta(\sigma)}\;}$$
+
+<p>La <strong>admitancia</strong> \(\mathcal A\) es la transformada de Fourier de los pesos. Las exponenciales son las funciones propias de todo sistema invariante: por eso la marea contiene solo las frecuencias de la fuerza. La relación con las constantes armónicas es \(\mathcal A(\sigma_k)=H_ke^{-iG_k}/\bar\eta_k\).</p>
+
+<h3>Deducción 2: por qué bastan cinco pesos</h3>
+
+<p>Munk y Cartwright usan retardos discretos, \(\tau=s\,\Delta\tau\) con \(s=-S,\dots,S\):</p>
+
+$$\zeta(t)=\operatorname{Re}\sum_{s=-S}^{S}w_s^*\,c(t-s\Delta\tau),\qquad\mathcal A(\sigma)=\sum_sw_s^*e^{-is\sigma\Delta\tau}.$$
+
+<p>Con \(\Delta\tau\) = 2 días, \(\mathcal A\) es un polinomio trigonométrico de período \(1/\Delta\tau\) = 0,5 ciclos por día. Cada especie ocupa unos 0,2 a 0,3 ciclos por día, menos que ese período. Con \(S\) = 2 hay cinco coeficientes complejos: \(\mathcal A\) puede doblarse hasta dos veces por banda, no más. <strong>La elección de \(\Delta\tau\) y \(S\) es una hipótesis sobre la suavidad</strong> de la respuesta. Munk y Cartwright la llamaron el credo de la suavidad. Pugh y Woodworth (2014, ec. 4.10) dan \(S\) = 2 y \(\tau\) = 2 días como valores satisfactorios.</p>
+
+<p>Los pesos de retardo negativo usan el futuro de la fuerza. No violan la causalidad, porque la fuerza es predecible: solo dan flexibilidad a \(\mathcal A\).</p>
+
+<p><strong>Comparación de parámetros.</strong> Una especie con cinco pesos tiene 10 números reales. El método armónico necesita dos por constituyente: 22 para once líneas semidiurnas. Además, el método de respuesta no requiere correcciones nodales, porque la fuerza se calcula con las posiciones de la Luna y el Sol en cada instante.</p>
+
+<h2 id="ortomareas">Ortomareas</h2>
+
+<p>Los valores \(c(t-s\Delta\tau)\) están muy correlacionados entre sí, y los pesos \(w_s\) salen con errores grandes y correlacionados. Groves y Reynolds (1975) los reemplazan por combinaciones ortogonales.</p>
+
+<h3>Deducción 3</h3>
+
+<p>Sea \(\mathbf x(t)\) el vector de las entradas reales, con matriz de covarianza \(\mathbf\Gamma=\langle\mathbf x\mathbf x^T\rangle\) calculada en un tiempo largo. Con la factorización \(\mathbf\Gamma=\mathbf L\mathbf L^T\), las funciones</p>
+
+$$\boxed{\;\mathbf P(t)=\mathbf L^{-1}\mathbf x(t)\;}\qquad\Rightarrow\qquad\langle\mathbf P\mathbf P^T\rangle=\mathbf L^{-1}\mathbf{LL}^T\mathbf L^{-T}=\mathbf I .$$
+
+<p>Al ajustar \(\zeta=\sum_jv_jP_j\), los coeficientes son independientes y cada uno explica una varianza \(v_j^2/2\) o \(v_j^2\), según la normalización. El espacio generado es el mismo, y la predicción no cambia. Cambia la estabilidad: se puede cortar la serie sin recalcular lo anterior. Por eso las ortomareas se usaron en los primeros modelos de marea con altimetría satelital (módulo 21).</p>
+
+<h2 id="edad">Edad de la marea y factor Q</h2>
+
+<p>Las sicigias llegan uno o dos días después de la luna nueva o llena. Plinio ya lo notó. El módulo 06 dedujo la edad con M2 y S2. En el límite continuo es la derivada de la fase:</p>
+
+$$\boxed{\;\text{edad}=\frac{d\theta}{d\sigma}\;}$$
+
+<p>Es el <strong>retardo de grupo</strong> del océano: el tiempo que tarda la envolvente en pasar por el sistema.</p>
+
+<h3>Deducción 4: la edad acota la fricción</h3>
+
+<p>Garrett y Munk (1971) escriben la respuesta como suma de modos normales amortiguados. Con un solo modo de frecuencia \(\sigma_0\),</p>
+
+$$\mathcal A=\frac{C}{\sigma_0-\sigma+\frac i2\sigma_0/Q},\qquad\tan\theta=\frac{\sigma_0/2Q}{\sigma_0-\sigma}.$$
+
+<p>Se deriva:</p>
+
+$$\frac{d\theta}{d\sigma}=\frac{\sigma_0/2Q}{(\sigma_0-\sigma)^2+(\sigma_0/2Q)^2}\ \le\ \frac{2Q}{\sigma_0}\quad\Rightarrow\quad\boxed{\;Q\ge\tfrac12\,\sigma_0\,\frac{d\theta}{d\sigma}\;}$$
+
+<p>La edad es positiva, y la máxima posible es el tiempo de amortiguamiento de la energía por dos. Con diferencias de fase de 85° entre S2 y M2, Garrett y Munk obtuvieron \(Q\gt22\), y 28 con la corrección por diferencia finita. Adoptaron \(Q\gtrsim25\) (p. 499).</p>
+
+<p><strong>Cautela.</strong> Con varios modos, la derivada puede ser negativa o mayor que la máxima de cada uno (Garrett y Munk, 1971, figs. 2 a 5). La cota es estadística. Estimaciones por energía dan para el océano global valores del mismo orden, y el módulo 14 vuelve sobre esa cifra. Hart-Davis et al. (2026) publican mapas de la edad de las mareas semidiurna y diurna con miles de mareógrafos.</p>
+
+<div class="demo" id="d1"><div class="t">Uno o dos modos: amplitud, fase y edad</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>factor Q <input type="range" id="d1-Q" min="5" max="60" step="1" value="25"> <span id="d1-Q-v"></span></label>
+<label>separación de los modos (% de la frecuencia) <input type="range" id="d1-d" min="0" max="10" step="0.5" value="4"> <span id="d1-d-v"></span></label>
+<label>fase relativa del segundo modo (°) <input type="range" id="d1-f" min="0" max="360" step="15" value="180"> <span id="d1-f-v"></span></label>
+<label>amplitud relativa del segundo modo <input type="range" id="d1-b" min="0" max="1" step="0.1" value="0"> <span id="d1-b-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="entradas">Entradas múltiples: radiación y no linealidad</h2>
+
+<p>El método admite más de una fuerza. Se añaden:</p>
+
+<ul><li>el <strong>potencial radiacional</strong> de Munk y Cartwright, proporcional a la altura del Sol durante el día, para S1, S2 y el ciclo anual;</li><li><strong>productos</strong> de la marea consigo misma, \(\zeta^2\) o \(\zeta^3\), para las constituyentes de aguas someras (Pugh y Woodworth, 2014, tabla 4.7).</li></ul>
+
+<p>Así se escribe una serie de Volterra, con un núcleo por cada orden. RTide sigue este camino con pesos aprendidos de los datos. Para corrientes acopla las dos componentes de la velocidad, y mejora las estimaciones con series cortas y ruidosas (Monahan et al., 2025).</p>
+
+<h2 id="espectro">Líneas, cúspides y continuo</h2>
+
+<p>Una marea perfecta sería un conjunto de líneas. El espectro observado tiene tres partes:</p>
+
+<p>1. <strong>Líneas</strong>, en las frecuencias astronómicas.
+2. <strong>Continuo</strong>, el ruido meteorológico y oceánico.
+3. <strong>Cúspides</strong>: energía acumulada alrededor de las líneas.</p>
+
+<h3>Deducción 5: de dónde salen las cúspides</h3>
+
+<p>Si la amplitud compleja cambia despacio, \(\zeta=\operatorname{Re}\{[Z+z(t)]e^{i\sigma t}\}\), con \(z\) aleatoria, estacionaria y de media cero. La autocovarianza de \(ze^{i\sigma t}\) es \(R_z(\tau)e^{i\sigma\tau}\), y su espectro es el de \(z\) trasladado:</p>
+
+$$\boxed{\;S_\zeta(f)=\tfrac14S_z(f-f_\sigma)\ \text{(alrededor de la línea)}\;}$$
+
+<p>La cúspide es el espectro de baja frecuencia de la modulación, copiado sobre cada línea. Su anchura mide la rapidez de los cambios y su área, la <strong>varianza incoherente</strong>. Las causas pueden ser mareas internas que se propagan por un océano variable (módulo 19), interacción con marejadas, o errores de reloj. El análisis armónico solo ve \(Z\).</p>
+
+<h2 id="codigo">Respuesta y armónicos con los mismos datos</h2>
+
+<div class="py" data-titulo="La fuerza, calculada con la Luna y el Sol"><textarea>import base64
+import numpy as np
+import matplotlib.pyplot as plt
+from js import UHSLC_TUMACO as U                               # estación UHSLC 303, datos horarios
+
+vv = np.frombuffer(base64.b64decode(U.b64), dtype="&lt;i2")
+nivel = np.where(vv == U.faltante, np.nan, vv*U.escala)        # cm
+fecha = np.datetime64("1951-11-01T05:00") + np.arange(nivel.size).astype("timedelta64[h]")
+dj = (fecha - np.datetime64("2000-01-01T12:00"))/np.timedelta64(24, "h")
+anio = fecha.astype("datetime64[Y]").astype(int) + 1970
+rad, sen, cos = np.radians, np.sin, np.cos
+LON = rad(-78.73)
+
+def luna_sol(d):
+    """Posiciones de baja precisión: términos principales de la longitud, latitud y paralaje de la Luna."""
+    T = d/36525
+    L, D = rad(218.3165+481267.8813*T), rad(297.8502+445267.1115*T)
+    M, Mp, F = rad(357.5291+35999.0503*T), rad(134.9634+477198.8676*T), rad(93.2721+483202.0175*T)
+    lo = L + rad(6.289*sen(Mp)+1.274*sen(2*D-Mp)+.658*sen(2*D)+.214*sen(2*Mp)-.185*sen(M)-.114*sen(2*F)+.059*sen(2*D-2*Mp)+.057*sen(2*D-M-Mp)+.053*sen(2*D+Mp))
+    be = rad(5.128*sen(F)+.281*sen(Mp+F)+.278*sen(Mp-F)+.173*sen(2*D-F)+.055*sen(2*D-Mp+F)+.046*sen(2*D-Mp-F))
+    px = 1 + (.05450*cos(Mp)+.01002*cos(2*D-Mp)+.00825*cos(2*D)+.00297*cos(2*Mp))      # a/r
+    Ls = rad(280.4665+36000.7698*T); ls = Ls + rad(1.9146*sen(M)+.02*sen(2*M)); ps = 1 + .01671*cos(M) + .00028*cos(2*M)
+    eps = rad(23.4393); ts = rad(280.4606+360.9856474*d) + LON                             # hora sidérea local
+    r = []
+    for lam, b, p, H in ((lo, be, px, .35785), (ls, 0*ls, ps, .16429)):                    # H: módulo 02 (m)
+        sd = sen(b)*cos(eps)+cos(b)*sen(eps)*sen(lam); al = np.arctan2(sen(lam)*cos(eps)-np.tan(b)*sen(eps), cos(lam))
+        r.append((np.arcsin(sd), ts-al, p, H))
+    return r
+def entrada(d, m):
+    """Marea de equilibrio compleja de la especie m, en unidades de amplitud en la latitud de máximo (cm)."""
+    c = 0
+    for de, ha, p, H in luna_sol(d):
+        c = c + 100*.75*H*p**3*{1: np.sin(2*de), 2: np.cos(de)**2}[m]*np.exp(1j*m*ha)
+    return c
+m = (anio == 1996); c2 = entrada(dj[m], 2); c1 = entrada(dj[m], 1)
+print(f"amplitud compleja semidiurna: media {np.abs(c2).mean():.1f} cm, de {np.abs(c2).min():.1f} a {np.abs(c2).max():.1f} cm")
+z = lambda c, s: 2*np.mean(c.real*np.exp(-1j*np.radians(s)*np.arange(c.size)))
+print(f"línea M2 de la entrada {abs(z(c2, 28.9841042)):.1f} cm, S2 {abs(z(c2, 30.0)):.1f}, N2 {abs(z(c2, 28.4397295)):.1f}")</textarea></div>
+
+<div class="py" data-titulo="Ajuste con pesos de respuesta y ortomareas"><textarea>def entradas(d, S=2, dt=2.0):
+    X = [np.cos(2*np.pi*d/365.24), np.sin(2*np.pi*d/365.24), np.cos(4*np.pi*d/365.24), np.sin(4*np.pi*d/365.24), np.ones_like(d)]
+    for esp in (1, 2):
+        for s in range(-S, S+1):
+            c = entrada(d - s*dt, esp); X += [c.real, c.imag]
+    h = 2*np.pi*(d % 1)
+    X += [np.cos(h), np.sin(h), np.cos(2*h), np.sin(2*h)]      # parte solar pura: S1 y S2 radiacionales
+    return np.column_stack(X)
+aj = (anio == 1996) &amp; np.isfinite(nivel)
+XA = entradas(dj[aj]); w, *_ = np.linalg.lstsq(XA, nivel[aj], rcond=None); r = nivel[aj]-XA@w
+print(f"respuesta: {XA.shape[1]} parámetros; residuo de 1996 {r.std():.2f} cm")
+
+# ortomareas de la especie 2: factor de Cholesky de la covarianza de las entradas
+s2 = slice(5+10, 5+20); G = XA[:, s2]; Gam = G.T@G/len(G); Lc = np.linalg.cholesky(Gam); P = np.linalg.solve(Lc, G.T).T
+print(f"número de condición de las entradas {np.linalg.cond(Gam):.1e}; de las ortomareas {np.linalg.cond(P.T@P/len(P)):.2f}")
+v = Lc.T@w[s2]; print("varianza que aporta cada ortomarea (cm²):", np.round(v**2, 1))</textarea></div>
+
+<div class="py" data-titulo="Admitancia: curva suave y puntos armónicos"><textarea>ws = w[s2].reshape(5, 2); wc = ws[:, 0] - 1j*ws[:, 1]           # Re[w* c]:  A = suma de w* exp(-i s sigma dt)
+def adm(sig): return sum(wc[k]*np.exp(-1j*np.radians(sig*24*2.0)*(k-2)) for k in range(5))
+nom = dict(mu2=27.9682084, N2=28.4397295, nu2=28.5125831, M2=28.9841042, L2=29.5284789, S2=30.0, K2=30.0821373)
+t = dj[aj]*24; extra = [15.0410686, 13.9430356, 14.9589314, 13.3986609, 15.0]
+A = np.column_stack([np.ones(t.size)]+[g(np.radians(s*t)) for s in list(nom.values())+extra for g in (np.cos, np.sin)]+[XA[:, k] for k in range(4)])
+def linea(y): b = np.linalg.lstsq(A, y, rcond=None)[0]; return b[1:1+2*len(nom):2]-1j*b[2:2+2*len(nom):2]
+Zo, Ze = linea(nivel[aj]), linea(entrada(dj[aj], 2).real); Ah = Zo/Ze
+print("        armónico |A|  fase      respuesta |A|  fase")
+for k, a in zip(nom, Ah): b = adm(nom[k]); print(f"{k:4s}   {abs(a):8.2f}  {(-np.degrees(np.angle(a)))%360:6.1f}     {abs(b):8.2f}  {(-np.degrees(np.angle(b)))%360:6.1f}")
+f = np.linspace(27.9, 30.2, 200); a = adm(f); th = -np.unwrap(np.angle(a)); ed = np.gradient(th, np.radians(f))/24
+print(f"\nedad (derivada de la fase) a mitad de camino entre M2 y S2: {np.interp(29.49, f, ed):.1f} días; cota de Q: {0.5*np.radians(29.49)*np.interp(29.49, f, ed)*24:.0f}")
+fig, x = plt.subplots(1, 2, figsize=(8, 3))
+x[0].plot(f, abs(a)); x[0].plot(list(nom.values()), abs(Ah), "o"); x[0].set_ylabel("|A|"); x[1].plot(f, np.degrees(th) % 360); x[1].plot(list(nom.values()), (-np.degrees(np.angle(Ah))) % 360, "o"); x[1].set_ylabel("retraso (°)")
+[q.set_xlabel("frecuencia (°/h)") for q in x]; plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="Predicción fuera de la muestra: los dos métodos"><textarea>nombres = dict(nom, K1=15.0410686, O1=13.9430356, P1=14.9589314, Q1=13.3986609, S1=15.0)
+def con_nodal(d):
+    """Armónico con el mismo número aproximado de parámetros; corrección nodal de M2, N2, O1, K1 y K2."""
+    N = np.radians(125.0446-1934.1363*d/36525); cm = 1-.0373*np.exp(1j*N)
+    q = {"M2": cm, "N2": cm, "nu2": cm, "mu2": cm, "O1": 1+.189*np.exp(1j*N), "Q1": 1+.189*np.exp(1j*N),
+         "K1": 1+.116*np.cos(N)-.155j*np.sin(N), "K2": 1+.286*np.cos(N)-.31j*np.sin(N)}
+    X = [np.cos(2*np.pi*d/365.24), np.sin(2*np.pi*d/365.24), np.cos(4*np.pi*d/365.24), np.sin(4*np.pi*d/365.24), np.ones_like(d)]
+    for k, s in nombres.items(): e = q.get(k, 1)*np.exp(1j*np.radians(s*24*d)); X += [e.real, e.imag]
+    return np.column_stack(X)
+def quita_lenta(e): return e - np.convolve(e, np.ones(25)/25, "same")
+XH = con_nodal(dj[aj]); wh = np.linalg.lstsq(XH, nivel[aj], rcond=None)[0]
+for n_dias in (366, 60, 30):
+    k = np.where(aj)[0][:n_dias*24]; idx = slice(0, k.size); col_R = np.arange(XA.shape[1]); col_H = np.arange(XH.shape[1])
+    if n_dias &lt; 200: col_R = np.r_[4, 5:25]; col_H = np.r_[4:XH.shape[1]]                # sin ciclo anual ni parte solar extra
+    wr = np.linalg.lstsq(XA[idx][:, col_R], nivel[aj][idx], rcond=1e-10)[0]; wh = np.linalg.lstsq(XH[idx][:, col_H], nivel[aj][idx], rcond=1e-10)[0]
+    s = f"ajuste con {n_dias:3d} días ({col_R.size} y {col_H.size} parámetros): "
+    for a_ in (1995, 1998):
+        mp = (anio == a_) &amp; np.isfinite(nivel); y = nivel[mp]
+        s += f" {a_}: respuesta {quita_lenta(y-entradas(dj[mp])[:, col_R]@wr).std():.1f}, armónico {quita_lenta(y-con_nodal(dj[mp])[:, col_H]@wh).std():.1f} cm;"
+    print(s)</textarea></div>
+
+<p>Tres resultados merecen atención:</p>
+
+<ul><li><strong>Los dos métodos coinciden donde hay señal.</strong> Las admitancias de M2 y N2 son iguales. En L2 difieren: la curva suave no puede reproducir su valor armónico. Pugh y Woodworth (2014, p. 80) citan L2 y μ2 entre las constituyentes que se apartan de la curva, y μ2 también se separa aquí en la fase.</li><li><strong>Con pocos datos gana el método de respuesta.</strong> Con un mes de serie predice otros años casi igual de bien que con un año. El armónico de esta prueba fracasa, porque intenta separar constituyentes que un mes no distingue. Con inferencia (módulo 06) mejoraría mucho: el método de respuesta es una inferencia automática, basada en la suavidad y no en razones supuestas.</li><li><strong>La edad</strong> entre M2 y S2 es de unos dos días y da la cota \(Q\ge12\) en Tumaco, menos exigente que la de Garrett y Munk.</li></ul>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿Qué hipótesis añade el método de respuesta al armónico?</div>
+<button data-fb="Ninguno de los dos lo supone.">Que no hay ruido</button>
+<button data-ok data-fb="Correcto. Con ella reduce el número de parámetros.">Que la admitancia es suave dentro de cada banda</button>
+<button data-fb="No se necesita; basta linealidad.">Que el océano no tiene fricción</button>
+</div>
+
+<div class="quiz"><div class="q">Un puerto tiene una edad de la marea negativa. ¿Viola eso la causalidad?</div>
+<button data-fb="La edad es la derivada de la fase, no un retraso de señal.">Sí, la marea no puede adelantarse a la Luna</button>
+<button data-ok data-fb="Correcto (Garrett y Munk, 1971).">No: puede ocurrir por interferencia de varios modos</button>
+<button data-fb="Puede haberlo, pero no se deduce de ahí.">Sí, y revela un error de datos</button>
+</div>
+
+<div class="quiz"><div class="q">Una serie tiene cúspides alrededor de M2. ¿Qué significa?</div>
+<button data-fb="Esas son líneas, no un continuo.">Que faltan constituyentes astronómicas</button>
+<button data-ok data-fb="Correcto: la cúspide es el espectro de la modulación.">Que la amplitud o la fase de M2 cambian de modo irregular</button>
+<button data-fb="El blanco no se acumula en ningún lugar.">Que el ruido es blanco</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · El credo de la suavidad</span>
+<p>Repite el ajuste con \(S\) = 1, 3 y 5. ¿Cómo cambian el residuo del ajuste y el error de predicción?</p>
+<details><summary>Ver solución</summary>
+<p>El residuo de 1996 baja siempre, porque hay más parámetros: 9,99, 9,89 y 9,84 cm. El error de predicción también, pero muy poco: en 1998, 10,34, 10,20 y 10,15 cm. Casi toda la mejora está entre \(S\) = 1 y 2. Añadir retardos no aporta física nueva: la admitancia es suave y pocos pesos la describen.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Sin la parte solar</span>
+<p>Quita las columnas S1 y S2 solares. ¿Qué le pasa a la admitancia cerca de 30° por hora?</p>
+<details><summary>Ver solución</summary>
+<p>El residuo apenas sube, de 9,90 a 9,96 cm, pero la curva debe pasar a la vez por M2, K2 y S2. Sigue a S2, la mayor, y falla en K2: su fase sale 147° frente a los 137° del análisis armónico. Con la entrada solar, la curva da 140° en K2 y deja de imitar a S2. <strong>Un residuo casi igual puede esconder una admitancia equivocada.</strong></p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Una cúspide sintética</span>
+<p>Genera M2 con una amplitud compleja \(1+z(t)\), donde \(z\) es un ruido de memoria de 20 días y desviación 0,1. Calcula el espectro y la varianza incoherente.</p>
+<details><summary>Ver solución</summary>
+<p>La cúspide tiene forma lorentziana, con anchura \(1/(2\pi\cdot20)\) = 0,008 ciclos por día a cada lado. La varianza incoherente relativa es \(\langle|z|^2\rangle\). Un análisis armónico de un año deja ese residuo sin explicar.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · La cota con diferencia finita</span>
+<p>Garrett y Munk tienen \(\delta\theta\) = 1,5 rad entre M2 y S2, separadas \(\delta\sigma=0{,}034\,\sigma_0\). Demuestra que la cota exacta para un modo es \(Q\ge\tan(\delta\theta/2)\,\sigma_0/\delta\sigma\) y evalúala.</p>
+<details><summary>Ver solución</summary>
+<p>La fase de un modo es \(\theta=\frac\pi2+\arctan[2Q(\sigma-\sigma_0)/\sigma_0]\). La diferencia es máxima si las dos frecuencias son simétricas respecto de \(\sigma_0\): \(\delta\theta_{\max}=2\arctan(Q\,\delta\sigma/\sigma_0)\). Entonces \(Q\ge\tan(0{,}75)/0{,}034=0{,}932/0{,}034=27{,}4\). La cota diferencial da \(\frac12\cdot1{,}5/0{,}034=22\). Coinciden con sus valores 28 y 22.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Dos entradas</span>
+<p>Con \(\zeta=\mathcal A\bar\eta+\mathcal Bq\), halla cuándo se pueden separar \(\mathcal A\) y \(\mathcal B\) en una frecuencia si \(q\) es solar.</p>
+<details><summary>Ver solución</summary>
+<p>En una sola línea no se pueden separar: hay una ecuación y dos incógnitas. Hace falta que \(\mathcal A\) sea suave y esté determinada por líneas sin \(q\). O bien, usar la modulación anual de \(q\), que produce líneas T2 y R2 en proporciones distintas de las gravitacionales.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Periodicidad de la admitancia</span>
+<p>Con \(\Delta\tau\) = 2 días, ¿qué frecuencias tienen la misma admitancia que M2? ¿Importa?</p>
+<details><summary>Ver solución</summary>
+<p>Las separadas \(0{,}5n\) ciclos por día: 1,43, 2,43… No hay constituyentes de marea ahí, y cada especie se ajusta aparte, con su propia entrada. Con \(\Delta\tau\) = 5 días el período sería 0,2, y N2 (1,896) y K2 (2,005), separadas 0,11, seguirían siendo distintas, pero la curva tendría demasiada libertad entre ellas.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>Un modelo físico de las admitancias costeras.</strong> La curva ajustada describe la respuesta de un puerto, pero no la explica en términos de modos del océano. El módulo 12 muestra la dificultad.</li><li><strong>Las cúspides en las constantes de referencia.</strong> No hay un modo único de repartir su energía entre marea y ruido, y eso cambia los errores estimados.</li><li><strong>Métodos aprendidos de los datos.</strong> Predicen bien con pocos datos, pero su comportamiento fuera del intervalo de entrenamiento todavía se está evaluando (Monahan et al., 2025).</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Munk, W. H., &amp; Cartwright, D. E. (1966). Tidal spectroscopy and prediction. <em>Philosophical Transactions of the Royal Society of London. Series A, Mathematical and Physical Sciences</em>, 259(1105), 533-581. <a href="https://doi.org/10.1098/rsta.1966.0024">https://doi.org/10.1098/rsta.1966.0024</a></li>
+<li>Groves, G. W., &amp; Reynolds, R. W. (1975). An orthogonalized convolution method of tide prediction. <em>Journal of Geophysical Research</em>, 80(30), 4131-4138. <a href="https://doi.org/10.1029/JC080i030p04131">https://doi.org/10.1029/JC080i030p04131</a></li>
+<li>Garrett, C. J. R., &amp; Munk, W. H. (1971). The age of the tide and the “Q” of the oceans. <em>Deep Sea Research and Oceanographic Abstracts</em>, 18(5), 493-503. <a href="https://doi.org/10.1016/0011-7471%2871%2990073-8">https://doi.org/10.1016/0011-7471%2871%2990073-8</a> Ecuaciones 2.1 a 3.4 y pp. 499-501.</li>
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a> Sección 4.3.</li>
+<li>Hart-Davis, M. G., Sulzbach, R., Talke, S. A., Haigh, I. D., Marcos, M., Woodworth, P., et al. (2026). Tide of the Time: Global tidal characteristics observed from in-situ measurements. <em>Ocean Science</em>, 22(3), 1681-1709. <a href="https://doi.org/10.5194/os-22-1681-2026">https://doi.org/10.5194/os-22-1681-2026</a></li>
+<li>Monahan, T., Tang, T., Roberts, S., &amp; Adcock, T. A. A. (2025). Response-Based Prediction of Tidal Currents. <em>Journal of Geophysical Research: Oceans</em>, 130(12), e2025JC022758. <a href="https://doi.org/10.1029/2025JC022758">https://doi.org/10.1029/2025JC022758</a></li>
+<li>Colosi, J. A., &amp; Munk, W. (2006). Tales of the Venerable Honolulu Tide Gauge*. <em>Journal of Physical Oceanography</em>, 36(6), 967-996. <a href="https://doi.org/10.1175/JPO2876.1">https://doi.org/10.1175/JPO2876.1</a></li>
+</ul>
+
+<p>Los datos de Tumaco son del <em>Research Quality Data Set</em> del Centro del Nivel del Mar de la Universidad de Hawái (UHSLC), estación 303, con datos aportados por el IDEAM.</p>
+
+<div class="pie-mod"><a href="m06-analisis-armonico.html">← Análisis armónico y predicción</a><a href="m08-no-estacionarias.html">Mareas no estacionarias →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["Q", "d", "f", "b"];
+const calc = (v) => {
+const x=[],A=[],T=[],z=s=>{const g=(s0,c,ph)=>{const re=s0-s,im=0.5*s0/v.Q,d=re*re+im*im;return [c*(Math.cos(ph)*re+Math.sin(ph)*im)/d,c*(Math.sin(ph)*re-Math.cos(ph)*im)/d];};
+const a=g(1-v.d/200,1,0),b=g(1+v.d/200,v.b,v.f*Math.PI/180);return [a[0]+b[0],a[1]+b[1]];};
+let p=null,m=0;for(let i=0;i<=400;i++){const s=0.85+0.3*i/400,w=z(s),t=-Math.atan2(w[1],w[0]);if(p!==null){let k=t;while(k-p>Math.PI)k-=2*Math.PI;while(k-p<-Math.PI)k+=2*Math.PI;p=k;}else p=t;x.push(s);A.push(Math.hypot(w[0],w[1])/50);T.push(p/Math.PI);}
+const i0=200,e=(T[i0+1]-T[i0-1])*Math.PI/(x[i0+1]-x[i0-1])/(2*Math.PI)*12.42/24;
+return {s:[{x,y:A},{x,y:T,guiones:[5,4]}],o:{xlab:'frecuencia / frecuencia semidiurna',ylab:'amplitud (relativa) · fase/π (trazos)'},t:`edad en el centro de la banda: ${e.toFixed(1)} días · máximo de un solo modo: ${(2*v.Q/(2*Math.PI)*12.42/24).toFixed(1)} días`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

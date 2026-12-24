@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>22 · Cambios de la marea · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script src="assets/datos/uhslc_tumaco_horario.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">22 · Cambios de la marea</div>
+<ol>
+<li><a href="#hechos">Qué se observa</a></li>
+<li><a href="#profundidad">El nivel del mar</a></li>
+<li><a href="#estratificacion">La densidad</a></li>
+<li><a href="#local">Hielo, dragados y rellenos</a></li>
+<li><a href="#deteccion">Cómo detectar una tendencia</a></li>
+<li><a href="#codigo">Sensibilidad, detección y la serie de Tumaco</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 22</span><h1 id="intro">Cambios de la marea</h1></div>
+<p class="lead">El potencial astronómico casi no ha cambiado en un siglo. La marea sí: en muchos puertos M2 crece o disminuye varios centímetros por siglo, y en algunos estuarios se ha duplicado. Este módulo deduce <strong class="c">qué cambia la marea, cuánto y cómo separar una tendencia real del ciclo nodal, el ruido y los errores del mareógrafo</strong>.</p>
+
+<h2 id="hechos">Qué se observa</h2>
+
+<ul><li>De 237 series largas, 125 tienen tendencia significativa en algún constituyente, entre −1,47 y +1,80 mm por año (Hart-Davis et al., 2026).</li><li>En el golfo de Maine, M2 creció de forma casi lineal durante la mayor parte del siglo XX y cayó bruscamente a comienzos de los años ochenta (Ray, 2006). En Saint John, Godin había estimado 12,6 cm por siglo (citado por Ray, 2006).</li><li>En el mar del Norte, el rango cambia entre −2,3 mm por año en el Reino Unido y +7 mm por año en la bahía Alemana (Jänicke et al., 2021).</li><li>En Honolulu, M2 creció cerca de 1 cm en un siglo (Colosi y Munk, 2006).</li><li>S2 es la que muestra las mayores tendencias relativas (Müller et al., 2011). Es también la más afectada por la atmósfera y por los errores de reloj.</li></ul>
+
+<p>No hay un patrón único. Woodworth (2010) encontró poca evidencia de cambios regionales extensos en Europa y el Lejano Oriente, frente a lo observado en Norteamérica.</p>
+
+<p>La tasa astronómica es insignificante a esta escala: la Luna se aleja 3,8 m por siglo, y la marea, proporcional a \(a^{-3}\), baja \(3\cdot10^{-8}\). Los cambios son del océano, de la costa o del instrumento.</p>
+
+<h2 id="profundidad">El nivel del mar</h2>
+
+<h3>Deducción 1: sensibilidad de una cuenca a la profundidad</h3>
+
+<p>Golfo de longitud \(L\) y profundidad \(h\), abierto a un océano con marea \(A_0\), sin fricción (módulo 12). En la cabecera</p>
+
+$$A=\frac{A_0}{\cos\theta},\qquad\theta=\frac{\omega L}{\sqrt{gh}} .$$
+
+<p>Al subir el nivel \(\delta h\), \(\frac{\delta\theta}\theta=-\frac{\delta h}{2h}\) y</p>
+
+$$\boxed{\;\frac{\delta A}A=-\tfrac12\,\theta\tan\theta\;\frac{\delta h}h\;}$$
+
+<ul><li><strong>Golfo corto</strong> (\(\theta\lt\pi/2\)): \(\tan\theta\gt0\). Más profundidad lo aleja de la resonancia. La marea <strong>disminuye</strong>.</li><li><strong>Golfo más largo que un cuarto de onda</strong> (\(\pi/2\lt\theta\lt\pi\)): se acerca. La marea <strong>aumenta</strong>.</li><li>La sensibilidad crece sin límite cerca de la resonancia, hasta que la fricción la detiene.</li></ul>
+
+<p>En el mismo mar puede haber zonas que ganan y zonas que pierden.</p>
+
+<h3>Deducción 2: el efecto por la fricción</h3>
+
+<p>En una zona amortiguada, la fricción lineal \(r=\frac8{3\pi}\frac{C_dU}h\) baja al subir \(h\). La onda decae como \(e^{-\kappa x}\), con \(\kappa\simeq\frac r{2\sqrt{gh}}\) si \(r\ll\omega\):</p>
+
+$$\frac{\delta\kappa}\kappa=-\frac32\frac{\delta h}h,\qquad\frac{\delta A}A=+\frac32\,\kappa x\,\frac{\delta h}h .$$
+
+<p>La marea <strong>aumenta</strong> hacia el interior. Es la causa de los mayores cambios en estuarios.</p>
+
+<h3>¿Basta para explicar lo observado?</h3>
+
+<p>No del todo. Un modelo global con aumento del nivel del mar reproduce el <strong>signo</strong> de la tendencia en 36 de 45 mareógrafos (80 %), pero quedan grandes diferencias en algunos sitios clave (Schindelegger et al., 2018). En el golfo de Maine, el aumento del nivel no explica ni la magnitud ni la ruptura (Ray, 2006).</p>
+
+<p>La costa importa tanto como el nivel. Si el mar avanza sobre tierra, disipa energía en las zonas inundadas. Si hay diques, no. Los modelos con uno u otro supuesto dan patrones distintos (Pickering et al., 2017; Idier et al., 2017).</p>
+
+<h2 id="estratificacion">La densidad</h2>
+
+<h3>Deducción 3: dos vías</h3>
+
+<p><strong>Conversión.</strong> Una parte de la marea superficial pasa a la interna (módulo 18). El arrastre por ondas internas es proporcional a \(N\) en el fondo y aporta una fracción \(\phi\) de la fricción total. Lejos de la resonancia, un cambio de fricción altera sobre todo la fase. Cerca de ella la amplitud es inversa a la fricción, y</p>
+
+$$\frac{\delta A}A\simeq-\phi\,\frac{\delta N}N .$$
+
+<p><strong>Superposición.</strong> El mareógrafo mide la suma de la marea superficial y de la marea interna:</p>
+
+$$Z=Z_s+ae^{i\chi},\qquad\delta|Z|\simeq-a\operatorname{sen}(\chi-\chi_s)\,\delta\chi .$$
+
+<p>El calentamiento cambia \(c_1\) y con ella la fase \(\chi=kL\). <strong>Una marea interna de 1,8 cm puede cambiar M2 en 1 cm sin que cambie ninguna energía.</strong> Es la explicación de Colosi y Munk para Honolulu.</p>
+
+<p>Opel et al. (2024) simulan el fortalecimiento de la estratificación entre 1993 y 2020. Encuentran tendencias de M2 de unos 0,1 mm por año en océano abierto, sobre todo negativas, parecidas a las de la altimetría. En la plataforma noroeste de Australia llegan a −0,5 mm por año, comparables o mayores que el efecto del nivel del mar.</p>
+
+<h2 id="local">Hielo, dragados y rellenos</h2>
+
+<ul><li><strong>Hielo fijo.</strong> La fricción bajo el hielo modula M2 según la estación hasta 0,25 m en costas y bahías del Ártico (Bij de Vaate et al., 2021).</li><li><strong>Plataformas de hielo.</strong> Su colapso cambiaría la forma de las cuencas polares y las mareas de todo el mundo (Wilmes et al., 2017).</li><li><strong>Estuarios.</strong> Talke y Jay (2020) distinguen dos sistemas propensos a amplificar: los someros y muy amortiguados, donde un poco más de profundidad reduce mucho la fricción, y aquellos en que importan la reflexión y la resonancia. Los mayores cambios ocurren tierra adentro.</li><li><strong>Realimentación.</strong> Canalizar y profundizar amplifica la marea, que importa más sedimento fino, que reduce la fricción efectiva y amplifica más (Winterwerp y Wang, 2013). El estuario puede saltar a otro régimen.</li></ul>
+
+<h2 id="deteccion">Cómo detectar una tendencia</h2>
+
+<h3>Deducción 4: el ciclo nodal como trampa</h3>
+
+<p>La amplitud anual de M2 es \(A(t)=A_0[1+\epsilon\cos(\omega_Nt+\phi)]+bt+e(t)\), con \(\epsilon\) = 0,037 y período 18,61 años. Si se ajusta solo una recta a una serie de duración \(T\) y el ciclo está en fase impar respecto al centro, el sesgo es</p>
+
+$$\hat b-b=\frac{12\,\epsilon A_0}{T^3}\int_{-T/2}^{T/2}t\operatorname{sen}(\omega_Nt)\,dt=\frac{12\epsilon A_0}{T^3\omega_N^2}\left[2\operatorname{sen}\frac{\omega_NT}2-\omega_NT\cos\frac{\omega_NT}2\right].$$
+
+<p>Con \(A_0\) = 120 cm y 10 años de datos, el sesgo llega a 1,1 cm por año: decenas de veces una tendencia típica. Con 60 años baja a 0,3 mm por año, todavía comparable. Ajustar el ciclo junto con la recta lo elimina.</p>
+
+<h3>Deducción 5: ruido con memoria</h3>
+
+<p>Si el error anual tiene correlación \(\rho\) entre años (proceso autorregresivo de orden 1), la varianza de la pendiente no es la del ruido blanco. Para series largas:</p>
+
+$$\boxed{\;\sigma_b\simeq\sigma_e\sqrt{\frac{12}{n^3}}\;\sqrt{\frac{1+\rho}{1-\rho}}\;}$$
+
+<p>Con \(\rho\) = 0,5 la incertidumbre real es 1,7 veces la que da un ajuste ordinario. Una prueba al 5 % pasa a rechazar por azar cerca de una de cada cuatro veces.</p>
+
+<h3>Tres controles antes de publicar</h3>
+
+<p>1. <strong>Reloj.</strong> Un retraso de 2 minutos gira la fase de M2 1°, y la de S2 lo mismo. Un cambio de instrumento o un error de zona aparece igual en todas las constantes: su cociente con la velocidad angular es común.
+2. <strong>Escala.</strong> Un error de calibración cambia todas las amplitudes en la misma proporción.
+3. <strong>Comparación</strong> con estaciones vecinas y con las constantes no gravitacionales.</p>
+
+<div class="demo" id="d1"><div class="t">Cuánto cambia la marea de un golfo si sube el nivel</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>longitud (km) <input type="range" id="d1-L" min="50" max="800" step="10" value="300"> <span id="d1-L-v"></span></label>
+<label>profundidad (m) <input type="range" id="d1-h" min="10" max="200" step="2" value="60"> <span id="d1-h-v"></span></label>
+<label>subida del nivel (m) <input type="range" id="d1-d" min="0" max="3" step="0.1" value="1"> <span id="d1-d-v"></span></label>
+<label>fricción r a esa profundidad (10⁻⁵ s⁻¹) <input type="range" id="d1-r" min="0.1" max="10" step="0.1" value="2"> <span id="d1-r-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="codigo">Sensibilidad, detección y la serie de Tumaco</h2>
+
+<div class="py" data-titulo="Golfo con fricción: dónde sube y dónde baja la marea"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+g, w = 9.81, 1.4052e-4
+def cab(L, h, r): k = w/np.sqrt(g*h)*np.sqrt(1-1j*r/w); return 1/abs(np.cos(k*L))
+h, dh = 60., 1.; L = np.linspace(50e3, 900e3, 300); th = w*L/np.sqrt(g*h)
+fig, ax = plt.subplots(figsize=(6.6, 3.2))
+for r in (2e-6, 1.5e-5, 5e-5): ax.plot(L/1e3, 100*np.array([cab(l, h+dh, r*h/(h+dh))/cab(l, h, r)-1 for l in L]), label=f"r = {r:.0e} s⁻¹")
+ax.plot(L/1e3, np.where(abs(np.cos(th)) &gt; .15, -50*th*np.tan(th)*dh/h, np.nan), "k--", label="fórmula sin fricción"); ax.set_ylim(-8, 8); ax.axhline(0, color="grey", lw=.6); ax.set_xlabel("longitud del golfo (km)"); ax.set_ylabel("cambio por metro (%)"); ax.legend(fontsize=8); plt.tight_layout(); plt.show()
+for l in (200e3, 350e3): t = w*l/np.sqrt(g*h); print(f"L = {l/1e3:.0f} km (θ = {t:.2f}): fórmula {-50*t*np.tan(t)*dh/h:+.2f} %, exacto sin fricción {100*(cab(l,h+dh,0)/cab(l,h,0)-1):+.2f} %, con r = 1,5e-5 {100*(cab(l,h+dh,1.5e-5*h/(h+dh))/cab(l,h,1.5e-5)-1):+.2f} %")</textarea></div>
+
+<div class="py" data-titulo="El ciclo nodal y el ruido con memoria"><textarea>wn = 2*np.pi/18.61; eps, A0 = .037, 120.
+def sesgo(T): return 12*eps*A0/T**3/wn**2*(2*np.sin(wn*T/2)-wn*T*np.cos(wn*T/2))
+for T in (10, 19, 40, 60): t = np.arange(-T/2, T/2+.01, .1); print(f"{T:2d} años: sesgo máximo de la tendencia {10*abs(sesgo(T)):.2f} mm/año (ajuste directo {10*abs(np.polyfit(t, eps*A0*np.sin(wn*t), 1)[0]):.2f})")
+rng = np.random.default_rng(1); n, rho, R = 50, .5, 4000; e = rng.normal(size=(R, n)); x = np.zeros((R, n)); x[:, 0] = e[:, 0]/np.sqrt(1-rho**2)
+for i in range(1, n): x[:, i] = rho*x[:, i-1]+e[:, i]
+t = np.arange(n)-(n-1)/2; b = x@t/np.sum(t*t); res = x-x.mean(1, keepdims=True)-b[:, None]*t; so = np.sqrt((res**2).sum(1)/(n-2)/np.sum(t*t)); inf = np.sqrt((1+rho)/(1-rho))
+print(f"ruido con ρ = {rho}: desviación real de la pendiente {b.std():.4f}, teoría {np.sqrt(12/n**3/(1-rho**2))*inf:.4f}, mínimos cuadrados ordinarios {so.mean():.4f}"); print(f"falsas tendencias al 5 %: ordinario {100*np.mean(abs(b/so) &gt; 2.01):.0f} %, corregido {100*np.mean(abs(b/so/inf) &gt; 2.01):.0f} %")</textarea></div>
+
+<p>Los datos de Tumaco son del <em>Research Quality Data Set</em> del University of Hawaii Sea Level Center (UHSLC), estación 303, con datos aportados por el IDEAM.</p>
+
+<div class="py" data-titulo="M2 en Tumaco, año por año"><textarea>import base64
+from js import UHSLC_TUMACO as U
+vv = np.frombuffer(base64.b64decode(U.b64), dtype="&lt;i2"); nivel = np.where(vv == U.faltante, np.nan, vv*U.escala); hrs = np.arange(nivel.size, dtype=float); a0 = 1951+(304+5/24)/365.25
+V = dict(M2=28.9841042, S2=30., N2=28.4397295, K2=30.0821373, K1=15.0410686, O1=13.9430356, P1=14.9589314, Q1=13.3986609, M4=57.9682084, L2=29.5284789, NU2=28.5125831, MU2=27.9682084, Sa=.0410686); om = np.radians(list(V.values())); Y, Z = [], []
+for i in range(0, nivel.size-8766, 8766):
+    y = nivel[i:i+8766]; ok = np.isfinite(y)
+    if ok.sum() &lt; 6500: continue
+    t = hrs[i:i+8766][ok]; A = np.hstack([np.ones((t.size, 1)), np.cos(np.outer(t, om)), np.sin(np.outer(t, om))]); c = np.linalg.lstsq(A, y[ok], rcond=None)[0]; Y.append(a0+(i+4383)/8766); Z.append(c[1:len(om)+1]-1j*c[len(om)+1:])
+Y, Z = np.array(Y), np.array(Z); m2, s2 = Z[:, 0], Z[:, 1]; print(f"{Y.size} años útiles entre {Y[0]:.0f} y {Y[-1]:.0f}")
+def tend(y, x, nodal=True):
+    u = x-x.mean(); X = [np.ones_like(u), u]+([np.cos(wn*u), np.sin(wn*u)] if nodal else []); X = np.array(X).T; c = np.linalg.lstsq(X, y, rcond=None)[0]; r = y-X@c; cerca = np.diff(x) &lt; 1.5; q = np.clip(np.sum(r[1:][cerca]*r[:-1][cerca])/np.sum(r**2)*r.size/max(cerca.sum(), 1), 0, .9)
+    s = np.sqrt(np.sum(r**2)/(y.size-X.shape[1])*np.linalg.inv(X.T@X)[1, 1]*(1+q)/(1-q)); return c, s, q, r, X
+for n, z in (("M2", m2), ("S2", s2), ("N2", Z[:, 2]), ("K1", Z[:, 4])):
+    for nod in (False, True): c, s, q, r, X = tend(abs(z), Y, nod); print(f"{n} {'con' if nod else 'sin'} nodal: tendencia {10*c[1]:+.2f} ± {20*s:.2f} mm/año (95 %), ρ = {q:.2f}, residuo {r.std():.2f} cm"+(f", modulación {100*np.hypot(c[2], c[3])/c[0]:.1f} %" if nod else ""))
+c, s, q, r, X = tend(abs(m2), Y); raro = Y[abs(r) &gt; 2.5*np.median(abs(r))/.6745]; print("años apartados del ajuste:", np.round(raro).astype(int))
+print(f"cociente S2/M2: {np.median(abs(s2)/abs(m2)):.3f}; tendencia {1e3*tend(abs(s2)/abs(m2), Y)[0][1]*10:.2f}·10⁻³ por década")
+plt.figure(figsize=(6.8, 3.2)); plt.plot(Y, abs(m2), "o", ms=4); plt.plot(Y, X@c, "k"); plt.ylabel("amplitud anual de M2 (cm)"); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="Honolulu: 1 cm sin cambiar la energía"><textarea>aS, aI = 16.6, 1.8; ch = np.linspace(0, 2*np.pi, 361); A = abs(aS+aI*np.exp(1j*ch)); print(f"la marea total puede ir de {A.min():.1f} a {A.max():.1f} cm según la fase de la marea interna")
+f = lambda q: abs(aS+aI*np.exp(1j*q)); c1 = ch[abs(A-16.1)[:181].argmin()]; c2 = ch[abs(A-16.9)[:181].argmin()]; print(f"pasar de 16,1 a 16,9 cm exige girar {np.degrees(c1-c2):.0f}°, un {100*(c1-c2)/(2*np.pi):.0f} % de una longitud de onda")</textarea></div>
+
+<ul><li><strong>Golfos.</strong> Un metro más de agua reduce la marea un 2 % en un golfo de 200 km y la aumenta un 3,5 % en uno de 350 km, con 60 m de profundidad. La fórmula acierta en los dos.</li><li><strong>Detección.</strong> Con memoria \(\rho=0{,}5\), el ajuste ordinario declara tendencias falsas el 25 % de las veces en lugar del 5 %.</li><li><strong>Tumaco.</strong> En 52 años útiles entre 1952 y 2018, <strong>M2 no tiene tendencia significativa</strong>: −0,14 ± 0,24 mm por año. Sin el término nodal la incertidumbre sería seis veces mayor. La modulación es de 4,3 % en M2 y 11,2 % en K1, cerca del 3,7 y el 11,5 % del equilibrio.</li><li>El año 1970 se aparta del ajuste. Antes de interpretarlo hay que revisar el instrumento.</li><li><strong>Honolulu.</strong> El aumento observado equivale a girar 26° la fase de la marea interna.</li></ul>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">Un golfo mide 0,7 cuartos de onda. Si sube el nivel del mar y la fricción es pequeña:</div>
+<button data-ok data-fb="Correcto: se aleja de la resonancia.">La marea disminuye en la cabecera</button>
+<button data-fb="Ocurre si es más largo que un cuarto de onda.">La marea aumenta</button>
+<button data-fb="Depende de \(\sqrt h\).">No cambia</button>
+</div>
+
+<div class="quiz"><div class="q">Una serie de 9 años muestra un aumento de M2 de 1 cm por año. Lo más prudente es:</div>
+<button data-fb="Es decenas de veces lo típico.">Atribuirlo al nivel del mar</button>
+<button data-ok data-fb="Correcto: medio ciclo da esa pendiente.">Descontar el ciclo nodal</button>
+<button data-fb="Sirven si se corrigen.">Descartar los datos</button>
+</div>
+
+<div class="quiz"><div class="q">¿Por qué un cambio de estratificación modifica la marea en un mareógrafo?</div>
+<button data-fb="No es el mecanismo.">Porque el agua más ligera flota</button>
+<button data-ok data-fb="Correcto.">Porque cambia la conversión a marea interna y la fase con que esta llega</button>
+<button data-fb="No.">Porque cambia el potencial astronómico</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Costa fija o inundable</span>
+<p>En el demo, compara un golfo somero (20 m) de 300 km con uno profundo (150 m), con la misma fricción. ¿Cuál es más sensible a un metro?</p>
+<details><summary>Ver solución</summary>
+<p>El somero: +1,5 % frente a −0,7 %. El cambio relativo \(\delta h/h\) es 7 veces mayor y la fricción baja más. En las plataformas profundas un metro es poco, y el signo depende de a qué lado de la resonancia está el golfo. Por eso los cambios de marea por el nivel del mar se concentran en mares someros.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · ¿Cuántos años?</span>
+<p>Con un residuo anual de 0,5 cm sin memoria, ¿cuántos años se necesitan para detectar 0,3 mm por año al 95 %?</p>
+<details><summary>Ver solución</summary>
+<p>\(2\sigma_e\sqrt{12/n^3}=0{,}03\) cm: \(n^3=12\,(1/0{,}03)^2=13\,300\), \(n\) = 24 años. Con \(\rho=0{,}5\), \(n^3\) se triplica: 34 años.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Usa la fase</span>
+<p>Repite el análisis de Tumaco con la fase de M2. ¿Qué descubre que la amplitud no muestra?</p>
+<details><summary>Ver solución</summary>
+<p>Los saltos de reloj. Un salto común en minutos en M2, S2 y N2 es instrumental. Uno distinto en cada una es físico.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Con fricción</span>
+<p>Halla el cambio de la marea en la cabecera de un golfo exactamente resonante cuando sube el nivel.</p>
+<details><summary>Ver solución</summary>
+<p>En \(\theta=\pi/2\), con fricción débil, \(A/A_0\simeq\frac1{(\pi/2)(r/2\omega)}=\frac{4\omega}{\pi r}\). Como \(r\propto1/h\), en primer orden \(\delta A/A=+\delta h/h\). El desplazamiento de la resonancia es de segundo orden: en el máximo manda la fricción y la marea aumenta.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Sesgo cero</span>
+<p>¿Para qué duraciones el ciclo nodal no sesga la tendencia?</p>
+<details><summary>Ver solución</summary>
+<p>Cuando \(\tan\frac{\omega_NT}2=\frac{\omega_NT}2\): la primera raíz es 4,493 y \(T=4{,}493\cdot18{,}61/\pi\) = 26,6 años. Con 18,61 años el sesgo de la fase impar no es cero: \(12\epsilon A_0/(2\pi T)\), 0,46 cm por año con 120 cm. Un ciclo completo no basta.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Pleamar y nivel medio</span>
+<p>Si el nivel medio sube a una tasa \(s\) y la amplitud a una tasa \(b\), ¿a qué ritmo suben la pleamar y la bajamar? ¿Cuándo baja la bajamar?</p>
+<details><summary>Ver solución</summary>
+<p>\(s+b\) y \(s-b\). La bajamar desciende si \(b\gt s\). En la bahía Alemana, donde el rango crece hasta 7 mm por año (\(b\) = 3,5), la bajamar puede estar casi quieta mientras la pleamar sube. Un estudio del nivel medio solo no lo ve.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>Atribución.</strong> Se conocen los mecanismos, pero en la mayoría de los sitios no se ha separado cuánto aporta cada uno (Haigh et al., 2020).</li><li><strong>La ruptura de los años ochenta en el golfo de Maine</strong> sigue en discusión en los trabajos citados aquí.</li><li><strong>S2.</strong> Su cambio en el Atlántico Norte es distinto del de M2, y los trabajos revisados en este módulo no dan una causa oceánica clara.</li><li><strong>Proyecciones.</strong> Dependen de la estratificación futura, de la inundación de la costa y de las obras. Los estudios globales citados aquí tratan esos efectos por separado.</li><li><strong>Los trópicos.</strong> Hay pocas series largas y continuas en costas tropicales, y Tumaco es una de ellas.</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Hart-Davis, M. G., Sulzbach, R., Talke, S. A., Haigh, I. D., Marcos, M., Woodworth, P., et al. (2026). Tide of the Time: Global tidal characteristics observed from in-situ measurements. <em>Ocean Science</em>, 22(3), 1681-1709. <a href="https://doi.org/10.5194/os-22-1681-2026">https://doi.org/10.5194/os-22-1681-2026</a> Sección de tendencias.</li>
+<li>Haigh, I. D., Pickering, M. D., Green, J. A. M., Arbic, B. K., Arns, A., Dangendorf, S., et al. (2020). The Tides They Are A-Changin': A Comprehensive Review of Past and Future Nonastronomical Changes in Tides, Their Driving Mechanisms, and Future Implications. <em>Reviews of Geophysics</em>, 58(1), e2018RG000636. <a href="https://doi.org/10.1029/2018RG000636">https://doi.org/10.1029/2018RG000636</a></li>
+<li>Talke, S. A., &amp; Jay, D. A. (2020). Changing Tides: The Role of Natural and Anthropogenic Factors. <em>Annual Review of Marine Science</em>, 12(1), 121-151. <a href="https://doi.org/10.1146/annurev-marine-010419-010727">https://doi.org/10.1146/annurev-marine-010419-010727</a></li>
+<li>Woodworth, P. L. (2010). A survey of recent changes in the main components of the ocean tide. <em>Continental Shelf Research</em>, 30(15), 1680-1691. <a href="https://doi.org/10.1016/j.csr.2010.07.002">https://doi.org/10.1016/j.csr.2010.07.002</a></li>
+<li>Müller, M., Arbic, B. K., &amp; Mitrovica, J. X. (2011). Secular trends in ocean tides: Observations and model results. <em>Journal of Geophysical Research</em>, 116(C5), C05013. <a href="https://doi.org/10.1029/2010JC006387">https://doi.org/10.1029/2010JC006387</a></li>
+<li>Ray, R. D. (2006). Secular changes of the M2 tide in the Gulf of Maine. <em>Continental Shelf Research</em>, 26(3), 422-427. <a href="https://doi.org/10.1016/j.csr.2005.12.005">https://doi.org/10.1016/j.csr.2005.12.005</a></li>
+<li>Colosi, J. A., &amp; Munk, W. (2006). Tales of the Venerable Honolulu Tide Gauge*. <em>Journal of Physical Oceanography</em>, 36(6), 967-996. <a href="https://doi.org/10.1175/JPO2876.1">https://doi.org/10.1175/JPO2876.1</a></li>
+<li>Schindelegger, M., Green, J. A. M., Wilmes, S., &amp; Haigh, I. D. (2018). Can We Model the Effect of Observed Sea Level Rise on Tides?. <em>Journal of Geophysical Research: Oceans</em>, 123(7), 4593-4609. <a href="https://doi.org/10.1029/2018JC013959">https://doi.org/10.1029/2018JC013959</a></li>
+<li>Opel, L., Schindelegger, M., &amp; Ray, R. D. (2024). A likely role for stratification in long-term changes of the global ocean tides. <em>Communications Earth &amp; Environment</em>, 5(1), 261. <a href="https://doi.org/10.1038/s43247-024-01432-5">https://doi.org/10.1038/s43247-024-01432-5</a></li>
+<li>Pickering, M. D., Horsburgh, K. J., Blundell, J. R., Hirschi, J. J., Nicholls, R. J., Verlaan, M., &amp; Wells, N. C. (2017). The impact of future sea-level rise on the global tides. <em>Continental Shelf Research</em>, 142, 50-68. <a href="https://doi.org/10.1016/j.csr.2017.02.004">https://doi.org/10.1016/j.csr.2017.02.004</a></li>
+<li>Idier, D., Paris, F., Cozannet, G. L., Boulahya, F., &amp; Dumas, F. (2017). Sea-level rise impacts on the tides of the European Shelf. <em>Continental Shelf Research</em>, 137, 56-71. <a href="https://doi.org/10.1016/j.csr.2017.01.007">https://doi.org/10.1016/j.csr.2017.01.007</a></li>
+<li>Wilmes, S.-B., Green, J. A. M., Gomez, N., Rippeth, T. P., &amp; Lau, H. (2017). Global Tidal Impacts of Large-Scale Ice Sheet Collapses. <em>Journal of Geophysical Research: Oceans</em>, 122(11), 8354-8370. <a href="https://doi.org/10.1002/2017JC013109">https://doi.org/10.1002/2017JC013109</a></li>
+<li>Jänicke, L., Ebener, A., Dangendorf, S., Arns, A., Schindelegger, M., Niehüser, S., et al. (2021). Assessment of Tidal Range Changes in the North Sea From 1958 to 2014. <em>Journal of Geophysical Research: Oceans</em>, 126(1), e2020JC016456. <a href="https://doi.org/10.1029/2020JC016456">https://doi.org/10.1029/2020JC016456</a></li>
+<li>Bij de Vaate, I., Vasulkar, A. N., Slobbe, D. C., &amp; Verlaan, M. (2021). The Influence of Arctic Landfast Ice on Seasonal Modulation of the M2 Tide. <em>Journal of Geophysical Research: Oceans</em>, 126(5), e2020JC016630. <a href="https://doi.org/10.1029/2020jc016630">https://doi.org/10.1029/2020jc016630</a></li>
+<li>Winterwerp, J. C., &amp; Wang, Z. B. (2013). Man-induced regime shifts in small estuaries—I: theory. <em>Ocean Dynamics</em>, 63(11-12), 1279-1292. <a href="https://doi.org/10.1007/s10236-013-0662-9">https://doi.org/10.1007/s10236-013-0662-9</a></li>
+<li>Cai, H., Savenije, H. H. G., &amp; Toffolon, M. (2012). A new analytical framework for assessing the effect of sea-level rise and dredging on tidal damping in estuaries. <em>Journal of Geophysical Research: Oceans</em>, 117(C9), 2012JC008000. <a href="https://doi.org/10.1029/2012JC008000">https://doi.org/10.1029/2012JC008000</a></li>
+<li>Devlin, A. T., Jay, D. A., Talke, S. A., Zaron, E. D., Pan, J., &amp; Lin, H. (2017). Coupling of sea level and tidal range changes, with implications for future water levels. <em>Scientific Reports</em>, 7(1), 17021. <a href="https://doi.org/10.1038/s41598-017-17056-z">https://doi.org/10.1038/s41598-017-17056-z</a></li>
+<li>Haigh, I. D., Eliot, M., &amp; Pattiaratchi, C. (2011). Global influences of the 18.61 year nodal cycle and 8.85 year cycle of lunar perigee on high tidal levels. <em>Journal of Geophysical Research</em>, 116(C6), C06025. <a href="https://doi.org/10.1029/2010JC006645">https://doi.org/10.1029/2010JC006645</a></li>
+<li>Mawdsley, R. J., Haigh, I. D., &amp; Wells, N. C. (2015). Global secular changes in different tidal high water, low water and range levels. <em>Earth's Future</em>, 3(2), 66-81. <a href="https://doi.org/10.1002/2014ef000282">https://doi.org/10.1002/2014ef000282</a></li>
+</ul>
+
+<div class="pie-mod"><a href="m21-tierra-luna.html">← Mareas y sistema Tierra-Luna</a><a href="m23-extremos-energia.html">Niveles extremos y energía de las mareas →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["L", "h", "d", "r"];
+const calc = (v) => {
+const w=1.4052e-4,g=9.81,x=[],y0=[],y1=[];
+const amp=(h,r)=>{const re=1,im=-r/w,m=Math.hypot(re,im),a=Math.atan2(im,re)/2,k0=w/Math.sqrt(g*h)*Math.sqrt(m),kr=k0*Math.cos(a),ki=k0*Math.sin(a);return X=>Math.hypot(Math.cos(kr*X)*Math.cosh(ki*X),Math.sin(kr*X)*Math.sinh(ki*X));};
+const f0=amp(v.h,v.r*1e-5),f1=amp(v.h+v.d,v.r*1e-5*v.h/(v.h+v.d)),L=v.L*1e3;
+for(let i=0;i<=200;i++){const X=L*(1-i/200);x.push(i/200*v.L);y0.push(f0(X)/f0(L));y1.push(f1(X)/f1(L));}
+return {s:[{x,y:y0},{x,y:y1,guiones:[6,4]}],o:{xlab:'km desde la boca',ylab:'amplitud / boca'},t:`cabecera: ${y0[200].toFixed(2)} → ${y1[200].toFixed(2)} (${(100*(y1[200]/y0[200]-1)).toFixed(1)} %) · longitud del golfo en cuartos de onda: ${(L*w/Math.sqrt(g*v.h)/(Math.PI/2)).toFixed(2)}`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

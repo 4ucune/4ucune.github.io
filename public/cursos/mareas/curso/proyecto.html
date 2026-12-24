@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto final · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script src="assets/datos/uhslc_tumaco_horario.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">Proyecto final</div>
+<ol>
+<li><a href="#encargo">El encargo</a></li>
+<li><a href="#calidad">1 · Control de calidad</a></li>
+<li><a href="#constantes">2 · Constantes con incertidumbre</a></li>
+<li><a href="#modelo">3 · Comparación con un modelo global</a></li>
+<li><a href="#dinamica">4 · Explicación dinámica</a></li>
+<li><a href="#cambios">5 · Cambios en el tiempo</a></li>
+<li><a href="#extremos">6 · Niveles extremos</a></li>
+<li><a href="#arranque">Un punto de partida</a></li>
+<li><a href="#entrega">Entrega y evaluación</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Trabajo final</span><h1 id="intro">Proyecto final</h1></div>
+<p class="lead">El proyecto consiste en estudiar la marea de un lugar de principio a fin y entregarlo como <strong class="c">un artículo corto reproducible</strong>. Cada parte usa módulos distintos y produce un número con su incertidumbre. Se puede hacer con Tumaco, cuya serie está en el curso, o con otra estación.</p>
+
+<h2 id="encargo">El encargo</h2>
+
+<p>Responde con evidencia a cinco preguntas sobre el lugar elegido:</p>
+
+<ul><li>¿Son fiables los datos?</li><li>¿Cuáles son las constantes y con qué error?</li><li>¿Por qué la marea es así allí?</li><li>¿Ha cambiado?</li><li>¿Qué niveles se esperan una vez cada diez y cada cien años?</li></ul>
+
+<p><strong>Datos.</strong> La serie horaria de Tumaco (1951-2018), del <em>Research Quality Data Set</em> del University of Hawaii Sea Level Center, estación 303, con datos aportados por el IDEAM. Otras estaciones: la base GESLA (Haigh et al., 2023) y el UHSLC.</p>
+
+<h2 id="calidad">1 · Control de calidad</h2>
+
+<p>Entrega: tabla de años útiles, saltos de referencia, valores descartados y su motivo.</p>
+
+<ul><li>Dibuja el nivel medio mensual y marca los saltos. Relaciónalos con la historia del instrumento (módulos 01 y 24).</li><li>Calcula la fase de M2 y S2 año por año. Un salto igual en minutos en las dos es de reloj.</li><li>Busca residuos imposibles: más de 5 desviaciones y con duración menor de 3 horas.</li><li>Decide qué años usarás <strong>antes</strong> de mirar los resultados.</li></ul>
+
+<h2 id="constantes">2 · Constantes con incertidumbre</h2>
+
+<p>Entrega: tabla de al menos 15 constituyentes con amplitud, fase en hora universal, error e indicación de los inferidos.</p>
+
+<ul><li>Justifica la lista de constituyentes con el criterio de Rayleigh y la relación señal-ruido (módulo 06).</li><li>Usa el espectro del residuo, no ruido blanco.</li><li>Comprueba con una <strong>predicción fuera de muestra</strong>: ajusta con una parte y predice otra.</li><li>Compara las admitancias de cada banda. Una constante que se sale de la curva suave necesita explicación (módulo 07).</li></ul>
+
+<h2 id="modelo">3 · Comparación con un modelo global</h2>
+
+<p>Entrega: diferencia vectorial por constituyente, RMS y RSS.</p>
+
+<p>Obtén las constantes de un modelo global en el punto de mar más cercano (FES2022, TPXO, EOT20 o GOT). Antes de comparar:</p>
+
+<ul><li>verifica la convención de fase y de tiempo;</li><li>distingue marea oceánica y marea geocéntrica (módulo 20);</li><li>anota la distancia y la profundidad del punto del modelo.</li></ul>
+
+<p>Decide si la diferencia es mayor que las dos incertidumbres juntas. Propón una causa física y una prueba para ella.</p>
+
+<h2 id="dinamica">4 · Explicación dinámica</h2>
+
+<p>Entrega: un modelo sencillo con una predicción numérica que pueda fallar.</p>
+
+<p>Elige el que corresponde al lugar:</p>
+
+<ul><li><strong>Costa con plataforma:</strong> amplificación de Clarke y Battisti (módulo 12).</li><li><strong>Golfo o bahía:</strong> coscilación con fricción (módulos 11 y 12).</li><li><strong>Estuario:</strong> canal convergente (módulo 15).</li><li><strong>Isla oceánica:</strong> marea interna y su parte coherente (módulos 18 y 19).</li></ul>
+
+<p>Estima los parámetros con la batimetría y no con la propia marea. Informa de la sensibilidad.</p>
+
+<h2 id="cambios">5 · Cambios en el tiempo</h2>
+
+<p>Entrega: tendencia de M2 y S2 con intervalo del 95 %.</p>
+
+<ul><li>Incluye el ciclo nodal en el ajuste y la correlación entre años (módulo 22).</li><li>Repite el cálculo sin los años dudosos.</li><li>Si hay tendencia, discute nivel del mar, estratificación, obras e instrumento. Si no la hay, da la menor que habrías podido detectar.</li></ul>
+
+<h2 id="extremos">6 · Niveles extremos</h2>
+
+<p>Entrega: curva de períodos de retorno hasta 100 años con banda de incertidumbre.</p>
+
+<ul><li>Usa la skew surge y 19 años de marea predicha (módulo 23).</li><li>Compara con los máximos anuales.</li><li>Añade 30 cm al nivel medio y expresa el cambio como número de días por año sobre un umbral.</li></ul>
+
+<h2 id="arranque">Un punto de partida</h2>
+
+<div class="py" data-titulo="Esqueleto del estudio: tres números y sus controles"><textarea>import numpy as np
+import base64
+from js import UHSLC_TUMACO as U
+vv = np.frombuffer(base64.b64decode(U.b64), dtype="&lt;i2"); nivel = np.where(vv == U.faltante, np.nan, vv*U.escala); t = np.arange(nivel.size, dtype=float)
+V = np.radians([28.9841042, 30., 28.4397295, 30.0821373, 15.0410686, 13.9430356, 14.9589314, 57.9682084, 29.5284789, 28.5125831, .0410686])
+def diseño(t): return np.hstack([np.ones((t.size, 1)), np.cos(np.outer(t, V)), np.sin(np.outer(t, V))])
+def ajuste(a, b): m = np.isfinite(nivel[a:b]); return np.linalg.lstsq(diseño(t[a:b][m]), nivel[a:b][m], rcond=None)[0]
+año = lambda k: int(8766*k); bueno = [k for k in range(66) if np.isfinite(nivel[año(k):año(k+1)]).mean() &gt; .95]; print("1. años con más del 95 % de datos:", len(bueno), "de 66")
+par = [k for k in bueno if k+1 in bueno][-1]; c = ajuste(año(par), año(par+1)); a, b = año(par+1), año(par+2); r = nivel[a:b]-diseño(t[a:b])@c; ok = np.isfinite(r); print(f"2. predicción fuera de muestra (ajuste en {1951.83+par:.0f}, prueba en {1952.83+par:.0f}): residuo {r[ok].std():.1f} cm; varianza explicada {100*(1-r[ok].var()/nivel[a:b][ok].var()):.1f} %")
+f = []
+for k in bueno: q = ajuste(año(k), año(k+1)); f.append(np.degrees(np.angle(q[1:3]-1j*q[12:14])))
+f = np.array(f); d = -np.degrees(np.angle(np.exp(1j*np.radians(f[:, 1]-np.median(f[:, 1])))))/.5; print(f"3. S2 como reloj: desviación típica {1.4826*np.median(abs(d-np.median(d))):.1f} min; años con más de 10 min:", [int(1951.83+k) for k, q in zip(bueno, d) if abs(q-np.median(d)) &gt; 10])</textarea></div>
+
+<p>La prueba cae en 1998, al final de un El Niño fuerte: el residuo de 22,6 cm es el doble del habitual y no es un fallo de las constantes. Elegir el año de prueba también es parte del análisis.</p>
+
+<h2 id="entrega">Entrega y evaluación</h2>
+
+<p>Un documento de 6 a 10 páginas, con resumen, métodos, resultados, discusión y referencias, y el código que reproduce cada figura.</p>
+
+<table class="tabla"><thead><tr><th>Criterio</th><th>Peso</th></tr></thead><tbody><tr><td>Control de calidad documentado</td><td>15 %</td></tr><tr><td>Constantes y errores correctos, con prueba fuera de muestra</td><td>25 %</td></tr><tr><td>Explicación dinámica con predicción comprobable</td><td>25 %</td></tr><tr><td>Cambios y extremos con incertidumbre</td><td>20 %</td></tr><tr><td>Reproducibilidad, unidades y citas exactas</td><td>15 %</td></tr></tbody></table>
+
+<p><strong>Errores que invalidan una conclusión:</strong></p>
+
+<ul><li>comparar fases de convenciones distintas;</li><li>dar una tendencia sin el ciclo nodal;</li><li>citar una fuente que no se ha leído;</li><li>ajustar un parámetro a la marea y presentarlo después como predicción.</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a></li>
+<li>Haigh, I. D., Marcos, M., Talke, S. A., Woodworth, P. L., Hunter, J. R., Hague, B. S., et al. (2023). GESLA Version 3: A major update to the global higher-frequency sea-level dataset. <em>Geoscience Data Journal</em>, 10(3), 293-314. <a href="https://doi.org/10.1002/gdj3.174">https://doi.org/10.1002/gdj3.174</a></li>
+<li>Pawlowicz, R., Beardsley, B., &amp; Lentz, S. (2002). Classical tidal harmonic analysis including error estimates in MATLAB using T_TIDE. <em>Computers &amp; Geosciences</em>, 28(8), 929-937. <a href="https://doi.org/10.1016/S0098-3004%2802%2900013-4">https://doi.org/10.1016/S0098-3004%2802%2900013-4</a></li>
+<li>Stammer, D., Ray, R. D., Andersen, O. B., Arbic, B. K., Bosch, W., Carrère, L., et al. (2014). Accuracy assessment of global barotropic ocean tide models. <em>Reviews of Geophysics</em>, 52(3), 243-282. <a href="https://doi.org/10.1002/2014RG000450">https://doi.org/10.1002/2014RG000450</a></li>
+</ul>
+
+<div class="pie-mod"><a href="m24-colombia.html">← Mareas de Colombia</a><a href="index.html">Temario →</a></div>
+</main>
+</div>
+</body>
+</html>

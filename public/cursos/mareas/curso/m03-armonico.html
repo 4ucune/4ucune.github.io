@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Desarrollo armónico y argumentos astronómicos · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">03 · Desarrollo armónico y argumentos astronómicos</div>
+<ol>
+<li><a href="#tiempo">Días, meses y años</a></li>
+<li><a href="#variables">Las seis variables fundamentales y los números de Doodson</a></li>
+<li><a href="#orbita">Las órbitas, desde la ley de Newton</a></li>
+<li><a href="#elipticidad">De la elipse a N2 y L2</a></li>
+<li><a href="#declinacion">De la declinación a K1, O1, K2 y Mf</a></li>
+<li><a href="#nodal">El ciclo nodal de 18,6 años</a></li>
+<li><a href="#hora">Hora local, Greenwich y el huso</a></li>
+<li><a href="#catalogos">Catálogos del potencial</a></li>
+<li><a href="#codigo">Calcular el catálogo</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 03</span><h1 id="intro">Desarrollo armónico y argumentos astronómicos</h1></div>
+<p class="lead">El potencial de marea depende de tres cantidades que varían con el tiempo: la distancia, la declinación y el ángulo horario de cada astro. Todas son combinaciones de seis ángulos que crecen de manera casi uniforme. Por eso el potencial es <strong class="c">una suma de cosenos con frecuencias conocidas de antemano</strong>. De ahí viene toda la predicción de mareas.</p>
+
+<h2 id="tiempo">Días, meses y años</h2>
+
+<p>Un <strong>día sidéreo</strong> es una vuelta de la Tierra respecto del equinoccio. El día solar y el lunar son más largos, porque el Sol y la Luna avanzan en el mismo sentido. Si \(\omega_s\) es la velocidad de rotación sidérea, y \(\dot s\) y \(\dot h\) las velocidades medias de la Luna y del Sol en longitud,</p>
+
+$$\omega_0=\omega_s-\dot h\ \ (\text{día solar}),\qquad \omega_1=\omega_s-\dot s\ \ (\text{día lunar})\quad\Rightarrow\quad \omega_1=\omega_0+\dot h-\dot s .$$
+
+<table class="tabla"><thead><tr><th>Período</th><th>Definición</th><th>Duración</th></tr></thead><tbody><tr><td>Día lunar medio</td><td>dos pasos de la Luna media por el meridiano</td><td>24 h 50 min 28 s</td></tr><tr><td>Mes trópico</td><td>vuelta respecto del equinoccio</td><td>27,3216 días</td></tr><tr><td>Mes anomalístico</td><td>de perigeo a perigeo</td><td>27,5546 días</td></tr><tr><td>Mes sinódico</td><td>de luna nueva a luna nueva</td><td>29,5306 días</td></tr><tr><td>Año trópico</td><td>vuelta del Sol respecto del equinoccio</td><td>365,2422 días</td></tr><tr><td>Vuelta del perigeo lunar</td><td>avance</td><td>8,85 años</td></tr><tr><td>Vuelta del nodo lunar</td><td>retroceso</td><td>18,61 años</td></tr></tbody></table>
+
+<p>Los valores son de Gerkema (2019, tabla 3.2) y Agnew (2015, tabla 3). Para contar el tiempo sin meses ni años bisiestos se usa el <strong>día juliano</strong>, un contador continuo de días. La época J2000 es el 1 de enero de 2000 a las 12 h, día juliano 2 451 545,0. La rotación terrestre se mide con el tiempo universal, y las órbitas, con un tiempo uniforme; la diferencia pasa hoy de un minuto. En la posición media de la Luna eso equivale a unos 0,01°, inapreciable para la marea del océano.</p>
+
+<h2 id="variables">Las seis variables fundamentales y los números de Doodson</h2>
+
+<p>Los ángulos son: \(\tau\), tiempo lunar medio en Greenwich; \(s\) y \(h\), longitudes medias de la Luna y del Sol; \(p\), longitud del perigeo lunar; \(N'=-N\), con \(N\) la longitud del nodo ascendente, cambiada de signo para que crezca; y \(p_s\), longitud del perigeo solar. Pugh y Woodworth (2014, tabla 4.2) dan, con \(T\) en siglos julianos desde J2000,</p>
+
+$$\begin{aligned}s&amp;=218{,}32^\circ+481267{,}88^\circ T, &amp; h&amp;=280{,}47^\circ+36000{,}77^\circ T, &amp; p&amp;=83{,}35^\circ+4069{,}01^\circ T,\\ N&amp;=125{,}04^\circ-1934{,}14^\circ T, &amp; p_s&amp;=282{,}94^\circ+1{,}72^\circ T. &amp;&amp;\end{aligned}$$
+
+<p>El argumento de cada armónico es una combinación con coeficientes enteros:</p>
+
+$$\boxed{\;V=i_a\tau+i_bs+i_ch+i_dp+i_eN'+i_fp_s\;}$$
+
+<p>El <strong>número de Doodson</strong> escribe los seis enteros sumando 5 a los cinco últimos, para evitar signos negativos. M2 es 255.555 y S2, 273.555. El primer dígito es la <strong>especie</strong>; los dos primeros, el <strong>grupo</strong>, separable en un mes, y los tres primeros, el <strong>constituyente</strong>, separable en un año.</p>
+
+<h2 id="orbita">Las órbitas, desde la ley de Newton</h2>
+
+<p>A primer orden en la excentricidad \(e\), una órbita elíptica cumple</p>
+
+$$\frac{\bar r}{r}\simeq1+e\cos(s-p),\qquad \lambda\simeq s+2e\operatorname{sen}(s-p).$$
+
+<p>La segunda ecuación sale de la primera con la ley de las áreas: \(r^2\dot\lambda=\text{cte}\) implica \(\dot\lambda=\dot s\,(\bar r/r)^2\simeq\dot s\,[1+2e\cos(s-p)]\), que se integra.</p>
+
+<p>Para la Luna no basta. El Sol perturba su órbita y añade tres términos importantes. La <strong>evección</strong> cambia la excentricidad según la orientación del perigeo respecto del Sol. La <strong>variación</strong> acelera la Luna hacia sicigias y la frena hacia cuadraturas. La <strong>ecuación anual</strong> refleja que la perturbación es mayor en enero, cuando la Tierra está más cerca del Sol. Además, el perigeo avanza y el nodo retrocede (Gerkema, 2019, sec. 3.2.4).</p>
+
+<p>No hace falta tomarlo de una tabla. El primer programa integra el movimiento de la Luna atraída por la Tierra y por el Sol, y ajusta los términos periódicos. Solo se le dan las masas, el año, el mes, la excentricidad media y la inclinación. Salen de la integración todos los demás.</p>
+
+<div class="py" data-titulo="El problema de tres cuerpos: evección, variación, perigeo y nodo"><textarea>import numpy as np
+from scipy.integrate import solve_ivp
+from scipy.optimize import least_squares
+
+GMt, GMl, GMs = 398600.436, 4902.800, 1.32712440e11        # km³/s²  (convenciones IERS)
+mu = GMt + GMl
+n_mes = 2*np.pi/(27.321661*86400); n_a = 2*np.pi/(365.2564*86400)
+a_s = ((GMs + mu)/n_a**2)**(1/3)
+
+def sol(t):                                                # órbita solar kepleriana
+    M = n_a*t; E = M
+    for _ in range(4): E = M + 0.0167*np.sin(E)
+    return np.array([a_s*(np.cos(E)-0.0167), a_s*np.sqrt(1-0.0167**2)*np.sin(E), 0.0])
+
+def f(t, y):                                               # Luna respecto de la Tierra
+    r, S = y[:3], sol(t); d = S - r
+    return np.r_[y[3:], -mu*r/np.dot(r, r)**1.5 + GMs*(d/np.dot(d, d)**1.5 - S/np.dot(S, S)**1.5)]
+
+# Semieje y excentricidad iniciales ajustados para que el mes medio sea 27,3217 d y 2e = 6,289°
+a0, e0, inc = (mu/n_mes**2)**(1/3)*1.0041559, 0.076639, np.radians(5.145)
+v0 = np.sqrt(mu/a0*(1+e0)/(1-e0))
+dias = np.arange(0, 4*365.25, 0.5)
+y = solve_ivp(f, (0, dias[-1]*86400), [a0*(1-e0), 0, 0, 0, v0*np.cos(inc), v0*np.sin(inc)],
+              method="DOP853", rtol=1e-8, atol=1e-2, t_eval=dias*86400).y
+lon, R = np.unwrap(np.arctan2(y[1], y[0])), np.linalg.norm(y[:3], axis=0)
+
+m = np.polyfit(dias, lon, 1)[0]; ns = n_a*86400
+def diseno(q):                                             # q = velocidades de l y del nodo (rad/día)
+    D = m - ns
+    fr = [q[0], 2*q[0], 2*D-q[0], 2*D, ns, 2*(m-q[1])]
+    return np.column_stack([np.ones(dias.size), dias] + [g(w*dias) for w in fr for g in (np.cos, np.sin)]), fr
+def res(q):
+    A = diseno(q)[0]; return A@np.linalg.lstsq(A, lon, rcond=None)[0] - lon
+q = least_squares(res, [2*np.pi/27.55, -2*np.pi/6800], x_scale=[1e-4, 1e-4]).x
+A, fr = diseno(q)
+cL = np.linalg.lstsq(A, lon, rcond=None)[0]; cP = np.linalg.lstsq(A, R.mean()/R, rcond=None)[0]
+print("término        período (d)   en longitud (°)   en paralaje relativa")
+for k, nom in enumerate(["elíptico", "elíptico 2", "evección", "variación", "ec. anual", "eclíptica"]):
+    print(f"{nom:12s} {2*np.pi/fr[k]:10.2f} {np.degrees(np.hypot(*cL[2+2*k:4+2*k])):14.3f} {np.hypot(*cP[2+2*k:4+2*k])/cP[0]:18.4f}")
+print(f"mes anomalístico {2*np.pi/q[0]:.3f} d; perigeo {2*np.pi/(m-q[0])/365.25:.2f} años; nodo {2*np.pi/q[1]/365.25:.2f} años")</textarea></div>
+
+<p>La integración da una evección de 1,27°, una variación de 0,66°, un perigeo que da una vuelta en 8,9 años y un nodo que retrocede en 18,4. Los valores observados de los dos últimos son 8,85 y 18,61. La diferencia del 1 % en el nodo se debe a que son solo cuatro años y a que los elementos iniciales no son exactos.</p>
+
+<h2 id="elipticidad">De la elipse a N2 y L2</h2>
+
+<h3>Deducción 1</h3>
+
+<p>Tomemos la especie semidiurna con la Luna en el ecuador: \(C_2=(\bar r/r)^3\cos2C\), con \(C=\theta-\lambda\) y \(\theta\) el ángulo sidéreo. Sean \(\Psi=2(\theta-s)=2\tau\) (salvo una constante) y \(\ell=s-p\). A primer orden en \(e\),</p>
+
+$$\left(\frac{\bar r}r\right)^3\simeq1+3e\cos\ell,\qquad \cos2(\theta-\lambda)\simeq\cos\Psi+4e\operatorname{sen}\ell\operatorname{sen}\Psi .$$
+
+<p>Se multiplican y se usan las fórmulas de producto a suma:</p>
+
+$$C_2\simeq\cos\Psi+\tfrac{3e}2[\cos(\Psi-\ell)+\cos(\Psi+\ell)]+2e[\cos(\Psi-\ell)-\cos(\Psi+\ell)],$$
+
+$$\boxed{\;C_2\simeq\underbrace{\cos2\tau}_{\text{M2}}+\underbrace{\tfrac72e\cos(2\tau-s+p)}_{\text{N2}}-\underbrace{\tfrac12e\cos(2\tau+s-p)}_{\text{L2}}\;}$$
+
+<p>La distancia sola daría dos líneas iguales. La velocidad angular variable refuerza la lenta y debilita la rápida. Con \(e\) = 0,0549, N2/M2 = 0,192 y L2/M2 = 0,027. El desarrollo completo da 0,1915 y 0,0283 (Pugh y Woodworth, 2014, ec. 4.3 y tabla 4.1). Para el Sol, el mismo cálculo produce T2 y R2.</p>
+
+<p>La evección y la variación hacen lo mismo con otras frecuencias. Un término \(\beta\cos x\) en la paralaje y \(\gamma\operatorname{sen}x\) en la longitud produce líneas en \(\Psi\mp x\) con amplitudes \(\frac32\beta\pm\gamma\). Con los valores de la integración, la evección da \(\nu_2\) = 0,037 y la variación, \(\mu_2\) = 0,024, a los que se suman términos de segundo orden en \(e\).</p>
+
+<h2 id="declinacion">De la declinación a K1, O1, K2 y Mf</h2>
+
+<h3>Deducción 2: órbita circular inclinada</h3>
+
+<p>Supongamos una órbita circular con inclinación \(I\) respecto del ecuador, y sea \(u\) el ángulo recorrido desde el cruce ascendente. En ejes con \(x\) hacia ese cruce, la dirección del astro es \((\cos u,\ \operatorname{sen}u\cos I,\ \operatorname{sen}u\operatorname{sen}I)\). Definimos</p>
+
+$$w=\cos\delta\,e^{i\alpha}=\cos u+i\operatorname{sen}u\cos I=\cos^2\!\tfrac I2\,e^{iu}+\operatorname{sen}^2\!\tfrac I2\,e^{-iu},\qquad z=\operatorname{sen}\delta=\operatorname{sen}I\operatorname{sen}u .$$
+
+<p>Las tres especies del módulo 02 son productos de \(w\) y \(z\). Con \(c=\cos\frac I2\) y \(\sigma=\operatorname{sen}\frac I2\):</p>
+
+$$\boxed{\begin{aligned}
+\cos^2\!\delta\cos2C&amp;=\operatorname{Re}(e^{2i\theta}\bar w^2)=\underbrace{c^4\cos(2\theta-2u)}_{\text{M2}}+\underbrace{\tfrac12\operatorname{sen}^2\!I\cos2\theta}_{\text{K2}}+\sigma^4\cos(2\theta+2u)\\
+\operatorname{sen}2\delta\cos C&amp;=\operatorname{Re}(2ze^{i\theta}\bar w)=\underbrace{-\operatorname{sen}I\,c^2\operatorname{sen}(\theta-2u)}_{\text{O1}}+\underbrace{\tfrac12\operatorname{sen}2I\operatorname{sen}\theta}_{\text{K1}}+\underbrace{\operatorname{sen}I\,\sigma^2\operatorname{sen}(\theta+2u)}_{\text{OO1}}\\
+\operatorname{sen}^2\!\delta&amp;=\tfrac12\operatorname{sen}^2\!I-\underbrace{\tfrac12\operatorname{sen}^2\!I\cos2u}_{\text{Mf}}
+\end{aligned}}$$
+
+<p>El resultado es exacto para una órbita circular. Muestra varias cosas:</p>
+
+<ul><li>La marea diurna no tiene la frecuencia del día lunar. Se divide en O1, más lenta, y K1, más rápida. Las dos se ponen de acuerdo dos veces al mes, con la declinación máxima, y se cancelan casi del todo cuando la Luna cruza el ecuador.</li><li>K1 y K2 no dependen de \(u\). Su frecuencia es la sidérea, la misma para la Luna y para el Sol, y sus contribuciones se suman. Para el Sol, las líneas de O1 y M2 son P1 y S2.</li><li>El término constante de \(\operatorname{sen}^2\delta\) deforma la Tierra y el océano de manera permanente (módulo 04).</li></ul>
+
+<p>Con \(I\) = 23,44° y sin excentricidad, O1/M2 = \(\operatorname{sen}I/c^2\) = 0,415, el valor de la tabla 4.1 de Pugh y Woodworth (2014).</p>
+
+<h2 id="nodal">El ciclo nodal de 18,6 años</h2>
+
+<p>La órbita lunar tiene una inclinación \(i\) = 5,1° respecto de la eclíptica, y su nodo retrocede. Por eso la inclinación \(I\) respecto del ecuador oscila entre 18,3° y 28,5°. El último mínimo fue en octubre de 2015 (Gerkema, 2019, p. 55), así que el máximo correspondió a comienzos de 2025.</p>
+
+<h3>Deducción 3: los factores f y u</h3>
+
+<p>La trigonometría esférica del triángulo que forman la eclíptica, el ecuador y la órbita lunar da</p>
+
+$$\cos I=\cos\varepsilon\cos i-\operatorname{sen}\varepsilon\operatorname{sen}i\cos N .$$
+
+<p>A primer orden en \(i\), \(I\simeq\varepsilon+i\cos N\). Cada amplitud de la deducción 2 cambia en su derivada logarítmica. Para M2, \(\frac{d}{dI}\ln\cos^4\frac I2=-2\tan\frac I2\). Para O1, \(\cot I-\tan\frac I2\). Las fases también cambian, porque el cruce del ecuador se desplaza. Con la regla de los senos, el cruce está a una ascensión recta \(\nu\simeq i\operatorname{sen}N/\operatorname{sen}\varepsilon\) y el origen de \(u\), a una longitud \(\xi\simeq i\operatorname{sen}N\cot\varepsilon\). Como \(u=s-\xi\) y \(\theta\) se mide desde el cruce, M2 se adelanta en \(2\xi-2\nu\) y O1, en \(2\xi-\nu\):</p>
+
+$$\boxed{\begin{aligned}
+\text{M2:}&amp;\quad f\simeq1-\rho\cos N, &amp; u&amp;\simeq-\rho\operatorname{sen}N, &amp; \rho&amp;=2i\tan\tfrac\varepsilon2=0{,}037\\
+\text{O1:}&amp;\quad f\simeq1+\rho'\cos N, &amp; u&amp;\simeq\rho'\operatorname{sen}N, &amp; \rho'&amp;=i\,\frac{2\cos\varepsilon-1}{\operatorname{sen}\varepsilon}=0{,}19
+\end{aligned}}$$
+
+<p>(las dos expresiones de \(\rho'\) coinciden, porque \(\cot\varepsilon-\tan\frac\varepsilon2=(2\cos\varepsilon-1)/\operatorname{sen}\varepsilon\)).</p>
+
+<p>El mismo número gobierna la amplitud y la fase. No es casualidad. Una modulación \(1-\rho e^{iN}\) es una <strong>sola línea satélite</strong> al lado de la principal, a una distancia de un ciclo en 18,6 años. En el catálogo de Doodson, Godin (1972, ec. 2.110) da para esa línea 0,0373 de M2.</p>
+
+<p>En general, dentro de un grupo de líneas inseparables con amplitudes de equilibrio relativas \(r_j\) y diferencias de argumento \(\Delta_j\), se define</p>
+
+$$f\,e^{iu}=1+\sum_jr_je^{i\Delta_j(t)},$$
+
+<p>suponiendo que el océano responde igual a líneas tan cercanas. Un análisis de un año da una amplitud \(A\), y la constante armónica es \(H=A/f\).</p>
+
+<table class="tabla"><thead><tr><th>Constituyente</th><th>Variación de f</th><th>Variación de u</th><th>Máximo en</th></tr></thead><tbody>
+<tr><td>M2, N2</td><td>±3,7 %</td><td>±2,1°</td><td>declinación lunar mínima (2015)</td></tr>
+<tr><td>O1, Q1</td><td>±19 %</td><td>±10,8°</td><td>declinación máxima (2006, 2025)</td></tr>
+<tr><td>K1</td><td>±11 %</td><td>±9°</td><td>declinación máxima</td></tr>
+<tr><td>K2</td><td>±29 %</td><td>±17°</td><td>declinación máxima</td></tr>
+<tr><td>Mf</td><td>±41 %</td><td>±24°</td><td>declinación máxima</td></tr>
+<tr><td>S2, P1</td><td>0</td><td>0</td><td>no dependen de la Luna</td></tr></tbody></table>
+
+<p>Así, en puertos de marea semidiurna el ciclo nodal favorece las mareas altas con declinación mínima, y en los de marea diurna, con la máxima. Haigh et al. (2011) hicieron el mapa global. También analizan el ciclo del perigeo, que afecta las pleamares como un ciclo de 4,4 años.</p>
+
+<h3>Deducción 4: error de tratar f como constante</h3>
+
+<p>Si \(f\) se evalúa en el centro de un año de datos, el error máximo está en los extremos: \(|\delta f|\le\rho\,\dot N\cdot\frac12\text{ año}\), con \(\dot N=2\pi/18{,}61=0{,}338\) rad/año. Resulta 0,6 % para M2 y 3,2 % para O1, en amplitud, y 0,4° y 1,8° en fase. Para un año es aceptable. Con cuatro años deja de serlo, y se corrige en cada instante dentro del ajuste (módulo 06).</p>
+
+<h2 id="hora">Hora local, Greenwich y el huso</h2>
+
+<p>La fase \(G\) de un constituyente se refiere al argumento astronómico en Greenwich y al tiempo universal. Si los datos están en una hora local adelantada \(Z\) horas respecto de Greenwich, \(t_{loc}=t+Z\), y se analizan como si fueran de tiempo universal, resulta</p>
+
+$$\boxed{\;g_Z=G+\sigma Z\;}$$
+
+<p>con \(\sigma\) en grados por hora. Es la regla de Godin (1972, ec. 2.103). En Colombia, \(Z=-5\) h. Confundir la hora local con la universal cambia la fase de M2 en 144,9°; la de S2, en 150°, y la de K1, en 75,2°. El error es distinto para cada constituyente, así que no se detecta como un simple retraso en la predicción de sicigias. Las tablas antiguas usan además la fase \(\kappa\), referida al paso local del astro ficticio.</p>
+
+<h2 id="catalogos">Catálogos del potencial</h2>
+
+<table class="tabla"><thead><tr><th>Catálogo</th><th>Líneas</th><th>Método</th></tr></thead><tbody><tr><td>Doodson (1921)</td><td>varios cientos</td><td>algebraico, con la teoría lunar de Brown</td></tr><tr><td>Cartwright y Tayler (1971), corregido por Cartwright y Edden (1973)</td><td>505</td><td>Fourier numérico de una efeméride</td></tr><tr><td>HW95, Hartmann y Wenzel (1995)</td><td>12 935</td><td>efeméride numérica DE200, con planetas y achatamiento</td></tr><tr><td>RATGP95, Roosbeek (1996)</td><td>6499</td><td>analítico</td></tr><tr><td>KSM03, Kudryavtsev (2004)</td><td>unas 27 000</td><td>series de Poisson en 2000 años, DE/LE-406</td></tr></tbody></table>
+
+<p>Las 505 líneas de Cartwright dan la marea con un error cercano al 0,1 % (Agnew, 2015, p. 157), más que suficiente para el océano. Los catálogos extensos responden a los gravímetros superconductores.</p>
+
+<h2 id="codigo">Calcular el catálogo</h2>
+
+<p>El programa usa las posiciones medias, los términos que dio la integración y nada más. Muestrea el potencial durante 18,6 años, ajusta las líneas y las compara con la tabla 4.1 de Pugh y Woodworth (2014), basada en Doodson y en Cartwright y Edden.</p>
+
+<div class="py" data-titulo="Espectro del potencial y comparación con el catálogo"><textarea>rad = np.radians
+def argumentos(d):                                         # d = días desde J2000 (12 h UT)
+    T = d/36525
+    s, h = 218.32 + 481267.88*T, 280.47 + 36000.77*T
+    p, N, ps = 83.35 + 4069.01*T, 125.04 - 1934.14*T, 282.94 + 1.72*T
+    tau = 360*(d % 1) + h - s                              # ángulo horario medio de la Luna, d desde mediodía
+    return [rad(v) for v in (tau, s, h, p, -N, ps)]
+
+def astros(d):
+    tau, s, h, p, Np, ps = argumentos(d); N = -Np
+    l, D, lp, eps, i = s-p, s-h, h-ps, rad(23.44), rad(5.145)
+    G = lambda x: np.radians(x)
+    lon = s + G(6.289)*np.sin(l) + G(.214)*np.sin(2*l) + G(1.275)*np.sin(2*D-l) + G(.659)*np.sin(2*D) - G(.185)*np.sin(lp)
+    par = 1 + .0545*np.cos(l) + .0030*np.cos(2*l) + .0100*np.cos(2*D-l) + .0083*np.cos(2*D)
+    lon = lon - i**2/4*np.sin(2*(lon-N))                   # reducción de la órbita a la eclíptica
+    lat = np.arctan(np.tan(i)*np.sin(lon-N))
+    lonS = h + 2*.0167*np.sin(lp); parS = 1 + .0167*np.cos(lp)
+    def ec(L, b):
+        z = np.sin(b)*np.cos(eps) + np.cos(b)*np.sin(eps)*np.sin(L)
+        w = np.cos(b)*np.cos(L) + 1j*(np.cos(b)*np.sin(L)*np.cos(eps) - np.sin(b)*np.sin(eps))
+        return z, w                                        # sen δ  y  cos δ · exp(iα)
+    return (ec(lon, lat), par, 1.0), (ec(lonS, 0*lonS), parS, 0.4591), tau + s      # y ángulo sidéreo
+
+d = np.arange(0, 18.613*365.25, 1/6)                       # cada 4 h durante un ciclo nodal
+luna, sol_, th = astros(d)
+C = {0: 0, 1: 0, 2: 0}
+for (z, w), par, K in (luna, sol_):                        # normalización de Doodson: G0, G1, G2
+    C[0] = C[0] + K*par**3*(2/3)*(1 - 3*z**2)
+    C[1] = C[1] + K*par**3*np.real(2*z*np.exp(1j*th)*np.conj(w))
+    C[2] = C[2] + K*par**3*np.real(np.exp(2j*th)*np.conj(w)**2)
+
+cat = {  # nombre: (números de Doodson, coeficiente relativo a M2 de la tabla 4.1)
+ "Mm": ((0,1,0,-1,0,0), .0909), "Mf": ((0,2,0,0,0,0), .1723), "Ssa": ((0,0,2,0,0,0), .0802),
+ "Q1": ((1,-2,0,1,0,0), .0794), "O1": ((1,-1,0,0,0,0), .4151), "P1": ((1,1,-2,0,0,0), .1932),
+ "K1": ((1,1,0,0,0,0), .5838), "J1": ((1,2,0,-1,0,0), .0326), "OO1": ((1,3,0,0,0,0), .0179),
+ "2N2": ((2,-2,0,2,0,0), .0253), "mu2": ((2,-2,2,0,0,0), .0306), "N2": ((2,-1,0,1,0,0), .1915),
+ "nu2": ((2,-1,2,-1,0,0), .0364), "M2": ((2,0,0,0,0,0), 1.0), "L2": ((2,1,0,-1,0,0), .0283),
+ "T2": ((2,2,-3,0,0,1), .0273), "S2": ((2,2,-2,0,0,0), .4652), "K2": ((2,2,0,0,0,0), .1266)}
+arg = argumentos(d); lineas = {}
+for esp in (0, 1, 2):
+    nom = [k for k in cat if cat[k][0][0] == esp]
+    cols = [(k, j) for k in nom for j in ((-1, 0, 1, 2) if k in ("Mf","O1","K1","M2","K2","N2","Q1","J1","OO1") else (0,))]
+    V = [sum(c*a for c, a in zip(cat[k][0], arg)) + j*arg[4] for k, j in cols]
+    A = np.column_stack([np.ones(d.size)] + [g(v) for v in V for g in (np.cos, np.sin)])
+    b = np.linalg.solve(A.T@A, A.T@C[esp])
+    for n, kj in enumerate(cols): lineas[kj] = b[1+2*n] - 1j*b[2+2*n]
+M2 = abs(lineas["M2", 0])
+print(f"M2 absoluto: {M2:.4f} (Doodson: 0,9081)\n\nlínea   calculada  catálogo   dif.   satélite nodal/principal")
+for k in cat:
+    v = abs(lineas[k, 0])/M2
+    sat = max(((abs(lineas[k, j])/abs(lineas[k, 0]), j) for j in (-1, 1) if (k, j) in lineas), default=None)
+    print(f"{k:4s} {v:9.4f} {cat[k][1]:9.4f} {v-cat[k][1]:+8.4f}   " + (f"{sat[0]:.4f} (ΔN' = {sat[1]:+d})" if sat else ""))</textarea></div>
+
+<div class="py" data-titulo="Factores nodales: geometría exacta, primer orden y un análisis anual"><textarea>import matplotlib.pyplot as plt
+def f_u(N):
+    """f·exp(iu) de M2 y O1 con la geometría exacta de una órbita circular."""
+    eps, i = rad(23.44), rad(5.145)
+    s = np.linspace(0, 2*np.pi, 64, endpoint=False)[:, None]           # una vuelta de la Luna
+    r = s - N; 
+    x = np.cos(N)*np.cos(r) - np.sin(N)*np.sin(r)*np.cos(i); y = np.sin(N)*np.cos(r) + np.cos(N)*np.sin(r)*np.cos(i)
+    zz = np.sin(r)*np.sin(i)
+    Y, Z = y*np.cos(eps) - zz*np.sin(eps), y*np.sin(eps) + zz*np.cos(eps); w = x + 1j*Y
+    m2 = np.mean(np.conj(w)**2*np.exp(2j*s), 0); o1 = np.mean(2*Z*np.conj(w)*np.exp(2j*s), 0)
+    return m2, o1
+N = np.linspace(0, 2*np.pi, 73)[:-1]
+m2, o1 = f_u(N); m2, o1 = m2/m2.mean(), o1/o1.mean()
+print("M2: f de %.4f a %.4f, u máx %.2f°" % (abs(m2).min(), abs(m2).max(), np.degrees(np.angle(m2)).max()))
+print("O1: f de %.4f a %.4f, u máx %.2f°" % (abs(o1).min(), abs(o1).max(), np.degrees(np.angle(o1)).max()))
+e, i = rad(23.44), rad(5.145)
+print("primer orden: rho(M2) = %.4f, rho(O1) = %.4f" % (2*i*np.tan(e/2), i*(2*np.cos(e)-1)/np.sin(e)))
+anio = 2000 + (125.04 - np.degrees(N))/19.3414
+anio = np.where(anio &lt; 2008, anio + 18.61, anio); o = np.argsort(anio)
+plt.figure(figsize=(7, 3)); plt.plot(anio[o], abs(m2)[o], label="M2"); plt.plot(anio[o], abs(o1)[o], label="O1")
+plt.ylabel("factor f"); plt.xlabel("año"); plt.legend(); plt.grid(alpha=.3); plt.tight_layout(); plt.show()
+print("máximo de f(M2):", round(anio[abs(m2).argmax()], 1), "  máximo de f(O1):", round(anio[abs(o1).argmax()], 1))</textarea></div>
+
+<p>El acuerdo es de unas diezmilésimas de M2 en todas las líneas. Es decir, el catálogo se reconstruye con las masas, los períodos y la ley de Newton. Las diferencias que quedan vienen de los términos lunares omitidos, que son decenas. La línea satélite de M2 coincide con la de Doodson: 0,037.</p>
+
+<div class="demo" id="d1"><div class="t">Suma de constituyentes: del puerto semidiurno al diurno</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>S2/M2 <input type="range" id="d1-s2" min="0" max="1" step="0.02" value="0.47"> <span id="d1-s2-v"></span></label>
+<label>N2/M2 <input type="range" id="d1-n2" min="0" max="0.4" step="0.01" value="0.19"> <span id="d1-n2-v"></span></label>
+<label>K1/M2 <input type="range" id="d1-k1" min="0" max="3" step="0.05" value="0.58"> <span id="d1-k1-v"></span></label>
+<label>O1/M2 <input type="range" id="d1-o1" min="0" max="3" step="0.05" value="0.42"> <span id="d1-o1-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿Por qué N2 es unas siete veces mayor que L2?</div>
+<button data-fb="Al contrario: allí va más rápido.">Porque la Luna pasa más tiempo en el perigeo</button>
+<button data-ok data-fb="Correcto: \(\frac32e+2e\) frente a \(\frac32e-2e\).">Porque los efectos de la distancia y de la velocidad angular se suman en N2 y se restan en L2</button>
+<button data-fb="La cercanía no afecta la amplitud del potencial.">Porque L2 está más cerca de S2</button>
+</div>
+
+<div class="quiz"><div class="q">En 2025, con la declinación lunar máxima, ¿qué se espera respecto de la media?</div>
+<button data-ok data-fb="Correcto. Los factores nodales son opuestos.">O1 y K1 mayores y M2 un poco menor</button>
+<button data-fb="M2 y N2 tienen \(f\lt1\).">Todos los constituyentes mayores</button>
+<button data-fb="S2 es solar y no tiene ciclo nodal.">S2 mayor</button>
+</div>
+
+<div class="quiz"><div class="q">¿Qué constituyente tiene contribución lunar y solar con la misma frecuencia?</div>
+<button data-fb="Es solo lunar.">O1</button>
+<button data-fb="Es solo lunar.">M2</button>
+<button data-ok data-fb="Correcto. Su frecuencia es la sidérea, común a los dos astros.">K1</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · La marca de cada perturbación</span>
+<p>Pon a cero la evección y la variación en <code>astros</code> y repite la comparación. ¿Qué líneas desaparecen?</p>
+<details><summary>Ver solución</summary>
+<p>Sin evección, \(\nu_2\) baja de 0,036 a casi cero. Sin variación, \(\mu_2\) pierde la mayor parte de su amplitud, aunque conserva una fracción porque la evección, combinada con la elipse, también cae en esa frecuencia: \(2\tau-2s+2h\) es \(\Psi-2D\) y también \(\Psi-(2D-l)-l\). M2, N2 y S2 cambian menos del 1 %.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · ¿Cuándo se separan?</span>
+<p>Calcula el tiempo que tardan en separarse en un ciclo completo M2 y S2, S2 y K2, K1 y P1, M2 y su satélite nodal.</p>
+<details><summary>Ver solución</summary>
+<p>\(T=360/|\Delta\sigma|\). M2-S2: \(360/1{,}0159\) h = 14,77 días. S2-K2 y K1-P1: \(360/0{,}08214\) h = 182,6 días. M2 y su satélite: 18,6 años. Por eso un mes no separa K1 de P1 y un año no separa los satélites, que se corrigen con \(f\) y \(u\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · La fase de una tabla antigua</span>
+<p>Una tabla da para M2 \(g\) = 210° en hora local de Colombia. Obtén la fase de Greenwich y la hora de la primera pleamar de M2 después de un instante en que \(V+u\) = 0.</p>
+<details><summary>Ver solución</summary>
+<p>\(G=g_Z-\sigma Z=210+5\times28{,}984=354{,}9^\circ\). La pleamar ocurre cuando \(\sigma t=G\): 12,24 h después, en tiempo universal, o 0,18 h antes del instante de referencia si se resta un período de 12,42 h.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · M2 a segundo orden</span>
+<p>Muestra que la excentricidad reduce M2 en un factor \(1-\frac52e^2\).</p>
+<details><summary>Ver solución</summary>
+<p>Hace falta la media, sobre \(\ell\), de \((\bar r/r)^3e^{-2i(\lambda-s)}\) hasta \(e^2\). Con la anomalía verdadera \(v\) y \(\lambda-s=v-\ell\): \(\langle(a/r)^3e^{-2i(v-\ell)}\rangle\). De \(d\ell=(r/a)^2dv/\sqrt{1-e^2}\) y \(a/r=(1+e\cos v)/(1-e^2)\), resulta \(\frac1{2\pi}\int\frac{(1+e\cos v)}{(1-e^2)^{3/2}}e^{-2iv}e^{2i\ell(v)}dv\). Con \(\ell=v-2e\operatorname{sen}v+\frac34e^2\operatorname{sen}2v\), se expande \(e^{2i(\ell-v)}\simeq1-4ie\operatorname{sen}v+\frac32ie^2\operatorname{sen}2v-8e^2\operatorname{sen}^2v\). Los promedios dan \(1+\frac32e^2-4e^2=1-\frac52e^2\). Con \(e\) = 0,0549, la reducción es del 0,75 %. Con \(\cos^4\frac I2\) promediado, explica el 0,908 del catálogo.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · La envolvente diurna</span>
+<p>Escribe la suma de las partes lunares de K1 y O1 como una portadora con envolvente y halla la razón entre la envolvente máxima y la mínima.</p>
+<details><summary>Ver solución</summary>
+<p>\(-a\operatorname{sen}(\theta-2u)+b\operatorname{sen}\theta\), con \(a=\operatorname{sen}I\,c^2\) y \(b=\frac12\operatorname{sen}2I=\operatorname{sen}I\cos I\). La envolvente es \(\sqrt{a^2+b^2-2ab\cos2u}\): máxima, \(a+b\), en \(u=90^\circ\), con declinación máxima, y mínima, \(|a-b|=\operatorname{sen}I(c^2-\cos I)=\operatorname{sen}I\,\sigma^2\), al cruzar el ecuador, donde la compensa exactamente OO1. La razón es \((c^2+\cos I)/\sigma^2\simeq45\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Un reloj que atrasa y los argumentos</span>
+<p>Un registro tiene un error constante de una hora. Demuestra que con las fases de solo dos constituyentes de la misma especie el error es difícil de distinguir de un cambio en la edad de la marea, y que con uno diurno se distingue.</p>
+<details><summary>Ver solución</summary>
+<p>El desfase es \(\Delta g_i=\sigma_i\delta t\). Entre M2 y S2, \(\Delta g_{S2}-\Delta g_{M2}=1{,}016^\circ\) para una hora: del orden del error de fase, y equivale a una hora de edad de la marea. Entre M2 y K1 el cociente \(\Delta g_{M2}/\Delta g_{K1}\) debe ser 1,927. Un cambio dinámico no tiene por qué dar ese cociente.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>¿Responde el océano igual a un constituyente y a su satélite?</strong> La corrección nodal lo supone. En sitios con fricción fuerte, la modulación observada de M2 es menor que la de equilibrio, porque la fricción amortigua más cuando la marea es mayor. En esos casos conviene estimar la modulación con los datos (módulos 13 y 22).</li><li><strong>Los catálogos ya no limitan.</strong> El error de KSM03 para la marea de gravedad es de 0,025 nGal en media cuadrática (Kudryavtsev, 2004, resumen). La incertidumbre está en la respuesta de la Tierra y del océano.</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a> Secciones 3.3 y 4.2; tablas 4.1 y 4.2.</li>
+<li>Gerkema, T. (2019). <em>An Introduction to Tides</em>. Cambridge University Press. <a href="https://doi.org/10.1017/9781316998793">https://doi.org/10.1017/9781316998793</a> Capítulos 3 y 4.</li>
+<li>Godin, G. (1972). <em>The Analysis of Tides</em>. University of Toronto Press / Liverpool University Press, xxi + 264 pp. ISBN 0-8020-1747-9. Secciones 2.8 y 2.8.1, tabla 2.13 y ecuación 2.110.</li>
+<li>Agnew, D. C. (2015). Earth Tides. <em>Treatise on Geophysics</em>, 151-178. <a href="https://doi.org/10.1016/B978-0-444-53802-4.00058-0">https://doi.org/10.1016/B978-0-444-53802-4.00058-0</a> Secciones sobre el desarrollo armónico, pp. 155-158.</li>
+<li>Doodson, A. T. (1921). The harmonic development of the tide-generating potential. <em>Proceedings of the Royal Society of London. Series A, Containing Papers of a Mathematical and Physical Character</em>, 100(704), 305-329. <a href="https://doi.org/10.1098/rspa.1921.0088">https://doi.org/10.1098/rspa.1921.0088</a></li>
+<li>Cartwright, D. E., &amp; Tayler, R. J. (1971). New Computations of the Tide-generating Potential. <em>Geophysical Journal of the Royal Astronomical Society</em>, 23(1), 45-73. <a href="https://doi.org/10.1111/j.1365-246X.1971.tb01803.x">https://doi.org/10.1111/j.1365-246X.1971.tb01803.x</a></li>
+<li>Cartwright, D. E., &amp; Edden, A. C. (1973). Corrected Tables of Tidal Harmonics. <em>Geophysical Journal International</em>, 33(3), 253-264. <a href="https://doi.org/10.1111/j.1365-246X.1973.tb03420.x">https://doi.org/10.1111/j.1365-246X.1973.tb03420.x</a></li>
+<li>Hartmann, T., &amp; Wenzel, H.-G. (1995). The HW95 tidal potential catalogue. <em>Geophysical Research Letters</em>, 22(24), 3553-3556. <a href="https://doi.org/10.1029/95GL03324">https://doi.org/10.1029/95GL03324</a></li>
+<li>Roosbeek, F. (1996). RATGP95: a harmonic development of the tide-generating potential using an analytical method. <em>Geophysical Journal International</em>, 126(1), 197-204. <a href="https://doi.org/10.1111/j.1365-246x.1996.tb05278.x">https://doi.org/10.1111/j.1365-246x.1996.tb05278.x</a></li>
+<li>Kudryavtsev, S. M. (2004). Improved harmonic development of the Earth tide-generating potential. <em>Journal of Geodesy</em>, 77(12), 829-838. <a href="https://doi.org/10.1007/s00190-003-0361-2">https://doi.org/10.1007/s00190-003-0361-2</a></li>
+<li>Haigh, I. D., Eliot, M., &amp; Pattiaratchi, C. (2011). Global influences of the 18.61 year nodal cycle and 8.85 year cycle of lunar perigee on high tidal levels. <em>Journal of Geophysical Research</em>, 116(C6), C06025. <a href="https://doi.org/10.1029/2010JC006645">https://doi.org/10.1029/2010JC006645</a></li>
+<li>Petit, G., &amp; Luzum, B. (Eds.) (2010). <em>IERS Conventions (2010)</em>. IERS Technical Note 36. Constantes del capítulo 1.</li>
+</ul>
+
+<div class="pie-mod"><a href="m02-potencial.html">← El potencial generador de marea</a><a href="m04-tierra-elastica.html">Tierra elástica, carga y autoatracción →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["s2", "n2", "k1", "o1"];
+const calc = (v) => {
+const w={m:28.9841042,s:30,n:28.4397295,k:15.0410686,o:13.9430356},r=Math.PI/180,x=[],y=[];
+for(let h=0;h<=30*24;h+=1){x.push(h/24);y.push(Math.cos(w.m*h*r)+v.s2*Math.cos(w.s*h*r)+v.n2*Math.cos(w.n*h*r)+v.k1*Math.cos(w.k*h*r)+v.o1*Math.cos(w.o*h*r));}
+const F=(v.k1+v.o1)/(1+v.s2),c=F<0.25?'semidiurna':F<1.5?'mixta, sobre todo semidiurna':F<3?'mixta, sobre todo diurna':'diurna';
+return {s:[{x,y}],o:{xlab:'días',ylab:'nivel / M2'},t:`número de forma F = (K1+O1)/(M2+S2) = ${F.toFixed(2)}: marea ${c}`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

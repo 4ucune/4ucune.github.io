@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Mareas de largo período, radiacionales y atmosféricas · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script src="assets/datos/uhslc_tumaco_horario.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">05 · Mareas de largo período, radiacionales y atmosféricas</div>
+<ol>
+<li><a href="#familia">Las constituyentes de largo período</a></li>
+<li><a href="#equilibrio">El equilibrio con continentes</a></li>
+<li><a href="#respuesta">¿Cuándo deja de seguir a la fuerza?</a></li>
+<li><a href="#polar">La marea polar</a></li>
+<li><a href="#barometro">El barómetro invertido y su límite</a></li>
+<li><a href="#radiacional">S1 y S2: las mareas del calor</a></li>
+<li><a href="#estacional">Sa y Ssa: una señal que no es astronómica</a></li>
+<li><a href="#codigo">Del equilibrio a la serie de Tumaco</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 05</span><h1 id="intro">Mareas de largo período, radiacionales y atmosféricas</h1></div>
+<p class="lead">Las mareas de largo período son pequeñas, pero permiten una pregunta limpia: <strong class="c">¿con qué lentitud hay que forzar el océano para que siga a la fuerza?</strong> En el otro extremo están las mareas que no produce la gravedad del Sol sino su calor. Este módulo deduce las dos cosas y enseña a separarlas en una serie real, la de Tumaco.</p>
+
+<h2 id="familia">Las constituyentes de largo período</h2>
+
+<p>La especie de orden cero depende de la latitud como \(\frac12-\frac32\operatorname{sen}^2\varphi\), sin variación con la longitud. En esa forma y con el factor \(\gamma_2\) de la Tierra elástica, las alturas de equilibrio son (Egbert y Ray, 2003, tabla 1):</p>
+
+<table class="tabla"><thead><tr><th>Constituyente</th><th>Período (días)</th><th>Altura (mm)</th><th>Origen</th></tr></thead><tbody><tr><td>nodal</td><td>6798,4</td><td>12,2</td><td>inclinación de la órbita lunar</td></tr><tr><td>Sa</td><td>365,26</td><td>2,2</td><td>excentricidad de la órbita terrestre</td></tr><tr><td>Ssa</td><td>182,62</td><td>13,5</td><td>declinación solar</td></tr><tr><td>MSm</td><td>31,81</td><td>2,9</td><td>evección</td></tr><tr><td>Mm</td><td>27,55</td><td>15,4</td><td>excentricidad de la órbita lunar</td></tr><tr><td>MSf</td><td>14,77</td><td>2,6</td><td>variación</td></tr><tr><td>Mf</td><td>13,66</td><td>29,1</td><td>declinación lunar</td></tr></tbody></table>
+
+<p>En el ecuador, Mf tiene la mitad de esa altura: 15 mm. El ruido meteorológico a esos períodos es de varios centímetros. Por eso hacen falta muchos años de datos o altimetría satelital para verlas.</p>
+
+<h2 id="equilibrio">El equilibrio con continentes</h2>
+
+<h3>Deducción 1: la corrección por conservación de masa</h3>
+
+<p>En un planeta cubierto de agua, la marea de equilibrio \(\gamma_2\bar\eta\) conserva el volumen, porque la integral de \(P_2\) sobre la esfera es cero. Con continentes, la integral sobre el océano \(\mathcal O\) no se anula. La superficie de equilibrio sigue siendo una equipotencial, pero el valor constante cambia:</p>
+
+$$g(\zeta-\gamma_2\bar\eta-\zeta_{\text{SAL}})=\text{cte}\quad\Rightarrow\quad\boxed{\;\zeta=\gamma_2\bar\eta+\zeta_{\text{SAL}}-\frac1{A}\int_{\mathcal O}(\gamma_2\bar\eta+\zeta_{\text{SAL}})\,dA\;}$$
+
+<p>Si se omite la SAL, la solución es explícita. Con ella, la ecuación es integral y se resuelve iterando. Esta marea se llama <strong>de equilibrio autoconsistente</strong>.</p>
+
+<p>El segundo bloque la calcula en un océano idealizado. La SAL aumenta la marea de equilibrio de grado 2 en cerca de \(1/(1-\beta_2)\), un 20 % en un océano global; con continentes el efecto depende del lugar.</p>
+
+<h2 id="respuesta">¿Cuándo deja de seguir a la fuerza?</h2>
+
+<p>Proudman argumentó que la marea nodal debe seguir la ley de equilibrio, que la anual y la semianual probablemente también, y que la quincenal y la mensual probablemente no (Pugh y Woodworth, 2014, p. 261). Las observaciones lo confirman a medias. En islas del Pacífico, Wunsch (1967) halló desviaciones de Mf con escalas de unos 3000 km y las explicó con ondas de Rossby. Con altimetría, Egbert y Ray (2003) vieron además un patrón sencillo: el Pacífico tropical tiene menos amplitud y un retraso de 30° o más respecto del Atlántico.</p>
+
+<h3>Deducción 2: dos cuencas conectadas</h3>
+
+<p>Un modelo mínimo recoge la idea de Egbert y Ray. Dos cuencas de áreas \(A_1\) y \(A_2\) se comunican por una boca. Dentro de cada una el agua se ajusta a la equipotencial, salvo una constante:</p>
+
+$$\zeta_j=\gamma_2\bar\eta+c_j(t),\qquad j=1,2.$$
+
+<p><strong>Paso 1.</strong> Si estuvieran cerradas, la conservación de masa daría \(c_j=-\langle\gamma_2\bar\eta\rangle_j\equiv-m_j\). Como sus promedios difieren, habría un desnivel \(m_2-m_1\) en la boca.</p>
+
+<p><strong>Paso 2.</strong> Comunicadas, el caudal \(Q\) de 1 a 2 cambia el nivel medio de cada una: \(A_1\frac{d}{dt}(m_1+c_1)=-Q\) y \(A_2\frac{d}{dt}(m_2+c_2)=Q\).</p>
+
+<p><strong>Paso 3.</strong> Por la rotación, un caudal \(Q\) en una profundidad \(H\) necesita un desnivel geostrófico entre los lados de la corriente. Ese es el desnivel que queda entre las cuencas: \(\Delta\equiv c_1-c_2=fQ/(gH)\).</p>
+
+<p><strong>Paso 4.</strong> Se resta una ecuación de otra, con \(A_*=A_1A_2/(A_1+A_2)\) y dependencia \(e^{i\sigma t}\):</p>
+
+$$\boxed{\;\frac{\Delta}{m_2-m_1}=\frac{i\sigma\epsilon}{1+i\sigma\epsilon},\qquad \epsilon=\frac{fA_*}{gH}\;}$$
+
+<p>Si \(\sigma\epsilon\ll1\), el desnivel es proporcional a la frecuencia y está adelantado 90°. Las cuencas comparten el agua y el océano entero está en equilibrio. Con áreas de 1,6 y 0,9 × 10¹⁴ m², \(H\) = 4000 m y \(f=10^{-4}\) s⁻¹, \(\epsilon\) es de unas 41 horas. Entonces \(\sigma\epsilon\) = 0,78 para Mf, 0,39 para Mm, 0,03 para Sa y 0,0016 para la nodal. El desnivel residual es entonces el 62 % del que habría entre cuencas cerradas para Mf, el 36 % para Mm y casi nulo para la nodal. El modelo es tosco, pero ordena las constituyentes como Proudman y reproduce el resultado de Egbert y Ray (2003, resumen): la desviación disminuye con la frecuencia, casi en proporción.</p>
+
+<p><strong>Validez.</strong> Supone que la fricción amortigua las ondas de Rossby y que el transporte por la boca es geostrófico. Egbert y Ray lo comprueban con las ecuaciones completas en cinco cuencas rectangulares.</p>
+
+<h2 id="polar">La marea polar</h2>
+
+<p>El eje de rotación se mueve respecto de la Tierra hasta 10 m, con períodos de 12 y 14 meses. Eso cambia el potencial centrífugo.</p>
+
+<h3>Deducción 3</h3>
+
+<p>El potencial centrífugo es \(\frac12\omega^2a^2\operatorname{sen}^2\theta\), con \(\theta\) la colatitud. Si el polo se desplaza un ángulo \(m\) hacia el meridiano \(\lambda_0\), la colatitud de un punto cambia en \(-m\cos(\lambda-\lambda_0)\), y</p>
+
+$$\frac{\delta V}g=-\frac{\omega^2a^2}{2g}\,m\operatorname{sen}2\varphi\cos(\lambda-\lambda_0).$$
+
+<p>Tiene la forma espacial de una marea diurna de equilibrio, pero con período de 14 meses. Con \(m\) = 0,3″ = 1,45 × 10⁻⁶ rad, la altura a 45° es de 16 mm en una Tierra rígida y de 11 mm con el factor \(\gamma_2\). La variación típica del polo es la mitad, y la amplitud, de unos 5 mm. Las observaciones son compatibles con el equilibrio en casi todo el océano. La señal de 14 meses del mar del Norte, varias veces mayor, se debe al viento (Pugh y Woodworth, 2014, pp. 260-261).</p>
+
+<h2 id="barometro">El barómetro invertido y su límite</h2>
+
+<p>Cuando la presión atmosférica cambia despacio, el mar se ajusta: sube 1 cm por cada hectopascal que baja la presión. ¿Vale a frecuencias de marea?</p>
+
+<h3>Deducción 4</h3>
+
+<p>Una presión \(p_a=\hat p\,e^{i(kx-\sigma t)}\) avanza a velocidad \(U=\sigma/k\) sobre un mar de profundidad \(H\) sin rotación:</p>
+
+$$u_t=-g\,\partial_x\!\left(\zeta+\frac{p_a}{\rho g}\right),\qquad\zeta_t=-Hu_x .$$
+
+<p>Al eliminar \(u\), \(\sigma^2\zeta=gHk^2\left(\zeta+\frac{p_a}{\rho g}\right)\), y</p>
+
+$$\boxed{\;\zeta=-\frac{p_a}{\rho g}\;\frac1{1-U^2/gH}\;}$$
+
+<ul><li>Si \(U\ll\sqrt{gH}\), se recupera el barómetro invertido.</li><li>Si \(U\simeq\sqrt{gH}\), hay <strong>resonancia de Proudman</strong>, el mecanismo de muchos meteotsunamis.</li><li>Si \(U\gg\sqrt{gH}\), el mar no alcanza a responder, y lo hace con el signo contrario.</li></ul>
+
+<p>Las mareas atmosféricas solares siguen al Sol a 463 m/s en el ecuador. Una onda larga en 4000 m viaja a 198 m/s. El cociente es 5,5 y el factor vale −0,22: el barómetro invertido no sirve ni en el signo. Por eso Ray y Egbert (2004) quitan la señal de 24 h de la presión antes de aplicar esa corrección a la altimetría.</p>
+
+<div class="demo" id="d1"><div class="t">Respuesta del mar a una presión que viaja</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>profundidad (m) <input type="range" id="d1-H" min="20" max="6000" step="20" value="4000"> <span id="d1-H-v"></span></label>
+<label>amplitud de la presión (hPa) <input type="range" id="d1-p" min="0.5" max="10" step="0.1" value="1.2"> <span id="d1-p-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="radiacional">S1 y S2: las mareas del calor</h2>
+
+<p>El calentamiento diario de la atmósfera produce ondas de presión. En la superficie domina la de 12 horas, con 1,25 hPa en el ecuador y una disminución como \(\cos^3\varphi\) (Pugh y Woodworth, 2014, p. 123). Munk y Cartwright (1966) llamaron <strong>radiacional</strong> a este forzamiento.</p>
+
+<p><strong>S1.</strong> El potencial gravitacional de 24 horas exactas es casi nulo: 2 mm en la escala en que K1 tiene 369 (Ray y Egbert, 2004, p. 1925). El S1 del océano es, por tanto, atmosférico. Pasa de 1 cm solo en pocos lugares, como el mar de Arabia, el de Labrador, el de Ojotsk y el golfo de Alaska. En la costa se suma el efecto de la brisa.</p>
+
+<p><strong>S2.</strong> Aquí las dos causas se superponen con la misma frecuencia.</p>
+
+<h3>Deducción 5: separar lo gravitacional de lo radiacional</h3>
+
+<p>Escribimos cada constituyente como un número complejo \(Z=He^{-iG}\). Si el océano es lineal, \(Z_i=\mathcal A(\sigma_i)\,\bar\eta_i\), con \(\mathcal A\) la <strong>admitancia</strong> (módulo 07) y \(\bar\eta_i\) la altura de equilibrio. La admitancia es suave en la banda semidiurna. Se estima en constituyentes sin parte radiacional importante, M2, N2 y K2, y se interpola a S2:</p>
+
+$$\boxed{\;Z_{S2}^{\text{rad}}=Z_{S2}-\mathcal A_{\text{int}}(\sigma_{S2})\,\bar\eta_{S2}\;}$$
+
+<p><strong>Hipótesis.</strong> Linealidad, admitancia suave entre 28,4 y 30,1° por hora y ninguna resonancia estrecha. La fricción viola la primera: el módulo 13 muestra que en presencia de M2 una constituyente menor se amortigua más, y eso imita una parte radiacional. Pugh y Woodworth (2014, p. 124) recogen esta discusión.</p>
+
+<p>Si el océano respondiera igual a la presión que a la gravedad, la parte radiacional sería \(1{,}25/16{,}4=0{,}076\) de la gravitacional, con 120° de retraso. Los modelos dan en promedio 0,147 y 109° (Pugh y Woodworth, 2014, p. 123).</p>
+
+<h2 id="estacional">Sa y Ssa: una señal que no es astronómica</h2>
+
+<p>El ciclo anual del nivel del mar llega a decenas de centímetros en algunas costas, frente a 2 mm de marea anual de equilibrio. Lo producen la expansión térmica, la salinidad, el viento, la presión y los ríos. Por convenio aparece como Sa y Ssa en las tablas de marea, porque así se predice su valor medio.</p>
+
+<p>La diferencia es práctica. Una marea astronómica se repite. El ciclo estacional cambia cada año, y en el Pacífico oriental El Niño lo altera por completo. Las «constantes» de Sa de un año no predicen el siguiente.</p>
+
+<h2 id="codigo">Del equilibrio a la serie de Tumaco</h2>
+
+<div class="py" data-titulo="Marea de equilibrio autoconsistente en un océano con continentes"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+
+def malla(n=48):
+    x, w = np.polynomial.legendre.leggauss(n); lon = np.radians(np.arange(0, 360, 5.0) + 2.5)
+    X, LO = np.meshgrid(x, lon, indexing="ij"); W = np.repeat(w[:, None], lon.size, 1)*np.radians(5.0)
+    return X, LO, W
+X, LO, W = malla()
+la, lo = np.degrees(np.arcsin(X)), np.degrees(LO)
+# continentes esquemáticos: América, África-Europa, Asia-Australia, Antártida
+tierra = (((lo &gt; 260) &amp; (lo &lt; 310) &amp; (la &gt; -55)) | ((lo &lt; 45) &amp; (la &gt; -35)) | ((lo &gt; 60) &amp; (lo &lt; 140) &amp; (la &gt; 10))
+          | ((lo &gt; 115) &amp; (lo &lt; 150) &amp; (la &gt; -38) &amp; (la &lt; -12)) | (la &lt; -68))
+O = ~tierra
+eq = 29.12*(0.5 - 1.5*X**2)                                   # Mf con Tierra elástica (mm)
+med = lambda f: np.sum((W*f)[O])/np.sum(W[O])
+simple = np.where(O, eq - med(eq), 0)
+
+# autoatracción y carga por integral directa: núcleo suma de Legendre hasta n = 20 (Hendershott, 1972, tabla 1)
+hp = [0,.29,1.007,1.059,1.059,1.093,1.152,1.223,1.296,1.369,1.439,1.506,1.572,1.631,1.691,1.747,1.798,1.852,1.902,1.949,1.994]
+kp = [0,0,.310,.197,.133,.104,.090,.082,.076,.072,.069,.066,.064,.062,.060,.058,.056,.055,.054,.052,.051]
+v = np.stack([np.sqrt(1-X**2)*np.cos(LO), np.sqrt(1-X**2)*np.sin(LO), X], -1)[O]
+C = np.clip(v@v.T, -1, 1); K = np.zeros_like(C); p0, p1 = np.ones_like(C), C
+for n in range(21):
+    P = p0 if n == 0 else p1
+    K += (1 - kp[n] + hp[n])*3*1035/5518/(4*np.pi)*P
+    if n &gt;= 1: p0, p1 = p1, ((2*n+1)*C*p1 - n*p0)/(n+1)
+z = simple[O].copy(); e0 = eq[O]; w = W[O]
+for it in range(12):
+    s = e0 + K@(w*z); z_n = s - np.sum(w*s)/w.sum(); d = abs(z_n-z).max(); z = z_n
+print(f"fracción de océano {W[O].sum()/(4*np.pi):.2f}; convergencia {d:.1e} mm")
+print(f"término de masa sin SAL: {-med(eq):+.1f} mm;  razón media cuadrática con/sin SAL: {np.sqrt(np.sum(w*z**2)/np.sum(w*simple[O]**2)):.2f}")
+Z = np.full(X.shape, np.nan); Z[O] = z
+for f in (0, 30, 60):
+    i = abs(la[:, 0]-f).argmin(); print(f"latitud {f:2d}°: global {eq[i,0]:6.1f}  con masa {np.nanmean(np.where(O, simple, np.nan)[i]):6.1f}  autoconsistente {np.nanmean(Z[i]):6.1f} mm")
+print("\nmodelo de dos cuencas: desnivel residual / desnivel de cuencas cerradas")
+eps = 1e-4*(1.6e14*0.9e14/2.5e14)/(9.81*4000)
+for k, T in dict(Mf=13.66, Mm=27.55, Ssa=182.6, Sa=365.26, nodal=6798.4).items():
+    q = 1j*2*np.pi/(T*86400)*eps; q = q/(1+q); print(f"  {k:6s} {abs(q):.4f}   adelanto {np.degrees(np.angle(q)):.0f}°")</textarea></div>
+
+<div class="py" data-titulo="Tumaco: carga de datos y ajuste armónico"><textarea>import base64
+from js import UHSLC_TUMACO as U                              # estación UHSLC 303, datos horarios
+
+vv = np.frombuffer(base64.b64decode(U.b64), dtype="&lt;i2")
+nivel = np.where(vv == U.faltante, np.nan, vv*U.escala)       # cm
+fecha = np.datetime64("1951-11-01T05:00") + np.arange(nivel.size).astype("timedelta64[h]")
+dj = (fecha - np.datetime64("2000-01-01T12:00"))/np.timedelta64(24, "h")   # días desde J2000
+anio = fecha.astype("datetime64[Y]").astype(int) + 1970
+
+DOOD = dict(Sa=(0,0,1,0,0,0), Ssa=(0,0,2,0,0,0), Mm=(0,1,0,-1,0,0), Mf=(0,2,0,0,0,0), Q1=(1,-2,0,1,0,0), O1=(1,-1,0,0,0,0),
+  P1=(1,1,-2,0,0,0), S1=(1,1,-1,0,0,0), K1=(1,1,0,0,0,0), N2=(2,-1,0,1,0,0), nu2=(2,-1,2,-1,0,0), M2=(2,0,0,0,0,0),
+  L2=(2,1,0,-1,0,0), T2=(2,2,-3,0,0,1), S2=(2,2,-2,0,0,0), K2=(2,2,0,0,0,0), M4=(4,0,0,0,0,0))
+FASE = dict(Q1=270, O1=270, P1=270, K1=90, S1=180, L2=180)      # convenio de signos en Greenwich
+def argumentos(d):
+    T = d/36525
+    s, h = 218.32+481267.88*T, 280.47+36000.77*T; p, N, ps = 83.35+4069.01*T, 125.04-1934.14*T, 282.94+1.72*T
+    return np.array([360*(d % 1)+h-s, s, h, p, -N, ps]), np.radians(N)
+def fu(n, N):                                                 # nodales a primer orden (módulo 03)
+    r = dict(M2=-.0373, N2=-.0373, nu2=-.0373, O1=.189, Q1=.189, K1=.1158+.0j, K2=.286, Mf=.414).get(n, 0)
+    u = dict(K1=-.155, K2=-.310, Mf=-.414).get(n, r)
+    f = 1 + np.real(r)*np.cos(N); 
+    return f*np.exp(1j*np.real(u)*np.sin(N))
+def ajuste(sel, nombres):
+    m = sel &amp; np.isfinite(nivel); a, N = argumentos(dj[m])
+    E = [fu(n, N)*np.exp(1j*np.radians(np.dot(DOOD[n], a)+FASE.get(n, 0))) for n in nombres]
+    A = np.column_stack([np.ones(m.sum()), dj[m]/3652.5] + [g for e in E for g in (e.real, e.imag)])
+    b = np.linalg.solve(A.T@A, A.T@nivel[m]); r = nivel[m]-A@b
+    return {n: b[2+2*i]-1j*b[3+2*i] for i, n in enumerate(nombres)}, r, m
+sel = (anio &gt;= 1985) &amp; (anio &lt;= 1998)
+Zt, r, m = ajuste(sel, list(DOOD))
+print(f"{m.sum()} horas de 1985 a 1998; residuo {r.std():.1f} cm")
+for n in Zt: print(f"{n:4s} H = {abs(Zt[n]):7.2f} cm   G = {(-np.degrees(np.angle(Zt[n]))) % 360:5.1f}°")</textarea></div>
+
+<div class="py" data-titulo="La parte radiacional de S2"><textarea>eqh = dict(N2=.1915, M2=1.0, K2=.1266, S2=.4652)              # alturas relativas de equilibrio (tabla 4.1 de Pugh y Woodworth)
+sig = dict(N2=28.4397, M2=28.9841, K2=30.0821, S2=30.0)
+A = {k: Zt[k]/eqh[k] for k in eqh}
+for k in ("N2", "M2", "S2", "K2"): print(f"admitancia {k}: {abs(A[k]):6.1f}  fase {(-np.degrees(np.angle(A[k])))%360:5.1f}°")
+ks = ["N2", "M2", "K2"]; x = np.array([sig[k]-29.2 for k in ks])
+c = np.polyfit(x, np.array([A[k] for k in ks]), 2)            # parábola compleja por los tres puntos
+grav = np.polyval(c, 30.0-29.2)*eqh["S2"]; rad = Zt["S2"]-grav; q = rad/grav
+print(f"\nS2 gravitacional {abs(grav):.1f} cm; radiacional {abs(rad):.1f} cm: razón {abs(q):.2f}, retraso {(-np.degrees(np.angle(q)))%360:.0f}°")</textarea></div>
+
+<div class="py" data-titulo="Sa y Ssa año por año, y Mf frente al equilibrio"><textarea>filas = []
+for a in range(1953, 2019):
+    k = (anio == a) &amp; np.isfinite(nivel)
+    if k.sum() &lt; 0.9*8760: continue
+    Z, *_ = ajuste(anio == a, [n for n in DOOD if n not in ("S1", "T2", "nu2")]); filas.append((a, Z["Sa"], Z["Ssa"], Z["M2"]))
+F = np.array([(f[0], abs(f[1]), -np.degrees(np.angle(f[1])) % 360, abs(f[2]), abs(f[3])) for f in filas])
+print(f"{len(F)} años completos")
+print(f"Sa : amplitud media {F[:,1].mean():.1f} cm, de {F[:,1].min():.1f} a {F[:,1].max():.1f};  del promedio vectorial {abs(np.mean([f[1] for f in filas])):.1f} cm")
+print(f"Ssa: amplitud media {F[:,3].mean():.1f} cm, de {F[:,3].min():.1f} a {F[:,3].max():.1f};  equilibrio {13.54/20:.1f} cm")
+print(f"M2 : desviación relativa entre años {100*F[:,4].std()/F[:,4].mean():.1f} %")
+i = F[:,1].argmax(); print("año de Sa máxima:", int(F[i,0]))
+plt.figure(figsize=(7.5, 3)); plt.plot(F[:,0], F[:,1], "o-", label="Sa"); plt.plot(F[:,0], F[:,3], "s-", label="Ssa")
+plt.ylabel("amplitud (cm)"); plt.legend(); plt.grid(alpha=.3); plt.tight_layout(); plt.show()
+Zmf = [ajuste((anio &gt;= a) &amp; (anio &lt; a+8), list(DOOD))[0]["Mf"] for a in (1953, 1961, 1969, 1985, 1993)]
+print("Mf en tramos de 8 años (cm):", np.round(np.abs(Zmf), 2), " media vectorial", round(abs(np.mean(Zmf)), 2), " equilibrio a esta latitud 1,45")
+print("retraso de Mf respecto del equilibrio:", round((-np.degrees(np.angle(np.mean(Zmf)))) % 360), "°")</textarea></div>
+
+<p>El análisis de Tumaco reúne casi todo el módulo:</p>
+
+<ul><li><strong>Mf</strong> tiene 1,3 cm y un retraso cercano a 20° respecto del equilibrio, que allí es de 1,45 cm. Es una respuesta algo reducida y atrasada, como la que Egbert y Ray (2003) describen para el Pacífico tropical.</li><li><strong>Sa</strong> cambia de 1 a 12 cm según el año. No es una constante. En cambio, M2 varía un 1 % entre años.</li><li><strong>S1</strong> llega a 1 cm, cuando la parte gravitacional sería unas doscientas veces menor que K1. Es atmosférica, o en parte instrumental.</li><li><strong>S2</strong> tiene una parte anómala de 0,24 veces la gravitacional, con 114° de retraso. La fase coincide con la de los modelos de la marea atmosférica, 109°, pero la amplitud es mayor que su media, 0,147. La diferencia puede venir de la respuesta regional, de la fricción o del error de la interpolación. Con una sola estación no se puede decidir.</li></ul>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿Por qué la marea nodal debería estar más cerca del equilibrio que Mf?</div>
+<button data-fb="Es menor que Mf.">Porque es más grande</button>
+<button data-ok data-fb="Correcto: el desnivel residual es proporcional a la frecuencia.">Porque el océano tiene años para intercambiar agua entre cuencas</button>
+<button data-fb="Actúa, y ayuda a llegar al equilibrio.">Porque la fricción no actúa sobre ella</button>
+</div>
+
+<div class="quiz"><div class="q">La marea atmosférica de 12 horas viaja a 463 m/s en el ecuador. ¿Qué pasa con el barómetro invertido?</div>
+<button data-fb="Exige \(U^2\ll gH\).">Se cumple con exactitud</button>
+<button data-ok data-fb="Correcto. Las ondas largas van a menos de la mitad de esa velocidad.">No se cumple: el mar no alcanza a ajustarse</button>
+<button data-fb="Allí la onda es todavía más lenta.">Se cumple solo en aguas someras</button>
+</div>
+
+<div class="quiz"><div class="q">Un análisis de un año da Sa = 9 cm. ¿Qué parte es gravitacional?</div>
+<button data-fb="La marea anual de equilibrio es de 2 mm.">Toda</button>
+<button data-fb="Tampoco.">La mitad</button>
+<button data-ok data-fb="Correcto. El resto es térmico, meteorológico y oceánico.">Menos de 0,2 cm</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · ¿Cuántos años para ver Mf?</span>
+<p>Con el ruido de baja frecuencia de Tumaco, estima cuántos años hacen falta para medir Mf con un 20 % de error.</p>
+<details><summary>Ver solución</summary>
+<p>Los cinco tramos de ocho años se dispersan 0,26 cm en cada parte, real e imaginaria, alrededor de una media de 1,31 cm. El error baja como la raíz del tiempo, así que hacen falta \(8(0{,}26/0{,}26)^2\simeq8\) años para un error típico del 20 % y unos 30 para que ese 20 % sea el intervalo del 95 %. En latitudes medias, con más ruido de baja frecuencia, hacen falta más.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Sensibilidad de la parte radiacional</span>
+<p>Repite el cálculo de S2 radiacional con una recta entre M2 y N2 extrapolada, y con M2 y K2 solos. ¿Cuánto cambia?</p>
+<details><summary>Ver solución</summary>
+<p>Con M2 y K2 se interpola: la razón entre la parte radiacional y la gravitacional es 0,24, igual que con la parábola. Con N2 y M2 se extrapola una unidad de frecuencia completa, y la parte gravitacional sale de 82 cm y la razón, de 0,62: un resultado sin sentido, porque la admitancia no es una recta. La estimación depende sobre todo de K2, que está al lado de S2, y no de un consenso entre métodos.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Resonancia de Proudman</span>
+<p>Una línea de turbonada avanza a 22 m/s con un salto de 3 hPa. ¿En qué profundidad se amplifica más? ¿Qué limita la amplitud?</p>
+<details><summary>Ver solución</summary>
+<p>\(H=U^2/g=49\) m, típica de una plataforma. La fórmula estacionaria diverge, pero la perturbación solo recorre una distancia finita \(x\): en resonancia crece linealmente, como \(\frac{x}{2}\left|\frac{d}{dx}\frac{p_a}{\rho g}\right|\). La limitan la distancia recorrida a profundidad casi constante, la fricción y los cambios de la perturbación.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · La latitud nodal se mueve</span>
+<p>En una cuenca cerrada entre \(\varphi_1\) y \(\varphi_2\), halla la latitud donde se anula la marea de equilibrio de largo período.</p>
+<details><summary>Ver solución</summary>
+<p>El promedio en área de \(\operatorname{sen}^2\varphi\) es \(\frac13(x_1^2+x_1x_2+x_2^2)\), con \(x=\operatorname{sen}\varphi\). La marea es \(-\frac32\alpha(\operatorname{sen}^2\varphi-\langle\operatorname{sen}^2\varphi\rangle)\) y se anula en \(\operatorname{sen}^2\varphi_0=\frac13(x_1^2+x_1x_2+x_2^2)\). En la esfera completa, \(1/3\): 35,3°. Entre 0 y 60°, 30°.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Presión con rotación</span>
+<p>Repite la deducción 4 con rotación \(f\) constante y muestra cuándo se recupera el barómetro invertido.</p>
+<details><summary>Ver solución</summary>
+<p>Con \(u,v\): \(-i\sigma u-fv=-ikgX\), \(-i\sigma v+fu=0\), \(X=\zeta+p_a/\rho g\). Entonces \(u=\frac{gk\sigma}{\sigma^2-f^2}X\) y \(\zeta=\frac{gHk^2}{\sigma^2-f^2}X\). Resulta \(\zeta=-\frac{p_a}{\rho g}\Big/\left(1-\frac{\sigma^2-f^2}{gHk^2}\right)\). Para \(\sigma\ll f\), el denominador es \(1+f^2/(gHk^2)\): además de lenta, la perturbación debe ser menor que el radio de Rossby externo. Las perturbaciones grandes y lentas quedan en balance geostrófico, no hidrostático, salvo que la fricción las ajuste.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · K1 y el ciclo anual de S1</span>
+<p>La presión de 24 horas varía a lo largo del año: \(p=[P_0+P_1\cos(h-h_0)]\cos(\omega_0t)\). ¿Qué constituyentes contamina?</p>
+<details><summary>Ver solución</summary>
+<p>El producto da líneas en \(\omega_0\pm\dot h\). Como \(\omega_0+\dot h=\omega_s\), son exactamente K1 y P1, cada una con \(P_1/2\). Ray (2017) quita ese efecto antes de medir la razón P1/K1.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>La marea nodal en el nivel medio.</strong> No está resuelto si sigue la forma clásica o la autoconsistente. Su amplitud es de milímetros y compite con la variabilidad decadal (Pugh y Woodworth, 2014, p. 262).</li><li><strong>La respuesta de Mf.</strong> El patrón entre cuencas se explica con un modelo casi cinemático, pero la parte de ondas de Rossby depende de la fricción de baja frecuencia, que se conoce mal (Egbert y Ray, 2003).</li><li><strong>Cuánto de la anomalía de S2 es radiacional</strong> y cuánto es fricción no lineal, sobre todo en plataformas (Pugh y Woodworth, 2014, p. 124).</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a> Secciones 5.5 y 10.4 a 10.7.</li>
+<li>Egbert, G. D., &amp; Ray, R. D. (2003). Deviation of Long-Period Tides from Equilibrium: Kinematics and Geostrophy. <em>Journal of Physical Oceanography</em>, 33(4), 822-839. <a href="https://doi.org/10.1175/1520-0485%282003%2933%3C822:DOLTFE%3E2.0.CO;2">https://doi.org/10.1175/1520-0485%282003%2933%3C822:DOLTFE%3E2.0.CO;2</a> Tabla 1 y secciones 3a y 3b.</li>
+<li>Wunsch, C. (1967). The long-period tides. <em>Reviews of Geophysics</em>, 5(4), 447-475. <a href="https://doi.org/10.1029/RG005i004p00447">https://doi.org/10.1029/RG005i004p00447</a></li>
+<li>Ray, R. D., &amp; Egbert, G. D. (2004). The Global S1Tide. <em>Journal of Physical Oceanography</em>, 34(8), 1922-1935. <a href="https://doi.org/10.1175/1520-0485%282004%29034%3C1922:TGST%3E2.0.CO;2">https://doi.org/10.1175/1520-0485%282004%29034%3C1922:TGST%3E2.0.CO;2</a> Sección 2 sobre el potencial y la presión.</li>
+<li>Ray, R. D. (2017). On Tidal Inference in the Diurnal Band. <em>Journal of Atmospheric and Oceanic Technology</em>, 34(2), 437-446. <a href="https://doi.org/10.1175/jtech-d-16-0142.1">https://doi.org/10.1175/jtech-d-16-0142.1</a></li>
+<li>Munk, W. H., &amp; Cartwright, D. E. (1966). Tidal spectroscopy and prediction. <em>Philosophical Transactions of the Royal Society of London. Series A, Mathematical and Physical Sciences</em>, 259(1105), 533-581. <a href="https://doi.org/10.1098/rsta.1966.0024">https://doi.org/10.1098/rsta.1966.0024</a></li>
+<li>Lindzen, R. S., &amp; Chapman, S. (1969). Atmospheric tides. <em>Space Science Reviews</em>, 10(1), 3-188. <a href="https://doi.org/10.1007/BF00171584">https://doi.org/10.1007/BF00171584</a></li>
+<li>Hendershott, M. C. (1972). The Effects of Solid Earth Deformation on Global Ocean Tides. <em>Geophysical Journal International</em>, 29(4), 389-402. <a href="https://doi.org/10.1111/j.1365-246x.1972.tb06167.x">https://doi.org/10.1111/j.1365-246x.1972.tb06167.x</a> Tabla 1, números de Love de carga.</li>
+<li>Agnew, D. C. (2015). Earth Tides. <em>Treatise on Geophysics</em>, 151-178. <a href="https://doi.org/10.1016/B978-0-444-53802-4.00058-0">https://doi.org/10.1016/B978-0-444-53802-4.00058-0</a> Marea polar y mareas radiacionales, pp. 157-159.</li>
+<li>Woodworth, P. L., Melet, A., Marcos, M., Ray, R. D., Wöppelmann, G., Sasaki, Y. N., et al. (2019). Forcing Factors Affecting Sea Level Changes at the Coast. <em>Surveys in Geophysics</em>, 40(6), 1351-1397. <a href="https://doi.org/10.1007/s10712-019-09531-1">https://doi.org/10.1007/s10712-019-09531-1</a></li>
+</ul>
+
+<p>Los datos de Tumaco son del <em>Research Quality Data Set</em> del Centro del Nivel del Mar de la Universidad de Hawái (UHSLC), estación 303, con datos aportados por el IDEAM.</p>
+
+<div class="pie-mod"><a href="m04-tierra-elastica.html">← Tierra elástica, carga y autoatracción</a><a href="m06-analisis-armonico.html">Análisis armónico y predicción →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["H", "p"];
+const calc = (v) => {
+const x=[],y=[],z=[],c=Math.sqrt(9.81*v.H);
+for(let U=0;U<=500;U+=1){const d=1-U*U/(9.81*v.H);x.push(U);y.push(Math.max(-15,Math.min(15,v.p*0.995/ (Math.abs(d)<0.02?0.02*Math.sign(d||1):d))));}
+const r=1/(1-463*463/(9.81*v.H));
+return {s:[{x,y}],o:{xlab:'velocidad de la presión (m/s)',ylab:'nivel bajo una baja presión (cm)',ylim:[-15,15]},t:`onda larga: ${c.toFixed(0)} m/s · a 463 m/s (marea atmosférica en el ecuador) el factor es ${r.toFixed(2)}`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

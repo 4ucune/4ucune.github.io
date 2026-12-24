@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 · Propagación y destino de la marea interna · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script src="assets/datos/p19c_seccion.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">19 · Propagación y destino de la marea interna</div>
+<ol>
+<li><a href="#modos">Modos verticales</a></li>
+<li><a href="#coherencia">Marea coherente e incoherente</a></li>
+<li><a href="#psi">Inestabilidad paramétrica subarmónica</a></li>
+<li><a href="#solitones">Cuando la onda se empina</a></li>
+<li><a href="#mezcla">De la disipación a la mezcla</a></li>
+<li><a href="#codigo">Un perfil real, coherencia, tríadas y mezcla</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 19</span><h1 id="intro">Propagación y destino de la marea interna</h1></div>
+<p class="lead">Una onda interna generada en Hawái se detecta a más de mil kilómetros. En el camino se dispersa, se desfasa, transfiere energía a ondas más lentas y al final rompe. Donde rompe, mezcla el océano. Este módulo deduce <strong class="c">los modos en que viaja, a qué velocidad, en qué latitud se desestabiliza y cuánta mezcla produce</strong>.</p>
+
+<h2 id="modos">Modos verticales</h2>
+
+<h3>Deducción 1: el problema de Sturm-Liouville</h3>
+
+<p>Fondo plano y aproximación hidrostática. Se separa \(w=W(z)\,F(x,y)e^{-i\omega t}\). La ecuación del módulo 18 da</p>
+
+$$\boxed{\;W''+\frac{N^2(z)}{c_n^2}\,W=0,\qquad W(0)=W(-H)=0\;}$$
+
+<p>y en la horizontal \(\nabla^2F+\frac{\omega^2-f^2}{c_n^2}F=0\). Hay una sucesión infinita de velocidades \(c_1\gt c_2\gt\dots\). No dependen de la frecuencia ni de la latitud, solo del perfil.</p>
+
+<p><strong>Ortogonalidad.</strong> Se multiplica la ecuación de \(W_m\) por \(W_n\), se restan y se integra por partes. Los términos de borde se anulan:</p>
+
+$$\left(\frac1{c_m^2}-\frac1{c_n^2}\right)\int_{-H}^0N^2W_mW_n\,dz=0 .$$
+
+<p>Las corrientes son proporcionales a \(W_n'\), ortogonales sin peso: \(\int W_m'W_n'dz=0\). <strong>Por eso los flujos de energía de los modos se suman sin términos cruzados.</strong></p>
+
+<p><strong>Con \(N\) constante</strong>, \(W_n=\operatorname{sen}\frac{n\pi z}H\) y \(c_n=\frac{NH}{n\pi}\). Con \(N\) variable y lento, \(c_n\simeq\frac1{n\pi}\int N\,dz\).</p>
+
+<p>La superficie libre cambia poco los modos baroclínicos, pero importa para separar bien los flujos (Kelly, 2016).</p>
+
+<h3>Deducción 2: velocidades</h3>
+
+<p>De \(k^2=(\omega^2-f^2)/c_n^2\):</p>
+
+$$\boxed{\;c_p=\frac\omega k=\frac{c_n}{\sqrt{1-f^2/\omega^2}},\qquad c_g=\frac{d\omega}{dk}=c_n\sqrt{1-\frac{f^2}{\omega^2}}\;}$$
+
+<p>\(c_pc_g=c_n^2\). Al acercarse a la latitud crítica, la onda se alarga y su energía se detiene. El modo 1 de M2 mide de 100 a 200 km. Los modos altos son lentos y se cizallan más, así que se disipan cerca de su origen. <strong>Los modos bajos viajan y los altos mezclan en el sitio.</strong></p>
+
+<h3>Lo que ve un satélite</h3>
+
+<p>Un desplazamiento interno \(A\) levanta la superficie en</p>
+
+$$a=\frac{N^2HA}{\pi g}=\frac1\pi\frac{\Delta\rho}\rho A$$
+
+<p>con \(N\) constante (Colosi y Munk, 2006, ec. 72). Son <strong>centímetros en la superficie para decenas de metros en el interior</strong>. Ray y Mitchum (1996) encontraron esa señal alrededor de Hawái en los datos de TOPEX/Poseidon. Hoy hay mapas globales: Zhao et al. (2016) estiman en 36 PJ la energía del modo 1 coherente de M2, y Zaron (2019) da un modelo para predecirla. SWOT la observa en dos dimensiones (Zhao, 2024).</p>
+
+<h2 id="coherencia">Marea coherente e incoherente</h2>
+
+<p>La fase de la onda depende del camino. Los remolinos y las estaciones cambian \(c_n\). Tras una distancia \(L\), la fase acumula un error</p>
+
+$$\delta\varphi=-\int_0^Lk\,\frac{\delta c}c\,dx .$$
+
+<h3>Deducción 3: cuánta marea sobrevive en el promedio</h3>
+
+<p>Si \(\delta\varphi\) es Gaussiana con varianza \(\sigma_\varphi^2\), el promedio de \(e^{i\delta\varphi}\) es \(e^{-\sigma_\varphi^2/2}\). Con perturbaciones de amplitud relativa \(\epsilon\) y longitud de correlación \(\ell\ll L\), \(\sigma_\varphi^2=2k^2\epsilon^2\ell L\):</p>
+
+$$\boxed{\;\frac{E_{coherente}}{E_{total}}=e^{-\sigma_\varphi^2}=\exp\left(-2k^2\epsilon^2\ell L\right)\;}$$
+
+<p>La parte <strong>incoherente</strong> no ha desaparecido: es marea interna con fase variable. Un análisis armónico de años solo retiene la coherente. Por eso los mapas de altimetría subestiman la energía y la predicción de la marea interna tiene un límite. Frente al Amazonas, los modos altos observados por SWOT son sobre todo incoherentes (Tchilibou et al., 2025).</p>
+
+<p><strong>Honolulu.</strong> M2 creció allí de 16,1 a 16,9 cm en un siglo. Colosi y Munk (2006) lo explican por un cambio de fase de la marea interna respecto de la superficial, debido al calentamiento, no por un cambio de la marea astronómica (módulo 22).</p>
+
+<h2 id="psi">Inestabilidad paramétrica subarmónica</h2>
+
+<h3>Deducción 4: la latitud crítica</h3>
+
+<p>Tres ondas intercambian energía si cumplen</p>
+
+$$\omega_0=\omega_1+\omega_2,\qquad\mathbf k_0=\mathbf k_1+\mathbf k_2 .$$
+
+<p>Una onda grande puede perder energía hacia dos de escala muy pequeña, con \(\mathbf k_1\simeq-\mathbf k_2\). Entonces \(\omega_1\simeq\omega_2\simeq\omega_0/2\): son <strong>subarmónicas</strong>. Pero una onda interna existe solo si \(\omega\gt f\):</p>
+
+$$\boxed{\;\frac{\omega_0}2\ge|f|\quad\Longrightarrow\quad|\varphi|\le\operatorname{arcsen}\frac{\omega_0}{4\Omega}\;}$$
+
+<p>Para M2, <strong>28,8°</strong>. Más allá la inestabilidad no es posible. En el límite, las subarmónicas son casi inerciales: su velocidad de grupo es casi nula, no se alejan y crecen con más eficacia.</p>
+
+<p>MacKinnon y Winters (2005) simulan una marea interna que viaja al norte desde Hawái y pierde gran parte de su energía cerca de esa latitud. Lo llamaron «catástrofe subtropical». Las observaciones no muestran esa catástrofe: en los mapas de Zhao et al. (2016) la marea interna M2 cruza las latitudes críticas con poca pérdida.</p>
+
+<h3>Deducción 5: el crecimiento</h3>
+
+<p>Las amplitudes de las tres ondas cumplen, con los coeficientes escalados,</p>
+
+$$\dot a_0=-\Gamma a_1a_2,\qquad\dot a_1=\Gamma a_0a_2,\qquad\dot a_2=\Gamma a_0a_1 .$$
+
+<p>Mientras \(a_0\) es casi constante, \(a_1\) y \(a_2\) crecen como \(e^{\Gamma a_0t}\): la tasa es proporcional a la amplitud de la marea. Se conservan \(a_0^2+a_1^2\) y \(a_0^2+a_2^2\) (relaciones de Manley-Rowe). Sin disipación, la energía vuelve.</p>
+
+<h2 id="solitones">Cuando la onda se empina</h2>
+
+<p>En un océano de dos capas de espesores \(h_1\) (arriba) y \(h_2\), la interfaz \(\eta\) de una onda larga débilmente no lineal cumple la ecuación de Korteweg-de Vries (Gerkema y Zimmerman, 2008, cap. 8):</p>
+
+$$\eta_t+c_0\eta_x+\alpha\eta\eta_x+\beta\eta_{xxx}=0,$$
+
+$$c_0^2=g'\frac{h_1h_2}{h_1+h_2},\qquad\alpha=\frac{3c_0}2\,\frac{h_1-h_2}{h_1h_2},\qquad\beta=\frac{c_0h_1h_2}6 .$$
+
+<p>Si la no linealidad y la dispersión se equilibran, hay una onda solitaria:</p>
+
+$$\boxed{\;\eta=\eta_0\operatorname{sech}^2\frac{x-Vt}\Delta,\qquad V=c_0+\frac{\alpha\eta_0}3,\qquad\Delta^2=\frac{12\beta}{\alpha\eta_0}\;}$$
+
+<p>\(\Delta^2\) debe ser positivo, luego \(\eta_0\) tiene el signo de \(\alpha\). Con la capa superior delgada, \(\alpha\lt0\): <strong>las ondas son depresiones</strong>. Las altas viajan más rápido y son más estrechas.</p>
+
+<p>En el mar de China Meridional se generan en el estrecho de Luzón, como marea interna suave, y se empinan al avanzar hacia el oeste hasta formar las mayores ondas internas conocidas (Alford et al., 2015).</p>
+
+<h2 id="mezcla">De la disipación a la mezcla</h2>
+
+<h3>Deducción 6: Osborn</h3>
+
+<p>La energía turbulenta se reparte entre calor (\(\varepsilon\)) y trabajo contra la gravedad (\(KN^2\)). Si la razón entre ambos es \(\Gamma_m\simeq0{,}2\),</p>
+
+$$\boxed{\;K=\Gamma_m\,\frac\varepsilon{N^2}\;}$$
+
+<p>\(\Gamma_m\) varía en el océano (Whalen et al., 2020).</p>
+
+<h3>Deducción 7: la potencia que exige el océano profundo</h3>
+
+<p>Sostener la estratificación con una difusividad \(K\) exige una potencia</p>
+
+$$P=\frac1{\Gamma_m}\int\rho KN^2dV=\frac{gKA\,\Delta\rho}{\Gamma_m} .$$
+
+<p>Con \(K=10^{-4}\) m²/s, \(A=3{,}6\times10^{14}\) m² y \(\Delta\rho\) = 1 kg/m³ entre 1000 y 4000 m, 1,8 TW. Munk y Wunsch (1998) obtienen 2,1 TW para 30 Sv de agua profunda. Las mareas aportan cerca de 1 TW, y el viento, una cantidad comparable.</p>
+
+<h3>Dónde ocurre</h3>
+
+<ul><li>En la cuenca de Brasil la difusividad es de 10⁻⁵ m²/s o menos sobre el fondo liso, y mucho mayor en toda la columna sobre la dorsal rugosa (Polzin et al., 1997).</li><li><strong>Parametrización habitual.</strong> La disipación local es \(\varepsilon=\frac{q\,E(x,y)}\rho F(z)\), con \(E\) la conversión (módulo 18), \(q\simeq0{,}3\) la fracción que se queda y \(F\) una función que decrece desde el fondo. Los dos tercios restantes van a un valor de fondo constante.</li><li><strong>Más reciente.</strong> \(q\) no es uniforme: las escalas pequeñas concentran más de la mitad de la generación y rompen cerca (Vic et al., 2019). De Lavergne et al. (2019, 2020) siguen los haces de los modos bajos desde la fuente hasta el sumidero y reparten su energía según el proceso: interacción entre ondas, dispersión en el fondo, taludes críticos y someros.</li></ul>
+
+<div class="demo" id="d1"><div class="t">Un solitón interno en dos capas</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>capa superior (m) <input type="range" id="d1-a" min="20" max="300" step="10" value="60"> <span id="d1-a-v"></span></label>
+<label>capa inferior (m) <input type="range" id="d1-b" min="100" max="3000" step="50" value="400"> <span id="d1-b-v"></span></label>
+<label>g′ (m/s² · 1000) <input type="range" id="d1-g" min="2" max="50" step="1" value="20"> <span id="d1-g-v"></span></label>
+<label>amplitud (m) <input type="range" id="d1-e" min="5" max="150" step="5" value="40"> <span id="d1-e-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="codigo">Un perfil real, coherencia, tríadas y mezcla</h2>
+
+<p>El primer bloque usa la estación más septentrional de la sección WOCE P19C, medida en 1993 frente al Pacífico colombiano y ecuatoriano (jefa científica L. D. Talley; datos de CCHDO, crucero 316N138_12).</p>
+
+<div class="py" data-titulo="Modos de la marea interna con un perfil medido"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+import gsw
+from js import P19C
+e = max((q for q in P19C.to_py()["estaciones"] if q["lat"] &gt; 2 and q["prof"] &gt; 2500), key=lambda q: q["lat"]); p, t, sp = (np.array([np.nan if v is None else v for v in e[k]], float) for k in ("p", "t", "sp"))
+ok = np.isfinite(t+sp); p, t, sp = p[ok], t[ok], sp[ok]; SA = gsw.SA_from_SP(sp, p, e["lon"], e["lat"]); CT = gsw.CT_from_t(SA, t, p); N2, pm = gsw.Nsquared(SA, CT, p, e["lat"]); zm = gsw.z_from_p(pm, e["lat"])
+H = e["prof"]; M = 500; dz = H/M; zi = -H+dz*np.arange(1, M); n2 = np.interp(zi, zm[::-1], N2[::-1]); s = 5; n2 = np.convolve(np.pad(n2, s, "edge"), np.ones(2*s+1)/(2*s+1), "valid"); n2 = np.maximum(n2, 1e-8)
+D = (np.diag(np.full(M-1, 2.))-np.diag(np.ones(M-2), 1)-np.diag(np.ones(M-2), -1))/dz**2; r = 1/np.sqrt(n2); lam, V = np.linalg.eigh(r[:, None]*D*r); c = 1/np.sqrt(lam[:4]); W = V[:, :4]*r[:, None]
+print(f"estación {e['est']}, {e['lat']:.2f}°, {e['lon']:.2f}°, {H:.0f} m, datos hasta {p.max():.0f} dbar"); I = np.sqrt(n2).sum()*dz
+f = 1.45842e-4*np.sin(np.radians(e["lat"]))
+for n in range(4): print(f"modo {n+1}: c = {c[n]:.2f} m/s (WKB {I/np.pi/(n+1):.2f});  longitud de onda M2 {2*np.pi*c[n]/np.sqrt(1.4052e-4**2-f*f)/1e3:.0f} km, K1 {2*np.pi*c[n]/np.sqrt(7.2921e-5**2-f*f)/1e3:.0f} km")
+o = W.T@(n2[:, None]*W); print("ortogonalidad: mayor término cruzado / diagonal =", f"{np.max(abs(o-np.diag(np.diag(o))))/np.min(np.diag(o)):.1e}")
+w1 = W[:, 0]/np.max(abs(W[:, 0])); a = c[0]**2/9.81*abs(w1[-1]-0)/dz; print(f"superficie: {100*a*10:.2f} cm por cada 10 m de desplazamiento máximo del modo 1")
+fig, x = plt.subplots(1, 3, figsize=(9, 3.8), sharey=True); x[0].semilogx(np.sqrt(n2), zi); x[0].set_xlabel("N (s⁻¹)"); x[0].set_ylabel("z (m)")
+for n in range(3): x[1].plot(W[:, n]/np.max(abs(W[:, n])), zi, label=f"modo {n+1}"); u = np.gradient(W[:, n], dz); x[2].plot(u/np.max(abs(u)), zi)
+x[1].set_xlabel("desplazamiento"); x[2].set_xlabel("corriente horizontal"); x[1].legend(fontsize=8); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="Coherencia: ondas que cruzan un campo de remolinos"><textarea>rng = np.random.default_rng(3); lam1 = 150e3; k = 2*np.pi/lam1; dx = 10e3; L = 3000e3; n = int(L/dx); ell, eps = 75e3, .03
+a = np.exp(-dx/ell); R = 3000; q = rng.normal(size=R); fas = np.zeros((n, R)); ac = np.zeros(R)
+for i in range(n): q = a*q+np.sqrt(1-a*a)*rng.normal(size=R); ac = ac-k*eps*q*dx; fas[i] = ac
+x = dx*np.arange(1, n+1); coh = abs(np.exp(1j*fas).mean(1))**2
+for d in (500e3, 1500e3, 3000e3): i = int(d/dx)-1; print(f"a {d/1e3:.0f} km: fracción coherente {coh[i]:.2f} (teoría {np.exp(-2*k*k*eps**2*ell*d):.2f}); fase dispersa {np.degrees(fas[i].std()):.0f}°")
+plt.figure(figsize=(6.3, 3)); plt.plot(x/1e3, coh, label="simulación"); plt.plot(x/1e3, np.exp(-2*k*k*eps**2*ell*x), "k--", label="teoría"); plt.xlabel("km desde la fuente"); plt.ylabel("energía coherente / total"); plt.legend(); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="Tríada subarmónica: latitudes críticas y crecimiento"><textarea>for k_, w in dict(M2=1.405189e-4, S2=1.454441e-4, K1=7.292117e-5, O1=6.759774e-5).items(): print(f"{k_}: subarmónica posible hasta {np.degrees(np.arcsin(w/2/1.4584232e-4)):.1f}°; onda libre hasta {np.degrees(np.arcsin(min(1, w/1.4584232e-4))):.1f}°")
+def tri(y, G=1., nu=0.): return np.array([-G*y[1]*y[2], G*y[0]*y[2]-nu*y[1], G*y[0]*y[1]-nu*y[2]])
+fig, ax = plt.subplots(1, 2, figsize=(8.2, 3))
+for x_, nu in zip(ax, (0., .15)):
+    y = np.array([1., 1e-2, 5e-3]); dt = .01; S = []
+    for i in range(4000): a1 = tri(y, 1, nu); b1 = tri(y+dt/2*a1, 1, nu); c1 = tri(y+dt/2*b1, 1, nu); d1 = tri(y+dt*c1, 1, nu); y = y+dt/6*(a1+2*b1+2*c1+d1); S.append(y)
+    S = np.array(S); tt = dt*np.arange(1, 4001); x_.plot(tt, S[:, 0]**2, label="marea interna"); x_.plot(tt, S[:, 1]**2+S[:, 2]**2, label="subarmónicas"); x_.set_title(f"amortiguamiento {nu}"); x_.set_xlabel("Γ a0 t")
+    print(f"amortiguamiento {nu}: tasa inicial {np.log((S[300, 1]+S[300, 2])/(S[200, 1]+S[200, 2])):.3f} (teoría {1-nu:.3f}); la marea retiene como mínimo {(S[:, 0]**2).min():.3f} y al final {S[-1, 0]**2:.3f} de su energía;  a0²+a1² varía {np.ptp(S[:, 0]**2+S[:, 1]**2):.1e}")
+ax[0].legend(fontsize=8); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="De la conversión a la difusividad"><textarea>z = np.linspace(-H, 0, 1001); nn = np.interp(z, zi, n2); rho, G, z0 = 1035., .2, 500.
+F = np.exp(-(z+H)/z0)/(z0*(1-np.exp(-H/z0)))
+for E, nom in ((1e-4, "llanura"), (5e-3, "dorsal"), (3e-2, "foco intenso")):
+    eps = .3*E/rho*F; K = G*eps/nn+1e-5; print(f"{nom:13s} E = {1e3*E:5.1f} mW/m²: K a 100 m del fondo {K[abs(z+H-100).argmin()]:.1e}, a 1000 m {K[abs(z+H-1000).argmin()]:.1e}, a 2000 m {K[abs(z+H-2000).argmin()]:.1e} m²/s")
+print(f"potencia para K = 1e-4 en todo el océano con Δρ = 1 kg/m³: {9.81*1e-4*3.6e14*1/G/1e12:.2f} TW")</textarea></div>
+
+<ul><li><strong>Modos.</strong> En la estación 387 (4° N, 2740 m), \(c_1\) = 2,26 m/s y la marea interna M2 de modo 1 mide 102 km. La fórmula WKB la sobrestima un 17 %. Diez metros de desplazamiento interno levantan la superficie 2 cm.</li><li><strong>Coherencia.</strong> Con perturbaciones del 3 % y 75 km de correlación, a 3000 km queda la mitad de la energía coherente. La fórmula acierta al 2 %.</li><li><strong>Tríada.</strong> Sin amortiguamiento la tasa inicial es la prevista, la marea pierde toda su energía y luego la recupera. Con un amortiguamiento débil de las subarmónicas, ya no vuelve toda.</li><li><strong>Mezcla.</strong> Bajo una generación de 30 mW/m² la difusividad a 1000 m del fondo es 18 veces la de base. Sobre la llanura no se nota.</li></ul>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿Por qué la marea interna medida por altimetría subestima la energía total?</div>
+<button data-fb="Sí la ve.">Porque el satélite no ve la superficie</button>
+<button data-ok data-fb="Correcto.">Porque el análisis armónico solo conserva la parte de fase estable</button>
+<button data-fb="Son los que más se ven.">Porque los modos bajos no llegan a la superficie</button>
+</div>
+
+<div class="quiz"><div class="q">A 40° de latitud, ¿puede una marea interna M2 perder energía por inestabilidad subarmónica?</div>
+<button data-fb="Necesita \(\omega/2\ge f\).">Sí, en cualquier latitud</button>
+<button data-ok data-fb="Correcto.">No, porque la frecuencia mitad es subinercial</button>
+<button data-fb="No depende de la estación.">Solo en invierno</button>
+</div>
+
+<div class="quiz"><div class="q">¿Qué modos mezclan el agua cerca de donde se generan?</div>
+<button data-fb="Viajan lejos.">Los bajos</button>
+<button data-ok data-fb="Correcto: lentos y con mucho cizalle.">Los altos</button>
+<button data-fb="No.">Todos por igual</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Otra estación</span>
+<p>Usa la estación más austral de la sección (15°S). ¿Cuánto cambia el modo 1?</p>
+<details><summary>Ver solución</summary>
+<p>Cambia la condición que elige la estación. La velocidad \(c_1\) depende de la integral de \(N\), dominada por la termoclina. La longitud de onda cambia además por \(f\), más para K1 que para M2, porque 15° está más cerca de su latitud crítica.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Semivida coherente</span>
+<p>Con los parámetros del segundo bloque, ¿a qué distancia queda la mitad de la energía coherente? ¿Y el modo 2?</p>
+<details><summary>Ver solución</summary>
+<p>\(L_{1/2}=\ln2/(2k^2\epsilon^2\ell)\) = 2900 km. El modo 2 tiene el doble de \(k\): 730 km. Los modos altos pierden la coherencia mucho antes.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Cambia q</span>
+<p>¿Qué valor de \(q\) hace falta para que la difusividad a 1000 m sobre la dorsal sea de 10⁻⁴ m²/s?</p>
+<details><summary>Ver solución</summary>
+<p>Con \(q\) = 0,3 la parte debida a la marea es 2,9×10⁻⁵ y es proporcional a \(q\): haría falta \(q\) = 0,93, casi toda la energía. El resultado depende más de la altura de decaimiento \(z_0\) que de \(q\): prueba 300 y 800 m.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Tiempo de residencia</span>
+<p>La energía coherente de modo 1 de M2 es de 36 PJ. Si la alimentan entre 0,2 y 0,4 TW, ¿cuánto dura y qué distancia recorre?</p>
+<details><summary>Ver solución</summary>
+<p>\(3{,}6\times10^{16}/(2\text{ a }4\times10^{11})\) = 0,9 a 1,8×10⁵ s: de 1 a 2 días. Con \(c_g\) de unos 3 m/s, de 270 a 540 km. Es un límite inferior, porque parte de la energía que sale del modo coherente sigue viajando como incoherente.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · La señal en la superficie</span>
+<p>Demuestra \(a=N^2HA/\pi g\) para el modo 1 con \(N\) constante.</p>
+<details><summary>Ver solución</summary>
+<p>\(w=-i\omega A\operatorname{sen}(\pi z/H)\) en magnitud. Continuidad: \(|u|=\frac{\pi\omega A}{Hk}\) en la superficie. \(p=\rho\frac{\omega^2-f^2}{\omega k}u=\rho\frac{(\omega^2-f^2)\pi A}{Hk^2}\). Con \(k^2=\frac{\pi^2(\omega^2-f^2)}{N^2H^2}\): \(p=\rho N^2HA/\pi\), y \(a=p/\rho g\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Verifica el solitón</span>
+<p>Sustituye la solución \(\operatorname{sech}^2\) en la ecuación KdV.</p>
+<details><summary>Ver solución</summary>
+<p>En el sistema móvil, \((c_0-V)\eta'+\alpha\eta\eta'+\beta\eta'''=0\). Se integra una vez con \(\eta\to0\): \((c_0-V)\eta+\frac\alpha2\eta^2+\beta\eta''=0\). Para \(\eta=\eta_0S^2\), \(\eta''=\frac{\eta_0}{\Delta^2}(4S^2-6S^4)\). Los términos en \(S^4\) dan \(\frac\alpha2\eta_0=\frac{6\beta}{\Delta^2}\), y los de \(S^2\), \(V-c_0=\frac{4\beta}{\Delta^2}=\frac{\alpha\eta_0}3\).</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>El destino de los modos bajos.</strong> Se conocen los mecanismos, pero no su reparto. Los mapas de De Lavergne et al. (2019) son una primera estimación.</li><li><strong>Dispersión por remolinos.</strong> Está entre los procesos menos cuantificados.</li><li><strong>Importancia de la latitud crítica.</strong> El modelo idealizado da una pérdida grande y las observaciones, poca.</li><li><strong>Mezcla y clima.</strong> Un modelo climático cambia su circulación profunda según dónde se ponga la mezcla, y la distribución vertical de la disipación está mal medida (Whalen et al., 2020).</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Kelly, S. M. (2016). The Vertical Mode Decomposition of Surface and Internal Tides in the Presence of a Free Surface and Arbitrary Topography. <em>Journal of Physical Oceanography</em>, 46(12), 3777-3788. <a href="https://doi.org/10.1175/JPO-D-16-0131.1">https://doi.org/10.1175/JPO-D-16-0131.1</a></li>
+<li>Ray, R. D., &amp; Mitchum, G. T. (1996). Surface manifestation of internal tides generated near Hawaii. <em>Geophysical Research Letters</em>, 23(16), 2101-2104. <a href="https://doi.org/10.1029/96GL02050">https://doi.org/10.1029/96GL02050</a></li>
+<li>Merrifield, M. A., Holloway, P. E., &amp; Johnston, T. M. S. (2001). The generation of internal tides at the Hawaiian Ridge. <em>Geophysical Research Letters</em>, 28(4), 559-562. <a href="https://doi.org/10.1029/2000GL011749">https://doi.org/10.1029/2000GL011749</a></li>
+<li>Rudnick, D. L., Boyd, T. J., Brainard, R. E., Carter, G. S., Egbert, G. D., Gregg, M. C., et al. (2003). From Tides to Mixing Along the Hawaiian Ridge. <em>Science</em>, 301(5631), 355-357. <a href="https://doi.org/10.1126/science.1085837">https://doi.org/10.1126/science.1085837</a></li>
+<li>Colosi, J. A., &amp; Munk, W. (2006). Tales of the Venerable Honolulu Tide Gauge*. <em>Journal of Physical Oceanography</em>, 36(6), 967-996. <a href="https://doi.org/10.1175/JPO2876.1">https://doi.org/10.1175/JPO2876.1</a> Ecuaciones 68 a 72.</li>
+<li>Zhao, Z., Alford, M. H., Girton, J. B., Rainville, L., &amp; Simmons, H. L. (2016). Global Observations of Open-Ocean Mode-1 M2 Internal Tides. <em>Journal of Physical Oceanography</em>, 46(6), 1657-1684. <a href="https://doi.org/10.1175/JPO-D-15-0105.1">https://doi.org/10.1175/JPO-D-15-0105.1</a></li>
+<li>Zaron, E. D. (2019). Baroclinic Tidal Sea Level from Exact-Repeat Mission Altimetry. <em>Journal of Physical Oceanography</em>, 49(1), 193-210. <a href="https://doi.org/10.1175/JPO-D-18-0127.1">https://doi.org/10.1175/JPO-D-18-0127.1</a></li>
+<li>Zhao, Z. (2024). Internal Tides From SWOT: A 75-Day Instantaneous Mode-1 M2 Internal Tide Model. <em>Journal of Geophysical Research: Oceans</em>, 129(12), e2024JC021174. <a href="https://doi.org/10.1029/2024JC021174">https://doi.org/10.1029/2024JC021174</a></li>
+<li>Tchilibou, M., Carrere, L., Lyard, F., Ubelmann, C., Dibarboure, G., Zaron, E. D., &amp; Arbic, B. K. (2025). Internal tides off the Amazon shelf in the western tropical Atlantic: analysis of SWOT Cal/Val mission data. <em>Ocean Science</em>, 21(1), 325-342. <a href="https://doi.org/10.5194/os-21-325-2025">https://doi.org/10.5194/os-21-325-2025</a></li>
+<li>MacKinnon, J. A., &amp; Winters, K. B. (2005). Subtropical catastrophe: Significant loss of low-mode tidal energy at 28.9°. <em>Geophysical Research Letters</em>, 32(15), 2005GL023376. <a href="https://doi.org/10.1029/2005GL023376">https://doi.org/10.1029/2005GL023376</a></li>
+<li>Alford, M. H., Peacock, T., MacKinnon, J. A., Nash, J. D., Buijsman, M. C., Centurioni, L. R., et al. (2015). The formation and fate of internal waves in the South China Sea. <em>Nature</em>, 521(7550), 65-69. <a href="https://doi.org/10.1038/nature14399">https://doi.org/10.1038/nature14399</a></li>
+<li>Gerkema, T., &amp; Zimmerman, J. T. F. (2008). <em>An introduction to internal waves</em>. Notas del NIOZ. Capítulo 8.</li>
+<li>Munk, W., &amp; Wunsch, C. (1998). Abyssal recipes II: energetics of tidal and wind mixing. <em>Deep Sea Research Part I: Oceanographic Research Papers</em>, 45(12), 1977-2010. <a href="https://doi.org/10.1016/s0967-0637%2898%2900070-3">https://doi.org/10.1016/s0967-0637%2898%2900070-3</a></li>
+<li>Polzin, K. L., Toole, J. M., Ledwell, J. R., &amp; Schmitt, R. W. (1997). Spatial Variability of Turbulent Mixing in the Abyssal Ocean. <em>Science</em>, 276(5309), 93-96. <a href="https://doi.org/10.1126/science.276.5309.93">https://doi.org/10.1126/science.276.5309.93</a></li>
+<li>St. Laurent, L., &amp; Garrett, C. (2002). The Role of Internal Tides in Mixing the Deep Ocean. <em>Journal of Physical Oceanography</em>, 32(10), 2882-2899. <a href="https://doi.org/10.1175/1520-0485%282002%29032%3C2882:TROITI%3E2.0.CO;2">https://doi.org/10.1175/1520-0485%282002%29032%3C2882:TROITI%3E2.0.CO;2</a></li>
+<li>Jayne, S. R., &amp; St. Laurent, L. C. (2001). Parameterizing tidal dissipation over rough topography. <em>Geophysical Research Letters</em>, 28(5), 811-814. <a href="https://doi.org/10.1029/2000GL012044">https://doi.org/10.1029/2000GL012044</a></li>
+<li>Vic, C., Naveira Garabato, A. C., Green, J. A. M., Waterhouse, A. F., Zhao, Z., Melet, A., et al. (2019). Deep-ocean mixing driven by small-scale internal tides. <em>Nature Communications</em>, 10(1), 2099. <a href="https://doi.org/10.1038/s41467-019-10149-5">https://doi.org/10.1038/s41467-019-10149-5</a></li>
+<li>de Lavergne, C., Falahat, S., Madec, G., Roquet, F., Nycander, J., &amp; Vic, C. (2019). Toward global maps of internal tide energy sinks. <em>Ocean Modelling</em>, 137, 52-75. <a href="https://doi.org/10.1016/j.ocemod.2019.03.010">https://doi.org/10.1016/j.ocemod.2019.03.010</a></li>
+<li>de Lavergne, C., Vic, C., Madec, G., Roquet, F., Waterhouse, A. F., Whalen, C. B., et al. (2020). A Parameterization of Local and Remote Tidal Mixing. <em>Journal of Advances in Modeling Earth Systems</em>, 12(5), e2020MS002065. <a href="https://doi.org/10.1029/2020MS002065">https://doi.org/10.1029/2020MS002065</a></li>
+<li>Whalen, C. B., de Lavergne, C., Naveira Garabato, A. C., Klymak, J. M., MacKinnon, J. A., &amp; Sheen, K. L. (2020). Internal wave-driven mixing: governing processes and consequences for climate. <em>Nature Reviews Earth &amp; Environment</em>, 1(11), 606-621. <a href="https://doi.org/10.1038/s43017-020-0097-z">https://doi.org/10.1038/s43017-020-0097-z</a></li>
+</ul>
+
+<div class="pie-mod"><a href="m18-generacion.html">← Generación de mareas internas</a><a href="m20-altimetria.html">Mareas desde el espacio y modelos globales →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["a", "b", "g", "e"];
+const calc = (v) => {
+const c=Math.sqrt(v.g/1e3*v.a*v.b/(v.a+v.b)),al=1.5*c*(v.a-v.b)/(v.a*v.b),be=c*v.a*v.b/6,s=Math.sign(al)||1,D=Math.sqrt(12*be/Math.abs(al*v.e+1e-12)),V=c+Math.abs(al)*v.e/3;
+const x=[],y=[],y0=[];for(let q=-4;q<=4;q+=0.05){x.push(q*D/1e3);y.push(-v.a+s*v.e/Math.cosh(q)**2);y0.push(-v.a);}
+return {s:[{x,y},{x,y:y0,guiones:[6,4]}],o:{xlab:'km',ylab:'interfaz (m)',ylim:[-Math.min(v.a+v.b,v.a+2*v.e+20),0]},t:`${s<0?'depresión':'elevación'} · velocidad ${V.toFixed(2)} m/s (lineal ${c.toFixed(2)}) · semiancho ${D.toFixed(0)} m${v.e>0.4*v.a?' · amplitud demasiado grande para esta teoría':''}`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>23 · Niveles extremos y energía de las mareas · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script src="assets/datos/uhslc_tumaco_horario.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">23 · Niveles extremos y energía de las mareas</div>
+<ol>
+<li><a href="#residuo">Residuo y marejada</a></li>
+<li><a href="#probabilidad">Cada cuánto se supera un nivel</a></li>
+<li><a href="#canal">La potencia máxima de un canal</a></li>
+<li><a href="#embalse">La energía de un embalse</a></li>
+<li><a href="#codigo">Residuos, retornos, canales y embalses</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 23</span><h1 id="intro">Niveles extremos y energía de las mareas</h1></div>
+<p class="lead">Una inundación costera es casi siempre una coincidencia: marea alta más algo de marejada. Un proyecto de energía mareomotriz es una pregunta parecida: cuánto se puede tomar de la marea antes de cambiarla. Este módulo deduce <strong class="c">cómo se combinan marea y marejada, con qué frecuencia se supera un nivel y cuál es la potencia máxima de un canal y de un embalse</strong>.</p>
+
+<h2 id="residuo">Residuo y marejada</h2>
+
+<p>El <strong>residuo</strong> es el nivel observado menos la marea predicha, instante a instante. La <strong>skew surge</strong> es la pleamar observada menos la pleamar predicha del mismo ciclo, sin importar la hora de cada una (Pugh y Woodworth, 2014, sec. 7.3).</p>
+
+<h3>Deducción 1: el residuo falso</h3>
+
+<p>Si la marejada adelanta la marea un ángulo \(\phi\) sin cambiar su amplitud, la observación es \(A\cos\omega t\) y la predicción, \(A\cos(\omega t-\phi)\). La resta es</p>
+
+$$\boxed{\;R=2A\operatorname{sen}\frac\phi2\,\cos\left(\omega t+\frac\pi2-\frac\phi2\right)\;}$$
+
+<p>El residuo tiene el período de la marea y su máximo llega un cuarto de ciclo <strong>antes</strong> de la pleamar. Con 1,2 m de amplitud y 20 minutos de adelanto alcanza 20 cm sin que el agua suba nada más. La skew surge es cero.</p>
+
+<p><strong>La causa física.</strong> Una marejada aumenta la profundidad, acelera la onda y adelanta la pleamar. Horsburgh y Wilson (2007) hallan que en el mar del Norte los residuos máximos ocurren entre 3 y 5 horas antes de la pleamar. Añaden un segundo efecto: el viento es más eficaz en agua somera, \(\frac{\tau}{\rho g(h+\zeta)}\), y produce más marejada con marea baja.</p>
+
+<p><strong>Consecuencia.</strong> Un error de reloj en un mareógrafo fabrica marejadas.</p>
+
+<h2 id="probabilidad">Cada cuánto se supera un nivel</h2>
+
+<h3>Deducción 2: probabilidad conjunta</h3>
+
+<p>Sea el nivel \(\eta=T+S\) con marea \(T\) de densidad \(p_T\) y residuo \(S\) de densidad \(p_S\). Si son independientes, la densidad de la suma es una convolución:</p>
+
+$$\boxed{\;p_\eta(\eta)=\int p_T(T)\,p_S(\eta-T)\,dT,\qquad Q(\eta)=\int_\eta^\infty p_\eta\,d\eta'\;}$$
+
+<p>La marea se predice para 19 años o más. El residuo se conoce con unos pocos. <strong>Se extraen períodos de retorno de siglos con pocos años de datos</strong> (Pugh y Vassie, 1980), mientras un ajuste a máximos anuales necesita décadas.</p>
+
+<p><strong>Período de retorno.</strong> Con \(n\) valores independientes por año, la probabilidad de no superar \(\eta\) en un año es \((1-Q)^n\simeq e^{-nQ}\), y</p>
+
+$$T_r=\frac1{1-e^{-nQ(\eta)}}\simeq\frac1{nQ}.$$
+
+<p>Los valores horarios no son independientes: una marejada dura horas. Si los excesos llegan en grupos de duración media \(\theta^{-1}\), \(n=8766\,\theta\). El problema desaparece con la skew surge, que da un valor por marea (\(n\) = 705 por año).</p>
+
+<p><strong>¿Son independientes?</strong> Con el residuo, no: la deducción 1 lo impide. Con la skew surge casi siempre se acepta. Ignorar la interacción <strong>exagera</strong> los niveles extremos: hasta un 30 %, o 70 cm, en algunos sitios (Arns et al., 2020).</p>
+
+<h3>Inundación con marea alta</h3>
+
+<p>Si el umbral de inundación queda cerca de las pleamares vivas, no hace falta tormenta. El número de días de inundación crece de forma muy no lineal con el nivel medio. El ciclo nodal lo frena o lo acelera durante una década: en Estados Unidos, Thompson et al. (2021) prevén un salto a mediados de los años 2030, cuando la fase nodal favorable coincida con el aumento del nivel.</p>
+
+<h2 id="canal">La potencia máxima de un canal</h2>
+
+<h3>Deducción 3: Garrett y Cummins</h3>
+
+<p>Un canal une dos mares grandes con diferencia de nivel \(a\cos\omega t\). El transporte \(Q\) cumple, con las turbinas como fricción lineal \(\lambda\),</p>
+
+$$c\,\dot Q-ga\cos\omega t=-\lambda Q,\qquad c=\int_0^L\frac{dx}{A(x)}.$$
+
+<p><strong>Paso 1.</strong> Sin turbinas, \(Q_0=\frac{ga}{c\omega}\). Con ellas, \(|Q|^2=\frac{g^2a^2}{\lambda^2+c^2\omega^2}\).</p>
+
+<p><strong>Paso 2.</strong> La potencia media extraída es \(P=\frac12\rho\lambda|Q|^2\). La derivada respecto a \(\lambda\) se anula en \(\lambda=c\omega\):</p>
+
+$$\boxed{\;P_{max}=\tfrac14\rho g\,a\,Q_0\;}$$
+
+<p>y el transporte baja al 71 %. Con fricción de fondo cuadrática el coeficiente cambia poco: \(P_{max}=\gamma\rho gaQ_0\), con \(\gamma\) entre 0,20 y 0,24 (Garrett y Cummins, 2005).</p>
+
+<h3>Por qué no es el flujo de energía cinética</h3>
+
+<p>La estimación habitual, \(\frac12\rho A\overline{|u|^3}\), no contiene ninguna información sobre la fuerza que mueve el canal. El cociente entre las dos es</p>
+
+$$\frac{P_{max}}{P_{cin}}=\frac{3\pi}8\,\frac{\omega L_{ef}}{u_{max}},$$
+
+<p>que puede ser mayor o menor que uno (ec. 2.10). En un canal corto con separación a la salida, el flujo cinético exagera; en uno largo, se queda corto.</p>
+
+<p><strong>Vallas parciales.</strong> Si las turbinas ocupan solo una parte de la sección, el agua las rodea y la mezcla de la estela disipa energía. Vennell (2010) muestra que el ajuste óptimo de cada turbina depende del canal y del número de turbinas: el límite de Betz no es el objetivo. La potencia eléctrica real es una fracción del máximo, y con ella el cambio en la corriente es pequeño.</p>
+
+<h2 id="embalse">La energía de un embalse</h2>
+
+<h3>Deducción 4: energía máxima por ciclo</h3>
+
+<p>Embalse de área \(S\), rango \(R\). Se llena con marea alta, se cierra y se vacía por las turbinas con el mar en bajamar. Una capa \(dz\) a altura \(z\) sobre el mar entrega \(\rho gSz\,dz\):</p>
+
+$$\boxed{\;E_1=\tfrac12\rho gSR^2\text{ por vaciado},\qquad E_2=\rho gSR^2\text{ por ciclo en los dos sentidos}\;}$$
+
+<p>La potencia media crece con \(R^2\): un sitio de 10 m de rango rinde 25 veces uno de 2 m. Neill et al. (2018) usan esa expresión, sumada marea a marea, para el mapa del recurso mundial.</p>
+
+<h3>Deducción 5: por qué conviene bombear</h3>
+
+<p>En pleamar se bombea una capa extra \(\delta\) con diferencia de nivel casi nula: cuesta \(\frac12\rho gS\delta^2\). En bajamar esa agua cae desde \(R+\delta\). La ganancia neta es</p>
+
+$$\Delta E=\tfrac12\rho gS\left[(R+\delta)^2-R^2-\delta^2\right]=\rho gSR\delta .$$
+
+<p>Es positiva para cualquier \(\delta\) sin pérdidas. Con pérdidas tiene un óptimo. Angeloudis et al. (2018) obtienen entre 20 y 40 % más de energía con bombeo y operación adaptativa.</p>
+
+<h3>La presa cambia la marea</h3>
+
+<p>El cálculo supone que el rango no cambia. En una bahía cercana a la resonancia, sí. En la bahía de Fundy se calculó que una gran presa cambiaría la marea hasta Boston (Cornett et al., 2013, p. 34). Los módulos 12 y 22 explican el motivo: acortar la bahía cambia su período propio.</p>
+
+<div class="demo" id="d1"><div class="t">Marea más marejada: residuo y skew surge</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>amplitud de la marea (m) <input type="range" id="d1-A" min="0.2" max="4" step="0.1" value="1.2"> <span id="d1-A-v"></span></label>
+<label>adelanto de la marea (min) <input type="range" id="d1-f" min="0" max="60" step="1" value="20"> <span id="d1-f-v"></span></label>
+<label>marejada máxima (m) <input type="range" id="d1-S" min="0" max="2" step="0.05" value="0.3"> <span id="d1-S-v"></span></label>
+<label>hora de la marejada respecto a la pleamar (h) <input type="range" id="d1-t0" min="-6" max="6" step="0.5" value="-3"> <span id="d1-t0-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="codigo">Residuos, retornos, canales y embalses</h2>
+
+<p>Los datos de Tumaco son del <em>Research Quality Data Set</em> del University of Hawaii Sea Level Center (UHSLC), estación 303, con datos aportados por el IDEAM.</p>
+
+<div class="py" data-titulo="Tumaco: marea, residuo y skew surge"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+import base64
+from js import UHSLC_TUMACO as U
+vv = np.frombuffer(base64.b64decode(U.b64), dtype="&lt;i2"); nivel = np.where(vv == U.faltante, np.nan, vv*U.escala); hrs = np.arange(nivel.size, dtype=float)
+V = np.radians([28.9841042, 30., 28.4397295, 30.0821373, 15.0410686, 13.9430356, 14.9589314, 13.3986609, 57.9682084, 58.9841042, 29.5284789, 28.5125831, 27.9682084, 27.8953548, 29.9589333, .0410686, .0821373])
+Tm, Rs, Sk, Mx = [], [], [], []
+for i in range(0, nivel.size-8766, 8766):
+    y = nivel[i:i+8766]; ok = np.isfinite(y)
+    if ok.sum() &lt; 8000: continue
+    t = hrs[i:i+8766]; A = np.hstack([np.ones((t.size, 1)), np.cos(np.outer(t, V)), np.sin(np.outer(t, V))]); c = np.linalg.lstsq(A[ok], y[ok], rcond=None)[0]; n = V.size; as_ = np.r_[False, np.arange(n) &lt; n-2, np.arange(n) &lt; n-2]; T = A[:, as_]@c[as_]; r = y-c[0]-T; Tm.append(T); Rs.append(r); Mx.append(np.nanmax(y-c[0]))
+    p = np.where((T[1:-1] &gt; T[:-2]) &amp; (T[1:-1] &gt;= T[2:]) &amp; (T[1:-1] &gt; 20))[0]+1; p = p[(p &gt; 4) &amp; (p &lt; t.size-4)]; ob = np.array([y[k-3:k+4].max() for k in p])-c[0]; m = np.isfinite(ob); Sk.append(np.c_[T[p][m], ob[m]-T[p][m]])
+T, r, Sk, Mx = np.concatenate(Tm), np.concatenate(Rs), np.vstack(Sk), np.array(Mx); ok = np.isfinite(r); T, r = T[ok], r[ok]
+print(f"{Mx.size} años; desviación: marea {T.std():.0f} cm, residuo {r.std():.1f} cm, skew surge {Sk[:, 1].std():.1f} cm;  mayor residuo {r.max():.0f}, mayor skew surge {Sk[:, 1].max():.0f} cm")
+q = np.quantile(T, [0, .2, .4, .6, .8, 1]); print("desviación del residuo por quintil de marea:", [f"{r[(T &gt;= a) &amp; (T &lt;= b)].std():.1f}" for a, b in zip(q[:-1], q[1:])], "cm"); print(f"correlación de la skew surge con la altura de la pleamar: {np.corrcoef(Sk.T)[0, 1]:+.2f}")</textarea></div>
+
+<div class="py" data-titulo="Períodos de retorno por probabilidad conjunta"><textarea>dx = 1.; b = np.arange(-300.5, 301.5, dx); xc = (b[1:]+b[:-1])/2
+def retorno(tide, sur, n): a = np.histogram(tide, b, density=True)[0]; s = np.histogram(sur, b, density=True)[0]; p = np.convolve(a, s)*dx; e = 2*xc[0]+dx*np.arange(p.size); Q = np.cumsum(p[::-1])[::-1]*dx; return e, 1/(-np.expm1(-n*np.clip(Q, 1e-12, 1)))
+e, Th = retorno(T, r, 8766); _, Ts = retorno(Sk[:, 0], Sk[:, 1], 705.8); m = np.sort(Mx); N = m.size; em = 1/(1-(np.arange(1, N+1)-.44)/(N+.12)); f = lambda Tr, y: np.interp(np.log(Tr), np.log(y[(e &gt; 100) &amp; (y &lt; 1e8)]), e[(e &gt; 100) &amp; (y &lt; 1e8)])
+for Tr in (2, 10, 100): print(f"retorno {Tr:3d} años: residuo horario {f(Tr, Th):.0f} cm, skew surge {f(Tr, Ts):.0f} cm"+(f", máximos anuales {np.interp(Tr, em, m):.0f} cm" if Tr &lt;= 10 else ""))
+print(f"pleamar astronómica máxima {T.max():.0f} cm; nivel máximo observado {Mx.max():.0f} cm sobre la media anual"); u = f(2, Ts)-15; g_ = lambda d: 705.8*np.mean([(Sk[:, 0]+np.roll(Sk[:, 1], 997*k)+d &gt; u).mean() for k in range(1, 6)])
+print(f"pleamares por año sobre {u:.0f} cm: hoy {g_(0):.1f}; con +10 cm {g_(10):.1f}; con +30 cm {g_(30):.1f}")
+plt.figure(figsize=(6.4, 3.2)); plt.semilogx(Th, e, "--", label="residuo horario"); plt.semilogx(Ts, e, label="skew surge"); plt.semilogx(em, m, "ko", ms=4, label="máximos anuales"); plt.xlim(1, 1000); plt.ylim(150, 300); plt.xlabel("período de retorno (años)"); plt.ylabel("cm sobre la media anual"); plt.legend(fontsize=8); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="Canal: potencia máxima con fricción cuadrática"><textarea>def canal(lam, l0=0., n=2, N=800, ciclos=8):
+    Q = 0.; dt = 2*np.pi/N; f = lambda Q, t: np.cos(t)-(lam*abs(Q)**(n-1)+l0*abs(Q))*Q; P = 0.; mx = 0.
+    for i in range(N*ciclos):
+        t = i*dt; a = f(Q, t); b_ = f(Q+dt/2*a, t+dt/2); c = f(Q+dt/2*b_, t+dt/2); d = f(Q+dt*c, t+dt); Q += dt/6*(a+2*b_+2*c+d)
+        if i &gt;= N*(ciclos-1): P += lam*abs(Q)**(n+1)/N; mx = max(mx, abs(Q))
+    return P, mx
+lam = np.linspace(.2, 3, 15); P1 = [canal(l, 0, 1)[0] for l in lam]; P2 = [canal(l)[0] for l in lam]; print(f"máximo relativo a ¼ρgaQ0: arrastre lineal {4*max(P1):.3f}, cuadrático {4*max(P2):.3f}")
+for l0 in (0., 1., 5.): q0 = canal(0., l0)[1]; L = np.array([.5, 1, 1.5, 2.2, 3.2, 4.5, 6.5, 9.5, 14]); R = [canal(l, l0) for l in L]; k = int(np.argmax([x[0] for x in R])); print(f"fricción de fondo λ0 = {l0:.0f}: γ = {R[k][0]/q0:.2f}, el transporte baja al {100*R[k][1]/q0:.0f} %")
+w = 1.4052e-4; print("cociente máximo/flujo cinético con 2 m/s:", {f"{L} km": round(3*np.pi/8*w*L*1e3/2, 2) for L in (2, 10, 50)})</textarea></div>
+
+<div class="py" data-titulo="Embalse: operación en los dos sentidos y bombeo"><textarea>g, rho = 9.81, 1025.; R, S, Tm2 = 8., 10e6, 44714.
+def planta(hs, hf, At=1200., As=8000., Cd=1., dt=30.):
+    z = 0.; E = 0.; modo = 0; n = int(6*Tm2/dt)
+    for i in range(n):
+        m = R/2*np.sin(2*np.pi*i*dt/Tm2); H = z-m
+        if modo == 0 and abs(H) &gt;= hs: modo = 1
+        elif modo == 1 and abs(H) &lt; hf: modo = 2
+        elif modo == 2 and abs(H) &lt; .05: modo = 0
+        area = [0, At, As+At][modo]; q = Cd*area*np.sqrt(2*g*abs(H))*np.sign(H); z -= q*dt/S
+        if modo == 1 and i &gt;= n/2: E += .85*rho*g*abs(q)*abs(H)*dt
+    return E/3
+ideal = rho*g*S*R**2; print(f"límite por ciclo en dos sentidos {ideal/3.6e9:.0f} MWh, potencia media {ideal/Tm2/1e6:.0f} MW")
+hs = np.arange(1.5, 7.6, .5); E = [planta(h, 1.2)/ideal for h in hs]; k = int(np.argmax(E)); print(f"planta con turbinas finitas: arranque óptimo con {hs[k]:.1f} m de desnivel; aprovecha el {100*E[k]:.0f} % del límite; con 2 m, el {100*np.interp(2, hs, E):.0f} %")
+d = np.linspace(0, 4, 401); G = .5*((R+d)**2*.85-d**2/.7)-.5*R**2*.85; j = G.argmax(); print(f"bombeo con rendimientos 0,85 y 0,70: δ óptimo {d[j]:.1f} m, ganancia ideal {100*G[j]/(.5*R**2*.85):.0f} %" + (" (en el borde del intervalo)" if j == d.size-1 else ""))</textarea></div>
+
+<ul><li><strong>Tumaco.</strong> La marea domina: 91 cm de desviación frente a 9 cm de la skew surge. La skew surge no depende de la altura de la pleamar (correlación −0,01).</li><li><strong>Datos malos.</strong> El mayor residuo horario, 154 cm, ocurre lejos de la pleamar y no aparece en la skew surge, cuyo máximo es de 55 cm. Unos pocos valores así, propios de fallos de registro o de reloj, elevan el nivel de 100 años de 234 a 282 cm. A 10 años, la skew surge da 221 cm y los máximos anuales, 216.</li><li><strong>Umbral.</strong> Un nivel que hoy se supera 7 veces al año se superaría 21 con 10 cm más de nivel medio y 79 con 30 cm.</li><li><strong>Canal.</strong> El coeficiente \(\gamma\) va de 0,24 sin fricción a 0,20 con fricción fuerte, como en Garrett y Cummins (2005).</li><li><strong>Embalse.</strong> Con turbinas finitas la planta aprovecha cerca de un tercio del límite, y depende mucho de cuándo se abren.</li></ul>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">Un mareógrafo da un residuo de 20 cm siempre 3 horas antes de la pleamar. Lo primero que se revisa es:</div>
+<button data-fb="Sería irregular.">El viento</button>
+<button data-ok data-fb="Correcto.">El reloj o un cambio de fase de la marea</button>
+<button data-fb="No produce ese patrón.">La temperatura</button>
+</div>
+
+<div class="quiz"><div class="q">¿Por qué la potencia máxima de un canal no crece siempre con más turbinas?</div>
+<button data-ok data-fb="Correcto.">Porque frenan el flujo que las mueve</button>
+<button data-fb="Es un efecto adicional.">Porque se estorban en la estela</button>
+<button data-fb="La diferencia de nivel se mantiene.">Porque la marea se agota</button>
+</div>
+
+<div class="quiz"><div class="q">Si el rango de marea se duplica, la energía de un embalse:</div>
+<button data-fb="El volumen y la altura crecen los dos.">Se duplica</button>
+<button data-ok data-fb="Correcto.">Se cuadruplica</button>
+<button data-fb="Depende de \(R^2\).">No cambia</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · ¿Cuántos años de datos?</span>
+<p>Repite los períodos de retorno usando solo 5 años de residuos y toda la marea. ¿Cuánto cambia el nivel de 100 años?</p>
+<details><summary>Ver solución</summary>
+<p>Con los 38 años se obtienen 234 cm. Con bloques de unos 5 años, entre 220 y 241: se queda corto si el bloque no incluye una skew surge grande. La marea aporta la mayor parte del nivel en Tumaco, así que el método es estable. Donde manda la marejada, como en el Caribe, no lo sería.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Mareas pequeñas</span>
+<p>Calcula la potencia ideal por kilómetro cuadrado de un embalse con el rango de sicigia de Tumaco (3 m) y con 10 m.</p>
+<details><summary>Ver solución</summary>
+<p>\(\rho gR^2/T\): 2,0 MW y 22,5 MW por km². Con pérdidas y rango medio menor, Tumaco queda por debajo de 1 MW por km².</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Canal corto</span>
+<p>Un canal de 2 km con corrientes de 2 m/s. ¿El flujo cinético es un límite prudente?</p>
+<details><summary>Ver solución</summary>
+<p>No. El cociente es 0,17: el máximo real sería seis veces menor que el flujo cinético, según la fórmula sin separación. En canales cortos domina además la pérdida a la salida, y se usa la forma general con \(\gamma\).</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Distribución de la marea</span>
+<p>Halla la densidad de probabilidad de una marea de un solo constituyente. ¿Por qué los niveles extremos dependen de su borde?</p>
+<details><summary>Ver solución</summary>
+<p>\(p(T)=\frac1{\pi\sqrt{A^2-T^2}}\). Diverge en \(\pm A\): el mar pasa mucho tiempo cerca de la pleamar y la bajamar. La convolución con un residuo de cola exponencial \(e^{-S/\sigma}\) da \(Q\propto e^{-(\eta-A)/\sigma}\): la marea desplaza la curva y el residuo fija su pendiente.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Máximo con otra ley</span>
+<p>Con arrastre lineal, demuestra que en el máximo el desnivel en las turbinas también es el 71 % del original y calcula el desfase del flujo.</p>
+<details><summary>Ver solución</summary>
+<p>Desnivel: \(\lambda|Q|/g=\frac{c\omega}g\cdot\frac{ga}{\sqrt2c\omega}=a/\sqrt2\). Fase: \(Q\propto\frac1{\lambda-ic\omega}\) con \(\lambda=c\omega\): 45°, frente a 90° sin turbinas.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Bombeo con pérdidas</span>
+<p>Con rendimiento de turbina \(\eta_t\) y de bombeo \(\eta_b\), halla el \(\delta\) óptimo.</p>
+<details><summary>Ver solución</summary>
+<p>Se maximiza \(\frac12\eta_t(R+\delta)^2-\frac{\delta^2}{2\eta_b}\): \(\delta=\frac{\eta_t\eta_bR}{1-\eta_t\eta_b}\). Con 0,85 y 0,70, \(\delta=1{,}47R\): el límite no lo pone la física sino la altura del dique, el tiempo disponible y el precio de la energía en pleamar.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>Interacción en un clima cambiante.</strong> La relación entre marea y marejada cambia con el nivel del mar y la profundidad, y casi todas las proyecciones la suponen fija (Arns et al., 2020; Idier et al., 2019).</li><li><strong>Extremos sin historia.</strong> El mayor evento observado en 50 años domina el ajuste. Los ciclones tropicales son demasiado raros para estimarse así.</li><li><strong>Efecto lejano de los parques.</strong> Extraer energía en una plataforma cambia la marea en otras costas. Falta observarlo a escala real (Adcock et al., 2021).</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a> Secciones 7.3 y 12.</li>
+<li>Pugh, D. T., &amp; Vassie, J. M. (1980). Applications of the joint probability method for extreme sea level computations.. <em>Proceedings of the Institution of Civil Engineers</em>, 69(4), 959-975. <a href="https://doi.org/10.1680/iicep.1980.2179">https://doi.org/10.1680/iicep.1980.2179</a></li>
+<li>Horsburgh, K. J., &amp; Wilson, C. (2007). Tide-surge interaction and its role in the distribution of surge residuals in the North Sea. <em>Journal of Geophysical Research: Oceans</em>, 112(C8), 2006JC004033. <a href="https://doi.org/10.1029/2006jc004033">https://doi.org/10.1029/2006jc004033</a> Sección 2, figura 4 y ecuaciones 1 a 3.</li>
+<li>Arns, A., Wahl, T., Wolff, C., Vafeidis, A. T., Haigh, I. D., Woodworth, P., Niehüser, S., &amp; Jensen, J. (2020). Non-linear interaction modulates global extreme sea levels, coastal flood exposure, and impacts. <em>Nature Communications</em>, 11(1), 1918. <a href="https://doi.org/10.1038/s41467-020-15752-5">https://doi.org/10.1038/s41467-020-15752-5</a></li>
+<li>Idier, D., Bertin, X., Thompson, P., &amp; Pickering, M. D. (2019). Interactions Between Mean Sea Level, Tide, Surge, Waves and Flooding: Mechanisms and Contributions to Sea Level Variations at the Coast. <em>Surveys in Geophysics</em>, 40(6), 1603-1630. <a href="https://doi.org/10.1007/s10712-019-09549-5">https://doi.org/10.1007/s10712-019-09549-5</a></li>
+<li>Proudman, J. (1955). The propagation of tide and surge in an estuary. <em>Proceedings of the Royal Society of London. Series A. Mathematical and Physical Sciences</em>, 231(1184), 8-24. <a href="https://doi.org/10.1098/rspa.1955.0153">https://doi.org/10.1098/rspa.1955.0153</a></li>
+<li>Woodworth, P. L., Melet, A., Marcos, M., Ray, R. D., Wöppelmann, G., Sasaki, Y. N., et al. (2019). Forcing Factors Affecting Sea Level Changes at the Coast. <em>Surveys in Geophysics</em>, 40(6), 1351-1397. <a href="https://doi.org/10.1007/s10712-019-09531-1">https://doi.org/10.1007/s10712-019-09531-1</a></li>
+<li>Thompson, P. R., Widlansky, M. J., Hamlington, B. D., Merrifield, M. A., Marra, J. J., Mitchum, G. T., &amp; Sweet, W. (2021). Rapid increases and extreme months in projections of United States high-tide flooding. <em>Nature Climate Change</em>, 11(7), 584-590. <a href="https://doi.org/10.1038/s41558-021-01077-8">https://doi.org/10.1038/s41558-021-01077-8</a></li>
+<li>Garrett, C., &amp; Cummins, P. (2005). The power potential of tidal currents in channels. <em>Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences</em>, 461(2060), 2563-2572. <a href="https://doi.org/10.1098/rspa.2005.1494">https://doi.org/10.1098/rspa.2005.1494</a> Ecuaciones 2.4 a 2.10.</li>
+<li>Garrett, C., &amp; Cummins, P. (2008). Limits to tidal current power. <em>Renewable Energy</em>, 33(11), 2485-2490. <a href="https://doi.org/10.1016/j.renene.2008.02.009">https://doi.org/10.1016/j.renene.2008.02.009</a></li>
+<li>Vennell, R. (2010). Tuning turbines in a tidal channel. <em>Journal of Fluid Mechanics</em>, 663, 253-267. <a href="https://doi.org/10.1017/S0022112010003502">https://doi.org/10.1017/S0022112010003502</a></li>
+<li>Adcock, T. A. A., Draper, S., Willden, R. H. J., &amp; Vogel, C. R. (2021). The Fluid Mechanics of Tidal Stream Energy Conversion. <em>Annual Review of Fluid Mechanics</em>, 53(1), 287-310. <a href="https://doi.org/10.1146/annurev-fluid-010719-060207">https://doi.org/10.1146/annurev-fluid-010719-060207</a></li>
+<li>Polagye, B., &amp; Thomson, J. (2013). Tidal energy resource characterization: methodology and field study in Admiralty Inlet, Puget Sound, WA (USA). <em>Proceedings of the Institution of Mechanical Engineers, Part A: Journal of Power and Energy</em>, 227(3), 352-367. <a href="https://doi.org/10.1177/0957650912470081">https://doi.org/10.1177/0957650912470081</a></li>
+<li>Neill, S. P., Angeloudis, A., Robins, P. E., Walkington, I., Ward, S. L., Masters, I., … Falconer, R. (2018). Tidal range energy resource and optimization – Past perspectives and future challenges. <em>Renewable Energy</em>, 127, 763-778. <a href="https://doi.org/10.1016/j.renene.2018.05.007">https://doi.org/10.1016/j.renene.2018.05.007</a></li>
+<li>Angeloudis, A., &amp; Falconer, R. A. (2017). Sensitivity of tidal lagoon and barrage hydrodynamic impacts and energy outputs to operational characteristics. <em>Renewable Energy</em>, 114, 337-351. <a href="https://doi.org/10.1016/j.renene.2016.08.033">https://doi.org/10.1016/j.renene.2016.08.033</a></li>
+<li>Angeloudis, A., Kramer, S. C., Avdis, A., &amp; Piggott, M. D. (2018). Optimising tidal range power plant operation. <em>Applied Energy</em>, 212, 680-690. <a href="https://doi.org/10.1016/j.apenergy.2017.12.052">https://doi.org/10.1016/j.apenergy.2017.12.052</a></li>
+<li>Cornett, A., Cousineau, J., &amp; Nistor, I. (2013). Assessment of hydrodynamic impacts from tidal power lagoons in the Bay of Fundy. <em>International Journal of Marine Energy</em>, 1, 33-54. <a href="https://doi.org/10.1016/j.ijome.2013.05.006">https://doi.org/10.1016/j.ijome.2013.05.006</a></li>
+</ul>
+
+<div class="pie-mod"><a href="m22-cambios.html">← Cambios de la marea</a><a href="m24-colombia.html">Mareas de Colombia →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["A", "f", "S", "t0"];
+const calc = (v) => {
+const w=2*Math.PI/12.42,x=[],o=[],p=[],r=[];let mo=-9,mp=-9,mr=-9,tr=0;
+for(let i=-120;i<=120;i++){const t=i/10,P=v.A*Math.cos(w*t),O=v.A*Math.cos(w*(t+v.f/60))+v.S*Math.exp(-(((t-v.t0)/4)**2));x.push(t);o.push(O);p.push(P);r.push(O-P);if(Math.abs(t)<6){mo=Math.max(mo,O);mp=Math.max(mp,P);if(O-P>mr){mr=O-P;tr=t;}}}
+return {s:[{x,y:p,guiones:[6,4]},{x,y:o},{x,y:r}],o:{xlab:'horas desde la pleamar predicha',ylab:'m'},t:`residuo máximo ${mr.toFixed(2)} m a ${tr.toFixed(1)} h · skew surge ${(mo-mp).toFixed(2)} m`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

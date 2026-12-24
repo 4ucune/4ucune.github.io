@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 · Estuarios convergentes, ríos de marea y bores · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">15 · Estuarios convergentes, ríos de marea y bores</div>
+<ol>
+<li><a href="#convergencia">Convergencia frente a fricción</a></li>
+<li><a href="#rios">Cuando hay caudal</a></li>
+<li><a href="#bores">Bores de marea</a></li>
+<li><a href="#codigo">Estuario, río y bore</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 15</span><h1 id="intro">Estuarios convergentes, ríos de marea y bores</h1></div>
+<p class="lead">Un estuario se estrecha hacia tierra y eso concentra la marea. El fondo la frena. El río la empuja hacia el mar. Este módulo deduce <strong class="c">la solución que reúne convergencia y fricción, la condición para que la amplitud no cambie, el efecto del caudal y las leyes de un bore de marea</strong>.</p>
+
+<h2 id="convergencia">Convergencia frente a fricción</h2>
+
+<h3>Deducción 1: el canal exponencial</h3>
+
+<p>Ancho \(B=B_0e^{-x/b}\), profundidad \(h\) constante, fricción lineal \(r\) (módulo 13) y \(x\) hacia tierra:</p>
+
+$$\zeta_t+h\left(u_x-\frac ub\right)=0,\qquad u_t+ru+g\zeta_x=0 .$$
+
+<p><strong>Paso 1.</strong> Con \(e^{i\sigma t}\), \(u=-\frac{g\zeta_x}{i\sigma+r}\).</p>
+
+<p><strong>Paso 2.</strong> Se sustituye en la continuidad:</p>
+
+$$\zeta_{xx}-\frac1b\zeta_x+\frac{\sigma^2-i\sigma r}{c^2}\,\zeta=0,\qquad c=\sqrt{gh}.$$
+
+<p><strong>Paso 3.</strong> Con \(\zeta\propto e^{sx}\) y los parámetros</p>
+
+$$\Gamma=\frac c{2\sigma b}\;(\text{convergencia}),\qquad\chi=\frac r\sigma\;(\text{fricción}),$$
+
+<p>la onda que entra desde el mar es</p>
+
+$$\boxed{\;\frac{c\,s}\sigma=\Gamma-\sqrt{\Gamma^2-1+i\chi}\;}$$
+
+<p>La parte real de \(s\) es el crecimiento de la amplitud y la imaginaria, menos el número de onda.</p>
+
+<h3>Casos</h3>
+
+<ul><li><strong>Sin fricción, convergencia débil</strong> (\(\Gamma\ll1\)): \(s\simeq\frac1{2b}-ik\). La amplitud crece como \(B^{-1/2}\). Es la <strong>ley de Green</strong>, que con profundidad variable da \(B^{-1/2}h^{-1/4}\).</li><li><strong>Sin fricción, \(\Gamma\gt1\)</strong>: \(s\) es real. No hay propagación: todo el estuario sube y baja a la vez. \(\Gamma=1\) es la <strong>convergencia crítica</strong> (Jay, 1991; Lanzoni y Seminara, 1998).</li><li><strong>Fricción y convergencia fuertes</strong>: domina \(\frac1b\zeta_x\simeq-\frac{i\sigma r}{c^2}\zeta\). Es una ecuación de primer orden, con amplitud constante y velocidad \(c^2/rb\) (Friedrichs y Aubrey, 1994). No admite onda reflejada.</li></ul>
+
+<h3>Deducción 2: el estuario de amplitud constante</h3>
+
+<p>Se pide que la parte real de \(s\) sea nula. Entonces \(\sqrt{\Gamma^2-1+i\chi}=\Gamma+i\kappa\). Se eleva al cuadrado y se separan las partes: \(\kappa^2=1\) y \(\chi=2\Gamma\). Es decir,</p>
+
+$$\boxed{\;r\,b=c\;\Longrightarrow\;\text{amplitud constante y velocidad de fase exactamente }\sqrt{gh}\;}$$
+
+<p>Es el <strong>estuario ideal</strong>: la fricción y la convergencia se compensan, y la onda viaja como si no existiera ninguna de las dos. Si \(rb\lt c\) la marea se amplifica, y si \(rb\gt c\) se amortigua.</p>
+
+<p>La corriente es \(u=\frac gc\frac\zeta{1-i\chi}\): adelanta al nivel en \(\arctan\chi\). Con fricción o convergencia fuertes el adelanto se acerca a 90°, <strong>como en una onda estacionaria, pero sin reflexión</strong> (Friedrichs y Aubrey, 1994). Por eso la fase entre nivel y corriente no basta para diagnosticar una reflexión.</p>
+
+<p><strong>Alcance.</strong> \(r=\frac8{3\pi}C_dU/h\) depende de la propia corriente, y hay que iterar. Las teorías de Savenije et al. (2008) y Cai et al. (2012) cierran ese lazo y conservan parte de la no linealidad de la fricción.</p>
+
+<div class="demo" id="d1"><div class="t">Amplificación y velocidad en un estuario convergente</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>longitud de convergencia (km) <input type="range" id="d1-b" min="5" max="200" step="5" value="40"> <span id="d1-b-v"></span></label>
+<label>profundidad (m) <input type="range" id="d1-h" min="3" max="20" step="1" value="8"> <span id="d1-h-v"></span></label>
+<label>Cd · 1000 <input type="range" id="d1-C" min="1" max="5" step="0.5" value="2.5"> <span id="d1-C-v"></span></label>
+<label>amplitud en la boca (m) <input type="range" id="d1-a" min="0.2" max="3" step="0.2" value="1"> <span id="d1-a-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="rios">Cuando hay caudal</h2>
+
+<h3>Deducción 3: el río frena la marea y la marea frena al río</h3>
+
+<p>Sea \(u=-U_0+U\cos\sigma t\), con \(U_0\) la corriente del río hacia el mar. Si \(U_0\gt U\) el flujo nunca se invierte, \(|u|u=-u^2\) y</p>
+
+$$|u|u=-\left(U_0^2+\tfrac12U^2\right)+2U_0U\cos\sigma t-\tfrac12U^2\cos2\sigma t .$$
+
+<ul><li><strong>La marea.</strong> Su fricción efectiva es \(2C_dU_0/h\), frente a \(\frac8{3\pi}C_dU/h\) sin río. Por eso se amortigua más en aguas altas.</li><li><strong>El río.</strong> El gradiente medio es \(g\,\overline{\eta_x}=\frac{C_d}h\left(U_0^2+\frac12U^2\right)\). La marea <strong>eleva el nivel medio</strong> del río.</li><li><strong>El quincenal.</strong> \(U^2\) cambia entre sicigia y cuadratura. El nivel medio sube en sicigia y baja en cuadratura: es la MSf fluvial.</li></ul>
+
+<p>Si \(U_0\ll U\), el promedio es \(-\frac4\pi UU_0\), también creciente con \(U\).</p>
+
+<p>Buschman et al. (2009) descomponen así la fricción medida en el río Berau. La interacción entre río y marea genera la mayor parte de la oscilación quincenal del nivel, y la interacción entre mareas aporta mucho menos. Sassi y Hoitink (2013) siguen el amortiguamiento a lo largo del Mahakam y lo relacionan con el caudal. En el Yangtsé el nivel medio es más alto en sicigia, sobre todo aguas arriba (Hoitink y Jay, 2016).</p>
+
+<p><strong>Fondo inclinado.</strong> En un río el fondo sube hacia tierra. Con caudal bajo, la profundidad disminuye aguas arriba y la marea puede amplificarse. Con caudal alto, el remanso se acorta y la fricción domina. Kästner et al. (2019) obtienen la solución para ese caso, en el que el ancho es casi constante.</p>
+
+<p><strong>El problema inverso.</strong> Como el caudal modifica la marea de forma predecible, varios mareógrafos permiten estimarlo (Moftakhari et al., 2016). Es útil donde medir el caudal es difícil por la propia marea.</p>
+
+<h3>Deducción 4: caudal a partir de niveles</h3>
+
+<p>La continuidad integrada entre una sección \(x\) y un punto \(x_r\) donde se conoce el caudal es exacta:</p>
+
+$$Q(x,t)=Q(x_r,t)+\int_x^{x_r}B\,\zeta_t\,dx'.$$
+
+<p>Con mareógrafos a lo largo del cauce se obtiene la corriente media de la sección sin medirla. El error principal viene del ancho \(B\), que depende del nivel, y de la derivada temporal.</p>
+
+<h2 id="bores">Bores de marea</h2>
+
+<p>Un bore es una discontinuidad del nivel que avanza aguas arriba. Aparece si la onda se empina más rápido de lo que la fricción la disipa: marea grande, poca profundidad y convergencia. Bonneton et al. (2015) lo caracterizan con un parámetro que compara la fricción no lineal con la inercia local.</p>
+
+<h3>Deducción 5: relaciones de salto</h3>
+
+<p>En un sistema que se mueve con el bore, \(v_i=u_i-c_b\). Masa y momento a través del salto:</p>
+
+$$D_1v_1=D_2v_2,\qquad D_1v_1^2+\tfrac12gD_1^2=D_2v_2^2+\tfrac12gD_2^2 .$$
+
+<p>Se elimina \(v_2\) y se divide por \(D_2-D_1\):</p>
+
+$$\boxed{\;Fr^2=\frac{v_1^2}{gD_1}=\frac12\,\frac{D_2}{D_1}\left(1+\frac{D_2}{D_1}\right)\;}$$
+
+<p>La energía no se conserva. La diferencia de flujo es</p>
+
+$$\mathcal D=\rho g\,|D_1v_1|\,\frac{(D_2-D_1)^3}{4D_1D_2}\ \text{ por unidad de ancho},$$
+
+<p>positiva solo si \(D_2\gt D_1\): un bore es siempre una <strong>subida</strong> brusca del nivel.</p>
+
+<ul><li><strong>Fr cercano a 1</strong>: la energía se va en ondas detrás del frente. Es un bore <strong>ondulante</strong>.</li><li><strong>Fr mayor</strong>, por encima de 1,25 a 1,4 en canales: el frente rompe (Bonneton et al., 2015).</li></ul>
+
+<p>En el Sena y el Garona, Bonneton et al. (2015) siguen más de 200 mareas. Por debajo de Fr = 1,1 las ondas son tan tendidas que el bore pasa inadvertido. Concluyen que el fenómeno es más frecuente de lo que se reporta.</p>
+
+<h2 id="codigo">Estuario, río y bore</h2>
+
+<div class="py" data-titulo="La solución del canal exponencial y la condición de amplitud constante"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+g, sg = 9.81, 2*np.pi/(12.4206*3600)
+def s_adim(G, X): return G-np.sqrt(G*G-1+1j*X)
+for n, G, X in (("Green", .05, 0.), ("crítica superada", 1.5, 0.), ("ideal", 1.2, 2.4), ("fuerte", 5., 12.)):
+    s = s_adim(G, X); print(f"{n:17s} Γ={G:4.2f} χ={X:5.2f}: crecimiento {s.real:+.4f} (Green: {G:.2f}); velocidad/raíz(gh) = {np.inf if abs(s.imag)&lt;1e-9 else -1/s.imag:.3f}; 2Γ/χ = {np.inf if X == 0 else 2*G/X:.3f}; la corriente adelanta {np.degrees(np.angle(-s/(1j+X))):.0f}°")
+G, X = np.meshgrid(np.linspace(0, 3, 150), np.linspace(0, 8, 150)); S = s_adim(G, X+1e-12)
+fig, ax = plt.subplots(1, 2, figsize=(8.6, 3.4))
+for a, V, t, nv in ((ax[0], S.real, "crecimiento de la amplitud", np.linspace(-1, 1, 11)), (ax[1], np.clip(-1/S.imag, 0, 3), "velocidad / raíz(gh)", np.linspace(0, 3, 13))):
+    q = a.contourf(G, X, V, nv, extend="both", cmap="RdBu_r" if a is ax[0] else "viridis"); plt.colorbar(q, ax=a); a.plot([0, 3], [0, 6], "k--"); a.set_title(t); a.set_xlabel("Γ"); a.set_ylabel("χ")
+plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="Un estuario con río: modelo no lineal con varios caudales a la vez"><textarea>def estuario(Q, a2=1., aS=0., h=8., B0=2000., b=40e3, Br=300., L=200e3, N=100, Cd=.0025, dias=6, pend=2e-5):
+    """Varios caudales Q (m3/s) en paralelo. Ancho convergente hasta Br; el fondo sube con 'pend' desde 60 km. Devuelve t, zeta(t, caso, x), x."""
+    Q = np.asarray(Q, float)[:, None]; m = len(Q); dx = L/N; xz = dx*(np.arange(N)+.5); xu = dx*np.arange(N+1)
+    W = lambda x: Br+(B0-Br)*np.exp(-x/b); zb = lambda x: -h+pend*np.maximum(0, x-60e3); Bz, Bu, hz = W(xz), W(xu), -zb(xz); hu = -zb(xu)
+    dt = .6*dx/np.sqrt(g*(h+3)); n = int(dias*86400/dt); z = np.maximum(0, .2-hz)+np.zeros((m, N)); z = z+(Q/3000)*xz/L*4; u = np.zeros((m, N+1)); out = []; ts = []
+    wS = 2*np.pi/43200
+    for k in range(n):
+        t = k*dt; r = min(1, t/86400); zm = r*(a2*np.cos(sg*t)+aS*np.cos(wS*t))
+        D = np.empty((m, N+1)); D[:, 1:-1] = hu[1:-1]+.5*(z[:, 1:]+z[:, :-1]); D[:, 0] = h+zm; D[:, -1] = hz[-1]+z[:, -1]; D = np.maximum(D, .3)
+        gz = np.empty((m, N)); gz[:, 1:] = (z[:, 1:]-z[:, :-1])/dx; gz[:, 0] = (z[:, 0]-zm)/(dx/2)
+        u[:, :-1] = (u[:, :-1]-dt*g*gz)/(1+dt*Cd*abs(u[:, :-1])/D[:, :-1])                       # se omite la advección, pequeña aquí
+        F = Bu*D*u; F[:, -1:] = -Q; z = z-dt*np.diff(F, axis=1)/(dx*Bz)
+        if k % 12 == 0 and t &gt; 2*86400: out.append(z.copy()); ts.append(t)
+    return np.array(ts), np.array(out), xz
+Qs = [0, 500, 1500, 3000]; t, Z, x = estuario(Qs); fig, ax = plt.subplots(1, 2, figsize=(8.6, 3.2))
+Gm = np.stack([np.ones_like(t)]+[f(k*sg*t) for k in (1, 2, 3) for f in (np.cos, np.sin)], 1); C = np.linalg.lstsq(Gm, Z.reshape(len(t), -1), rcond=None)[0].reshape(7, len(Qs), -1)
+for i, q in enumerate(Qs):
+    A = np.hypot(C[1, i], C[2, i]); ax[0].plot(x/1e3, A, label=f"{q} m³/s"); ax[1].plot(x/1e3, C[0, i]); j = [abs(x-d).argmin() for d in (40e3, 100e3, 150e3)]; print(f"Q = {q:4d} m³/s: M2 (m) a 40, 100 y 150 km:", np.round(A[j], 2), "  nivel medio (m):", np.round(C[0, i][j], 2))
+ax[0].legend(fontsize=8); ax[0].set_ylabel("M2 (m)"); ax[1].set_ylabel("nivel medio (m)"); [q.set_xlabel("km desde la boca") for q in ax]; plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="Sicigia y cuadratura en el nivel medio del río"><textarea>t, Z, x = estuario([1500], a2=1., aS=.4, dias=32, N=50); j = abs(x-100e3).argmin(); y = Z[:, 0, j]
+v = int(round(24.84*3600/(t[1]-t[0]))); med = np.convolve(y, np.ones(v)/v, "valid"); tm = t[v//2:v//2+med.size]/86400
+fr = {"M2": sg, "S2": 2*np.pi/43200, "MSf": 2*np.pi/43200-sg}; Gm = np.stack([np.ones_like(t)]+[f(w*t) for w in fr.values() for f in (np.cos, np.sin)], 1); c = np.linalg.lstsq(Gm, y, rcond=None)[0]
+A = {k: np.hypot(c[1+2*i], c[2+2*i]) for i, k in enumerate(fr)}; print("a 100 km:", {k: f"{100*q:.1f} cm" for k, q in A.items()}); fas = np.degrees(np.arctan2(c[6], c[5])); print(f"el nivel medio es máximo {fas/360*14.77:.1f} días después de la sicigia en el mar")
+plt.figure(figsize=(6.8, 3)); plt.plot(t/86400, y, lw=.5); plt.plot(tm, med, "k"); plt.xlabel("días"); plt.ylabel("nivel a 100 km (m)"); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="Relaciones de salto comprobadas con un esquema conservativo"><textarea>def bore(D1, D2, u1=-.5, N=1200, L=6000., T=250.):
+    """Rotura de presa con el estado 2 dado por las relaciones de salto; mide la velocidad del frente con un esquema HLL."""
+    r = D2/D1; Fr = np.sqrt(.5*r*(1+r)); cb = u1+Fr*np.sqrt(g*D1); u2 = cb-(cb-u1)*D1/D2
+    dx = L/N; x = dx*(np.arange(N)+.5); D = np.where(x &lt; 1000, D2, D1); q = D*np.where(x &lt; 1000, u2, u1); t = 0; p0 = None
+    while t &lt; T:
+        u = q/D; c = np.sqrt(g*D); dt = min(.45*dx/np.max(abs(u)+c), T-t+1e-9); l, R = slice(0, -1), slice(1, None); sL = np.minimum(u[l]-c[l], u[R]-c[R]); sR = np.maximum(u[l]+c[l], u[R]+c[R]); sL, sR = np.minimum(sL, 0), np.maximum(sR, 0)
+        f1, f2 = q, q*u+.5*g*D**2; F = [(sR*f[l]-sL*f[R]+sL*sR*(U[R]-U[l]))/(sR-sL) for f, U in ((f1, D), (f2, q))]
+        D[1:-1] -= dt/dx*np.diff(F[0]); q[1:-1] -= dt/dx*np.diff(F[1]); t += dt
+        if p0 is None and t &gt; 60: p0 = (t, np.interp(-.5*(D1+D2), -D, x))
+    return Fr, cb, (np.interp(-.5*(D1+D2), -D, x)-p0[1])/(t-p0[0])
+for D1, D2 in ((3., 3.3), (3., 4.), (1.5, 3.)):
+    Fr, cb, m = bore(D1, D2); q = D1*Fr*np.sqrt(g*D1); print(f"D1 = {D1} m, D2 = {D2} m: Fr = {Fr:.2f}, velocidad {cb:.3f} m/s (numérica {m:.3f}); disipa {1025*g*q*(D2-D1)**3/(4*D1*D2)/1e3:.2f} kW por metro de ancho")</textarea></div>
+
+<ul><li><strong>Condición ideal.</strong> Con \(\chi=2\Gamma\) el crecimiento es cero y la velocidad es \(\sqrt{gh}\), aunque la corriente adelanta 67° al nivel.</li><li><strong>Caudal.</strong> Con 3000 m³/s, M2 cae a 150 km de 0,45 a 0,18 m y el nivel medio sube 2,5 m. Sin caudal el nivel medio también sube, 12 cm, solo por la marea.</li><li><strong>Quincenal.</strong> Una MSf de 17 cm aparece a 100 km de la boca, donde no se había impuesto ninguna. Su máximo va 0,3 días detrás de la sicigia.</li><li><strong>Bore.</strong> El esquema numérico reproduce la velocidad de las relaciones de salto con error menor que 0,1 %.</li></ul>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">En un estuario la corriente adelanta 85° al nivel. ¿Prueba eso que hay reflexión?</div>
+<button data-fb="No necesariamente.">Sí, es una onda estacionaria</button>
+<button data-ok data-fb="Correcto: \(\arctan\chi\).">No, la convergencia y la fricción fuertes dan lo mismo sin reflexión</button>
+<button data-fb="Tampoco.">Sí, si la profundidad es constante</button>
+</div>
+
+<div class="quiz"><div class="q">En un río, ¿cuándo es más alto el nivel medio, con el mismo caudal?</div>
+<button data-ok data-fb="Correcto: la fricción media crece con \(U^2\).">En sicigia</button>
+<button data-fb="Es al contrario.">En cuadratura</button>
+<button data-fb="La fricción cuadrática lo cambia.">No cambia</button>
+</div>
+
+<div class="quiz"><div class="q">¿Por qué no hay bores de bajada?</div>
+<button data-fb="No tiene relación.">Por la gravedad de la Luna</button>
+<button data-ok data-fb="Correcto: la disipación es proporcional a \((D_2-D_1)^3\).">Porque ganarían energía en el salto</button>
+<button data-fb="No es la razón de fondo.">Porque la bajamar es lenta</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Dragado</span>
+<p>En el demo, con \(b\) = 40 km, aumenta la profundidad de 8 a 12 m. ¿Qué pasa con la amplitud interior?</p>
+<details><summary>Ver solución</summary>
+<p>La amplitud a 80 km pasa de 1,16 a 1,52 m. La fricción efectiva baja como \(1/h\), \(\chi\) cae de 1,22 a 0,69 y \(c\) sube, de modo que la convergencia gana. Es el mecanismo principal del aumento de la marea en estuarios dragados (módulo 22).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Sin convergencia</span>
+<p>Pon \(B_0\) = 300 m en el modelo con río. ¿Qué cambia?</p>
+<details><summary>Ver solución</summary>
+<p>Sin convergencia nada compensa la fricción: M2 a 40 km baja de 0,97 a 0,70 m aun sin río, y a 150 km, de 0,45 a 0,27. El caudal pesa más, porque la corriente del río es alta ya en la boca: con 3000 m³/s quedan 9 cm a 100 km, frente a 53 con convergencia.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Altura del bore</span>
+<p>¿Qué altura tiene un bore con Fr = 1,1 en 2 m de agua?</p>
+<details><summary>Ver solución</summary>
+<p>\(Fr^2=1{,}21=\frac12r(1+r)\): \(r=\frac{-1+\sqrt{1+8Fr^2}}2=1{,}134\). El salto es de 27 cm.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Ley de Green por energía</span>
+<p>Dedúcela exigiendo flujo de energía constante, y halla su límite.</p>
+<details><summary>Ver solución</summary>
+<p>En una onda progresiva el flujo es \(\frac12\rho ga^2\sqrt{gh}\,B\). Constante: \(a\propto B^{-1/2}h^{-1/4}\). Exige que la geometría cambie poco en una longitud de onda. En el canal exponencial, \(\operatorname{Re}s=1/2b\) es exacto mientras \(\Gamma\lt1\), pero la velocidad ya difiere: \(c/\sqrt{1-\Gamma^2}\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Longitud de amortiguamiento en un río</span>
+<p>Canal de ancho constante con corriente fluvial fuerte. Halla la distancia en que la marea cae a \(1/e\) si \(\chi\gg1\).</p>
+<details><summary>Ver solución</summary>
+<p>\(\Gamma=0\): \(cs/\sigma=-\sqrt{-1+i\chi}\simeq-\sqrt{\chi/2}(1+i)\). La distancia es \(\frac c\sigma\sqrt{\frac2\chi}=\sqrt{\frac{2gh}{\sigma r}}\), con \(r=2C_dU_0/h\): \(h\sqrt{\frac g{\sigma C_dU_0}}\). Con \(h\) = 8 m, \(U_0\) = 1 m/s y \(C_d\) = 0,0025, 42 km. Es proporcional a \(U_0^{-1/2}\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Bore débil</span>
+<p>Desarrolla la velocidad y la disipación de un salto pequeño \(\Delta\ll D_1\).</p>
+<details><summary>Ver solución</summary>
+<p>\(Fr^2=(1+\delta)(1+\frac\delta2)\) con \(\delta=\Delta/D_1\): \(Fr\simeq1+\frac34\delta\). La velocidad supera a \(\sqrt{gD_1}\) en \(\frac34\delta\): el promedio de la velocidad de las características a ambos lados, \(\frac32\delta\) detrás y 0 delante. La disipación es de tercer orden, \(\frac14\rho gD_1\sqrt{gD_1}\,\Delta^3/D_1^2\).</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>Geometría real.</strong> Los canales secundarios, las llanuras y las ramificaciones redistribuyen caudal y marea. Las teorías de un solo canal no los incluyen (Hoitink y Jay, 2016).</li><li><strong>Qué fija la geometría.</strong> Muchos estuarios están cerca de la condición ideal. Que sea resultado de la evolución del sedimento es una hipótesis razonable, no una demostración.</li><li><strong>Ocurrencia de bores.</strong> Los criterios separan bien los casos extremos. Los intermedios dependen del caudal y del estado del fondo.</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Jay, D. A. (1991). Green's law revisited: Tidal long-wave propagation in channels with strong topography. <em>Journal of Geophysical Research: Oceans</em>, 96(C11), 20585-20598. <a href="https://doi.org/10.1029/91JC01633">https://doi.org/10.1029/91JC01633</a></li>
+<li>Friedrichs, C. T., &amp; Aubrey, D. G. (1994). Tidal propagation in strongly convergent channels. <em>Journal of Geophysical Research: Oceans</em>, 99(C2), 3321-3336. <a href="https://doi.org/10.1029/93JC03219">https://doi.org/10.1029/93JC03219</a> Secciones 2 y 3.</li>
+<li>Lanzoni, S., &amp; Seminara, G. (1998). On tide propagation in convergent estuaries. <em>Journal of Geophysical Research: Oceans</em>, 103(C13), 30793-30812. <a href="https://doi.org/10.1029/1998JC900015">https://doi.org/10.1029/1998JC900015</a></li>
+<li>Savenije, H. H. G., Toffolon, M., Haas, J., &amp; Veling, E. J. M. (2008). Analytical description of tidal dynamics in convergent estuaries. <em>Journal of Geophysical Research: Oceans</em>, 113(C10), 2007JC004408. <a href="https://doi.org/10.1029/2007JC004408">https://doi.org/10.1029/2007JC004408</a></li>
+<li>Cai, H., Savenije, H. H. G., &amp; Toffolon, M. (2012). A new analytical framework for assessing the effect of sea-level rise and dredging on tidal damping in estuaries. <em>Journal of Geophysical Research: Oceans</em>, 117(C9), 2012JC008000. <a href="https://doi.org/10.1029/2012JC008000">https://doi.org/10.1029/2012JC008000</a></li>
+<li>Buschman, F. A., Hoitink, A. J. F., van der Vegt, M., &amp; Hoekstra, P. (2009). Subtidal water level variation controlled by river flow and tides. <em>Water Resources Research</em>, 45(10), 2009WR008167. <a href="https://doi.org/10.1029/2009wr008167">https://doi.org/10.1029/2009wr008167</a></li>
+<li>Sassi, M. G., &amp; Hoitink, A. J. F. (2013). River flow controls on tides and tide‐mean water level profiles in a tidal freshwater river. <em>Journal of Geophysical Research: Oceans</em>, 118(9), 4139-4151. <a href="https://doi.org/10.1002/jgrc.20297">https://doi.org/10.1002/jgrc.20297</a></li>
+<li>Hoitink, A. J. F., &amp; Jay, D. A. (2016). Tidal river dynamics: Implications for deltas. <em>Reviews of Geophysics</em>, 54(1), 240-272. <a href="https://doi.org/10.1002/2015RG000507">https://doi.org/10.1002/2015RG000507</a></li>
+<li>Kästner, K., Hoitink, A. J. F., Torfs, P. J. J. F., Deleersnijder, E., &amp; Ningsih, N. S. (2019). Propagation of tides along a river with a sloping bed. <em>Journal of Fluid Mechanics</em>, 872, 39-73. <a href="https://doi.org/10.1017/jfm.2019.331">https://doi.org/10.1017/jfm.2019.331</a></li>
+<li>Moftakhari, H. R., Jay, D. A., &amp; Talke, S. A. (2016). Estimating river discharge using multiple‐tide gauges distributed along a channel. <em>Journal of Geophysical Research: Oceans</em>, 121(4), 2078-2097. <a href="https://doi.org/10.1002/2015jc010983">https://doi.org/10.1002/2015jc010983</a></li>
+<li>Bonneton, P., Bonneton, N., Parisot, J., &amp; Castelle, B. (2015). Tidal bore dynamics in funnel-shaped estuaries. <em>Journal of Geophysical Research: Oceans</em>, 120(2), 923-941. <a href="https://doi.org/10.1002/2014JC010267">https://doi.org/10.1002/2014JC010267</a></li>
+</ul>
+
+<div class="pie-mod"><a href="m14-no-lineales.html">← Mareas no lineales y asimetría</a><a href="m16-residual.html">Circulación residual, frentes y mezcla por marea →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["b", "h", "C", "a"];
+const calc = (v) => {
+const g=9.81,s=1.4052e-4,c=Math.sqrt(g*v.h),G=c/(2*s*v.b*1e3);let U=0.5,re=0,im=0,X=0;
+for(let i=0;i<200;i++){const r=0.8488*v.C/1e3*U/v.h;X=r/s;const p=G*G-1,m=Math.hypot(p,X),R=Math.sqrt((m+p)/2),I=Math.sqrt(Math.max(0,(m-p)/2));re=(G-R)*s/c;im=-I*s/c;U=0.5*U+0.5*g*v.a*Math.hypot(re,im)/(s*Math.hypot(1,X));}
+const x=[],y=[],y2=[];for(let q=0;q<=80;q++){x.push(q);y.push(v.a*Math.exp(re*q*1e3));y2.push(v.a*Math.exp(q/(2*v.b)));}
+return {s:[{x,y},{x,y:y2,guiones:[6,4]}],o:{xlab:'km desde la boca (discontinua: ley de Green)',ylab:'amplitud (m)',ylim:[0,Math.max(2*v.a,Math.min(6*v.a,Math.max(...y)))]},t:`Γ = ${G.toFixed(2)} · χ = ${X.toFixed(2)} (constante si χ = 2Γ) · velocidad ${(s/Math.abs(im)).toFixed(1)} m/s frente a √(gh) = ${c.toFixed(1)} · corriente ${U.toFixed(2)} m/s`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

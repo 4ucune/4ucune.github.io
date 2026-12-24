@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>24 · Mareas de Colombia · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script src="assets/datos/uhslc_tumaco_horario.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">24 · Mareas de Colombia</div>
+<ol>
+<li><a href="#costas">Dos regímenes</a></li>
+<li><a href="#por-que">Por qué son distintas</a></li>
+<li><a href="#contraste">Tres veces la misma constante</a></li>
+<li><a href="#serie">La historia de un mareógrafo</a></li>
+<li><a href="#codigo">Constantes, contraste y sismo</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 24</span><h1 id="intro">Mareas de Colombia</h1></div>
+<p class="lead">Colombia tiene una marea de más de 3 metros en el Pacífico y otra de unos 30 centímetros en el Caribe: de Buenaventura a Capurganá hay unos 500 kilómetros. Este módulo reúne lo publicado, lo contrasta con un cálculo propio y enseña a <strong class="c">juzgar unas constantes armónicas antes de usarlas</strong>: por qué difieren, qué error tienen y qué le ocurrió al mareógrafo que las produjo.</p>
+
+<h2 id="costas">Dos regímenes</h2>
+
+<table class="tabla"><thead><tr><th>Estación</th><th>M2</th><th>K1</th><th>O1</th><th>(K1+O1)/M2</th><th>Serie analizada</th></tr></thead><tbody><tr><td>Buenaventura</td><td>150,1</td><td>11,2</td><td>2,6</td><td>0,09</td><td>1979</td></tr><tr><td>Tumaco</td><td>119,6</td><td>10,7</td><td>2,3</td><td>0,11</td><td>desde 1969</td></tr><tr><td>Juanchaco</td><td>125,3</td><td>11,5</td><td>2,7</td><td>0,11</td><td>2006</td></tr><tr><td>Cartagena</td><td>7,1</td><td>9,5</td><td>5,8</td><td>2,15</td><td>1960</td></tr><tr><td>Islas del Rosario</td><td>7,8</td><td>10,4</td><td>6,2</td><td>2,13</td><td>1999, 11 meses</td></tr><tr><td>Puerto Bolívar</td><td>7,9</td><td>10,9</td><td>5,9</td><td>2,13</td><td>2009, 18 días</td></tr><tr><td>Capurganá</td><td>7,6</td><td>10,6</td><td>6,3</td><td>2,22</td><td>2007-2008</td></tr><tr><td>San Andrés</td><td>7,7</td><td>9,9</td><td>5,9</td><td>2,05</td><td>1997-1998</td></tr></tbody></table>
+
+<p>Amplitudes en centímetros (Málikov, 2010, pp. 35 a 43). La marea diurna es casi igual en los dos océanos. <strong>La diferencia está en la semidiurna</strong>: veinte veces mayor en el Pacífico.</p>
+
+<h3>El número de forma y sus límites</h3>
+
+<p>El criterio habitual es</p>
+
+$$F=\frac{H_{K1}+H_{O1}}{H_{M2}+H_{S2}},$$
+
+<p>semidiurna si \(F\lt0{,}25\), mixta entre 0,25 y 3, y diurna por encima. Málikov (2010) usa otro, sin S2 en el denominador y con límites 0,5, 2 y 4. <strong>Los valores de \(F\) de dos trabajos solo se comparan si usan la misma definición.</strong> Para Buenaventura, Otero (2004) obtiene 0,064 con la fórmula habitual y Málikov, 0,09 con la suya.</p>
+
+<p>El número \(F\) ignora las fases. Dos puertos con el mismo \(F\) pueden tener una desigualdad diurna en las pleamares o en las bajamares. Tampoco describe el mes: para eso Byun y Hart (2020) clasifican la envolvente mensual con S2, N2 y M2.</p>
+
+<h2 id="por-que">Por qué son distintas</h2>
+
+<h3>Pacífico</h3>
+
+<p>Las fases son casi iguales a lo largo de la costa. Málikov (2010, p. 36) da 115,2° en Tumaco y 111,7° en Buenaventura: 7 minutos.</p>
+
+<h3>Deducción 1: la amplificación de la bahía de Buenaventura</h3>
+
+<p>Juanchaco está en la boca y el mareógrafo de Buenaventura, en el interior, a 32 km (coordenadas de Málikov, 2010, tabla 1). M2 pasa de 125 a 150 cm: un factor 1,20. Si la bahía fuera un canal uniforme sin fricción, cerrado en Buenaventura (módulo 12),</p>
+
+$$\frac{A_{int}}{A_{boca}}=\frac1{\cos(\omega L/\sqrt{gh})}=1{,}20\quad\Longrightarrow\quad h=\frac{(\omega L)^2}{g\,\arccos^2(1/1{,}20)}\simeq6\text{ m}.$$
+
+<p>Es una profundidad efectiva. La fricción pediría menos profundidad y la convergencia de las orillas, más. El cálculo dice que <strong>una bahía somera de esa longitud basta para explicar el orden de la amplificación</strong>, no que sea su única causa. Además, las dos series son de años distintos, 1979 y 2006, y la modulación nodal puede cambiar el cociente un 7 %.</p>
+
+<h3>Caribe</h3>
+
+<p>Las mareas semidiurnas del golfo de México y del Caribe tienen amplitud pequeña (Pugh y Woodworth, 2014, p. 109). Una estimación ayuda a ver que el Caribe no puede amplificarlas por sí mismo: con 4000 m de profundidad, la onda larga de M2 mide 8800 km y la de K1, 17 000. Una cuenca de unos 2500 km queda lejos de la resonancia para las dos. El nivel sigue a lo que entra por los pasos entre las islas.</p>
+
+<p>La marea del Caribe es del mismo orden que la señal meteorológica. Allí, un pronóstico basado solo en la marea falla con frecuencia.</p>
+
+<h2 id="contraste">Tres veces la misma constante</h2>
+
+<p>M2 en Tumaco, según tres cálculos:</p>
+
+<ul><li><strong>Málikov (2001, tabla 1):</strong> 119,9 cm, con 30 días y el método de Darwin.</li><li><strong>Málikov (2010):</strong> 108,84 cm en el texto (p. 35) y 119,6 en la fórmula del número de forma (p. 43).</li><li><strong>Este curso:</strong> el código la calcula con seis décadas de datos.</li></ul>
+
+<p>El segundo caso muestra por qué se revisa cada cifra. El documento se contradice, y los datos deciden a favor de 119,6. En Juanchaco pasa algo parecido: 200,02 cm en el texto y 125,3 en la fórmula. Con 200 cm, la marea sería mayor en la boca que en el interior.</p>
+
+<p>En la tabla de 2001, S2 aparece con 11,5 cm y K2 con 31,8. Las series largas dan lo contrario: unos 32 y 9. Los rótulos parecen intercambiados. Con 30 días, además, K2 no se separa de S2 (hacen falta 183): se infiere (módulo 06).</p>
+
+<h3>Deducción 2: comparar constantes con sus errores</h3>
+
+<p>Dos estimaciones \(Z_1\), \(Z_2\) difieren de verdad si</p>
+
+$$\boxed{\;\frac{|Z_1-Z_2|^2}{\sigma_1^2+\sigma_2^2}\gt\chi^2_{2;\,0{,}95}=5{,}99\;}$$
+
+<p>con \(\sigma_i^2\) la varianza de cada parte, real o imaginaria. Se comparan <strong>vectores</strong>, no amplitudes. Y antes se comprueba que las fases usan la misma convención: hora local o universal, con corrección nodal o sin ella. La fase de M2 cambia 145° entre la hora de Colombia y la universal.</p>
+
+<h2 id="serie">La historia de un mareógrafo</h2>
+
+<h3>Sismo de 1979</h3>
+
+<p>El 12 de diciembre de 1979, a las 07:59 UT, un sismo de magnitud 7,9 sacudió la costa frente a Tumaco. Unos 200 km de costa se hundieron: hasta 1,6 m en San Juan, quince minutos antes de que un tsunami de 2,2 m cubriera la isla, y entre 15 y 30 cm en Tumaco (Herd et al., 1981, pp. 441-442 y fig. 1). En Tumaco la ola mayor subió solo 0,8 m sobre la línea de pleamar, y los autores señalan que <strong>llegó con la marea más baja y que con la marea alta el daño habría sido mayor</strong>.</p>
+
+<p>La serie horaria permite comprobar esa frase y ver el salto del nivel medio (código). Cualquier tendencia del nivel del mar calculada a través de 1979 mezcla océano y tectónica. La amplitud de M2, en cambio, no depende del cero del instrumento.</p>
+
+<h3>Continuidad</h3>
+
+<p>En Buenaventura, Málikov (2010, p. 13 y sig.) describe al menos nueve períodos con cambios bruscos desde 1952. Hubo ocho nivelaciones, pero las correcciones no se aplicaron a la serie. En Tumaco ajustó ocho tramos. Para la marea no importa, para el nivel medio es decisivo.</p>
+
+<h3>Tendencias</h3>
+
+<p>Müller et al. (2011, tabla 1) dan para M2 una tendencia de −3,5 ± 0,5 por mil y década en Tumaco y de −2,0 ± 0,9 en Buenaventura. Son −0,42 y −0,30 mm por año. El módulo 22, con la serie hasta 2018 y ajuste nodal, da −0,14 ± 0,24 mm por año: el mismo signo, sin significación.</p>
+
+<h3>El Niño</h3>
+
+<p>El nivel medio mensual de Tumaco sube decenas de centímetros en los eventos fuertes. No es marea, pero se suma a ella: una pleamar de sicigia durante El Niño alcanza niveles que en un año normal no ocurren. El mecanismo está en <a href="../../oceanografia-fisica/curso/m13-mareas-nino.html">Introducción a la oceanografía física</a>.</p>
+
+<div class="demo" id="d1"><div class="t">Un mes de marea en dos costas</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>M2 (cm) <input type="range" id="d1-m" min="0" max="160" step="1" value="7"> <span id="d1-m-v"></span></label>
+<label>S2 (cm) <input type="range" id="d1-s" min="0" max="50" step="1" value="2"> <span id="d1-s-v"></span></label>
+<label>K1 (cm) <input type="range" id="d1-k" min="0" max="30" step="0.5" value="9.5"> <span id="d1-k-v"></span></label>
+<label>O1 (cm) <input type="range" id="d1-o" min="0" max="30" step="0.5" value="5.8"> <span id="d1-o-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="codigo">Constantes, contraste y sismo</h2>
+
+<p>Los datos de Tumaco son del <em>Research Quality Data Set</em> del University of Hawaii Sea Level Center (UHSLC), estación 303, con datos aportados por el IDEAM.</p>
+
+<div class="py" data-titulo="Constantes armónicas de Tumaco con incertidumbre"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+import base64
+from js import UHSLC_TUMACO as U
+vv = np.frombuffer(base64.b64decode(U.b64), dtype="&lt;i2"); nivel = np.where(vv == U.faltante, np.nan, vv*U.escala); fecha = np.datetime64("1951-11-01T05:00")+np.arange(nivel.size).astype("timedelta64[h]"); dj = (fecha-np.datetime64("2000-01-01T12:00"))/np.timedelta64(24, "h")
+s, h, p, Nn = 218.3165+13.17639648*dj, 280.4661+.98564736*dj, 83.3532+.11140353*dj, np.radians(125.0445-.05295377*dj); T = 360*((dj+.5) % 1); c, z = np.cos(Nn), np.sin(Nn); uno = np.ones_like(dj)
+C = {"M2": (2*T-2*s+2*h, 1-.037*c, -2.1*z), "S2": (2*T, uno, 0*z), "N2": (2*T-3*s+2*h+p, 1-.037*c, -2.1*z), "K2": (2*T+2*h, 1.024+.286*c, -17.7*z), "K1": (T+h+90, 1.006+.115*c, -8.9*z), "O1": (T-2*s+h-90, 1.009+.187*c, 10.8*z), "P1": (T-h-90, uno, 0*z), "Q1": (T-3*s+h+p-90, 1.009+.187*c, 10.8*z)}
+nom = list(C); E = np.array([f*np.exp(1j*np.radians(V+u)) for V, f, u in C.values()]).T; Z, años = [], []
+def fit(m): A = np.hstack([np.ones((m.sum(), 1)), E[m].real, E[m].imag]); q = np.linalg.lstsq(A, nivel[m], rcond=None)[0]; return q[1:9]-1j*q[9:17]
+for Y in range(1952, 2019):
+    m = (fecha &gt;= np.datetime64(f"{Y}-01-01")) &amp; (fecha &lt; np.datetime64(f"{Y+1}-01-01")) &amp; np.isfinite(nivel)
+    if m.sum() &gt; 7500: Z.append(fit(m)); años.append(Y)
+Z = np.array(Z); med = np.array([np.median(q.real)+1j*np.median(q.imag) for q in Z.T]); n = len(Z); rng = np.random.default_rng(0); B = np.array([np.median(Z[k].real, 0)+1j*np.median(Z[k].imag, 0) for k in rng.integers(0, n, (400, n))]); print(f"{n} años entre {años[0]} y {años[-1]}")
+print("       H (cm)    ±95 %   variación anual    G (° UT)")
+for k, q in enumerate(nom): print(f"{q:3s} {abs(med[k]):8.2f} {1.96*abs(B[:, k]).std():8.2f} {abs(Z[:, k]).std():12.2f} {(-np.degrees(np.angle(med[k].conjugate()))*-1) % 360:14.1f}")</textarea></div>
+
+<div class="py" data-titulo="Contraste con lo publicado"><textarea>H = dict(zip(nom, abs(med))); print(f"M2: propio {H['M2']:.1f};  Málikov 2001 119,9;  Málikov 2010 108,8 (p. 35) y 119,6 (p. 43)"); print(f"número de forma habitual {(H['K1']+H['O1'])/(H['M2']+H['S2']):.3f};  definición de Málikov {(H['K1']+H['O1'])/H['M2']:.3f} (publicado 0,11)")
+R30 = []
+for i in rng.integers(0, nivel.size-721, 400):
+    y = nivel[i:i+720]
+    if np.isfinite(y).all(): k4 = [0, 1, 2, 4, 5]; A = np.hstack([np.ones((720, 1)), E[i:i+720][:, k4].real, E[i:i+720][:, k4].imag]); q = np.linalg.lstsq(A, y, rcond=None)[0]; R30.append(np.hypot(q[1:6], q[6:11]))
+R30 = np.array(R30); print(f"con solo 30 días ({len(R30)} ventanas), rango del 90 %:", "  ".join(f"{q} {a:.0f}-{b:.0f}" for q, a, b in zip(["M2", "S2", "N2", "K1", "O1"], *np.quantile(R30, [.05, .95], 0))), "cm")
+L = 6371*np.hypot(np.radians(3.9296-3.8903), np.radians(77.3518-77.0622)*np.cos(np.radians(3.91))); th = np.arccos(1/1.2); print(f"Juanchaco-Buenaventura: {L:.0f} km en línea recta; profundidad efectiva {(1.405189e-4*L*1e3/th)**2/9.81:.1f} m")</textarea></div>
+
+<div class="py" data-titulo="El 12 de diciembre de 1979 en el mareógrafo"><textarea>i = int((np.datetime64("1979-12-12T08:00")-fecha[0])/np.timedelta64(1, "h")); m = np.isfinite(nivel) &amp; (fecha &gt;= np.datetime64("1979-01-01")) &amp; (fecha &lt; np.datetime64("1979-12-12")); base = np.mean(nivel[m]); q = fit(m); w = slice(i-36, i+37); tide = base+np.real(np.conj(q)*np.conj(E[w])).sum(1); ult = np.where(np.isfinite(nivel[w]))[0].max()
+print("último dato antes del silencio:", str(fecha[w][ult])[:16], f"UT, {nivel[w][ult]-base:+.0f} cm respecto al nivel medio"); k = 36+int(np.argmin(tide[36:43])); print(f"bajamar predicha a las {str(fecha[w][k])[11:16]} UT: {tide[k]-base:+.0f} cm;  la pleamar siguiente, {tide[k:k+9].max()-base:+.0f} cm")
+g = (fecha.astype("datetime64[M]")-np.datetime64("1951-01")).astype(int); mm = np.array([np.nanmean(nivel[g == j]) if np.isfinite(nivel[g == j]).sum() &gt; 400 else np.nan for j in range(g.max()+1)]); yr = 1951+np.arange(mm.size)/12; a, b = mm[(yr &gt;= 1978) &amp; (yr &lt; 1979.95)], mm[(yr &gt;= 1980) &amp; (yr &lt; 1982)]; print(f"nivel medio: 1978-79 {np.nanmean(a):.0f} cm, 1980-81 {np.nanmean(b):.0f} cm; salto {np.nanmean(b)-np.nanmean(a):+.0f} cm (hundimiento medido 15 a 30)")
+d = np.array([mm[j]-np.nanmedian(mm[max(0, j-36):j+37]) if np.isfinite(mm[j]) else np.nan for j in range(mm.size)]); d -= np.array([np.nanmean(d[j::12]) for j in range(12)])[np.arange(d.size) % 12]; o = np.argsort(-np.nan_to_num(d, nan=-99))[:12]; print("doce meses más altos:", ", ".join(f"{int(yr[j]+1e-6)}-{j % 12+1:02d} ({d[j]:+.0f})" for j in np.sort(o)))
+fig, ax = plt.subplots(1, 2, figsize=(9, 3)); x = np.arange(-36, 37); ax[0].plot(x, nivel[w]-base, "o", ms=3, label="medido"); ax[0].plot(x, tide-base, lw=.8, label="marea predicha"); ax[0].axvline(0, color="r", ls=":"); ax[0].set_xlabel("horas desde el sismo"); ax[0].set_ylabel("cm"); ax[0].legend(fontsize=8); ax[1].plot(yr, mm, lw=.7); ax[1].axvline(1979.95, color="r", ls=":"); ax[1].set_ylabel("nivel medio mensual (cm)"); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="Cartagena: cuándo hay una o dos pleamares"><textarea>t = np.arange(0, 24*365., .25); wv = dict(M2=28.9841042, N2=28.4397295, K1=15.0410686, O1=13.9430356); y = 7.12*np.cos(np.radians(wv["M2"]*t-353))+2.39*np.cos(np.radians(wv["N2"]*t))+9.53*np.cos(np.radians(wv["K1"]*t-167))+5.79*np.cos(np.radians(wv["O1"]*t))
+pl = (y[1:-1] &gt; y[:-2]) &amp; (y[1:-1] &gt;= y[2:]); dia = (t[1:-1]//24).astype(int); nd = np.bincount(dia, pl)[:365]; rg = np.array([np.ptp(y[96*j:96*j+96]) for j in range(365)]); F = abs(np.fft.rfft(rg-rg.mean())); k = 1+np.argmax(F[1:]); print(f"días con una pleamar {100*np.mean(nd &lt;= 1):.0f} %; rango diario medio {rg.mean():.0f} cm, entre {rg.min():.0f} y {rg.max():.0f}; se repite cada {365/k:.1f} días (mes trópico/2 = 13,66; sicigias = 14,77)")</textarea></div>
+
+<ul><li><strong>Tumaco.</strong> M2 = 120,6 ± 0,3 cm y \(G\) = 249,6° en hora universal, con 46 años. El intervalo mide la incertidumbre del promedio; un año suelto se aparta 1,5 cm.</li><li><strong>Contraste.</strong> El valor de 119,6 de la página 43 y el de 119,9 de 2001 son compatibles; el de 108,8, no. En fase, 249,6° equivalen a 104,7° en hora de Colombia, 10° menos que los 115,2° publicados: 22 minutos cuya causa no se puede saber sin conocer la convención usada.</li><li><strong>Treinta días</strong> dan M2 con ±3 %, pero S2 entre 23 y 43 cm, porque K2 queda dentro.</li><li><strong>Sismo.</strong> El último dato es de las 08:00 UT, un minuto después del sismo, con el mar 64 cm bajo la media. La bajamar era a las 09:00: <strong>el tsunami llegó cerca de la marea más baja</strong>, como dicen Herd et al. (1981). Seis horas más tarde el nivel habría sido 1,4 m más alto. El nivel medio de los dos años siguientes es 18 cm mayor, dentro de los 15 a 30 cm de hundimiento medidos.</li><li><strong>El Niño.</strong> De los doce meses más altos, diez son de 1982-1983 y 1997.</li><li><strong>Cartagena.</strong> El rango cambia cada dos semanas con la declinación de la Luna y no con sus fases. El cálculo usa las fases publicadas de M2 y K1; las de N2 y O1 se fijaron en cero porque el texto no las da.</li></ul>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿Qué distingue la marea del Pacífico colombiano de la del Caribe?</div>
+<button data-fb="Es casi igual en las dos costas.">La componente diurna</button>
+<button data-ok data-fb="Correcto: veinte veces mayor en el Pacífico.">La componente semidiurna</button>
+<button data-fb="No es marea astronómica.">La presión atmosférica</button>
+</div>
+
+<div class="quiz"><div class="q">El salto del nivel medio de Tumaco entre 1979 y 1980 se debe sobre todo a:</div>
+<button data-fb="Es demasiado brusco.">El cambio climático</button>
+<button data-ok data-fb="Correcto: coincide con el valor medido.">El hundimiento de la costa por el sismo</button>
+<button data-fb="No altera el promedio.">La marea</button>
+</div>
+
+<div class="quiz"><div class="q">Dos informes dan fases de M2 que difieren 145° en el mismo puerto colombiano. Lo más probable es:</div>
+<button data-ok data-fb="Correcto: 5 h por 28,98°/h.">Uno usa hora local y otro, hora universal</button>
+<button data-fb="Un cambio así es imposible.">La marea cambió</button>
+<button data-fb="Primero se revisa la convención.">Uno de los instrumentos falló</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Antes y después</span>
+<p>Compara M2 en los años 1970-1978 y 1981-1989 con el primer bloque. ¿Cambió la marea con el sismo?</p>
+<details><summary>Ver solución</summary>
+<p>No: 119,4 cm antes y 119,7 después, con siete años útiles en cada período. La diferencia es menor que la variación entre años. Un hundimiento de 20 cm cambia poco la profundidad de la plataforma, y la amplitud no depende del cero.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Diferencia vectorial</span>
+<p>Con M2 = 120 cm y un error de fase de 4° en una constante publicada, ¿cuál es el error máximo del nivel? ¿A cuánto equivale en minutos?</p>
+<details><summary>Ver solución</summary>
+<p>\(2\cdot120\operatorname{sen}2°\) = 8,4 cm y 8,3 minutos. Un error de reloj de esa magnitud era común en registradores mecánicos.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Un pronóstico para El Niño</span>
+<p>¿Cuántos centímetros añadirías a una tabla de marea de Tumaco durante un evento como el de 1997? ¿Y a la incertidumbre?</p>
+<details><summary>Ver solución</summary>
+<p>La anomalía mensual de la salida, cerca de 30 cm en noviembre de 1997, y la dispersión de los residuos horarios, unos 10 cm. La tabla de marea por sí sola queda corta de forma sistemática durante meses.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · El umbral de una sola pleamar</span>
+<p>Con un constituyente diurno de amplitud \(D\) y uno semidiurno de amplitud \(S\), ¿cuándo desaparece la segunda pleamar?</p>
+<details><summary>Ver solución</summary>
+<p>Los extremos cumplen \(D\operatorname{sen}(x+\phi)+2S\operatorname{sen}2x=0\). Un máximo y un mínimo se funden cuando también se anula la derivada, \(D\cos(x+\phi)+4S\cos2x=0\). Al eliminar \(x\), con \(a=D\cos\phi\) y \(b=D\operatorname{sen}\phi\), resulta una astroide: \(|a|^{2/3}+|b|^{2/3}=(4S)^{2/3}\). Según la fase, el umbral va de \(D=2S\) (\(\phi=45°\)) a \(D=4S\) (\(\phi=0\)). En Cartagena, con \(D=K_1+O_1\) = 15,3 cm en los días de máxima declinación y \(S\) = 7,1, \(D/S=2{,}15\): apenas pasa el umbral más bajo. Por eso casi siempre hay dos pleamares, muy desiguales, y pocos días una sola.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Error del cociente nodal</span>
+<p>Buenaventura se analizó en 1979 y Juanchaco en 2006. Acota el error del factor de amplificación si las constantes no están corregidas por el nodo.</p>
+<details><summary>Ver solución</summary>
+<p>\(f_{M2}\) va de 0,963 a 1,037. En el peor caso, el cociente cambia un factor 1,077. En 1979 el nodo daba \(f\) cerca de 1,04 y en 2006, cerca de 0,96: es casi el peor caso. El factor corregido sería 1,12 y no 1,20, y la profundidad efectiva subiría de 6 a 10 m. <strong>Se deben comparar constantes corregidas o del mismo año.</strong></p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Diseño de una campaña</span>
+<p>¿Cuánto tiempo mínimo debe medir un sensor en una bahía del Pacífico colombiano para separar M2, S2, N2, K1 y O1? ¿Y qué se hace con K2 y P1?</p>
+<details><summary>Ver solución</summary>
+<p>N2 y M2 exigen 27,6 días, S2 y M2, 14,8, y K1 y O1, 13,7. Un mes basta. K2 (de S2) y P1 (de K1) necesitan 183 días: se infieren con las razones de Tumaco. Lo ideal es medir en paralelo con el mareógrafo y usar la admitancia.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>Constantes con error.</strong> Los trabajos publicados para Colombia dan amplitudes y fases sin incertidumbre ni convención de tiempo clara.</li><li><strong>El Caribe.</strong> Falta una explicación cuantitativa, con balance de energía por los pasos de las Antillas, basada en medidas.</li><li><strong>Series continuas.</strong> Los saltos de referencia de Buenaventura y Tumaco impiden estimar la tendencia del nivel del mar sin nivelación y medida del movimiento del terreno.</li><li><strong>Esteros y bahías.</strong> No hay medidas publicadas suficientes para conocer la marea dentro de los manglares del Pacífico, la mayor zona intermareal del país.</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Málikov, I. (2010). Estudio sobre la determinación de las componentes armónicas de la marea y descripción de su comportamiento en diferentes puntos de las costas colombianas. Nota técnica IDEAM-METEO/003-2010. Pp. 11 a 14 y 35 a 43.</li>
+<li>Boletín Científico CCCP, núm. 8 (2001), ensenada de Tumaco, y núm. 11 (2004), Otero Díaz, niveles en la bahía de Buenaventura. DIMAR. Tabla 1, p. 67.</li>
+<li>Boletín Científico CCCP, núm. 8 (2001), ensenada de Tumaco, y núm. 11 (2004), Otero Díaz, niveles en la bahía de Buenaventura. DIMAR.</li>
+<li>Herd, D. G., Youd, T. L., Meyer, H., Arango C., J. L., Person, W. J., &amp; Mendoza, C. (1981). The Great Tumaco, Colombia Earthquake of 12 December 1979. <em>Science</em>, 211(4481), 441-445. <a href="https://doi.org/10.1126/science.211.4481.441">https://doi.org/10.1126/science.211.4481.441</a> Pp. 441 a 442.</li>
+<li>Müller, M., Arbic, B. K., &amp; Mitrovica, J. X. (2011). Secular trends in ocean tides: Observations and model results. <em>Journal of Geophysical Research</em>, 116(C5), C05013. <a href="https://doi.org/10.1029/2010JC006387">https://doi.org/10.1029/2010JC006387</a> Tabla 1.</li>
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a> P. 109.</li>
+<li>Byun, D.-S., &amp; Hart, D. E. (2020). A monthly tidal envelope classification for semidiurnal regimes in terms of the relative proportions of the S2, N2, and M2 constituents. <em>Ocean Science</em>, 16(4), 965-977. <a href="https://doi.org/10.5194/os-16-965-2020">https://doi.org/10.5194/os-16-965-2020</a></li>
+<li>Haigh, I. D., Marcos, M., Talke, S. A., Woodworth, P. L., Hunter, J. R., Hague, B. S., et al. (2023). GESLA Version 3: A major update to the global higher-frequency sea-level dataset. <em>Geoscience Data Journal</em>, 10(3), 293-314. <a href="https://doi.org/10.1002/gdj3.174">https://doi.org/10.1002/gdj3.174</a></li>
+</ul>
+
+<div class="pie-mod"><a href="m23-extremos-energia.html">← Niveles extremos y energía de las mareas</a><a href="proyecto.html">Proyecto final →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["m", "s", "k", "o"];
+const calc = (v) => {
+const x=[],y=[],f=t=>v.m*Math.cos(0.505868*t)+v.s*Math.cos(0.523599*t)+v.k*Math.cos(0.262516*t+1)+v.o*Math.cos(0.243352*t+2);let n=0,mx=-1e9,mn=1e9;
+for(let t=0;t<=708;t+=0.5){const q=f(t);x.push(t/24);y.push(q);mx=Math.max(mx,q);mn=Math.min(mn,q);if(q>f(t-0.5)&&q>=f(t+0.5))n++;}
+const F=(v.k+v.o)/Math.max(v.m+v.s,0.01);return {s:[{x,y}],o:{xlab:'días',ylab:'cm'},t:`F = ${F.toFixed(2)} (${F<0.25?'semidiurna':F<1.5?'mixta, sobre todo semidiurna':F<3?'mixta, sobre todo diurna':'diurna'}) · ${(n/29.5).toFixed(2)} pleamares por día · rango del mes ${(mx-mn).toFixed(0)} cm`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

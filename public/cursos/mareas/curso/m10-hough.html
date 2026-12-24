@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 · Funciones de Hough, modos normales y resonancia · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">10 · Funciones de Hough, modos normales y resonancia</div>
+<ol>
+<li><a href="#separacion">La ecuación tidal de Laplace</a></li>
+<li><a href="#modos">Frecuencias propias a profundidad fija</a></li>
+<li><a href="#forzada">La marea como suma de modos</a></li>
+<li><a href="#real">Los modos del océano real</a></li>
+<li><a href="#codigo">Frecuencias, tablas y resonancias</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 10</span><h1 id="intro">Funciones de Hough, modos normales y resonancia</h1></div>
+<p class="lead">Newton y Laplace imaginaron la marea como una deformación que sigue a la Luna. Hough la vio en 1898 de otra manera: <strong class="c">el océano es un instrumento con notas propias, y la marea es lo que suena cuando se lo fuerza cerca de ellas</strong>. Este módulo calcula esas notas en un planeta cubierto de agua, las compara con tablas publicadas y pasa a los modos del océano real.</p>
+
+<h2 id="separacion">La ecuación tidal de Laplace</h2>
+
+<p>Tomamos las ecuaciones del módulo 09 sin fricción, con \(H\) uniforme y sin continentes. La esfera no cambia si se gira en longitud, y por eso cada número de onda zonal \(s\) evoluciona por separado. Buscamos ondas que viajan al oeste, como la fuerza de marea:</p>
+
+$$\zeta=\Theta(\mu)\,e^{i(\sigma t+s\lambda)},\qquad\mu=\operatorname{sen}\varphi,\qquad\nu=\frac\sigma{2\Omega}.$$
+
+<h3>Deducción 1</h3>
+
+<p><strong>Paso 1.</strong> De las dos ecuaciones de momento se despejan \(u\) y \(v\). Con \(\zeta'=\zeta-\zeta_{eq}\) y \(\Theta'\) su amplitud,</p>
+
+$$u=\frac{-g}{2\Omega a(\nu^2-\mu^2)}\left[\frac{s\,\nu}{\cos\varphi}+\operatorname{sen}\varphi\,\frac d{d\varphi}\right]\Theta',\qquad v=\frac{ig}{2\Omega a(\nu^2-\mu^2)}\left[\nu\frac d{d\varphi}+s\tan\varphi\right]\Theta'.$$
+
+<p><strong>Paso 2.</strong> Se llevan a la continuidad, \(i\sigma\Theta=-\frac H{a\cos\varphi}[isu+\frac d{d\varphi}(v\cos\varphi)]\). Con \(d/d\varphi=\cos\varphi\,d/d\mu\) y ordenando,</p>
+
+$$\boxed{\;\mathcal F(\Theta')+\epsilon\,\Theta=0,\qquad\epsilon=\frac{4\Omega^2a^2}{gH}\;}$$
+
+$$\mathcal F(\Theta)=\frac d{d\mu}\left[\frac{1-\mu^2}{\nu^2-\mu^2}\frac{d\Theta}{d\mu}\right]-\frac1{\nu^2-\mu^2}\left[\frac s\nu\,\frac{\nu^2+\mu^2}{\nu^2-\mu^2}+\frac{s^2}{1-\mu^2}\right]\Theta .$$
+
+<p>El <strong>parámetro de Lamb</strong> \(\epsilon\) compara la velocidad de la rotación con la de las ondas largas. Con \(H\) = 4000 m vale 22. Los puntos \(\mu=\pm\nu\), las latitudes inerciales, son singularidades aparentes: la solución es regular en ellos.</p>
+
+<h3>Deducción 2: ortogonalidad</h3>
+
+<p>Para \(\nu\) fijo, las soluciones libres de \(\mathcal F(\Theta_n)=-\epsilon_n\Theta_n\), regulares en los polos, son las <strong>funciones de Hough</strong>. \(\mathcal F\) tiene la forma de Sturm-Liouville, \((p\Theta')'-q\Theta\). Multiplicamos la ecuación de \(\Theta_n\) por \(\Theta_m\), la de \(\Theta_m\) por \(\Theta_n\), restamos e integramos:</p>
+
+$$\left[p\,(\Theta_m\Theta_n'-\Theta_n\Theta_m')\right]_{-1}^{1}=(\epsilon_m-\epsilon_n)\int_{-1}^1\Theta_m\Theta_n\,d\mu .$$
+
+<p>\(p\propto1-\mu^2\) se anula en los polos. Las singularidades en \(\pm\nu\) no aportan, porque allí la solución regular hace finitos \(p\Theta'\) y la combinación. Si \(\epsilon_m\ne\epsilon_n\),</p>
+
+$$\boxed{\;\int_{-1}^{1}\Theta_m\Theta_n\,d\mu=0\;}$$
+
+<p>Estas funciones con \(\nu\) fijo se usan en la teoría de las mareas atmosféricas: \(\epsilon_n\) da la profundidad equivalente de cada modo. En el océano, \(H\) es fijo y lo desconocido es \(\nu\).</p>
+
+<h2 id="modos">Frecuencias propias a profundidad fija</h2>
+
+<h3>Deducción 3: un problema de valores propios simétrico</h3>
+
+<p>Con \(H\) fijo conviene separar la corriente en potencial y función de corriente, \(\mathbf u=\nabla\chi+\hat{\mathbf k}\times\nabla\psi\), y desarrollar en armónicos esféricos. Unidades: tiempo \(1/2\Omega\) y longitud \(a\). La divergencia, el rotacional y la continuidad dan</p>
+
+$$\partial_t\nabla^2\chi+\partial_\lambda\chi-\nabla\!\cdot(\mu\nabla\psi)=-\nabla^2h,\quad\partial_t\nabla^2\psi+\partial_\lambda\psi+\nabla\!\cdot(\mu\nabla\chi)=0,\quad\partial_th=-\tfrac1\epsilon\nabla^2\chi .$$
+
+<p>Con \(N=n(n+1)\) y \(\mu Y_n=A_{n+1}Y_{n+1}+A_nY_{n-1}\), \(A_n=\sqrt{\frac{n^2-s^2}{4n^2-1}}\), la identidad \(\nabla\!\cdot(\mu\nabla Y)=\frac12[\nabla^2(\mu Y)+\mu\nabla^2Y+2\mu Y]\) da</p>
+
+$$\nabla\!\cdot(\mu\nabla Y_n)=-n(n+2)A_{n+1}Y_{n+1}-(n-1)(n+1)A_nY_{n-1}.$$
+
+<p>Se cambian las variables a \(X_n=\sqrt N\chi_n\), \(P_n=-i\sqrt N\psi_n\) y \(E_n=-i\sqrt\epsilon h_n\), y se supone \(e^{i(s\lambda-\omega t)}\). Queda \(\omega\mathbf y=\mathsf L\mathbf y\), con</p>
+
+$$\boxed{\;\begin{aligned}\omega X_n&amp;=-\tfrac sNX_n+\textstyle\sum_mB_{nm}P_m+\sqrt{N/\epsilon}\,E_n\\\omega P_n&amp;=-\tfrac sNP_n+\textstyle\sum_mB_{nm}X_m\\\omega E_n&amp;=\sqrt{N/\epsilon}\,X_n\end{aligned}\;}$$
+
+<p>donde \(B_{n,n+1}=B_{n+1,n}=-A_{n+1}\sqrt{\frac{n(n+2)}{(n+1)^2}}\). La matriz \(\mathsf L\) es <strong>real y simétrica</strong>. De ahí se sigue todo:</p>
+
+<ul><li>las frecuencias son reales: sin fricción ningún modo crece;</li><li>los modos son ortogonales en \(\sum(X^2+P^2+E^2)\), que es la <strong>energía</strong>, cinética más potencial;</li><li>son completos: toda oscilación es una suma de ellos.</li></ul>
+
+<h3>Deducción 4: las dos clases de ondas</h3>
+
+<p><strong>Sin rotación apreciable</strong>, \(\epsilon\to0\). El término \(\sqrt{N/\epsilon}\) domina. Los pares \((X_n,E_n)\) dan \(\omega=\pm\sqrt{N/\epsilon}\), con mitad de energía cinética y mitad potencial. A primer orden, el término \(-s/N\) actúa sobre la mitad \(X\):</p>
+
+$$\omega\simeq\pm\sqrt{\frac{n(n+1)}\epsilon}-\frac s{2n(n+1)}\qquad\text{(primera clase, gravedad)}.$$
+
+<p>\(P_n\) queda aislado, con</p>
+
+$$\omega\simeq-\frac s{n(n+1)}\qquad\text{(segunda clase, vorticidad)}.$$
+
+<p>Las primeras van en ambos sentidos. Las segundas solo hacia el oeste y existen por el cambio de \(f\) con la latitud: son ondas de Rossby de toda la esfera.</p>
+
+<p><strong>Rotación rápida</strong>, \(\epsilon\to\infty\). Las ondas se atrapan en una franja ecuatorial de ancho \(\epsilon^{-1/4}\). La más lenta de las de primera clase hacia el este se vuelve la onda de Kelvin ecuatorial, \(\omega=s/\sqrt\epsilon\), es decir, \(c=\sqrt{gH}\) (véase <a href="../../dinamica-1/curso/m08-kelvin.html">Oceanografía dinámica I, módulo 08</a>). Longuet-Higgins (1968) calculó y clasificó todas las soluciones, y sus tablas siguen siendo la referencia.</p>
+
+<h2 id="forzada">La marea como suma de modos</h2>
+
+<h3>Deducción 5</h3>
+
+<p>Con la fuerza \(h_{eq}\) en el grado 2, el sistema forzado es \((\omega-\mathsf L)\mathbf y=\mathbf f\), con \(\mathbf f\) no nulo solo en \(X_2\). Se proyecta en los modos \(\mathbf e_k\):</p>
+
+$$\boxed{\;\mathbf y=\sum_k\frac{\mathbf e_k\cdot\mathbf f}{\omega-\omega_k}\,\mathbf e_k\;}$$
+
+<p>Cada modo responde según dos factores: el <strong>parecido</strong> entre su forma y la fuerza, \(\mathbf e_k\cdot\mathbf f\), y la <strong>cercanía</strong> de su frecuencia. Con fricción, \(\omega_k\) gana una parte imaginaria \(-\omega_k/2Q_k\) y el denominador no se anula.</p>
+
+<p>Hough halló así que un océano de 29 040 pies, 8851 m, tiene un modo de 12 h 1 min, y que la marea solar sería allí 235 veces la de equilibrio. Entre ciertas profundidades la marea lunar y la solar tienen signos contrarios, y las sicigias ocurrirían en cuadratura (Lamb, 1932, art. 223). El último bloque reproduce esos números.</p>
+
+<p>La marea diurna tiene un caso notable. Si \(\sigma=\Omega\) y la profundidad es uniforme, <strong>no hay elevación</strong>, para cualquier profundidad. El problema 1 lo demuestra.</p>
+
+<div class="demo" id="d1"><div class="t">Modos de primera clase a primer orden y la frecuencia de M2</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>profundidad (km) <input type="range" id="d1-H" min="0.5" max="40" step="0.5" value="15"> <span id="d1-H-v"></span></label>
+<label>número de onda zonal s <input type="range" id="d1-s" min="0" max="4" step="1" value="2"> <span id="d1-s-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="real">Los modos del océano real</h2>
+
+<p>Con continentes y batimetría no hay fórmulas. Platzman et al. (1981) calcularon los modos por elementos finitos. Müller (2007) incluyó disipación, el Ártico y la SAL completa, y encontró 169 modos físicos con períodos entre 7,7 y 165 horas: 72 de gravedad, 92 de vorticidad atrapados por la topografía y 6 planetarios (cifras del resumen; las clases suman 170).</p>
+
+<table class="tabla"><thead><tr><th>Modo (h)</th><th>Estructura</th><th>Papel</th></tr></thead><tbody><tr><td>12,66</td><td>resonancia en el Atlántico norte y ecuatorial</td><td>el mayor componente de M2</td></tr><tr><td>12,76</td><td>energía sobre todo en el Pacífico</td><td>semidiurno</td></tr><tr><td>32,64</td><td>onda de Kelvin alrededor de la Antártida</td><td>el más importante para la marea diurna</td></tr></tbody></table>
+
+<p>Dos conclusiones, con fuente en Müller (2007, pp. 2-3):</p>
+
+<ul><li>La SAL alarga todos los períodos, y más los lentos. Al modo de 32,64 h le añade 2,4 h.</li><li>La marea semidiurna es grande porque hay varios modos cercanos a las 12 horas. La diurna es menor, porque los suyos están lejos.</li></ul>
+
+<p><strong>Unicidad y amortiguamiento.</strong> Con densidad de modos alta y \(Q\) moderado, sus curvas de resonancia se superponen. La marea semidiurna es entonces una suma de muchos modos con fases distintas, no el sonido de uno. Por eso su mapa no se parece a ninguno en particular y la edad de la marea cambia de un lugar a otro (módulo 07).</p>
+
+<h2 id="codigo">Frecuencias, tablas y resonancias</h2>
+
+<div class="py" data-titulo="La matriz de Hough comparada con las tablas de Longuet-Higgins"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+
+def matriz(eps, s, nmax=60, rho=0.0):
+    """Matriz simétrica L. rho = razón de densidades agua/Tierra para la autoatracción (0 = sin ella)."""
+    n = np.arange(max(1, s), nmax+1).astype(float); K = n.size; N = n*(n+1)
+    A = lambda m: np.sqrt((m**2-s**2)/(4*m**2-1)); al = 1-3*rho/(2*n+1)
+    B = np.diag(-A(n[1:])*np.sqrt(n[:-1]*(n[:-1]+2))/n[1:], 1); B = B+B.T
+    D, G, O = np.diag(-s/N), np.diag(np.sqrt(N*al/eps)), np.zeros((K, K))
+    return np.block([[D, B, G], [B, D, O], [G, O, O]]), n
+# valores de la tabla 5 de Longuet-Higgins (1968, p. 596): frecuencia/2Ω, positiva hacia el este
+tabla = {(2, 10): (.68283, 1.12243, -1.03662, -1.32654, -.30561, -.13042), (2, 1): (2.31222, 3.42299, -2.64888, -3.59452, -.32990, -.16184),
+         (1, 10): (.34457, .84590, -.88188, -1.11186, -.41399, -.094951), (1, 100): (.10263, .37963, -.52836, -.67845, -.27096, -.033085)}
+peor = 0
+for (s, e), v in tabla.items():
+    w = np.linalg.eigvalsh(matriz(e, s)[0]); d = [w[abs(w-x).argmin()] for x in v]; peor = max(peor, max(abs(np.array(d)/v-1)))
+    print(f"s = {s}, ε = {e:3d}: calculado", " ".join(f"{x:9.5f}" for x in d)); print("                tabla     ", " ".join(f"{x:9.5f}" for x in v))
+print(f"mayor diferencia relativa: {peor:.1e}")</textarea></div>
+
+<div class="py" data-titulo="Primera y segunda clase al cambiar el parámetro de Lamb"><textarea>es = np.logspace(-1, 4, 60); s = 2; fig, x = plt.subplots(1, 2, figsize=(8, 3.4))
+for e in es:
+    w = np.linalg.eigvalsh(matriz(e, s, 40)[0]); x[0].plot(np.full(w.size, e), w, "k.", ms=1.5)
+x[0].set_xscale("log"); x[0].set_ylim(-3, 3); x[0].axhline(-.9661, color="C3", lw=1); x[0].axvline(22, color="C0", lw=1); x[0].set_xlabel("ε"); x[0].set_ylabel("ω/2Ω (este +)")
+def leg(n, s, mu):                                             # armónicos normalizados, por recurrencia
+    p = np.ones_like(mu)*np.sqrt(.5)
+    for m in range(1, s+1): p = p*np.sqrt((2*m+1)/(2*m))*np.sqrt(1-mu**2)
+    out = {s: p}; q = np.zeros_like(mu)
+    for k in range(s+1, int(n[-1])+1):
+        a = np.sqrt((4*k*k-1)/(k*k-s*s)); b = np.sqrt(((k-1)**2-s*s)/(4*(k-1)**2-1)); out[k] = a*(mu*out[k-1]-b*(out[k-2] if k-2 &gt;= s else q))
+    return np.array([out[int(k)] for k in n])
+mu = np.linspace(-1, 1, 401); L, n = matriz(22, 2); w, V = np.linalg.eigh(L); K = n.size; Y = leg(n, 2, mu)
+for obj in (-.9661, -.33, .46):
+    k = abs(w-obj).argmin(); Th = V[2*K:, k]@Y; x[1].plot(np.degrees(np.arcsin(mu)), Th/abs(Th).max(), label=f"ω = {w[k]:.3f}")
+x[1].legend(fontsize=8); x[1].set_xlabel("latitud (°)"); x[1].set_ylabel("elevación"); plt.tight_layout(); plt.show()
+print(f"ε = 22: ortogonalidad, máximo fuera de la diagonal {abs(V.T@V-np.eye(3*K)).max():.0e}")
+print("aproximación de primer orden, s = 2, n = 2, ε = 0,01: ", round(np.sqrt(6/.01)-2/12, 3), " tabla: 24.33137")</textarea></div>
+
+<div class="py" data-titulo="Las mareas de Hough: de invertida a directa pasando por la resonancia"><textarea>Om, a, g = 7.2921e-5, 6.371e6, 9.81; RHO = .18093              # razón de densidades de Hough
+def razon(eps, om, s, rho=RHO):
+    """Marea en el ecuador (s=2) o en 45° (s=1) dividida por la de equilibrio con autoatracción, 1/al por la del potencial."""
+    L, n = matriz(eps, s, 24, rho); K = n.size; al = 1-3*rho/(2*n+1); f = np.zeros(3*K); f[n.tolist().index(2)] = -np.sqrt(6)
+    y = np.linalg.solve(om*np.eye(3*K)-L, f); h = y[2*K:]/np.sqrt(eps*al)                # f: gradiente de un equilibrio unitario de grado 2
+    m = np.array([0.0 if s == 2 else np.sqrt(.5)]); P = leg(n, s, m)[:, 0]; return al[n.tolist().index(2)]*h@P/P[n.tolist().index(2)]
+pie = .3048
+print("β     profundidad (pies)   solar: calculado   Hough      lunar: calculado   Hough")
+for b, so, lu in ((40, 7.9548, -2.4187), (20, -1.5016, -1.8), (10, -234.87, 11.0725), (5, 2.1389, 1.9225)):
+    print(f"{b:2d}   {7260*40//b:8d}             {razon(b, -1.0, 2):9.3f}     {so:8.3f}        {razon(b, -.96350, 2):9.3f}     {lu:8.3f}")
+def critica(om, z):
+    w = lambda H: np.linalg.slogdet(om*np.eye(3*23)-matriz(b0/H, 2, 24, RHO)[0])[0]
+    b0 = 40*7260; a_, b_ = z; sa = w(a_)
+    for _ in range(22):
+        m = .5*(a_+b_)
+        if w(m) == sa: a_ = m
+        else: b_ = m
+    return m
+print("profundidades críticas (pies): solar", [round(critica(-1.0, z)) for z in ((26500, 31000), (7000, 8000))], " lunar", [round(critica(-.9635, z)) for z in ((24000, 28000), (6200, 6900))])
+Hk = np.linspace(1.5, 12, 150); r = {n: [razon(4*Om**2*a**2/(g*h*1e3), o, 2) for h in Hk] for n, o in (("M2", -.96350), ("S2", -1.0))}
+plt.figure(figsize=(7, 3)); [plt.plot(Hk, v, label=k) for k, v in r.items()]; plt.ylim(-12, 12); plt.axhline(0, color="k", lw=.5); plt.xlabel("profundidad (km)"); plt.ylabel("marea / equilibrio, ecuador"); plt.legend(); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="Qué modos construyen M2 en un océano de 4000 m"><textarea>eps = 4*Om**2*a**2/(g*4000); L, n = matriz(eps, 2, 40, RHO); K = n.size; w, V = np.linalg.eigh(L); om = -.9635
+f = np.zeros(3*K); f[0] = -np.sqrt(6); al = 1-3*RHO/(2*n+1); P0 = leg(n, 2, np.array([0.0]))[:, 0]
+c = (V.T@f)/(om-w); z = al[0]*(V[2*K:].T/np.sqrt(eps*al))@P0/P0[0]*c
+print("período (h sidéreas)   sentido   parecido   aporte en el ecuador"); tot = z.sum()
+for k in np.argsort(-abs(z))[:7]: print(f"{12/abs(w[k]):12.2f}            {'oeste' if w[k]&lt;0 else 'este ':6s}  {abs(V[:, k]@f)/np.sqrt(6):6.2f}   {z[k]:10.3f}")
+print(f"suma de todos los modos {tot:.3f};  solución directa {razon(eps, om, 2):.3f}")
+print("diurna, σ = Ω exactamente:", f"{razon(eps, -.5, 1):.1e}", "   O1 (σ = 0,927 Ω):", round(razon(eps, -.4635, 1), 3))</textarea></div>
+
+<p>El cálculo reproduce las frecuencias de Longuet-Higgins con cinco cifras y las razones de Hough con cuatro. También sus profundidades críticas: 29 183 y 26 044 pies. Hough las obtuvo a mano, con fracciones continuas.</p>
+
+<p>En un océano de 4000 m, el modo dominante de M2 es el primero hacia el oeste, con 15,3 horas de período. Es más lento que la marea, y por eso la respuesta es invertida. Contribuyen también modos que viajan hacia el <strong>este</strong>, en contra de la Luna, porque la rotación mezcla las formas.</p>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿Por qué las frecuencias propias son reales?</div>
+<button data-fb="La simetría separa los números de onda, no hace reales las frecuencias.">Porque la esfera es simétrica</button>
+<button data-ok data-fb="Correcto.">Porque sin fricción la energía se conserva y el operador es simétrico</button>
+<button data-fb="También son reales con batimetría.">Porque la profundidad es uniforme</button>
+</div>
+
+<div class="quiz"><div class="q">¿Qué distingue a un modo de segunda clase?</div>
+<button data-ok data-fb="Correcto. Casi toda su energía es cinética.">Viaja al oeste, y su restauración es el cambio de \(f\) (o de profundidad)</button>
+<button data-fb="Es mucho más lento.">Es más rápido que los de gravedad</button>
+<button data-fb="Al contrario.">Solo existe sin rotación</button>
+</div>
+
+<div class="quiz"><div class="q">Un modo tiene la frecuencia exacta de M2. ¿La marea será enorme?</div>
+<button data-fb="Falta el otro factor.">Siempre</button>
+<button data-ok data-fb="Correcto.">Depende también del parecido con la fuerza y de la fricción</button>
+<button data-fb="La fricción limita, no impide.">Nunca, porque hay fricción</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · El Kelvin ecuatorial</span>
+<p>Con \(\epsilon\) = 100, 1000 y 10 000 compara la frecuencia más baja hacia el este de \(s\) = 1 con \(1/\sqrt\epsilon\).</p>
+<details><summary>Ver solución</summary>
+<p>Los valores de la tabla son 0,10263, 0,031877 y 0,010025, frente a 0,1, 0,03162 y 0,01. El error es 2,6 %, 0,8 % y 0,25 %: disminuye como \(\epsilon^{-1/2}\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · El efecto de la autoatracción</span>
+<p>Calcula las profundidades críticas con <code>rho</code> = 0. ¿Qué cambia?</p>
+<details><summary>Ver solución</summary>
+<p>Las profundidades críticas bajan. La autoatracción hace más lentas las ondas, sobre todo las de grado bajo, y para compensarlo hace falta más profundidad. Con 29 040 pies, la marea solar pasa de directa a invertida solo por incluirla, como señala Hough.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Fricción</span>
+<p>Añade fricción lineal: resta \(ir/2\Omega\) a las filas de \(X\) y \(P\). Calcula la marea solar con 29 040 pies y \(Q\) = 20.</p>
+<details><summary>Ver solución</summary>
+<p>La razón baja de −235 a un número complejo de módulo cercano a una decena, con un retraso próximo a 90°. En resonancia, la amplitud la fija la fricción y no la distancia a la frecuencia propia.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · La marea diurna que no existe</span>
+<p>Demuestra que con \(\sigma=\Omega\), \(s\) = 1 y profundidad uniforme, la solución tiene \(\zeta=0\).</p>
+<details><summary>Ver solución</summary>
+<p>Con \(\zeta=0\) el momento es \(i\Omega u-2\Omega\operatorname{sen}\varphi\,v=\frac{g}{a\cos\varphi}i\zeta_{eq}\) y \(i\Omega v+2\Omega\operatorname{sen}\varphi\,u=\frac ga\partial_\varphi\zeta_{eq}\), con \(\zeta_{eq}=C\operatorname{sen}\varphi\cos\varphi\). Se prueba \(u=U\operatorname{sen}\varphi\), \(v=iV\). Primera: \(\Omega\operatorname{sen}\varphi(U-2V)=\frac{gC}a\operatorname{sen}\varphi\). Segunda: \(-\Omega V+2\Omega U\operatorname{sen}^2\varphi=\frac{gC}a(1-2\operatorname{sen}^2\varphi)\). Se cumplen con \(U=V=-gC/(\Omega a)\). La divergencia es \(\frac1{a\cos\varphi}[iU\operatorname{sen}\varphi+\partial_\varphi(iV\cos\varphi)]=\frac{i\operatorname{sen}\varphi}{a\cos\varphi}(U-V)=0\). La continuidad exige entonces \(\zeta=0\). El agua se mueve sin converger, y el resultado no depende de la profundidad.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Energía de los modos</span>
+<p>Usa la tercera ecuación del sistema para hallar la razón entre la energía potencial y la cinética divergente de un modo.</p>
+<details><summary>Ver solución</summary>
+<p>\(E_n=\sqrt{N/\epsilon}\,X_n/\omega\): la razón en cada grado es \(N/(\epsilon\omega^2)\). En los modos de gravedad con \(\epsilon\to0\) vale 1. En los de Rossby, \(\omega\) es pequeña, pero \(X\) también lo es, y la mayor parte de la energía está en \(P\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Densidad de modos</span>
+<p>Estima cuántos modos de gravedad tiene por unidad de frecuencia un océano de área \(S\) y profundidad \(H\), y evalúa entre 10 y 14 horas.</p>
+<details><summary>Ver solución</summary>
+<p>En dos dimensiones, el número de modos con \(k\lt K\) es \(SK^2/4\pi\). Con \(K=\sigma/c\): \(\mathcal N(\sigma)=S\sigma^2/(4\pi gH)\). Con \(S=3{,}6\times10^{14}\) m² y 3800 m, \(\mathcal N=7{,}7\times10^8\sigma^2\): 23,4 para 10 h y 12,0 para 14 h. Hay unos once modos en esa banda. Con \(Q\) = 20 cada uno tiene una anchura de un 5 %, y la banda entera es un 33 %. Se superponen en parte: es el régimen intermedio que hace difícil interpretar la marea.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>El factor \(Q\) de cada modo.</strong> Los modelos dan tiempos de decaimiento que dependen de la fricción supuesta. No hay medidas directas.</li><li><strong>Modos y marea interna.</strong> Los cálculos modales globales son barotrópicos. La conversión a marea interna añade amortiguamiento y cambia algo las frecuencias (módulo 18).</li><li><strong>Sensibilidad.</strong> Pequeños cambios de nivel, hielo o batimetría mueven los modos. Es la clave de la marea del pasado y del futuro (módulos 22 y 23), y por eso las proyecciones difieren.</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Hough, S. S. (1897). On the application of harmonic analysis to the dynamical theory of the tides. — Part I. On laplace’s "oscillations of the first species” and the dynamics of ocean currents. <em>Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character</em>, 201-257. <a href="https://doi.org/10.1098/rsta.1897.0009">https://doi.org/10.1098/rsta.1897.0009</a></li>
+<li>Hough, S. S. (1898). On the application of harmonic analysis to the dynamical theory of the tides.—Part II. On the general integration of Laplace’s dynamical equations. <em>Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character</em>, 139-185. <a href="https://doi.org/10.1098/rsta.1898.0005">https://doi.org/10.1098/rsta.1898.0005</a></li>
+<li>Longuet-Higgins, M. S. (1968). The Eigenfunctions of Laplace's Tidal Equations over a Sphere. <em>Philosophical Transactions of the Royal Society A: Mathematical, Physical and Engineering Sciences</em>, 262(1132), 511-607. <a href="https://doi.org/10.1098/rsta.1968.0003">https://doi.org/10.1098/rsta.1968.0003</a> Tabla 5, p. 596.</li>
+<li>Lamb, H. (1932). <em>Hydrodynamics</em> (6.ª ed.). Cambridge University Press. Artículos 222 y 223.</li>
+<li>Platzman, G. W., Curtis, G. A., Hansen, K. S., &amp; Slater, R. D. (1981). Normal Modes of the World Ocean. Part II: Description of Modes in the Period Range 8 to 80 Hours. <em>Journal of Physical Oceanography</em>, 11(5), 579-603. <a href="https://doi.org/10.1175/1520-0485%281981%29011%3C0579:NMOTWO%3E2.0.CO;2">https://doi.org/10.1175/1520-0485%281981%29011%3C0579:NMOTWO%3E2.0.CO;2</a></li>
+<li>Platzman, G. W. (1984). Normal Modes of the World Ocean. Part III: A Procedure for Tidal Synthesis. <em>Journal of Physical Oceanography</em>, 14(10), 1521-1531. <a href="https://doi.org/10.1175/1520-0485%281984%29014%3C1521:NMOTWO%3E2.0.CO;2">https://doi.org/10.1175/1520-0485%281984%29014%3C1521:NMOTWO%3E2.0.CO;2</a></li>
+<li>Müller, M. (2007). The free oscillations of the world ocean in the period range 8 to 165 hours including the full loading effect. <em>Geophysical Research Letters</em>, 34(5), 2006GL028870. <a href="https://doi.org/10.1029/2006gl028870">https://doi.org/10.1029/2006gl028870</a></li>
+<li>Garrett, C. J. R., &amp; Munk, W. H. (1971). The age of the tide and the “Q” of the oceans. <em>Deep Sea Research and Oceanographic Abstracts</em>, 18(5), 493-503. <a href="https://doi.org/10.1016/0011-7471%2871%2990073-8">https://doi.org/10.1016/0011-7471%2871%2990073-8</a></li>
+<li>Lindzen, R. S., &amp; Chapman, S. (1969). Atmospheric tides. <em>Space Science Reviews</em>, 10(1), 3-188. <a href="https://doi.org/10.1007/BF00171584">https://doi.org/10.1007/BF00171584</a></li>
+</ul>
+
+<div class="pie-mod"><a href="m09-laplace.html">← Ecuaciones de marea de Laplace</a><a href="m11-anfidromos.html">Canales, golfos y anfidromos →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["H", "s"];
+const calc = (v) => {
+const e=4*7.2921e-5**2*6.371e6**2/(9.81*v.H*1000),S=[];
+for(let n=Math.max(1,v.s);n<=8;n++){const N=n*(n+1),w=Math.sqrt(N/e),d=v.s/(2*N);S.push({x:[n],y:[w-d],puntos:true},{x:[n],y:[w+d],puntos:true});}
+const x=[0,9];S.push({x,y:[0.9661,0.9661],guiones:[5,4]});
+return {s:S,o:{xlab:'grado n',ylab:'|σ| / 2Ω',ylim:[0,4]},t:`ε = ${e.toFixed(1)} · la aproximación exige ε pequeño; con el océano real (ε ≈ 22) hay que resolver la matriz completa`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

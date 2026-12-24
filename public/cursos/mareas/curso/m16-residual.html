@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 · Circulación residual, frentes y mezcla por marea · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">16 · Circulación residual, frentes y mezcla por marea</div>
+<ol>
+<li><a href="#stokes">Tres velocidades medias</a></li>
+<li><a href="#banco">Rectificación sobre un banco</a></li>
+<li><a href="#frentes">Frentes de marea</a></li>
+<li><a href="#straining">Deformación de la estratificación</a></li>
+<li><a href="#codigo">Corrientes medias, bancos y trayectorias</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 16</span><h1 id="intro">Circulación residual, frentes y mezcla por marea</h1></div>
+<p class="lead">La marea vuelve, en promedio, al mismo nivel. El agua no vuelve al mismo sitio. Lo que queda tras un ciclo transporta sedimento, sal y larvas durante meses. Este módulo deduce <strong class="c">por qué la corriente media medida en un punto no es la del agua, cómo un banco de arena rectifica la marea, dónde se forman los frentes y cómo la marea estratifica y mezcla un estuario</strong>.</p>
+
+<h2 id="stokes">Tres velocidades medias</h2>
+
+<h3>Deducción 1: Euler, Stokes y Lagrange</h3>
+
+<p>Una partícula sale de \(\mathbf x_0\). Su desplazamiento en el ciclo es \(\boldsymbol\xi=\int\mathbf u\,dt\). La velocidad que siente es</p>
+
+$$\mathbf u(\mathbf x_0+\boldsymbol\xi,t)\simeq\mathbf u(\mathbf x_0,t)+(\boldsymbol\xi\cdot\nabla)\mathbf u .$$
+
+<p>Se promedia:</p>
+
+$$\boxed{\;\mathbf u_L=\mathbf u_E+\mathbf u_S,\qquad\mathbf u_S=\left\langle\left(\textstyle\int\mathbf u\,dt\cdot\nabla\right)\mathbf u\right\rangle\;}$$
+
+<p>Un correntímetro mide \(\mathbf u_E\). Un contaminante sigue \(\mathbf u_L\). Longuet-Higgins (1969) advierte que, donde la marea supera a la corriente media, la velocidad de Stokes puede dominar e incluso invertir el transporte.</p>
+
+<p><strong>Validez.</strong> La excursión de marea \(U/\sigma\) debe ser pequeña frente a la escala en que cambia la corriente. Con \(U\) = 1 m/s y M2 la excursión es de 7 km, y en bahías y bancos la condición suele fallar.</p>
+
+<h3>Deducción 2: una onda de marea</h3>
+
+<p>Con \(u=U\cos(kx-\sigma t)\), \(\int u\,dt=-\frac U\sigma\operatorname{sen}(kx-\sigma t)\) y \(u_x=-kU\operatorname{sen}(kx-\sigma t)\):</p>
+
+$$u_S=\frac{kU^2}{2\sigma}=\frac{U^2}{2c}.$$
+
+<p>La otra forma de verlo es el transporte. Por unidad de ancho, \(\langle(h+\zeta)u\rangle=hu_E+\langle\zeta u\rangle\) y</p>
+
+$$\boxed{\;\langle\zeta u\rangle=\tfrac12aU\cos\varphi\;}$$
+
+<p>con \(\varphi\) el desfase. En una onda progresiva \(a=hU/c\), y se recupera \(hu_S\). En una estacionaria \(\varphi=90^\circ\) y no hay transporte.</p>
+
+<p><strong>Consecuencia.</strong> En un estuario cerrado el transporte neto es cero. Si la onda es progresiva, entra agua por Stokes y tiene que salir por una corriente euleriana</p>
+
+$$u_E=-\frac{aU\cos\varphi}{2h}.$$
+
+<p>Un correntímetro mide una corriente media hacia el mar aunque no haya río. Ianniello (1977) resuelve su estructura vertical: la euleriana va hacia el mar en toda la columna, y la lagrangiana tiene dos capas.</p>
+
+<h2 id="banco">Rectificación sobre un banco</h2>
+
+<h3>Deducción 3</h3>
+
+<p>Una marea cruza un talud o un banco largo. El fondo \(h(x)\) solo cambia a través, y el transporte \(q=hu\) es uniforme: \(u=\frac{Q}{h}\cos\sigma t\). La corriente a lo largo cumple</p>
+
+$$v_t+uv_x+f(u-u_\infty)+\lambda v=0,\qquad\lambda=\frac rh,$$
+
+<p>donde \(u_\infty\) es la corriente lejos del banco, equilibrada por el gradiente de presión.</p>
+
+<p><strong>Paso 1, orden lineal.</strong> Con \(U(x)=Q/h\): \(\hat v_1=-\frac{f(U-U_\infty)}{i\sigma+\lambda}\). Una columna que sube al banco se acelera, Coriolis la desvía y la fricción altera la fase.</p>
+
+<p><strong>Paso 2, promedio.</strong> \(\lambda v_0=-\langle u\,v_{1x}\rangle\). Si \(\lambda\) varía poco,</p>
+
+$$\langle u\,v_{1x}\rangle=-\frac{fUU_x\lambda}{2(\sigma^2+\lambda^2)},$$
+
+$$\boxed{\;v_0=\frac{f\,UU_x}{2(\sigma^2+\lambda^2)}=-\frac{f\,U^2h_x}{2h(\sigma^2+\lambda^2)}\;}$$
+
+<ul><li><strong>Dirección.</strong> En el hemisferio norte la corriente residual deja el agua somera <strong>a su derecha</strong>. Rodea los bancos en sentido horario. En el sur, al revés.</li><li><strong>La fricción es necesaria y no aparece.</strong> Si \(\lambda\ll\sigma\), \(v_0\) no depende de ella. Sin fricción, el desfase entre \(u\) y \(v_{1x}\) sería de 90° y no habría transferencia. Con poca, la transferencia es pequeña pero nada la frena.</li><li><strong>Escala.</strong> Crece con el cuadrado de la corriente y con la pendiente.</li></ul>
+
+<p>Es una transferencia de vorticidad de la marea al flujo medio, y el fondo irregular hace de catalizador (Zimmerman, 1978). Huthnance (1973) separó dos mecanismos. El de arriba necesita a Coriolis. El otro necesita que la marea tenga una componente a lo largo: la fricción es mayor en lo somero y crea un par. En los bancos de Norfolk los dos producen la circulación horaria observada. Loder (1980) aplicó la teoría a los costados del banco de Georges, y Robinson (1981) clasifica los mecanismos.</p>
+
+<p><strong>Límite.</strong> La expansión exige una excursión menor que el ancho del talud. El segundo bloque la compara con la solución no lineal.</p>
+
+<h2 id="frentes">Frentes de marea</h2>
+
+<p>En verano hay plataformas estratificadas y otras mezcladas, separadas por frentes nítidos que casi no se mueven.</p>
+
+<h3>Deducción 4: el parámetro h/u³</h3>
+
+<p><strong>Paso 1.</strong> Un flujo de calor \(Q\) calienta la superficie. Mezclar ese calor en una columna de altura \(h\) exige aumentar la energía potencial a razón de</p>
+
+$$\frac{dV}{dt}=\frac{\alpha gQh}{2c_p}.$$
+
+<p><strong>Paso 2.</strong> La marea pierde por fricción, en promedio, \(\frac4{3\pi}\rho k\,u^3\). Una fracción \(\epsilon\) se usa en mezclar.</p>
+
+<p><strong>Paso 3.</strong> En el frente las dos se igualan:</p>
+
+$$\boxed{\;\frac h{u^3}=\frac{8\,\epsilon\rho kc_p}{3\pi\alpha gQ}\;}$$
+
+<p>Si \(Q\), \(\epsilon\) y \(k\) no varían en la región, el frente sigue un contorno de \(h/u^3\) (Simpson y Hunter, 1974, p. 406). En el mar de Irlanda el frente de junio de 1973 está entre 65 y 100, en unidades SI, y otro frente, en agosto de 1972, cerca de 55.</p>
+
+<p>El resultado tiene pocos supuestos y mucho poder de predicción. La eficiencia \(\epsilon\) que resulta es de una o dos milésimas (tercer bloque): casi toda la energía de la marea se vuelve calor cerca del fondo.</p>
+
+<h2 id="straining">Deformación de la estratificación</h2>
+
+<h3>Deducción 5</h3>
+
+<p>En un estuario hay un gradiente horizontal de densidad \(\rho_x\). La anomalía de energía potencial es \(\phi=\frac1h\int_{-h}^0(\bar\rho-\rho)gz\,dz\), el trabajo por unidad de volumen necesario para mezclar la columna. Con la advección \(\rho_t=-u\rho_x\),</p>
+
+$$\frac{\partial\phi}{\partial t}=\frac g h\rho_x\int_{-h}^0(u-\bar u)z\,dz .$$
+
+<p>Con un perfil de marea \(u=\bar u(1{,}15-0{,}425\,z^2/h^2)\), la integral da (Simpson et al., 1990, p. 128)</p>
+
+$$\boxed{\;\left(\frac{\partial\phi}{\partial t}\right)_{\text{def}}=0{,}031\,g\,h\,\bar u\,\rho_x\;}$$
+
+<p>En <strong>reflujo</strong>, el agua dulce de arriba avanza más que la de abajo y estratifica. En <strong>llenante</strong>, el agua salada adelanta por arriba, se vuelve inestable y mezcla. La estratificación aparece y desaparece con la marea. Simpson et al. la llaman estratificación periódica inducida por deformación.</p>
+
+<p><strong>Consecuencia para la circulación.</strong> La mezcla es más fuerte en llenante que en reflujo. La viscosidad y el cizalle quedan correlacionados, y eso produce una corriente residual en el mismo sentido que la gravitacional. En simulaciones, puede doblarla (Burchard y Hetland, 2010; Geyer y MacCready, 2014). El modelo clásico, con viscosidad constante, no la contiene.</p>
+
+<div class="demo" id="d1"><div class="t">¿Estratificado o mezclado? Balance de energía en un estuario</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>gradiente de densidad (kg/m³ por km) <input type="range" id="d1-g" min="0" max="2" step="0.05" value="0.5"> <span id="d1-g-v"></span></label>
+<label>amplitud de la marea (m/s) <input type="range" id="d1-U" min="0.2" max="1.5" step="0.05" value="0.7"> <span id="d1-U-v"></span></label>
+<label>profundidad (m) <input type="range" id="d1-h" min="5" max="40" step="1" value="15"> <span id="d1-h-v"></span></label>
+<label>eficiencia · 1000 <input type="range" id="d1-e" min="1" max="10" step="0.5" value="4"> <span id="d1-e-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="codigo">Corrientes medias, bancos y trayectorias</h2>
+
+<div class="py" data-titulo="Euler, Stokes y Lagrange en una onda y en un canal cerrado"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+g, sg = 9.81, 2*np.pi/(12.4206*3600); h, U = 10., .6; c = np.sqrt(g*h); k = sg/c; T = 2*np.pi/sg
+def trayec(x, uE, ciclos=1, n=600):
+    dt = T/n; x = np.array(x, float); u = lambda x, t: U*np.cos(k*x-sg*t)+uE
+    for i in range(n*ciclos): t = i*dt; a = u(x, t); b = u(x+dt/2*a, t+dt/2); d = u(x+dt/2*b, t+dt/2); e = u(x+dt*d, t+dt); x = x+dt/6*(a+2*b+2*d+e)
+    return x
+x0 = np.linspace(0, 2*np.pi/k, 50)[:-1]; d = (trayec(x0, 0.)-x0).mean()/T
+print(f"velocidad de Stokes: teoría {100*U**2/2/c:.3f} cm/s, partículas {100*d:.3f} cm/s; excursión {2*U/sg/1e3:.1f} km")
+uE = -U**2/2/c; d = (trayec(x0, uE)-x0).mean()/T; print(f"con el retorno euleriano de un estuario cerrado ({100*uE:.2f} cm/s): deriva media {100*d:+.3f} cm/s")</textarea></div>
+
+<div class="py" data-titulo="Rectificación de la marea sobre un talud, lineal y no lineal"><textarea>def banco(U0, ancho=8e3, h1=40., h2=80., r=1e-3, lat=45., N=200, L=120e3, ciclos=12, n=130, visc=5.):
+    """v(x,t) con u = Q cos/h para varias amplitudes a la vez: RK3, derivadas de cuarto orden y viscosidad pequeña."""
+    U0 = np.atleast_1d(U0)[:, None]; f = 1.45842e-4*np.sin(np.radians(lat)); dx = L/N; x = dx*(np.arange(N)-N/2)
+    h = h2-.5*(h2-h1)*(np.tanh((x+L/4)/ancho)-np.tanh((x-L/4)/ancho)); lam = r/h; Uu = U0*h2/h; dt = T/n; v = np.zeros((len(U0), N)); suma = 0*v     # banco en el centro
+    dv = lambda q: (8*(np.roll(q, -1, -1)-np.roll(q, 1, -1))-(np.roll(q, -2, -1)-np.roll(q, 2, -1)))/(12*dx); d2 = lambda q: (np.roll(q, -1, -1)-2*q+np.roll(q, 1, -1))/dx**2
+    F = lambda v, t: -Uu*np.cos(sg*t)*dv(v)-f*(Uu-U0)*np.cos(sg*t)-lam*v+visc*d2(v)
+    for i in range(n*ciclos):
+        t = i*dt; a = F(v, t); b = F(v+dt*a, t+dt); d = F(v+dt/4*(a+b), t+dt/2); v = v+dt/6*(a+b+4*d)
+        if i &gt;= n*(ciclos-1): suma += v/n
+    v1 = -f*(Uu-U0)/(1j*sg+lam); v0 = -.5*np.real(Uu*np.conj(dv(v1)))/lam; simple = f*Uu*dv(Uu)/2/(sg**2+lam**2)
+    return x, h, suma, v0, simple
+fig, ax = plt.subplots(figsize=(6.8, 3.2)); Us = np.array([.05, .3, .6]); x, hh, num, v0, sim = banco(Us)
+for i, U0 in enumerate(Us):
+    j = np.argmax(abs(v0[i])*(x &gt; 0)); print(f"U = {U0:.2f} m/s, excursión/ancho = {U0/sg/8e3:.2f}: residual máxima teórica {100*abs(v0[i]).max():6.2f} (fórmula simple {100*abs(sim[i]).max():.2f}), no lineal {100*abs(num[i]).max():6.2f} cm/s;  en x&gt;0 el signo es {np.sign(num[i, j]):+.0f}")
+    ax.plot(x/1e3, 100*num[i]/U0**2, label=f"no lineal, U = {U0}")
+ax.plot(x/1e3, 100*v0[0]/Us[0]**2, "k--", label="teoría"); ax.legend(fontsize=8); ax.set_xlabel("km (banco en el centro)"); ax.set_ylabel("residual / U² (cm/s)"); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="La eficiencia que implica el frente de Simpson y Hunter"><textarea>rho, cp, al, kb = 1025., 4000., 1.5e-4, .0025
+for hu in (55, 65, 100):
+    for Q in (100, 150): print(f"h/u³ = {hu:3d}, Q = {Q} W/m²: eficiencia = {100*hu*3*np.pi*al*g*Q/(8*rho*kb*cp):.2f} %", end=";  ")
+    print()
+z = np.linspace(-1, 0, 20001); u = 1.15-.425*z**2; m = np.sum((u[1:]+u[:-1])/2)*(z[1]-z[0]); q = (u-m)*z; print(f"media del perfil {m:.4f}; coeficiente de deformación {np.sum((q[1:]+q[:-1])/2)*(z[1]-z[0]):.4f}")</textarea></div>
+
+<div class="py" data-titulo="Trayectorias en un mar con remolinos residuales"><textarea>def campo(x, y, t, U, V0, l, q=.5): return U*np.cos(q)*np.cos(sg*t)+V0*np.sin(np.pi*x/l)*np.cos(np.pi*y/l), U*np.sin(q)*np.cos(sg*t)-V0*np.cos(np.pi*x/l)*np.sin(np.pi*y/l)   # marea oblicua a los remolinos
+def dispersa(U, V0=.2, l=4e3, ciclos=40, n=40, M=300):
+    rng = np.random.default_rng(1); x, y = l*rng.random((2, M)); x0, y0 = x.copy(), y.copy(); dt = T/n; v = []       # repartidas en un remolino
+    for i in range(n*ciclos):
+        t = i*dt; a = campo(x, y, t, U, V0, l); b = campo(x+dt/2*a[0], y+dt/2*a[1], t+dt/2, U, V0, l); d = campo(x+dt/2*b[0], y+dt/2*b[1], t+dt/2, U, V0, l); e = campo(x+dt*d[0], y+dt*d[1], t+dt, U, V0, l)
+        x = x+dt/6*(a[0]+2*b[0]+2*d[0]+e[0]); y = y+dt/6*(a[1]+2*b[1]+2*d[1]+e[1])
+        if (i+1) % n == 0: v.append(.5*(np.var(x-x0)+np.var(y-y0)))
+    tt = T*np.arange(1, ciclos+1); return np.polyfit(tt[ciclos//4:], np.array(v)[ciclos//4:], 1)[0]/2, (x, y)
+fig, ax = plt.subplots(1, 4, figsize=(10, 3))
+for a, U in zip(ax, (0., .1, .3, .9)):
+    K, P = dispersa(U); a.plot(P[0]/1e3, P[1]/1e3, ".k", ms=2); a.set_title(f"U = {U} m/s"); a.set_xlabel("km"); print(f"marea de {U} m/s, excursión/remolino = {U/sg/4e3:.2f}: dispersión efectiva {K:7.1f} m²/s")
+plt.tight_layout(); plt.show()</textarea></div>
+
+<ul><li><strong>Stokes.</strong> Las partículas derivan 1,8 cm/s en una onda cuya media euleriana es cero. Con el retorno de un estuario cerrado, la deriva se anula.</li><li><strong>Banco.</strong> Con corrientes débiles la teoría es exacta. Cuando la excursión llega a la mitad del ancho del talud, sobrestima la residual un 30 %. El signo es el esperado: agua somera a la derecha.</li><li><strong>Frentes.</strong> La eficiencia que implica el frente es de una a tres milésimas. El coeficiente 0,031 usa el perfil tal como se publicó, cuya media es 1,008; con la media exacta sale 0,035.</li><li><strong>Trayectorias.</strong> Sin marea, cada partícula gira para siempre en su remolino. Con ella, la dispersión sube a decenas de metros cuadrados por segundo, aunque la corriente es suave y regular en todas partes. Los valores fluctúan, porque la estadística de estas trayectorias converge despacio.</li></ul>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">Un correntímetro en un estuario cerrado, sin río, mide una corriente media hacia el mar. ¿Qué significa?</div>
+<button data-fb="El nivel no baja.">Que el estuario se vacía</button>
+<button data-ok data-fb="Correcto.">Que compensa el transporte de Stokes de una marea parcialmente progresiva</button>
+<button data-fb="Es lo esperado.">Que el instrumento falla</button>
+</div>
+
+<div class="quiz"><div class="q">En el hemisferio sur, ¿en qué sentido rodea la corriente residual a un banco?</div>
+<button data-ok data-fb="Correcto: cambia el signo de \(f\).">Antihorario</button>
+<button data-fb="Es el del hemisferio norte.">Horario</button>
+<button data-fb="Solo se anula cerca del ecuador.">No hay corriente residual</button>
+</div>
+
+<div class="quiz"><div class="q">¿Cuándo tiende a estratificarse un estuario por deformación?</div>
+<button data-fb="Al contrario: el agua salada queda arriba y mezcla.">En llenante</button>
+<button data-ok data-fb="Correcto.">En reflujo</button>
+<button data-fb="El cizalle es mínimo.">En estoa</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Sin rotación</span>
+<p>Pon la latitud del banco en cero. ¿Qué queda?</p>
+<details><summary>Ver solución</summary>
+<p>Nada: el mecanismo necesita a Coriolis. La circulación residual solo puede venir de la componente de la marea a lo largo del banco, por el par de fricción, que este modelo no incluye.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Mover un frente</span>
+<p>Si la marea de sicigia es 1,3 veces la media y la de cuadratura 0,7, ¿cuánto tendría que variar la profundidad del frente? ¿Se observa?</p>
+<details><summary>Ver solución</summary>
+<p>\(h\propto u^3\): entre 0,34 y 2,2 veces. La estratificación tarda más de una semana en ajustarse y el desplazamiento observado es mucho menor. El frente del mar de Irlanda se mantuvo a menos de 10 km de su posición media entre campañas (Simpson y Hunter, 1974, p. 404).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Remolinos débiles</span>
+<p>Con la misma marea, usa remolinos de 0,02 m/s en lugar de 0,2. ¿Qué pasa con la dispersión?</p>
+<details><summary>Ver solución</summary>
+<p>Baja: con 0,3 m/s de marea queda en unos 40 m²/s, y con 0,9 casi desaparece. El giro del remolino tarda varios ciclos y la marea, rápida en comparación, se promedia: muchas partículas vuelven a seguir trayectorias regulares. Hay mezcla caótica cuando el tiempo de giro y el período de la marea son comparables.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Velocidad de Stokes de una corriente rotatoria</span>
+<p>Halla \(\mathbf u_S\) para \(u=U(x)\cos\sigma t\), \(v=V(x)\operatorname{sen}\sigma t\).</p>
+<details><summary>Ver solución</summary>
+<p>\(\xi=\frac U\sigma\operatorname{sen}\sigma t\). \(u_S=\langle\xi u_x\rangle=0\). \(v_S=\langle\xi v_x\rangle=\frac{UV_x}{2\sigma}\). Una elipse que cambia a través de la costa produce deriva a lo largo, aunque no haya corriente euleriana.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Fricción óptima</span>
+<p>En la fórmula completa de la rectificación con \(\lambda\) uniforme, ¿para qué fricción es máxima la residual?</p>
+<details><summary>Ver solución</summary>
+<p>\(v_0\propto1/(\sigma^2+\lambda^2)\) crece sin máximo al bajar \(\lambda\), y tiende a \(fUU_x/2\sigma^2\). El tiempo de ajuste es \(1/\lambda\), que se hace infinito: con fricción muy débil el estado estacionario no se alcanza. La transferencia \(\langle uv_{1x}\rangle\), en cambio, es máxima en \(\lambda=\sigma\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Condición de estratificación periódica</span>
+<p>Compara el aporte medio de la deformación en el reflujo con la mezcla de la marea.</p>
+<details><summary>Ver solución</summary>
+<p>La media de un semiciclo es \(\frac2\pi\,0{,}031ghU\rho_x\). La mezcla es \(\frac4{3\pi}\epsilon k\rho U^3/h\). Hay estratificación si \(\rho_x\gt\frac{2\epsilon k\rho U^2}{3\cdot0{,}031\,gh^2}\). Con \(\epsilon\) = 0,004, \(k\) = 0,0025, \(U\) = 0,7 m/s y \(h\) = 15 m: \(4{,}9\times10^{-5}\) kg/m⁴, 0,05 kg/m³ por km. Es un gradiente pequeño, habitual cerca de los ríos.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>Descomponer la circulación estuarina.</strong> La separación entre gravitacional, deformación y advección no es única: depende de las condiciones de contorno y de las restricciones integrales (Geyer y MacCready, 2014).</li><li><strong>Eficiencia de la mezcla.</strong> Se usa constante en los modelos simples, pero depende de la propia estratificación.</li><li><strong>Dispersión lagrangiana.</strong> La media de la corriente no basta para predecir trayectorias donde la excursión es comparable a los remolinos.</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Longuet-Higgins, M. S. (1969). On the transport of mass by time-varying ocean currents. <em>Deep Sea Research and Oceanographic Abstracts</em>, 16(5), 431-447. <a href="https://doi.org/10.1016/0011-7471%2869%2990031-x">https://doi.org/10.1016/0011-7471%2869%2990031-x</a></li>
+<li>Ianniello, J. P. (1977). Tidally induced residual currents in estuaries of constant breadth and depth. <em>Journal of Marine Research</em>, 35.</li>
+<li>Huthnance, J. M. (1973). Tidal current asymmetries over the Norfolk Sandbanks. <em>Estuarine and Coastal Marine Science</em>, 1(1), 89-99. <a href="https://doi.org/10.1016/0302-3524%2873%2990061-3">https://doi.org/10.1016/0302-3524%2873%2990061-3</a></li>
+<li>Zimmerman, J. T. F. (1978). Topographic generation of residual circulation by oscillatory (tidal) currents. <em>Geophysical &amp; Astrophysical Fluid Dynamics</em>, 11(1), 35-47. <a href="https://doi.org/10.1080/03091927808242650">https://doi.org/10.1080/03091927808242650</a></li>
+<li>Loder, J. W. (1980). Topographic Rectification of Tidal Currents on the Sides of Georges Bank. <em>Journal of Physical Oceanography</em>, 10(9), 1399-1416. <a href="https://doi.org/10.1175/1520-0485%281980%29010%3C1399:TROTCO%3E2.0.CO;2">https://doi.org/10.1175/1520-0485%281980%29010%3C1399:TROTCO%3E2.0.CO;2</a></li>
+<li>Robinson, I. S. (1981). Tidal vorticity and residual circulation. <em>Deep Sea Research Part A. Oceanographic Research Papers</em>, 28(3), 195-212. <a href="https://doi.org/10.1016/0198-0149%2881%2990062-5">https://doi.org/10.1016/0198-0149%2881%2990062-5</a></li>
+<li>Simpson, J. H., &amp; Hunter, J. R. (1974). Fronts in the Irish Sea. <em>Nature</em>, 250(5465), 404-406. <a href="https://doi.org/10.1038/250404a0">https://doi.org/10.1038/250404a0</a> Páginas 404-406.</li>
+<li>Simpson, J. H., Brown, J., Matthews, J., &amp; Allen, G. (1990). Tidal Straining, Density Currents, and Stirring in the Control of Estuarine Stratification. <em>Estuaries</em>, 13(2), 125. <a href="https://doi.org/10.2307/1351581">https://doi.org/10.2307/1351581</a> Páginas 126-128.</li>
+<li>Burchard, H., &amp; Hetland, R. D. (2010). Quantifying the Contributions of Tidal Straining and Gravitational Circulation to Residual Circulation in Periodically Stratified Tidal Estuaries. <em>Journal of Physical Oceanography</em>, 40(6), 1243-1262. <a href="https://doi.org/10.1175/2010JPO4270.1">https://doi.org/10.1175/2010JPO4270.1</a></li>
+<li>Geyer, W. R., &amp; MacCready, P. (2014). The Estuarine Circulation. <em>Annual Review of Fluid Mechanics</em>, 46(1), 175-197. <a href="https://doi.org/10.1146/annurev-fluid-010313-141302">https://doi.org/10.1146/annurev-fluid-010313-141302</a></li>
+</ul>
+
+<div class="pie-mod"><a href="m15-estuarios.html">← Estuarios convergentes, ríos de marea y bores</a><a href="m17-energetica.html">Energética y disipación →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["g", "U", "h", "e"];
+const calc = (v) => {
+const T=44714,dt=60,s=2*Math.PI/T,x=[],y=[],y2=[];let p=0,mx=0,mn=1e9;
+for(let t=0;t<8*T;t+=dt){const u=v.U*Math.sin(s*t),b=0.031*9.81*v.h*u*v.g/1e3,m=v.e/1e3*0.0025*1025*Math.abs(u)**3/v.h;p=Math.max(0,p+dt*(b-m));if(t>=6*T){if(p>mx)mx=p;if(p<mn)mn=p;if(Math.round(t/dt)%10==0){x.push((t-6*T)/3600);y.push(p);}}}
+return {s:[{x,y}],o:{xlab:'horas (el reflujo ocupa la primera mitad de cada ciclo)',ylab:'energía de estratificación φ (J/m³)',ylim:[0,Math.max(5,mx*1.1)]},t:mx<0.5?'siempre mezclado':mn<0.05*mx?`estratificación periódica: φ entre 0 y ${mx.toFixed(1)} J/m³`:`estratificado todo el ciclo: φ entre ${mn.toFixed(1)} y ${mx.toFixed(1)} J/m³`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 · Mareas no estacionarias · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script src="assets/datos/uhslc_tumaco_horario.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">08 · Mareas no estacionarias</div>
+<ol>
+<li><a href="#causas">Por qué cambian las constantes</a></li>
+<li><a href="#incertidumbre">El límite de resolución</a></li>
+<li><a href="#nstide">NS_TIDE: la física dentro de la base</a></li>
+<li><a href="#stide">S_TIDE y los métodos bayesianos</a></li>
+<li><a href="#reloj">¿Marea o reloj?</a></li>
+<li><a href="#codigo">Una serie con caudal conocido, y Tumaco</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 08</span><h1 id="intro">Mareas no estacionarias</h1></div>
+<p class="lead">Las constantes armónicas no siempre son constantes. El caudal de un río, la estratificación, el hielo o una marejada cambian la marea en días. Este módulo responde a dos preguntas: <strong class="c">cómo medir una marea que cambia</strong> y cómo saber si el cambio es real o lo inventó el método.</p>
+
+<h2 id="causas">Por qué cambian las constantes</h2>
+
+<table class="tabla"><thead><tr><th>Causa</th><th>Escala de tiempo</th><th>Mecanismo</th><th>Módulo</th></tr></thead><tbody><tr><td>caudal de un río</td><td>días a meses</td><td>fricción adicional y cambio de nivel</td><td>16</td></tr><tr><td>marejada, nivel medio</td><td>horas a años</td><td>cambia la profundidad y la velocidad de la onda</td><td>15 y 22</td></tr><tr><td>estratificación</td><td>semanas a años</td><td>mareas internas de fase variable</td><td>19</td></tr><tr><td>hielo marino</td><td>meses</td><td>fricción en la superficie</td><td>22</td></tr><tr><td>dragados y obras</td><td>años</td><td>geometría y fricción</td><td>22</td></tr><tr><td>reloj o pozo</td><td>cualquiera</td><td>error de medida</td><td>01</td></tr></tbody></table>
+
+<p>En Honolulu, la amplitud de M2 pasó de 16,1 a 16,9 cm entre 1915 y 2000. Colosi y Munk (2006) lo atribuyen a un cambio de fase de la marea interna, que se suma a la marea de superficie. No cambió la marea astronómica, sino el océano por donde viaja.</p>
+
+<h2 id="incertidumbre">El límite de resolución</h2>
+
+<h3>Deducción 1: tiempo contra frecuencia</h3>
+
+<p>La <strong>demodulación compleja</strong> multiplica la serie por \(e^{-i\sigma t}\) y suaviza con una ventana \(g\):</p>
+
+$$Z(t)=2\int\eta(t')\,g(t'-t)\,e^{-i\sigma t'}\,dt',\qquad\int g=1.$$
+
+<p>En frecuencia, es un filtro \(\hat g\) centrado en \(\sigma\). Definimos las anchuras \(\Delta_t^2=\int t^2g^2/\int g^2\) y \(\Delta_f^2=\int f^2|\hat g|^2/\int|\hat g|^2\). Por la desigualdad de Cauchy-Schwarz aplicada a \(tg\) y \(g'\),</p>
+
+$$\left(\int t\,g\,g'\,dt\right)^2\le\int t^2g^2\int g'^2 .$$
+
+<p>La izquierda es \(\left(\frac12\int g^2\right)^2\), por partes. Con Parseval, \(\int g'^2=4\pi^2\int f^2|\hat g|^2\). Queda</p>
+
+$$\boxed{\;\Delta_t\,\Delta_f\ge\frac1{4\pi}\;}$$
+
+<p>con igualdad solo para la gaussiana. Ningún método lineal escapa. Para separar M2 de S2 hace falta una ventana cercana a 15 días; de N2, cercana a 28. <strong>Un cambio de M2 en una semana no se distingue del batido con S2</strong> sin información adicional.</p>
+
+<p>Esa información adicional es lo que diferencia a los métodos:</p>
+
+<ul><li><strong>Ondículas</strong> (Jay y Flinchem, 1997). Renuncian a separar constituyentes y siguen las <em>especies</em>, D1, D2, D4, con ventanas de duración proporcional al período.</li><li><strong>NS_TIDE.</strong> Supone que la modulación depende de variables conocidas, como el caudal.</li><li><strong>S_TIDE.</strong> Supone que las constantes cambian suavemente en el tiempo.</li><li><strong>Bayesianos.</strong> Ponen esa suposición en una distribución previa y devuelven la incertidumbre.</li></ul>
+
+<h2 id="nstide">NS_TIDE: la física dentro de la base</h2>
+
+<h3>Deducción 2: fricción de una marea sobre un río</h3>
+
+<p>Tomemos un tramo donde la velocidad del río \(U_R\) supera la de marea, \(u=U_R+u'\) con \(u'=U_T\cos\sigma t\). La fricción \(C_d|u|u/h\) es entonces \(C_du^2/h\), y</p>
+
+$$u^2=\underbrace{U_R^2+\tfrac12U_T^2}_{\text{media}}+\underbrace{2U_R\,u'}_{\text{marea}}+\underbrace{\tfrac12U_T^2\cos2\sigma t}_{\text{armónico}} .$$
+
+<p><strong>La marea.</strong> El río linealiza la fricción, con coeficiente \(r=2C_dU_R/h\). Si domina a la aceleración, \(g\zeta_x=-ru'\) y \(\zeta_t=-hu'_x\) dan una difusión, \(\zeta_t=(gh/r)\zeta_{xx}\). La onda que entra desde el mar decae como</p>
+
+$$\boxed{\;\ln\frac{|\zeta(x)|}{|\zeta_0|}=-x\sqrt{\frac{\sigma r}{2gh}}=-\frac xh\sqrt{\frac{\sigma C_dU_R}{g}}\;}$$
+
+<p>La fase \(\varphi\) se atrasa la misma cantidad. <strong>El logaritmo de la amplitud depende del caudal</strong>, y la constante depende de la geometría.</p>
+
+<p><strong>El nivel medio.</strong> El promedio da \(gh\,S=C_d(U_R^2+\frac12U_T^2)\), con \(S\) la pendiente. Sin marea y con \(U_R=q/h\), \(h\propto q^{2/3}\). La marea añade una corrección proporcional a \(U_T^2\). La continuidad da \(U_T\propto R/h\), con \(R\) el rango, y la corrección va como \(R^2/h^2\propto R^2q^{-4/3}\). El nivel medio sube en sicigias: es la <strong>marea quincenal de los ríos</strong>, que no es Mf.</p>
+
+<p>Son los exponentes teóricos de Kukulka y Jay: 2/3 para el caudal, y 2 y 4/3 para el rango y el caudal (Matte et al., 2013, tabla 1).</p>
+
+<h3>La base de regresión</h3>
+
+<p>Matte et al. (2013, ec. 6) sustituyen el logaritmo por su desarrollo lineal y escriben</p>
+
+$$\eta(t)=c_0+c_1Q^{p_s}+c_2\frac{R^{q_s}}{Q^{r_s}}+\sum_k\left[d_{0,k}+d_{1,k}Q^{p_f}+d_{2,k}\frac{R^{q_f}}{Q^{r_f}}\right]e^{i\sigma_kt}+\text{c.c.}$$
+
+<p>\(Q\) es el caudal, con su retraso, y \(R\) el rango en una estación de referencia. Los coeficientes son lineales y los exponentes se optimizan. Las constituyentes quedan ensanchadas por el espectro de \(Q^{p}\), y por eso los autores redefinen el criterio de Rayleigh con la potencia de baja frecuencia de la fuerza (ec. 10).</p>
+
+<p><strong>Validez.</strong> Exige conocer el caudal. El desarrollo lineal puede dar amplitudes negativas con crecientes fuertes, y el programa incluye un corte para evitarlo (ec. 9). Con aguas arriba muy friccionales, o con la marea dominante, los exponentes cambian.</p>
+
+<h2 id="stide">S_TIDE y los métodos bayesianos</h2>
+
+<p>S_TIDE no necesita el caudal. Cada parámetro se escribe con sus valores en unos <strong>puntos independientes</strong> y se interpola con curvas cúbicas (Pan et al., 2018):</p>
+
+$$X_k(t)=\sum_{j=1}^{J}B_j(t)\,X_{kj},$$
+
+<p>lo que sigue siendo lineal en los \(X_{kj}\). El número \(J\) decide la resolución en el tiempo, y ahí está el peligro.</p>
+
+<h3>Deducción 3: el riesgo de sobreajuste</h3>
+
+<p>Con \(p\) parámetros y \(N\) datos de ruido blanco de varianza \(\sigma_r^2\), el residuo del ajuste y el error en datos nuevos son</p>
+
+$$\boxed{\;\langle\text{residuo}^2\rangle=\sigma_r^2\left(1-\frac pN\right),\qquad\langle\text{error nuevo}^2\rangle=\sigma_r^2\left(1+\frac pN\right)\;}$$
+
+<p>La primera sale de que el residuo es la proyección del ruido sobre un espacio de dimensión \(N-p\). La segunda, de sumar la varianza de la predicción, \(\sigma_r^2p/N\), a la del ruido nuevo. <strong>El residuo del ajuste siempre baja al añadir parámetros</strong>; no es una medida de calidad.</p>
+
+<p>Con ruido coloreado es peor. Lo que cuenta es el número de grados de libertad en la banda. Una constituyente con \(J\) puntos ocupa una banda de anchura cercana a \(J/T\), y absorbe todo el ruido que haya en ella. Si además esa banda alcanza a la constituyente vecina, la regresión reparte la energía entre las dos de forma arbitraria. La regla es \(J/T\lesssim\Delta f\), que es otra vez la deducción 1.</p>
+
+<p>La única prueba es predecir datos que no se usaron. Los métodos bayesianos formalizan el compromiso. Con una distribución previa gaussiana para la curvatura de \(X_k\), el máximo de la posterior minimiza \(\|\eta-\mathbf{Ax}\|^2/\sigma_r^2+\lambda\|\mathbf{Dx}\|^2\), y \(\lambda\) se estima de los datos. Monahan et al. (2025) usan una versión variacional con coherencia espacial para corregir los modelos de marea con SWOT cerca de la costa.</p>
+
+<div class="demo" id="d1"><div class="t">Ventana de demodulación: resolución contra contaminación</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>ventana, desviación típica (días) <input type="range" id="d1-w" min="1" max="20" step="0.5" value="4"> <span id="d1-w-v"></span></label>
+<label>S2/M2 <input type="range" id="d1-s" min="0" max="0.6" step="0.05" value="0.3"> <span id="d1-s-v"></span></label>
+<label>cambio real de M2 (%) <input type="range" id="d1-a" min="0" max="60" step="5" value="30"> <span id="d1-a-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="reloj">¿Marea o reloj?</h2>
+
+<p>Un cambio de fase puede ser del océano o del instrumento.</p>
+
+<h3>Deducción 4</h3>
+
+<p>Un error de reloj \(\delta t\) desplaza todas las constituyentes el mismo tiempo: \(\delta G_k=\sigma_k\,\delta t\). Por tanto,</p>
+
+$$\boxed{\;\frac{\delta G_{S2}}{\delta G_{M2}}=\frac{\sigma_{S2}}{\sigma_{M2}}=1{,}035,\qquad\frac{\delta G_{K1}}{\delta G_{M2}}=0{,}519\;}$$
+
+<p>y las amplitudes no cambian. Un cambio de la marea no tiene por qué cumplirlo: depende de los modos de la cuenca y suele alterar las amplitudes. Es una prueba necesaria antes de interpretar cualquier cambio secular (módulo 22).</p>
+
+<h2 id="codigo">Una serie con caudal conocido, y Tumaco</h2>
+
+<div class="py" data-titulo="Marea sintética en un río con caudal variable"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+rng = np.random.default_rng(5)
+t = np.arange(0, 365*24.0); dia = t/24                          # horas, un año
+s = dict(M2=28.9841042, S2=30.0, N2=28.4397295, K1=15.0410686, O1=13.9430356)
+A0 = dict(M2=1.0, S2=.3, N2=.2, K1=.3, O1=.2)                   # amplitud en la boca (m)
+# caudal: ciclo anual y crecientes de pocos días (10³ m³/s)
+Q = 5 + 3*np.cos(2*np.pi*(dia-150)/365)
+for d0, q, an in ((60, 5, 4), (130, 7, 6), (175, 5, 3), (260, 4, 5), (300, 6, 4)): Q = Q + q*np.exp(-np.maximum(dia-d0, 0)/an)*(dia &gt; d0-3)*np.clip((dia-d0+3)/3, 0, 1)
+k = 0.42*np.sqrt(Q/5)                                           # x/h·sqrt(sigma Cd U/g) para D2, deducción 2
+eta = 0*t; env = 0
+for n in s: f = np.sqrt(s[n]/28.98); eta += A0[n]*np.exp(-k*f)*np.cos(np.radians(s[n]*t) - k*f)
+R = 2*(1 + .3*np.cos(np.radians((30-28.9841)*t)) + .2*np.cos(np.radians((28.9841-28.4397)*t)))      # rango en la boca (m)
+nivel = 1.2*(Q/5)**(2/3) + .12*R**2/(Q/5)**(4/3)/4
+r = np.zeros(t.size); e = rng.normal(size=t.size)*.012
+for i in range(1, t.size): r[i] = .97*r[i-1] + e[i]             # ruido con memoria de 33 h
+y = nivel + eta + r
+Mv = A0["M2"]*np.exp(-k)
+print(f"caudal de {Q.min():.1f} a {Q.max():.1f}; M2 real de {Mv.min():.2f} a {Mv.max():.2f} m; ruido {r.std()*100:.1f} cm")</textarea></div>
+
+<div class="py" data-titulo="Cuatro métodos frente a la misma serie"><textarea>from scipy.interpolate import CubicSpline
+arm = lambda n: np.exp(1j*np.radians(s[n]*t))
+def base(factores, nivelb):
+    X = list(nivelb)
+    for n in s:
+        for F in factores: X += [F*arm(n).real, F*arm(n).imag]
+    return np.column_stack(X)
+def splines(J):
+    kn = np.linspace(0, 365, J); return [CubicSpline(kn, np.eye(J)[j], bc_type="natural")(dia) for j in range(J)]
+uno = np.ones(t.size); L = splines(40)                          # el nivel medio tiene siempre la misma libertad en S_TIDE
+met = {"armónico": base([uno], [uno]),
+       "NS_TIDE": base([uno, Q**.5, R**2/Q**.5], [uno, Q**(2/3), R**2/Q**(4/3)]),
+       "S_TIDE, J=8": base(splines(8), L), "S_TIDE, J=20": base(splines(20), L), "S_TIDE, J=30": base(splines(30), L)}
+# validación: se ocultan 12 bloques de 4 días repartidos en el año
+oc = np.zeros(t.size, bool)
+for c in np.linspace(20, 345, 12): oc |= abs(dia-c) &lt; 2
+print("método          parámetros   residuo (cm)   datos ocultos (cm)   error de |M2(t)| (cm)")
+rec = {}
+for n, X in met.items():
+    aj = ~oc &amp; (np.arange(t.size) % 3 == 0)                     # un dato cada 3 h basta para D1 y D2
+    b = np.linalg.lstsq(X[aj], y[aj], rcond=1e-9)[0]; e = y - X@b
+    nn = {"armónico": 1, "NS_TIDE": 3}.get(n, 40); nf = (X.shape[1]-nn)//10; c = b[nn:nn+2*nf].reshape(nf, 2)
+    F = X[:, nn:nn+2*nf:2]/np.where(abs(arm("M2").real) &lt; 1e-9, 1e-9, arm("M2").real)[:, None]
+    M = abs(F@(c[:, 0]-1j*c[:, 1])); rec[n] = M
+    print(f"{n:14s} {X.shape[1]:6d} {100*e[~oc].std():14.1f} {100*e[oc].std():16.1f} {100*np.sqrt(np.mean((M-Mv)[~oc]**2)):20.1f}")
+g = np.exp(-.5*(np.arange(-20*24, 20*24+1)/(24*5.5))**2); g /= g.sum()
+Z = 2*np.convolve(y*np.conj(arm("M2")), g, "same"); w = (dia &gt; 20) &amp; (dia &lt; 345)
+print(f"demodulación (ventana de 5,5 días): error de |M2(t)| {100*np.sqrt(np.mean((abs(Z)-Mv)[w]**2)):.1f} cm")
+plt.figure(figsize=(8, 3.3)); plt.plot(dia, Mv, "k", lw=2, label="real")
+for n in ("NS_TIDE", "S_TIDE, J=8"): plt.plot(dia, rec[n], lw=1, label=n)
+plt.plot(dia[w], abs(Z)[w], lw=.8, label="demodulación"); plt.ylim(.2, 1.1); plt.xlabel("día"); plt.ylabel("M2 (m)"); plt.legend(ncol=2, fontsize=8); plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="El límite de Heisenberg y Gabor, comprobado"><textarea>def producto(g, tt):
+    dt = tt[1]-tt[0]; f = np.fft.fftfreq(2**16, dt); G = abs(np.fft.fft(g, 2**16))**2; p = g**2
+    return np.sqrt(np.sum(tt**2*p)/p.sum()*np.sum(f**2*G)/G.sum())*4*np.pi
+tt = np.linspace(-40, 40, 8001)
+for n, gg in {"gaussiana": np.exp(-tt**2/50), "Hann": np.where(abs(tt) &lt; 15, 1+np.cos(np.pi*tt/15), 0), "triángulo": np.clip(1-abs(tt)/15, 0, None)}.items():
+    print(f"{n:10s} 4π·Δt·Δf = {producto(gg, tt):.3f}")</textarea></div>
+
+<div class="py" data-titulo="Tumaco: ¿reloj o marea?"><textarea>import base64
+from js import UHSLC_TUMACO as U                                # estación UHSLC 303, datos horarios
+vv = np.frombuffer(base64.b64decode(U.b64), dtype="&lt;i2")
+h = np.where(vv == U.faltante, np.nan, vv*U.escala)
+fe = np.datetime64("1951-11-01T05:00") + np.arange(h.size).astype("timedelta64[h]")
+dj = (fe - np.datetime64("2000-01-01T12:00"))/np.timedelta64(24, "h"); an = fe.astype("datetime64[Y]").astype(int)+1970
+fr = dict(M2=28.9841042, S2=30.0, N2=28.4397295, K2=30.0821373, K1=15.0410686, O1=13.9430356, P1=14.9589314, L2=29.5284789, nu2=28.5125831, mu2=27.9682084, T2=29.9589333, Q1=13.3986609)
+N = lambda d: np.radians(125.0446-1934.1363*d/36525)
+nod = dict(M2=lambda n: 1-.0373*np.exp(1j*n), N2=lambda n: 1-.0373*np.exp(1j*n), nu2=lambda n: 1-.0373*np.exp(1j*n), O1=lambda n: 1+.189*np.exp(1j*n),
+           Q1=lambda n: 1+.189*np.exp(1j*n), K1=lambda n: 1+.116*np.cos(n)-.155j*np.sin(n), K2=lambda n: 1+.286*np.cos(n)-.31j*np.sin(n))
+T = []
+for a in range(1953, 2018):
+    m = (an == a) &amp; np.isfinite(h)
+    if m.sum() &lt; 7900: continue
+    d = dj[m]; X = [np.ones(d.size), d-d.mean()] + [f(2*np.pi*j*d/365.24) for j in (1, 2) for f in (np.cos, np.sin)]
+    for n, q in fr.items(): e = nod.get(n, lambda x: 1)(N(d))*np.exp(1j*np.radians((q*24*d) % 360)); X += [e.real, e.imag]
+    b = np.linalg.lstsq(np.column_stack(X), h[m], rcond=None)[0][6:]; Zc = b[::2]-1j*b[1::2]; T.append((a, *Zc[:5]))
+T = np.array(T); a = T[:, 0].real; M2, S2, K1 = T[:, 1], T[:, 2], T[:, 5]
+df = lambda z: -np.degrees(np.angle(z/np.mean(z/abs(z))))
+g2, gs, gk = df(M2), df(S2), df(K1); ret = g2/28.9841*60
+print(f"{len(a)} años. Fase de M2: desviación típica {g2.std():.1f}° = {ret.std():.0f} min; extremos {ret.min():+.0f} min ({int(a[ret.argmin()])}) y {ret.max():+.0f} min ({int(a[ret.argmax()])})")
+aj = lambda x, y: np.sqrt(np.var(y)/np.var(x))*np.sign(np.corrcoef(x, y)[0, 1])
+print(f"S2 frente a M2: correlación {np.corrcoef(g2, gs)[0,1]:.2f}, pendiente {aj(g2, gs):.2f} (reloj: 1,035)")
+print(f"K1 frente a M2: correlación {np.corrcoef(g2, gk)[0,1]:.2f}, pendiente {aj(g2, gk):.2f} (reloj: 0,519)")
+c = np.polyfit(a, abs(M2), 1); print(f"amplitud de M2: {abs(M2).mean():.1f} cm, tendencia {10*c[0]:+.2f} cm por década")
+plt.figure(figsize=(7.5, 3)); plt.plot(a, ret, "o-", label="M2"); plt.plot(a, gs/30*60, "s", ms=4, label="S2"); plt.plot(a, gk/15.041*60, "^", ms=4, label="K1")
+plt.ylabel("retraso (min)"); plt.legend(); plt.grid(alpha=.3); plt.tight_layout(); plt.show()</textarea></div>
+
+<p>Tres lecciones:</p>
+
+<p>1. <strong>NS_TIDE casi reproduce la verdad</strong>, porque la serie se construyó con su misma física. Con datos reales el resultado depende de que la dinámica supuesta y el caudal sean correctos.
+2. <strong>S_TIDE con 8 puntos</strong> sigue la parte lenta de la modulación. Con 30 puntos el residuo es el mismo y los datos ocultos se predicen casi igual, pero la amplitud de M2 pierde todo sentido: el error supera la propia marea. La banda \(J/T\) = 0,08 ciclos por día ya incluye a N2 y S2, y la regresión reparte la energía entre ellas. <strong>Predecir bien no garantiza que las constituyentes estén separadas.</strong> Hay que mirar también la covarianza.
+3. <strong>En Tumaco</strong>, la fase anual de M2 varía 4 minutos de desviación típica. S2 la sigue con pendiente 1,00, cercana al 1,035 del reloj. El extremo es 1999, con 18 minutos, dentro del período en que la documentación de la estación ya señala derivas de tiempo. K1 es demasiado pequeña y ruidosa para decidir. La tendencia de amplitud, de unos milímetros por década, no debe interpretarse sin revisar antes el pozo y el instrumento.</p>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">S_TIDE con el doble de puntos independientes reduce el residuo a la mitad. ¿Es mejor modelo?</div>
+<button data-fb="El residuo baja siempre al añadir parámetros.">Sí, explica más varianza</button>
+<button data-ok data-fb="Correcto.">No se sabe: hay que probarlo con datos ocultos</button>
+<button data-fb="Puede ser mejor si la señal lo pide.">No, siempre es peor</button>
+</div>
+
+<div class="quiz"><div class="q">¿Qué necesita NS_TIDE que no necesita S_TIDE?</div>
+<button data-ok data-fb="Correcto. A cambio puede predecir.">Las series de caudal y de rango en una estación de referencia</button>
+<button data-fb="Los dos se benefician de series largas.">Un año completo de datos</button>
+<button data-fb="Admite modelos de ruido correlacionado.">Ruido blanco</button>
+</div>
+
+<div class="quiz"><div class="q">En una estación, la fase de M2 cambió 6° y la de K1, 3,1°, sin cambio de amplitud. ¿Qué se sospecha?</div>
+<button data-fb="Afectaría a las constituyentes de modo desigual.">Un cambio de la marea interna</button>
+<button data-fb="No produce esa proporción exacta.">El Niño</button>
+<button data-ok data-fb="Correcto: 6/28,98 y 3,1/15,04 horas son iguales.">Un error de reloj de 12 minutos</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Los exponentes</span>
+<p>Ajusta NS_TIDE con exponente 1 y con exponente 0,25 en el caudal. ¿Cuánto importa?</p>
+<details><summary>Ver solución</summary>
+<p>El error sobre datos ocultos cambia poco. Las funciones \(Q^{0{,}25}\), \(Q^{0{,}5}\) y \(Q\) son casi proporcionales, salvo una constante, en el intervalo observado. Matte et al. (2013) notan esa insensibilidad. La consecuencia es que los exponentes ajustados no prueban la física, y que extrapolar a caudales nunca observados es arriesgado.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Otra ventana</span>
+<p>Repite la demodulación con ventanas de 2 y de 15 días y compara los errores.</p>
+<details><summary>Ver solución</summary>
+<p>Con 2 días el error es de 12,8 cm: domina el batido con S2 y N2. Con 5,5 es de 4,7 cm. El mínimo, 2,3 cm, está cerca de 11 días. Con ventanas mayores el batido ya no estorba, pero se suavizan las crecientes y el error vuelve a subir despacio. El óptimo depende de la duración de las crecientes y de la razón S2/M2.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Predecir una creciente</span>
+<p>Ajusta los dos métodos con los días 0 a 280 y predice los días 290 a 330, donde hay una creciente.</p>
+<details><summary>Ver solución</summary>
+<p>NS_TIDE predice la caída de la marea, porque conoce el caudal. S_TIDE no puede: fuera de la muestra solo extrapola una curva. Sirve para describir, no para pronosticar.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · La ventana gaussiana</span>
+<p>Con ventana gaussiana de desviación \(w\), halla qué fracción de S2 contamina la amplitud demodulada de M2 y el \(w\) que la reduce al 1 %.</p>
+<details><summary>Ver solución</summary>
+<p>\(\hat g(\Delta f)=e^{-(2\pi\Delta f\,w)^2/2}\), con \(\Delta f\) = 0,0677 ciclos por día. El 1 % requiere \(2\pi\Delta f\,w=\sqrt{2\ln100}=3{,}03\): \(w\) = 7,1 días. La ventana efectiva, de unos \(2\sqrt{2\pi}\,w\), pasa de un mes.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Río contra marea</span>
+<p>Halla la fracción de la fricción media que aporta la marea si \(U_T=U_R\), y discute cuándo falla el desarrollo.</p>
+<details><summary>Ver solución</summary>
+<p>\(\frac12U_T^2/(U_R^2+\frac12U_T^2)=1/3\). Si \(U_T\gt U_R\), la corriente se invierte durante parte del ciclo, \(|u|u\ne u^2\) y hay que desarrollar en serie de Fourier (módulo 13). Los términos en \(U_R\) pasan entonces a depender de la amplitud de la marea.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Marea interna de fase variable</span>
+<p>La marea observada es \(Z=Z_0+z\,e^{i\varphi}\), con \(\varphi\) gaussiana de varianza \(\nu^2\). Halla la parte coherente y la varianza incoherente.</p>
+<details><summary>Ver solución</summary>
+<p>\(\langle Z\rangle=Z_0+ze^{-\nu^2/2}\) y \(\langle|Z-\langle Z\rangle|^2\rangle=z^2(1-e^{-\nu^2})\). Si la fase varía más de un radián, el análisis armónico pierde casi toda la marea interna, aunque su amplitud sea constante. Es la base del módulo 19.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>Un criterio común de resolución.</strong> El criterio de Rayleigh generalizado de NS_TIDE y el número de puntos de S_TIDE son elecciones del usuario. No hay una regla aceptada para comparar métodos.</li><li><strong>Varias causas a la vez.</strong> En los estuarios cambian juntos el caudal, el nivel medio, las marejadas y el fondo. Separar sus efectos con estadística es difícil si están correlacionados.</li><li><strong>La incertidumbre.</strong> Los métodos bayesianos la dan de forma natural, pero dependen de la distribución previa, y su uso en mareas es reciente (Monahan et al., 2025).</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Matte, P., Jay, D. A., &amp; Zaron, E. D. (2013). Adaptation of Classical Tidal Harmonic Analysis to Nonstationary Tides, with Application to River Tides. <em>Journal of Atmospheric and Oceanic Technology</em>, 30(3), 569-589. <a href="https://doi.org/10.1175/JTECH-D-12-00016.1">https://doi.org/10.1175/JTECH-D-12-00016.1</a> Ecuaciones 3 a 10 y tabla 1.</li>
+<li>Jay, D. A., &amp; Flinchem, E. P. (1997). Interaction of fluctuating river flow with a barotropic tide: A demonstration of wavelet tidal analysis methods. <em>Journal of Geophysical Research: Oceans</em>, 102(C3), 5705-5720. <a href="https://doi.org/10.1029/96JC00496">https://doi.org/10.1029/96JC00496</a></li>
+<li>Pan, H., Lv, X., Wang, Y., Matte, P., Chen, H., &amp; Jin, G. (2018). Exploration of Tidal-Fluvial Interaction in the Columbia River Estuary Using S_TIDE. <em>Journal of Geophysical Research: Oceans</em>, 123(9), 6598-6619. <a href="https://doi.org/10.1029/2018JC014146">https://doi.org/10.1029/2018JC014146</a></li>
+<li>Kukulka, T., &amp; Jay, D. A. (2003). Impacts of Columbia River discharge on salmonid habitat: 1. A nonstationary fluvial tide model. <em>Journal of Geophysical Research: Oceans</em>, 108(C9), 2002JC001382. <a href="https://doi.org/10.1029/2002JC001382">https://doi.org/10.1029/2002JC001382</a></li>
+<li>Leffler, K. E., &amp; Jay, D. A. (2009). Enhancing tidal harmonic analysis: Robust (hybrid L1/L2) solutions. <em>Continental Shelf Research</em>, 29(1), 78-88. <a href="https://doi.org/10.1016/j.csr.2008.04.011">https://doi.org/10.1016/j.csr.2008.04.011</a></li>
+<li>Buschman, F. A., Hoitink, A. J. F., van der Vegt, M., &amp; Hoekstra, P. (2009). Subtidal water level variation controlled by river flow and tides. <em>Water Resources Research</em>, 45(10), 2009WR008167. <a href="https://doi.org/10.1029/2009wr008167">https://doi.org/10.1029/2009wr008167</a></li>
+<li>Colosi, J. A., &amp; Munk, W. (2006). Tales of the Venerable Honolulu Tide Gauge*. <em>Journal of Physical Oceanography</em>, 36(6), 967-996. <a href="https://doi.org/10.1175/JPO2876.1">https://doi.org/10.1175/JPO2876.1</a></li>
+<li>Monahan, T., Tang, T., Roberts, S., &amp; Adcock, T. A. A. (2025). Tidal Corrections From and for SWOT Using a Spatially Coherent Variational Bayesian Harmonic Analysis. <em>Journal of Geophysical Research: Oceans</em>, 130(3), e2024JC021533. <a href="https://doi.org/10.1029/2024JC021533">https://doi.org/10.1029/2024JC021533</a></li>
+</ul>
+
+<p>Los datos de Tumaco son del <em>Research Quality Data Set</em> del Centro del Nivel del Mar de la Universidad de Hawái (UHSLC), estación 303, con datos aportados por el IDEAM.</p>
+
+<div class="pie-mod"><a href="m07-respuesta.html">← Método de respuesta y espectroscopía de mareas</a><a href="m09-laplace.html">Ecuaciones de marea de Laplace →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["w", "s", "a"];
+const calc = (v) => {
+const x=[],y=[],z=[],N=160,ds=2*Math.PI*0.0677;
+const re=t=>1-v.a/100*Math.exp(-0.5*((t-40)/5)**2);
+for(let i=0;i<=N;i++){const t=80*i/N;let R=0,I=0,W=0;for(let u=-3*v.w;u<=3*v.w;u+=v.w/8){const g=Math.exp(-0.5*(u/v.w)**2),q=t+u;W+=g;R+=g*(re(q)+v.s*Math.cos(ds*q));I+=g*v.s*Math.sin(ds*q);}x.push(t);y.push(Math.hypot(R,I)/W);z.push(re(t));}
+const f=Math.exp(-0.5*(ds*v.w)**2);
+return {s:[{x,y},{x,y:z,guiones:[5,4]}],o:{xlab:'días',ylab:'amplitud de M2',ylim:[0,1.7]},t:`S2 que se filtra: ${(100*f).toFixed(1)} % · pérdida del pulso real de 5 días: ${(100*(1-5/Math.sqrt(25+v.w*v.w))).toFixed(0)} %`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

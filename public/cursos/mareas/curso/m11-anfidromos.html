@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 · Canales, golfos y anfidromos · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">11 · Canales, golfos y anfidromos</div>
+<ol>
+<li><a href="#canal">La marea cooscilante</a></li>
+<li><a href="#cuencas">Modos de cuencas cerradas</a></li>
+<li><a href="#taylor">El problema de Taylor</a></li>
+<li><a href="#topografia">Topografía, viscosidad y estrechos</a></li>
+<li><a href="#cotidales">Cartas cotidales desde la costa</a></li>
+<li><a href="#codigo">El problema de Taylor, resuelto</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 11</span><h1 id="intro">Canales, golfos y anfidromos</h1></div>
+<p class="lead">Una marea entra en un golfo, se refleja en el fondo y vuelve. Sin rotación deja líneas nodales. Con rotación, las líneas se reducen a <strong class="c">puntos donde la marea no existe y alrededor de los cuales gira: los anfidromos</strong>. Este módulo los deduce con el problema que resolvió G. I. Taylor en 1922 y muestra qué se puede saber del interior de un mar mirando solo su costa.</p>
+
+<p>La onda de Kelvin y el radio de Rossby se deducen en <a href="../../dinamica-1/curso/m08-kelvin.html">Oceanografía dinámica I, módulo 08</a>. Aquí se usan sus resultados.</p>
+
+<h2 id="canal">La marea cooscilante</h2>
+
+<h3>Deducción 1: resonancia de cuarto de onda</h3>
+
+<p>Un golfo estrecho de largo \(L\) y profundidad \(H\), cerrado en \(x=0\) y abierto en \(x=L\). El océano impone \(\zeta(L)=\zeta_0e^{i\sigma t}\). Las ecuaciones \(i\sigma u=-g\zeta'\) e \(i\sigma\zeta=-Hu'\) dan \(\zeta''+k^2\zeta=0\), \(k=\sigma/\sqrt{gH}\). Con \(u(0)=0\),</p>
+
+$$\boxed{\;\zeta(x)=\zeta_0\,\frac{\cos kx}{\cos kL}\;}$$
+
+<p>La amplificación en el fondo es \(1/\cos kL\). Es infinita si \(kL=\pi/2\), es decir, \(L=\lambda/4\). El período propio es \(T_0=4L/\sqrt{gH}\).</p>
+
+<p>Con fricción lineal \(-ru\), \(k\) se vuelve complejo, \(k^2=\sigma(\sigma-ir)/gH\), y en resonancia</p>
+
+$$\frac1{|\cos kL|}\simeq\frac{4\sigma}{\pi r}=\frac{4Q}\pi,\qquad Q=\frac\sigma r .$$
+
+<p><strong>Validez.</strong> Supone que la boca impone la elevación. El océano real responde al golfo, y eso limita la amplificación (módulo 12). La corriente es máxima en la boca y está en cuadratura con el nivel: la onda es <strong>estacionaria</strong>. Con fricción aparece una parte progresiva que lleva la energía que se disipa dentro.</p>
+
+<p>Rabinovich (2017, tablas 11.2 y 11.3) reúne los períodos para otras formas. Si el fondo sube linealmente hacia la costa, el período es \(2{,}618\,(2L/\sqrt{gh_1})\) en lugar de \(2\,(2L/\sqrt{gh_1})\), con \(h_1\) la profundidad de la boca.</p>
+
+<h2 id="cuencas">Modos de cuencas cerradas</h2>
+
+<h3>Deducción 2: rectángulo sin rotación</h3>
+
+<p>\(\nabla^2\zeta+k^2\zeta=0\) con derivada normal nula en los lados. Por separación de variables,</p>
+
+$$\zeta_{mn}=\cos\frac{m\pi x}L\cos\frac{n\pi y}\ell,\qquad\sigma_{mn}=\pi\sqrt{gH}\sqrt{\frac{m^2}{L^2}+\frac{n^2}{\ell^2}} .$$
+
+<h3>Deducción 3: círculo con y sin rotación</h3>
+
+<p>En polares, \(\zeta=J_s(\kappa r)e^{i(s\theta-\omega t)}\), con \(\kappa^2=(\omega^2-f^2)/gH\). La velocidad radial en el plano <em>f</em> es proporcional a \(\omega\,\partial_r\zeta-\frac{fs}r\zeta\). Que se anule en \(r=a\) da</p>
+
+$$\boxed{\;\omega\,\kappa a\,J_s'(\kappa a)-f\,s\,J_s(\kappa a)=0\;}$$
+
+<p>Sin rotación es \(J_s'(\kappa a)=0\), con raíces 1,841 (\(s\) = 1), 3,054 (\(s\) = 2) y 3,832 (\(s\) = 0) (Rabinovich, 2017, tabla 11.4).</p>
+
+<p>Con rotación, los modos \(s\) y \(-s\) dejan de tener la misma frecuencia. En el hemisferio norte se vuelve más lento el que gira en sentido antihorario. Si \(\omega\lt f\), \(\kappa\) es imaginario y \(J_s\) pasa a la función modificada \(I_s\): el modo se pega a la pared y es una <strong>onda de Kelvin que da la vuelta a la cuenca</strong>. El patrón gira alrededor de un centro sin marea: es ya un anfidromo.</p>
+
+<h2 id="taylor">El problema de Taylor</h2>
+
+<p>Un canal semiinfinito de ancho \(B\), \(0\lt y\lt B\), cerrado en \(x=0\), con \(f\) constante. Desde \(x=+\infty\) llega una onda de Kelvin. ¿Qué vuelve?</p>
+
+<h3>Deducción 4: una sola onda de Kelvin no basta</h3>
+
+<p>La onda que viaja hacia \(-x\) se apoya, en el hemisferio norte, en la costa que tiene a su derecha. Mirando hacia \(-x\), la derecha es \(y=B\):</p>
+
+$$\zeta_i=e^{(y-B)/R}e^{i(\sigma t+kx)},\qquad\zeta_r=e^{-y/R}e^{i(\sigma t-kx)},\qquad R=\frac{\sqrt{gH}}f .$$
+
+<p>En una onda de Kelvin \(u=\mp\sqrt{g/H}\,\zeta\). Para que \(u=0\) en \(x=0\) haría falta \(e^{(y-B)/R}=C\,e^{-y/R}\) <strong>para todo \(y\)</strong>. Es imposible, salvo si \(R=\infty\). La pared tiene que generar otras ondas.</p>
+
+<h3>Deducción 5: los modos de Poincaré</h3>
+
+<p>Los modos con \(v=0\) en \(y=0,B\) son \(v_n=\operatorname{sen}\frac{n\pi y}B\,e^{i(\sigma t-k_nx)}\), con</p>
+
+$$k_n^2=\frac{\sigma^2-f^2}{gH}-\frac{n^2\pi^2}{B^2}.$$
+
+<p>Si \(k_n^2\lt0\) para todo \(n\ge1\), son <strong>evanescentes</strong>: existen solo cerca de la pared. La condición es</p>
+
+$$\boxed{\;B\lt\pi\sqrt{\frac{gH}{\sigma^2-f^2}}\quad\text{o bien}\quad\sigma\lt f\;}$$
+
+<p>En ese caso la reflexión es total. Toda la energía vuelve en la onda de Kelvin, con un desfase. Si no se cumple, parte de la energía regresa en ondas de Poincaré. Rienecker y Teubner (1980, p. 11) dan para el canal que estudian un período crítico de 8,46 h.</p>
+
+<p>De la eliminación de \(\zeta\) y \(u\) se obtiene, para cada modo,</p>
+
+$$u_n=\frac{i}{k_\sigma^2-k_n^2}\left[k_n\frac{n\pi}B\cos\frac{n\pi y}B-\frac{\sigma f}{gH}\operatorname{sen}\frac{n\pi y}B\right]e^{-ik_nx},\qquad k_\sigma^2=\frac{\sigma^2}{gH}.$$
+
+<p>La condición \(u_i+Cu_r+\sum a_nu_n=0\) en \(x=0\) fija las amplitudes. Taylor (1922) la resolvió con series. La <strong>colocación</strong> es más directa: se toman \(M\) modos y se exige la condición en \(M+1\) puntos de la pared. Es un sistema lineal (Brown, 1973, citado por Roos y Schuttelaars, 2011).</p>
+
+<h3>Los anfidromos</h3>
+
+<p>Lejos de la pared solo quedan las dos ondas de Kelvin. Con reflexión total, \(|C|=1\), sus amplitudes son iguales en el eje, \(y=B/2\), y se cancelan donde sus fases son opuestas. Hay una fila de anfidromos en el eje, separados \(\pi/k\), media longitud de onda. A su alrededor la fase gira 360° en sentido antihorario en el hemisferio norte.</p>
+
+<h3>Deducción 6: la fricción los desplaza</h3>
+
+<p>Si la onda reflejada vuelve con una amplitud \(|C|=e^{-\alpha}\), la cancelación exige \(e^{(y-B)/R}=e^{-\alpha}e^{-y/R}\):</p>
+
+$$\boxed{\;y_a=\frac B2-\frac{\alpha R}2\;}$$
+
+<p>El anfidromo se acerca a \(y=0\), la costa por donde <strong>sale</strong> la onda débil. Si \(\alpha R\gt B\), cae fuera del canal. Las líneas cotidales convergen entonces hacia un punto en tierra: es un anfidromo <strong>virtual</strong> o degenerado. En un canal con fricción repartida, \(\alpha\) crece con la distancia recorrida, y la fila de anfidromos se inclina.</p>
+
+<div class="demo" id="d1"><div class="t">Dos ondas de Kelvin: el anfidromo se mueve con la fricción</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>profundidad (m) <input type="range" id="d1-H" min="10" max="200" step="5" value="50"> <span id="d1-H-v"></span></label>
+<label>ancho del canal (km) <input type="range" id="d1-B" min="50" max="800" step="10" value="400"> <span id="d1-B-v"></span></label>
+<label>latitud (°) <input type="range" id="d1-l" min="0" max="75" step="1" value="55"> <span id="d1-l-v"></span></label>
+<label>pérdida total α <input type="range" id="d1-a" min="0" max="3" step="0.05" value="0.3"> <span id="d1-a-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="topografia">Topografía, viscosidad y estrechos</h2>
+
+<p>El método de colocación se extiende a cuencas más reales:</p>
+
+<ul><li>Roos y Schuttelaars (2009) añaden viscosidad horizontal, que elimina las singularidades en las esquinas.</li><li>Los mismos autores (2011) dividen la cuenca en tramos de distinta profundidad. Un escalón transversal cambia las longitudes de onda de ida y vuelta y desplaza los anfidromos hacia la parte profunda. Sin la zona somera del fondo no se reproduce la resonancia del golfo de California, el Adriático o el golfo Pérsico.</li><li>Wu et al. (2018) lo aplican al estrecho de Taiwán, abierto por los dos lados. La marea M2 resulta de una onda de Kelvin fuerte hacia el sur, otra más débil hacia el norte y modos de Poincaré en las bocas.</li></ul>
+
+<p>En una <strong>esquina</strong>, una onda de Kelvin sigue la costa. Si \(\sigma\lt f\) no hay ondas de Poincaré que se puedan alejar, y la onda dobla sin perder energía. Si \(\sigma\gt f\), en general una parte se difracta hacia el mar abierto.</p>
+
+<h2 id="cotidales">Cartas cotidales desde la costa</h2>
+
+<p>Una carta cotidal muestra líneas de igual fase y de igual amplitud. Hasta los satélites, casi todos los datos eran costeros, y había que adivinar el interior. ¿Cuánto se puede deducir?</p>
+
+<h3>Deducción 7: interpolar con la dinámica</h3>
+
+<p>En profundidad uniforme, \(\zeta\) cumple \(\nabla^2\zeta+\kappa^2\zeta=0\), una ecuación elíptica. Los valores en todo el contorno determinan el interior, salvo en resonancia. Con datos en puntos aislados, se ajusta una combinación de soluciones, \(\zeta=\sum_jc_j\phi_j(x,y)\), a las observaciones. Las \(\phi_j\) son las ondas de Kelvin y de Poincaré del canal.</p>
+
+<p>La interpolación solo geométrica ignora la ecuación. Falla donde más importa: no sabe que entre dos costas con fases distintas puede haber un anfidromo.</p>
+
+<p><strong>Cabos y bahías.</strong> Delante de un cabo las líneas cotidales se juntan, porque la corriente se acelera y la fase cambia rápido. En una bahía pequeña, de ancho mucho menor que \(\lambda\), el nivel sube a la vez: la bahía copia la fase de su boca y las líneas la rodean.</p>
+
+<h2 id="codigo">El problema de Taylor, resuelto</h2>
+
+<div class="py" data-titulo="Colocación: la reflexión de una onda de Kelvin"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+g, sig = 9.81, 1.4052e-4                                       # M2
+def taylor(H=50., B=400e3, lat=55., r=0.0, M=30):
+    """Devuelve C, a_n y una función zeta(x, y). Fricción lineal r (1/s)."""
+    f = 2*7.2921e-5*np.sin(np.radians(lat)); st = sig-1j*r        # la fricción cambia sigma solo en el momento
+    ks2 = sig*st/(g*H); k = np.sqrt(ks2+0j); k = k if k.real &gt; 0 else -k       # Kelvin: k² = sigma(sigma - i r)/gH
+    al = f*k/st                                                    # decaimiento transversal: exp(-al y)
+    n = np.arange(1, M+1); q = n*np.pi/B
+    kn2 = (sig/st)*(st**2-f**2)/(g*H)-q**2; kn = np.sqrt(kn2+0j); kn = np.where(kn.imag &gt; 0, -kn, kn); kn = np.where(abs(kn.imag) &lt; 1e-15, abs(kn.real), kn)
+    y = (np.arange(M+1)+.5)*B/(M+1)
+    # modos de Poincaré con v = sen(q y): elevación y corriente u a partir de momento y continuidad
+    den = 1j*(ks2-kn**2)
+    U = lambda y: (-(kn*q)[None]*np.cos(np.outer(y, q))+(f*sig/(g*H))*np.sin(np.outer(y, q)))/den[None]
+    Zn = lambda y: 1j*H/sig*(-1j*kn[None]*U(y)+q[None]*np.cos(np.outer(y, q)))
+    uk = g*k/st                                                    # u = -+ (g k/st) zeta
+    A = np.column_stack([uk*np.exp(-al*y), U(y)]); s = np.linalg.solve(A, uk*np.exp(al*(y-B)))
+    def z(x, y): return (np.exp(al*(y-B))[:, None]*np.exp(1j*k*x)[None] + s[0]*np.exp(-al*y)[:, None]*np.exp(-1j*k*x)[None]
+                         + (Zn(y)*s[1:])@np.exp(-1j*np.outer(kn, x)))
+    return s[0], s[1:], z, dict(f=f, k=k, kn=kn, al=al, U=U, uk=uk)
+C, an, z, d = taylor()
+R = np.sqrt(g*50)/d["f"]
+print(f"radio de Rossby {R/1e3:.0f} km; ancho límite para reflexión total {np.pi*np.sqrt(g*50/(sig**2-d['f']**2))/1e3:.0f} km")
+print(f"|C| = {abs(C):.6f}, fase {np.degrees(np.angle(C)):.1f}°;  primeros a_n: {np.round(abs(an[:4]/d['uk']), 3)}")
+yy = np.linspace(20e3, 380e3, 7); res = d["uk"]*(-np.exp(d["al"]*(yy-400e3))+C*np.exp(-d["al"]*yy))+d["U"](yy)@an
+print(f"residuo de u en la pared entre puntos de colocación: {abs(res).max()/abs(d['uk']):.1e} de la onda incidente")</textarea></div>
+
+<div class="py" data-titulo="Cartas cotidales con y sin fricción"><textarea>fig, x = plt.subplots(1, 3, figsize=(9, 4), sharey=True); Xg, Yg = np.linspace(0, 1000e3, 160), np.linspace(0, 400e3, 80)
+def anfidromos(Z):                                              # celdas donde la fase da una vuelta completa
+    p = np.angle(Z); w = lambda a: (a+np.pi) % (2*np.pi)-np.pi
+    c = w(p[:-1, 1:]-p[:-1, :-1])+w(p[1:, 1:]-p[:-1, 1:])+w(p[1:, :-1]-p[1:, 1:])+w(p[:-1, :-1]-p[1:, :-1])
+    j, i = np.where(abs(c) &gt; 3); return [(round(Xg[b]/1e3), round(Yg[a]/1e3)) for a, b in zip(j, i)]
+for q, r in zip(x, (0, 1e-5, 4e-5)):
+    C, *_ , z, d = (lambda t: (t[0], t[1], t[2], t[3]))(taylor(r=r)); Z = z(Xg, Yg); A = abs(Z)/abs(Z[-1, 0])
+    q.contourf(Yg/1e3, Xg/1e3, A.T, 12, cmap="viridis"); q.contour(Yg/1e3, Xg/1e3, np.degrees(np.angle(Z)).T, np.arange(-180, 180, 30), colors="w", linewidths=.7); q.set_title(f"r = {r:.0e} s⁻¹", fontsize=9)
+    print(f"r = {r:.0e}: |C| = {abs(C):.2f}; anfidromos (x, y) en km:", anfidromos(Z))
+    if r:
+        al = 2*abs(d["k"].imag); print("        deducción 6: y =", [round(200-(al*xa*1e3-np.log(abs(C)))/(2*d["al"].real)/1e3) for xa, _ in anfidromos(Z)], "km")
+x[0].set_ylabel("distancia a la pared (km)"); [q.set_xlabel("y (km)") for q in x]; plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="Comprobación independiente: aguas someras por diferencias finitas"><textarea>import scipy.sparse as sp
+from scipy.sparse.linalg import spsolve
+def fd(H=50., B=400e3, L=500e3, lat=55., r=1e-5, d=12.5e3):
+    """Solución periódica en malla C. En x = L se impone la elevación analítica."""
+    *_, zf, _d = taylor(H, B, lat, r); f = _d["f"]; nx, ny = int(L/d), int(B/d); yc = (np.arange(ny)+.5)*d; ze = zf(np.array([L]), yc)[:, 0]
+    iu = lambda j, i: j*nx+i; nu = nx*ny; iv = lambda j, i: nu+j*nx+i; nv = nx*(ny-1); iz = lambda j, i: nu+nv+j*nx+i; N = nu+nv+nx*ny
+    F, K, V = [], [], []; b = np.zeros(N, complex)
+    def p(a, c, w): F.append(a); K.append(c); V.append(w)
+    for j in range(ny):
+        for i in range(nx):                                      # u en la cara este de la celda i; la pared x = 0 tiene u = 0
+            k = iu(j, i); p(k, k, 1j*sig+r); p(k, iz(j, i), -g/d*(1 if i &lt; nx-1 else 2))
+            if i &lt; nx-1: p(k, iz(j, i+1), g/d)
+            else: b[k] = -2*g/d*ze[j]
+            for jj in (j-1, j):
+                for ii in (i, i+1):
+                    if 0 &lt;= jj &lt; ny-1 and ii &lt; nx: p(k, iv(jj, ii), -f/4*(2 if i == nx-1 else 1))
+            k = iz(j, i); p(k, k, 1j*sig); p(k, iu(j, i), H/d)
+            if i: p(k, iu(j, i-1), -H/d)
+            if j &lt; ny-1: p(k, iv(j, i), H/d)
+            if j: p(k, iv(j-1, i), -H/d)
+            if j &lt; ny-1:
+                k = iv(j, i); p(k, k, 1j*sig+r); p(k, iz(j+1, i), g/d); p(k, iz(j, i), -g/d)
+                for jj in (j, j+1):
+                    for ii in (i-1, i):
+                        if ii &gt;= 0: p(k, iu(jj, ii), f/4)
+    s = spsolve(sp.csc_matrix((V, (F, K)), (N, N)), b)[nu+nv:].reshape(ny, nx); xc = (np.arange(nx)+.5)*d; return s, zf(xc, yc)
+for dd in (25e3, 12.5e3): n_, t_ = fd(d=dd); print(f"malla de {dd/1e3:.1f} km: diferencia media con Taylor {np.sqrt(np.mean(abs(n_-t_)**2)/np.mean(abs(t_)**2))*100:.1f} %")</textarea></div>
+
+<div class="py" data-titulo="Adivinar el interior con datos de la costa"><textarea>rng = np.random.default_rng(3); L = 700e3; B = 400e3
+C, an, z, d = taylor(r=1e-5); X1, Y1 = np.linspace(10e3, L, 60), np.linspace(5e3, B-5e3, 36); Zv = z(X1, Y1)
+pts = [(x_, 0.) for x_ in np.linspace(50e3, L, 7)]+[(x_, B) for x_ in np.linspace(50e3, L, 7)]+[(0., y_) for y_ in (100e3, 200e3, 300e3)]
+px, py = np.array(pts).T; obs = np.array([z(np.array([a]), np.array([b]))[0, 0] for a, b in pts]); obs = obs+.02*(rng.normal(size=17)+1j*rng.normal(size=17))
+# 1) interpolación geométrica (función radial de placa delgada)
+ph = lambda r: r**2*np.log(np.maximum(r, 1e-9)); D = np.hypot(px[:, None]-px, py[:, None]-py)/1e5; P = np.column_stack([np.ones(17), px/1e5, py/1e5])
+c = np.linalg.solve(np.block([[ph(D), P], [P.T, np.zeros((3, 3))]]), np.r_[obs, 0, 0, 0]); XX, YY = np.meshgrid(X1, Y1)
+G = np.tensordot(c[:17], ph(np.hypot(XX[None]-px[:, None, None], YY[None]-py[:, None, None])/1e5), 1)+c[17]+c[18]*XX/1e5+c[19]*YY/1e5
+# 2) ajuste de dos ondas de Kelvin y tres modos de Poincaré
+def base(x, y):
+    q = np.arange(1, 4)*np.pi/B; kn = d["kn"][:3]; U = d["U"](y)[:, :3]; Zp = 1j*50/sig*(-1j*kn*U+q*np.cos(np.outer(y, q)))
+    return np.column_stack([np.exp(d["al"]*(y-B)+1j*d["k"]*x), np.exp(-d["al"]*y-1j*d["k"]*x)]+[Zp[:, j]*1e-3*np.exp(-1j*kn[j]*x) for j in range(3)])
+co = np.linalg.lstsq(base(px, py), obs, rcond=None)[0]; W = (base(XX.ravel(), YY.ravel())@co).reshape(XX.shape)
+e = lambda q: 100*np.sqrt(np.mean(abs(q-Zv)**2)/np.mean(abs(Zv)**2)); print(f"17 estaciones costeras con 2 % de ruido. Error en el interior: geométrica {e(G):.0f} %, dinámica {e(W):.1f} %")
+fig, x = plt.subplots(1, 3, figsize=(9, 3.6), sharey=True)
+for q, F_, t in zip(x, (Zv, G, W), ("verdad", "interpolación geométrica", "ajuste dinámico")):
+    q.contour(Y1/1e3, X1/1e3, np.degrees(np.angle(F_)).T, np.arange(-180, 180, 30), cmap="twilight"); q.set_title(t, fontsize=9)
+plt.tight_layout(); plt.show()</textarea></div>
+
+<p>La solución de Taylor y un modelo numérico independiente difieren en un 0,1 %, y la diferencia baja al refinar la malla. La posición de los anfidromos con fricción coincide con la deducción 6 a menos de 10 km, aunque esa fórmula ignora los modos de Poincaré.</p>
+
+<p>La última prueba resume un siglo de cartografía de mareas. Con las mismas 17 estaciones, la interpolación geométrica yerra un 36 % en el interior y la dinámica, un 1 %. <strong>La física vale más que la densidad de datos</strong>, siempre que la física sea la correcta. Es el principio de la asimilación (módulo 21).</p>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">¿Por qué hacen falta los modos de Poincaré en la pared del canal?</div>
+<button data-fb="Hacen falta también sin fricción.">Porque la fricción los genera</button>
+<button data-ok data-fb="Correcto.">Porque la onda que llega y la que sale tienen perfiles transversales distintos</button>
+<button data-fb="En el problema de Taylor es uniforme.">Porque la profundidad cambia</button>
+</div>
+
+<div class="quiz"><div class="q">En un golfo del hemisferio norte, el anfidromo se observa muy cerca de la costa izquierda, mirando hacia dentro. ¿Qué indica?</div>
+<button data-ok data-fb="Correcto: hay fricción intensa dentro del golfo.">Que la onda reflejada vuelve mucho más débil</button>
+<button data-fb="Sin rotación no hay anfidromo, sino línea nodal.">Que no hay rotación</button>
+<button data-fb="No se deduce de la posición transversal.">Que el golfo está en resonancia</button>
+</div>
+
+<div class="quiz"><div class="q">Un golfo tiene un período propio de 13,3 h. ¿Qué constituyente se amplifica más?</div>
+<button data-fb="Está lejos, en 23,9 h.">K1</button>
+<button data-fb="Está en 12,0 h.">S2</button>
+<button data-ok data-fb="Correcto: 12,66 h es la más cercana.">N2, relativamente más que M2</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · Más ancho que el límite</span>
+<p>Con \(B\) = 900 km a 40° y la misma profundidad, calcula \(|C|\) sin fricción. ¿Dónde está la energía que falta?</p>
+<details><summary>Ver solución</summary>
+<p>A 40°, \(f\) = 9,37 × 10⁻⁵ s⁻¹ y el ancho límite es de 665 km. Con 900 km el primer modo de Poincaré se propaga, y \(|C|\) baja a 0,48. La energía que falta vuelve en ese modo. El patrón de anfidromos deja de ser una fila regular.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Hemisferio sur</span>
+<p>Cambia la latitud a −55°. ¿Qué cambia en la carta?</p>
+<details><summary>Ver solución</summary>
+<p>Las ondas se apoyan en la costa izquierda y el patrón es la imagen en el espejo: la fase gira en sentido horario, y la fricción acerca los anfidromos a \(y=B\).</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · ¿Cuántas estaciones?</span>
+<p>Reduce las estaciones costeras a 8 y sube el ruido al 10 %. ¿Qué método resiste mejor?</p>
+<details><summary>Ver solución</summary>
+<p>El dinámico pierde precisión, con errores de 6 a 16 % según el ruido, pero casi siempre sitúa los dos anfidromos, a 10 o 25 km de su lugar. El geométrico yerra un 26 a 54 % y suele perder uno de los dos. Si la dinámica supuesta fuera errónea, por ejemplo la profundidad, el error del primero ya no bajaría con más datos.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Golfo de fondo inclinado</span>
+<p>Con \(h=h_1x/L\), halla la solución y la condición de resonancia.</p>
+<details><summary>Ver solución</summary>
+<p>\((x\zeta')'+\frac{\sigma^2L}{gh_1}\zeta=0\). Con \(s=2\sigma\sqrt{Lx/gh_1}\) es la ecuación de Bessel de orden cero: \(\zeta=\zeta_0J_0(s)/J_0(s_L)\). Resuena si \(2\sigma L/\sqrt{gh_1}=2{,}405\): \(T=5{,}225\,L/\sqrt{gh_1}\). Rabinovich da \(2{,}618\times2=5{,}236\), una aproximación del mismo valor.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Posición del primer anfidromo</span>
+<p>Demuestra que en el eje la distancia a la pared del primer anfidromo es \(x_1=\frac{\pi+\arg C}{2k}\) lejos de los modos evanescentes. ¿Qué pasa sin rotación?</p>
+<details><summary>Ver solución</summary>
+<p>En \(y=B/2\) las amplitudes son iguales y la suma se anula si \(e^{ikx}+e^{i\arg C-ikx}=0\): \(2kx=\pi+\arg C\) (módulo \(2\pi\)). Sin rotación \(C=1\) y \(x_1=\pi/2k\), la línea nodal a un cuarto de onda. La rotación, por medio de \(\arg C\), la desplaza.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Energía que entra en el golfo</span>
+<p>Con \(|C|=e^{-\alpha}\), halla el flujo neto de energía hacia la pared y su valor para \(\alpha\) = 0,3, 1 m en la costa, 50 m y 55°.</p>
+<details><summary>Ver solución</summary>
+<p>El flujo de una onda de Kelvin es \(\frac12\rho g\sqrt{gH}\int e^{-2y/R}dy=\frac14\rho g\sqrt{gH}R(1-e^{-2B/R})\) por el cuadrado de su amplitud. Con \(R\) = 185 km y \(B\) = 400 km, 10,2 GW. El neto es esa cifra por \(1-e^{-2\alpha}=0{,}45\): 4,6 GW. Medir la posición del anfidromo equivale a medir la disipación. Taylor (1920) había usado antes el mismo balance en el mar de Irlanda, con el flujo calculado de las corrientes y elevaciones en sus entradas.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>Anfidromos en un mar que cambia.</strong> La subida del nivel modifica a la vez \(R\), la fricción y las llanuras inundables. Los modelos predicen desplazamientos de varios kilómetros, pero de signo dependiente de cómo se trate la costa (módulo 22).</li><li><strong>Forzamiento interno.</strong> Taylor supone que toda la marea entra por la boca. En mares grandes, la fuerza local y la SAL aportan, y la separación no es trivial.</li><li><strong>Interacción entre constituyentes.</strong> Cada constituyente tiene sus anfidromos, pero la fricción las acopla. El de M2 influye en los de S2 y N2 (módulo 13).</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Taylor, G. I. (1922). Tidal Oscillations in Gulfs and Rectangular Basins. <em>Proceedings of the London Mathematical Society</em>, s2-20(1), 148-181. <a href="https://doi.org/10.1112/plms/s2-20.1.148">https://doi.org/10.1112/plms/s2-20.1.148</a></li>
+<li>Taylor, G. I. (1920). Tidal friction in the Irish Sea. <em>Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character</em>, 220(571-581), 1-33. <a href="https://doi.org/10.1098/rsta.1920.0001">https://doi.org/10.1098/rsta.1920.0001</a></li>
+<li>Rienecker, M. M., &amp; Teubner, M. D. (1980). A note on frictional effects in Taylor's problem. <em>Journal of Marine Research</em>, 38.</li>
+<li>Roos, P. C., &amp; Schuttelaars, H. M. (2009). Horizontally viscous effects in a tidal basin: extending Taylor's problem. <em>Journal of Fluid Mechanics</em>, 640, 421-439. <a href="https://doi.org/10.1017/s0022112009991327">https://doi.org/10.1017/s0022112009991327</a></li>
+<li>Roos, P. C., &amp; Schuttelaars, H. M. (2011). Influence of topography on tide propagation and amplification in semi-enclosed basins. <em>Ocean Dynamics</em>, 61(1), 21-38. <a href="https://doi.org/10.1007/s10236-010-0340-0">https://doi.org/10.1007/s10236-010-0340-0</a></li>
+<li>Wu, D., Fang, G., Cui, X., &amp; Teng, F. (2018). An analytical study of M2 tidal waves in the Taiwan Strait using an extended Taylor method. <em>Ocean Science</em>, 14(1), 117-126. <a href="https://doi.org/10.5194/os-14-117-2018">https://doi.org/10.5194/os-14-117-2018</a></li>
+<li>Rabinovich, A. B. (2017). Seiches and Harbor Oscillations. <em>Handbook of Coastal and Ocean Engineering</em>, 243-286. <a href="https://doi.org/10.1142/9789813204027_0011">https://doi.org/10.1142/9789813204027_0011</a> Tablas 11.2 a 11.4.</li>
+<li>Hendershott, M. C., &amp; Speranza, A. (1971). Co-oscillating tides in long, narrow bays; the Taylor problem revisited. <em>Deep Sea Research and Oceanographic Abstracts</em>, 18(10), 959-980. <a href="https://doi.org/10.1016/0011-7471%2871%2990002-7">https://doi.org/10.1016/0011-7471%2871%2990002-7</a></li>
+<li>Gerkema, T. (2019). <em>An Introduction to Tides</em>. Cambridge University Press. <a href="https://doi.org/10.1017/9781316998793">https://doi.org/10.1017/9781316998793</a> Capítulo 5.</li>
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a> Capítulo 5.</li>
+</ul>
+
+<div class="pie-mod"><a href="m10-hough.html">← Funciones de Hough, modos normales y resonancia</a><a href="m12-plataformas.html">Plataformas y resonancia →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["H", "B", "l", "a"];
+const calc = (v) => {
+const f=2*7.2921e-5*Math.sin(v.l*Math.PI/180),c=Math.sqrt(9.81*v.H),R=f>1e-7?c/f/1000:1e6;
+const x=[],i=[],r=[];for(let k=0;k<=100;k++){const y=v.B*k/100;x.push(y);i.push(Math.exp((y-v.B)/R));r.push(Math.exp(-v.a-y/R));}
+const y=v.B/2-v.a*R/2;
+return {s:[{x,y:i},{x,y:r}],o:{xlab:'y (km), a través del canal',ylab:'amplitud: entrante · reflejada',ylim:[0,1.05]},t:`R = ${R>1e5?'∞':R.toFixed(0)+' km'} · ${y>0?`anfidromo en y = ${y.toFixed(0)} km (centro ${(v.B/2).toFixed(0)})`:'anfidromo virtual, en tierra'} · separación a lo largo ${(Math.PI*c/1.4052e-4/1000).toFixed(0)} km`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>

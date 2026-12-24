@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Medir la marea · Mareas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M0 9c3-3 5-3 8 0s5 3 8 0v7H0z%22 fill=%22%231f5f7a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/curso.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/temario.js"></script>
+<script defer src="assets/curso.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html">Mareas</a><span class="esp"></span><button id="tema" type="button" title="Cambiar tema claro/oscuro">◐</button></div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contenido del módulo">
+<a class="volver" href="index.html">← Temario</a>
+<div class="titulo">01 · Medir la marea</div>
+<ol>
+<li><a href="#instrumentos">Qué mide cada instrumento</a></li>
+<li><a href="#pozo">El pozo de aquietamiento</a></li>
+<li><a href="#presion">De presión a nivel</a></li>
+<li><a href="#gnss">Reflectometría GNSS</a></li>
+<li><a href="#corrientes">Medir corrientes de marea</a></li>
+<li><a href="#referencias">El cero: niveles de referencia</a></li>
+<li><a href="#calidad">Control de calidad</a></li>
+<li><a href="#reales">Lo que parece error y no lo es</a></li>
+<li><a href="#redes">Redes y bases de datos</a></li>
+<li><a href="#codigo">Simular el instrumento y diagnosticar la serie</a></li>
+<li><a href="#quizzes">Preguntas</a></li>
+<li><a href="#practica">Ejercicios</a></li>
+<li><a href="#problemas">Problemas analíticos</a></li>
+<li><a href="#abierto">Qué sigue abierto</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ol>
+</nav>
+
+<main>
+<div class="cab-modulo"><span class="num">Módulo 01</span><h1 id="intro">Medir la marea</h1></div>
+<p class="lead">Un mareógrafo no mide la marea. Mide una presión, un tiempo de viaje o la posición de un flotador, a una hora que da un reloj y respecto de un cero que alguien niveló. Cada paso puede introducir un error con la misma frecuencia que la marea. Este módulo deduce <strong class="c">cómo transforma cada instrumento el nivel del mar y cómo se distingue un error del aparato de una señal real</strong>.</p>
+
+<h2 id="instrumentos">Qué mide cada instrumento</h2>
+
+<table class="tabla"><thead><tr><th>Método</th><th>Qué registra</th><th>Exactitud</th><th>Limitación principal</th></tr></thead><tbody><tr><td>Regla de marea</td><td>lectura visual</td><td>0,02-0,10 m</td><td>trabajo, oleaje, sesgo del observador</td></tr><tr><td>Flotador en pozo</td><td>altura de un flotador</td><td>0,01-0,05 m</td><td>estructura vertical, mantenimiento</td></tr><tr><td>Reflexión acústica</td><td>tiempo de un pulso de sonido</td><td>0,005-0,01 m</td><td>temperatura del aire en el tubo</td></tr><tr><td>Radar</td><td>tiempo de un pulso de radio</td><td>0,01 m</td><td>sesgo por oleaje, objetos flotantes</td></tr><tr><td>Presión</td><td>presión en un punto fijo</td><td>0,01 m</td><td>densidad, presión atmosférica, oleaje</td></tr></tbody></table>
+
+<p>La tabla resume la 2.2 de Pugh y Woodworth (2014, p. 20). Para resolver 1 cm, un sensor acústico debe medir el tiempo con un error menor de 60 microsegundos, y uno de radar, de 0,06 nanosegundos (Pugh y Woodworth, 2014, p. 28). En mar abierto se usan registradores de presión en el fondo, hasta más de 4000 m, y altimetría satelital (módulo 20).</p>
+
+<p>Una estación costera debe tener comunicación amplia con la zona que representa, no secarse en bajamar y evitar corrientes fuertes, cabos y dársenas de boca estrecha. Entre el interior y el exterior de un puerto puede haber 3 cm de diferencia en el nivel medio (Pugh y Woodworth, 2014, p. 22).</p>
+
+<h2 id="pozo">El pozo de aquietamiento</h2>
+
+<p>El pozo es un tubo vertical comunicado con el mar por una abertura pequeña. Deja pasar la marea y amortigua el oleaje. Moray y Kircher propusieron la idea en la década de 1660 (Woodworth, 2023, p. 18). ¿Cuánto retrasa y atenúa la marea?</p>
+
+<p>Sean \(\zeta(t)\) el nivel exterior, \(z(t)\) el interior, \(A\) el área del pozo y \(Q\) el caudal de entrada. La conservación de volumen es \(A\,\dot z=Q\). Falta relacionar \(Q\) con la diferencia \(\Delta=\zeta-z\).</p>
+
+<h3>Deducción 1: conexión por un tubo delgado</h3>
+
+<p>Si la conexión es un tubo de radio \(r\) y longitud \(L\) con flujo laminar, vale la ley de Poiseuille, \(Q=\pi r^4\rho g\Delta/(8\mu L)\). Con \(A=\pi R^2\) y \(\nu=\mu/\rho\),</p>
+
+$$\dot z=\frac{\zeta-z}{\tau},\qquad \boxed{\;\tau=\frac{8\nu L R^2}{g\,r^4}\;}$$
+
+<p>Para \(\zeta=H\cos\omega t\), la solución estacionaria es</p>
+
+$$z=\frac{H}{\sqrt{1+\omega^2\tau^2}}\cos(\omega t-\varphi),\qquad \tan\varphi=\omega\tau .$$
+
+<p>Es un filtro lineal de primer orden: retrasa todas las frecuencias bajas en el mismo tiempo \(\tau\) y no crea armónicos. Pugh y Woodworth (2014, p. 22) describen un tubo para leer reglas con oleaje, de 25 mm de diámetro interior y una conexión de 2,7 m por 4 mm, y dan un tiempo de promedio de 30 s. La fórmula da 28 s con agua a 10 °C.</p>
+
+<h3>Deducción 2: conexión por un orificio</h3>
+
+<p>En un mareógrafo real, la abertura es corta y el flujo, turbulento. Por la ecuación de Bernoulli, el chorro sale con velocidad \(\sqrt{2g|\Delta|}\), y con un coeficiente de descarga \(C_d\),</p>
+
+$$A\,\dot z=C_d\,a\,\operatorname{sgn}(\Delta)\sqrt{2g|\Delta|},$$
+
+<p>donde \(a\) es el área del orificio. Con \(x=z/H\) y \(s=\omega t\), queda un solo parámetro:</p>
+
+$$\frac{dx}{ds}=\kappa\,\operatorname{sgn}(\cos s-x)\sqrt{|\cos s-x|},\qquad \boxed{\;\kappa=\frac{C_d}{\omega}\frac aA\sqrt{\frac{2g}{H}}\;}$$
+
+<p>La respuesta depende de la amplitud \(H\). Eso es lo que distingue a un sistema no lineal. Hay dos límites.</p>
+
+<p><strong>Marea, \(\kappa\gg1\).</strong> El pozo sigue al mar, \(\dot x\simeq-\sin s\), y la diferencia es \(\Delta/H\simeq-\sin s\,|\sin s|/\kappa^2\). La serie de Fourier de \(\sin s|\sin s|\) es \(\frac{8}{3\pi}\sin s-\frac{8}{15\pi}\sin3s-\dots\) Por tanto,</p>
+
+$$\varphi\simeq\frac{8}{3\pi\kappa^2},\qquad \frac{\text{amplitud del tercer armónico}}{H}\simeq\frac{8}{15\pi\kappa^2}.$$
+
+<p>El pozo retrasa la marea y fabrica un armónico triple. Aplicado a M2, un M6 falso.</p>
+
+<p><strong>Oleaje, \(\kappa\ll1\).</strong> El nivel interior apenas se mueve y \(\dot x\simeq\kappa\operatorname{sgn}(\cos s)\sqrt{|\cos s|}\). La amplitud del fundamental es \(1{,}11\,\kappa\), proporcional a \(H^{-1/2}\): las olas grandes se atenúan proporcionalmente más que las pequeñas.</p>
+
+<p>El diseño habitual usa un orificio de diámetro 0,1 veces el del pozo, es decir, \(a/A=0{,}01\), que se reduce hasta 0,003 donde hay mucho oleaje (Pugh y Woodworth, 2014, p. 24). El código muestra que con esa relación el error en la marea es despreciable. Deja de serlo si la abertura se obstruye con organismos o sedimento. En Newlyn, cambiar un pozo antiguo de conexión estrecha se vio como un salto en la fase de M2 después de 1980 (Pugh y Woodworth, 2014, p. 87).</p>
+
+<div class="demo" id="d1"><div class="t">Respuesta de un pozo con orificio a una marea semidiurna de 1 m</div><canvas width="700" height="300"></canvas>
+<div class="ctl"><label>log₁₀ del área relativa a/A <input type="range" id="d1-lr" min="-5" max="-2" step="0.05" value="-4.3"> <span id="d1-lr-v"></span></label>
+<label>amplitud H (m) <input type="range" id="d1-H" min="0.2" max="4" step="0.1" value="1"> <span id="d1-H-v"></span></label>
+</div><div class="lect" id="d1-lect"></div></div>
+
+<h2 id="presion">De presión a nivel</h2>
+
+<p>Un sensor sumergido mide \(P=P_A+\rho g D\), con \(P_A\) la presión atmosférica, \(\rho\) la densidad media de la columna y \(D\) la altura de agua sobre él (Pugh y Woodworth, 2014, ec. 2.1). El nivel se recupera como \(D=(P-P_A)/(\rho g)\), así que los errores a primer orden son</p>
+
+$$\boxed{\;\delta D=-\frac{\delta P_A}{\rho g}-D\,\frac{\delta\rho}{\rho}\;}$$
+
+<ul><li><strong>Presión atmosférica.</strong> 1 hPa equivale a 1,0 cm. Si no se mide \(P_A\), el error incluye la marea atmosférica, de 12 y 24 horas, que se confunde con S2 y S1 (módulo 05).</li><li><strong>Densidad.</strong> Con \(D\) = 10 m, un error de 1 kg/m³ produce 1 cm. En un estuario la densidad cambia con la marea, y el error se correlaciona con ella.</li></ul>
+
+<p>También un pozo sufre este efecto. En un estuario se llena durante la llenante, con agua que pasa de dulce a salada. En pleamar su densidad es el promedio de la llenante, menor que la del mar.</p>
+
+<h3>Deducción 3: el pozo en un estuario</h3>
+
+<p>Supongamos que el nivel sube de 0 a \(R\) y la densidad exterior pasa linealmente de \(\rho_0\) a \(\rho_1\). El pozo recibe volúmenes iguales con densidades crecientes, y su densidad media en pleamar es \((\rho_0+\rho_1)/2\). El equilibrio de presiones en la abertura, \(\rho_1R=\tfrac12(\rho_0+\rho_1)z\), da</p>
+
+$$z-R=R\,\frac{\rho_1-\rho_0}{\rho_1+\rho_0}.$$
+
+<p>Con \(R\) = 10 m, de agua dulce a agua de mar, son 0,12 m, el valor que citan Pugh y Woodworth (2014, p. 25).</p>
+
+<h2 id="gnss">Reflectometría GNSS</h2>
+
+<p>Una antena geodésica en la costa recibe la señal directa de un satélite y la reflejada en el mar. Las dos se interfieren, y la potencia oscila mientras el satélite sube o baja. La frecuencia de esa oscilación da la altura de la antena sobre el agua.</p>
+
+<h3>Deducción 4: altura y corrección por el movimiento del mar</h3>
+
+<p>La antena está a una altura \(h\) sobre un espejo de agua y el satélite, a una elevación \(e\). La señal reflejada parece llegar a una antena imagen, a \(2h\) por debajo de la real. La diferencia de camino es la proyección de esa separación sobre la dirección del satélite, \(2h\sin e\), y la diferencia de fase es</p>
+
+$$\phi=\frac{4\pi h}{\lambda}\sin e .$$
+
+<p>Si \(h\) es constante, la señal es una sinusoide en la variable \(\sin e\), con frecuencia \(2h/\lambda\). Un periodograma en \(\sin e\) da \(h\) (Larson et al., 2017, ec. 1).</p>
+
+<p>Si el mar se mueve durante el paso del satélite, la frecuencia aparente es</p>
+
+$$\frac{1}{2\pi}\frac{d\phi}{d(\sin e)}=\frac{2}{\lambda}\,\frac{\dfrac{d}{dt}(h\sin e)}{\dfrac{d}{dt}\sin e}
+\quad\Rightarrow\quad \boxed{\;h_{\text{aparente}}=h+\dot h\,\frac{\tan e}{\dot e}\;}$$
+
+<p>Es la corrección que aplican Larson et al. (2017, ec. 2). El sesgo es proporcional a \(\dot h\), así que está a un cuarto de período de la marea. Si no se corrige, cambia sobre todo la fase.</p>
+
+<p>En diez años de comparación en Friday Harbor, el error de cada medida fue de unos 12 cm; en promedios diarios, de 2 cm, y mensuales, de 1,3 cm. Las constantes de marea coincidieron en menos de 1 cm, salvo K1 y S1, y en S1 el sospechoso fue el mareógrafo acústico, sensible a la temperatura diaria (Larson et al., 2017, resumen). Su ventaja es que la altura queda referida al sistema geodésico, con el movimiento vertical del terreno incluido.</p>
+
+<h2 id="corrientes">Medir corrientes de marea</h2>
+
+<p>Un correntómetro puntual registra \(u(t)\) y \(v(t)\) a una profundidad. Un perfilador acústico (ADCP) mide el desplazamiento Doppler de varios haces y da un perfil completo. Polagye y Thomson (2013) separan la señal en tres partes: determinista, meteorológica y turbulenta. En Admiralty Inlet encontraron variaciones importantes del recurso en menos de 100 m, atribuidas a remolinos de un cabo cercano. Una corriente medida en un punto representa, por tanto, mucho menos espacio que un nivel.</p>
+
+<p>Dos factores limitan el espectro que se puede medir:</p>
+
+<ul><li><strong>El promedio.</strong> Promediar durante \(T_p\) multiplica una oscilación de frecuencia \(f\) por \(\operatorname{sen}(\pi fT_p)/(\pi fT_p)\). Con 10 min, M2 pierde un 0,03 % y la turbulencia de un minuto casi desaparece.</li><li><strong>El ruido Doppler.</strong> Es casi blanco y tapa las frecuencias altas, donde la turbulencia tiene poca energía. Los perfiladores de cinco haces de bajo ruido permiten ver el subrango inercial (Guerra y Thomson, 2017, resumen).</li></ul>
+
+<p>El análisis de elipses de corriente se trata en el módulo 13.</p>
+
+<h2 id="referencias">El cero: niveles de referencia</h2>
+
+<p>El nivel se mide desde el <strong>cero del mareógrafo</strong>, que se nivela a una marca fija en tierra firme y a varias auxiliares. La conexión debe revisarse cada año con un error de 1 mm (Pugh y Woodworth, 2014, p. 21). Sobre ese cero se definen otros niveles:</p>
+
+<ul><li><strong>Pleamar y bajamar astronómicas máxima y mínima</strong> (HAT, LAT): los extremos que predice la marea, en teoría en un ciclo de 18,6 años.</li><li><strong>Cero de las cartas náuticas</strong>: la Organización Hidrográfica Internacional recomienda aproximarlo a la LAT. En Estados Unidos se usa la media de las bajamares más bajas de cada día. No es una superficie horizontal, porque sigue al rango de marea (Pugh y Woodworth, 2014, p. 21).</li><li><strong>Nivel medio del mar</strong> (MSL): promedio de datos horarios.</li><li><strong>Nivel medio de marea</strong> (MTL): promedio entre la media de las pleamares y la de las bajamares.</li><li><strong>Geoide y elipsoide</strong>: superficie equipotencial y figura geométrica de referencia. Difieren hasta en 100 m (Pugh y Woodworth, 2014, p. 22).</li></ul>
+
+<h3>Deducción 5: el nivel medio de marea no es el nivel medio del mar</h3>
+
+<p>Sea una marea semidiurna con una componente cuartodiurna, \(\eta=A\cos\theta+B\cos(2\theta-\phi)\), con \(B\ll A\). En la pleamar \(\theta\simeq0\) y en la bajamar \(\theta\simeq\pi\). El desplazamiento de los extremos solo aporta términos de orden \(B^2/A\). Entonces</p>
+
+$$\eta_{pm}\simeq A+B\cos\phi,\quad \eta_{bm}\simeq-A+B\cos\phi\quad\Rightarrow\quad \boxed{\;\text{MTL}-\text{MSL}\simeq B\cos\phi\;}$$
+
+<p>con \(\phi=g_{M4}-2g_{M2}\). La diferencia es de cerca de 1 cm en muchos lugares y de muchos centímetros en aguas someras. Las componentes diurnas K1 y O1 producen otra contribución (Woodworth, 2016, resumen). Importa al unir series antiguas, hechas con pleamares y bajamares, con series horarias modernas: los primeros años de la de Brest son de ese tipo (Wöppelmann et al., 2006).</p>
+
+<h2 id="calidad">Control de calidad</h2>
+
+<p>El Manual 83 de la COI (Pérez Gómez, 2020) ordena los controles: rango, picos, valores constantes, tasa de cambio, comparación con la predicción de marea y con estaciones vecinas. La herramienta central es el <strong>residuo</strong>, la serie menos la marea predicha. Cada error deja una huella distinta (Pugh y Woodworth, 2014, p. 32; Pérez Gómez, 2020, pp. 18-21):</p>
+
+<table class="tabla"><thead><tr><th>Problema</th><th>Huella en el residuo</th></tr></thead><tbody><tr><td>Error de reloj</td><td>oscilación con la frecuencia de la marea</td></tr><tr><td>Salto del cero</td><td>escalón que no vuelve</td></tr><tr><td>Dato erróneo aislado</td><td>pico de una muestra</td></tr><tr><td>Deriva del sensor</td><td>tendencia lenta que no tienen las vecinas</td></tr><tr><td>Pozo obstruido</td><td>retraso y armónicos impares</td></tr></tbody></table>
+
+<h3>Deducción 6: un error de reloj</h3>
+
+<p>Si el reloj se atrasa \(\delta t\), la serie registrada es \(\eta(t+\delta t)\) y cada constituyente cambia su fase en \(\omega_i\,\delta t\). Para M2 son 28,98° por hora, casi medio grado por minuto. El residuo es</p>
+
+$$H\cos(\omega t+\omega\delta t-g)-H\cos(\omega t-g)=-2H\operatorname{sen}\!\left(\frac{\omega\,\delta t}{2}\right)\operatorname{sen}\!\left(\omega t-g+\frac{\omega\,\delta t}2\right),$$
+
+<p>con amplitud \(\simeq H\omega\,\delta t\). Con \(H\) = 1,2 m, un error de 10 min deja un residuo de 10 cm. La prueba decisiva usa dos constituyentes. Si es el reloj, los cambios de fase son proporcionales a la frecuencia:</p>
+
+$$\boxed{\;\frac{\Delta g_{M2}}{\omega_{M2}}=\frac{\Delta g_{K1}}{\omega_{K1}}=\delta t\;}$$
+
+<p>Un cambio dinámico real, por ejemplo un dragado, no tiene por qué cumplirlo.</p>
+
+<h2 id="reales">Lo que parece error y no lo es</h2>
+
+<p>Hay señales reales con el aspecto de una falla:</p>
+
+<ul><li><strong>Seiches y meteotsunamis</strong>, con períodos de minutos a dos horas. Las series horarias no los resuelven. En cuencas de marea pequeña llegan a aportar hasta la mitad del nivel extremo (Vilibić y Šepić, 2017). La base MISELA reúne datos de cada minuto en 331 mareógrafos (Zemunik et al., 2021).</li><li><strong>Hielo costero</strong>, que cambia M2 a lo largo del año. En el Ártico la modulación alcanza 0,25 m (Bij de Vaate et al., 2021).</li><li><strong>Movimiento vertical del terreno.</strong> Un sismo da un escalón y la subsidencia, una tendencia. Para estudiar el nivel del mar se necesita con un error de décimas de milímetro por año, diez veces menor que la señal de 1 a 3 mm/año (Wöppelmann y Marcos, 2016).</li><li><strong>Marea interna.</strong> En Honolulu modula la fase y la amplitud de M2 a escala de décadas (Colosi y Munk, 2006; módulo 19).</li><li><strong>Cercanía a un nodo o a un anfidromo</strong>, donde un cambio pequeño del mar produce uno grande de la fase (módulo 11).</li></ul>
+
+<p>La regla práctica es no borrar: se marca el dato, se compara con una vecina y se documenta la decisión.</p>
+
+<h2 id="redes">Redes y bases de datos</h2>
+
+<ul><li><strong>GLOSS</strong>, de la COI: una red de unas 300 estaciones con normas comunes (Pugh y Woodworth, 2014, p. 33).</li><li><strong>PSMSL</strong>, fundado en 1933 en Liverpool: medias mensuales y anuales, con el cero controlado en las series «RLR» (Holgate et al., 2013).</li><li><strong>UHSLC</strong>: datos horarios revisados.</li><li><strong>GESLA-3</strong>: 5119 registros horarios o más frecuentes, con 91 021 años de datos (Haigh et al., 2023). Con ella, Hart-Davis et al. (2026) describen la marea de 3591 mareógrafos, desde los niveles de referencia hasta la edad de la marea y sus tendencias.</li></ul>
+
+<h2 id="codigo">Simular el instrumento y diagnosticar la serie</h2>
+
+<div class="py" data-titulo="Pozo de aquietamiento: marea y oleaje"><textarea>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+
+g = 9.81
+nu = 1.31e-6                                   # agua a 10 °C (m²/s)
+tau = 8*nu*2.7*0.0125**2/(g*0.002**4)
+print(f"tubo de lectura de Pugh y Woodworth: tau = {tau:.0f} s")
+
+def orificio(kappa, ciclos=6, n=2000):
+    """Integra dx/ds = k sgn(D) sqrt|D| y devuelve los armónicos 1 y 3 del último ciclo."""
+    f = lambda s, x: kappa*np.sign(np.cos(s)-x)*np.sqrt(np.abs(np.cos(s)-x))
+    s = np.linspace(2*np.pi*(ciclos-1), 2*np.pi*ciclos, n, endpoint=False)
+    x = solve_ivp(f, (0, 2*np.pi*ciclos), [0.0], t_eval=s, method="LSODA", rtol=1e-8, atol=1e-10).y[0]
+    c = [2*np.mean((x-x.mean())*np.exp(1j*m*s)) for m in (1, 3)]
+    return abs(c[0]), np.angle(c[0]), abs(c[1])
+
+print("\nkappa   amplitud  retraso(rad)  8/3πκ²    armónico 3   8/15πκ²")
+for k in (3, 10, 30):
+    a1, ph, a3 = orificio(k)
+    print(f"{k:4d}   {a1:.5f}   {ph:.5f}     {8/(3*np.pi*k**2):.5f}   {a3:.5f}     {8/(15*np.pi*k**2):.5f}")
+print("\nolas: amplitud / (1,11 κ)")
+for k in (0.02, 0.05):
+    print(k, round(orificio(k, ciclos=8)[0]/(1.1128*k), 3))
+
+def kappa(T, H, razon, Cd=0.6):
+    return Cd*razon*np.sqrt(2*g/H)*T/(2*np.pi)
+print("\nárea relativa   κ de M2 (1 m)   retraso (min)   κ de olas de 10 s y 1 m")
+for rz in (1e-2, 3e-3, 1e-4, 3e-5):
+    k = kappa(44714, 1.0, rz)
+    print(f"{rz:.0e}        {k:8.1f}       {8/(3*np.pi*k**2)*44714/2/np.pi/60:8.3f}        {kappa(10, 1.0, rz):.4f}")</textarea></div>
+
+<div class="py" data-titulo="Reflectometría: recuperar la altura y el sesgo por marea"><textarea>from scipy.signal import lombscargle
+
+lam = 0.1903                                   # longitud de onda L1 (m)
+def altura_aparente(h0, hdot, e1=5, e2=13, minutos=20):
+    t = np.arange(0, minutos*60, 15.0)
+    e = np.radians(np.linspace(e1, e2, t.size)); edot = (e[-1]-e[0])/(t[-1]-t[0])
+    h = h0 + hdot*(t - t.mean())
+    senal = np.cos(4*np.pi*h/lam*np.sin(e))
+    H = np.linspace(2, 9, 7001)
+    P = lombscargle(np.sin(e), senal, 4*np.pi*H/lam)
+    return H[P.argmax()], h0 + hdot*np.tan(e.mean())/edot
+for hd in (0.0, 1e-4, 2e-4):                   # m/s: 0, 0,36 y 0,72 m por hora
+    est, teo = altura_aparente(5.0, hd)
+    print(f"dh/dt = {hd*3600:.2f} m/h: altura aparente {est:.3f} m; fórmula {teo:.3f} m")</textarea></div>
+
+<div class="py" data-titulo="Una serie con cuatro problemas y su residuo"><textarea>rng = np.random.default_rng(4)
+vel = dict(M2=28.9841042, S2=30.0, N2=28.4397295, K1=15.0410686, O1=13.9430356)
+H = dict(M2=1.20, S2=0.33, N2=0.25, K1=0.10, O1=0.03)     # puerto ficticio, macromareal bajo
+G = dict(M2=100., S2=160., N2=75., K1=20., O1=350.)
+t = np.arange(0, 240*24.0)                                # 240 días, cada hora
+marea = lambda t: sum(H[n]*np.cos(np.radians(vel[n]*t - G[n])) for n in vel)
+r = np.zeros(t.size)                                      # residuo meteorológico: AR(1)
+for i in range(1, t.size): r[i] = 0.97*r[i-1] + 0.012*rng.normal()
+
+desf = np.where((t &gt;= 60*24) &amp; (t &lt; 90*24), 10/60, 0.0)   # reloj desfasado 10 min
+obs = marea(t + desf) + r + 0.01*rng.normal(size=t.size)
+obs[t &gt;= 150*24] += 0.15                                  # salto del cero
+obs[int(200*24)] += 1.0                                   # dato erróneo
+obs += np.where((t &gt; 120*24) &amp; (t &lt; 122*24), 0.12*np.sin(2*np.pi*t/2.6), 0)   # seiche real de 2,6 h
+
+def ajuste(tt, y, nombres=tuple(vel)):
+    A = np.column_stack([np.ones(tt.size)] + [f(np.radians(vel[n]*tt)) for n in nombres for f in (np.cos, np.sin)])
+    return np.linalg.lstsq(A, y, rcond=None)[0], A
+b, _ = ajuste(t[:60*24], obs[:60*24])                     # se ajusta con el tramo sano
+A = np.column_stack([np.ones(t.size)] + [f(np.radians(vel[n]*t)) for n in vel for f in (np.cos, np.sin)])
+res = obs - A@b
+fig, ax = plt.subplots(2, 1, figsize=(7.5, 4.2), sharex=True)
+ax[0].plot(t/24, obs, lw=.4); ax[0].set_ylabel("nivel (m)")
+ax[1].plot(t/24, res, lw=.6); ax[1].set(ylabel="residuo (m)", xlabel="día")
+plt.tight_layout(); plt.show()</textarea></div>
+
+<div class="py" data-titulo="¿Reloj o cambio real? La prueba de las dos fases"><textarea>def fases(i0, dias=30):
+    s = slice(i0*24, (i0+dias)*24)
+    b, _ = ajuste(t[s], obs[s])
+    out = {}
+    for j, n in enumerate(vel):
+        out[n] = np.degrees(np.arctan2(b[2+2*j], b[1+2*j]))
+    return out
+print(" día    g(M2)    dt por M2 (min)   dt por K1 (min)")
+for i0 in range(0, 240, 30):
+    f = fases(i0)
+    dt = {n: -(((f[n]-G[n]+180) % 360)-180)/vel[n]*60 for n in ("M2", "K1")}
+    print(f"{i0:4d}   {f['M2']:7.2f}   {dt['M2']:10.1f}      {dt['K1']:10.1f}")</textarea></div>
+
+<p>En el tramo del día 60 al 90, M2 da los 10 minutos con un error de décimas. K1 es doce veces menor: da 9 minutos, pero en los tramos sanos fluctúa varios minutos por el ruido, así que por sí sola no prueba nada. En la práctica, la prueba de proporcionalidad exige dos constituyentes con buena relación señal-ruido, por ejemplo M2 y S2 o K1 en un puerto de marea mixta.</p>
+
+<h2 id="quizzes">Preguntas</h2>
+
+<div class="quiz"><div class="q">Un residuo muestra una oscilación de 12,4 horas durante tres semanas y luego desaparece. ¿Cuál es la causa más probable?</div>
+<button data-fb="Dejaría un escalón, no una oscilación.">Un salto del cero</button>
+<button data-ok data-fb="Correcto. Un desfase constante deja un residuo a la frecuencia de la marea.">Un error de reloj que después se corrigió</button>
+<button data-fb="No tiene período de marea.">Una marejada</button>
+</div>
+
+<div class="quiz"><div class="q">¿Por qué un pozo con orificio fabrica un armónico de período 4,14 horas a partir de M2?</div>
+<button data-ok data-fb="Correcto. La relación no es lineal y es impar, así que aparecen armónicos impares, el 3 entre ellos.">Porque el caudal depende de la raíz de la diferencia de nivel</button>
+<button data-fb="El oleaje está a segundos; el pozo no resuena.">Porque resuena con el oleaje</button>
+<button data-fb="Un filtro lineal también la retrasa y no crea armónicos.">Porque retrasa la marea</button>
+</div>
+
+<div class="quiz"><div class="q">Un sensor de presión no corrige la presión atmosférica. ¿Qué constituyente queda más contaminado?</div>
+<button data-fb="La atmósfera casi no tiene señal a 12,42 h.">M2</button>
+<button data-ok data-fb="Correcto. La marea atmosférica más intensa es la semidiurna solar.">S2</button>
+<button data-fb="Tampoco hay una señal atmosférica apreciable a 25,8 h.">O1</button>
+</div>
+
+<h2 id="practica">Ejercicios</h2>
+
+<div class="ej"><span class="t">Ejercicio 1 · ¿Qué tan sucio puede estar el pozo?</span>
+<p>Halla el área relativa \(a/A\) con la que un pozo retrasa M2 un minuto, con \(H\) = 1 m y \(C_d\) = 0,6. ¿Cuánto M6 falso produce?</p>
+<details><summary>Ver solución</summary>
+<p>Un minuto es \(\varphi=60\,\omega=8{,}43\times10^{-3}\) rad. De \(\varphi=8/(3\pi\kappa^2)\) sale \(\kappa=10{,}0\). Con \(\sqrt{2g/H}=4{,}43\) s⁻¹ y \(\omega=1{,}405\times10^{-4}\) s⁻¹, \(a/A=\kappa\omega/(0{,}6\times4{,}43)=5{,}3\times10^{-4}\), diecinueve veces menos que el diseño normal. El M6 falso es \(\varphi/5=1{,}7\times10^{-3}\) de M2: 1,7 mm.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 2 · Separar el reloj de la dinámica</span>
+<p>En la serie sintética, sustituye el error de reloj por un cambio real que retrase solo M2 en 5°. Repite la última tabla. ¿Qué cambia?</p>
+<details><summary>Ver solución</summary>
+<p>Cambia <code>desf</code> por ceros y resta 5° a la fase de M2 en ese tramo. El retraso equivalente por M2 es de 10,4 min, pero el de K1 y los demás constituyentes sigue cerca de cero. Las estimaciones de \(\delta t\) ya no coinciden, y la hipótesis del reloj se descarta.</p>
+</details></div>
+
+<div class="ej"><span class="t">Ejercicio 3 · Error de presión en un estuario</span>
+<p>Un sensor está a 8 m de profundidad media y la marea tiene 2 m de amplitud. La densidad oscila en fase con el nivel entre 1005 y 1020 kg/m³, pero se convierte con 1012,5. ¿Qué error aparece y con qué frecuencias?</p>
+<details><summary>Ver solución</summary>
+<p>\(\delta D=-D\,\delta\rho/\rho\), aplicado a la conversión: el nivel calculado es \(D\rho/\rho_c\). Con \(D=8+2\cos\omega t\) y \(\rho/\rho_c=1+0{,}0074\cos\omega t\), el error es \(0{,}0593\cos\omega t+0{,}0148\cos^2\omega t\). Son 5,9 cm a la frecuencia de la marea, 0,74 cm constantes y 0,74 cm al doble de la frecuencia, que se confunden con M4.</p>
+</details></div>
+
+<h2 id="problemas">Problemas analíticos</h2>
+
+<div class="ej"><span class="t">Problema 1 · Energía de un pozo lineal</span>
+<p>Muestra que un pozo de primer orden no puede amplificar ninguna frecuencia y que su respuesta a un escalón nunca sobrepasa el nivel final. ¿Qué hay que añadir a la ecuación para que pueda resonar?</p>
+<details><summary>Ver solución</summary>
+<p>\(|1/(1+i\omega\tau)|\lt1\) para \(\omega\gt0\). Ante un escalón, \(z=H(1-e^{-t/\tau})\), monótona. Para resonar hace falta inercia: con la masa de agua del tubo, \((L A/ga)\,\ddot z+\tau\dot z+z=\zeta\), un oscilador de frecuencia \(\sqrt{ga/(LA)}\). Con tubos largos y anchos, el pozo puede amplificar ondas de período de segundos a un minuto.</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 2 · Fourier de la fricción</span>
+<p>Deduce los coeficientes \(8/3\pi\) y \(8/15\pi\) de \(\operatorname{sen}s\,|\operatorname{sen}s|\).</p>
+<details><summary>Ver solución</summary>
+<p>La función es impar con simetría de media onda, así que solo hay senos impares. \(b_n=\frac4\pi\int_0^{\pi/2}\operatorname{sen}^2s\,\operatorname{sen}(ns)\,ds\). Para \(n=1\), \(\int\operatorname{sen}^3s=2/3\) y \(b_1=8/3\pi\). Para \(n=3\), \(\operatorname{sen}3s=3\operatorname{sen}s-4\operatorname{sen}^3s\), y \(\int=3\cdot\frac23-4\cdot\frac8{15}=-\frac2{15}\), con lo que \(b_3=-8/15\pi\). El mismo cálculo reaparece en la linealización de Lorentz (módulo 13).</p>
+</details></div>
+
+<div class="ej"><span class="t">Problema 3 · Precisión de la reflectometría</span>
+<p>La resolución en frecuencia de un registro que abarca \(\Delta(\operatorname{sen}e)\) es \(1/\Delta(\operatorname{sen}e)\). Calcula la resolución en altura para elevaciones de 5° a 13° y explica por qué el error real de 12 cm es menor.</p>
+<details><summary>Ver solución</summary>
+<p>\(\delta(2h/\lambda)=1/\Delta\) da \(\delta h=\lambda/(2\Delta)\). Con \(\Delta=0{,}225-0{,}087=0{,}138\) y \(\lambda=0{,}19\) m, \(\delta h=0{,}69\) m. Es la separación mínima entre dos reflectores distinguibles. La posición de un solo pico se estima mucho mejor, con un error del orden de \(\delta h\) dividido por la relación señal-ruido y por la raíz del número de datos independientes.</p>
+</details></div>
+
+<h2 id="abierto">Qué sigue abierto</h2>
+
+<ul><li><strong>El sesgo de los radares con oleaje</strong> depende de qué parte de la ola refleja y no se conoce del todo (Pugh y Woodworth, 2014, p. 30).</li><li><strong>La unión de instrumentos en una serie larga.</strong> Cambiar de pozo, sensor o reloj puede producir un cambio aparente de M2 comparable al real. Es un problema central del módulo 22.</li><li><strong>El marco de referencia terrestre</strong> limita la exactitud del movimiento vertical medido con GPS (Wöppelmann y Marcos, 2016, resumen).</li><li><strong>Los períodos de minutos.</strong> Faltan series largas de alta frecuencia para incluir seiches y meteotsunamis en las estadísticas de extremos (Zemunik et al., 2021).</li></ul>
+
+<h2 id="fuentes">Fuentes</h2>
+
+<ul class="refs">
+<li>Pugh, D., &amp; Woodworth, P. (2014). <em>Sea-Level Science: Understanding Tides, Surges, Tsunamis and Mean Sea-Level Changes</em>. Cambridge University Press. <a href="https://doi.org/10.1017/cbo9781139235778">https://doi.org/10.1017/cbo9781139235778</a> Capítulo 2 (instrumentos, niveles y reducción de datos) y sección 4.2.</li>
+<li>Pérez Gómez, B. (Ed.) (2020). <em>Quality Control of in situ Sea Level Observations: A Review and Progress towards Automated Quality Control, Vol. 1</em>. IOC Manuals and Guides 83. UNESCO. <a href="https://unesdoc.unesco.org/ark:/48223/pf0000373566">https://unesdoc.unesco.org/ark:/48223/pf0000373566</a>. Secciones 2.3 y 2.4.</li>
+<li>Larson, K. M., Ray, R. D., &amp; Williams, S. D. P. (2017). A 10-Year Comparison of Water Levels Measured with a Geodetic GPS Receiver versus a Conventional Tide Gauge. <em>Journal of Atmospheric and Oceanic Technology</em>, 34(2), 295-307. <a href="https://doi.org/10.1175/JTECH-D-16-0101.1">https://doi.org/10.1175/JTECH-D-16-0101.1</a> Ecuaciones 1 a 3.</li>
+<li>Haigh, I. D., Marcos, M., Talke, S. A., Woodworth, P. L., Hunter, J. R., Hague, B. S., et al. (2023). GESLA Version 3: A major update to the global higher-frequency sea-level dataset. <em>Geoscience Data Journal</em>, 10(3), 293-314. <a href="https://doi.org/10.1002/gdj3.174">https://doi.org/10.1002/gdj3.174</a></li>
+<li>Holgate, S., Matthews, A., Woodworth, P. L., Rickards, L., Tamisiea, M. E., Bradshaw, E., Foden, P. R., Gordon, K. M., et al. (2013). New Data Systems and Products at the Permanent Service for Mean Sea Level. <em>Journal of Coastal Research</em>, 29(3), 493. <a href="https://doi.org/10.2112/JCOASTRES-D-12-00175.1">https://doi.org/10.2112/JCOASTRES-D-12-00175.1</a></li>
+<li>Hart-Davis, M. G., Sulzbach, R., Talke, S. A., Haigh, I. D., Marcos, M., Woodworth, P., et al. (2026). Tide of the Time: Global tidal characteristics observed from in-situ measurements. <em>Ocean Science</em>, 22(3), 1681-1709. <a href="https://doi.org/10.5194/os-22-1681-2026">https://doi.org/10.5194/os-22-1681-2026</a></li>
+<li>Vilibić, I., &amp; Šepić, J. (2017). Global mapping of nonseismic sea level oscillations at tsunami timescales. <em>Scientific Reports</em>, 7(1), 40818. <a href="https://doi.org/10.1038/srep40818">https://doi.org/10.1038/srep40818</a></li>
+<li>Zemunik, P., Šepić, J., Pellikka, H., Ćatipović, L., &amp; Vilibić, I. (2021). Minute Sea-Level Analysis (MISELA): a high-frequency sea-level analysis global dataset. <em>Earth System Science Data</em>, 13(8), 4121-4132. <a href="https://doi.org/10.5194/essd-13-4121-2021">https://doi.org/10.5194/essd-13-4121-2021</a></li>
+<li>Wöppelmann, G., &amp; Marcos, M. (2016). Vertical land motion as a key to understanding sea level change and variability. <em>Reviews of Geophysics</em>, 54(1), 64-92. <a href="https://doi.org/10.1002/2015rg000502">https://doi.org/10.1002/2015rg000502</a></li>
+<li>Wöppelmann, G., Pouvreau, N., &amp; Simon, B. (2006). Brest sea level record: a time series construction back to the early eighteenth century. <em>Ocean Dynamics</em>, 56(5-6), 487-497. <a href="https://doi.org/10.1007/s10236-005-0044-z">https://doi.org/10.1007/s10236-005-0044-z</a></li>
+<li>Bij de Vaate, I., Vasulkar, A. N., Slobbe, D. C., &amp; Verlaan, M. (2021). The Influence of Arctic Landfast Ice on Seasonal Modulation of the M2 Tide. <em>Journal of Geophysical Research: Oceans</em>, 126(5), e2020JC016630. <a href="https://doi.org/10.1029/2020jc016630">https://doi.org/10.1029/2020jc016630</a></li>
+<li>Colosi, J. A., &amp; Munk, W. (2006). Tales of the Venerable Honolulu Tide Gauge*. <em>Journal of Physical Oceanography</em>, 36(6), 967-996. <a href="https://doi.org/10.1175/JPO2876.1">https://doi.org/10.1175/JPO2876.1</a></li>
+<li>Woodworth, P. L. (2016). Differences between mean tide level and mean sea level. <em>Journal of Geodesy</em>, 91(1), 69-90. <a href="https://doi.org/10.1007/s00190-016-0938-1">https://doi.org/10.1007/s00190-016-0938-1</a></li>
+<li>Polagye, B., &amp; Thomson, J. (2013). Tidal energy resource characterization: methodology and field study in Admiralty Inlet, Puget Sound, WA (USA). <em>Proceedings of the Institution of Mechanical Engineers, Part A: Journal of Power and Energy</em>, 227(3), 352-367. <a href="https://doi.org/10.1177/0957650912470081">https://doi.org/10.1177/0957650912470081</a></li>
+<li>Guerra, M., &amp; Thomson, J. (2017). Turbulence Measurements from Five-Beam Acoustic Doppler Current Profilers. <em>Journal of Atmospheric and Oceanic Technology</em>, 34(6), 1267-1284. <a href="https://doi.org/10.1175/jtech-d-16-0148.1">https://doi.org/10.1175/jtech-d-16-0148.1</a></li>
+<li>Palmer, H. R. (1831). Description of a graphical register of tides and winds. <em>Philosophical Transactions of the Royal Society of London</em>, 209-213. <a href="https://doi.org/10.1098/rstl.1831.0013">https://doi.org/10.1098/rstl.1831.0013</a></li>
+<li>Matthäus, W. (1972). On the History of Recording Tide Gauges. <em>Proceedings of the Royal Society of Edinburgh. Section B. Biology</em>, 73, 26-34. <a href="https://doi.org/10.1017/s0080455x00002083">https://doi.org/10.1017/s0080455x00002083</a></li>
+<li>Woodworth, P. L. (2023). Tidal science before and after Newton. <em>A Journey Through Tides</em>, 3-36. <a href="https://doi.org/10.1016/B978-0-323-90851-1.00002-9">https://doi.org/10.1016/B978-0-323-90851-1.00002-9</a> Pozo de Kircher y Moray, p. 18.</li>
+</ul>
+
+<div class="pie-mod"><a href="m00-historia.html">← Historia de las mareas</a><a href="m02-potencial.html">El potencial generador de marea →</a></div>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => { const cv = document.querySelector('#d1 canvas'), N = ["lr", "H"];
+const calc = (v) => {
+const w=2*Math.PI/44714,k=0.6/w*Math.pow(10,v.lr)*Math.sqrt(2*9.81/v.H),n=4000,ds=2*Math.PI/n;
+let x=0; const X=[],Y=[],Z=[]; let a=0,b=0;
+const f=(s,x)=>{const d=Math.cos(s)-x;return k*Math.sign(d)*Math.sqrt(Math.abs(d)+1e-9);};
+for(let i=0;i<n*6;i++){const s=i*ds; const m=Math.max(1,Math.ceil(k/40)); if(k>200){x=Math.cos(s)+Math.sin(s)*Math.abs(Math.sin(s))/(k*k);} else for(let j=0;j<m;j++){const h=ds/m,q=s+j*h,k1=f(q,x),k2=f(q+h/2,x+h/2*k1);x+=h*k2;}
+ if(i>=n*5){const u=s+ds; X.push((i-n*5)/n*12.42);Y.push(v.H*Math.cos(u));Z.push(v.H*x);a+=x*Math.cos(u)*2/n;b+=x*Math.sin(u)*2/n;}}
+const am=Math.hypot(a,b),fa=Math.atan2(b,a);
+return {s:[{x:X,y:Y,guiones:[5,4]},{x:X,y:Z}],o:{xlab:'horas',ylab:'nivel (m)'},t:`κ = ${k.toFixed(2)} · amplitud dentro del pozo ${(100*am).toFixed(1)} % · retraso ${(fa*44714/2/Math.PI/60).toFixed(1)} min (a trazos, el mar)`};
+};
+const dib = () => { const v = {}; N.forEach((n) => { v[n] = +document.getElementById('d1-' + n).value; document.getElementById('d1-' + n + '-v').textContent = v[n]; });
+const r = calc(v); window.Curso.graf(cv, r.s, r.o); document.getElementById('d1-lect').innerHTML = r.t || ''; };
+N.forEach((n) => document.getElementById('d1-' + n).addEventListener('input', dib));
+document.addEventListener('temacambio', dib); window.addEventListener('resize', dib); dib(); })();
+});
+</script>
+</body>
+</html>
